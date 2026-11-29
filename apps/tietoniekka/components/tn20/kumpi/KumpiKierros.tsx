@@ -247,6 +247,18 @@ export default function KumpiKierros({
       const max = kuvat ? (desk ? 30 : 22) : desk ? 40 : 36;
       const min = kuvat ? 15 : 20;
       if (sovita(nimet, max, min) <= min) sovita(nimet, min, 13); // äärimmäinen varakoko: ei koskaan leikkautumista
+      // Korkeus (Euroviisut 29.11.2026): pitkä nimi neljällä rivillä ("Tanel Padar, Dave Benton ja 2XL: Everybody") ei
+      // mahtunut kuvattomaan korttiin, ja arvorivi leikkautui alareunasta. Arvorivi on asettelussa myös ennen paljastusta
+      // (min-height), joten mittaus pätee molemmissa tiloissa. Kuvallisissa korteissa kuva joustaa, joten vain ilman kuvia.
+      if (!kuvat && nimet.length) {
+        const kortit = Array.from(k.querySelectorAll<HTMLElement>(".kp-kortti"));
+        const yli = () => kortit.some((kortti) => (kortti.querySelector<HTMLElement>(".kp-txt")?.offsetHeight ?? 0) > kortti.clientHeight + 0.5);
+        let f = parseFloat(nimet[0].style.fontSize) || min;
+        while (f > 13 && yli()) {
+          f -= 1;
+          nimet.forEach((n) => (n.style.fontSize = `${f}px`));
+        }
+      }
       // Lukuarvot yhdelle riville (30 px → 18), lauseet ("Voitti 2024 ja 2025") sanoittain (22 → 15, saa rivittyä).
       const luvut = Array.from(k.querySelectorAll<HTMLElement>('.kp-arvo[data-tyyppi="luku"] b'));
       sovita(luvut, 30, 18, (n) => [{ t: n.textContent ?? "" }], arvonRaja);
