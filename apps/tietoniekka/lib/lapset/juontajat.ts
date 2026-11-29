@@ -48,13 +48,18 @@ export const LASTEN_AIHEET: Record<string, LastenAihe> = {
     nimi: "Linnut", emoji: "🐦", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v8.webp", kuvaKohdistus: "84% 50%",
     nosto: { otsikko: "Lasten lintuvisat", kuvaus: "Suomen linnut kuvina ja ääninä – pienille ja isommille.", kuva: "/20/lapset/hero-v8.webp" },
   },
+  suomi: {
+    // Kuva tulee, kun hero-v10 (AI, Heikki) on valmis; siihen asti kortti ilman kuvaa kuten Kirjat.
+    nimi: "Suomi", emoji: "🇫🇮", aksentti: "#2F6B45", kuva: null,
+    nosto: { otsikko: "Lasten Suomi-visat", kuvaus: "Suomen liput, juhlat, luonto ja tarinat – isommille.", kuva: null },
+  },
   kirjat: {
     nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: null,
     nosto: { otsikko: "Lasten kirjavisat", kuvaus: "Kirjat, sadut ja kirjasto.", kuva: null },
   },
 };
-/** /lapset-sivun aiheiden järjestys (design: Joulu, Eläimet, Linnut, Kirjat). */
-export const AIHEJARJESTYS = ["joulu", "elaimet", "linnut", "kirjat"];
+/** /lapset-sivun aiheiden järjestys (design: Joulu, Eläimet, Linnut, Kirjat; Suomi lisätty 29.11.). */
+export const AIHEJARJESTYS = ["joulu", "elaimet", "linnut", "suomi", "kirjat"];
 
 export const IKA_MERKKI: Record<"4-7" | "8-12", string> = { "4-7": "🧸 Pienet 4–7", "8-12": "🚀 Isommat 8–12" };
 /** Lyhyt ikämerkki korttien kulmaan ja listoihin (design: "🧸 4–7" / "🚀 8–12"). */
