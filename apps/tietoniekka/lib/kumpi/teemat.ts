@@ -3,6 +3,7 @@
 // Puhdas moduuli: käytetään palvelimella, selaimessa ja laatuportissa (scripts/kumpi-laatu.ts).
 
 import type { KEnt } from "./tyypit";
+import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 
 /** SM-sarjat-teeman seurojen group_keyt (Heikki 23.11.2026). Myös lib/kumpi/data.ts lataa vain nämä + Liigan. */
 export const SM_SARJAT = ["korisliiga", "lentopallo-mestaruusliiga", "superpesis", "veikkausliiga"];
@@ -41,6 +42,7 @@ export const KUVAUKSET: Record<string, string> = {
   maailma: "Maat, vuoret, järvet ja joet",
   ihmiset: "Tunnetut suomalaiset ja syntymäpaikat, kansanedustajat, pääministerit ja presidentit",
   musiikki: "Spotify-kuuntelut ja yhtyeiden perustamisvuodet",
+  euroviisut: "Suomen sijoitukset ja edustusvuodet sekä voittajat",
   historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
   "suomen-historia": "Sodat, politiikka, kulttuuri ja urheilu Suomen historiasta",
 };
@@ -59,6 +61,8 @@ export const RIVIKUVAT: Record<string, string> = {
   maailma: "/20/rivi/kumpi-vuoret.webp",
   // Eppu Normaali, Rakuuna Rock 2014 (Heikki 24.11.2026); krediitti rivillä eppu-normaali-tietovisa.
   musiikki: "/20/rivi/kumpi-musiikki.webp",
+  // Sama kuin Musiikin Euroviisut-kortissa (Liverpoolin 2023 lava); krediitti rivillä euroviisut-kautta-aikojen.
+  euroviisut: "/20/rivi/kokoelma-euroviisut.webp",
   // Sama kuin kokoelmasivun Historia-kortissa (Mannerheim, SA-kuva); krediitti rivillä aihe-historia.
   historia: "/20/rivi/kokoelma-historia.webp",
   // Svinhufvudin senaatti 1917 (krediitti rivillä suomen-itsenaistyminen-visa).
@@ -125,7 +129,12 @@ export type Teema = {
   attrs: string[];
   /** Hubin kortin kuvaton merkki (iso alkukirjain/lyhenne). */
   merkki?: string;
+  /** false = teema näkyy (hubi, oma sivu, sivukartta) vain esikatselussa (Euroviisut ennen julkaisua). */
+  julkaistu?: boolean;
 };
+
+/** Näkyykö teema: julkaistu tai esikatselu (VERCEL_ENV ≠ production). Kutsutaan vain palvelimella. */
+export const teemaNakyvissa = (t: Teema) => t.julkaistu !== false || process.env.VERCEL_ENV !== "production";
 
 /** Perusteemat: yksi pooli ja omat attribuutit. Hubissa näkyvät Suomi, Luonto, Maailma, Legendat ja Liiga; muut ovat
  *  yhdistelmäteemojen osia (Heikki 20.11.2026: kokoelma tiivistetään, jotta kierroksessa on vaihtelua). */
@@ -194,6 +203,17 @@ export const PERUSTEEMAT: Teema[] = [
     pooli: { tapa: "kind", kinds: ["song", "artist"], rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
     attrs: ["spotify_streams_fi", "spotify_streams_global", "band_founded"],
   },
+  /* Euroviisut (Heikki 28.11.2026): Suomen edustajien finaalisijat ja edustusvuodet (group_key euroviisut) sekä kaikkien
+     voittajien voittovuodet (euroviisut-voittajat + Lordi). Kukin attribuutti on vain osalla kohteista, joten pari on aina
+     kaksi Suomen finaalikappaletta, kaksi Suomen edustajaa tai kaksi voittajaa. Pisteitä ei verrata (pisteytys muuttunut
+     moneen kertaan), eikä semifinaalisijoja (eri semifinaalit). Julkaistaan yhdessä Euroviisut-kokoelman kanssa. */
+  {
+    slug: "euroviisut", nimi: "Euroviisut", ryhma: "viihde", julkaistu: EUROVIISUT_JULKAISTU,
+    // Voittajista vain tunnetuimmat (tunnettuus 1–2, 56 + Lordi): 1950–70-lukujen harvinaisemmat voittajat ovat
+    // suomalaiselle pelaajalle pelkkää arvausta. Suomen edustajat kaikki.
+    pooli: { tapa: "kind", kinds: ["eurovision_entry"], rajaus: (e) => e.ryhma !== "euroviisut-voittajat" || (e.v.tunnettuus ?? 3) <= 2 },
+    attrs: ["esc_final_place", "esc_year", "esc_win_year"],
+  },
   // Syntymäpaikka (Heikki 24.11.2026): born_in-suhteet, kysymys "Kumpi heistä on syntynyt Tampereella?".
   { slug: "tunnetut-suomalaiset", nimi: "Tunnetut suomalaiset", ryhma: "ihmiset", pooli: { tapa: "suomalaiset" }, attrs: ["birth", "born_in_city"] },
   /* Historia (Heikki 26.11.2026): tapahtumat (kind event, group_key historia), attribuutti year. Saman vuoden parit
@@ -236,6 +256,7 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "historia")!,
   PERUSTEEMAT.find((t) => t.slug === "suomen-historia")!,
   PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
+  PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
 ];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */

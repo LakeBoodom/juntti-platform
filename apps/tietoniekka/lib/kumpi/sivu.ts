@@ -2,7 +2,7 @@
 import { haeKumpiData } from "./data";
 import { teeKierros, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
-import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, type Teema } from "./teemat";
+import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import type { KumpiKysymys } from "./tyypit";
 
 /** Hubiin otetaan teema vain, jos siitä syntyy vähintään näin monta kelvollista kysymystä (A3). */
@@ -68,7 +68,7 @@ export function hubinTeemat() {
     if (!data) return null;
     const kelpaa = (t: Teema) => tarkistaTeema(data, t, HUBIN_MINIMI, "hubi").raportti.kysymyksia >= HUBIN_MINIMI;
     return {
-      teemat: TEEMAT.filter(kelpaa).map((t) => ({ teema: t, rivi: KUVAUKSET[t.slug] ?? "" })),
+      teemat: TEEMAT.filter((t) => teemaNakyvissa(t) && kelpaa(t)).map((t) => ({ teema: t, rivi: KUVAUKSET[t.slug] ?? "" })),
       seurat: SEURAT.filter((s) => kelpaa(seuraTeema(s.slug)!)),
     };
   })();

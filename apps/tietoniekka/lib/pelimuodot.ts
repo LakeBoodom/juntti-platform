@@ -3,6 +3,7 @@
 // tulosnäkymän "Seuraava peli" (K4) hakevat pelit täältä — kokoelman asetuksessa ei ole pelilistaa.
 // Uusi pelimuoto tai Tupla tai kuitin aihe ilmestyy oikeille sivuille itsestään.
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
+import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
 import { JULKAISTUT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
@@ -27,6 +28,9 @@ export type Pelimuoto = {
   /** Saman pelimuodon variantit (Rajanaapurit: Maailma / Yhdysvallat, CD-handoff 1.11.2026 7a): Maantieto-kortissa
    *  kahtia jaettu kuva ja varianttirivit. Kuva ja liput täydentyvät viikon reitistä (viikonKuvat). */
   variantit?: Array<{ slug: keyof typeof VIIKON_REITIT; nimi: string; href: string; kuva?: string; liput?: [string, string] | null }>;
+  /** false = ei vielä julkaistu: näkyy vain oman kokoelmansa sivulla (joka itsekin on vielä vain esikatselussa), ei
+   *  muiden pelien "Pelaa seuraavaksi" -ehdotuksissa. */
+  julkaistu?: boolean;
 };
 
 /** Tupla tai kuitin aihe → kokoelma. Kausipainokset (Halloween, joulu) palvelevat Juhlia. */
@@ -86,6 +90,8 @@ export const PELIMUODOT: Pelimuoto[] = [
     /* Pakan oma korttikuva (pakat.ts korttikuva; kevyet kopiot, lähteet kuvalahteet.ts). */
     kuva: { src: p.korttikuva },
   })),
+  /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
+  { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -113,7 +119,7 @@ export const kokoelmanPelimuodot = (kokoelma: string) =>
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
 export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava");
+  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false);
   const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
   const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
   const valitut: Pelimuoto[] = [];

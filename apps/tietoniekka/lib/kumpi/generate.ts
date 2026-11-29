@@ -32,6 +32,8 @@ const VUOSI_ATTR = new Set([
   "band_founded",
   // EU- ja Nato-jäsenyyden alkuvuosi (Heikki 26.11.2026).
   "eu_join_year", "nato_join_year",
+  // Euroviisujen edustus- ja voittovuosi (Heikki 28.11.2026).
+  "esc_year", "esc_win_year",
 ]);
 
 /** "Kumpi heistä on pelannut enemmän [Liiga-otteluita]?" → osat. Paikkamerkit täytetään ennen jakoa. */

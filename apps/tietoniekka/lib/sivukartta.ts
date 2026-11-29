@@ -148,7 +148,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u("/kumpi", "weekly", 0.8),
     u("/kumpi/paivan", "daily", 0.7),
     u("/kumpi/putki", "monthly", 0.6),
-    ...KUMPI_TEEMAT.map((t) => u(`/kumpi/${t.slug}`, "weekly", 0.6)),
+    ...KUMPI_TEEMAT.filter((t) => t.julkaistu !== false).map((t) => u(`/kumpi/${t.slug}`, "weekly", 0.6)),
     u("/kumpi/seura", "monthly", 0.5),
     ...KUMPI_SEURAT.map((s) => u(`/kumpi/seura/${s.slug}`, "weekly", 0.5)),
     u(KL_SIVU, "daily", 0.7, viikko),

@@ -13,6 +13,7 @@ import "./kumpi.css";
 /** Teeman kotikokoelma "Pelaa seuraavaksi" -valintaan: saman aiheen pelit ensin. */
 const KOTI: Partial<Record<Teema["ryhma"], string>> = {
   jaakiekko: "jaakiekko", urheilu: "urheilu", suomi: "kaupungit", luonto: "luonto", maailma: "matkakohteet", ihmiset: "tunnetut-henkilot",
+  viihde: "musiikki",
 };
 
 export default async function KierrosSivu({ teema, polku, sarja }: { teema: Teema; polku: string; sarja: unknown }) {
@@ -27,7 +28,7 @@ export default async function KierrosSivu({ teema, polku, sarja }: { teema: Teem
         teema={{ slug: teema.slug, nimi: teema.nimi }}
         siemen={siemen}
         polku={polku}
-        seuraavat={seuraavatPelit("kumpi", KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
+        seuraavat={seuraavatPelit(teema.slug === "euroviisut" ? "kumpi-euroviisut" : "kumpi", KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
       />
     </>
   );

@@ -7,8 +7,8 @@ import { musiikkiImg } from "@/lib/musiikki";
 
 export const EUROVIISUT_AUKI = 3;
 /** Julkaisukytkin (28.11.2026): artistiosion julkaistut henkilövisat täyttäisivät ≥ 3 -rajan heti, joten tuotanto
- *  avautuu vasta, kun Heikki päättää julkaista kokoelman ja tämä vaihdetaan true:ksi. Esikatselu näyttää sivun aina. */
-export const EUROVIISUT_JULKAISTU = false;
+ *  avautuu vasta kytkimellä (lib/euroviisutJulkaisu.ts, sama kytkin Kumpi? Euroviisuilla). Esikatselu näyttää sivun aina. */
+export { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 
 /** Laskurit heroon (Heikki 28.11.2026): päivät UMK-finaaliin ja Euroviisujen finaaliin. Päivitä joka syksy, kun Yle ja
  *  EBU julkistavat päivät. Lähteet: yle.fi/a/20-10009660 (UMK27 20.2.2027 Tampere), eurovision.com (Burgas, finaali 15.5.2027). */

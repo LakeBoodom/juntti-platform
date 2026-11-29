@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
-import { teemaSlugilla } from "@/lib/kumpi/teemat";
+import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
 import KierrosSivu from "@/components/tn20/kumpi/KierrosSivu";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ type Props = {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const t = teemaSlugilla((await params).teema);
-  if (!t) return {};
+  if (!t || !teemaNakyvissa(t)) return {};
   const polku = `/kumpi/${t.slug}`;
   return {
     title: `Kumpi? ${t.nimi}`,
@@ -31,7 +31,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function KumpiTeemaSivu({ params, searchParams }: Props) {
   const t = teemaSlugilla((await params).teema);
-  if (!t) notFound();
+  if (!t || !teemaNakyvissa(t)) notFound();
   const sp = await searchParams;
   return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} />;
 }

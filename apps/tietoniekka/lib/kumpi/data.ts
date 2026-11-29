@@ -15,7 +15,7 @@ import { SM_SARJAT } from "./teemat";
 const SEURARYHMAT = new Set(["liiga", ...SM_SARJAT]);
 /** Kannan nimissä lajitarkenne erottaa saman nimiset seurat ("KTP (koripallo)"). Kysymys kertoo lajin, joten tarkenne pois. */
 const LAJITARKENNE = /\s*\((koripallo|jalkapallo|lentopallo|pesäpallo)\)$/;
-const KINDIT = ["player", "person", "team", "city", "region", "lake", "river", "park", "lighthouse", "fell", "country", "mountain", "event", "species", "song", "artist"];
+const KINDIT = ["player", "person", "team", "city", "region", "lake", "river", "park", "lighthouse", "fell", "country", "mountain", "event", "species", "song", "artist", "eurovision_entry"];
 const SIVU = 1000;
 const TTL_MS = 60 * 60 * 1000;
 
@@ -131,7 +131,10 @@ export function rakennaKumpiData(r: {
     const paino =
       x.kind === "player"
         ? 1 + Math.min(4, (v.liiga_games ?? 0) / 250) + (v.nhl_games ? 1 : 0) + (legenda ? 2 : 0)
-        : 1;
+        // Euroviisukappaleet (Heikki 28.11.2026): tunnettuus 1 = laajasti muistettu, 3 = arkistotieto → tunnetut useammin.
+        : x.kind === "eurovision_entry" && v.tunnettuus !== undefined
+          ? ({ 1: 2, 2: 1.5 } as Record<number, number>)[v.tunnettuus] ?? 1
+          : 1;
     entities.push({
       id: x.id, nimi: x.kind === "team" ? x.name.replace(LAJITARKENNE, "") : x.name, kind: x.kind, kuva, v, d, t, s, m,
       seurat: seurat.get(x.id) ?? [], paikka, ihminen, legenda,
