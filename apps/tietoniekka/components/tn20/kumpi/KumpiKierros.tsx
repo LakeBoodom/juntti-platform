@@ -253,8 +253,11 @@ export default function KumpiKierros({
       if (!kuvat && nimet.length) {
         const kortit = Array.from(k.querySelectorAll<HTMLElement>(".kp-kortti"));
         const yli = () => kortit.some((kortti) => (kortti.querySelector<HTMLElement>(".kp-txt")?.offsetHeight ?? 0) > kortti.clientHeight + 0.5);
+        // Pelinäkymä mahtuu ruutuun ilman vieritystä: pitkät nimet kasvattavat kortteja, ja @375 × 667 näkymä valui
+        // ~20 px yli. Tätä varten nimiä pienennetään enintään perusminimiin (20 px), leikkautumisen estämiseksi 13 px:iin.
+        const sivuYli = () => document.documentElement.scrollHeight > window.innerHeight + 0.5;
         let f = parseFloat(nimet[0].style.fontSize) || min;
-        while (f > 13 && yli()) {
+        while (f > 13 && (yli() || (f > min && sivuYli()))) {
           f -= 1;
           nimet.forEach((n) => (n.style.fontSize = `${f}px`));
         }
