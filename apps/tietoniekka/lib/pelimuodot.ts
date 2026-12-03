@@ -5,7 +5,7 @@
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
-import { JULKAISTUT, pakkaHref } from "./jarjesta/pakat";
+import { PAKAT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
 import { VIIKON_REITIT, maanantai, viikonReitti, viikonSiemen } from "./reittipeli/viikonReitit";
 
@@ -79,7 +79,8 @@ export const PELIMUODOT: Pelimuoto[] = [
   { slug: "mega-suomen-kaupungit", nimi: "Megavisa: Suomen kaupungit", ikoni: "jarjestys", kuvaus: "Suomen kaupungit yhdessä pelihetkessä.", href: "/peli?mega=suomen-kaupungit-mega", tila: "pelattava", serves: ["kaupungit"], kuva: { src: "/20/pelit/k/megavisat.webp" } },
   /* Laita järjestykseen -pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
      (runko vaihe 3, 20.10.2026: Vaalit-hubin pakkakortit → V6). */
-  ...JULKAISTUT.map((p) => ({
+  /* Esikatselupakat (Euroviisut) mukana julkaisemattomina: vain oman kokoelmansa sivulla. */
+  ...PAKAT.filter((p) => p.julkaistu || p.esikatselu).map((p) => ({
     slug: `jarjesta-${p.slug}`,
     nimi: `Laita järjestykseen: ${p.kortti.otsikko}`,
     ikoni: "jarjestys" as const,
@@ -89,6 +90,7 @@ export const PELIMUODOT: Pelimuoto[] = [
     serves: [p.collection.slug],
     /* Pakan oma korttikuva (pakat.ts korttikuva; kevyet kopiot, lähteet kuvalahteet.ts). */
     kuva: { src: p.korttikuva },
+    ...(p.julkaistu ? {} : { julkaistu: false }),
   })),
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },

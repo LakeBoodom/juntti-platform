@@ -11,11 +11,14 @@
 // palvelimella (sivu, OG-kuva, sitemap, pelirekisteri) että clientillä.
 
 import type { KasinKoukku } from "@/lib/koukku";
+import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 
 export type Pakka = {
   slug: string;
   /** false = konfiguraatio valmiina, mutta ei sivua/sitemapia/hubiriviä (odottaa hyväksyntää). */
   julkaistu: boolean;
+  /** Julkaisematon pakka pelattavissa esikatselussa (ei tuotannossa): sivu ja kierrokset, ei hubia eikä sitemapia. */
+  esikatselu?: boolean;
   /** Sivun H1 "Laita järjestykseen: <otsikko>" ja korttien nimi. */
   otsikko: string;
   /** <title> ilman sivuston nimeä. */
@@ -57,6 +60,8 @@ export type Pakka = {
     poisNimet?: string[];
     /** Vain entiteetit, joilla on tämä tagi (kunnat: "yleinen" = yleisiin peleihin, Cowork 26.11.2026). */
     tagi?: string;
+    /** Vain kohteet, joiden toinen attribuutti on enintään `max` (Euroviisut: tunnettuus ≤ 2). Puuttuva arvo → pois. */
+    attrEnintaan?: { attrKey: string; max: number };
   };
   /** Tekstikortit: ei kuvapaikkaa koskaan. Muuten kuvat näytetään vain, jos kaikilla on kuva. */
   piilotaKuva?: boolean;
@@ -77,7 +82,7 @@ export type Pakka = {
   /** Kuvana tunnus (vaakuna): näytetään kokonaisena, ei rajausta (CD 3e). */
   tunnus?: boolean;
   /** Hubin "Lisää järjestettävää" -ryhmä. */
-  ryhma: "paikat" | "politiikka";
+  ryhma: "paikat" | "politiikka" | "viihde";
   /** Pelin lause (CD 3d): peruste ja suunta. */
   pelilause: string;
   /** Esikatselukortin vertailukoukku (v4 §4, vaihe 4): kaksi pakan kohdetta aakkosjärjestyksessä. */
@@ -93,6 +98,7 @@ const VAALIT = { slug: "vaalit", nimi: "Vaalit ja politiikka" };
 const VAALIT_KUVA = "/20/vaalit/hero.webp";
 /** Eri arvot (epoch-sekunnit, vuodet, paikat): mikä tahansa ero kelpaa. */
 const ERI = { tapa: "absoluuttinen", min: 0.001 } as const;
+const EUROVIISUT = { slug: "euroviisut", nimi: "Euroviisut" };
 
 export const PAKAT: Pakka[] = [
   // ── Vaalit ja politiikka (brief 5.10.2026 §2) ──
@@ -510,11 +516,100 @@ export const PAKAT: Pakka[] = [
     alin: "Vähiten",
     ryhma: "paikat",
   },
+  // ── Euroviisut (Heikki 3.12.2026): julkaistaan kokoelman kanssa (lib/euroviisutJulkaisu.ts), siihen asti esikatselussa ──
+  {
+    slug: "euroviisut-suomen-edustajat",
+    julkaistu: EUROVIISUT_JULKAISTU,
+    esikatselu: true,
+    otsikko: "Suomen euroviisuedustajat",
+    seoTitle: "Laita järjestykseen: Suomen euroviisuedustajat aikajärjestyksessä",
+    kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen sen mukaan, minä vuonna ne edustivat Suomea.",
+    rajaus: "Suomen edustajat Euroviisuissa 1961–2026. Vuoden 2020 kilpailu peruttiin.",
+    suunta: "Varhaisin ylimmäksi",
+    kind: "eurovision_entry",
+    groupKey: "euroviisut",
+    attrKey: "esc_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    piilotaKuva: true,
+    collection: EUROVIISUT,
+    kortti: { otsikko: "Suomen edustajat", meta: "Edustusvuosi" },
+    kuva: "/20/euroviisut/hero.webp",
+    korttikuva: "/20/musiikki/umk-uuden-musiikin-kilpailu.webp",
+    pelilause: "Suomen euroviisut edustusvuoden mukaan, varhaisin ensin.",
+    koukku: { kysymys: "Kumpi edusti Suomea Euroviisuissa aiemmin?", vaihtoehdot: ["Kirka: Hengaillaan", "Lordi: Hard Rock Hallelujah"] },
+    ylin: "Varhaisin",
+    alin: "Viimeisin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "euroviisut-suomen-sijoitukset",
+    julkaistu: EUROVIISUT_JULKAISTU,
+    esikatselu: true,
+    otsikko: "Suomen sijoitukset Euroviisujen finaalissa",
+    seoTitle: "Laita järjestykseen: Suomen parhaat sijoitukset Euroviisuissa",
+    kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen finaalisijoituksen mukaan, paras ylimmäksi.",
+    rajaus: "Suomen finaaliin päässeet kappaleet 1961–2026. Semifinaaliin jääneet eivät ole mukana.",
+    suunta: "Paras sija ylimmäksi",
+    kind: "eurovision_entry",
+    groupKey: "euroviisut",
+    attrKey: "esc_final_place",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    piilotaKuva: true,
+    rooliAttr: "esc_year",
+    collection: EUROVIISUT,
+    kortti: { otsikko: "Suomen sijoitukset", meta: "Finaalisija" },
+    kuva: "/20/euroviisut/hero.webp",
+    korttikuva: "/20/musiikki/suomi-euroviisuissa.webp",
+    pelilause: "Suomen euroviisut finaalisijoituksen mukaan, paras ensin.",
+    ylin: "Paras",
+    alin: "Huonoin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "euroviisut-voittajat",
+    julkaistu: EUROVIISUT_JULKAISTU,
+    esikatselu: true,
+    otsikko: "Euroviisujen voittajat",
+    seoTitle: "Laita järjestykseen: Euroviisujen voittajat aikajärjestyksessä",
+    kuvaus: "Laita kahdeksan euroviisuvoittajaa järjestykseen voittovuoden mukaan, vanhin ylimmäksi.",
+    rajaus: "Euroviisujen tunnetuimmat voittajakappaleet 1964–2026.",
+    suunta: "Vanhin voitto ylimmäksi",
+    kind: "eurovision_entry",
+    attrKey: "esc_win_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    pool: { attrEnintaan: { attrKey: "tunnettuus", max: 2 } },
+    piilotaKuva: true,
+    rooliAttr: "esc_win_country",
+    collection: EUROVIISUT,
+    kortti: { otsikko: "Euroviisuvoittajat", meta: "Voittovuosi" },
+    kuva: "/20/euroviisut/hero.webp",
+    korttikuva: "/20/musiikki/euroviisut-kautta-aikojen.webp",
+    pelilause: "Euroviisuvoittajat voittovuoden mukaan, vanhin ensin.",
+    koukku: { kysymys: "Kumpi voitti Euroviisut aiemmin?", vaihtoehdot: ["ABBA: Waterloo", "Céline Dion: Ne partez pas sans moi"] },
+    ylin: "Vanhin",
+    alin: "Uusin",
+    ryhma: "viihde",
+  },
 ];
 
 export const JULKAISTUT = PAKAT.filter((p) => p.julkaistu);
 
-export const haePakka = (slug: string) => JULKAISTUT.find((p) => p.slug === slug) ?? null;
+/** Pelattavat pakat: julkaistut + esikatselupakat muualla kuin tuotannossa (sivu, kierrokset, OG-kuva). */
+export const NAKYVAT = PAKAT.filter((p) => p.julkaistu || (p.esikatselu && process.env.VERCEL_ENV !== "production"));
+
+export const haePakka = (slug: string) => NAKYVAT.find((p) => p.slug === slug) ?? null;
 
 export const pakkaHref = (p: Pakka) => `/peli/jarjesta/${p.slug}`;
 

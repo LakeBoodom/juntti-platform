@@ -59,7 +59,8 @@ async function attrKartta(sb: NonNullable<ReturnType<typeof getSupabase>>, kinds
     .in("fact_entities.kind", kinds);
   const m = new Map<string, { num: number; text: string | null }>();
   for (const r of (data ?? []) as { entity_id: string; num_value: number | string | null; text_value: string | null; display_value: string | null }[])
-    m.set(r.entity_id, { num: Number(r.num_value), text: r.text_value ?? r.display_value });
+    /* Lukuarvoisen attribuutin teksti = display_value ("2006"); esc_year-rivin text_value on kappaleen nimi. */
+    m.set(r.entity_id, { num: Number(r.num_value), text: r.num_value !== null ? r.display_value ?? r.text_value : r.text_value ?? r.display_value });
   return m;
 }
 
@@ -88,10 +89,12 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
     return [];
   }
 
-  const [syntyneet, ehto, rooli] = await Promise.all([
+  const enint = p.pool?.attrEnintaan;
+  const [syntyneet, ehto, rooli, rajaArvot] = await Promise.all([
     p.pool?.syntynytVahintaan ? attrKartta(sb, kinds, "birth") : null,
     p.pool?.ehto ? attrKartta(sb, kinds, p.pool.ehto.attrKey) : null,
     p.rooliAttr ? attrKartta(sb, kinds, p.rooliAttr) : null,
+    enint ? attrKartta(sb, kinds, enint.attrKey) : null,
   ]);
   const minVuosi = p.pool?.syntynytVahintaan;
   const vuosiOk = (id: string) => {
@@ -100,6 +103,11 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
     return !b || new Date(b.num * 1000).getUTCFullYear() >= minVuosi;
   };
   const ehtoOk = (id: string) => !p.pool?.ehto || ehto?.get(id)?.num === p.pool.ehto.num;
+  const enintOk = (id: string) => {
+    if (!enint) return true;
+    const v = rajaArvot?.get(id)?.num;
+    return v !== undefined && Number.isFinite(v) && v <= enint.max;
+  };
   const vain = p.pool?.vainNimet ? new Set(p.pool.vainNimet) : null;
   const pois = new Set(p.pool?.poisNimet ?? []);
   const nimiOk = (nimi: string) => (!vain || vain.has(nimi)) && !pois.has(nimi);
@@ -108,7 +116,7 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
   const tunn = p.pool?.tunnettuja;
   return (data as Rivi[])
     .filter((r) => r.fact_entities && (!maxProm || (r.fact_entities.prominence ?? 1) <= maxProm))
-    .filter((r) => vuosiOk(r.fact_entities!.id) && ehtoOk(r.fact_entities!.id) && nimiOk(r.fact_entities!.name))
+    .filter((r) => vuosiOk(r.fact_entities!.id) && ehtoOk(r.fact_entities!.id) && enintOk(r.fact_entities!.id) && nimiOk(r.fact_entities!.name))
     .map((r) => {
       const e = r.fact_entities!;
       const value = Number(r.num_value);

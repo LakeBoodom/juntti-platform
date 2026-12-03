@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
-import { JULKAISTUT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
+import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
 import { haeJarjestysKierros, haeJarjestysKohteet } from "@/lib/jarjesta/kierros";
 import { IKA_PAKAT, haeIkaPakka, type IkaPakka } from "@/lib/jarjesta/hub";
 import { getChainRound, getChainRoundByIds } from "@/lib/ikajarjestys";
@@ -24,7 +24,7 @@ export const dynamicParams = false;
 type Haku = Promise<Record<string, string | string[] | undefined>>;
 
 export function generateStaticParams() {
-  return [...IKA_PAKAT, ...JULKAISTUT].map((p) => ({ pakka: p.slug }));
+  return [...IKA_PAKAT, ...NAKYVAT].map((p) => ({ pakka: p.slug }));
 }
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<{ pakka: string }>; searchParams: Haku }): Promise<Metadata> {
