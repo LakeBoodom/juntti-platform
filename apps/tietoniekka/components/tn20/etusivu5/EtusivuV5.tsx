@@ -223,8 +223,28 @@ function Pelit({ p }: { p: D["pelit"] }) {
   );
 }
 
-function Promo1({ p }: { p: NonNullable<D["promo1"]> }) {
-  if (p.tila === "countdown") return <Juhlabanneri b={p} />;
+/* Juhlan lasten visa juhlabannerin alla (Heikki 5.12.2026): HubRivit-mallinen rivi, kuva 96 × 72 + lajimerkki + visan nimi. */
+function LastenJuhla({ l }: { l: NonNullable<D["lastenJuhla"]> }) {
+  return (
+    <a className="tn-es-ljn" href={l.href} data-tn-entry="etusivu:lapset-juhla">
+      <span className="tn-es-ljn-kuva">{l.kuva && <Kuva src={l.kuva} pos="72% 55%" luokka="tn-es-ljn-img" sizes="96px" />}</span>
+      <span className="tn-es-ljn-teksti">
+        <span className="tn-es-ljn-kicker">Lapsille · {l.ika.replace("-", "–")} v</span>
+        <span className="tn-es-ljn-h">{l.otsikko}</span>
+      </span>
+      <span className="tn-es-ljn-nuoli" aria-hidden="true">→</span>
+    </a>
+  );
+}
+
+function Promo1({ p, lapset }: { p: NonNullable<D["promo1"]>; lapset: D["lastenJuhla"] }) {
+  if (p.tila === "countdown")
+    return lapset ? (
+      <div className="tn-es-jb-ryhma">
+        <Juhlabanneri b={p} />
+        <LastenJuhla l={lapset} />
+      </div>
+    ) : <Juhlabanneri b={p} />;
   return (
     <div className="tn-es-promo-paikka" data-tn-entry="etusivu:promo1">
       <a className="tn-es-promo tn-es-promo--1" href={p.href}>
@@ -362,7 +382,7 @@ export default function EtusivuV5({ d }: { d: D }) {
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
       <Aiheet a={d.aiheet} />
       <Pelit p={d.pelit} />
-      {d.promo1 && <Promo1 p={d.promo1} />}
+      {d.promo1 && <Promo1 p={d.promo1} lapset={d.lastenJuhla} />}
       {d.juontajat.length > 0 && <Juontajat j={d.juontajat} />}
       {d.promo2 && <Promo2 p={d.promo2} />}
       <LapsetJaPaketit l={d.lapset} vp={d.visapaketit} />
