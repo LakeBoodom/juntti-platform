@@ -28,7 +28,7 @@ export type Palaute =
 
 export type VihjepeliAihe<K extends Kohde = Kohde> = {
   /** vihjepeli_vihjeet.aihe ja vihjepeli_pelit.aihe. */
-  avain: "maa" | "henkilo" | "kaupunki" | "elain";
+  avain: "maa" | "henkilo" | "kaupunki" | "elain" | "euroviisut";
   kohteet: K[];
   /** Päivän kohteen historia lasketaan tästä päivästä alkaen: sama päivä antaa aina saman kohteen. */
   julkaisu: string;

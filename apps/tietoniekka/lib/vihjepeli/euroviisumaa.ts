@@ -1,0 +1,21 @@
+// MIKÄ MAA? EUROVIISUT (Heikki 5.12.2026) — Mikä maa? -pelin Euroviisut-versio: päivän maa tunnistetaan sen
+// euroviisuhistoriasta. Sama pelinäkymä ja moottori kuin Mikä maa? -pelissä; vihjeet 1–3 ovat Euroviisu-faktoja
+// (euroviisut-vihjeet.json), 4 siluetti ja maanosa, 5 pääkaupunki tai lippu kuten Mikä maa? -pelissä.
+// Paikka alkuun vain Euroviisut-kokoelmassa (ei etusivulla eikä Karttapeleissä). Julkaistaan kokoelman kanssa
+// (EUROVIISUT_JULKAISTU); ennen sitä sivu aukeaa vain esikatselussa.
+// Selaimen ja palvelimen yhteinen: ei tuo maat.jsonia.
+
+import type { MaaPeli } from "./mikamaa";
+
+export const EV_SIVU = "/peli/mika-maa/euroviisut";
+
+export const EV_PELI: MaaPeli = {
+  nimi: "Mikä maa? Euroviisut",
+  sivu: EV_SIVU,
+  koti: { href: "/kokoelma/euroviisut", nimi: "Euroviisut", linkki: "Kaikki Euroviisut-pelit" },
+  eyebrow: "Euroviisut · päivän maa",
+  /* vihjepeli_pelit.aihe sallii vasta maa/henkilo/kaupunki/elain: tilasto kytketään julkaisussa (kannan muutos). */
+  tilastoAihe: null,
+  tallenne: "tn-mmev-",
+  seuraava: { slug: "mika-maa-euroviisut", koti: "euroviisut" },
+};

@@ -26,7 +26,7 @@ import { etaisyysPalaute } from "@/lib/vihjepeli/palaute/etaisyys";
 import { ARVAUKSIA, type Suunta } from "@/lib/vihjepeli/tyypit";
 import type { MaaKohde } from "@/lib/vihjepeli/aiheet/maa";
 import MikaMaaTunnus from "./MikaMaaTunnus";
-import { MM_KOTI, MM_NIMI, MM_SIVU, jakoteksti, lueTallenne, tallenneAvain, uusiSiemen, type MaaKierros, type MaaTallenne } from "@/lib/vihjepeli/mikamaa";
+import { MM_PELI, jakoteksti, lueTallenne, tallenneAvain, uusiSiemen, type MaaKierros, type MaaPeli, type MaaTallenne } from "@/lib/vihjepeli/mikamaa";
 
 const VIHJEITA = 5;
 /** Ohitettu arvaus (Heikki 7.11.: pelaajaa ei pakoteta arvaamaan): käyttää arvauksen ja avaa seuraavan vihjeen. */
@@ -52,12 +52,13 @@ function istunto(): string {
 }
 
 /** Tilasto (vihjepeli_pelit). Best-effort: epäonnistuminen ei näy pelaajalle. */
-async function tallenna(r: { siemen: string; kohde: string; paivan: boolean; arvaukset: string[]; oikein: boolean }) {
+async function tallenna(aihe: MaaPeli["tilastoAihe"], r: { siemen: string; kohde: string; paivan: boolean; arvaukset: string[]; oikein: boolean }) {
+  if (!aihe) return;
   try {
     const sb = getSupabase();
     if (!sb) return;
     await lisaaPelirivi(sb, "vihjepeli_pelit", {
-      aihe: "maa", siemen: r.siemen, kohde: r.kohde, paivan_kohde: r.paivan, arvaukset: r.arvaukset,
+      aihe, siemen: r.siemen, kohde: r.kohde, paivan_kohde: r.paivan, arvaukset: r.arvaukset,
       oikein: r.oikein, pisteet: pisteet(r.oikein ? r.arvaukset.length : null), session_id: istunto(),
     });
   } catch {
@@ -166,17 +167,17 @@ const SAANNOT: [OhjeKortti, OhjeKortti, OhjeKortti] = [
 /** ALOITUSSIVU (CD-paketti v0.2, 0a/0b; tiivistetty 8.11.): päivän vihje 1 otsikkona ja kysymys perään, tunnus, CTA ja
  *  Näin pelaat kolmessa kohdassa. Jos päivän maa on jo pelattu, CTA vie tulokseen. Otsikon koko lasketaan pisimmästä
  *  sanasta (KORTTISÄÄNTÖ). */
-function Aloitus({ paiva, vihje, pelattu, aloita }: { paiva: string; vihje: string; pelattu: boolean; aloita: () => void }) {
+function Aloitus({ peli, paiva, vihje, pelattu, aloita }: { peli: MaaPeli; paiva: string; vihje: string; pelattu: boolean; aloita: () => void }) {
   const pisin = Math.max(4, ...vihje.split(/[\s-]+/).map((w) => w.replace(/[.,:;]/g, "").length));
   return (
     <div className="mm-in-sivu" data-iho="tumma">
-      <Pelipalkki iho="tumma" peli={MM_NIMI} koti={MM_KOTI} />
+      <Pelipalkki iho="tumma" peli={peli.nimi} koti={peli.koti} />
       <main className="mm-in">
         <div className="mm-in-yla">
-          <span className="mm-in-eyebrow">Päivän maa · {paiva}</span>
+          <span className="mm-in-eyebrow">{peli.eyebrow} · {paiva}</span>
           <div className="mm-in-otsikko">
             <h1 className="mm-in-h1" data-pitka={vihje.length > 50 ? "" : undefined} style={{ "--mm-in-lw": pisin } as CSSProperties}>
-              {vihje} <span>{MM_NIMI}</span>
+              {vihje} <span>Mikä maa?</span>
             </h1>
           </div>
           <div className="mm-in-kuva">
@@ -192,7 +193,7 @@ function Aloitus({ paiva, vihje, pelattu, aloita }: { paiva: string; vihje: stri
   );
 }
 
-export default function VihjepeliClient({ k }: { k: MaaKierros }) {
+export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; peli?: MaaPeli }) {
   const [arvaukset, setArvaukset] = useState<string[]>([]);
   const [syote, setSyote] = useState("");
   const [lista, setLista] = useState(false);
@@ -214,10 +215,10 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
 
   // Päivän maa jo pelattu → tulos suoraan. Harjoituksessa luetaan päivän tulos jakoa varten (jos se on tältä päivältä).
   useEffect(() => {
-    const t = lueTallenne(k.iso);
+    const t = lueTallenne(k.iso, peli.tallenne);
     setPaivanTulos(t);
     if (!harjoitus && t && t.kohde === o.id && t.arvaukset.every((id) => id === OHITA || maat.has(id))) setArvaukset(t.arvaukset);
-  }, [k.iso, o.id, harjoitus, maat]);
+  }, [k.iso, o.id, harjoitus, maat, peli.tallenne]);
 
   const rivit: Rivi[] = useMemo(
     () =>
@@ -311,13 +312,13 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
     const t: MaaTallenne = { kohde: o.id, arvaukset: uudet, ratkesi: ratkesiNyt };
     if (!harjoitus) {
       try {
-        localStorage.setItem(tallenneAvain(k.iso), JSON.stringify(t));
+        localStorage.setItem(tallenneAvain(k.iso, peli.tallenne), JSON.stringify(t));
       } catch {
         // ei tallennusta selaimeen
       }
       setPaivanTulos(t);
     }
-    void tallenna({ siemen: k.harjoitus ?? k.iso, kohde: o.id, paivan: !harjoitus, arvaukset: uudet, oikein: t.ratkesi });
+    void tallenna(peli.tilastoAihe, { siemen: k.harjoitus ?? k.iso, kohde: o.id, paivan: !harjoitus, arvaukset: uudet, oikein: t.ratkesi });
     requestAnimationFrame(() => juuri.current?.scrollIntoView({ block: "start", behavior: liike }));
   };
 
@@ -343,7 +344,7 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
     }
   };
 
-  const uusiHarjoitus = () => location.assign(`${MM_SIVU}?kohde=${uusiSiemen()}`);
+  const uusiHarjoitus = () => location.assign(`${peli.sivu}?kohde=${uusiSiemen()}`);
 
   // ── Vihjeet ──
   const vihjeTeksti = (i: number) => (i < 3 ? k.vihjeet[i] : i === 4 && !o.lippuVihjeena ? `Pääkaupunki on ${o.paakaupunki}.` : null);
@@ -365,6 +366,7 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
   if (aloitus) {
     return (
       <Aloitus
+        peli={peli}
         paiva={k.paiva}
         vihje={k.vihjeet[0]}
         pelattu={valmis}
@@ -383,13 +385,13 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
     const n = arvaukset.length;
     const jakoTulos = paivanTulos;
     const jako = jakoTulos && typeof location !== "undefined"
-      ? { teksti: jakoteksti(jakoTulos), url: `${location.origin}${MM_SIVU}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` }
+      ? { teksti: jakoteksti(jakoTulos, peli.nimi), url: `${location.origin}${peli.sivu}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` }
       : null;
     /* Tulos (CD 8c/8d): desktopilla vasemmalla tulos, lokerot ja jako, oikealla paljastuskortti; mobiilissa tulos,
        paljastuskortti, jako. Sen alla yritykset, Pelaa seuraavaksi ja tekstilinkit (Arvo uusi maa ensimmäisenä). */
     return (
       <div className="mm" data-iho="tumma" ref={juuri}>
-        <Pelipalkki iho="tumma" peli={MM_NIMI} koti={MM_KOTI} />
+        <Pelipalkki iho="tumma" peli={peli.nimi} koti={peli.koti} />
         <main className="pk-tulos-ulko">
           <div className="pk-tulos mm-lopetus">
             <div className="mm-tulos-yla">
@@ -432,7 +434,7 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
                 </div>
               </section>
               {jako && (
-                <Jakoalue className="pk-tulos-jako mm-jako" id="pk-jako-h" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={MM_NIMI} />
+                <Jakoalue className="pk-tulos-jako mm-jako" id="pk-jako-h" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={peli.nimi} />
               )}
             </div>
             <section className="mm-polku" aria-labelledby="mm-polku-h">
@@ -469,8 +471,8 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
               <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
                 {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
               </button>
-              {harjoitus && <a href={MM_SIVU}>Päivän maa {k.paiva}</a>}
-              <a href={MM_KOTI.href}>Kaikki karttapelit</a>
+              {harjoitus && <a href={peli.sivu}>Päivän maa {k.paiva}</a>}
+              <a href={peli.koti.href}>{peli.koti.linkki}</a>
             </nav>
             {kaikki && (
               <section className="mm-kaikki" aria-labelledby="mm-kaikki-h">
@@ -484,7 +486,7 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
                 </ol>
               </section>
             )}
-            <SeuraavaPeli seuraavat={seuraavatPelit("mika-maa", "matkakohteet")} />
+            <SeuraavaPeli seuraavat={seuraavatPelit(peli.seuraava.slug, peli.seuraava.koti)} />
           </div>
         </main>
       </div>
@@ -523,11 +525,11 @@ export default function VihjepeliClient({ k }: { k: MaaKierros }) {
 
   return (
     <div className="mm" data-iho="tumma" ref={juuri}>
-      <Pelipalkki iho="tumma" peli={MM_NIMI} koti={MM_KOTI} tila={tila} pelissa paluuNuoli />
+      <Pelipalkki iho="tumma" peli={peli.nimi} koti={peli.koti} tila={tila} pelissa paluuNuoli />
       <div className="mm-main">
         {/* Ei otsikkoriviä (Heikki 8.11.): nimi ja yrityslaskuri ovat jo pelipalkissa, päiväys ei auta pelatessa, ja
             tiivis yläosa jättää mobiilissa tilaa näppäimistön yläpuolelle. */}
-        <h1 className="mm-sr">{MM_NIMI}</h1>
+        <h1 className="mm-sr">{peli.nimi}</h1>
         <div className="mm-lauta">
           {/* Vihjeet aikajärjestyksessä (Heikki 8.11.): käytetyt ylhäällä, siluetti niiden alla ja uusin alimpana, lähimpänä
               syötettä. Mobiilissa arvausrivit tulevat ennen vihjeitä, joten uusin vihje on aina suoraan syötteen yläpuolella. */}

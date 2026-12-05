@@ -1,0 +1,1139 @@
+{
+ "lahde": "Mikä maa? Euroviisut (Heikki 5.12.2026). Vihjeet kirjoitettu ja tarkistettu 5.12.2026 lähteistä (en.wikipedia: <Country> in the Eurovision Song Contest, kilpailuvuosien sivut). taso 1 = vaikein. vara = korvaava vihje.",
+ "maat": [
+  {
+   "k": "NLD",
+   "nimi": "Alankomaat",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Teach-In voitti 1975 kappaleella Ding-a-dong, vaikka esiintyi illan ensimmäisenä.",
+     "lahde": "https://en.wikipedia.org/wiki/Netherlands_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "The Common Linnets sijoittui 2014 toiseksi kappaleella Calm After the Storm.",
+     "lahde": "https://en.wikipedia.org/wiki/Netherlands_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Duncan Laurence voitti 2019 kappaleella Arcade.",
+     "lahde": "https://en.wikipedia.org/wiki/Netherlands_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Jäi semifinaaliin kahdeksana vuonna peräkkäin 2005–2012.",
+    "lahde": "https://en.wikipedia.org/wiki/Netherlands_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ALB",
+   "nimi": "Albania",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 2004 ja sijoittui heti seitsemänneksi Anjeza Shahinin kappaleella The Image of You.",
+     "lahde": "https://en.wikipedia.org/wiki/Albania_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Shkodra Elektronike sijoittui 2025 kahdeksanneksi kappaleella Zjerm.",
+     "lahde": "https://en.wikipedia.org/wiki/Albania_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Paras sijoitus vuoteen 2026 mennessä on Rona Nishliun viides sija 2012 kappaleella Suus.",
+     "lahde": "https://en.wikipedia.org/wiki/Albania_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Elhaida Dani voitti karsinnan kappaleella Diell, mutta esitti 2015 kisoissa kappaleen I'm Alive.",
+    "lahde": "https://en.wikipedia.org/wiki/Albania_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ARM",
+   "nimi": "Armenia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 2006 ja sijoittui heti kahdeksanneksi Andrén kappaleella Without Your Love.",
+     "lahde": "https://en.wikipedia.org/wiki/Armenia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Paras sijoitus vuoteen 2026 mennessä on neljäs, jonka saavuttivat Sirusho 2008 ja Aram Mp3 2014.",
+     "lahde": "https://en.wikipedia.org/wiki/Armenia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Rosa Linnin Snap (2022) nousi kisojen jälkeen Suomen radiosoittolistan ykköseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Snap_(Rosa_Linn_song)"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Ladaniva sijoittui 2024 kahdeksanneksi kappaleella Jako.",
+    "lahde": "https://en.wikipedia.org/wiki/Armenia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "AUS",
+   "nimi": "Australia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Esiintyi ensin 2014 väliaikanumerona, jossa Jessica Mauboy lauloi Sea of Flags.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Dami Im sijoittui 2016 toiseksi kappaleella Sound of Silence.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2016"
+    },
+    {
+     "taso": 3,
+     "teksti": "Kutsuttiin 2015 kertaluonteisesti juhlakilpailuun, mutta on kisannut joka vuosi vuoteen 2026 asti.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Kate Miller-Heidke lauloi 2019 Zero Gravityn heiluvan tangon nokassa.",
+    "lahde": "https://en.wikipedia.org/wiki/Zero_Gravity_(Kate_Miller-Heidke_song)"
+   }
+  },
+  {
+   "k": "AZE",
+   "nimi": "Azerbaidžan",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Sijoittui viiden parhaan joukkoon viitenä vuonna peräkkäin 2009–2013.",
+     "lahde": "https://en.wikipedia.org/wiki/Azerbaijan_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Farid Mammadov sijoittui 2013 toiseksi kappaleella Hold Me.",
+     "lahde": "https://en.wikipedia.org/wiki/Azerbaijan_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2011 Ell & Nikkin kappaleella Running Scared.",
+     "lahde": "https://en.wikipedia.org/wiki/Azerbaijan_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Aysel ja Arash sijoittuivat 2009 kolmansiksi kappaleella Always.",
+    "lahde": "https://en.wikipedia.org/wiki/Azerbaijan_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "BEL",
+   "nimi": "Belgia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Urban Trad sijoittui 2003 toiseksi kappaleella Sanomi, joka laulettiin keksityllä kielellä.",
+     "lahde": "https://en.wikipedia.org/wiki/Belgium_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Loïc Nottet sijoittui 2015 neljänneksi kappaleella Rhythm Inside.",
+     "lahde": "https://en.wikipedia.org/wiki/Belgium_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Sandra Kim voitti 1986 vain 13-vuotiaana kappaleella J'aime la vie.",
+     "lahde": "https://en.wikipedia.org/wiki/Belgium_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Blanche sijoittui 2017 neljänneksi kappaleella City Lights.",
+    "lahde": "https://en.wikipedia.org/wiki/Belgium_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "BIH",
+   "nimi": "Bosnia ja Hertsegovina",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Dino Merlin sijoittui 1999 seitsemänneksi ja 2011 kuudenneksi kappaleella Love in Rewind.",
+     "lahde": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Deen sijoittui 2004 yhdeksänneksi kappaleella In the Disco.",
+     "lahde": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Sijoittui 2006 kolmanneksi Hari Mata Harin kappaleella Lejla.",
+     "lahde": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Laka sijoittui 2008 kymmenenneksi kappaleella Pokušaj.",
+    "lahde": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "BGR",
+   "nimi": "Bulgaria",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Elitsa ja Stoyan veivät maan ensi kertaa finaaliin 2007 rumpuesityksellä Water.",
+     "lahde": "https://en.wikipedia.org/wiki/Water_(Elitsa_and_Stoyan_song)"
+    },
+    {
+     "taso": 2,
+     "teksti": "Kristian Kostov sijoittui 2017 toiseksi kappaleella Beautiful Mess.",
+     "lahde": "https://en.wikipedia.org/wiki/Bulgaria_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Dara toi maalle Euroviisuvoiton 2026 kappaleella Bangaranga.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2026"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Poli Genova sijoittui 2016 neljänneksi kappaleella If Love Was a Crime.",
+    "lahde": "https://en.wikipedia.org/wiki/Bulgaria_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ESP",
+   "nimi": "Espanja",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Jakoi voiton 1969 neljän maan kesken, kun Salomé päätyi tasapisteisiin kolmen muun kanssa.",
+     "lahde": "https://en.wikipedia.org/wiki/Spain_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Chanel sijoittui 2022 kolmanneksi kappaleella SloMo.",
+     "lahde": "https://en.wikipedia.org/wiki/Spain_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti ensimmäisen kerran 1968, kun Massiel lauloi kappaleen La, la, la.",
+     "lahde": "https://en.wikipedia.org/wiki/Spain_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Mocedades sijoittui 1973 toiseksi kappaleella Eres tú.",
+    "lahde": "https://en.wikipedia.org/wiki/Spain_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "GEO",
+   "nimi": "Georgia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Lähetti ensimmäisen kokonaan omankielisen kappaleensa vasta 2018: Iriao-yhtyeen For You.",
+     "lahde": "https://en.wikipedia.org/wiki/Georgia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Nina Sublatti sijoittui 2015 finaalissa 11:nneksi kappaleella Warrior.",
+     "lahde": "https://en.wikipedia.org/wiki/Georgia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti lasten Euroviisut ensimmäisenä maana neljä kertaa, neljännen kerran vuonna 2024.",
+     "lahde": "https://en.wikipedia.org/wiki/Georgia_in_the_Junior_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Paras sijoitus vuoteen 2026 mennessä on yhdeksäs: Sofia Nizharadze 2010 ja Eldrine 2011.",
+    "lahde": "https://en.wikipedia.org/wiki/Georgia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "IRL",
+   "nimi": "Irlanti",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Voitti kolmesti peräkkäin vuosina 1992–1994, mikä on kisojen ennätys.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Jedward sijoittui 2011 kahdeksanneksi kappaleella Lipstick.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Johnny Logan voitti esiintyjänä kahdesti, vuosina 1980 ja 1987.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Voitti ensimmäisen kerran 1970 Danan kappaleella All Kinds of Everything.",
+    "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ISL",
+   "nimi": "Islanti",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Paras sijoitus vuoteen 2025 mennessä on toinen sija, ja se on saavutettu kahdesti: 1999 ja 2009.",
+     "lahde": "https://en.wikipedia.org/wiki/Iceland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Hatari sijoittui 2019 kymmenenneksi kappaleella Hatrið mun sigra.",
+     "lahde": "https://en.wikipedia.org/wiki/Iceland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Ainoa Pohjoismaa, jolla ei ollut vuoteen 2025 mennessä yhtään Euroviisuvoittoa.",
+     "lahde": "https://en.wikipedia.org/wiki/Iceland_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Daði og Gagnamagnið valittiin 2020 kappaleella Think About Things, mutta kisat peruttiin.",
+    "lahde": "https://en.wikipedia.org/wiki/Iceland_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ISR",
+   "nimi": "Israel",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Voitti ensimmäisen kerran 1978 Izhar Cohenin ja Alphabetan kappaleella A-Ba-Ni-Bi.",
+     "lahde": "https://en.wikipedia.org/wiki/Israel_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Dana International voitti 1998 kappaleella Diva.",
+     "lahde": "https://en.wikipedia.org/wiki/Israel_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2018 Netan kappaleella Toy ja sai maan kaikkien aikojen suurimmat 529 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Israel_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Milk and Honey voitti 1979 kappaleella Hallelujah.",
+    "lahde": "https://en.wikipedia.org/wiki/Israel_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ITA",
+   "nimi": "Italia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Palasi kilpailuun 2011 yli vuosikymmenen tauon jälkeen ja sijoittui saman tien toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Mahmood sijoittui 2019 toiseksi kappaleella Soldi.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2021 Måneskinin kappaleella Zitti e buoni.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Il Volo sijoittui 2015 kolmanneksi kappaleella Grande amore.",
+    "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "AUT",
+   "nimi": "Itävalta",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Oli 2015 ensimmäinen isäntämaa, joka jäi finaalissa nollaan pisteeseen.",
+     "lahde": "https://en.wikipedia.org/wiki/Austria_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Cesár Sampson sijoittui 2018 kolmanneksi kappaleella Nobody but You.",
+     "lahde": "https://en.wikipedia.org/wiki/Austria_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2014, kun Conchita Wurst esitti kappaleen Rise Like a Phoenix.",
+     "lahde": "https://en.wikipedia.org/wiki/Austria_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 3,
+    "teksti": "Voitti 2025, kun JJ esitti kappaleen Wasted Love.",
+    "lahde": "https://en.wikipedia.org/wiki/Austria_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "GRC",
+   "nimi": "Kreikka",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Karsiutui semifinaalista ensimmäisen kerran vasta 2016, vaikka semifinaaleja oli ollut vuodesta 2004.",
+     "lahde": "https://en.wikipedia.org/wiki/Greece_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Voitti 2005 Helena Paparizoun kappaleella My Number One.",
+     "lahde": "https://en.wikipedia.org/wiki/Greece_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Isännöi vuoden 2006 kilpailun, jonka Lordi voitti kappaleella Hard Rock Hallelujah.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2006"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Sakis Rouvas sijoittui 2004 kolmanneksi kappaleella Shake It.",
+    "lahde": "https://en.wikipedia.org/wiki/Greece_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "HRV",
+   "nimi": "Kroatia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Sijoittui neljänneksi sekä 1996 että 1999, mikä oli paras tulos ennen vuotta 2024.",
+     "lahde": "https://en.wikipedia.org/wiki/Croatia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Jacques Houdek lauloi 2017 kappaletta My Friend vuorotellen rintaäänellä ja falsetissa.",
+     "lahde": "https://en.wikipedia.org/wiki/My_Friend_(Jacques_Houdek_song)"
+    },
+    {
+     "taso": 3,
+     "teksti": "Sijoittui 2024 toiseksi Baby Lasagnan kappaleella Rim Tim Tagi Dim.",
+     "lahde": "https://en.wikipedia.org/wiki/Croatia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Severina esitti 2006 kappaleen Moja štikla ja sijoittui finaalissa 12:nneksi.",
+    "lahde": "https://en.wikipedia.org/wiki/Croatia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "CYP",
+   "nimi": "Kypros",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Vuoteen 2025 mennessä eniten osallistumisia ilman yhtäkään voittoa.",
+     "lahde": "https://en.wikipedia.org/wiki/Cyprus_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Ivi Adamou esiintyi 2012 finaalissa kappaleella La La Love.",
+     "lahde": "https://en.wikipedia.org/wiki/Cyprus_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Eleni Foureira sijoittui 2018 toiseksi kappaleella Fuego.",
+     "lahde": "https://en.wikipedia.org/wiki/Cyprus_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Debytoi 1981 Island-yhtyeen kappaleella Monika ja sijoittui kuudenneksi.",
+    "lahde": "https://en.wikipedia.org/wiki/Cyprus_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "LVA",
+   "nimi": "Latvia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 2000 ja ylsi heti kolmanneksi Brainstormin kappaleella My Star.",
+     "lahde": "https://en.wikipedia.org/wiki/Latvia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Aminata sijoittui 2015 kuudenneksi kappaleella Love Injected.",
+     "lahde": "https://en.wikipedia.org/wiki/Latvia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Marie N toi maalle Euroviisuvoiton 2002 kappaleella I Wanna.",
+     "lahde": "https://en.wikipedia.org/wiki/Latvia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Tautumeitasin Bur man laimi oli 2025 maan ensimmäinen omakielinen kappale finaalissa.",
+    "lahde": "https://en.wikipedia.org/wiki/Latvia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "LTU",
+   "nimi": "Liettua",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 1994 ja jäi viimeiseksi ilman ainuttakaan pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Lithuania_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "The Roop sijoittui 2021 kahdeksanneksi kappaleella Discoteque.",
+     "lahde": "https://en.wikipedia.org/wiki/Lithuania_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "LT United sijoittui 2006 kuudenneksi kappaleella We Are the Winners.",
+     "lahde": "https://en.wikipedia.org/wiki/Lithuania_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Donny Montell sijoittui 2016 yhdeksänneksi kappaleella I've Been Waiting for This Night.",
+    "lahde": "https://en.wikipedia.org/wiki/Lithuania_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "LUX",
+   "nimi": "Luxemburg",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Nana Mouskouri sijoittui 1963 kahdeksanneksi kappaleella À force de prier.",
+     "lahde": "https://en.wikipedia.org/wiki/Luxembourg_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Oli poissa kisoista vuodesta 1994 ja palasi mukaan vasta vuonna 2024.",
+     "lahde": "https://en.wikipedia.org/wiki/Luxembourg_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "France Gall voitti 1965 kappaleella Poupée de cire, poupée de son.",
+     "lahde": "https://en.wikipedia.org/wiki/Luxembourg_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "k": "MLT",
+   "nimi": "Malta",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 1971 ja jäi kahtena ensimmäisenä vuotenaan viimeiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Malta_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Chiara sijoittui 2005 toiseksi kappaleella Angel.",
+     "lahde": "https://en.wikipedia.org/wiki/Malta_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Ira Losco sijoittui 2002 toiseksi kappaleella 7th Wonder.",
+     "lahde": "https://en.wikipedia.org/wiki/Malta_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Destiny sijoittui 2021 seitsemänneksi kappaleella Je me casse.",
+    "lahde": "https://en.wikipedia.org/wiki/Malta_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "MDA",
+   "nimi": "Moldova",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debyytissä 2005 lavalla rumpua soitti 52-vuotias Lidia Bejenaru.",
+     "lahde": "https://en.wikipedia.org/wiki/Boonika_bate_doba"
+    },
+    {
+     "taso": 2,
+     "teksti": "SunStroke Project sijoittui 2017 kolmanneksi kappaleella Hey Mamma.",
+     "lahde": "https://en.wikipedia.org/wiki/Moldova_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Saksofonisti Sergey Stepanov nousi 2010 netti-ilmiöksi nimellä Epic Sax Guy.",
+     "lahde": "https://en.wikipedia.org/wiki/Moldova_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Zdob și Zdub ja Advahovin veljekset sijoittuivat 2022 seitsemänsiksi kappaleella Trenulețul.",
+    "lahde": "https://en.wikipedia.org/wiki/Moldova_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "MCO",
+   "nimi": "Monaco",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Palasi kilpailuun vuosiksi 2004–2006, mutta ei päässyt kertaakaan finaaliin.",
+     "lahde": "https://en.wikipedia.org/wiki/Monaco_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Françoise Hardy esiintyi tämän maan edustajana 1963 kappaleella L'Amour s'en va.",
+     "lahde": "https://en.wikipedia.org/wiki/Monaco_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti ainoan kerran 1971 Séverinen kappaleella Un banc, un arbre, une rue.",
+     "lahde": "https://en.wikipedia.org/wiki/Monaco_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Lähetti 1969 kilpailuun 12-vuotiaan Jean Jacquesin, ensimmäisen alle teini-ikäisen esiintyjän.",
+    "lahde": "https://en.wikipedia.org/wiki/Monaco_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "MNE",
+   "nimi": "Montenegro",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Pääsi finaaliin ensimmäisen kerran 2014 Sergej Ćetkovićin kappaleella Moj svijet.",
+     "lahde": "https://en.wikipedia.org/wiki/Montenegro_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Rambo Amadeus esitti 2012 kappaleen Euro Neuro, joka karsiutui semifinaalissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Montenegro_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Paras sijoitus vuoteen 2026 mennessä on Knezin 13. sija kappaleella Adio vuonna 2015.",
+     "lahde": "https://en.wikipedia.org/wiki/Montenegro_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Nina Žižić jäi 2025 semifinaalissa viimeiseksi, ensimmäistä kertaa maan historiassa.",
+    "lahde": "https://en.wikipedia.org/wiki/Montenegro_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "NOR",
+   "nimi": "Norja",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Jahn Teigen sai 1978 nolla pistettä kappaleella Mil etter mil.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Keiino sijoittui 2019 kuudenneksi kappaleella Spirit in the Sky.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Alexander Rybak voitti 2009 kappaleella Fairytale.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Wig Wam sijoittui 2005 yhdeksänneksi kappaleella In My Dreams.",
+    "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "MKD",
+   "nimi": "Pohjois-Makedonia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Ensimmäinen yritys karsiutui 1996 esikarsinnassa, joka käytiin pelkkien äänitteiden perusteella.",
+     "lahde": "https://en.wikipedia.org/wiki/North_Macedonia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Toše Proeski esitti 2004 kappaleen Life ja sijoittui finaalissa 14:nneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/North_Macedonia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Tamara Todevska voitti 2019 tuomariston äänet kappaleella Proud ja sijoittui seitsemänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/North_Macedonia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Elena Risteska sijoittui 2006 kahdenneksitoista kappaleella Ninanajna.",
+    "lahde": "https://en.wikipedia.org/wiki/North_Macedonia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "PRT",
+   "nimi": "Portugali",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 1964 ja jäi ensimmäisellä kerrallaan viimeiseksi ilman ainuttakaan pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Portugal_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Mimicat esiintyi 2023 finaalissa kappaleella Ai coração.",
+     "lahde": "https://en.wikipedia.org/wiki/Portugal_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2017 Salvador Sobralin kappaleella Amar pelos dois.",
+     "lahde": "https://en.wikipedia.org/wiki/Portugal_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Sai ensimmäisen voittonsa vasta 49. osallistumiskerrallaan.",
+    "lahde": "https://en.wikipedia.org/wiki/Portugal_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "POL",
+   "nimi": "Puola",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Justyna Steczkowska edusti maata 1995 ja uudelleen 30 vuotta myöhemmin kappaleella Gaja.",
+     "lahde": "https://en.wikipedia.org/wiki/Poland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Michał Szpak sijoittui 2016 kahdeksanneksi kappaleella Color of Your Life.",
+     "lahde": "https://en.wikipedia.org/wiki/Poland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Edyta Górniak sijoittui maan debyytissä 1994 toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Poland_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Ich Troje sijoittui 2003 seitsemänneksi kappaleella Keine Grenzen – Żadnych granic.",
+    "lahde": "https://en.wikipedia.org/wiki/Poland_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "FRA",
+   "nimi": "Ranska",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Twin Twin jäi 2014 viimeiseksi kahdella pisteellä kappaleella Moustache.",
+     "lahde": "https://en.wikipedia.org/wiki/France_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Patricia Kaas sijoittui 2009 kahdeksanneksi kappaleella Et s'il fallait le faire.",
+     "lahde": "https://en.wikipedia.org/wiki/France_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Barbara Pravi sijoittui 2021 toiseksi kappaleella Voilà.",
+     "lahde": "https://en.wikipedia.org/wiki/France_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Amir sijoittui 2016 kuudenneksi kappaleella J'ai cherché.",
+    "lahde": "https://en.wikipedia.org/wiki/France_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "ROU",
+   "nimi": "Romania",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Luminița Anghelin taustabändi rummutti 2005 öljytynnyreitä ja suihkutti lavalle kipinöitä.",
+     "lahde": "https://en.wikipedia.org/wiki/Let_Me_Try_(Luminița_Anghel_and_Sistem_song)"
+    },
+    {
+     "taso": 2,
+     "teksti": "Paula Seling ja Ovi sijoittuivat 2010 kolmansiksi kappaleella Playing with Fire.",
+     "lahde": "https://en.wikipedia.org/wiki/Romania_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Mihai Trăistariun vuoden 2006 viisu Tornerò nousi Suomen listalla kymmenen joukkoon.",
+     "lahde": "https://en.wikipedia.org/wiki/Romania_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Ilinca ja Alex Florea jodlasivat 2017 seitsemänsiksi.",
+    "lahde": "https://en.wikipedia.org/wiki/Romania_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "SWE",
+   "nimi": "Ruotsi",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Voitti 1999 Charlotte Nilssonin kappaleella Take Me to Your Heaven.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Loreen voitti 2012 kappaleella Euphoria ja uudelleen 2023 kappaleella Tattoo.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 1974, kun ABBA esitti kappaleen Waterloo.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Måns Zelmerlöw voitti 2015 kappaleella Heroes.",
+    "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "DEU",
+   "nimi": "Saksa",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Ann Sophie sai 2015 nolla pistettä kappaleella Black Smoke.",
+     "lahde": "https://en.wikipedia.org/wiki/Germany_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Nicole voitti 1982 kappaleella Ein bißchen Frieden.",
+     "lahde": "https://en.wikipedia.org/wiki/Germany_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Lena voitti 2010 kappaleella Satellite.",
+     "lahde": "https://en.wikipedia.org/wiki/Germany_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "k": "SMR",
+   "nimi": "San Marino",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Valentina Monetta edusti maata neljästi: 2012, 2013, 2014 ja 2017.",
+     "lahde": "https://en.wikipedia.org/wiki/San_Marino_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Senhit ja räppäri Flo Rida esittivät 2021 kappaleen Adrenalina ja pääsivät finaaliin.",
+     "lahde": "https://en.wikipedia.org/wiki/San_Marino_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Eiffel 65 -yhtyeen perustaja Gabry Ponte edusti maata 2025 kappaleella Tutta l'Italia.",
+     "lahde": "https://en.wikipedia.org/wiki/Gabry_Ponte"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Paras sijoitus vuoteen 2026 mennessä on Serhatin 19. sija 2019 kappaleella Say Na Na Na.",
+    "lahde": "https://en.wikipedia.org/wiki/San_Marino_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "SRB",
+   "nimi": "Serbia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Sijoittui kolmanneksi 2012 Željko Joksimovićin kappaleella Nije ljubav stvar.",
+     "lahde": "https://en.wikipedia.org/wiki/Serbia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Konstrakta sijoittui 2022 viidenneksi kappaleella In corpore sano.",
+     "lahde": "https://en.wikipedia.org/wiki/Serbia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2007 heti ensimmäisellä osallistumiskerrallaan Marija Šerifovićin kappaleella Molitva.",
+     "lahde": "https://en.wikipedia.org/wiki/Serbia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Bojana Stamenov sijoittui 2015 kymmenenneksi kappaleella Beauty Never Lies.",
+    "lahde": "https://en.wikipedia.org/wiki/Serbia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "SVN",
+   "nimi": "Slovenia",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Paras sijoitus vuoteen 2025 mennessä on seitsemäs: Darja Švajger 1995 ja Nuša Derenda 2001.",
+     "lahde": "https://en.wikipedia.org/wiki/Slovenia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Maraaya sijoittui 2015 finaalissa 14:nneksi kappaleella Here for You.",
+     "lahde": "https://en.wikipedia.org/wiki/Slovenia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Joker Out -yhtye esitti 2023 kappaleen Carpe Diem ja pääsi finaaliin.",
+     "lahde": "https://en.wikipedia.org/wiki/Slovenia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Zala Kralj ja Gašper Šantl saivat 2019 kappaleella Sebi 105 pistettä, finaaliennätyksen vuoteen 2025 asti.",
+    "lahde": "https://en.wikipedia.org/wiki/Slovenia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "CHE",
+   "nimi": "Sveitsi",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Luca Hänni sijoittui 2019 neljänneksi kappaleella She Got Me.",
+     "lahde": "https://en.wikipedia.org/wiki/Switzerland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Céline Dion voitti tämän maan edustajana 1988 kappaleella Ne partez pas sans moi.",
+     "lahde": "https://en.wikipedia.org/wiki/Switzerland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2024, kun Nemo esitti kappaleen The Code.",
+     "lahde": "https://en.wikipedia.org/wiki/Switzerland_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Voitti kaikkien aikojen ensimmäisen kilpailun 1956 Lys Assian kappaleella Refrain.",
+    "lahde": "https://en.wikipedia.org/wiki/Switzerland_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "DNK",
+   "nimi": "Tanska",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debyyttivuonna 1957 laulajapari suuteli lavalla 11 sekuntia, mikä herätti paheksuntaa.",
+     "lahde": "https://en.wikipedia.org/wiki/Denmark_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Emmelie de Forest voitti 2013 kappaleella Only Teardrops.",
+     "lahde": "https://en.wikipedia.org/wiki/Denmark_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Olsen Brothers voitti 2000 kappaleella Fly on the Wings of Love.",
+     "lahde": "https://en.wikipedia.org/wiki/Denmark_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Voitti ensimmäisen kerran 1963 kappaleella Dansevise.",
+    "lahde": "https://en.wikipedia.org/wiki/Denmark_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "TUR",
+   "nimi": "Turkki",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Jäi 1987 viimeiseksi ilman ainuttakaan pistettä, kun Seyyal Taner esiintyi Lokomotif-yhtyeen kanssa.",
+     "lahde": "https://en.wikipedia.org/wiki/Turkey_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "maNga sijoittui 2010 toiseksi kappaleella We Could Be the Same.",
+     "lahde": "https://en.wikipedia.org/wiki/Turkey_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 2003 Sertab Erenerin kappaleella Everyway That I Can.",
+     "lahde": "https://en.wikipedia.org/wiki/Turkey_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Hadise sijoittui 2009 neljänneksi kappaleella Düm Tek Tek.",
+    "lahde": "https://en.wikipedia.org/wiki/Turkey_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "CZE",
+   "nimi": "Tšekki",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Gipsy.cz jäi 2009 semifinaalissa viimeiseksi ilman ainuttakaan pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Czech_Republic_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Vesna sijoittui 2023 kymmenenneksi kappaleella My Sister's Crown.",
+     "lahde": "https://en.wikipedia.org/wiki/Czech_Republic_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Mikolas Josef sijoittui 2018 kuudenneksi kappaleella Lie to Me.",
+     "lahde": "https://en.wikipedia.org/wiki/Czech_Republic_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Pääsi ensimmäistä kertaa finaaliin 2016, kun Gabriela Gunčíková lauloi I Stand.",
+    "lahde": "https://en.wikipedia.org/wiki/Czech_Republic_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "UKR",
+   "nimi": "Ukraina",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "On vuoteen 2026 mennessä ainoa maa, joka on aina selvinnyt semifinaalista finaaliin.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2026"
+    },
+    {
+     "taso": 2,
+     "teksti": "Verka Serduchka sijoittui 2007 toiseksi kappaleella Dancing Lasha Tumbai.",
+     "lahde": "https://en.wikipedia.org/wiki/Ukraine_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Ruslana toi maalle Euroviisuvoiton 2004 kappaleella Wild Dances.",
+     "lahde": "https://en.wikipedia.org/wiki/Ukraine_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Go_A sijoittui 2021 viidenneksi kappaleella Shum.",
+    "lahde": "https://en.wikipedia.org/wiki/Ukraine_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "HUN",
+   "nimi": "Unkari",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Debytoi 1994 ja ylsi Friderika Bayerin voimin heti neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Hungary_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "ByeAlex sijoittui 2013 kymmenenneksi kappaleella Kedvesem.",
+     "lahde": "https://en.wikipedia.org/wiki/Hungary_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Joci Pápai sijoittui 2017 kahdeksanneksi kappaleella Origo.",
+     "lahde": "https://en.wikipedia.org/wiki/Hungary_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Magdi Rúzsa sijoittui Helsingin kisoissa 2007 yhdeksänneksi kappaleella Unsubstantial Blues.",
+    "lahde": "https://en.wikipedia.org/wiki/Hungary_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "EST",
+   "nimi": "Viro",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Ines sijoittui vuonna 2000 neljänneksi kappaleella Once in a Lifetime.",
+     "lahde": "https://en.wikipedia.org/wiki/Estonia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Tommy Cash sijoittui 2025 kolmanneksi kappaleella Espresso Macchiato.",
+     "lahde": "https://en.wikipedia.org/wiki/Estonia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Tanel Padar, Dave Benton ja 2XL voittivat 2001 kappaleella Everybody.",
+     "lahde": "https://en.wikipedia.org/wiki/Estonia_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 2,
+    "teksti": "Elina Born ja Stig Rästa sijoittuivat 2015 seitsemänsiksi kappaleella Goodbye to Yesterday.",
+    "lahde": "https://en.wikipedia.org/wiki/Estonia_in_the_Eurovision_Song_Contest"
+   }
+  },
+  {
+   "k": "GBR",
+   "nimi": "Yhdistynyt kuningaskunta",
+   "vihjeet": [
+    {
+     "taso": 1,
+     "teksti": "Jemini sai 2003 nolla pistettä kappaleella Cry Baby.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 2,
+     "teksti": "Sam Ryder sijoittui 2022 toiseksi kappaleella Space Man.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "taso": 3,
+     "teksti": "Voitti 1997 Katrina and the Wavesin kappaleella Love Shine a Light.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    }
+   ],
+   "vara": {
+    "taso": 1,
+    "teksti": "Sijoittunut toiseksi ennätykselliset 16 kertaa vuoteen 2025 mennessä.",
+    "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+   }
+  }
+ ]
+}

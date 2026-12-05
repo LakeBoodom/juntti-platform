@@ -9,6 +9,7 @@ import { getSupabase } from "../supabase";
 import { harjoitusKohde, paivanKohde } from "./arvonta";
 import { MAA_AIHE, MAA_JULKAISU, MAAT, maaTaysi } from "./aiheet/maa";
 import type { MaaKierros } from "./mikamaa";
+import { EV_AIHE, EV_KOHTEET, EV_VIHJEET } from "./aiheet/euroviisut";
 
 type Rivi = { kohde: string; taso: number; teksti: string };
 
@@ -59,4 +60,16 @@ export async function maaKierros(iso: string, siemen: string | null): Promise<Ma
   if (!oikea || !v[oikea.id]) return null;
   const [, kk, pv] = iso.split("-").map(Number);
   return { iso, paiva: `${pv}.${kk}.`, harjoitus: siemen, oikea, vihjeet: v[oikea.id], kohteet: MAAT };
+}
+
+/** MIKÄ MAA? EUROVIISUT: päivän tai arvottu maa Euroviisu-vihjeillä (vihjeet tiedostossa, ks. aiheet/euroviisut.ts).
+ *  Kohteet = Euroviisuihin osallistuneet maat (täydennyslista ja etäisyydet). */
+export function euroviisuKierros(iso: string, siemen: string | null): MaaKierros | null {
+  if (!Object.keys(EV_VIHJEET).length) return null;
+  const paivan = paivanKohde(EV_AIHE, iso);
+  const kohde = siemen ? harjoitusKohde(EV_AIHE, iso, siemen, paivan.id) : paivan;
+  const oikea = kohde && maaTaysi(kohde.id);
+  if (!oikea || !EV_VIHJEET[oikea.id]) return null;
+  const [, kk, pv] = iso.split("-").map(Number);
+  return { iso, paiva: `${pv}.${kk}.`, harjoitus: siemen, oikea, vihjeet: EV_VIHJEET[oikea.id], kohteet: EV_KOHTEET };
 }

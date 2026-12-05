@@ -45,7 +45,7 @@ import { VPK_JAKONIMI, VPK_KOUKKU } from "@/lib/vaalipiiriketju";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { onHenkilokuva } from "@/lib/jakokuvat";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
-import { maaKierros } from "@/lib/vihjepeli/data";
+import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
 
 export const runtime = "nodejs";
@@ -671,6 +671,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
     const p = url.searchParams.get("p");
     const k = await maaKierros(p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : helsinginPaiva().iso, null);
     vastaus = await pelisivunEsikatselu({ nimi: "Mikä maa?", muoto: "vihjepeli", kuva: "/20/mika-maa/tunnus.webp", accent: "#B4532A", lause: k?.vihjeet[0] });
+  } else if (tyyppi === "sivu" && avain === "mika-maa-euroviisut") {
+    /* Mikä maa? Euroviisut (Heikki 5.12.2026): kuten Mikä maa?, lause = päivän Euroviisu-vihje 1. */
+    const p = url.searchParams.get("p");
+    const k = euroviisuKierros(p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : helsinginPaiva().iso, null);
+    vastaus = await pelisivunEsikatselu({ nimi: "Mikä maa? Euroviisut", muoto: "vihjepeli", kuva: "/20/mika-maa/tunnus.webp", accent: "#B4532A", lause: k?.vihjeet[0] });
   } else if (tyyppi === "sivu" && PELISIVUT[avain]) {
     vastaus = await pelisivunEsikatselu(PELISIVUT[avain]);
   } else if (tyyppi === "sivu" && SIVUT[avain]) {

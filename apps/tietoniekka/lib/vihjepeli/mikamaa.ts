@@ -13,6 +13,27 @@ export const MM_NIMI = "Mikä maa?";
 export const MM_SIVU = "/peli/mika-maa";
 export const MM_KOTI = { href: "/peli/karttapelit", nimi: "Karttapelit" };
 
+/** Pelin versio pelinäkymälle: Mikä maa? ja sen aihevariantit (Euroviisut, Heikki 5.12.2026) käyttävät samaa näkymää. */
+export type MaaPeli = {
+  /** Pelin nimi pelipalkissa ja jaossa ("Mikä maa? Euroviisut"). */
+  nimi: string;
+  sivu: string;
+  koti: { href: string; nimi: string; linkki: string };
+  /** Aloitussivun yläotsikko ennen päivämäärää. */
+  eyebrow: string;
+  /** vihjepeli_pelit.aihe; null = ei tilastoa (aihe ei vielä kannan sallimissa arvoissa). */
+  tilastoAihe: "maa" | null;
+  /** Päivän tuloksen localStorage-avaimen etuliite. */
+  tallenne: string;
+  /** "Pelaa seuraavaksi": nykyisen pelin slug ja kokoelma, jonka pelit ensin. */
+  seuraava: { slug: string; koti: string };
+};
+
+export const MM_PELI: MaaPeli = {
+  nimi: MM_NIMI, sivu: MM_SIVU, koti: { ...MM_KOTI, linkki: "Kaikki karttapelit" }, eyebrow: "Päivän maa",
+  tilastoAihe: "maa", tallenne: "tn-mm-", seuraava: { slug: "mika-maa", koti: "matkakohteet" },
+};
+
 /** Kierros palvelimelta pelinäkymälle. vihjeet = tasot 1–3 (null: tarkistettuja vihjeitä ei vielä ole). */
 export type MaaKierros = {
   iso: string;
@@ -27,11 +48,11 @@ export type MaaKierros = {
 
 /** Päivän maan tulos selaimessa ("jo pelattu"). arvaukset = maiden tunnukset järjestyksessä. */
 export type MaaTallenne = { kohde: string; arvaukset: string[]; ratkesi: boolean };
-export const tallenneAvain = (iso: string) => `tn-mm-${iso}`;
+export const tallenneAvain = (iso: string, etuliite = MM_PELI.tallenne) => `${etuliite}${iso}`;
 
-export function lueTallenne(iso: string): MaaTallenne | null {
+export function lueTallenne(iso: string, etuliite = MM_PELI.tallenne): MaaTallenne | null {
   try {
-    const v = JSON.parse(localStorage.getItem(tallenneAvain(iso)) ?? "null");
+    const v = JSON.parse(localStorage.getItem(tallenneAvain(iso, etuliite)) ?? "null");
     const ok = v && typeof v.kohde === "string" && typeof v.ratkesi === "boolean" && Array.isArray(v.arvaukset) &&
       v.arvaukset.length >= 1 && v.arvaukset.length <= ARVAUKSIA && v.arvaukset.every((x: unknown) => typeof x === "string");
     return ok ? (v as MaaTallenne) : null;
@@ -41,9 +62,9 @@ export function lueTallenne(iso: string): MaaTallenne | null {
 }
 
 /** Jakotekstit v4: "Mikä maa?: sain oikein kolmannella yrityksellä. Kokeile itse:" (Heikki 8.11.: ei "arvasin"). */
-export function jakoteksti(t: Pick<MaaTallenne, "arvaukset" | "ratkesi">): string {
+export function jakoteksti(t: Pick<MaaTallenne, "arvaukset" | "ratkesi">, nimi = MM_NIMI): string {
   return tulosjakoteksti(
-    MM_NIMI,
+    nimi,
     t.ratkesi ? `sain oikein ${jarjestysluvulla(t.arvaukset.length)} yrityksellä` : "en saanut oikein kuudella yrityksellä" /* ARVAUKSIA = 6 */,
   );
 }
