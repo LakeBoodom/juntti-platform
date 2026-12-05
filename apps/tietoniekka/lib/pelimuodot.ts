@@ -77,6 +77,9 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Suomen kaupungit -megavisa — entisen Kaupungit-sivun nosto (runko vaihe 3, 20.10.2026). Rekisteri on staattinen,
      joten kuvauksissa ei ole kysymysmääriä (Heikki 20.10.: luvut datasta) — määrä näkyy megan omalla sivulla. */
   { slug: "mega-suomen-kaupungit", nimi: "Megavisa: Suomen kaupungit", ikoni: "jarjestys", kuvaus: "Suomen kaupungit yhdessä pelihetkessä.", href: "/peli?mega=suomen-kaupungit-mega", tila: "pelattava", serves: ["kaupungit"], kuva: { src: "/20/pelit/k/megavisat.webp" } },
+  /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
+     Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
+  { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Laita järjestykseen -pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
      (runko vaihe 3, 20.10.2026: Vaalit-hubin pakkakortit → V6). */
   /* Esikatselupakat (Euroviisut) mukana julkaisemattomina: vain oman kokoelmansa sivulla. */
@@ -94,8 +97,6 @@ export const PELIMUODOT: Pelimuoto[] = [
   })),
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
-  /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa. */
-  { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
