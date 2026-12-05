@@ -91,11 +91,16 @@ export default function KaksiTottaClient({
     else if (i > 0) vaitteetRef.current?.querySelector<HTMLElement>(".kt-vaite")?.focus({ preventScroll: true });
   }, [auki, i, vaihe]);
 
-  // Etenemisnappi näkyviin, jos oikaisu työnsi sen alareunan yli (pieni ruutu, pitkät väitteet).
+  // Oikaisu näkyviin: alareunaan tarttuva nappirivi peittää pienellä ruudulla (375 × 667, pitkät väitteet) tarun
+  // oikean version, joten vieritetään se rivin yläpuolelle.
   useLayoutEffect(() => {
     if (!auki) return;
-    const b = seuraavaRef.current?.getBoundingClientRect();
-    if (b && b.bottom > window.innerHeight) window.scrollBy({ top: b.bottom - window.innerHeight + 16, behavior: "smooth" });
+    const oikaisu = document.querySelector<HTMLElement>(".kt-vaite.taru .kt-oikaisu");
+    const ala = document.querySelector<HTMLElement>(".kt-ala");
+    if (!oikaisu || !ala) return;
+    const raja = window.innerHeight - ala.offsetHeight;
+    const yli = oikaisu.getBoundingClientRect().bottom + 12 - raja;
+    if (yli > 0) window.scrollBy({ top: yli, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [auki]);
 
   const [origin, setOrigin] = useState<string | null>(null);
