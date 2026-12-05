@@ -17,6 +17,7 @@ import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { listaaVisapaketit, landinginPaketit, ajankohtainen, kauttaJaljella, korttiHref, paketinKorttinimi } from "@/lib/visapaketit";
 import { JUHLAT_KOKOELMA, pvm, juhlaKalenteri, paavisa, paiviaValissa, vpLyhyt, type Esiintyma } from "@/lib/juhlat";
 import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
+import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { COLLECTION_LABEL, resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
 
@@ -208,6 +209,16 @@ export async function haeEtusivu(opts: {
       };
     }
   }
+  /* Juhlan lasten visa juhlabannerin alle (lib/lapset/juhlanostot.ts, Heikki 5.12.2026). */
+  let lastenJuhla: { href: string; otsikko: string; kuva: string | null; ika: "4-7" | "8-12" } | null = null;
+  const ljn = promo1?.tila === "countdown" && lahin && lapsetNakyvissa() ? LASTEN_JUHLANOSTOT[lahin.slug] : undefined;
+  if (ljn) {
+    const { data: lv } = await sb.from("quizzes").select("slug, title, display_title, image_url, status").eq("slug", ljn.visa).maybeSingle();
+    const v = lv as { slug: string; title: string; display_title: string | null; image_url: string | null; status: string } | null;
+    if (v && (v.status === "published" || !TUOTANTO)) {
+      lastenJuhla = { href: `/visa/${v.slug}`, otsikko: v.display_title ?? v.title, kuva: v.image_url, ika: ljn.ika };
+    }
+  }
   if (!promo1) {
     // Rotaatiopooli: admin-promot (etusivu_promot, paino) + pelatuimmat + uusimmat visat. Henkilö- ja juhlavisat pois.
     // Vakaa järjestys (lib/vakaaJarjestys.ts): tasatilanteet suosiossa ja julkaisuajassa id:n mukaan, ei kannan järjestyksessä.
@@ -297,6 +308,7 @@ export async function haeEtusivu(opts: {
     aiheet: { kicker: `${visat} visaa · ${aiheet.length} kokoelmaa`, tiilet: aiheet },
     pelit: { kicker: `${pelimuotoja} pelimuotoa`, ryhmat },
     promo1,
+    lastenJuhla,
     juontajat,
     promo2: PROMO2_OOTKO.nakyvissa ? PROMO2_OOTKO : null,
     lapset: lapsetNakyvissa() ? { href: LAPSET_SIVU } : null,
