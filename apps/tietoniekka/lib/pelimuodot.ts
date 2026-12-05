@@ -80,6 +80,9 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
+  /* Kaksi totta, yksi tarua (Heikki 5.12.2026): Euroviisut ensin, vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
+     Oma kuva tulee ennen julkaisua (siihen asti ikoni). */
+  { slug: "kaksi-totta-euroviisut", nimi: "Kaksi totta, yksi tarua: Euroviisut", ikoni: "kumpi", kuvaus: "Kolme väitettä Euroviisuista, yksi on tarua.", href: "/peli/kaksi-totta/euroviisut", tila: "pelattava", serves: ["euroviisut"], julkaistu: EUROVIISUT_JULKAISTU },
   /* Laita järjestykseen -pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
      (runko vaihe 3, 20.10.2026: Vaalit-hubin pakkakortit → V6). */
   /* Esikatselupakat (Euroviisut) mukana julkaisemattomina: vain oman kokoelmansa sivulla. */

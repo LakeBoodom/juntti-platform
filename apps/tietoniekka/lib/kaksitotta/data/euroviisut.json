@@ -1,0 +1,2280 @@
+{
+ "aiheet": [
+  {
+   "id": "lordi",
+   "nimi": "Lordi",
+   "tarkenne": "Suomi 2006",
+   "liittyy": [
+    "silvia-night"
+   ],
+   "faktat": [
+    {
+     "id": "lordi-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 1,
+     "tosi": "Lordi voitti Euroviisut 2006 Ateenassa.",
+     "taru": "Lordi voitti Euroviisut 2006 Riiassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Hard_Rock_Hallelujah"
+    },
+    {
+     "id": "lordi-pisteet",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Lordi keräsi Euroviisujen 2006 finaalissa 292 pistettä.",
+     "taru": "Lordi keräsi Euroviisujen 2006 finaalissa 318 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Hard_Rock_Hallelujah"
+    },
+    {
+     "id": "lordi-ennatys",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Lordin pistemäärä oli voittohetkellä Euroviisujen kaikkien aikojen ennätys.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Hard_Rock_Hallelujah"
+    },
+    {
+     "id": "lordi-semi",
+     "ryhma": "pisteet",
+     "taso": 3,
+     "tosi": "Lordi sai semifinaalissa täsmälleen yhtä monta pistettä kuin finaalissa.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Hard_Rock_Hallelujah"
+    },
+    {
+     "id": "lordi-aukio",
+     "ryhma": "rovaniemi",
+     "taso": 2,
+     "tosi": "Rovaniemen Sampoaukio nimettiin Lordin aukioksi vuonna 2006.",
+     "taru": "Rovaniemen Sampoaukio nimettiin Lordin aukioksi vuonna 2016.",
+     "lahde": "https://en.wikipedia.org/wiki/Lordi%27s_Square"
+    },
+    {
+     "id": "lordi-kirves",
+     "ryhma": "lavashow",
+     "taso": 2,
+     "tosi": "Mr. Lordi heilutti euroviisulavalla kaksiteräistä taistelukirvestä.",
+     "taru": "Mr. Lordi heilutti euroviisulavalla sähköistä moottorisahaa.",
+     "lahde": "https://en.wikipedia.org/wiki/Hard_Rock_Hallelujah"
+    }
+   ]
+  },
+  {
+   "id": "kaarija",
+   "nimi": "Käärijä",
+   "tarkenne": "Suomi 2023",
+   "faktat": [
+    {
+     "id": "kaarija-sija",
+     "ryhma": "sija",
+     "taso": 1,
+     "tosi": "Käärijä sijoittui Euroviisuissa 2023 toiseksi.",
+     "taru": "Käärijä sijoittui Euroviisuissa 2023 kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2023"
+    },
+    {
+     "id": "kaarija-pisteet",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Käärijä keräsi Liverpoolin finaalissa yhteensä 526 pistettä.",
+     "taru": "Käärijä keräsi Liverpoolin finaalissa yhteensä 486 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2023"
+    },
+    {
+     "id": "kaarija-yleiso",
+     "ryhma": "aanestys",
+     "taso": 1,
+     "tosi": "Käärijä voitti Liverpoolin finaalin yleisöäänestyksen.",
+     "taru": "Käärijä voitti Liverpoolin finaalin raatiäänestyksen.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2023"
+    },
+    {
+     "id": "kaarija-nimi",
+     "ryhma": "nimi",
+     "taso": 2,
+     "tosi": "Käärijän oikea nimi on Jere Pöyhönen.",
+     "taru": "Käärijän oikea nimi on Jere Pöllänen.",
+     "lahde": "https://en.wikipedia.org/wiki/K%C3%A4%C3%A4rij%C3%A4"
+    },
+    {
+     "id": "kaarija-bolero",
+     "ryhma": "asu",
+     "taso": 1,
+     "tosi": "Käärijä esiintyi Euroviisuissa vihreässä bolerossa.",
+     "taru": "Käärijä esiintyi Euroviisuissa keltaisessa bolerossa.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2023"
+    },
+    {
+     "id": "kaarija-uk",
+     "ryhma": "uk-lista",
+     "taso": 2,
+     "tosi": "Cha Cha Cha nousi Britannian singlelistalla sijalle 6.",
+     "taru": "Cha Cha Cha nousi Britannian singlelistalla sijalle 2.",
+     "lahde": "https://en.wikipedia.org/wiki/Cha_Cha_Cha_(K%C3%A4%C3%A4rij%C3%A4_song)"
+    }
+   ]
+  },
+  {
+   "id": "marion-rung",
+   "nimi": "Marion Rung",
+   "tarkenne": "Suomi 1962 ja 1973",
+   "faktat": [
+    {
+     "id": "rung-ika",
+     "ryhma": "ika",
+     "taso": 2,
+     "tosi": "Marion Rung oli ensimmäisissä euroviisuissaan 1962 vain 16-vuotias.",
+     "taru": "Marion Rung oli ensimmäisissä euroviisuissaan 1962 vain 14-vuotias.",
+     "lahde": "https://en.wikipedia.org/wiki/Marion_Rung"
+    },
+    {
+     "id": "rung-1962-sija",
+     "ryhma": "sija-1962",
+     "taso": 2,
+     "tosi": "Tipi-tii sijoittui vuoden 1962 Euroviisuissa seitsemänneksi.",
+     "taru": "Tipi-tii sijoittui vuoden 1962 Euroviisuissa toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1962"
+    },
+    {
+     "id": "rung-1973-kieli",
+     "ryhma": "kieli-1973",
+     "taso": 2,
+     "tosi": "Marion Rung lauloi Tom Tom Tom -kappaleen Euroviisuissa englanniksi.",
+     "taru": "Marion Rung lauloi Tom Tom Tom -kappaleen Euroviisuissa ruotsiksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1973"
+    },
+    {
+     "id": "rung-1973-sija",
+     "ryhma": "sija-1973",
+     "taso": 2,
+     "tosi": "Tom Tom Tom sijoittui vuoden 1973 Euroviisuissa kuudenneksi.",
+     "taru": "Tom Tom Tom sijoittui vuoden 1973 Euroviisuissa neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1973"
+    },
+    {
+     "id": "rung-avaus",
+     "ryhma": "esiintymisjarjestys",
+     "taso": 3,
+     "tosi": "Marion Rung esiintyi sekä 1962 että 1973 euroviisuillan ensimmäisenä.",
+     "taru": "Marion Rung esiintyi sekä 1962 että 1973 euroviisuillan viimeisenä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1962"
+    },
+    {
+     "id": "rung-elbimbo",
+     "ryhma": "el-bimbo",
+     "taso": 2,
+     "tosi": "Marion Rungin El Bimbo myi Saksassa lähes 100 000 kappaletta.",
+     "taru": "Marion Rungin El Bimbo myi Saksassa lähes 500 000 kappaletta.",
+     "lahde": "https://fi.wikipedia.org/wiki/Marion_Rung"
+    }
+   ]
+  },
+  {
+   "id": "kirka",
+   "nimi": "Kirka",
+   "tarkenne": "Suomi 1984",
+   "faktat": [
+    {
+     "id": "kirka-kappale",
+     "ryhma": "kappale",
+     "taso": 1,
+     "tosi": "Kirka edusti Suomea vuoden 1984 Euroviisuissa kappaleella Hengaillaan.",
+     "taru": "Kirka edusti Suomea vuoden 1984 Euroviisuissa kappaleella Hetki lyö.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1984"
+    },
+    {
+     "id": "kirka-sija",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Hengaillaan sijoittui vuoden 1984 Euroviisuissa yhdeksänneksi.",
+     "taru": "Hengaillaan sijoittui vuoden 1984 Euroviisuissa viidenneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1984"
+    },
+    {
+     "id": "kirka-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 2,
+     "tosi": "Kirkan euroviisut 1984 järjestettiin Luxemburgissa.",
+     "taru": "Kirkan euroviisut 1984 järjestettiin Münchenissä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1984"
+    },
+    {
+     "id": "kirka-postikortit",
+     "ryhma": "karsinta-1984",
+     "taso": 3,
+     "tosi": "Suomen karsinnassa 1984 Hengaillaan sai yli 22 000 postikorttiääntä.",
+     "taru": "Suomen karsinnassa 1984 Hengaillaan sai yli 52 000 postikorttiääntä.",
+     "lahde": "https://fi.wikipedia.org/wiki/Hengaillaan"
+    },
+    {
+     "id": "kirka-sammy",
+     "ryhma": "sammy",
+     "taso": 2,
+     "tosi": "Kirkan isoveli Sammy Babitzin oli myös laulaja.",
+     "taru": "Kirkan pikkuveli Sammy Babitzin oli myös laulaja.",
+     "lahde": "https://en.wikipedia.org/wiki/Kirka"
+    },
+    {
+     "id": "kirka-surun",
+     "ryhma": "surun-pyyhit",
+     "taso": 2,
+     "tosi": "Kirkan albumi Surun pyyhit silmistäni (1988) myi viisinkertaista platinaa.",
+     "taru": "Kirkan albumi Surun pyyhit silmistäni (1988) myi kaksinkertaista platinaa.",
+     "lahde": "https://en.wikipedia.org/wiki/Kirka"
+    }
+   ]
+  },
+  {
+   "id": "pkn",
+   "nimi": "Pertti Kurikan Nimipäivät",
+   "tarkenne": "Suomi 2015",
+   "liittyy": [
+    "conchita-wurst",
+    "mans-zelmerlow"
+   ],
+   "faktat": [
+    {
+     "id": "pkn-pituus",
+     "ryhma": "pituus",
+     "taso": 2,
+     "tosi": "Aina mun pitää kesti vain noin 85 sekuntia.",
+     "taru": "Aina mun pitää kesti vain noin 55 sekuntia.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2015"
+    },
+    {
+     "id": "pkn-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 2,
+     "tosi": "Pertti Kurikan Nimipäivät esiintyi Euroviisuissa Wienissä.",
+     "taru": "Pertti Kurikan Nimipäivät esiintyi Euroviisuissa Kööpenhaminassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Pertti_Kurikan_Nimip%C3%A4iv%C3%A4t"
+    },
+    {
+     "id": "pkn-semi",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Pertti Kurikan Nimipäivät jäi semifinaalissaan viimeiseksi.",
+     "taru": "Pertti Kurikan Nimipäivät jäi semifinaalissaan yhdenneksitoista.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2015"
+    },
+    {
+     "id": "pkn-laulaja",
+     "ryhma": "jasenet",
+     "taso": 2,
+     "tosi": "Pertti Kurikan Nimipäivien laulaja oli Kari Aalto.",
+     "taru": "Pertti Kurikan Nimipäivien laulaja oli Pertti Kurikka.",
+     "lahde": "https://fi.wikipedia.org/wiki/Pertti_Kurikan_Nimip%C3%A4iv%C3%A4t"
+    },
+    {
+     "id": "pkn-perustaminen",
+     "ryhma": "perustaminen",
+     "taso": 2,
+     "tosi": "Yhtye sai alkunsa vuonna 2009 Lyhty-yhdistyksen taidetyöpajassa.",
+     "taru": "Yhtye sai alkunsa vuonna 1999 Lyhty-yhdistyksen taidetyöpajassa.",
+     "lahde": "https://fi.wikipedia.org/wiki/Pertti_Kurikan_Nimip%C3%A4iv%C3%A4t"
+    },
+    {
+     "id": "pkn-lippu",
+     "ryhma": "viimeinen-keikka",
+     "taso": 3,
+     "tosi": "Yhtyeen viimeiselle keikalle 2016 lippu maksoi 60 senttiä.",
+     "taru": "Yhtyeen viimeiselle keikalle 2016 lippu maksoi 6 euroa.",
+     "lahde": "https://fi.wikipedia.org/wiki/Pertti_Kurikan_Nimip%C3%A4iv%C3%A4t"
+    }
+   ]
+  },
+  {
+   "id": "saara-aalto",
+   "nimi": "Saara Aalto",
+   "tarkenne": "Suomi 2018",
+   "faktat": [
+    {
+     "id": "aalto-sija",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Saara Aalto sijoittui Euroviisujen 2018 finaalissa 25:nneksi.",
+     "taru": "Saara Aalto sijoittui Euroviisujen 2018 finaalissa 15:nneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2018"
+    },
+    {
+     "id": "aalto-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 1,
+     "tosi": "Saara Aalto edusti Suomea Euroviisuissa Lissabonissa.",
+     "taru": "Saara Aalto edusti Suomea Euroviisuissa Tukholmassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Saara_Aalto"
+    },
+    {
+     "id": "aalto-kolme",
+     "ryhma": "umk",
+     "taso": 2,
+     "tosi": "UMK 2018:ssa Saara Aalto lauloi kaikki kolme kilpailukappaletta.",
+     "taru": "UMK 2018:ssa Saara Aalto lauloi kaikki viisi kilpailukappaletta.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2018"
+    },
+    {
+     "id": "aalto-xfactor",
+     "ryhma": "x-factor",
+     "taso": 1,
+     "tosi": "Saara Aalto sijoittui Britannian X Factorissa 2016 toiseksi.",
+     "taru": "Saara Aalto sijoittui Britannian X Factorissa 2016 kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Saara_Aalto"
+    },
+    {
+     "id": "aalto-voice",
+     "ryhma": "voice",
+     "taso": 2,
+     "tosi": "Saara Aalto sijoittui The Voice of Finlandin ensimmäisellä kaudella toiseksi.",
+     "taru": "Saara Aalto voitti The Voice of Finlandin ensimmäisen kauden.",
+     "lahde": "https://fi.wikipedia.org/wiki/Saara_Aalto"
+    },
+    {
+     "id": "aalto-frozen",
+     "ryhma": "frozen",
+     "taso": 2,
+     "tosi": "Saara Aalto on Frozen-elokuvan prinsessa Annan suomenkielinen ääni.",
+     "taru": "Saara Aalto on Frozen-elokuvan kuningatar Elsan suomenkielinen ääni.",
+     "lahde": "https://fi.wikipedia.org/wiki/Saara_Aalto"
+    }
+   ]
+  },
+  {
+   "id": "krista-siegfrids",
+   "nimi": "Krista Siegfrids",
+   "tarkenne": "Suomi 2013",
+   "liittyy": [
+    "conchita-wurst",
+    "olsen-brothers",
+    "loreen",
+    "nemo"
+   ],
+   "faktat": [
+    {
+     "id": "krista-kappale",
+     "ryhma": "kappale",
+     "taso": 1,
+     "tosi": "Krista Siegfrids edusti Suomea Euroviisuissa 2013 kappaleella Marry Me.",
+     "taru": "Krista Siegfrids edusti Suomea Euroviisuissa 2013 kappaleella Ding Dong.",
+     "lahde": "https://en.wikipedia.org/wiki/Krista_Siegfrids"
+    },
+    {
+     "id": "krista-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 2,
+     "tosi": "Krista Siegfridsin euroviisut 2013 järjestettiin Malmössä.",
+     "taru": "Krista Siegfridsin euroviisut 2013 järjestettiin Kööpenhaminassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Krista_Siegfrids"
+    },
+    {
+     "id": "krista-sija",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Marry Me sijoittui Euroviisujen 2013 finaalissa 24:nneksi.",
+     "taru": "Marry Me sijoittui Euroviisujen 2013 finaalissa 14:nneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2013"
+    },
+    {
+     "id": "krista-kaskinen",
+     "ryhma": "synnyinpaikka",
+     "taso": 2,
+     "tosi": "Krista Siegfrids on syntynyt Kaskisissa.",
+     "taru": "Krista Siegfrids on syntynyt Pietarsaaressa.",
+     "lahde": "https://en.wikipedia.org/wiki/Krista_Siegfrids"
+    },
+    {
+     "id": "krista-hääpuku",
+     "ryhma": "asu",
+     "taso": 1,
+     "tosi": "Krista Siegfrids esiintyi euroviisulavalla valkoisessa hääpuvussa.",
+     "taru": "Krista Siegfrids esiintyi euroviisulavalla punaisessa hääpuvussa.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2013"
+    },
+    {
+     "id": "krista-melodifestivalen",
+     "ryhma": "melodifestivalen",
+     "taso": 2,
+     "tosi": "Krista Siegfrids kilpaili Ruotsin Melodifestivalenissa 2016.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Krista_Siegfrids"
+    }
+   ]
+  },
+  {
+   "id": "blind-channel",
+   "nimi": "Blind Channel",
+   "tarkenne": "Suomi 2021",
+   "faktat": [
+    {
+     "id": "bc-kotikaupunki",
+     "ryhma": "kotikaupunki",
+     "taso": 2,
+     "tosi": "Blind Channel on kotoisin Oulusta.",
+     "taru": "Blind Channel on kotoisin Tampereelta.",
+     "lahde": "https://en.wikipedia.org/wiki/Blind_Channel"
+    },
+    {
+     "id": "bc-sija",
+     "ryhma": "sija",
+     "taso": 1,
+     "tosi": "Blind Channel sijoittui Rotterdamin Euroviisuissa 2021 kuudenneksi.",
+     "taru": "Blind Channel sijoittui Rotterdamin Euroviisuissa 2021 neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2021"
+    },
+    {
+     "id": "bc-pisteet",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Dark Side keräsi Euroviisujen 2021 finaalissa 301 pistettä.",
+     "taru": "Dark Side keräsi Euroviisujen 2021 finaalissa 251 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2021"
+    },
+    {
+     "id": "bc-yleiso",
+     "ryhma": "pisteet-jako",
+     "taso": 2,
+     "tosi": "Dark Side sai finaalissa yleisöltä enemmän pisteitä kuin raadeilta.",
+     "taru": "Dark Side sai finaalissa raadeilta enemmän pisteitä kuin yleisöltä.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2021"
+    },
+    {
+     "id": "bc-sormi",
+     "ryhma": "lavashow",
+     "taso": 1,
+     "tosi": "Blind Channelin jäsenet maalasivat Euroviisuihin keskisormensa punaisiksi.",
+     "taru": "Blind Channelin jäsenet maalasivat Euroviisuihin etusormensa punaisiksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Blind_Channel"
+    },
+    {
+     "id": "bc-violent-pop",
+     "ryhma": "tyyli",
+     "taso": 2,
+     "tosi": "Blind Channel kutsuu omaa musiikkityyliään nimellä violent pop.",
+     "taru": "Blind Channel kutsuu omaa musiikkityyliään nimellä party metal.",
+     "lahde": "https://en.wikipedia.org/wiki/Blind_Channel"
+    }
+   ]
+  },
+  {
+   "id": "the-rasmus",
+   "nimi": "The Rasmus",
+   "tarkenne": "Suomi 2022",
+   "faktat": [
+    {
+     "id": "rasmus-kappale",
+     "ryhma": "kappale",
+     "taso": 1,
+     "tosi": "The Rasmus edusti Suomea Euroviisuissa 2022 kappaleella Jezebel.",
+     "taru": "The Rasmus edusti Suomea Euroviisuissa 2022 kappaleella Rise.",
+     "lahde": "https://en.wikipedia.org/wiki/Jezebel_(The_Rasmus_song)"
+    },
+    {
+     "id": "rasmus-avaus",
+     "ryhma": "esiintymisjarjestys",
+     "taso": 2,
+     "tosi": "The Rasmus esiintyi toisessa semifinaalissa illan ensimmäisenä.",
+     "taru": "The Rasmus esiintyi toisessa semifinaalissa illan viimeisenä.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2022"
+    },
+    {
+     "id": "rasmus-sija",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Jezebel sijoittui Euroviisujen 2022 finaalissa 21:nneksi.",
+     "taru": "Jezebel sijoittui Euroviisujen 2022 finaalissa 11:nneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Jezebel_(The_Rasmus_song)"
+    },
+    {
+     "id": "rasmus-child",
+     "ryhma": "tekijat",
+     "taso": 2,
+     "tosi": "Jezebelin teki Lauri Ylösen kanssa hittinikkari Desmond Child.",
+     "taru": "Jezebelin teki Lauri Ylösen kanssa hittinikkari Max Martin.",
+     "lahde": "https://en.wikipedia.org/wiki/Jezebel_(The_Rasmus_song)"
+    },
+    {
+     "id": "rasmus-pikkujoulu",
+     "ryhma": "eka-keikka",
+     "taso": 3,
+     "tosi": "The Rasmus soitti ensimmäisen keikkansa koulunsa pikkujouluissa.",
+     "taru": "The Rasmus soitti ensimmäisen keikkansa koulunsa kevätjuhlassa.",
+     "lahde": "https://en.wikipedia.org/wiki/The_Rasmus"
+    },
+    {
+     "id": "rasmus-dead-letters",
+     "ryhma": "dead-letters",
+     "taso": 2,
+     "tosi": "Dead Letters -albumia myytiin maailmalla yli kaksi miljoonaa kappaletta.",
+     "taru": "Dead Letters -albumia myytiin maailmalla yli kymmenen miljoonaa kappaletta.",
+     "lahde": "https://en.wikipedia.org/wiki/The_Rasmus"
+    }
+   ]
+  },
+  {
+   "id": "erika-vikman",
+   "nimi": "Erika Vikman",
+   "tarkenne": "Suomi 2025",
+   "liittyy": [
+    "kaarija",
+    "dara"
+   ],
+   "faktat": [
+    {
+     "id": "vikman-sija",
+     "ryhma": "sija",
+     "taso": 2,
+     "tosi": "Erika Vikman sijoittui Euroviisujen 2025 finaalissa yhdenneksitoista.",
+     "taru": "Erika Vikman sijoittui Euroviisujen 2025 finaalissa seitsemänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2025"
+    },
+    {
+     "id": "vikman-kaupunki",
+     "ryhma": "kaupunki",
+     "taso": 2,
+     "tosi": "Erika Vikmanin euroviisut 2025 järjestettiin Baselissa.",
+     "taru": "Erika Vikmanin euroviisut 2025 järjestettiin Zürichissä.",
+     "lahde": "https://en.wikipedia.org/wiki/Finland_in_the_Eurovision_Song_Contest_2025"
+    },
+    {
+     "id": "vikman-kieli",
+     "ryhma": "kieli",
+     "taso": 2,
+     "tosi": "Ich komme -kappaleessa lauletaan suomeksi ja saksaksi.",
+     "taru": "Ich komme -kappaleessa lauletaan ruotsiksi ja saksaksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Ich_komme"
+    },
+    {
+     "id": "vikman-tango",
+     "ryhma": "tango",
+     "taso": 2,
+     "tosi": "Erika Vikman kruunattiin tangokuningattareksi vuonna 2016.",
+     "taru": "Erika Vikman kruunattiin tangokuningattareksi vuonna 2012.",
+     "lahde": "https://en.wikipedia.org/wiki/Erika_Vikman"
+    },
+    {
+     "id": "vikman-cicciolina",
+     "ryhma": "umk-2020",
+     "taso": 1,
+     "tosi": "Erika Vikman oli UMK 2020:ssä toinen kappaleella Cicciolina.",
+     "taru": "Erika Vikman voitti UMK 2020:n kappaleella Cicciolina.",
+     "lahde": "https://en.wikipedia.org/wiki/Erika_Vikman"
+    },
+    {
+     "id": "vikman-ruoska",
+     "ryhma": "ruoska",
+     "taso": 2,
+     "tosi": "Erika Vikmanin ja Käärijän duetto Ruoska nousi Suomen listaykköseksi.",
+     "taru": "Erika Vikmanin ja Antti Tuiskun duetto Ruoska nousi Suomen listaykköseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Erika_Vikman"
+    }
+   ]
+  },
+  {
+   "id": "abba",
+   "nimi": "ABBA",
+   "tarkenne": "Ruotsi 1974",
+   "liittyy": [
+    "ruotsi",
+    "italia"
+   ],
+   "faktat": [
+    {
+     "id": "abba-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "ABBA voitti Euroviisut 1974 Brightonissa.",
+     "taru": "ABBA voitti Euroviisut 1974 Lontoossa.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1974"
+    },
+    {
+     "id": "abba-kieli",
+     "ryhma": "kieli",
+     "taso": 2,
+     "tosi": "ABBA esitti Waterloon Euroviisuissa englanniksi.",
+     "taru": "ABBA esitti Waterloon Euroviisuissa ruotsiksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Waterloo_(ABBA_song)"
+    },
+    {
+     "id": "abba-kapellimestari",
+     "ryhma": "kapellimestari",
+     "taso": 2,
+     "tosi": "ABBAn esityksen kapellimestari oli pukeutunut Napoleoniksi.",
+     "taru": "ABBAn esityksen kapellimestari oli pukeutunut Wellingtoniksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Waterloo_(ABBA_song)"
+    },
+    {
+     "id": "abba-pisteet",
+     "ryhma": "pisteet",
+     "taso": 3,
+     "tosi": "Waterloo voitti Euroviisut vain 24 pisteellä.",
+     "taru": "Waterloo voitti Euroviisut vain 42 pisteellä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1974"
+    },
+    {
+     "id": "abba-toinen",
+     "ryhma": "toinen",
+     "taso": 2,
+     "tosi": "Vuonna 1974 toiseksi jäi Italian Gigliola Cinquetti.",
+     "taru": "Vuonna 1974 toiseksi jäi Britannian Olivia Newton-John.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1974"
+    },
+    {
+     "id": "abba-lista",
+     "ryhma": "lista",
+     "taso": 2,
+     "tosi": "Waterloo nousi Britannian singlelistan ykköseksi.",
+     "taru": "Waterloo nousi Britannian singlelistan kakkoseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Waterloo_(ABBA_song)"
+    },
+    {
+     "id": "abba-paras",
+     "ryhma": "paras",
+     "taso": 1,
+     "tosi": "Waterloo valittiin 2005 Euroviisujen 50-vuotisjuhlassa kaikkien aikojen parhaaksi.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Waterloo_(ABBA_song)"
+    }
+   ]
+  },
+  {
+   "id": "celine-dion",
+   "nimi": "Céline Dion",
+   "tarkenne": "Sveitsi 1988",
+   "liittyy": [
+    "nemo"
+   ],
+   "faktat": [
+    {
+     "id": "celine-maa",
+     "ryhma": "maa",
+     "taso": 1,
+     "tosi": "Kanadalainen Céline Dion voitti Euroviisut 1988 Sveitsin edustajana.",
+     "taru": "Kanadalainen Céline Dion voitti Euroviisut 1988 Ranskan edustajana.",
+     "lahde": "https://en.wikipedia.org/wiki/Ne_partez_pas_sans_moi"
+    },
+    {
+     "id": "celine-paikka",
+     "ryhma": "paikka",
+     "taso": 2,
+     "tosi": "Céline Dion voitti Euroviisut 1988 Dublinissa.",
+     "taru": "Céline Dion voitti Euroviisut 1988 Lontoossa.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1988"
+    },
+    {
+     "id": "celine-ero",
+     "ryhma": "ero",
+     "taso": 1,
+     "tosi": "Céline Dion voitti Britannian Scott Fitzgeraldin vain yhdellä pisteellä.",
+     "taru": "Céline Dion voitti Britannian Scott Fitzgeraldin vain kolmella pisteellä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1988"
+    },
+    {
+     "id": "celine-viimeinen",
+     "ryhma": "viimeinen",
+     "taso": 3,
+     "tosi": "Voiton ratkaisivat viimeisenä äänestäneen Jugoslavian pisteet.",
+     "taru": "Voiton ratkaisivat viimeisenä äänestäneen Irlannin pisteet.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1988"
+    },
+    {
+     "id": "celine-kieli",
+     "ryhma": "kieli",
+     "taso": 1,
+     "tosi": "Ne partez pas sans moi esitettiin Euroviisuissa ranskaksi.",
+     "taru": "Ne partez pas sans moi esitettiin Euroviisuissa saksaksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Ne_partez_pas_sans_moi"
+    },
+    {
+     "id": "celine-saveltaja",
+     "ryhma": "saveltaja",
+     "taso": 3,
+     "tosi": "Kappaleen säveltäjä Atilla Şereftuğ on turkkilainen.",
+     "taru": "Kappaleen säveltäjä Atilla Şereftuğ on kreikkalainen.",
+     "lahde": "https://en.wikipedia.org/wiki/Ne_partez_pas_sans_moi"
+    },
+    {
+     "id": "celine-1989",
+     "ryhma": "1989",
+     "taso": 2,
+     "tosi": "Céline Dion avasi seuraavan vuoden Euroviisut esittämällä voittokappaleensa.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Ne_partez_pas_sans_moi"
+    }
+   ]
+  },
+  {
+   "id": "johnny-logan",
+   "nimi": "Johnny Logan",
+   "tarkenne": "Irlanti 1980 ja 1987",
+   "faktat": [
+    {
+     "id": "logan-synty",
+     "ryhma": "synty",
+     "taso": 2,
+     "tosi": "Johnny Logan syntyi Australiassa.",
+     "taru": "Johnny Logan syntyi Kanadassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Johnny_Logan_(singer)"
+    },
+    {
+     "id": "logan-1980",
+     "ryhma": "1980",
+     "taso": 2,
+     "tosi": "Johnny Logan voitti ensimmäisen kerran 1980 Haagissa.",
+     "taru": "Johnny Logan voitti ensimmäisen kerran 1980 Amsterdamissa.",
+     "lahde": "https://en.wikipedia.org/wiki/What%27s_Another_Year"
+    },
+    {
+     "id": "logan-1987",
+     "ryhma": "1987",
+     "taso": 2,
+     "tosi": "Johnny Logan voitti toisen kerran 1987 Brysselissä.",
+     "taru": "Johnny Logan voitti toisen kerran 1987 Dublinissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Hold_Me_Now_(Johnny_Logan_song)"
+    },
+    {
+     "id": "logan-kirjoittaja",
+     "ryhma": "kirjoittaja",
+     "taso": 2,
+     "tosi": "Johnny Logan kirjoitti itse voittokappaleensa Hold Me Now.",
+     "taru": "Johnny Logan kirjoitti itse voittokappaleensa What's Another Year.",
+     "lahde": "https://en.wikipedia.org/wiki/Hold_Me_Now_(Johnny_Logan_song)"
+    },
+    {
+     "id": "logan-whyme",
+     "ryhma": "whyme",
+     "taso": 2,
+     "tosi": "Johnny Loganin kirjoittama Why Me? voitti Euroviisut 1992.",
+     "taru": "Johnny Loganin kirjoittama Why Me? voitti Euroviisut 1993.",
+     "lahde": "https://en.wikipedia.org/wiki/Johnny_Logan_(singer)"
+    },
+    {
+     "id": "logan-nimi",
+     "ryhma": "nimi",
+     "taso": 3,
+     "tosi": "Johnny Loganin oikea nimi on Seán Sherrard.",
+     "taru": "Johnny Loganin oikea nimi on Seán O'Hagan.",
+     "lahde": "https://en.wikipedia.org/wiki/Johnny_Logan_(singer)"
+    }
+   ]
+  },
+  {
+   "id": "loreen",
+   "nimi": "Loreen",
+   "tarkenne": "Ruotsi 2012 ja 2023",
+   "liittyy": [
+    "ruotsi",
+    "kaarija"
+   ],
+   "faktat": [
+    {
+     "id": "loreen-2012",
+     "ryhma": "2012",
+     "taso": 1,
+     "tosi": "Loreen voitti Euphorialla Euroviisut 2012 Bakussa.",
+     "taru": "Loreen voitti Euphorialla Euroviisut 2012 Tukholmassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Euphoria_(Loreen_song)"
+    },
+    {
+     "id": "loreen-2023",
+     "ryhma": "2023",
+     "taso": 1,
+     "tosi": "Loreen voitti Tattoolla Euroviisut 2023 Liverpoolissa.",
+     "taru": "Loreen voitti Tattoolla Euroviisut 2023 Malmössä.",
+     "lahde": "https://en.wikipedia.org/wiki/Tattoo_(Loreen_song)"
+    },
+    {
+     "id": "loreen-kaarija",
+     "ryhma": "kaarija",
+     "taso": 1,
+     "tosi": "Vuonna 2023 Loreenin jälkeen toiseksi tuli Suomen Käärijä.",
+     "taru": "Vuonna 2023 Loreenin jälkeen toiseksi tuli Italian Marco Mengoni.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2023"
+    },
+    {
+     "id": "loreen-kahdesti",
+     "ryhma": "kahdesti",
+     "taso": 1,
+     "tosi": "Loreen on ensimmäinen nainen, joka on voittanut Euroviisut kahdesti.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Loreen_(singer)"
+    },
+    {
+     "id": "loreen-12p",
+     "ryhma": "12p",
+     "taso": 3,
+     "tosi": "Euphoria sai täydet 12 pistettä 18 maalta.",
+     "taru": "Euphoria sai täydet 12 pistettä 28 maalta.",
+     "lahde": "https://en.wikipedia.org/wiki/Euphoria_(Loreen_song)"
+    },
+    {
+     "id": "loreen-idol",
+     "ryhma": "idol",
+     "taso": 2,
+     "tosi": "Loreen sijoittui Ruotsin Idolissa 2004 neljänneksi.",
+     "taru": "Loreen sijoittui Ruotsin Idolissa 2004 toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Loreen_(singer)"
+    }
+   ]
+  },
+  {
+   "id": "maneskin",
+   "nimi": "Måneskin",
+   "tarkenne": "Italia 2021",
+   "liittyy": [
+    "italia"
+   ],
+   "faktat": [
+    {
+     "id": "maneskin-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Måneskin voitti Euroviisut 2021 Rotterdamissa.",
+     "taru": "Måneskin voitti Euroviisut 2021 Amsterdamissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Zitti_e_buoni"
+    },
+    {
+     "id": "maneskin-nimi",
+     "ryhma": "nimi",
+     "taso": 2,
+     "tosi": "Bändin nimi Måneskin tarkoittaa tanskaksi kuunvaloa.",
+     "taru": "Bändin nimi Måneskin tarkoittaa tanskaksi revontulia.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5neskin"
+    },
+    {
+     "id": "maneskin-xfactor",
+     "ryhma": "xfactor",
+     "taso": 2,
+     "tosi": "Måneskin sijoittui X Factor Italiassa 2017 toiseksi.",
+     "taru": "Måneskin sijoittui X Factor Italiassa 2017 neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5neskin"
+    },
+    {
+     "id": "maneskin-sanremo",
+     "ryhma": "sanremo",
+     "taso": 1,
+     "tosi": "Måneskin voitti ennen Euroviisuja Sanremon festivaalin.",
+     "taru": "Måneskin oli ennen Euroviisuja toinen Sanremon festivaalilla.",
+     "lahde": "https://en.wikipedia.org/wiki/Zitti_e_buoni"
+    },
+    {
+     "id": "maneskin-edellinen",
+     "ryhma": "edellinen",
+     "taso": 2,
+     "tosi": "Voitto oli Italian ensimmäinen sitten vuoden 1990.",
+     "taru": "Voitto oli Italian ensimmäinen sitten vuoden 1964.",
+     "lahde": "https://en.wikipedia.org/wiki/Zitti_e_buoni"
+    },
+    {
+     "id": "maneskin-beggin",
+     "ryhma": "beggin",
+     "taso": 3,
+     "tosi": "Måneskinin hitti Beggin' on alun perin The Four Seasonsin kappale.",
+     "taru": "Måneskinin hitti Beggin' on alun perin The Beach Boysin kappale.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5neskin"
+    }
+   ]
+  },
+  {
+   "id": "conchita-wurst",
+   "nimi": "Conchita Wurst",
+   "tarkenne": "Itävalta 2014",
+   "faktat": [
+    {
+     "id": "conchita-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Conchita Wurst voitti Euroviisut 2014 Kööpenhaminassa.",
+     "taru": "Conchita Wurst voitti Euroviisut 2014 Tukholmassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Rise_Like_a_Phoenix"
+    },
+    {
+     "id": "conchita-edellinen",
+     "ryhma": "edellinen",
+     "taso": 2,
+     "tosi": "Voitto oli Itävallan ensimmäinen sitten vuoden 1966.",
+     "taru": "Voitto oli Itävallan ensimmäinen sitten vuoden 1976.",
+     "lahde": "https://en.wikipedia.org/wiki/Rise_Like_a_Phoenix"
+    },
+    {
+     "id": "conchita-nimi",
+     "ryhma": "nimi",
+     "taso": 2,
+     "tosi": "Conchita Wurstin luonut artisti on oikealta nimeltään Thomas Neuwirth.",
+     "taru": "Conchita Wurstin luonut artisti on oikealta nimeltään Thomas Gruber.",
+     "lahde": "https://en.wikipedia.org/wiki/Conchita_Wurst"
+    },
+    {
+     "id": "conchita-starmania",
+     "ryhma": "starmania",
+     "taso": 3,
+     "tosi": "Thomas Neuwirth sijoittui Itävallan Starmania-kilpailussa 2006 toiseksi.",
+     "taru": "Thomas Neuwirth sijoittui Itävallan Starmania-kilpailussa 2006 viidenneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Conchita_Wurst"
+    },
+    {
+     "id": "conchita-valinta",
+     "ryhma": "valinta",
+     "taso": 2,
+     "tosi": "Itävallan ORF valitsi Conchitan edustajaksi suoraan ilman karsintaa.",
+     "taru": "Conchita valittiin edustajaksi yleisön äänin Itävallan karsinnassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Rise_Like_a_Phoenix"
+    },
+    {
+     "id": "conchita-pisteet",
+     "ryhma": "pisteet",
+     "taso": 3,
+     "tosi": "Rise Like a Phoenix sai finaalissa 290 pistettä.",
+     "taru": "Rise Like a Phoenix sai finaalissa 209 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Rise_Like_a_Phoenix"
+    }
+   ]
+  },
+  {
+   "id": "alexander-rybak",
+   "nimi": "Alexander Rybak",
+   "tarkenne": "Norja 2009",
+   "liittyy": [
+    "norja"
+   ],
+   "faktat": [
+    {
+     "id": "rybak-viulu",
+     "ryhma": "viulu",
+     "taso": 1,
+     "tosi": "Alexander Rybak soitti Fairytale-esityksessään viulua.",
+     "taru": "Alexander Rybak soitti Fairytale-esityksessään haitaria.",
+     "lahde": "https://www.lifeinnorway.net/?p=22006"
+    },
+    {
+     "id": "rybak-pisteet",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Fairytalen 387 pistettä oli silloin Euroviisujen pisteennätys.",
+     "taru": "Fairytalen 287 pistettä oli silloin Euroviisujen pisteennätys.",
+     "lahde": "https://en.wikipedia.org/wiki/Fairytale_(Alexander_Rybak_song)"
+    },
+    {
+     "id": "rybak-tekija",
+     "ryhma": "tekija",
+     "taso": 2,
+     "tosi": "Alexander Rybak kirjoitti Fairytalen itse.",
+     "taru": "Fairytalen kirjoitti Rybakille ruotsalainen Thomas G:son.",
+     "lahde": "https://en.wikipedia.org/wiki/Fairytale_(Alexander_Rybak_song)"
+    },
+    {
+     "id": "rybak-tanssi",
+     "ryhma": "tanssi",
+     "taso": 3,
+     "tosi": "Rybakin taustalla tanssittiin norjalaista hallingia.",
+     "taru": "Rybakin taustalla tanssittiin irlantilaista stepptanssia.",
+     "lahde": "https://en.wikipedia.org/wiki/Fairytale_(Alexander_Rybak_song)"
+    },
+    {
+     "id": "rybak-toinen",
+     "ryhma": "toinen",
+     "taso": 3,
+     "tosi": "Vuonna 2009 Rybakin jälkeen toiseksi tuli Islanti.",
+     "taru": "Vuonna 2009 Rybakin jälkeen toiseksi tuli Ruotsi.",
+     "lahde": "https://en.wikipedia.org/wiki/Alexander_Rybak"
+    },
+    {
+     "id": "rybak-2018",
+     "ryhma": "2018",
+     "taso": 2,
+     "tosi": "Rybak palasi Euroviisuihin 2018 ja sijoittui 15:nneksi.",
+     "taru": "Rybak palasi Euroviisuihin 2018 ja sijoittui viidenneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Alexander_Rybak"
+    }
+   ]
+  },
+  {
+   "id": "lena",
+   "nimi": "Lena",
+   "tarkenne": "Saksa 2010",
+   "liittyy": [
+    "sunstroke-project",
+    "jedward"
+   ],
+   "faktat": [
+    {
+     "id": "lena-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Lena voitti Satellitella Euroviisut 2010 Oslossa.",
+     "taru": "Lena voitti Satellitella Euroviisut 2010 Bergenissä.",
+     "lahde": "https://en.wikipedia.org/wiki/Satellite_(Lena_Meyer-Landrut_song)"
+    },
+    {
+     "id": "lena-edellinen",
+     "ryhma": "edellinen",
+     "taso": 2,
+     "tosi": "Lenan voitto oli Saksan ensimmäinen sitten vuoden 1982.",
+     "taru": "Lenan voitto oli Saksan ensimmäinen sitten vuoden 1992.",
+     "lahde": "https://en.wikipedia.org/wiki/Lena_Meyer-Landrut"
+    },
+    {
+     "id": "lena-toinen",
+     "ryhma": "toinen",
+     "taso": 3,
+     "tosi": "Vuonna 2010 Lenan jälkeen toiseksi tuli Turkki.",
+     "taru": "Vuonna 2010 Lenan jälkeen toiseksi tuli Romania.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2010"
+    },
+    {
+     "id": "lena-ika",
+     "ryhma": "ika",
+     "taso": 2,
+     "tosi": "Lena oli voittaessaan 19-vuotias.",
+     "taru": "Lena oli voittaessaan 17-vuotias.",
+     "lahde": "https://en.wikipedia.org/wiki/Lena_Meyer-Landrut"
+    },
+    {
+     "id": "lena-2011",
+     "ryhma": "2011",
+     "taso": 2,
+     "tosi": "Lena palasi Euroviisuihin 2011 ja sijoittui kymmenenneksi.",
+     "taru": "Lena palasi Euroviisuihin 2011 ja sijoittui kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Lena_Meyer-Landrut"
+    },
+    {
+     "id": "lena-lista",
+     "ryhma": "lista",
+     "taso": 3,
+     "tosi": "Satellite oli Saksan listaykkönen viisi viikkoa putkeen ennen kisoja.",
+     "taru": "Satellite oli Saksan listaykkönen kaksi viikkoa putkeen ennen kisoja.",
+     "lahde": "https://en.wikipedia.org/wiki/Satellite_(Lena_Meyer-Landrut_song)"
+    }
+   ]
+  },
+  {
+   "id": "nemo",
+   "nimi": "Nemo",
+   "tarkenne": "Sveitsi 2024",
+   "liittyy": [
+    "kisa-1956"
+   ],
+   "faktat": [
+    {
+     "id": "nemo-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Nemo voitti The Codella Euroviisut 2024 Malmössä.",
+     "taru": "Nemo voitti The Codella Euroviisut 2024 Göteborgissa.",
+     "lahde": "https://en.wikipedia.org/wiki/The_Code_(Nemo_song)"
+    },
+    {
+     "id": "nemo-toinen",
+     "ryhma": "toinen",
+     "taso": 2,
+     "tosi": "Vuonna 2024 Nemon jälkeen toiseksi tuli Kroatian Baby Lasagna.",
+     "taru": "Vuonna 2024 Nemon jälkeen toiseksi tuli Italian Angelina Mango.",
+     "lahde": "https://en.wikipedia.org/wiki/The_Code_(Nemo_song)"
+    },
+    {
+     "id": "nemo-voitot",
+     "ryhma": "voitot",
+     "taso": 2,
+     "tosi": "Nemon voitto oli Sveitsin kolmas euroviisuvoitto.",
+     "taru": "Nemon voitto oli Sveitsin toinen euroviisuvoitto.",
+     "lahde": "https://en.wikipedia.org/wiki/Nemo_(singer)"
+    },
+    {
+     "id": "nemo-ooppera",
+     "ryhma": "ooppera",
+     "taso": 2,
+     "tosi": "Nemo opiskeli lapsena oopperalaulua.",
+     "taru": "Nemo opiskeli lapsena jazzlaulua.",
+     "lahde": "https://en.wikipedia.org/wiki/Nemo_(singer)"
+    },
+    {
+     "id": "nemo-panda",
+     "ryhma": "panda",
+     "taso": 3,
+     "tosi": "Nemo esiintyi Masked Singer Sveitsissä pandana.",
+     "taru": "Nemo esiintyi Masked Singer Sveitsissä pingviininä.",
+     "lahde": "https://en.wikipedia.org/wiki/Nemo_(singer)"
+    },
+    {
+     "id": "nemo-nonbinaari",
+     "ryhma": "nonbinaari",
+     "taso": 1,
+     "tosi": "Nemo on Euroviisujen ensimmäinen avoimesti muunsukupuolinen voittaja.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Nemo_(singer)"
+    }
+   ]
+  },
+  {
+   "id": "dara",
+   "nimi": "Dara",
+   "tarkenne": "Bulgaria 2026",
+   "faktat": [
+    {
+     "id": "dara-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Dara voitti Bangarangalla Euroviisut 2026 Wienissä.",
+     "taru": "Dara voitti Bangarangalla Euroviisut 2026 Baselissa.",
+     "lahde": "https://eurovisionworld.com/esc/bulgaria-wins-the-eurovision-song-contest-2026"
+    },
+    {
+     "id": "dara-ensimmainen",
+     "ryhma": "ensimmainen",
+     "taso": 1,
+     "tosi": "Daran voitto oli Bulgarian ensimmäinen euroviisuvoitto.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Dara_(Bulgarian_singer)"
+    },
+    {
+     "id": "dara-aanet",
+     "ryhma": "aanet",
+     "taso": 2,
+     "tosi": "Dara voitti sekä tuomariston että yleisön äänet.",
+     "taru": "Dara voitti yleisön äänet, mutta tuomaristossa hän jäi toiseksi.",
+     "lahde": "https://eurovisionworld.com/esc/bulgaria-wins-the-eurovision-song-contest-2026"
+    },
+    {
+     "id": "dara-ero",
+     "ryhma": "pisteet",
+     "taso": 2,
+     "tosi": "Dara voitti finaalin 173 pisteen erolla toiseksi tulleeseen.",
+     "taru": "Dara voitti finaalin 73 pisteen erolla toiseksi tulleeseen.",
+     "lahde": "https://eurovisionworld.com/esc/bulgaria-wins-the-eurovision-song-contest-2026"
+    },
+    {
+     "id": "dara-xfactor",
+     "ryhma": "xfactor",
+     "taso": 2,
+     "tosi": "Dara sijoittui X Factorin Bulgarian versiossa 2015 kolmanneksi.",
+     "taru": "Dara sijoittui X Factorin Bulgarian versiossa 2015 toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Dara_(Bulgarian_singer)"
+    },
+    {
+     "id": "dara-kansanlaulu",
+     "ryhma": "koulu",
+     "taso": 3,
+     "tosi": "Dara opiskeli Varnan taidekoulussa kansanlaulua.",
+     "taru": "Dara opiskeli Varnan taidekoulussa oopperalaulua.",
+     "lahde": "https://en.wikipedia.org/wiki/Dara_(Bulgarian_singer)"
+    },
+    {
+     "id": "dara-voice",
+     "ryhma": "voice",
+     "taso": 2,
+     "tosi": "Dara on ollut The Voice of Bulgarian valmentaja vuodesta 2021.",
+     "taru": "Dara on ollut The Voice of Bulgarian valmentaja vuodesta 2016.",
+     "lahde": "https://en.wikipedia.org/wiki/Dara_(Bulgarian_singer)"
+    }
+   ]
+  },
+  {
+   "id": "kisa-1956",
+   "nimi": "Ensimmäiset Euroviisut",
+   "tarkenne": "Kisa 1956",
+   "faktat": [
+    {
+     "id": "1956-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Ensimmäiset Euroviisut järjestettiin vuonna 1956 Luganossa Sveitsissä.",
+     "taru": "Ensimmäiset Euroviisut järjestettiin vuonna 1956 Genevessä Sveitsissä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    },
+    {
+     "id": "1956-maat",
+     "ryhma": "maat",
+     "taso": 2,
+     "tosi": "Ensimmäisiin Euroviisuihin osallistui vain seitsemän maata.",
+     "taru": "Ensimmäisiin Euroviisuihin osallistui vain yhdeksän maata.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    },
+    {
+     "id": "1956-kaksi-kappaletta",
+     "ryhma": "kappalemaara",
+     "taso": 2,
+     "tosi": "Vuonna 1956 jokainen maa sai lähettää kisaan kaksi kappaletta.",
+     "taru": "Vuonna 1956 jokainen maa sai lähettää kisaan kolme kappaletta.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    },
+    {
+     "id": "1956-voittaja",
+     "ryhma": "voitto",
+     "taso": 2,
+     "tosi": "Vuoden 1956 kisan voitti Sveitsin Lys Assia kappaleella Refrain.",
+     "taru": "Vuoden 1956 kisan voitti Sveitsin Lys Assia kappaleella Das alte Karussell.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    },
+    {
+     "id": "1956-juontaja",
+     "ryhma": "juontaja",
+     "taso": 3,
+     "tosi": "Vuoden 1956 kisan juontaja Lohengrin Filipello juonsi lähetyksen italiaksi.",
+     "taru": "Vuoden 1956 kisan juontaja Lohengrin Filipello juonsi lähetyksen ranskaksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    },
+    {
+     "id": "1956-pisteet",
+     "ryhma": "pisteet",
+     "taso": 3,
+     "tosi": "Vuoden 1956 kisan pisteitä ei julkistettu, vain voittaja kerrottiin.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956"
+    }
+   ]
+  },
+  {
+   "id": "kisa-2007",
+   "nimi": "Helsingin Euroviisut",
+   "tarkenne": "Kisa 2007",
+   "faktat": [
+    {
+     "id": "2007-paikka",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Helsingin Euroviisut 2007 pidettiin Hartwall Areenalla.",
+     "taru": "Helsingin Euroviisut 2007 pidettiin Helsingin Jäähallissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    },
+    {
+     "id": "2007-maat",
+     "ryhma": "maat",
+     "taso": 2,
+     "tosi": "Helsingin kisaan osallistui 42 maata, mikä oli silloin ennätys.",
+     "taru": "Helsingin kisaan osallistui 46 maata, mikä oli silloin ennätys.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    },
+    {
+     "id": "2007-voittaja",
+     "ryhma": "voittaja",
+     "taso": 1,
+     "tosi": "Helsingin Euroviisut 2007 voitti Serbia.",
+     "taru": "Helsingin Euroviisut 2007 voitti Turkki.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    },
+    {
+     "id": "2007-kieli",
+     "ryhma": "voittaja",
+     "taso": 2,
+     "tosi": "Marija Šerifovićin Molitva esitettiin Helsingissä kokonaan serbiaksi.",
+     "taru": "Marija Šerifovićin Molitva esitettiin Helsingissä kokonaan englanniksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    },
+    {
+     "id": "2007-suomi",
+     "ryhma": "suomi",
+     "taso": 2,
+     "tosi": "Suomen Hanna Pakarinen sijoittui kotikisoissa 17:nneksi kappaleella Leave Me Alone.",
+     "taru": "Suomen Hanna Pakarinen sijoittui kotikisoissa 7:nneksi kappaleella Leave Me Alone.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    },
+    {
+     "id": "2007-valiaika",
+     "ryhma": "valiaika",
+     "taso": 2,
+     "tosi": "Helsingin finaalin väliaikanumerona esiintyi Apocalyptica.",
+     "taru": "Helsingin finaalin väliaikanumerona esiintyi Nightwish.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2007"
+    }
+   ]
+  },
+  {
+   "id": "kisa-1969",
+   "nimi": "Neljän voittajan kisa",
+   "tarkenne": "Kisa 1969",
+   "liittyy": [
+    "iso-britannia"
+   ],
+   "faktat": [
+    {
+     "id": "1969-tasapeli",
+     "ryhma": "voittajat",
+     "taso": 1,
+     "tosi": "Vuoden 1969 Euroviisut päättyivät neljän maan tasapeliin voitosta.",
+     "taru": "Vuoden 1969 Euroviisut päättyivät kolmen maan tasapeliin voitosta.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    },
+    {
+     "id": "1969-paikka",
+     "ryhma": "paikka",
+     "taso": 2,
+     "tosi": "Vuoden 1969 Euroviisut järjestettiin Madridissa.",
+     "taru": "Vuoden 1969 Euroviisut järjestettiin Barcelonassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    },
+    {
+     "id": "1969-lulu",
+     "ryhma": "lulu",
+     "taso": 2,
+     "tosi": "Britannian Lulu oli yksi vuoden 1969 voittajista kappaleella Boom Bang-a-Bang.",
+     "taru": "Britannian Lulu oli yksi vuoden 1969 voittajista kappaleella Puppet on a String.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    },
+    {
+     "id": "1969-pisteet",
+     "ryhma": "pisteet",
+     "taso": 3,
+     "tosi": "Jokainen vuoden 1969 neljästä voittajasta sai 18 pistettä.",
+     "taru": "Jokainen vuoden 1969 neljästä voittajasta sai 21 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    },
+    {
+     "id": "1969-dali",
+     "ryhma": "juliste",
+     "taso": 2,
+     "tosi": "Vuoden 1969 Euroviisujen julisteen suunnitteli Salvador Dalí.",
+     "taru": "Vuoden 1969 Euroviisujen julisteen suunnitteli Pablo Picasso.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    },
+    {
+     "id": "1969-suomi",
+     "ryhma": "suomi",
+     "taso": 3,
+     "tosi": "Suomen Jarkko ja Laura sijoittuivat 1969 kahdenneksitoista kappaleella Kuin silloin ennen.",
+     "taru": "Suomen Jarkko ja Laura sijoittuivat 1969 viidenneksi kappaleella Kuin silloin ennen.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1969"
+    }
+   ]
+  },
+  {
+   "id": "nolla-pistetta",
+   "nimi": "Nolla pistettä",
+   "tarkenne": "Pistejärjestelmä",
+   "liittyy": [
+    "iso-britannia",
+    "norja"
+   ],
+   "faktat": [
+    {
+     "id": "nolla-ensimmaiset",
+     "ryhma": "ensimmaiset",
+     "taso": 2,
+     "tosi": "Ensimmäiset nollapisteet Euroviisuissa nähtiin vuonna 1962.",
+     "taru": "Ensimmäiset nollapisteet Euroviisuissa nähtiin vuonna 1958.",
+     "lahde": "https://en.wikipedia.org/wiki/Nul_points"
+    },
+    {
+     "id": "nolla-kojo",
+     "ryhma": "kojo",
+     "taso": 1,
+     "tosi": "Suomen Kojo jäi nollille vuonna 1982 kappaleella Nuku pommiin.",
+     "taru": "Suomen Kojo jäi nollille vuonna 1984 kappaleella Nuku pommiin.",
+     "lahde": "https://en.wikipedia.org/wiki/Nul_points"
+    },
+    {
+     "id": "nolla-teigen",
+     "ryhma": "teigen",
+     "taso": 2,
+     "tosi": "Norjan Jahn Teigen jäi nollille vuonna 1978 kappaleella Mil etter mil.",
+     "taru": "Norjan Jahn Teigen jäi nollille vuonna 1980 kappaleella Mil etter mil.",
+     "lahde": "https://en.wikipedia.org/wiki/Nul_points"
+    },
+    {
+     "id": "nolla-isanta",
+     "ryhma": "isanta",
+     "taso": 2,
+     "tosi": "Itävallasta tuli 2015 ensimmäinen isäntämaa, joka jäi finaalissa nollille.",
+     "taru": "Ruotsista tuli 2016 ensimmäinen isäntämaa, joka jäi finaalissa nollille.",
+     "lahde": "https://en.wikipedia.org/wiki/Nul_points"
+    },
+    {
+     "id": "nolla-yhteispisteet",
+     "ryhma": "yhteispisteet",
+     "taso": 3,
+     "tosi": "Vuodesta 2016 vain yksi finalisti on jäänyt täysin nollille (tilanne 2026).",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Voting_at_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "id": "irlanti",
+   "nimi": "Irlanti",
+   "tarkenne": "Irlanti",
+   "liittyy": [
+    "johnny-logan"
+   ],
+   "faktat": [
+    {
+     "id": "irlanti-voitot",
+     "ryhma": "voitot",
+     "taso": 1,
+     "tosi": "Irlanti on voittanut Euroviisut seitsemän kertaa (tilanne 2026).",
+     "taru": "Irlanti on voittanut Euroviisut viisi kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "irlanti-putki",
+     "ryhma": "putki",
+     "taso": 1,
+     "tosi": "Irlanti voitti Euroviisut kolmesti peräkkäin vuosina 1992–1994.",
+     "taru": "Irlanti voitti Euroviisut kolmesti peräkkäin vuosina 1993–1995.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "irlanti-logan-1980",
+     "ryhma": "logan1980",
+     "taso": 2,
+     "tosi": "Johnny Logan voitti ensimmäisen kerran 1980 kappaleella What's Another Year.",
+     "taru": "Johnny Logan voitti ensimmäisen kerran 1980 kappaleella Hold Me Now.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "irlanti-logan-1992",
+     "ryhma": "logan1992",
+     "taso": 3,
+     "tosi": "Johnny Logan sävelsi myös Linda Martinin voittokappaleen Why Me? vuonna 1992.",
+     "taru": "Johnny Logan sävelsi myös Linda Martinin voittokappaleen Why Me? vuonna 1994.",
+     "lahde": "https://en.wikipedia.org/wiki/Ireland_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "irlanti-millstreet",
+     "ryhma": "millstreet",
+     "taso": 2,
+     "tosi": "Irlanti järjesti vuoden 1993 Euroviisut pikkukaupungissa Millstreetissä.",
+     "taru": "Irlanti järjesti vuoden 1993 Euroviisut maakuntakaupungissa Corkissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1993"
+    },
+    {
+     "id": "irlanti-riverdance",
+     "ryhma": "riverdance",
+     "taso": 2,
+     "tosi": "Riverdance nähtiin ensimmäisen kerran Dublinin Euroviisujen väliajalla 1994.",
+     "taru": "Riverdance nähtiin ensimmäisen kerran Dublinin Euroviisujen väliajalla 1995.",
+     "lahde": "https://en.wikipedia.org/wiki/Riverdance"
+    }
+   ]
+  },
+  {
+   "id": "ruotsi",
+   "nimi": "Ruotsi",
+   "tarkenne": "Ruotsi",
+   "liittyy": [
+    "mans-zelmerlow"
+   ],
+   "faktat": [
+    {
+     "id": "ruotsi-voitot",
+     "ryhma": "voitot",
+     "taso": 1,
+     "tosi": "Ruotsi on voittanut Euroviisut seitsemän kertaa (tilanne 2026).",
+     "taru": "Ruotsi on voittanut Euroviisut yhdeksän kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "ruotsi-abba",
+     "ryhma": "abba",
+     "taso": 1,
+     "tosi": "ABBA voitti Euroviisut 1974 Englannin Brightonissa kappaleella Waterloo.",
+     "taru": "ABBA voitti Euroviisut 1974 Englannin Harrogatessa kappaleella Waterloo.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "ruotsi-loreen",
+     "ryhma": "loreen",
+     "taso": 1,
+     "tosi": "Loreen voitti ensimmäisen kerran vuonna 2012 kappaleella Euphoria.",
+     "taru": "Loreen voitti ensimmäisen kerran vuonna 2012 kappaleella Heroes.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "ruotsi-carola",
+     "ryhma": "carola",
+     "taso": 2,
+     "tosi": "Carola voitti Ruotsille Euroviisut 1991 kappaleella Fångad av en stormvind.",
+     "taru": "Carola voitti Ruotsille Euroviisut 1984 kappaleella Fångad av en stormvind.",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "ruotsi-malmo",
+     "ryhma": "malmo",
+     "taso": 2,
+     "tosi": "Malmö on isännöinyt Euroviisut kolme kertaa (tilanne 2026).",
+     "taru": "Göteborg on isännöinyt Euroviisut kolme kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "ruotsi-zetterlund",
+     "ryhma": "zetterlund",
+     "taso": 3,
+     "tosi": "Ruotsin Monica Zetterlund jäi vuonna 1963 ilman ainuttakaan pistettä.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Sweden_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "id": "norja",
+   "nimi": "Norja",
+   "tarkenne": "Norja",
+   "faktat": [
+    {
+     "id": "norja-jumbo",
+     "ryhma": "jumbo",
+     "taso": 2,
+     "tosi": "Norja on jäänyt finaalissa viimeiseksi 12 kertaa (tilanne 2026).",
+     "taru": "Norja on jäänyt finaalissa viimeiseksi 7 kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "norja-nollat",
+     "ryhma": "nollat",
+     "taso": 2,
+     "tosi": "Norja on jäänyt Euroviisuissa nollille neljä kertaa.",
+     "taru": "Norja on jäänyt Euroviisuissa nollille kuusi kertaa.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "norja-bobbysocks",
+     "ryhma": "bobbysocks",
+     "taso": 2,
+     "tosi": "Bobbysocks toi Norjalle ensimmäisen voiton vuonna 1985 kappaleella La det swinge.",
+     "taru": "Bobbysocks toi Norjalle ensimmäisen voiton vuonna 1986 kappaleella La det swinge.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "norja-secret-garden",
+     "ryhma": "secretgarden",
+     "taso": 2,
+     "tosi": "Secret Garden voitti 1995 lähes instrumentaalisella kappaleella Nocturne.",
+     "taru": "Secret Garden voitti 1993 lähes instrumentaalisella kappaleella Nocturne.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "norja-rybak",
+     "ryhma": "rybak",
+     "taso": 2,
+     "tosi": "Alexander Rybakin Fairytale keräsi vuonna 2009 peräti 387 pistettä.",
+     "taru": "Alexander Rybakin Fairytale keräsi vuonna 2009 peräti 312 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "norja-bergen",
+     "ryhma": "bergen",
+     "taso": 3,
+     "tosi": "Norja järjesti vuoden 1986 Euroviisut Bergenissä.",
+     "taru": "Norja järjesti vuoden 1986 Euroviisut Trondheimissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Norway_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "id": "iso-britannia",
+   "nimi": "Iso-Britannia",
+   "tarkenne": "Iso-Britannia",
+   "faktat": [
+    {
+     "id": "uk-voitot",
+     "ryhma": "voitot",
+     "taso": 2,
+     "tosi": "Iso-Britannia on voittanut Euroviisut viisi kertaa (tilanne 2026).",
+     "taru": "Iso-Britannia on voittanut Euroviisut kolme kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "uk-kakkoset",
+     "ryhma": "kakkoset",
+     "taso": 3,
+     "tosi": "Iso-Britannia on sijoittunut toiseksi ennätykselliset 16 kertaa.",
+     "taru": "Iso-Britannia on sijoittunut toiseksi ennätykselliset 11 kertaa.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "uk-isannointi",
+     "ryhma": "isannointi",
+     "taso": 2,
+     "tosi": "Iso-Britannia on järjestänyt Euroviisut ennätykselliset yhdeksän kertaa.",
+     "taru": "Iso-Britannia on järjestänyt Euroviisut ennätykselliset kahdeksan kertaa.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "uk-shaw",
+     "ryhma": "shaw",
+     "taso": 1,
+     "tosi": "Sandie Shaw voitti Britannialle Euroviisut 1967 kappaleella Puppet on a String.",
+     "taru": "Sandie Shaw voitti Britannialle Euroviisut 1967 kappaleella Boom Bang-a-Bang.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "uk-ryder",
+     "ryhma": "ryder",
+     "taso": 2,
+     "tosi": "Sam Ryderin Space Man keräsi 2022 Britannian ennätykselliset 466 pistettä.",
+     "taru": "Sam Ryderin Space Man keräsi 2022 Britannian ennätykselliset 366 pistettä.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "uk-newman",
+     "ryhma": "newman",
+     "taso": 2,
+     "tosi": "Britannian James Newman jäi vuoden 2021 finaalissa täysin ilman pisteitä.",
+     "taru": "Britannian James Newman jäi vuoden 2019 finaalissa täysin ilman pisteitä.",
+     "lahde": "https://en.wikipedia.org/wiki/United_Kingdom_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "id": "australia",
+   "nimi": "Australia",
+   "tarkenne": "Australia",
+   "faktat": [
+    {
+     "id": "australia-debyytti",
+     "ryhma": "debyytti",
+     "taso": 2,
+     "tosi": "Australian Guy Sebastian sijoittui maan debyyttikisassa 2015 viidenneksi.",
+     "taru": "Australian Guy Sebastian sijoittui maan debyyttikisassa 2015 kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "australia-dami",
+     "ryhma": "dami",
+     "taso": 2,
+     "tosi": "Dami Im sijoittui vuonna 2016 toiseksi kappaleella Sound of Silence.",
+     "taru": "Dami Im sijoittui vuonna 2016 kolmanneksi kappaleella Sound of Silence.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "australia-mauboy",
+     "ryhma": "mauboy",
+     "taso": 3,
+     "tosi": "Jessica Mauboy esiintyi Euroviisujen väliaikanumerona jo vuonna 2014.",
+     "taru": "Jessica Mauboy esiintyi Euroviisujen väliaikanumerona jo vuonna 2013.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "australia-sbs",
+     "ryhma": "sbs",
+     "taso": 3,
+     "tosi": "Australialainen SBS on näyttänyt Euroviisuja joka vuosi vuodesta 1983.",
+     "taru": "Australialainen SBS on näyttänyt Euroviisuja joka vuosi vuodesta 1993.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "australia-karsiutuminen",
+     "ryhma": "karsiutuminen",
+     "taso": 2,
+     "tosi": "Australia jäi ensimmäisen kerran pois finaalista vuonna 2021.",
+     "taru": "Australia jäi ensimmäisen kerran pois finaalista vuonna 2019.",
+     "lahde": "https://en.wikipedia.org/wiki/Australia_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "australia-delta",
+     "ryhma": "delta",
+     "taso": 1,
+     "tosi": "Delta Goodrem sijoittui Wienin Euroviisuissa 2026 neljänneksi kappaleella Eclipse.",
+     "taru": "Delta Goodrem sijoittui Wienin Euroviisuissa 2026 seitsemänneksi kappaleella Eclipse.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2026"
+    }
+   ]
+  },
+  {
+   "id": "italia",
+   "nimi": "Italia",
+   "tarkenne": "Italia",
+   "liittyy": [
+    "modugno"
+   ],
+   "faktat": [
+    {
+     "id": "italia-voitot",
+     "ryhma": "voitot",
+     "taso": 2,
+     "tosi": "Italia on voittanut Euroviisut kolme kertaa (tilanne 2026).",
+     "taru": "Italia on voittanut Euroviisut neljä kertaa (tilanne 2026).",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "italia-cinquetti",
+     "ryhma": "cinquetti",
+     "taso": 2,
+     "tosi": "Gigliola Cinquetti voitti Italialle Euroviisut 1964 kappaleella Non ho l'età.",
+     "taru": "Gigliola Cinquetti voitti Italialle Euroviisut 1974 kappaleella Non ho l'età.",
+     "lahde": "https://en.wikipedia.org/wiki/Gigliola_Cinquetti"
+    },
+    {
+     "id": "italia-maneskin",
+     "ryhma": "maneskin",
+     "taso": 1,
+     "tosi": "Måneskin voitti Italialle Euroviisut 2021 kappaleella Zitti e buoni.",
+     "taru": "Måneskin voitti Italialle Euroviisut 2021 kappaleella Beggin'.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "italia-paluu",
+     "ryhma": "paluu",
+     "taso": 3,
+     "tosi": "Paluuvuonnaan 2011 Italian Raphael Gualazzi sijoittui heti toiseksi.",
+     "taru": "Paluuvuonnaan 2011 Italian Raphael Gualazzi sijoittui heti neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "italia-volare",
+     "ryhma": "volare",
+     "taso": 2,
+     "tosi": "Volarena tunnettu Nel blu, dipinto di blu oli Euroviisuissa 1958 vasta kolmas.",
+     "taru": "Volarena tunnettu Nel blu, dipinto di blu oli Euroviisuissa 1958 vasta viides.",
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    },
+    {
+     "id": "italia-sanremo",
+     "ryhma": "sanremo",
+     "taso": 2,
+     "tosi": "Italia on valinnut edustajansa usein Sanremon laulufestivaaleilla.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Italy_in_the_Eurovision_Song_Contest"
+    }
+   ]
+  },
+  {
+   "id": "modugno",
+   "nimi": "Domenico Modugno",
+   "tarkenne": "Italia 1958",
+   "faktat": [
+    {
+     "id": "modugno-sija",
+     "ryhma": "sijoitus",
+     "taso": 2,
+     "tosi": "Domenico Modugnon Volare-kappale sijoittui vuoden 1958 Euroviisuissa kolmanneksi.",
+     "taru": "Domenico Modugnon Volare-kappale sijoittui vuoden 1958 Euroviisuissa toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1958"
+    },
+    {
+     "id": "modugno-uusinta",
+     "ryhma": "uusinta",
+     "taso": 3,
+     "tosi": "Modugno esitti kappaleensa kahdesti, koska lähetyksessä oli ollut tekninen vika.",
+     "taru": "Modugno esitti kappaleensa kahdesti, koska yleisö vaati sitä vielä uudelleen.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1958"
+    },
+    {
+     "id": "modugno-grammy",
+     "ryhma": "grammy",
+     "taso": 2,
+     "tosi": "Nel blu dipinto di blu palkittiin Grammylla vuoden levytyksenä.",
+     "taru": "Nel blu dipinto di blu palkittiin Grammylla vuoden albumina.",
+     "lahde": "https://en.wikipedia.org/wiki/Nel_blu,_dipinto_di_blu"
+    },
+    {
+     "id": "modugno-billboard",
+     "ryhma": "lista",
+     "taso": 2,
+     "tosi": "Modugnon oma versio nousi Yhdysvaltain Billboard-listan ykköseksi.",
+     "taru": "Modugnon oma versio nousi Britannian singlelistan ykköseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Nel_blu,_dipinto_di_blu"
+    },
+    {
+     "id": "modugno-sanremo",
+     "ryhma": "sanremo",
+     "taso": 2,
+     "tosi": "Ennen Euroviisuja kappale voitti Italian Sanremon festivaalin.",
+     "taru": "Ennen Euroviisuja kappale sijoittui Italian Sanremon festivaalissa toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Nel_blu,_dipinto_di_blu"
+    },
+    {
+     "id": "modugno-gaala",
+     "ryhma": "gaala",
+     "taso": 3,
+     "tosi": "Euroviisujen 50-vuotisgaalassa 2005 kappale äänestettiin kaikkien aikojen kakkoseksi.",
+     "taru": "Euroviisujen 50-vuotisgaalassa 2005 kappale äänestettiin kaikkien aikojen kolmoseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Nel_blu,_dipinto_di_blu"
+    }
+   ]
+  },
+  {
+   "id": "dschinghis-khan",
+   "nimi": "Dschinghis Khan",
+   "tarkenne": "Länsi-Saksa 1979",
+   "faktat": [
+    {
+     "id": "dk-sija",
+     "ryhma": "sijoitus",
+     "taso": 2,
+     "tosi": "Dschinghis Khan sijoittui vuoden 1979 Euroviisuissa neljänneksi.",
+     "taru": "Dschinghis Khan sijoittui vuoden 1979 Euroviisuissa toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1979"
+    },
+    {
+     "id": "dk-saveltaja",
+     "ryhma": "saveltaja",
+     "taso": 2,
+     "tosi": "Dschinghis Khan -kappaleen sävelsi Ralph Siegel.",
+     "taru": "Dschinghis Khan -kappaleen sävelsi Dieter Bohlen.",
+     "lahde": "https://en.wikipedia.org/wiki/Dschinghis_Khan_(song)"
+    },
+    {
+     "id": "dk-jasenet",
+     "ryhma": "jasenet",
+     "taso": 2,
+     "tosi": "Alkuperäisessä Dschinghis Khan -kokoonpanossa oli kuusi esiintyjää.",
+     "taru": "Alkuperäisessä Dschinghis Khan -kokoonpanossa oli neljä esiintyjää.",
+     "lahde": "https://en.wikipedia.org/wiki/Dschinghis_Khan"
+    },
+    {
+     "id": "dk-potgieter",
+     "ryhma": "potgieter",
+     "taso": 3,
+     "tosi": "Yhtyeen jäsen Louis Hendrik Potgieter oli syntyjään etelä-afrikkalainen.",
+     "taru": "Yhtyeen jäsen Louis Hendrik Potgieter oli syntyjään australialainen.",
+     "lahde": "https://en.wikipedia.org/wiki/Dschinghis_Khan"
+    },
+    {
+     "id": "dk-lista",
+     "ryhma": "lista",
+     "taso": 2,
+     "tosi": "Kappale nousi Länsi-Saksan singlelistan ykköseksi.",
+     "taru": "Kappale nousi Itävallan singlelistan ykköseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Dschinghis_Khan_(song)"
+    },
+    {
+     "id": "dk-frederik",
+     "ryhma": "frederik",
+     "taso": 3,
+     "tosi": "Frederikin suomenkielisen Tsingis Khan -version sanat kirjoitti Juha Vainio.",
+     "taru": "Frederikin suomenkielisen Tsingis Khan -version sanat kirjoitti Vexi Salmi.",
+     "lahde": "https://en.wikipedia.org/wiki/Dschinghis_Khan_(song)"
+    }
+   ]
+  },
+  {
+   "id": "sunstroke-project",
+   "nimi": "SunStroke Project",
+   "tarkenne": "Moldova 2010 ja 2017",
+   "liittyy": [
+    "jedward"
+   ],
+   "faktat": [
+    {
+     "id": "ssp-meemi",
+     "ryhma": "meemi",
+     "taso": 1,
+     "tosi": "SunStroke Projectin saksofonisti Sergei Stepanov tunnetaan meeminä Epic Sax Guy.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/SunStroke_Project"
+    },
+    {
+     "id": "ssp-olia",
+     "ryhma": "2010-laulaja",
+     "taso": 2,
+     "tosi": "Vuonna 2010 SunStroke Project esitti Run Away -kappaleen yhdessä Olia Tiran kanssa.",
+     "taru": "Vuonna 2010 SunStroke Project esitti Run Away -kappaleen yhdessä Natalia Gordienkon kanssa.",
+     "lahde": "https://en.wikipedia.org/wiki/Run_Away_(SunStroke_Project_and_Olia_Tira_song)"
+    },
+    {
+     "id": "ssp-oslo",
+     "ryhma": "2010-paikka",
+     "taso": 2,
+     "tosi": "SunStroke Projectin ensimmäiset Euroviisut käytiin Oslossa vuonna 2010.",
+     "taru": "SunStroke Projectin ensimmäiset Euroviisut käytiin Düsseldorfissa vuonna 2010.",
+     "lahde": "https://en.wikipedia.org/wiki/Run_Away_(SunStroke_Project_and_Olia_Tira_song)"
+    },
+    {
+     "id": "ssp-2010-sija",
+     "ryhma": "2010-sijoitus",
+     "taso": 3,
+     "tosi": "Run Away sijoittui vuoden 2010 finaalissa sijalle 22.",
+     "taru": "Run Away sijoittui vuoden 2010 finaalissa sijalle 5.",
+     "lahde": "https://en.wikipedia.org/wiki/Run_Away_(SunStroke_Project_and_Olia_Tira_song)"
+    },
+    {
+     "id": "ssp-sax",
+     "ryhma": "livesoitto",
+     "taso": 3,
+     "tosi": "Epic Sax Guyn saksofonisoolo soi lavalla valmiiksi nauhoitettuna.",
+     "taru": "Epic Sax Guyn saksofonisoolo soitettiin lavalla livenä.",
+     "lahde": "https://en.wikipedia.org/wiki/Run_Away_(SunStroke_Project_and_Olia_Tira_song)"
+    },
+    {
+     "id": "ssp-2017",
+     "ryhma": "2017-sijoitus",
+     "taso": 2,
+     "tosi": "SunStroke Project palasi Euroviisuihin 2017 ja sijoittui kolmanneksi.",
+     "taru": "SunStroke Project palasi Euroviisuihin 2017 ja sijoittui seitsemänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Hey_Mamma"
+    }
+   ]
+  },
+  {
+   "id": "jedward",
+   "nimi": "Jedward",
+   "tarkenne": "Irlanti 2011 ja 2012",
+   "faktat": [
+    {
+     "id": "jedward-xfactor",
+     "ryhma": "xfactor",
+     "taso": 2,
+     "tosi": "Kaksoset John ja Edward Grimes nousivat tunnetuiksi X Factorista vuonna 2009.",
+     "taru": "Kaksoset John ja Edward Grimes nousivat tunnetuiksi Britain's Got Talentista vuonna 2009.",
+     "lahde": "https://en.wikipedia.org/wiki/Jedward"
+    },
+    {
+     "id": "jedward-dusseldorf",
+     "ryhma": "2011-paikka",
+     "taso": 2,
+     "tosi": "Jedwardin ensimmäiset Euroviisut käytiin Düsseldorfissa vuonna 2011.",
+     "taru": "Jedwardin ensimmäiset Euroviisut käytiin Oslossa vuonna 2011.",
+     "lahde": "https://en.wikipedia.org/wiki/Lipstick_(Jedward_song)"
+    },
+    {
+     "id": "jedward-lipstick",
+     "ryhma": "2011-sijoitus",
+     "taso": 2,
+     "tosi": "Jedward sijoittui vuonna 2011 Lipstick-kappaleella kahdeksanneksi.",
+     "taru": "Jedward sijoittui vuonna 2011 Lipstick-kappaleella kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Lipstick_(Jedward_song)"
+    },
+    {
+     "id": "jedward-waterline",
+     "ryhma": "2012-kappale",
+     "taso": 2,
+     "tosi": "Jedwardin vuoden 2012 euroviisukappale oli nimeltään Waterline.",
+     "taru": "Jedwardin vuoden 2012 euroviisukappale oli nimeltään Waterfall.",
+     "lahde": "https://en.wikipedia.org/wiki/Waterline_(song)"
+    },
+    {
+     "id": "jedward-suihkulahde",
+     "ryhma": "suihkulahde",
+     "taso": 2,
+     "tosi": "Jedwardin vuoden 2012 lavashow'n keskellä oli suihkulähde.",
+     "taru": null,
+     "lahde": "https://www.irishtimes.com/news/late-splash-sends-jedward-into-eurovision-final-1.523184"
+    },
+    {
+     "id": "jedward-2012-sija",
+     "ryhma": "2012-sijoitus",
+     "taso": 3,
+     "tosi": "Waterline sijoittui vuoden 2012 finaalissa sijalle 19.",
+     "taru": "Waterline sijoittui vuoden 2012 finaalissa sijalle 11.",
+     "lahde": "https://en.wikipedia.org/wiki/Waterline_(song)"
+    }
+   ]
+  },
+  {
+   "id": "cliff-richard",
+   "nimi": "Cliff Richard",
+   "tarkenne": "Iso-Britannia 1968",
+   "faktat": [
+    {
+     "id": "cliff-ero",
+     "ryhma": "ero",
+     "taso": 2,
+     "tosi": "Cliff Richardin Congratulations jäi vuonna 1968 voitosta yhden pisteen päähän.",
+     "taru": "Cliff Richardin Congratulations jäi vuonna 1968 voitosta kymmenen pisteen päähän.",
+     "lahde": "https://en.wikipedia.org/wiki/Congratulations_(Cliff_Richard_song)"
+    },
+    {
+     "id": "cliff-voittaja",
+     "ryhma": "voittaja",
+     "taso": 2,
+     "tosi": "Congratulations hävisi voiton Espanjan La, la, la -kappaleelle.",
+     "taru": "Congratulations hävisi voiton Ranskan La, la, la -kappaleelle.",
+     "lahde": "https://en.wikipedia.org/wiki/Congratulations_(Cliff_Richard_song)"
+    },
+    {
+     "id": "cliff-paikka",
+     "ryhma": "paikka",
+     "taso": 3,
+     "tosi": "Cliff Richard esitti Congratulationsin kotiyleisölle Lontoon Royal Albert Hallissa.",
+     "taru": "Cliff Richard esitti Congratulationsin kotiyleisölle Lontoon Wembley Arenalla.",
+     "lahde": "https://en.wikipedia.org/wiki/Congratulations_(Cliff_Richard_song)"
+    },
+    {
+     "id": "cliff-tyonimi",
+     "ryhma": "tyonimi",
+     "taso": 3,
+     "tosi": "Congratulationsin työnimi oli alun perin I Think I Love You.",
+     "taru": "Congratulationsin työnimi oli alun perin Celebrations.",
+     "lahde": "https://en.wikipedia.org/wiki/Congratulations_(Cliff_Richard_song)"
+    },
+    {
+     "id": "cliff-1973",
+     "ryhma": "1973",
+     "taso": 2,
+     "tosi": "Cliff Richard palasi Euroviisuihin vuonna 1973 ja sijoittui kolmanneksi.",
+     "taru": "Cliff Richard palasi Euroviisuihin vuonna 1973 ja sijoittui toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Power_to_All_Our_Friends"
+    },
+    {
+     "id": "cliff-gaala",
+     "ryhma": "gaala",
+     "taso": 2,
+     "tosi": "Euroviisujen 50-vuotisgaala sai nimensä Cliff Richardin Congratulations-kappaleesta.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Congratulations_(Cliff_Richard_song)"
+    }
+   ]
+  },
+  {
+   "id": "gina-g",
+   "nimi": "Gina G",
+   "tarkenne": "Iso-Britannia 1996",
+   "faktat": [
+    {
+     "id": "ginag-synty",
+     "ryhma": "synty",
+     "taso": 2,
+     "tosi": "Britanniaa edustanut Gina G on syntynyt Australian Brisbanessa.",
+     "taru": "Britanniaa edustanut Gina G on syntynyt Uuden-Seelannin Aucklandissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Gina_G"
+    },
+    {
+     "id": "ginag-oslo",
+     "ryhma": "paikka",
+     "taso": 2,
+     "tosi": "Gina G esiintyi vuoden 1996 Euroviisuissa Oslossa.",
+     "taru": "Gina G esiintyi vuoden 1996 Euroviisuissa Dublinissa.",
+     "lahde": "https://en.wikipedia.org/wiki/Ooh_Aah..._Just_a_Little_Bit"
+    },
+    {
+     "id": "ginag-sija",
+     "ryhma": "sijoitus",
+     "taso": 2,
+     "tosi": "Ooh Aah… Just a Little Bit sijoittui vuoden 1996 Euroviisuissa kahdeksanneksi.",
+     "taru": "Ooh Aah… Just a Little Bit sijoittui vuoden 1996 Euroviisuissa toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Ooh_Aah..._Just_a_Little_Bit"
+    },
+    {
+     "id": "ginag-uklista",
+     "ryhma": "uklista",
+     "taso": 2,
+     "tosi": "Gina G:n euroviisukappale nousi Britannian singlelistan ykköseksi.",
+     "taru": "Gina G:n euroviisukappale nousi Britannian singlelistalla vain kuudenneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Ooh_Aah..._Just_a_Little_Bit"
+    },
+    {
+     "id": "ginag-grammy",
+     "ryhma": "grammy",
+     "taso": 3,
+     "tosi": "Kappale oli ehdolla Grammy-palkinnon saajaksi parhaana tanssiäänitteenä.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Ooh_Aah..._Just_a_Little_Bit"
+    },
+    {
+     "id": "ginag-puku",
+     "ryhma": "puku",
+     "taso": 3,
+     "tosi": "Gina G:n euroviisuasu oli alun perin tehty Cherille.",
+     "taru": "Gina G:n euroviisuasu oli alun perin tehty Madonnalle.",
+     "lahde": "https://en.wikipedia.org/wiki/Ooh_Aah..._Just_a_Little_Bit"
+    }
+   ]
+  },
+  {
+   "id": "olsen-brothers",
+   "nimi": "Olsen Brothers",
+   "tarkenne": "Tanska 2000",
+   "faktat": [
+    {
+     "id": "olsen-paikka",
+     "ryhma": "paikka",
+     "taso": 2,
+     "tosi": "Olsen Brothersin euroviisuvoitto ratkesi Tukholmassa vuonna 2000.",
+     "taru": "Olsen Brothersin euroviisuvoitto ratkesi Kööpenhaminassa vuonna 2000.",
+     "lahde": "https://en.wikipedia.org/wiki/Fly_on_the_Wings_of_Love"
+    },
+    {
+     "id": "olsen-nimi",
+     "ryhma": "alkuperainen-nimi",
+     "taso": 3,
+     "tosi": "Voittokappaleen tanskankielinen nimi oli Smuk som et stjerneskud.",
+     "taru": "Voittokappaleen tanskankielinen nimi oli Flyv på kærlighedens vinger.",
+     "lahde": "https://en.wikipedia.org/wiki/Fly_on_the_Wings_of_Love"
+    },
+    {
+     "id": "olsen-vokooderi",
+     "ryhma": "vokooderi",
+     "taso": 2,
+     "tosi": "Olsen Brothersin euroviisuesityksen loppukertosäkeessä laulua muokattiin vokooderilla.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Fly_on_the_Wings_of_Love"
+    },
+    {
+     "id": "olsen-ika",
+     "ryhma": "ika",
+     "taso": 2,
+     "tosi": "Isoveli Jørgen Olsen oli euroviisuvoiton hetkellä 50-vuotias.",
+     "taru": "Isoveli Jørgen Olsen oli euroviisuvoiton hetkellä 60-vuotias.",
+     "lahde": "https://en.wikipedia.org/wiki/Olsen_Brothers"
+    },
+    {
+     "id": "olsen-koti",
+     "ryhma": "koti",
+     "taso": 2,
+     "tosi": "Olsen Brothersin veljekset ovat kotoisin Odensesta.",
+     "taru": "Olsen Brothersin veljekset ovat kotoisin Aarhusista.",
+     "lahde": "https://en.wikipedia.org/wiki/Olsen_Brothers"
+    },
+    {
+     "id": "olsen-basel",
+     "ryhma": "basel",
+     "taso": 3,
+     "tosi": "Jørgen Olsen esitti voittokappaleen väliaikanumerona Baselin Euroviisuissa 2025.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Olsen_Brothers"
+    }
+   ]
+  },
+  {
+   "id": "mans-zelmerlow",
+   "nimi": "Måns Zelmerlöw",
+   "tarkenne": "Ruotsi 2015",
+   "faktat": [
+    {
+     "id": "mans-wien",
+     "ryhma": "paikka",
+     "taso": 1,
+     "tosi": "Måns Zelmerlöw voitti Euroviisut 2015 Wienissä.",
+     "taru": "Måns Zelmerlöw voitti Euroviisut 2015 Tukholmassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Heroes_(M%C3%A5ns_Zelmerl%C3%B6w_song)"
+    },
+    {
+     "id": "mans-tikku",
+     "ryhma": "tikku-ukko",
+     "taso": 1,
+     "tosi": "Heroes-esityksessä Månsin kanssa lavalla liikkui animoitu tikku-ukko.",
+     "taru": "Heroes-esityksessä Månsin kanssa lavalla liikkui animoitu lintu.",
+     "lahde": "https://www.ibtimes.com/eurovision-2015-winner-mans-zelmerlow-wows-visual-animations-singing-award-show-1936088"
+    },
+    {
+     "id": "mans-tikku-merkitys",
+     "ryhma": "tikku-ukko",
+     "taso": 3,
+     "tosi": "Heroesin tikku-ukko kuvasi Månsin mukaan häntä itseään kymmenvuotiaana.",
+     "taru": "Heroesin tikku-ukko kuvasi Månsin mukaan hänen pikkuveljeään.",
+     "lahde": "https://eurovision.tv/story/maans-zelmerloew-sweden-it-feels-good-to-have-a-message-on-stage"
+    },
+    {
+     "id": "mans-juonto",
+     "ryhma": "juonto",
+     "taso": 2,
+     "tosi": "Måns juonsi vuoden 2016 Euroviisut yhdessä Petra Meden kanssa.",
+     "taru": "Måns juonsi vuoden 2016 Euroviisut yhdessä Sarah Dawn Finerin kanssa.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5ns_Zelmerl%C3%B6w"
+    },
+    {
+     "id": "mans-letsdance",
+     "ryhma": "letsdance",
+     "taso": 2,
+     "tosi": "Måns voitti Ruotsin Let's Dance -tanssikilpailun vuonna 2006.",
+     "taru": "Måns voitti Ruotsin Let's Dance -tanssikilpailun vuonna 2016.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5ns_Zelmerl%C3%B6w"
+    },
+    {
+     "id": "mans-idol",
+     "ryhma": "idol",
+     "taso": 3,
+     "tosi": "Måns sijoittui Ruotsin Idolissa vuonna 2005 viidenneksi.",
+     "taru": "Måns sijoittui Ruotsin Idolissa vuonna 2005 toiseksi.",
+     "lahde": "https://en.wikipedia.org/wiki/M%C3%A5ns_Zelmerl%C3%B6w"
+    }
+   ]
+  },
+  {
+   "id": "silvia-night",
+   "nimi": "Silvía Night",
+   "tarkenne": "Islanti 2006",
+   "faktat": [
+    {
+     "id": "silvia-hahmo",
+     "ryhma": "hahmo",
+     "taso": 2,
+     "tosi": "Silvía Night on Ágústa Eva Erlendsdóttirin esittämä fiktiivinen hahmo.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Silv%C3%ADa_Night"
+    },
+    {
+     "id": "silvia-tv",
+     "ryhma": "alkupera",
+     "taso": 2,
+     "tosi": "Silvía Night -hahmo syntyi islantilaisessa tv-komediasarjassa.",
+     "taru": "Silvía Night -hahmo syntyi islantilaisessa radio-ohjelmassa.",
+     "lahde": "https://en.wikipedia.org/wiki/Silv%C3%ADa_Night"
+    },
+    {
+     "id": "silvia-kappale",
+     "ryhma": "kappale",
+     "taso": 2,
+     "tosi": "Silvía Nightin euroviisukappaleen nimi oli Congratulations.",
+     "taru": "Silvía Nightin euroviisukappaleen nimi oli Celebration.",
+     "lahde": "https://en.wikipedia.org/wiki/Silv%C3%ADa_Night"
+    },
+    {
+     "id": "silvia-ateena",
+     "ryhma": "paikka",
+     "taso": 2,
+     "tosi": "Silvía Night esiintyi Euroviisuissa Ateenassa vuonna 2006.",
+     "taru": "Silvía Night esiintyi Euroviisuissa Helsingissä vuonna 2006.",
+     "lahde": "https://en.wikipedia.org/wiki/Silv%C3%ADa_Night"
+    },
+    {
+     "id": "silvia-semi",
+     "ryhma": "semisijoitus",
+     "taso": 2,
+     "tosi": "Silvía Night jäi vuoden 2006 semifinaalissa sijalle 13.",
+     "taru": "Silvía Night jäi vuoden 2006 semifinaalissa sijalle 11.",
+     "lahde": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2006"
+    },
+    {
+     "id": "silvia-buuaus",
+     "ryhma": "buuaus",
+     "taso": 2,
+     "tosi": "Suuri osa semifinaalin yleisöstä buuasi Silvía Nightin esitykselle.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Silv%C3%ADa_Night"
+    }
+   ]
+  },
+  {
+   "id": "zdob-si-zdub",
+   "nimi": "Zdob și Zdub",
+   "tarkenne": "Moldova",
+   "faktat": [
+    {
+     "id": "zdob-debyytti",
+     "ryhma": "debyytti",
+     "taso": 2,
+     "tosi": "Zdob și Zdub edusti Moldovaa sen ensimmäisissä Euroviisuissa vuonna 2005.",
+     "taru": "Zdob și Zdub edusti Moldovaa sen ensimmäisissä Euroviisuissa vuonna 2008.",
+     "lahde": "https://en.wikipedia.org/wiki/Boonika_bate_doba"
+    },
+    {
+     "id": "zdob-rumpali",
+     "ryhma": "rumpali",
+     "taso": 3,
+     "tosi": "Vuonna 2005 yhtyeen kanssa lavalla rumpua soitti 52-vuotias Lidia Bejenaru.",
+     "taru": "Vuonna 2005 yhtyeen kanssa lavalla rumpua soitti 72-vuotias Lidia Bejenaru.",
+     "lahde": "https://en.wikipedia.org/wiki/Boonika_bate_doba"
+    },
+    {
+     "id": "zdob-nimi",
+     "ryhma": "rumpali",
+     "taso": 2,
+     "tosi": "Kappaleen Boonika bate doba nimi tarkoittaa suunnilleen 'mummo lyö rumpua'.",
+     "taru": null,
+     "lahde": "https://en.wikipedia.org/wiki/Boonika_bate_doba"
+    },
+    {
+     "id": "zdob-2005-sija",
+     "ryhma": "2005-sijoitus",
+     "taso": 2,
+     "tosi": "Zdob și Zdub sijoittui vuoden 2005 Euroviisuissa kuudenneksi.",
+     "taru": "Zdob și Zdub sijoittui vuoden 2005 Euroviisuissa neljänneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Boonika_bate_doba"
+    },
+    {
+     "id": "zdob-hatut",
+     "ryhma": "hatut",
+     "taso": 2,
+     "tosi": "Vuonna 2011 yhtyeen jäsenillä oli päässään korkeat suippohatut.",
+     "taru": "Vuonna 2011 yhtyeen jäsenillä oli päässään sarvikypärät.",
+     "lahde": "https://en.wikipedia.org/wiki/So_Lucky_(Zdob_%C8%99i_Zdub_song)"
+    },
+    {
+     "id": "zdob-2022",
+     "ryhma": "2022-sijoitus",
+     "taso": 2,
+     "tosi": "Vuonna 2022 Zdob și Zdub sijoittui Torinossa seitsemänneksi.",
+     "taru": "Vuonna 2022 Zdob și Zdub sijoittui Torinossa kolmanneksi.",
+     "lahde": "https://en.wikipedia.org/wiki/Trenule%C8%9Bul"
+    }
+   ]
+  }
+ ]
+}

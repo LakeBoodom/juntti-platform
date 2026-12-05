@@ -1,0 +1,90 @@
+/* KAKSI TOTTA, YKSI TARUA (5.12.2026). Tumma pelikehys (--pk-*), oikea/väärä --kp-oikea/--kp-vaara (globals.css).
+   Liike vain transform/opacity; reduced motion -portti globals.css:ssä. Napit ≥ 44 px, teksti ≥ 12 px. */
+
+.tn20 .kt { min-height: 100dvh; display: flex; flex-direction: column; background: var(--pk-bg); color: var(--pk-ink); }
+.tn20 .kt-aloitus, .tn20 .kt-paa, .tn20 .kt-tulos { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; container-type: inline-size; }
+.tn20 .kt-aloitus { padding: 20px 16px 32px; }
+.tn20 .kt-h1-teema { display: block; }
+
+/* ─── Kortti ─────────────────────────────────────────────────────── */
+.tn20 .kt-paa { display: flex; flex-direction: column; padding: 16px 16px 0; }
+.tn20 .kt-kortti { animation: kt-sisaan var(--dur-base) var(--ease-emphasized); }
+@keyframes kt-sisaan { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* KORTTISÄÄNTÖ: nimi 26–44 px pisimmän sanan mukaan (Barlow Condensed 800 isoin kirjaimin ≈ 0.6 em/merkki),
+   sana ei katkea; mitattu esikatselussa 320/375/390/768. */
+.tn20 .kt-nimi {
+  margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; line-height: .95;
+  font-size: min(44px, max(26px, calc(100cqi / (var(--kt-lw, 10) * .64))));
+  text-transform: uppercase; letter-spacing: -.005em; overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance;
+}
+.tn20 .kt-tarkenne { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--pk-dim); }
+.tn20 .kt-kysymys {
+  margin: 18px 0 10px; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px;
+  line-height: 1; text-transform: uppercase; letter-spacing: .02em; color: var(--pk-acc);
+}
+
+.tn20 .kt-vaitteet { display: flex; flex-direction: column; gap: 10px; }
+.tn20 .kt-vaite {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 64px; padding: 14px 14px 14px 12px;
+  border: 2px solid var(--pk-line); border-radius: 14px; background: var(--pk-kortti); color: var(--pk-ink);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-fast) var(--ease-standard), opacity var(--dur-base) var(--ease-standard);
+}
+@media (hover: hover) { .tn20 .kt-vaite:not([aria-disabled]):hover { border-color: rgba(245, 240, 230, .45); } }
+.tn20 .kt-vaite:not([aria-disabled]):active { transform: scale(.985); }
+.tn20 .kt-vaite[aria-disabled] { cursor: default; }
+.tn20 .kt-vaite:focus-visible, .tn20 .kt .kt-cta:focus-visible { outline: 2px solid var(--tn-lime); outline-offset: 3px; }
+
+.tn20 .kt-merkki {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin-top: -2px;
+  border-radius: 50%; background: var(--pk-chip); border: 1px solid var(--pk-line);
+  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 17px; color: var(--pk-dim);
+}
+.tn20 .kt-runko { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tn20 .kt-teksti { font-size: 17px; line-height: 1.35; font-weight: 600; }
+.tn20 .kt-leima {
+  align-self: flex-start; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 14px;
+  line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: var(--pk-dim);
+}
+.tn20 .kt-oikaisu { font-size: 15px; line-height: 1.4; color: var(--pk-ink); padding-top: 8px; border-top: 1px solid var(--pk-line); }
+.tn20 .kt-oikaisu b { color: var(--pk-acc); font-weight: 800; }
+
+/* Paljastus: taru korostuu (vihreä, jos löydetty; kulta, jos ei), väärin valittu tosi punaisella, muut himmeinä. */
+.tn20 .kt-vaite.taru { border-color: var(--pk-acc); }
+.tn20 .kt-vaite.taru .kt-merkki { background: var(--pk-acc); border-color: var(--pk-acc); color: #131109; }
+.tn20 .kt-vaite.taru .kt-leima { color: var(--pk-acc); }
+.tn20 .kt-vaite.taru.loydetty { border-color: var(--kp-oikea); }
+.tn20 .kt-vaite.taru.loydetty .kt-merkki { background: var(--kp-oikea); border-color: var(--kp-oikea); }
+.tn20 .kt-vaite.ohi { border-color: var(--kp-vaara); }
+.tn20 .kt-vaite.ohi .kt-merkki { background: var(--kp-vaara); border-color: var(--kp-vaara); color: #131109; }
+.tn20 .kt-vaite.totta { opacity: .62; }
+.tn20 .kt-vaite.totta .kt-merkki, .tn20 .kt-vaite.ohi .kt-leima { color: var(--pk-ink); }
+.tn20 .kt-vaite.taru .kt-oikaisu { animation: kt-sisaan var(--dur-base) var(--ease-emphasized); }
+
+/* Alaosa: palaute + eteneminen. Tila varataan aina (ei hyppyä paljastuksessa); tarttuu alareunaan pitkillä korteilla. */
+.tn20 .kt-ala {
+  position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 88px; margin-top: auto; padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--pk-bg) 22%);
+}
+.tn20 .kt-palaute { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 22px; text-transform: uppercase; }
+.tn20 .kt-palaute span { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; color: #131109; font-size: 16px; }
+.tn20 .kt-palaute.ok span { background: var(--kp-oikea); }
+.tn20 .kt-palaute.ng span { background: var(--kp-vaara); }
+.tn20 .kt .kt-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border: 0;
+  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: .02em; cursor: pointer;
+}
+.tn20 .kt-paa.auki .kt-cta { animation: kt-sisaan var(--dur-base) var(--ease-emphasized); }
+
+/* ─── Tulos ──────────────────────────────────────────────────────── */
+.tn20 .kt-rivi { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tn20 .kt-rivi li { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; color: #131109; font-weight: 900; font-size: 15px; }
+.tn20 .kt-rivi li.ok { background: var(--kp-oikea); }
+.tn20 .kt-rivi li.ng { background: var(--kp-vaara); }
+
+@media (min-width: 1024px) {
+  .tn20 .kt-paa { padding-top: 32px; }
+  .tn20 .kt-teksti { font-size: 18px; }
+}
