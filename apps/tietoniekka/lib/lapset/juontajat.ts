@@ -49,9 +49,8 @@ export const LASTEN_AIHEET: Record<string, LastenAihe> = {
     nosto: { otsikko: "Lasten lintuvisat", kuvaus: "Suomen linnut kuvina ja ääninä – pienille ja isommille.", kuva: "/20/lapset/hero-v8.webp" },
   },
   suomi: {
-    // Kuva tulee, kun hero-v10 (AI, Heikki) on valmis; siihen asti kortti ilman kuvaa kuten Kirjat.
-    nimi: "Suomi", emoji: "🇫🇮", aksentti: "#2F6B45", kuva: null,
-    nosto: { otsikko: "Lasten Suomi-visat", kuvaus: "Suomen liput, juhlat, luonto ja tarinat – isommille.", kuva: null },
+    nimi: "Suomi", emoji: "🇫🇮", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v10.webp", kuvaKohdistus: "75% 55%",
+    nosto: { otsikko: "Lasten Suomi-visat", kuvaus: "Suomen liput, juhlat, luonto ja tarinat – isommille.", kuva: "/20/lapset/hero-v10.webp" },
   },
   kirjat: {
     nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: null,
