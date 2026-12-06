@@ -24,6 +24,17 @@ const PUSKURI_H = 2;
 
 type Rivi = { loc: string; lastmod: Date | null };
 
+/* Synttärikuukaudet (6.12.2026): kuun 1. päivänä ilmoitetaan kuluvan kuukauden sivu ja 25. päivänä seuraavan,
+   vaikka sen lastmod ei olisi muuttunut, jotta hakukoneet löytävät sivun ennen kuun vaihdetta. Helsingin aika. */
+const KUUKAUDET = ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesakuu", "heinakuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"];
+function kuukausiOsoitteet(nyt: Date): string[] {
+  const osat = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki", month: "numeric", day: "numeric" })
+    .formatToParts(nyt).map((p) => [p.type, p.value]));
+  const kk = Number(osat.month) - 1, pv = Number(osat.day);
+  const kohde = pv === 1 ? kk : pv === 25 ? (kk + 1) % 12 : -1;
+  return kohde < 0 ? [] : [`https://${HOST}/henkilot/kuukausi/${KUUKAUDET[kohde]}`];
+}
+
 function lueSivukartta(xml: string): Rivi[] {
   const out: Rivi[] = [];
   for (const m of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
@@ -87,6 +98,7 @@ Deno.serve(async (req) => {
   const ehdokkaat = rivit.filter((r) => new URL(r.loc).host === HOST && sallittu(r.loc));
   const raja = alkaen ? new Date(alkaen.getTime() - PUSKURI_H * 3600_000) : null;
   const lahetettavat = ehdokkaat.filter((r) => !raja || (r.lastmod && r.lastmod > raja)).map((r) => r.loc);
+  for (const k of kuukausiOsoitteet(new Date())) if (ehdokkaat.some((r) => r.loc === k) && !lahetettavat.includes(k)) lahetettavat.push(k);
   const hylatyt = rivit.filter((r) => !ehdokkaat.includes(r)).map((r) => r.loc);
 
   const tyypeittain: Record<string, number> = {};
