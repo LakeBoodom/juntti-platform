@@ -16,7 +16,7 @@ import SukulaisLaatat from "@/components/tn20/hub/SukulaisLaatat";
 import LahdeRivi from "@/components/tn20/hub/LahdeRivi";
 import { JsonLd, abs } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
-import { ryhma } from "@/lib/henkiloRyhmat";
+import { kuukausiSlug, ryhma } from "@/lib/henkiloRyhmat";
 import { fiPvm, haeHenkiloSivu, paiviaSynttariin, tanaan, vuodet, type HenkiloSivu } from "@/lib/henkilo";
 
 export const revalidate = 3600;
@@ -120,8 +120,11 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
     const syntRivi = (
       <>
         {h.death ? "Syntyi" : "Syntynyt"}{" "}
+        {/* Päivämäärä linkkinä saman kuun synttärisivulle (6.12.2026: kuukausisivujen sisäiset linkit). */}
         <strong>
-          <time dateTime={h.birthIso ?? undefined}>{fiPvm(h.birth)}</time>
+          <a className="hub-fakta-linkki" href={`/henkilot/kuukausi/${kuukausiSlug(h.birth.m - 1)}`}>
+            <time dateTime={h.birthIso ?? undefined}>{fiPvm(h.birth)}</time>
+          </a>
         </strong>
         {h.birth_place ? ` ${h.birth_place}` : ""}
       </>

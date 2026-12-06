@@ -8,12 +8,15 @@ export default function Lista({
   lead,
   chipit,
   osiot,
+  seuraava,
 }: {
   murut: CrumbItem[];
   otsikko: string;
   lead: string;
   chipit?: Array<{ nimi: string; href: string; n?: number; on?: boolean }>;
   osiot: Array<{ otsikko?: string; rivit: HenkiloRiviData[] }>;
+  /** Linkki sivun loppuun, esim. seuraavan kuun synttärit (kuukausisivut 25. päivästä alkaen). */
+  seuraava?: { teksti: string; href: string };
 }) {
   return (
     <main className="hs hk-sivu">
@@ -40,6 +43,12 @@ export default function Lista({
             ))}
           </section>
         ))}
+        {seuraava && (
+          <a className="hk-kuukausi hk-seuraava" href={seuraava.href}>
+            <span>{seuraava.teksti}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
       </div>
     </main>
   );
