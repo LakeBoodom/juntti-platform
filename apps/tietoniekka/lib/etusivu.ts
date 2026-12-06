@@ -131,10 +131,10 @@ export const FOOTER_INSTAGRAM = "https://www.instagram.com/tietoniekka/";
 
 /* ── ETUSIVU v5 (28.10.2026) ──────────────────────────────────────────────────────────────────────────── */
 
-/** Laura ja Mikko suosittelevat: visa arvotaan viikoittain juontajan kokoelmista (vain visat, joilla on teaser). */
+/** Laura ja Mikko suosittelevat: nostot ja varakokoelmat lib/juontajaSuositukset.ts:ssä (6.12.2026). */
 export const JUONTAJIEN_SUOSITUKSET = [
-  { key: "laura", nimi: "Laura", kuva: "/20/etusivu/host-laura.webp", aksentti: "#E8A320", kokoelmat: ["tv", "musiikki", "elokuvat", "jalkapallo"] },
-  { key: "mikko", nimi: "Mikko", kuva: "/20/etusivu/host-mikko.webp", aksentti: "#8FEAB0", kokoelmat: ["urheilu", "jaakiekko", "historia", "matkakohteet"] },
+  { key: "laura", nimi: "Laura", kuva: "/20/etusivu/host-laura.webp", aksentti: "#E8A320" },
+  { key: "mikko", nimi: "Mikko", kuva: "/20/etusivu/host-mikko.webp", aksentti: "#8FEAB0" },
 ] as const;
 
 /** Promo 2: sisarsivu Ootko.fi. nakyvissa = false, kunnes ootko.fi on julkaistu (28.10.2026 domain ei vielä vastaa). */
