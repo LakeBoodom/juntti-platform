@@ -54,7 +54,11 @@ export default function NainPelaat({
       <ol className="tn-ohjeet-kortit">
         {kohdat.map((k) => (
           <li key={k.otsikko} className="tn-ohjeet-kortti">
-            <span className="tn-ohjeet-merkki" aria-hidden="true">
+            <span
+              className="tn-ohjeet-merkki"
+              data-pitka={typeof k.merkki === "string" && k.merkki.length > 3 ? "" : undefined}
+              aria-hidden="true"
+            >
               {typeof k.merkki === "string" ? (
                 k.merkki
               ) : (

@@ -17,6 +17,8 @@
   border: 1.5px solid var(--c); color: var(--c); font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 900; font-size: 14px; line-height: 1; white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+/* Yli 3 merkin luku ("6–10") ei mahdu 36 px ympyrään: pilleri, jonka korkeus ja reunus pysyvät samoina. */
+.tn20 .tn-ohjeet-merkki[data-pitka] { width: auto; min-width: 36px; padding: 0 8px; }
 .tn20 .tn-ohjeet-kortti:nth-child(2) .tn-ohjeet-merkki { --c: var(--tno-v2); }
 .tn20 .tn-ohjeet-kortti:nth-child(3) .tn-ohjeet-merkki { --c: var(--tno-v3); }
 .tn20 .tn-ohjeet-kortti h3 {
