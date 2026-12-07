@@ -25,9 +25,9 @@ import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
 export const revalidate = 300;
 
 const TITLE = "Aikamatka – tietovisoja eri vuosilta | Tietoniekka";
-const KOROSTUS = "Muistatko, mitä silloin tapahtui?";
+const KOROSTUS = "Kuinka paljon tiedät menneistä vuosista?";
 const KEHOTE = "Valitse vuosi ja lähde aikamatkalle"; // väliaikainen teksti (Heikki 7.12.)
-const INTRO = "Pelaa syntymävuotesi, nuoruutesi suosikkivuosi, hääpäiväsi tai vuosi, josta luulet muistavasi kaiken.";
+const INTRO = "Valitse syntymävuotesi, nuoruutesi suosikkivuosi, häävuotesi tai vuosi, josta luulet muistavasi kaiken."; // Heikki 7.12.
 
 export async function generateMetadata(): Promise<Metadata> {
   const description = "Valitse vuosi ja pelaa sen tapahtumista: urheilua, musiikkia, tv:tä ja uutisia Suomesta ja maailmalta. Ilmainen, ei kirjautumista.";
@@ -116,7 +116,7 @@ export default async function AikamatkaHub() {
             className="hub-nain"
             kohdat={[
               {
-                merkki: lista.length ? String(lista.length) : { kuvake: "kello" },
+                merkki: "’52", // vuosiluvun lyhenne kuvakkeena, ei lukumäärä (Heikki 7.12.)
                 otsikko: "Valitse vuosi",
                 teksti: "Syntymävuosi, hääpäivä, ylioppilasvuosi tai mikä tahansa vuosi, josta luulet tietäväsi kaiken.",
               },
