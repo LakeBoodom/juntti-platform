@@ -7,11 +7,10 @@
 import Vuosivalitsin from "./Vuosivalitsin";
 import "./aikamatka.css";
 
-export default function AikamatkaHero({ korostus, intro, kehote, lisa, vuodet, tamaVuosi }: {
+export default function AikamatkaHero({ korostus, intro, kehote, vuodet, tamaVuosi }: {
   korostus: string;
   intro: string;
   kehote: string;
-  lisa?: string;
   vuodet: number[];
   tamaVuosi: number;
 }) {
@@ -36,7 +35,6 @@ export default function AikamatkaHero({ korostus, intro, kehote, lisa, vuodet, t
             <strong>{korostus}</strong> {intro}
           </p>
           <Vuosivalitsin vuodet={vuodet} tamaVuosi={tamaVuosi} kehote={kehote} />
-          {lisa ? <p className="hub-lisa">{lisa}</p> : null}
         </div>
       </div>
     </header>

@@ -3,8 +3,10 @@
 // - Heron ainoa tehtävä on tietyn vuoden valinta: ei vuosikymmen- eikä vuosichippejä (ne ovat sivun Kaikki vuodet -osiossa).
 // - Rullassa on aina vuosi valmiina (1990 tai viimeksi pelattu), jotta näkee heti, että sitä voi vaihtaa, ja Pelaa-nappi
 //   on heti käytössä. Näkyvä kehote on numerokentän label.
-// - 4 numeroikkunaa, kullakin ▲/▼ (≥ 44 px): ▲ = +1, ▼ = −1 (kiertää 0–9). Ikkunoiden päällä näkymätön numerokenttä:
-//   vuoden voi kirjoittaa suoraan.
+// - 4 numeroikkunaa, kullakin ▲/▼ (≥ 44 px). Rulla kiertää vain numeroita, joilla vuosi voi osua pelattavien vuosien
+//   väliin (ensimmäinen numero 1 tai 2), ja vuosi rajataan väliin (Heikki 7.12.2026: ei mahdottomia vuosia). Ikkunoiden
+//   päällä näkymätön numerokenttä: vuoden voi kirjoittaa suoraan; välin ulkopuolinen vuosi antaa virheviestin.
+// - Vuosiväli näkyy herossa vain virheviestissä (ei erillistä riviä, ei toistoa).
 // - Pelaa-nappi lime vain, kun vuodelle on peli (lista korteista). Virheviestit datasta, ei kovakoodattuja vuosia.
 // - Selain muistaa viimeksi pelatun vuoden (localStorage), konsepti §3.4. Pyyhkäisy jätetty pois (Heikki 7.12.).
 import { useEffect, useMemo, useState } from "react";
@@ -36,21 +38,29 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi, kehote }: { vuodet: n
 
   const vuosi = vuodeksi(numerot);
   const ok = vuosi !== null && valmiit.has(vuosi);
-  const min = vuodet[0], max = vuodet[vuodet.length - 1];
+  const min = vuodet[0] ?? alku, max = vuodet[vuodet.length - 1] ?? alku;
   const virhe = vuosi === null || ok
     ? null
     : !vuodet.length
       ? "Aikamatkan vuodet ovat vielä tekeillä."
       : vuosi >= min && vuosi <= Math.max(max, tamaVuosi)
         ? `Vuoden ${vuosi} visa on vielä tekeillä.`
-        : `Aikamatkalla ovat vuodet ${min}–${max}.`;
+        : `Valitse vuosi väliltä ${min}–${max}.`;
 
-  /* Funktionaalinen päivitys: nopeat peräkkäiset painallukset eivät kumoa toisiaan. */
+  /* Funktionaalinen päivitys: nopeat peräkkäiset painallukset eivät kumoa toisiaan. Numero p kiertää vain arvoja,
+     joilla vuosi voi osua väliin min–max (edeltävät numerot ennallaan); lopuksi vuosi rajataan väliin. */
   const rullaa = (p: number, askel: number) =>
     setNumerot((ed) => {
-      const n = ed.slice();
-      n[p] = n[p] === " " ? String(alku)[p] : String((Number(n[p]) + askel + 10) % 10);
-      return n;
+      const n = String(vuodeksi(ed) ?? alku).padStart(4, "0").slice(0, 4).split("").map(Number);
+      const alkuosa = n.slice(0, p).join("");
+      const sallitut = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => {
+        const ala = Number(alkuosa + d + "0".repeat(3 - p)), yla = Number(alkuosa + d + "9".repeat(3 - p));
+        return yla >= min && ala <= max;
+      });
+      if (!sallitut.length) return numeroiksi(Math.min(max, Math.max(min, alku)));
+      const i = sallitut.indexOf(n[p]);
+      n[p] = i < 0 ? sallitut[askel > 0 ? 0 : sallitut.length - 1] : sallitut[(i + askel + sallitut.length) % sallitut.length];
+      return numeroiksi(Math.min(max, Math.max(min, Number(n.join("")))));
     });
 
   return (

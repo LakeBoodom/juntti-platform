@@ -61,7 +61,6 @@ export default async function AikamatkaHub() {
           korostus={KOROSTUS}
           intro={INTRO}
           kehote={KEHOTE}
-          lisa={lista.length ? `${lista.length} vuotta · ${lista[0]}–${lista[lista.length - 1]}` : undefined}
           vuodet={lista}
           tamaVuosi={tamaVuosi}
         />
