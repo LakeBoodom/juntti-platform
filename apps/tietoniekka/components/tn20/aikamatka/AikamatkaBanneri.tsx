@@ -1,7 +1,7 @@
 "use client";
 // AIKAMATKA-BANNERI ETUSIVULLE (CD "Aikamatka – mainosbannerit", Heikki 7.12.2026): Tiesitkö?-osion alla, ennen
 // Pelaa aiheittain -osiota. Yksi komponentti, kaksi muotoa: mobiili (kuva ylhäällä, kortti kuvan alareunan päällä) ja
-// leveä ≥ 900 px (kuva vasemmalla, kortti oikealla). Koko banneri on yksi linkki; teksti ja nappi HTML:nä.
+// leveä ≥ 1024 px (kuva vasemmalla, kortti oikealla). Koko banneri on yksi linkki; teksti ja nappi HTML:nä.
 // Poikkeamat CD-paketista:
 // - Vuosiväli datasta (pelattavat vuodet), ei kovakoodattuna 1917–2026.
 // - Kuva = Aikamatka-sivun herokuvan oma kopio (sama kuva), ei uutta PNG:tä.
@@ -76,7 +76,7 @@ export default function AikamatkaBanneri({ min, max, href }: { min: number; max:
         <img
           src="/20/aikamatka/hero-900.webp"
           srcSet="/20/aikamatka/hero-900.webp 900w, /20/aikamatka/hero.webp 1672w"
-          sizes="(min-width: 900px) 720px, 100vw"
+          sizes="(min-width: 1024px) 720px, 100vw"
           alt=""
           width={1672}
           height={941}

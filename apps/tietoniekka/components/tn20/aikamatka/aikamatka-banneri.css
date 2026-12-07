@@ -1,5 +1,5 @@
 /* AIKAMATKA-BANNERI (etusivu, CD "Aikamatka – mainosbannerit", Heikki 7.12.2026). Komponentti AikamatkaBanneri.tsx.
-   Mobile-first: kuva ylhäällä 390:236, kortti nousee 60 px kuvan alareunan päälle. ≥ 900 px: kuva vasemmalla (60 %),
+   Mobile-first: kuva ylhäällä 390:236, kortti nousee 60 px kuvan alareunan päälle. ≥ 1024 px: kuva vasemmalla (60 %),
    häivytys oikealle taustaan, kortti oikealla (CD 1200×400). Nappi kultaisella reunaviivalla: lime on Päivän visan.
    KORTTISÄÄNTÖ: CD:n koot (nimi 34/52, vuosiväli 22/28, otsikko 16/21) kalibroitu mitaten 320–2450 px; ks. kohdat.
    Vuosirulla: laatan leveys --t, korkeus --th, rivi --row = 0,62 × --th (CD). Nauha liikkuu vain transformilla. */
@@ -21,15 +21,17 @@
   border-radius: 22px; border: 1px solid var(--reuna); background: rgba(19, 17, 9, .9);
 }
 .tn20 .am-bnr-yla { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 12px; }
-/* Nimi: CD 34 px. "AIKAMATKA" (9) Barlow Condensed 800 ≈ 0,5 em/merkki; 320 px:llä kortin sisäleveys 212 px → mahtuu. */
+/* Nimi ja vuosiväli samalla rivillä (CD 34 / 22 px). Mitattu 390 px: nimi 4,35 × koko, väli 5,5 × koko, rako 12 px;
+   kortin sisäleveys 100vw − 110 px → koko = min(34 px, (100vw − 122 px) / 8,1), väli = 0,647 × nimi. Mahtuu 320 px:stä. */
+.tn20 .am-bnr-yla { --nfs: min(34px, calc((100vw - 122px) / 8.1)); }
 .tn20 .am-bnr-nimi {
-  font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 34px;
+  font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: var(--nfs);
   line-height: .95; letter-spacing: .01em; text-transform: uppercase; overflow-wrap: normal; word-break: keep-all;
 }
 .tn20 .am-bnr-vali { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
 .tn20 .am-bnr-vali-sana { font-weight: 600; font-size: 12px; color: var(--pieni); }
 .tn20 .am-bnr-vali-luku {
-  font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 800; font-size: 22px; color: var(--kulta); white-space: nowrap;
+  font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 800; font-size: calc(var(--nfs) * .647); color: var(--kulta); white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .tn20 .am-bnr-vali--ala { display: none; }
@@ -72,7 +74,7 @@
 .tn20 .am-bnr:hover .am-bnr-nappi { background: rgba(232, 163, 32, .14); }
 
 /* Leveä muoto (CD 1200×400). Kortti on virrassa (ei absoluuttinen), jotta banneri kasvaa, jos sisältö ei mahdu. */
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .tn20 .am-bnr {
     --t: 48px; --th: 66px; --fs: 40px;
     display: flex; justify-content: flex-end; align-items: center; min-height: clamp(340px, 31vw, 400px); padding: 28px 40px;
