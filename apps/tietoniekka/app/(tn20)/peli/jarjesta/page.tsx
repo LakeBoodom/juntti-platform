@@ -16,6 +16,7 @@ import { paivaAvain } from "@/lib/jarjesta/siemen";
 import { HENKILOPAKKA, HUB_HREF, IKA_PAKAT, KIERRON_PAKAT, aloitaHref, hubPakka, seuraavaPakka, type HubPakka } from "@/lib/jarjesta/hub";
 import JarjestaHero from "./JarjestaHero";
 import "./jarjesta.css";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 
 /* Päivän rivi vaihtuu keskiyöllä → sivu uusitaan tunnin välein. */
 export const revalidate = 3600;
@@ -116,6 +117,8 @@ export default async function JarjestaHub() {
             ))}
           </div>
         </section>
+        {/* Aikamatka-nosto hubin lopussa (Heikki 7.12.2026): Järjestä ja Aikamatka ovat molemmat vuosipelejä. */}
+        <AikamatkaNosto entry="jarjesta:aikamatka" />
       </main>
     </PeliKehys>
   );

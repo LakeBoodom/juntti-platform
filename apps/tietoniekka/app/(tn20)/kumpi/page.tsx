@@ -12,6 +12,7 @@ import Crumbs from "@/components/tn20/Crumbs";
 import HubHero from "@/components/tn20/korttirivi/HubHero";
 import { RiviLinkki, type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import OmaSeura from "@/components/tn20/kumpi/OmaSeura";
 import { PaivanRivi, PutkiRivi } from "@/components/tn20/kumpi/Pelitavat";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
@@ -102,6 +103,8 @@ export default async function KumpiHub() {
               { merkki: { kuvake: "kello" }, otsikko: "Putki", teksti: "Kysymyksiä tulee, kunnes vastaat väärin. Aikaa on kymmenen sekuntia, 21. kysymyksestä alkaen seitsemän." },
             ]}
           />
+          {/* Aikamatka-nosto hubin lopussa (Heikki 7.12.2026). */}
+          <AikamatkaNosto entry="kumpi:aikamatka" />
         </div>
       </main>
     </PeliKehys>

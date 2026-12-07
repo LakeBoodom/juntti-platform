@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: TITLE },
     description,
     alternates: { canonical: AIKAMATKA_POLKU },
-    ...jakoMeta({ title: "Aikamatka", description, url: AIKAMATKA_POLKU, kuva: "/og/sivu/aikamatka" }),
+    ...jakoMeta({ title: "Aikamatka", description, url: AIKAMATKA_POLKU, kuva: "/og/aikamatka" }),
     ...(AIKAMATKA_JULKAISTU ? {} : { robots: { index: false, follow: false } }),
   };
 }

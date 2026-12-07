@@ -52,7 +52,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const url = vuosikymmenPolku(t.alku);
     return {
       title: { absolute: title }, description, alternates: { canonical: url },
-      ...jakoMeta({ title: `Takaisin ${vuosikymmenelle(t.alku)}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/sivu/aikamatka" }),
+      ...jakoMeta({ title: `Takaisin ${vuosikymmenelle(t.alku)}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/aikamatka" }),
       ...eiIndeksia,
     };
   }
@@ -62,7 +62,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     title: { absolute: `Takaisin vuoteen ${t.vuosi} – tietovisa vuoden tapahtumista | Tietoniekka` },
     description,
     alternates: { canonical: url },
-    ...jakoMeta({ title: `Takaisin vuoteen ${t.vuosi}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/sivu/aikamatka" }),
+    ...jakoMeta({ title: `Takaisin vuoteen ${t.vuosi}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/aikamatka" }),
     ...eiIndeksia,
   };
 }

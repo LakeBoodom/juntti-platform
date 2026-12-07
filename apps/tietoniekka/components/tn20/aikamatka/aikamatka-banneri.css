@@ -3,9 +3,9 @@
    häivytys oikealle taustaan, kortti oikealla (CD 1200×400). Nappi kultaisella reunaviivalla: lime on Päivän visan.
    KORTTISÄÄNTÖ: CD:n koot (nimi 34/52, vuosiväli 22/28, otsikko 16/21) kalibroitu mitaten 320–2450 px; ks. kohdat.
    Vuosirulla: laatan leveys --t, korkeus --th, rivi --row = 0,62 × --th (CD). Nauha liikkuu vain transformilla. */
+.tn20 :is(.am-bnr, .am-nosto) { --kulta: #e8a320; --reuna: #5a4a22; --ink: #f4efe4; --dim: #d9d1c2; --pieni: #c9bfad; }
 .tn20 .am-bnr {
   --t: min(58px, calc((100vw - 136px) / 4)); --th: calc(var(--t) * 1.07); --row: calc(var(--th) * .62); --fs: calc(var(--t) * .72);
-  --kulta: #e8a320; --reuna: #5a4a22; --ink: #f4efe4; --dim: #d9d1c2; --pieni: #c9bfad;
   position: relative; display: block; overflow: clip; border-radius: 18px; border: 1px solid #2c2517; background: #131109;
   color: var(--ink); text-decoration: none;
 }
@@ -94,4 +94,61 @@
   .tn20 .am-bnr-toimi { align-items: flex-start; }
   .tn20 .am-bnr-nappi { min-height: 46px; border-radius: 12px; font-size: 19px; }
   .tn20 .am-bnr-nappi svg { width: 15px; height: 15px; }
+}
+
+/* ALAOSAN NOSTO (AikamatkaNosto.tsx; CD alaosa 970×250 ja mobiili 390×260). Muoto paikan leveydestä (container query).
+   Kapea: kuva vasemmalla ~49 %, kortti oikealla min(260 px, 72 %): nimi + vuosiväli, otsikko, rulla, nappi.
+   Leveä (paikka ≥ 760 px): kortti min(566 px, 64 %), tekstisarake (nimi, otsikko, nappi) ja rullasarake (rulla, väli).
+   Ei animaatiota. Rullan laatta mitoitetaan kortin sisäleveydestä (cqw), joten neljä laattaa mahtuu 320 px:stä. */
+.tn20 .am-nosto-paikka { container-type: inline-size; width: 100%; }
+.tn20 .am-nosto {
+  position: relative; display: flex; justify-content: flex-end; align-items: center; min-height: 260px; padding: 12px;
+  box-sizing: border-box; overflow: clip; border-radius: 18px; border: 1px solid #2c2517; background: #131109; color: var(--ink);
+  text-decoration: none;
+}
+.tn20 .am-nosto:focus-visible { outline: 2px solid var(--kulta); outline-offset: 3px; }
+.tn20 .am-nosto-kuva { position: absolute; left: 0; top: 0; bottom: 0; width: 49%; }
+.tn20 .am-nosto-kuva img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; }
+.tn20 .am-nosto-kuva::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to right, rgba(19, 17, 9, 0) 62%, #131109 100%);
+}
+.tn20 .am-nosto-kortti {
+  position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "yla" "ots" "rulla" "nappi"; gap: 6px; width: min(260px, 72%); padding: 12px 12px 14px; box-sizing: border-box;
+  border-radius: 16px; border: 1px solid var(--reuna); background: rgba(19, 17, 9, .9);
+}
+.tn20 .am-nosto-yla { grid-area: yla; }
+/* Nimi CD 24 / 40 px; vuosiväli 16 / 20 px. Kapealla nimi + väli rivittyvät, jos eivät mahdu (320 px). */
+.tn20 .am-nosto-nimi { font-size: 24px; }
+.tn20 .am-nosto .am-bnr-vali-luku { font-size: 16px; }
+.tn20 .am-nosto-ots { grid-area: ots; font-size: 14px; }
+.tn20 .am-nosto-rulla {
+  grid-area: rulla; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 2px;
+  --t: min(44px, calc((100cqw - 24px) / 4)); --th: calc(var(--t) * 1.18); --row: calc(var(--th) * .62); --fs: calc(var(--t) * .77);
+}
+.tn20 .am-nosto-rulla .am-bnr-rulla { gap: 6px; }
+.tn20 .am-nosto-rulla .am-bnr-nuoli { width: 14px; height: 14px; }
+.tn20 .am-nosto-vali--rulla { display: none; align-items: center; }
+.tn20 .am-nosto-nappi { grid-area: nappi; min-height: 44px; margin-top: 4px; border-radius: 11px; font-size: 18px; padding: 0 14px; }
+.tn20 .am-nosto-nappi svg { width: 14px; height: 14px; }
+.tn20 .am-nosto:hover .am-nosto-nappi { background: rgba(232, 163, 32, .14); }
+
+@container (min-width: 760px) {
+  .tn20 .am-nosto { min-height: 250px; padding: 20px 24px; }
+  .tn20 .am-nosto-kuva { width: 46%; }
+  .tn20 .am-nosto-kuva img { object-position: 50% 35%; }
+  .tn20 .am-nosto-kortti {
+    width: min(566px, 64%); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "yla rulla" "ots rulla" "nappi rulla";
+    align-items: center; gap: 6px 22px; padding: 18px 22px; border-radius: 22px;
+  }
+  .tn20 .am-nosto-nimi { font-size: 40px; }
+  .tn20 .am-nosto-ots { font-size: 16px; }
+  .tn20 .am-nosto-vali--yla { display: none; }
+  .tn20 .am-nosto-vali--rulla { display: flex; }
+  .tn20 .am-nosto .am-bnr-vali-luku { font-size: 20px; }
+  .tn20 .am-nosto-rulla { --t: 48px; --th: 60px; --fs: 36px; margin: 0; }
+  .tn20 .am-nosto-rulla .am-bnr-nuoli { width: 16px; height: 16px; }
+  .tn20 .am-nosto-nappi { justify-self: start; min-height: 44px; margin-top: 6px; font-size: 19px; padding: 0 18px; }
+  .tn20 .am-nosto-nappi svg { width: 15px; height: 15px; }
 }

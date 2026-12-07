@@ -18,6 +18,10 @@ import RunkoMetapeli from "./RunkoMetapeli";
 import { PeliIkoniSvg } from "./PeliIkoni";
 import { runkoCond } from "./runkoFontti";
 import Tunnusosa from "./Tunnusosa";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
+
+/** Kokoelmat, joiden "Pelaa vielä nämä" -osion alussa on Aikamatka-nosto (Heikki 7.12.2026: selkein linkitys vuosiin). */
+const AIKAMATKA_NOSTO = new Set(["historia", "kulttuuri", "vaalit", "urheilu"]);
 
 /** Heron mobiiliversio: jokaisesta runkosivun herokuvasta on 800 px kopio nimellä <nimi>-800.webp. */
 const MOBIILI = "(max-width: 899px)";
@@ -283,6 +287,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
       {d.lisaa.length > 0 && (
         <section className="rk-lisaa" aria-labelledby="rk-lisaa-h">
           <h2 id="rk-lisaa-h" className="rk-h2 rk-h2--pieni">Pelaa vielä nämä</h2>
+          {AIKAMATKA_NOSTO.has(k.slug) && <AikamatkaNosto entry={`kokoelma:${k.slug}:aikamatka`} />}
           <div className="rk-lisaa-rivi">
             {d.lisaa.map((m) => (
               <a key={m.slug} className="rk-kokoelma" href={m.href}>

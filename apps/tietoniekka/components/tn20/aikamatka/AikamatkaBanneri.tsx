@@ -8,28 +8,11 @@
 // - Kiinteät koot (1200×400, 390×480) → responsiivinen 320–1280 px, koot kalibroitu mittaamalla (aikamatka-banneri.css).
 // Animaatio (CD): rulla lähtee viimeisestä vuodesta ja kelautuu taaksepäin arvottuun aiempaan vuoteen, kerran kun
 // banneri tulee näkyviin; hiiri tai fokus arpoo uuden. Vain transform. prefers-reduced-motion: arvottu vuosi heti.
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
+import VuosiRulla from "./VuosiRulla";
 import "./aikamatka-banneri.css";
 
 type Tila = { kohde: number | null; kierros: number; liike: boolean };
-
-/** Numeron nauha: lähtönumero ja sen yläpuolinen naapuri, sitten alaspäin kohteeseen ja sen alapuolinen naapuri. */
-function nauha(s: number, e: number): number[] {
-  const seq = [(s + 1) % 10, s];
-  let d = s;
-  while (d !== e) {
-    d = (d + 9) % 10;
-    seq.push(d);
-  }
-  seq.push((e + 9) % 10);
-  return seq;
-}
-
-const Nuoli = ({ ylos }: { ylos: boolean }) => (
-  <svg className="am-bnr-nuoli" viewBox="0 0 24 24" aria-hidden="true">
-    <path d={ylos ? "M6 15 L12 9 L18 15" : "M6 9 L12 15 L18 9"} />
-  </svg>
-);
 
 export default function AikamatkaBanneri({ min, max, href }: { min: number; max: number; href: string }) {
   const [tila, setTila] = useState<Tila>({ kohde: null, kierros: 0, liike: false });
@@ -57,9 +40,6 @@ export default function AikamatkaBanneri({ min, max, href }: { min: number; max:
     return () => io.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const alku = String(max).padStart(4, "0");
-  const loppu = String(tila.kohde ?? max).padStart(4, "0");
 
   return (
     <a
@@ -94,30 +74,7 @@ export default function AikamatkaBanneri({ min, max, href }: { min: number; max:
         </span>
         <span className="am-bnr-ots">Kuinka paljon tiedät menneistä vuosista?</span>
         <span className="am-bnr-ala">
-          <span className="am-bnr-rulla" aria-hidden="true">
-            {[0, 1, 2, 3].map((p) => {
-              const s = Number(alku[p]), e = Number(loppu[p]);
-              const seq = tila.kohde === null ? nauha(s, s) : nauha(s, e);
-              const tyyli = {
-                "--fi": 1,
-                "--ti": seq.length - 2,
-                animationDelay: `${300 + p * 140}ms`,
-              } as CSSProperties;
-              return (
-                <span key={p} className="am-bnr-sarake">
-                  <Nuoli ylos />
-                  <span className="am-bnr-laatta">
-                    <span key={`${tila.kierros}-${p}`} className="am-bnr-nauha" data-liike={tila.liike ? "" : undefined} style={tyyli}>
-                      {seq.map((n, i) => (
-                        <span key={i} className="am-bnr-n">{n}</span>
-                      ))}
-                    </span>
-                  </span>
-                  <Nuoli ylos={false} />
-                </span>
-              );
-            })}
-          </span>
+          <VuosiRulla alku={max} loppu={tila.kohde} kierros={tila.kierros} liike={tila.liike} />
           <span className="am-bnr-toimi">
             <span className="am-bnr-vali am-bnr-vali--ala">
               <span className="am-bnr-vali-sana">Vuodet</span>
