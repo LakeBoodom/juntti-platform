@@ -64,29 +64,42 @@
 .tn20 .am-virhe { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: #f2b94a; }
 .tn20 .am-virhe:empty { min-height: 0; }
 
-/* Vuodet vuosikymmenittäin: haitari (details). Otsikkorivi ≥ 56 px: vuosikymmen sen värillä + kuvaus, nuoli kääntyy
-   (vain transform). Auki: vuosichipit ja vuosikymmenen oma peli toissijaisena linkkinä (ei lime). */
-.tn20 .am-kaikki { display: flex; flex-direction: column; border-top: 1px solid var(--hub-line); }
-.tn20 .am-kymmen { --am-c: #c9a96a; border-bottom: 1px solid var(--hub-line); }
-.tn20 .am-kymmen > summary {
-  display: grid; grid-template-columns: 4px minmax(0, 1fr) 24px; align-items: center; gap: 14px; min-height: 56px; padding: 10px 4px;
-  cursor: pointer; list-style: none; border-radius: 10px;
+/* Vuodet vuosikymmenittäin: vuosikymmen = auki oleva kuvakortti (Heikki 7.12.2026). Kuva 4:3 koko kortin levyisenä,
+   nimi vuosikymmenen värisellä laatalla vasemmassa yläkulmassa, vuosichipit kuvan alareunassa liukuvärin päällä omilla
+   tummilla pohjillaan (teksti #F5F0E6 tummalla > 10:1). Liian kapealla kortti kasvaa sisällön mukaan (aspect-ratio
+   on vähimmäiskorkeus). Mobiili 1 sarake, ≥ 768 kaksi, ≥ 1200 kolme. */
+.tn20 .am-kymmenet { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 768px) { .tn20 .am-kymmenet { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .tn20 .am-kymmenet { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.tn20 .am-kymmen {
+  --am-c: #c9a96a; display: flex; flex-direction: column; border-radius: 18px; overflow: clip;
+  background: #1c1810; border: 1px solid var(--hub-line);
 }
-.tn20 .am-kymmen > summary::-webkit-details-marker { display: none; }
-.tn20 .am-kymmen > summary:focus-visible { outline: 2px solid var(--hub-ink); outline-offset: 2px; }
-.tn20 .am-kymmen-vari { align-self: stretch; border-radius: 2px; background: var(--am-c); }
-.tn20 .am-kymmen-teksti { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tn20 .am-kymmen-kuva {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  aspect-ratio: 4 / 3; background: #0e0d0b;
+}
+.tn20 .am-kymmen-kuva img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .am-kymmen-kuva::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(19, 17, 9, 0.92) 0%, rgba(19, 17, 9, 0.55) 34%, rgba(19, 17, 9, 0) 62%);
+}
 .tn20 .am-kymmen-nimi {
-  font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 22px; line-height: 1.1;
-  text-transform: uppercase; color: var(--am-c);
+  align-self: flex-start; margin: 14px; padding: 6px 12px 5px; border-radius: 8px; background: var(--am-c); color: #131109;
+  font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 26px; line-height: 1;
+  text-transform: uppercase; overflow-wrap: normal; word-break: keep-all;
 }
-.tn20 .am-kymmen-kuvaus { font-size: 15px; line-height: 1.35; color: var(--hub-dim); }
-.tn20 .am-kymmen-nuoli { width: 24px; height: 24px; fill: none; stroke: var(--hub-dim); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  transition: transform var(--dur-fast) var(--ease-standard); }
-.tn20 .am-kymmen[open] .am-kymmen-nuoli { transform: rotate(180deg); }
-.tn20 .am-kymmen-sisus { display: flex; flex-direction: column; gap: 14px; padding: 4px 4px 18px 22px; }
+.tn20 .am-kymmen-vuodet { gap: 6px; padding: 0 12px 12px; }
+.tn20 .am-kymmen-vuodet .am-chip--vuosi { min-width: 58px; padding: 0 8px; background: rgba(19, 17, 9, 0.88); }
+.tn20 .am-kymmen-vuodet .am-chip--vuosi:not(.am-chip--tulossa) { border-color: color-mix(in srgb, var(--am-c) 70%, transparent); }
+.tn20 .am-kymmen-vuodet .am-chip--vuosi:not(.am-chip--tulossa):hover { background: color-mix(in srgb, var(--am-c) 30%, #131109); }
+.tn20 .am-kymmen-vuodet .am-chip--tulossa { color: #a39a88; }
+.tn20 .am-kymmen-ala {
+  flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 14px; padding: 14px 16px 16px;
+}
+.tn20 .am-kymmen-kuvaus { flex: 1 1 200px; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--hub-ink); }
 .tn20 .am-kymmen-peli {
-  align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; box-sizing: border-box;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; box-sizing: border-box;
   border-radius: 999px; border: 1px solid var(--am-c); color: var(--hub-ink); font-weight: 700; font-size: 15px; text-decoration: none;
 }
 .tn20 .am-kymmen-peli:hover { background: color-mix(in srgb, var(--am-c) 14%, transparent); }

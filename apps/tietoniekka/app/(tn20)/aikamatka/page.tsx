@@ -1,8 +1,9 @@
 // AIKAMATKA-HUBI /aikamatka (CD kierros 2, Heikki 7.12.2026):
 //   1. Hero (AikamatkaHero): koko sivun levyinen kuvanauha (Laura ja Mikko valokuva-albumin kanssa), paneelissa nimi,
 //      intro, kehote ja vuosivalitsin, jossa vuosi valmiina. Fokus on tietty vuosi: heron ainoa tehtävä on vuoden valinta.
-//   2. Vuodet vuosikymmenittäin: yksi haitari, vuosikymmen = selausapu vuoden löytämiseen; auki vuosichipit ja
-//      vuosikymmenen oma peli toissijaisena linkkinä. Ei erillistä Vuosikymmenet-listaa (ei toistoa, Heikki 7.12.).
+//   2. Vuodet vuosikymmenittäin: jokainen vuosikymmen auki olevana kuvakorttina (Heikki 7.12.: ei tilastomaista
+//      haitaria). Oikea valokuva, vuosikymmenen nimi kuvan kulmassa ja vuodet kuvan alareunassa; kortin alla kuvaus
+//      ja vuosikymmenen oma peli toissijaisena linkkinä. Kuvat lib/aikamatka.ts + lib/kuvalahteet.ts.
 //   3. Näin pelaat kolmena korttina.
 // Poikkeamat CD-paketista (Heikki hyväksyi 7.12.): ei maistiaista eikä synttärivisaa (vaihe 4). Vuodet vuosikorteista
 // (lib/aikamatkaKortit.ts), ei kovakoodattuina.
@@ -68,19 +69,23 @@ export default async function AikamatkaHub() {
           {kymmenet.length ? (
             <section className="hub-osio" aria-labelledby="am-kaikki">
               <h2 className="hub-h2" id="am-kaikki">Vuodet vuosikymmenittäin</h2>
-              <div className="am-kaikki">
+              <ul className="am-kymmenet" role="list">
                 {kymmenet.map((d) => (
-                  <details key={d.alku} className="am-kymmen" style={{ ["--am-c" as string]: d.vari }}>
-                    <summary>
-                      <span className="am-kymmen-vari" aria-hidden="true" />
-                      <span className="am-kymmen-teksti">
-                        <span className="am-kymmen-nimi">{d.nimi}</span>
-                        <span className="am-kymmen-kuvaus">{d.kuvaus}</span>
-                      </span>
-                      <svg className="am-kymmen-nuoli" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                    </summary>
-                    <div className="am-kymmen-sisus">
-                      <div className="am-vuodet">
+                  <li key={d.alku} className="am-kymmen" style={{ ["--am-c" as string]: d.vari }}>
+                    <div className="am-kymmen-kuva">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/20/aikamatka/vuosikymmenet/${d.alku}-640.webp`}
+                        srcSet={`/20/aikamatka/vuosikymmenet/${d.alku}-640.webp 640w, /20/aikamatka/vuosikymmenet/${d.alku}.webp 1200w`}
+                        sizes="(min-width: 1200px) 400px, (min-width: 768px) 50vw, 100vw"
+                        alt={d.kuvaAlt}
+                        width={1200}
+                        height={750}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <h3 className="am-kymmen-nimi">{d.nimi}</h3>
+                      <div className="am-vuodet am-kymmen-vuodet">
                         {vuosikymmenenVuodet(d.alku, tamaVuosi).map((y) =>
                           valmiit.has(y) ? (
                             <a key={y} className="am-chip am-chip--vuosi" href={vuosiPolku(y)}>
@@ -94,13 +99,16 @@ export default async function AikamatkaHub() {
                           ),
                         )}
                       </div>
+                    </div>
+                    <div className="am-kymmen-ala">
+                      <p className="am-kymmen-kuvaus">{d.kuvaus}</p>
                       {kymmenPelit.has(d.alku) ? (
                         <a className="am-kymmen-peli" href={vuosikymmenPolku(d.alku)}>Pelaa koko {d.nimi} →</a>
                       ) : null}
                     </div>
-                  </details>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
           ) : null}
 

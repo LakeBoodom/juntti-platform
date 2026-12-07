@@ -29,7 +29,7 @@ export type Kuvalahde = {
   /** Visan slug = kuvatiedoston nimi kansiossa public/20/<kokoelma>/ */
   slug: string;
   /** Kokoelma, jonka kansiossa kuva on. */
-  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat";
+  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka";
   /** Mitä kuvassa on — näytetään lähdesivulla. */
   kuvaus: string;
   /** Tiedoston nimi Wikimedia Commonsissa (ilman File:-etuliitettä). */
@@ -485,6 +485,19 @@ export const KUVALAHTEET: Kuvalahde[] = [
   { slug: "lentopallon-legendat-suomessa", kokoelma: "urheilulajit", kuvaus: "Mikko Esko torjumassa, CEV-cupin finaali 2014", tiedosto: "2014 CEV final t215631.jpg", tekija: "Marie-Lan Nguyen", lisenssi: "CC BY 3.0", lisenssiUrl: CC("by/3.0"), vuosi: "2014" },
   { slug: "aktialiiga-kasipallon-paasarja", kokoelma: "urheilulajit", kuvaus: "Maalivahti Otto Pohjanheimo, Parainen", tiedosto: "Otto Johannes Pohjanheimo.jpg", tekija: "Ottojohannes", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2023" },
   { slug: "kasipallon-tahdet-ja-legendat", kokoelma: "urheilulajit", kuvaus: "Bertrand Gille, käsipallon EM-kisat 2010", tiedosto: "CZE vs FRA (01) - 2010 European Men's Handball Championship.jpg", tekija: "Steindy", lisenssi: "CC BY-SA 3.0", lisenssiUrl: CC("by-sa/3.0"), vuosi: "2010" },
+  /* Aikamatka (Heikki 7.12.2026): vuosikymmenkorttien kuvat, omat kopiot public/20/aikamatka/vuosikymmenet/<alku>[-640].webp. */
+  { slug: "vuosikymmenet/1910", kokoelma: "aikamatka", kuvaus: "Itsenäisyyssenaatti marraskuussa 1917, keskellä Svinhufvud", tiedosto: "Senate1917.jpg", tekija: "Museovirasto", lisenssi: "Public domain", lisenssiUrl: "", vuosi: "1917" },
+  { slug: "vuosikymmenet/1920", kokoelma: "aikamatka", kuvaus: "Helsinki–Nurmijärvi-linja-auto 1920-luvulla", tiedosto: "Helsinki-Nurmijärvi bus in Finland in the 1920s.jpg", tekija: "Tuntematon / Helsingin kaupunginmuseo", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1920-luku" },
+  { slug: "vuosikymmenet/1930", kokoelma: "aikamatka", kuvaus: "Mäntsälän kapina 1932: vartio tiellä", tiedosto: "Mäntsälä rebellion 1932(6485; JOKAHBL3B C03-49).tif", tekija: "Hugo Sundström / Museovirasto", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1932" },
+  { slug: "vuosikymmenet/1940", kokoelma: "aikamatka", kuvaus: "Rauhanjuhla Rautatientorilla toukokuussa 1945", tiedosto: "Rautatientori. - Helsinki 1945 - N154153 - hkm.HKMS000005-000002pd.jpg", tekija: "Väinö Kannisto / Helsingin kaupunginmuseo", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1945" },
+  { slug: "vuosikymmenet/1950", kokoelma: "aikamatka", kuvaus: "Emil Zátopek 10 000 metrillä Helsingin olympialaisissa 1952", tiedosto: "The 1952 Summer Olympics in Helsinki 10000 metres (JOKAVIU4I-2).tif", tekija: "Olympia-kuva Oy / Museovirasto", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1952" },
+  { slug: "vuosikymmenet/1960", kokoelma: "aikamatka", kuvaus: "Rautalankayhtye The Careless 1964", tiedosto: "The-Careless-1964.jpg", tekija: "Reijo Koskinen", lisenssi: "Public domain", lisenssiUrl: "", vuosi: "1964" },
+  { slug: "vuosikymmenet/1970", kokoelma: "aikamatka", kuvaus: "Helsingin metron koeajo 1970-luvulla", tiedosto: "Helsinki-Metro-testdrive-1970s.jpg", tekija: "Seppo Saves", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1970-luku" },
+  { slug: "vuosikymmenet/1980", kokoelma: "aikamatka", kuvaus: "Hurriganes Kaivopuistossa 1980", tiedosto: "Hurriganes-1980-Kaivopuisto-3.jpg", tekija: "Jukka Pääkkönen", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1980" },
+  { slug: "vuosikymmenet/1990", kokoelma: "aikamatka", kuvaus: "Jääkiekon MM-kultajuhlat Esplanadilla 1995", tiedosto: "Jaakiekon-MM-juhlintaa-1995.jpg", tekija: "Matti Niemi / Helsingin kaupunginmuseo", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1995" },
+  { slug: "vuosikymmenet/2000", kokoelma: "aikamatka", kuvaus: "Kauppatori juhlii Lordin euroviisuvoittoa 2006", tiedosto: "Helsinki Market Square celebrates Lordi,2006.jpg", tekija: "kallu from Helsinki", lisenssi: "CC BY-SA 2.0", lisenssiUrl: CC("by-sa/2.0"), vuosi: "2006" },
+  { slug: "vuosikymmenet/2010", kokoelma: "aikamatka", kuvaus: "Leijonien MM-kultajuhlat Kauppatorilla 2011", tiedosto: "2011 IIHF World Championship gold medal celebrations in Helsinki4.jpg", tekija: "Tuomas Puikkonen", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2011" },
+  { slug: "vuosikymmenet/2020", kokoelma: "aikamatka", kuvaus: "Tyhjä rautatieasema koronakeväänä 2020", tiedosto: "Central railway station during the COVID-19 pandemic in Helsinki, Finland, 2020 April.jpg", tekija: "Yehia Eweis", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "2020" },
 ];
 
 /* Valioliigan seuravisojen pelinäkymän herot (public/20/urheilu/<visan slug>.webp, 14.11.2026) ovat samoja
