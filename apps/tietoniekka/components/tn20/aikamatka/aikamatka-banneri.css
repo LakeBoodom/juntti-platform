@@ -133,6 +133,17 @@
 .tn20 .am-nosto-nappi { grid-area: nappi; min-height: 44px; margin-top: 4px; border-radius: 11px; font-size: 18px; padding: 0 14px; }
 .tn20 .am-nosto-nappi svg { width: 14px; height: 14px; }
 .tn20 .am-nosto:hover .am-nosto-nappi { background: rgba(232, 163, 32, .14); }
+/* Hyvin kapea paikka (< 360 px, puhelimet 320–400): kuvan viereen jäävä kortti olisi alle 200 px, jolloin nimi ja
+   vuosiväli rivittyivät ja napin nuoli puristui pois (mitattu 7.12.). Silloin kuva ylhäällä ja kortti koko leveydeltä
+   kuvan alareunan päällä, kuten etusivun bannerissa. */
+.tn20 .am-nosto-nappi svg { flex: none; }
+@container (max-width: 359px) {
+  .tn20 .am-nosto { flex-direction: column; align-items: stretch; min-height: 0; }
+  .tn20 .am-nosto-kuva { position: relative; width: auto; height: 132px; margin: -12px -12px -32px; }
+  .tn20 .am-nosto-kuva img { object-position: 35% 25%; }
+  .tn20 .am-nosto-kuva::after { background: linear-gradient(to bottom, rgba(19, 17, 9, 0) 55%, #131109 100%); }
+  .tn20 .am-nosto-kortti { width: 100%; }
+}
 
 @container (min-width: 760px) {
   .tn20 .am-nosto { min-height: 250px; padding: 20px 24px; }
