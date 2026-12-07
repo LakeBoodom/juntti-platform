@@ -4,7 +4,7 @@
 //   3. Kaikki vuodet vuosikymmenittäin; vuodet ilman visaa katkoviivalla, ei linkkejä.
 //   4. Näin pelaat kolmena korttina.
 // Poikkeamat CD-paketista (Heikki hyväksyi 7.12.): ei maistiaista eikä synttärivisaa (vaihe 4), vuosikymmenet
-// hubin riveinä, valitsimen otsikko vain ruudunlukijalle. Vuodet kannasta (lib/aikamatka.ts), ei kovakoodattuina.
+// hubin riveinä, valitsimen otsikko vain ruudunlukijalle. Vuodet vuosikorteista (lib/aikamatkaKortit.ts), ei kovakoodattuina.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
@@ -17,8 +17,9 @@ import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { tanaan } from "@/lib/henkilo";
 import {
-  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, aikamatkaNakyvissa, haeVuodet, vuosiPolku, vuosikymmen, vuosikymmenPolku,
+  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku,
 } from "@/lib/aikamatka";
+import { KYSYMYKSIA, haeVuodet } from "@/lib/aikamatkaKortit";
 
 export const revalidate = 300;
 
@@ -43,7 +44,6 @@ export default async function AikamatkaHub() {
   const lista = vuodet.map((v) => v.vuosi);
   const valmiit = new Set(lista);
   const tamaVuosi = tanaan().y;
-  const maarat = vuodet.map((v) => v.kysymyksia).sort((a, b) => a - b); // kysymysmäärä datasta (hub-runko §5)
   const kymmenet = VUOSIKYMMENET.filter((d) => lista.some((y) => vuosikymmen(y) === d.alku));
 
   const rivit: RiviKortti[] = kymmenet.map((d) => ({
@@ -120,7 +120,7 @@ export default async function AikamatkaHub() {
                 teksti: "Syntymävuosi, hääpäivä, ylioppilasvuosi tai mikä tahansa vuosi, josta luulet tietäväsi kaiken.",
               },
               {
-                merkki: maarat.length ? (maarat[0] === maarat[maarat.length - 1] ? String(maarat[0]) : `${maarat[0]}–${maarat[maarat.length - 1]}`) : { kuvake: "vaihto" },
+                merkki: String(KYSYMYKSIA),
                 otsikko: "Vuoden kysymykset",
                 teksti: "Urheilua, musiikkia, tv:tä ja uutisia vuoden varrelta, Suomesta ja maailmalta.",
               },

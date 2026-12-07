@@ -1,24 +1,27 @@
 // AIKAMATKA: /aikamatka/<vuosi> ja /aikamatka/<alku>-luku (Heikki 7.12.2026).
 //
-// /aikamatka/1994 = vuoden visa (takaisin-vuoteen-1994) samalla pelinäkymällä kuin /visa/<slug>: aloitusnäkymä ja
-// hakukoneelle näkyvä sisältö, ?aloita=1 (hubin Pelaa-nappi) vie suoraan 1. kysymykseen. Pelin alle palvelimella
-// renderöity "Syntyneet vuonna 1994" -lista henkilösivuille (ei vuoden kohokohtia: ne paljastaisivat visan vastaukset).
-// Hakutulosotsikko "Takaisin vuoteen 1994 – tietovisa vuoden tapahtumista | Tietoniekka" (konsepti §6).
+// Kysymykset muodostetaan vuosikorteista (lib/aikamatkaKortit.ts), ei käsin kirjoitetuista visoista. Sama pelinäkymä
+// kuin Megavisoilla (GameClient + pelikehys): aloitusnäkymä ja Näin pelaat, ?aloita=1 (hubin Pelaa-nappi) vie suoraan
+// 1. kysymykseen, tulosnäkymästä seuraavaan vuoteen. Arvonta on siemenellinen, joten jaettu linkki (?tulos=7-10) antaa
+// kaverille samat kysymykset ja vertailun.
 //
-// /aikamatka/1990-luku = vuosikymmensivu: H1 "Takaisin 1990-luvulle" ja vuosikymmenen vuodet hubin riveinä.
+// /aikamatka/1994: peli + palvelimella renderöity "Syntyneet vuonna 1994" -lista henkilösivuille (ei vuoden
+// kohokohtia: ne paljastaisivat vastaukset). Hakutulosotsikko "Takaisin vuoteen 1994 – tietovisa vuoden tapahtumista".
+// /aikamatka/1990-luku: vuosikymmenpeli ("<tapahtuma> – minä vuonna?") + vuosikymmenen vuodet hubin riveinä.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import PeliPage, { generateMetadata as peliMetadata } from "../../peli/page";
-import Crumbs from "@/components/tn20/Crumbs";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import HubHero from "@/components/tn20/korttirivi/HubHero";
+import GameClient, { type GameQuiz, type GameQuestion } from "../../peli/GameClient";
 import HubRivit, { type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
-import { jakoMeta } from "@/lib/jakoMeta";
+import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
+import "@/components/tn20/korttirivi/hub.css";
+import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { haeHakemisto } from "@/lib/henkilot";
+import { seuraavatPelit } from "@/lib/pelimuodot";
 import {
-  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, aikamatkaNakyvissa, haeVuodet, vuosiPolku, vuosiSlug, vuosikymmen, vuosikymmenPolku,
-  vuosikymmenTiedot, vuosikymmenelle,
+  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku, vuosikymmenTiedot,
+  vuosikymmenelle,
 } from "@/lib/aikamatka";
+import { haeVuodet, vuodenKysymykset, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
 
 export const dynamic = "force-dynamic";
 
@@ -34,28 +37,67 @@ function tulkitse(osa: string): { vuosi: number } | { alku: number } | null {
 }
 
 const eiIndeksia = AIKAMATKA_JULKAISTU ? {} : { robots: { index: false, follow: false } };
+const KULTA = "#E8A320";
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const t = tulkitse((await params).vuosi);
   if (!t) return {};
+  const sp = await searchParams;
   if ("alku" in t) {
     const title = `Takaisin ${vuosikymmenelle(t.alku)} – vuosien tietovisat | Tietoniekka`;
-    const description = `${vuosikymmenTiedot(t.alku)!.kuvaus}. Valitse vuosi ja pelaa sen tapahtumista.`;
+    const description = `${vuosikymmenTiedot(t.alku)!.kuvaus}. Muistatko, minä vuonna mikäkin tapahtui?`;
     const url = vuosikymmenPolku(t.alku);
     return {
       title: { absolute: title }, description, alternates: { canonical: url },
-      ...jakoMeta({ title: `Takaisin ${vuosikymmenelle(t.alku)}`, description, url, kuva: "/og/sivu/aikamatka" }),
+      ...jakoMeta({ title: `Takaisin ${vuosikymmenelle(t.alku)}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/sivu/aikamatka" }),
       ...eiIndeksia,
     };
   }
-  const base = await peliMetadata({ searchParams: Promise.resolve({ visa: vuosiSlug(t.vuosi) }) });
   const url = vuosiPolku(t.vuosi);
+  const description = `Mitä vuonna ${t.vuosi} tapahtui? Urheilua, musiikkia, tv:tä ja uutisia Suomesta ja maailmalta. Ilmainen tietovisa, ei kirjautumista.`;
   return {
-    ...base,
     title: { absolute: `Takaisin vuoteen ${t.vuosi} – tietovisa vuoden tapahtumista | Tietoniekka` },
+    description,
     alternates: { canonical: url },
-    ...(base.openGraph ? { openGraph: { ...base.openGraph, url } } : {}),
+    ...jakoMeta({ title: `Takaisin vuoteen ${t.vuosi}`, description, url: jakoOsoite(url, sp, ["tulos"]), kuva: "/og/sivu/aikamatka" }),
     ...eiIndeksia,
+  };
+}
+
+/** Yhteinen pelin kuori: GameQuiz kehyksellä (sama kuin Megavisat). */
+function aikamatkaPeli(o: {
+  otsikko: string; polku: string; lause: string; kysymykset: GameQuestion[]; sp: Record<string, string | string[] | undefined>;
+  nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti]; jatko: { teksti: string; href: string } | null;
+}): GameQuiz {
+  const n = o.kysymykset.length;
+  const t = jaettuTulos(o.sp.tulos);
+  return {
+    id: "",
+    title: o.otsikko,
+    teaser: o.lause,
+    collectionLabel: "Aikamatka",
+    genreLabel: `${n} kysymystä`,
+    hubHref: AIKAMATKA_POLKU,
+    bgImg: "/20/aikamatka/hero-900.webp",
+    accent: KULTA,
+    isSankari: false,
+    kind: "teksti",
+    challengePath: o.polku,
+    autoStart: o.sp.aloita === "1",
+    haaste: t && t.kaikki === n ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined,
+    jakoNimi: o.otsikko,
+    kehys: {
+      peli: "Aikamatka",
+      koti: { href: AIKAMATKA_POLKU, nimi: "Aikamatka" },
+      lause: o.lause,
+      alarivi: `${n} kysymystä`,
+      nainPelaat: o.nainPelaat,
+      seuraavat: seuraavatPelit("aikamatka", undefined, 3),
+      aloita: "Aloita",
+      jatko: o.jatko,
+    },
+    questions: o.kysymykset,
+    related: [],
   };
 }
 
@@ -63,12 +105,28 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
   if (!aikamatkaNakyvissa()) notFound();
   const t = tulkitse((await params).vuosi);
   if (!t) notFound();
-  if ("alku" in t) return <Vuosikymmen alku={t.alku} />;
+  const sp = await searchParams;
+  if ("alku" in t) return <Vuosikymmen alku={t.alku} sp={sp} />;
 
-  /* Pelisivulle vain visa + sallitut pelin parametrit (aloita, tulos, haaste, k, j …); toisen pelin parametrit pois. */
-  const { mega: _m, kuvavisa: _k, quiz_id: _q, viikkovisa: _v, visa: _s, ...sp } = await searchParams;
-  void _m; void _k; void _q; void _v; void _s;
-  const peli = await PeliPage({ searchParams: Promise.resolve({ ...sp, visa: vuosiSlug(t.vuosi) }) });
+  const vuodet = (await haeVuodet()).map((v) => v.vuosi);
+  if (!vuodet.includes(t.vuosi)) notFound();
+  const kysymykset = await vuodenKysymykset(t.vuosi);
+  if (!kysymykset) notFound();
+  const seuraava = vuodet.find((v) => v > t.vuosi) ?? null;
+
+  const peli = aikamatkaPeli({
+    otsikko: `Takaisin vuoteen ${t.vuosi}`,
+    polku: vuosiPolku(t.vuosi),
+    lause: `Mitä vuonna ${t.vuosi} tapahtui?`,
+    kysymykset,
+    sp,
+    nainPelaat: [
+      { merkki: String(kysymykset.length), otsikko: "Vuoden tapahtumat", teksti: "Tunnista, mikä tapahtui juuri tänä vuonna ja mikä vähän ennen tai jälkeen." },
+      { merkki: { kuvake: "vaihto" }, otsikko: "Kumpi ensin?", teksti: "Osassa kysymyksistä valitset, kumpi kahdesta tapahtui vuoden aikana aiemmin." },
+      { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset. Muistaako hän vuoden paremmin?" },
+    ],
+    jatko: seuraava ? { teksti: `Pelaa vuosi ${seuraava}`, href: `${vuosiPolku(seuraava)}?aloita=1` } : null,
+  });
 
   const syntyneet = (await haeHakemisto())
     .filter((r) => r.synt?.y === t.vuosi)
@@ -76,7 +134,7 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
 
   return (
     <>
-      {peli}
+      <GameClient quiz={peli} />
       {syntyneet.length ? (
         <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:syntyneet">
           <div className="tn-seo-in">
@@ -99,26 +157,39 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
   );
 }
 
-async function Vuosikymmen({ alku }: { alku: number }) {
+async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, string | string[] | undefined> }) {
   const d = vuosikymmenTiedot(alku)!;
   const vuodet = (await haeVuodet()).filter((v) => vuosikymmen(v.vuosi) === alku);
-  if (!vuodet.length) notFound();
+  const kysymykset = await vuosikymmenenKysymykset(alku);
+  if (!vuodet.length || !kysymykset) notFound();
   const rivit: RiviKortti[] = vuodet.map((v) => ({
     href: vuosiPolku(v.vuosi),
     kuva: null,
     kuvaton: String(v.vuosi),
     nimi: `Takaisin vuoteen ${v.vuosi}`,
-    rivi: `${v.kysymyksia} kysymystä`,
   }));
+  const peli = aikamatkaPeli({
+    otsikko: `Takaisin ${vuosikymmenelle(alku)}`,
+    polku: vuosikymmenPolku(alku),
+    lause: `${d.kuvaus}. Minä vuonna mikäkin tapahtui?`,
+    kysymykset,
+    sp,
+    nainPelaat: [
+      { merkki: String(kysymykset.length), otsikko: "Minä vuonna?", teksti: `Jokaisessa kysymyksessä on tapahtuma ${alku}-luvulta ja neljä vuotta.` },
+      { merkki: { kuvake: "kello" }, otsikko: "Lähellä ei riitä", teksti: "Vuodet ovat lähekkäin, joten muistin pitää olla tarkka." },
+      { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset." },
+    ],
+    jatko: { teksti: `Pelaa vuosi ${vuodet[0].vuosi}`, href: `${vuosiPolku(vuodet[0].vuosi)}?aloita=1` },
+  });
   return (
-    <PeliKehys iho="tumma">
-      <Crumbs items={[{ label: "Aikamatka", href: AIKAMATKA_POLKU }, { label: d.nimi }]} />
-      <main>
-        <div className="hub">
-          <HubHero nimi={`Takaisin ${vuosikymmenelle(alku)}`} intro={`${d.kuvaus}.`} />
-          <HubRivit kortit={rivit} nimi={d.nimi} eager={4} />
+    <>
+      <GameClient quiz={peli} />
+      <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:vuodet">
+        <div className="tn-seo-in hub">
+          <h2>{d.nimi} vuosi kerrallaan</h2>
+          <HubRivit kortit={rivit} nimi={d.nimi} eager={0} />
         </div>
-      </main>
-    </PeliKehys>
+      </section>
+    </>
   );
 }

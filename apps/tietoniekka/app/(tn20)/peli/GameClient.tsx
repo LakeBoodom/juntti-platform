@@ -168,6 +168,10 @@ export type GameQuiz = {
     /** Näin pelaat: kolme korttia auki (jaettu NainPelaat, Heikki 22.11.2026). */
     nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti];
     seuraavat: Pelimuoto[];
+    /** Aloitusnapin teksti (oletus "Aloita mega"). Aikamatka 7.12.2026: "Aloita". */
+    aloita?: string;
+    /** Tuloksen ensisijainen jatko (oletus "Pelaa uusi megavisa" → related[0]). Aikamatka: seuraava vuosi. */
+    jatko?: { teksti: string; href: string } | null;
   };
 };
 
@@ -958,7 +962,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      "Voitatko kaverisi?". Canonical pysyy /visa/<slug>:nä. */
   /* Megavisa (23.10.2026): sama tulos linkkiin (&tulos=), jotta Facebookin og-kuvaus kertoo tuloksen. */
   const tulosParam = total <= 0 ? ""
-    : quiz.challengePath.startsWith("/visa/") ? `?tulos=${right}-${total}`
+    : quiz.challengePath.startsWith("/visa/") || quiz.challengePath.startsWith("/aikamatka/") ? `?tulos=${right}-${total}`
     : quiz.challengePath.startsWith("/peli?mega=") ? `&tulos=${right}-${total}` : "";
   const challengeUrl = haasteKoodi ? `${origin}/h/${haasteKoodi}` : `${origin}${quiz.challengePath}${tulosParam}`;
   /* Jakotekstit v4 (6.11.2026): "{korttinimi}: sain 7/10 oikein. Kokeile itse:" (kuvavisa "tunnistin 7/10"), vastahaaste
@@ -1147,7 +1151,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             lause={kehys.lause}
             toiminto={
               <button type="button" className="pk-nappi" onClick={startGame}>
-                Aloita mega
+                {kehys.aloita ?? "Aloita mega"}
               </button>
             }
             alarivi={kehys.alarivi}
@@ -1183,7 +1187,9 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             vertailu={kaveri ? { oma: { luku: `${right}/${total}`, lyhyt: `${right}/${total}`, arvo: right }, kaveri } : null}
             jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
             toiminnot={
-              uusi
+              kehys.jatko !== undefined
+                ? [...(kehys.jatko ? [kehys.jatko] : []), { teksti: kehys.jatko ? "Pelaa tämä uudestaan" : "Pelaa uudelleen", onClick: restart }]
+                : uusi
                 ? [{ teksti: "Pelaa uusi megavisa", href: uusi.href ?? `/peli?quiz_id=${uusi.id}` }, { teksti: "Pelaa tämä uudestaan", onClick: restart }]
                 : [{ teksti: "Pelaa uudelleen", onClick: restart }]
             }
