@@ -21,11 +21,12 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
   const [numerot, setNumerot] = useState<Numerot>(tyhja);
   const [auki, setAuki] = useState<number | null>(null);
 
-  const aseta = (n: Numerot) => {
-    setNumerot(n);
-    const v = vuodeksi(n);
+  const aseta = (n: Numerot) => setNumerot(n);
+  /* Kokonainen vuosi rullassa avaa sen vuosikymmenen. */
+  useEffect(() => {
+    const v = vuodeksi(numerot);
     if (v !== null && VUOSIKYMMENET.some((d) => d.alku === vuosikymmen(v))) setAuki(vuosikymmen(v));
-  };
+  }, [numerot]);
 
   useEffect(() => {
     try {
@@ -48,11 +49,13 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
         ? `Vuoden ${vuosi} visa on vielä tekeillä.`
         : `Aikamatkalla ovat vuodet ${min}–${max}.`;
 
-  const rullaa = (p: number, askel: number) => {
-    const n = numerot.slice();
-    n[p] = n[p] === " " ? OLETUS[p] : String((Number(n[p]) + askel + 10) % 10);
-    aseta(n);
-  };
+  /* Funktionaalinen päivitys: nopeat peräkkäiset painallukset eivät kumoa toisiaan. */
+  const rullaa = (p: number, askel: number) =>
+    setNumerot((ed) => {
+      const n = ed.slice();
+      n[p] = n[p] === " " ? OLETUS[p] : String((Number(n[p]) + askel + 10) % 10);
+      return n;
+    });
 
   /* Vuosikymmenet, joilla on ainakin yksi visa. Jos kannassa ei ole vielä yhtään (esikatselu ennen sisältöä), kaikki. */
   const kymmenet = VUOSIKYMMENET.filter((d) => !vuodet.length || vuodet.some((v) => vuosikymmen(v) === d.alku));
@@ -70,7 +73,7 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
         </div>
         {/* Numerokenttä on ikkunarivin päällä näkymättömänä; ruudunlukija lukee kentän, ei ikkunoita. */}
         <div className="am-ikkunarivi">
-          <label className="sr-only" htmlFor="am-vuosi">Minkä vuoden pelaat?</label>
+          <label className="am-sr" htmlFor="am-vuosi">Minkä vuoden pelaat?</label>
           <input
             id="am-vuosi"
             className="am-syote"
@@ -132,7 +135,7 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
                 </button>
               ) : (
                 <span key={y} className="am-chip am-chip--vuosi am-chip--tulossa" style={{ ["--am-c" as string]: avoin.vari }}>
-                  <span className="sr-only">Tulossa: </span>
+                  <span className="am-sr">Tulossa: </span>
                   {y}
                 </span>
               ),

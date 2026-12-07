@@ -99,7 +99,7 @@ export default async function AikamatkaHub() {
                             </a>
                           ) : (
                             <span key={y} className="am-chip am-chip--vuosi am-chip--tulossa" style={{ ["--am-c" as string]: d.vari }}>
-                              <span className="sr-only">Tulossa: </span>
+                              <span className="am-sr">Tulossa: </span>
                               {y}
                             </span>
                           ),

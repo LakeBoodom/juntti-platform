@@ -2,6 +2,8 @@
    Kaikki vuodet -lista. Vuosikymmenten värit vain tunnistamiseen (--am-c): tausta 14 %, reuna 45 %; toimintoväri on
    lime vain Pelaa-napissa. Liike: ei animaatioita (rulla vaihtaa numeron heti). */
 
+.tn20 .am-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
 .tn20 .am-valitsin { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; min-width: 0; }
 
 /* Rulla: ▲-rivi, ikkunat, ▼-rivi. Leveys enintään 320 px; 320 px:n näytöllä tilaa 280 px → ikkuna (280 − 3 × 8) / 4 = 64 px. */
