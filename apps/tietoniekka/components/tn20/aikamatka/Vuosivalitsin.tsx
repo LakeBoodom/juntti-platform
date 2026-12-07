@@ -1,52 +1,38 @@
 "use client";
-// AIKAMATKAN VUOSIVALITSIN (CD kierros 2, Heikki 7.12.2026): laskurin rulla = sama elementti kuin logo.
-// - 4 numeroikkunaa, kullakin ▲/▼ (≥ 44 px). Tyhjä numero: ensimmäinen napautus antaa oletuksen 1, 9, 9, 0; muuten
-//   ▲ = +1, ▼ = −1 (kiertää 0–9). Ikkunoiden päällä näkymätön numerokenttä: vuoden voi kirjoittaa suoraan.
-// - Oikotie rullan alla: vuosikymmenet → vuosikymmenen vuodet. Vuoden napautus kääntää rullan siihen vuoteen.
-// - Pelaa-nappi lime vain, kun vuodelle on visa (lista kannasta). Virheviestit datasta, ei kovakoodattuja vuosia.
+// AIKAMATKAN VUOSIVALITSIN (CD kierros 2; heron uudistus Heikki 7.12.2026): laskurin rulla = sama elementti kuin logo.
+// - Heron ainoa tehtävä on tietyn vuoden valinta: ei vuosikymmen- eikä vuosichippejä (ne ovat sivun Kaikki vuodet -osiossa).
+// - Rullassa on aina vuosi valmiina (1990 tai viimeksi pelattu), jotta näkee heti, että sitä voi vaihtaa, ja Pelaa-nappi
+//   on heti käytössä. Näkyvä kehote on numerokentän label.
+// - 4 numeroikkunaa, kullakin ▲/▼ (≥ 44 px): ▲ = +1, ▼ = −1 (kiertää 0–9). Ikkunoiden päällä näkymätön numerokenttä:
+//   vuoden voi kirjoittaa suoraan.
+// - Pelaa-nappi lime vain, kun vuodelle on peli (lista korteista). Virheviestit datasta, ei kovakoodattuja vuosia.
 // - Selain muistaa viimeksi pelatun vuoden (localStorage), konsepti §3.4. Pyyhkäisy jätetty pois (Heikki 7.12.).
-import { useEffect, useMemo, useRef, useState } from "react";
-import { VUOSIKYMMENET, vuosikymmen, vuosikymmenenVuodet } from "@/lib/aikamatka";
+import { useEffect, useMemo, useState } from "react";
 import "./aikamatka.css";
 
-const OLETUS = ["1", "9", "9", "0"];
+const OLETUS = 1990;
 const MUISTI = "tn-aikamatka-vuosi";
 type Numerot = string[]; // " " = tyhjä
 
-const tyhja = (): Numerot => [" ", " ", " ", " "];
 const vuodeksi = (n: Numerot) => (n.every((c) => c !== " ") ? Number(n.join("")) : null);
+const numeroiksi = (v: number): Numerot => String(v).split("");
 
-export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[]; tamaVuosi: number }) {
+export default function Vuosivalitsin({ vuodet, tamaVuosi, kehote }: { vuodet: number[]; tamaVuosi: number; kehote: string }) {
   const valmiit = useMemo(() => new Set(vuodet), [vuodet]);
-  const [numerot, setNumerot] = useState<Numerot>(tyhja);
-  const [auki, setAuki] = useState<number | null>(null);
-  const kymmenRef = useRef<HTMLDivElement>(null);
-
-  const aseta = (n: Numerot) => setNumerot(n);
-  /* Kokonainen vuosi rullassa avaa sen vuosikymmenen. */
-  useEffect(() => {
-    const v = vuodeksi(numerot);
-    if (v !== null && VUOSIKYMMENET.some((d) => d.alku === vuosikymmen(v))) setAuki(vuosikymmen(v));
-  }, [numerot]);
+  /* Valmis vuosi: 1990, jos pelattava, muuten lähin pelattava (sama palvelimella ja selaimessa → ei hydraatioeroa). */
+  const alku = valmiit.has(OLETUS) || !vuodet.length
+    ? OLETUS
+    : vuodet.reduce((a, b) => (Math.abs(b - OLETUS) < Math.abs(a - OLETUS) ? b : a));
+  const [numerot, setNumerot] = useState<Numerot>(() => numeroiksi(alku));
 
   useEffect(() => {
     try {
       const v = Number(localStorage.getItem(MUISTI));
-      if (valmiit.has(v)) aseta(String(v).split(""));
+      if (valmiit.has(v)) setNumerot(numeroiksi(v));
     } catch {
       /* yksityinen selaustila */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valmiit]);
-
-  /* Mobiilissa vuosikymmenet ovat yksi vierivä rivi (12 vuosikymmentä, 1910-luvulta alkaen). Rivi keskitetään avoimeen
-     vuosikymmeneen, alussa 1980-lukuun (kohdeyleisön syntymävuodet). Vain rivin oma vieritys, ei sivun. */
-  useEffect(() => {
-    const rivi = kymmenRef.current;
-    if (!rivi || rivi.scrollWidth <= rivi.clientWidth) return;
-    const chip = rivi.querySelector<HTMLElement>(`[data-alku="${auki ?? 1980}"]`);
-    if (chip) rivi.scrollLeft = chip.offsetLeft - (rivi.clientWidth - chip.offsetWidth) / 2;
-  }, [auki]);
 
   const vuosi = vuodeksi(numerot);
   const ok = vuosi !== null && valmiit.has(vuosi);
@@ -63,16 +49,13 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
   const rullaa = (p: number, askel: number) =>
     setNumerot((ed) => {
       const n = ed.slice();
-      n[p] = n[p] === " " ? OLETUS[p] : String((Number(n[p]) + askel + 10) % 10);
+      n[p] = n[p] === " " ? String(alku)[p] : String((Number(n[p]) + askel + 10) % 10);
       return n;
     });
 
-  /* Vuosikymmenet, joilla on ainakin yksi visa. Jos kannassa ei ole vielä yhtään (esikatselu ennen sisältöä), kaikki. */
-  const kymmenet = VUOSIKYMMENET.filter((d) => !vuodet.length || vuodet.some((v) => vuosikymmen(v) === d.alku));
-  const avoin = kymmenet.find((d) => d.alku === auki) ?? null;
-
   return (
     <div className="am-valitsin">
+      <label className="am-kehote" htmlFor="am-vuosi">{kehote}</label>
       <div className="am-rulla">
         <div className="am-napit am-napit--ylos">
           {numerot.map((_, p) => (
@@ -83,7 +66,6 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
         </div>
         {/* Numerokenttä on ikkunarivin päällä näkymättömänä; ruudunlukija lukee kentän, ei ikkunoita. */}
         <div className="am-ikkunarivi">
-          <label className="am-sr" htmlFor="am-vuosi">Minkä vuoden pelaat?</label>
           <input
             id="am-vuosi"
             className="am-syote"
@@ -91,7 +73,7 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
             autoComplete="off"
             maxLength={4}
             value={numerot.join("").replace(/ /g, "")}
-            onChange={(e) => aseta(e.target.value.replace(/\D/g, "").slice(0, 4).padEnd(4, " ").split(""))}
+            onChange={(e) => setNumerot(e.target.value.replace(/\D/g, "").slice(0, 4).padEnd(4, " ").split(""))}
           />
           {numerot.map((c, p) => {
             const d = c === " " ? null : Number(c);
@@ -112,46 +94,6 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
           ))}
         </div>
       </div>
-
-      <div className="am-kymmenet" role="group" aria-label="Vuosikymmen" ref={kymmenRef}>
-        {kymmenet.map((d) => (
-          <button
-            key={d.alku}
-            type="button"
-            data-alku={d.alku}
-            className="am-chip"
-            style={{ ["--am-c" as string]: d.vari }}
-            aria-pressed={d.alku === auki}
-            onClick={() => setAuki(d.alku === auki ? null : d.alku)}
-          >
-            {d.nimi}
-          </button>
-        ))}
-      </div>
-      {avoin ? (
-        <div className="am-vuodet" role="group" aria-label={avoin.nimi}>
-          {vuosikymmenenVuodet(avoin.alku, tamaVuosi)
-            .map((y) =>
-              valmiit.has(y) ? (
-                <button
-                  key={y}
-                  type="button"
-                  className="am-chip am-chip--vuosi"
-                  style={{ ["--am-c" as string]: avoin.vari }}
-                  aria-pressed={y === vuosi}
-                  onClick={() => aseta(String(y).split(""))}
-                >
-                  {y}
-                </button>
-              ) : (
-                <span key={y} className="am-chip am-chip--vuosi am-chip--tulossa" style={{ ["--am-c" as string]: avoin.vari }}>
-                  <span className="am-sr">Tulossa: </span>
-                  {y}
-                </span>
-              ),
-            )}
-        </div>
-      ) : null}
 
       {ok ? (
         <a
