@@ -7,13 +7,12 @@
 //
 // /aikamatka/1994: peli + palvelimella renderöity "Syntyneet vuonna 1994" -lista henkilösivuille (ei vuoden
 // kohokohtia: ne paljastaisivat vastaukset). Hakutulosotsikko "Takaisin vuoteen 1994 – tietovisa vuoden tapahtumista".
-// /aikamatka/1990-luku: vuosikymmenpeli ("<tapahtuma> – minä vuonna?") + vuosikymmenen vuodet hubin riveinä.
+// /aikamatka/1990-luku: vuosikymmenpeli ("<tapahtuma> – minä vuonna?") + vuosikymmenen vuodet chippeinä (kuten hubissa).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GameClient, { type GameQuiz, type GameQuestion } from "../../peli/GameClient";
-import HubRivit, { type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
-import "@/components/tn20/korttirivi/hub.css";
+import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { haeHakemisto } from "@/lib/henkilot";
 import { seuraavatPelit } from "@/lib/pelimuodot";
@@ -162,12 +161,6 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
   const vuodet = (await haeVuodet()).filter((v) => vuosikymmen(v.vuosi) === alku);
   const kysymykset = await vuosikymmenenKysymykset(alku);
   if (!vuodet.length || !kysymykset) notFound();
-  const rivit: RiviKortti[] = vuodet.map((v) => ({
-    href: vuosiPolku(v.vuosi),
-    kuva: null,
-    kuvaton: String(v.vuosi),
-    nimi: `Takaisin vuoteen ${v.vuosi}`,
-  }));
   const peli = aikamatkaPeli({
     otsikko: `Takaisin ${vuosikymmenelle(alku)}`,
     polku: vuosikymmenPolku(alku),
@@ -185,9 +178,15 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
     <>
       <GameClient quiz={peli} />
       <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:vuodet">
-        <div className="tn-seo-in hub">
+        <div className="tn-seo-in">
           <h2>{d.nimi} vuosi kerrallaan</h2>
-          <HubRivit kortit={rivit} nimi={d.nimi} eager={0} />
+          <div className="am-vuodet">
+            {vuodet.map((v) => (
+              <a key={v.vuosi} className="am-chip am-chip--vuosi" style={{ ["--am-c" as string]: d.vari }} href={vuosiPolku(v.vuosi)}>
+                {v.vuosi}
+              </a>
+            ))}
+          </div>
         </div>
       </section>
     </>
