@@ -44,7 +44,7 @@
 
 /* Yläpalkin suurennuslasi (sama mitoitus kuin hampurilaisnappi) */
 .tn20 .tn-haku-btn {
-  display: grid; place-items: center; width: 44px; height: 44px; margin-left: 10px; padding: 0;
+  display: grid; place-items: center; width: 44px; height: 44px; flex: none; margin-left: 10px; padding: 0; /* flex: none 7.12.2026: kutistui 22 px:iin */
   border: 1px solid var(--tn-line, #3A3122); border-radius: 11px; background: transparent;
   color: var(--tn-text, #F5F0E6); cursor: pointer;
 }
