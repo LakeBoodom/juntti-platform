@@ -7,18 +7,7 @@
 // luonnokset ylläpitoavaimella, jotta peliä voi testata ennen laaduntarkastusta. Luonnoksia ei koskaan näytetä
 // tuotannossa eikä niitä tallenneta repoon.
 //
-// Kysymyspohjat:
-//   A  "Mikä näistä tapahtui vuonna X?"       oikea vuoden X kortti + 3 harhautinta vuosilta X ± 2–6
-//   B  "Kumpi tapahtui vuonna X aiemmin?"      kaksi vuoden X korttia, kuukausissa vähintään 3 kuukauden ero
-//   C  "Mikä näistä EI tapahtunut vuonna X?"   kolme vuoden X korttia + yksi toiselta vuodelta (kerran pelissä)
-//   D  "<tapahtuma> – minä vuonna?"            vuosikymmenpeli: neljä saman vuosikymmenen vuotta
-// Reiluus- ja sävysäännöt:
-//   - Arvonta on siemenellinen (vuosi), joten jaettu linkki antaa kaverille saman kierroksen.
-//   - Ensimmäinen kysymys tunnettuus 1 eikä onnettomuus; tunnettuus 3 enintään kerran, ei kolmen ensimmäisen joukossa.
-//   - Onnettomuus enintään kerran pelissä, ei ensimmäisenä eikä viimeisenä; ei koskaan harhauttimena eikä B-parissa.
-//   - Suomi/maailma noin 60/40, kun kortteja riittää.
-//   - Harhauttimet ovat tunnettuus 1–2 ja lähivuosilta (2–6 vuoden päästä), jotta vuosikymmen ei paljasta vastausta.
-//     Sama kortti on pelissä vain kerran (kysymyksenä tai harhauttimena).
+// Kysymyspohjat ja reiluus- ja sävysäännöt: lib/aikamatkaKysymykset.ts (Coworkin brief 7.12.2026).
 import { cache } from "react";
 import { getSupabaseAdmin } from "@juntti/db";
 import { getSupabase } from "@/lib/supabase";
@@ -68,7 +57,7 @@ export const haeVuosikortit = cache(async (): Promise<Vuosikortti[]> => {
       kk: kk && kk >= 1 && kk <= 12 ? kk : null,
       tunnettuus: (t === 1 || t === 2 || t === 3 ? t : 2) as 1 | 2 | 3,
       suomi: tags.includes("suomi"),
-      onnettomuus: tags.includes("onnettomuus"),
+      tagit: tags.filter((t) => t !== "vuosikortti" && t !== "suomi" && t !== "maailma" && !t.startsWith("aikamatka-")),
     }];
   });
 });
