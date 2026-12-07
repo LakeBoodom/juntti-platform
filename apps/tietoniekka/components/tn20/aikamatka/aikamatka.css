@@ -52,6 +52,16 @@
 .tn20 .am-chip--tulossa {
   border-style: dashed; border-color: color-mix(in srgb, var(--am-c) 40%, transparent); background: transparent; color: #8e8676; cursor: default;
 }
+/* Mobiili: vuosikymmenet yhtenä vierivänä rivinä (12 kpl veisi neljä riviä ennen Pelaa-nappia). Reunan osittain
+   näkyvä chippi kertoo, että rivi jatkuu. Pystypehmuste pitää fokusrenkaan näkyvissä. */
+@media (max-width: 767px) {
+  .tn20 .am-kymmenet {
+    position: relative; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 4px 2px; margin: -4px -2px;
+  }
+  .tn20 .am-kymmenet::-webkit-scrollbar { display: none; }
+  .tn20 .am-kymmenet .am-chip { flex: none; }
+}
 .tn20 .am-chip--tulossa:hover { border-color: color-mix(in srgb, var(--am-c) 40%, transparent); }
 
 .tn20 .am-cta { margin-top: 4px; }

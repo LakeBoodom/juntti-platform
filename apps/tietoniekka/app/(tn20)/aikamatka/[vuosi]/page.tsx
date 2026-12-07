@@ -12,6 +12,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import GameClient, { type GameQuiz, type GameQuestion } from "../../peli/GameClient";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
+import Crumbs from "@/components/tn20/Crumbs";
+import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import HubHero from "@/components/tn20/korttirivi/HubHero";
+import "@/components/tn20/korttirivi/hub.css";
 import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { haeHakemisto } from "@/lib/henkilot";
@@ -67,6 +71,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 function aikamatkaPeli(o: {
   otsikko: string; polku: string; lause: string; kysymykset: GameQuestion[]; sp: Record<string, string | string[] | undefined>;
   nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti]; jatko: { teksti: string; href: string } | null;
+  /** Tilastoavain pelimuoto_pelit-tauluun: "1994" tai "1990-luku". */
+  avain: string;
 }): GameQuiz {
   const n = o.kysymykset.length;
   const t = jaettuTulos(o.sp.tulos);
@@ -85,6 +91,7 @@ function aikamatkaPeli(o: {
     autoStart: o.sp.aloita === "1",
     haaste: t && t.kaikki === n ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined,
     jakoNimi: o.otsikko,
+    tilasto: { pelimuoto: "aikamatka", avain: o.avain, taso: o.avain.endsWith("-luku") ? "vuosikymmen" : "vuosi" },
     kehys: {
       peli: "Aikamatka",
       koti: { href: AIKAMATKA_POLKU, nimi: "Aikamatka" },
@@ -121,9 +128,13 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
     sp,
     nainPelaat: [
       { merkki: String(kysymykset.length), otsikko: "Vuoden tapahtumat", teksti: "Tunnista, mikä tapahtui juuri tänä vuonna ja mikä vähän ennen tai jälkeen." },
-      { merkki: { kuvake: "vaihto" }, otsikko: "Kumpi ensin?", teksti: "Osassa kysymyksistä valitset, kumpi kahdesta tapahtui vuoden aikana aiemmin." },
+      /* Kumpi-kortti vain, jos pelissä on Kumpi-kysymyksiä (harvoilla vanhoilla vuosilla ei ole). */
+      kysymykset.some((q) => q.options.length === 2)
+        ? { merkki: { kuvake: "vaihto" }, otsikko: "Kumpi ensin?", teksti: "Osassa kysymyksistä valitset, kumpi kahdesta tapahtui vuoden aikana aiemmin." }
+        : { merkki: { kuvake: "kello" }, otsikko: "Lähivuodet harhauttavat", teksti: "Väärät vaihtoehdot ovat tapahtuneet vain muutaman vuoden sisällä." },
       { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset. Muistaako hän vuoden paremmin?" },
     ],
+    avain: String(t.vuosi),
     jatko: seuraava ? { teksti: `Pelaa vuosi ${seuraava}`, href: `${vuosiPolku(seuraava)}?aloita=1` } : null,
   });
 
@@ -159,8 +170,31 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
 async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, string | string[] | undefined> }) {
   const d = vuosikymmenTiedot(alku)!;
   const vuodet = (await haeVuodet()).filter((v) => vuosikymmen(v.vuosi) === alku);
+  if (!vuodet.length) notFound();
   const kysymykset = await vuosikymmenenKysymykset(alku);
-  if (!vuodet.length || !kysymykset) notFound();
+  const vuosiChipit = (
+    <div className="am-vuodet">
+      {vuodet.map((v) => (
+        <a key={v.vuosi} className="am-chip am-chip--vuosi" style={{ ["--am-c" as string]: d.vari }} href={vuosiPolku(v.vuosi)}>
+          {v.vuosi}
+        </a>
+      ))}
+    </div>
+  );
+  /* Vuosikymmenpeliin tarvitaan neljä vuotta (vaihtoehdot). 1910-luvulla vuosia on kolme (1917–1919): sivu on silloin
+     pelkkä vuosilista hubin rungolla. */
+  if (!kysymykset) {
+    return (
+      <PeliKehys iho="tumma">
+        <Crumbs items={[{ label: "Aikamatka", href: AIKAMATKA_POLKU }, { label: d.nimi }]} />
+        <main>
+          <div className="hub">
+            <HubHero nimi={`Takaisin ${vuosikymmenelle(alku)}`} intro={`${d.kuvaus}.`} cta={vuosiChipit} />
+          </div>
+        </main>
+      </PeliKehys>
+    );
+  }
   const peli = aikamatkaPeli({
     otsikko: `Takaisin ${vuosikymmenelle(alku)}`,
     polku: vuosikymmenPolku(alku),
@@ -172,6 +206,7 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
       { merkki: { kuvake: "kello" }, otsikko: "Lähellä ei riitä", teksti: "Vuodet ovat lähekkäin, joten muistin pitää olla tarkka." },
       { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset." },
     ],
+    avain: `${alku}-luku`,
     jatko: { teksti: `Pelaa vuosi ${vuodet[0].vuosi}`, href: `${vuosiPolku(vuodet[0].vuosi)}?aloita=1` },
   });
   return (
@@ -180,13 +215,7 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
       <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:vuodet">
         <div className="tn-seo-in">
           <h2>{d.nimi} vuosi kerrallaan</h2>
-          <div className="am-vuodet">
-            {vuodet.map((v) => (
-              <a key={v.vuosi} className="am-chip am-chip--vuosi" style={{ ["--am-c" as string]: d.vari }} href={vuosiPolku(v.vuosi)}>
-                {v.vuosi}
-              </a>
-            ))}
-          </div>
+          {vuosiChipit}
         </div>
       </section>
     </>

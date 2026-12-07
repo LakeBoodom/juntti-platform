@@ -23,6 +23,7 @@ export default function PeliTulos({
   jako,
   seuraavat,
   toiminnot,
+  toiminnotEnsin = false,
   vertailu,
 }: {
   /** Iso luku: "32", "6/7", "41/50". */
@@ -40,9 +41,22 @@ export default function PeliTulos({
   seuraavat: Pelimuoto[];
   /** Toissijaiset toiminnot linkkeinä: "Pelaa uusi kierros", "Pelaa sama sarja uudelleen". */
   toiminnot: PeliToiminto[];
+  /** Pelin omat jatkot ennen muiden pelimuotojen nostoja (Aikamatka: "Pelaa vuosi 1995", Heikki 7.12.2026). */
+  toiminnotEnsin?: boolean;
   /** Haastetun polku (v4 §5): oma ja kaverin tulos rinnakkain, tuomio otsikkona; jako on vastahaaste. */
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
 }) {
+  const linkit = toiminnot.length > 0 ? (
+    <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+      {toiminnot.map((t) =>
+        t.href ? (
+          <a key={t.teksti} href={t.href}>{t.teksti}</a>
+        ) : (
+          <button key={t.teksti} type="button" onClick={t.onClick}>{t.teksti}</button>
+        ),
+      )}
+    </nav>
+  ) : null;
   return (
     /* Ulompi kääre on container: kaksipalstaisuus seuraa pelin oman sisältöalueen leveyttä (Tupla ~500 px,
        Laita järjestykseen ~600 px), ei ikkunan leveyttä. */
@@ -83,18 +97,9 @@ export default function PeliTulos({
         natiiviOtsikko={jako.natiiviOtsikko}
         onJaettu={jako.onJaettu}
       />
+      {toiminnotEnsin && linkit}
       <SeuraavaPeli seuraavat={seuraavat} />
-      {toiminnot.length > 0 && (
-        <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-          {toiminnot.map((t) =>
-            t.href ? (
-              <a key={t.teksti} href={t.href}>{t.teksti}</a>
-            ) : (
-              <button key={t.teksti} type="button" onClick={t.onClick}>{t.teksti}</button>
-            ),
-          )}
-        </nav>
-      )}
+      {!toiminnotEnsin && linkit}
     </div>
     </div>
   );

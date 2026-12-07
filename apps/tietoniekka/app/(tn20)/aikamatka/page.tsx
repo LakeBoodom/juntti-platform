@@ -17,9 +17,9 @@ import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { tanaan } from "@/lib/henkilo";
 import {
-  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku,
+  AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku, vuosikymmenenVuodet,
 } from "@/lib/aikamatka";
-import { KYSYMYKSIA, haeVuodet } from "@/lib/aikamatkaKortit";
+import { haeVuodet } from "@/lib/aikamatkaKortit";
 
 export const revalidate = 300;
 
@@ -44,6 +44,7 @@ export default async function AikamatkaHub() {
   const lista = vuodet.map((v) => v.vuosi);
   const valmiit = new Set(lista);
   const tamaVuosi = tanaan().y;
+  const maarat = vuodet.map((v) => v.kysymyksia).sort((a, b) => a - b); // kysymysmäärä datasta (hub-runko §5)
   const kymmenet = VUOSIKYMMENET.filter((d) => lista.some((y) => vuosikymmen(y) === d.alku));
 
   const rivit: RiviKortti[] = kymmenet.map((d) => ({
@@ -90,8 +91,7 @@ export default async function AikamatkaHub() {
                   <div key={d.alku} className="am-kaikki-ryhma" style={{ ["--am-c" as string]: d.vari }}>
                     <h3>{d.nimi}</h3>
                     <div className="am-vuodet">
-                      {Array.from({ length: 10 }, (_, i) => d.alku + i)
-                        .filter((y) => y <= tamaVuosi)
+                      {vuosikymmenenVuodet(d.alku, tamaVuosi)
                         .map((y) =>
                           valmiit.has(y) ? (
                             <a key={y} className="am-chip am-chip--vuosi" style={{ ["--am-c" as string]: d.vari }} href={vuosiPolku(y)}>
@@ -120,7 +120,7 @@ export default async function AikamatkaHub() {
                 teksti: "Syntymävuosi, hääpäivä, ylioppilasvuosi tai mikä tahansa vuosi, josta luulet tietäväsi kaiken.",
               },
               {
-                merkki: String(KYSYMYKSIA),
+                merkki: maarat.length ? (maarat[0] === maarat[maarat.length - 1] ? String(maarat[0]) : `${maarat[0]}–${maarat[maarat.length - 1]}`) : { kuvake: "vaihto" },
                 otsikko: "Vuoden kysymykset",
                 teksti: "Urheilua, musiikkia, tv:tä ja uutisia vuoden varrelta, Suomesta ja maailmalta.",
               },

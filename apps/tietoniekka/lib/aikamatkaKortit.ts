@@ -73,19 +73,24 @@ export const haeVuosikortit = cache(async (): Promise<Vuosikortti[]> => {
   });
 });
 
-export type AikamatkaVuosi = { vuosi: number; kortteja: number };
+export type AikamatkaVuosi = { vuosi: number; kysymyksia: number };
 
-/** Pelattavat vuodet nousevassa järjestyksessä (vähintään VUOSI_MIN_KORTTEJA korttia). */
+/** Pelattavat vuodet nousevassa järjestyksessä: vuodet, joille generaattori muodostaa pelin (kysymysmäärä mukana, jotta
+ *  hubin luvut tulevat datasta). Generaattori on kevyt, joten se ajetaan jokaiselle vuodelle. */
 export const haeVuodet = cache(async (): Promise<AikamatkaVuosi[]> => {
+  const kortit = await haeVuosikortit();
   const maarat = new Map<number, number>();
-  for (const k of await haeVuosikortit()) maarat.set(k.vuosi, (maarat.get(k.vuosi) ?? 0) + 1);
+  for (const k of kortit) maarat.set(k.vuosi, (maarat.get(k.vuosi) ?? 0) + 1);
   return [...maarat]
     .filter(([, n]) => n >= VUOSI_MIN_KORTTEJA)
-    .map(([vuosi, kortteja]) => ({ vuosi, kortteja }))
+    .flatMap(([vuosi]) => {
+      const q = vuosiPuhdas(kortit, vuosi);
+      return q ? [{ vuosi, kysymyksia: q.length }] : [];
+    })
     .sort((a, b) => a.vuosi - b.vuosi);
 });
 
-/** Vuoden peli (enintään 10 kysymystä) tai null, jos kortteja ei riitä. */
+/** Vuoden peli (6–10 kysymystä) tai null, jos kortteja ei riitä. */
 export async function vuodenKysymykset(vuosi: number): Promise<GameQuestion[] | null> {
   return vuosiPuhdas(await haeVuosikortit(), vuosi);
 }

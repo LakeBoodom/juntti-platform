@@ -19,7 +19,10 @@ const vuosiNimessa = (k: Vuosikortti) =>
   /\b(1[89]|20)\d\d\b/.test(k.nimi) || new RegExp(`(^|[^\\d,.])${String(k.vuosi).slice(2)}($|[^\\d,.])`).test(k.nimi);
 
 /** Pienin korttimäärä, jolla vuosi on pelattava (10 kysymyksen peliin tarvitaan 10 omaa korttia). */
-export const VUOSI_MIN_KORTTEJA = 10;
+/** Pienin korttimäärä ja kysymysmäärä (7.12.2026: vanhoilla vuosilla 1917–1968 on 5–9 korttia, joten peli on silloin
+ *  lyhyempi, 6–9 kysymystä). Enimmäismäärä 10. */
+export const VUOSI_MIN_KORTTEJA = 6;
+export const MIN_KYSYMYKSIA = 6;
 export const KYSYMYKSIA = 10;
 
 
@@ -183,7 +186,7 @@ export function vuodenKysymykset(kaikki: Vuosikortti[], vuosi: number): GameQues
   }
 
   const valmiit = jarjesta(luonnokset, sekoita).map((l) => l.q);
-  return valmiit.length >= 5 ? valmiit : null;
+  return valmiit.length >= MIN_KYSYMYKSIA ? valmiit : null;
 }
 
 /** Vuosikymmenen peli: "<tapahtuma> – minä vuonna?", enintään 2 kysymystä per vuosi, 4 vuotta vaihtoehtoina. */
@@ -221,5 +224,5 @@ export function vuosikymmenenKysymykset(kaikki: Vuosikortti[], alku: number): Ga
     };
   });
   const valmiit = jarjesta(luonnokset, sekoita).map((l) => l.q);
-  return valmiit.length >= 5 ? valmiit : null;
+  return valmiit.length >= MIN_KYSYMYKSIA ? valmiit : null;
 }

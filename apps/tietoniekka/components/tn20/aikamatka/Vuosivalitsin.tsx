@@ -5,8 +5,8 @@
 // - Oikotie rullan alla: vuosikymmenet → vuosikymmenen vuodet. Vuoden napautus kääntää rullan siihen vuoteen.
 // - Pelaa-nappi lime vain, kun vuodelle on visa (lista kannasta). Virheviestit datasta, ei kovakoodattuja vuosia.
 // - Selain muistaa viimeksi pelatun vuoden (localStorage), konsepti §3.4. Pyyhkäisy jätetty pois (Heikki 7.12.).
-import { useEffect, useMemo, useState } from "react";
-import { VUOSIKYMMENET, vuosikymmen } from "@/lib/aikamatka";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { VUOSIKYMMENET, vuosikymmen, vuosikymmenenVuodet } from "@/lib/aikamatka";
 import "./aikamatka.css";
 
 const OLETUS = ["1", "9", "9", "0"];
@@ -20,6 +20,7 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
   const valmiit = useMemo(() => new Set(vuodet), [vuodet]);
   const [numerot, setNumerot] = useState<Numerot>(tyhja);
   const [auki, setAuki] = useState<number | null>(null);
+  const kymmenRef = useRef<HTMLDivElement>(null);
 
   const aseta = (n: Numerot) => setNumerot(n);
   /* Kokonainen vuosi rullassa avaa sen vuosikymmenen. */
@@ -37,6 +38,15 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valmiit]);
+
+  /* Mobiilissa vuosikymmenet ovat yksi vierivä rivi (12 vuosikymmentä, 1910-luvulta alkaen). Rivi keskitetään avoimeen
+     vuosikymmeneen, alussa 1980-lukuun (kohdeyleisön syntymävuodet). Vain rivin oma vieritys, ei sivun. */
+  useEffect(() => {
+    const rivi = kymmenRef.current;
+    if (!rivi || rivi.scrollWidth <= rivi.clientWidth) return;
+    const chip = rivi.querySelector<HTMLElement>(`[data-alku="${auki ?? 1980}"]`);
+    if (chip) rivi.scrollLeft = chip.offsetLeft - (rivi.clientWidth - chip.offsetWidth) / 2;
+  }, [auki]);
 
   const vuosi = vuodeksi(numerot);
   const ok = vuosi !== null && valmiit.has(vuosi);
@@ -103,11 +113,12 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
         </div>
       </div>
 
-      <div className="am-kymmenet" role="group" aria-label="Vuosikymmen">
+      <div className="am-kymmenet" role="group" aria-label="Vuosikymmen" ref={kymmenRef}>
         {kymmenet.map((d) => (
           <button
             key={d.alku}
             type="button"
+            data-alku={d.alku}
             className="am-chip"
             style={{ ["--am-c" as string]: d.vari }}
             aria-pressed={d.alku === auki}
@@ -119,8 +130,7 @@ export default function Vuosivalitsin({ vuodet, tamaVuosi }: { vuodet: number[];
       </div>
       {avoin ? (
         <div className="am-vuodet" role="group" aria-label={avoin.nimi}>
-          {Array.from({ length: 10 }, (_, i) => avoin.alku + i)
-            .filter((y) => y <= tamaVuosi)
+          {vuosikymmenenVuodet(avoin.alku, tamaVuosi)
             .map((y) =>
               valmiit.has(y) ? (
                 <button

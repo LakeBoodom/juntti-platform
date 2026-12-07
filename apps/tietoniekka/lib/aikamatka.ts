@@ -15,17 +15,29 @@ export const vuosiPolku = (y: number) => `${AIKAMATKA_POLKU}/${y}`;
 export const vuosikymmenPolku = (alku: number) => `${AIKAMATKA_POLKU}/${alku}-luku`;
 export const vuosikymmen = (y: number) => Math.floor(y / 10) * 10;
 
-/** Vuosikymmenten tunnistevärit (CD kierros 2): vain tunnistamiseen, ei toimintoväreiksi. */
+/** Ensimmäinen pelattava vuosi: itsenäinen Suomi (Heikki 7.12.2026). Valitsin ja listat eivät näytä aiempia vuosia. */
+export const AIKAMATKA_ALKU = 1917;
+
+/** Vuosikymmenten tunnistevärit (CD kierros 2; 1910–1950-luvut lisätty 7.12.2026): vain tunnistamiseen, ei
+ *  toimintoväreiksi. Nimet täydessä muodossa ("1920-luku"), koska 20-luku olisi nyt monitulkintainen. */
 export type Vuosikymmen = { alku: number; nimi: string; vari: string; kuvaus: string };
 export const VUOSIKYMMENET: Vuosikymmen[] = [
-  { alku: 1960, nimi: "60-luku", vari: "#5BB5A2", kuvaus: "Rautalanka, mustavalko-tv ja kuulento" },
-  { alku: 1970, nimi: "70-luku", vari: "#E58A3C", kuvaus: "Virénin kullat, diskot ja öljykriisi" },
-  { alku: 1980, nimi: "80-luku", vari: "#E26AA6", kuvaus: "Videovuokraamot, korvalappustereot ja Koivisto" },
-  { alku: 1990, nimi: "90-luku", vari: "#A08CF2", kuvaus: "Kasetit, lama ja Leijonien kulta" },
+  { alku: 1910, nimi: "1910-luku", vari: "#A9B4C2", kuvaus: "Itsenäisyysjulistus, sisällissota ja kieltolaki" },
+  { alku: 1920, nimi: "1920-luku", vari: "#C9A27A", kuvaus: "Nurmen kullat, kieltolaki ja ensimmäiset radiolähetykset" },
+  { alku: 1930, nimi: "1930-luku", vari: "#9DBB7E", kuvaus: "Pula-aika, Lapuan liike ja talvisota" },
+  { alku: 1940, nimi: "1940-luku", vari: "#B5ABA0", kuvaus: "Sotavuodet, sotakorvaukset ja jälleenrakennus" },
+  { alku: 1950, nimi: "1950-luku", vari: "#7FC8C8", kuvaus: "Helsingin olympialaiset, Armi ja Kekkonen" },
+  { alku: 1960, nimi: "1960-luku", vari: "#5BB5A2", kuvaus: "Rautalanka, mustavalko-tv ja kuulento" },
+  { alku: 1970, nimi: "1970-luku", vari: "#E58A3C", kuvaus: "Virénin kullat, diskot ja öljykriisi" },
+  { alku: 1980, nimi: "1980-luku", vari: "#E26AA6", kuvaus: "Videovuokraamot, korvalappustereot ja Koivisto" },
+  { alku: 1990, nimi: "1990-luku", vari: "#A08CF2", kuvaus: "Kasetit, lama ja Leijonien kulta" },
   { alku: 2000, nimi: "2000-luku", vari: "#5AAAE8", kuvaus: "Euro, tekstiviestit ja Lordi" },
   { alku: 2010, nimi: "2010-luku", vari: "#EC7466", kuvaus: "Älypuhelimet, Leijonat 2011 ja somevuodet" },
   { alku: 2020, nimi: "2020-luku", vari: "#CDBE8E", kuvaus: "Etäpäivät, kultakevät 2022 ja Nato" },
 ];
+/** Vuosikymmenen vuodet, jotka näytetään (ei ennen AIKAMATKA_ALKU-vuotta eikä tämän vuoden jälkeen). */
+export const vuosikymmenenVuodet = (alku: number, tamaVuosi: number) =>
+  Array.from({ length: 10 }, (_, i) => alku + i).filter((y) => y >= AIKAMATKA_ALKU && y <= tamaVuosi);
 export const vuosikymmenTiedot = (alku: number) => VUOSIKYMMENET.find((v) => v.alku === alku) ?? null;
 /** "1990" → "1990-luvulle" (H1 "Takaisin 1990-luvulle"). */
 export const vuosikymmenelle = (alku: number) => `${alku}-luvulle`;

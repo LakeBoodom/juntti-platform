@@ -1,6 +1,6 @@
 "use client";
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
+import { kirjaaPelimuotoPeli, type PelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 // TIETONIEKKA 2.0 — PELINÄKYMÄ 2026 PROD (design_handoff_peli_2026_prod +
@@ -150,6 +150,8 @@ export type GameQuiz = {
       oma aloitusnäkymä (10A Sinetti), tulos lukitaan selaimeen eikä "Pelaa
       uudelleen" -nappia ole. Haastelinkki (/h/) EI saa tätä kenttää. */
   viikko?: ViikkoInfo & { kollaasi: KollaasiKuva[] };
+  /** Pelikerran tilastointi pelimuoto_pelit-tauluun, kun visalla ei ole quizzes-riviä (Aikamatka 7.12.2026). */
+  tilasto?: { pelimuoto: PelimuotoPeli; avain: string; taso?: string | null };
   /** Jakoteksti nimen mukaan: "Viikkovisa 38 · Kuvat 12/15". */
   jakoNimi?: string;
   /** Varakysymykset teknistä ohitusta varten (kuvavisat) */
@@ -707,6 +709,11 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     /* Kuvavisoilla ei ole quizzes-riviä → pelikerta pelimuoto_pelit-tauluun (avain = kortisto, taso = variaatio
        tai viikkoavain). */
     if (!quiz.id) {
+      if (quiz.tilasto) {
+        recorded.current = true;
+        void kirjaaPelimuotoPeli({ ...quiz.tilasto, oikein: right, yhteensa: total, pisteet: finalScore });
+        return;
+      }
       if (!isKuva || !quiz.kuvavisaSlug) return;
       recorded.current = true;
       void kirjaaPelimuotoPeli({ pelimuoto: "kuvavisa", avain: quiz.kuvavisaSlug, taso: [quiz.taso, quiz.maanosa].filter(Boolean).join("/") || null, oikein: right, yhteensa: total, pisteet: finalScore });
@@ -1195,6 +1202,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                 : [{ teksti: "Pelaa uudelleen", onClick: restart }]
             }
             seuraavat={kehys.seuraavat}
+            toiminnotEnsin={kehys.jatko !== undefined}
           />
         </main>
         </div>
