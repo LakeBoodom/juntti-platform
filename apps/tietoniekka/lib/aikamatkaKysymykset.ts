@@ -67,17 +67,19 @@ function valitseAiheet(ehdokkaat: Vuosikortti[], n: number, sekoita: <T>(a: T[])
   return valitut;
 }
 
-/** Järjestää kysymykset: 1. tunnettuus 1 eikä onnettomuus; t3 ei kolmen ensimmäisen joukossa; onnettomuus ei viimeisenä. */
-function jarjesta<T extends { paa: Vuosikortti }>(kysymykset: T[], sekoita: <U>(a: U[]) => U[]): T[] {
+/** Järjestää kysymykset: 1. monivalinta (4 vaihtoehtoa), tunnettuus 1 eikä onnettomuus; ei kahden vaihtoehdon
+ *  kysymystä kahden ensimmäisen joukossa; t3 ei kolmen ensimmäisen joukossa; onnettomuus ei viimeisenä. */
+function jarjesta<T extends { paa: Vuosikortti; q: GameQuestion }>(kysymykset: T[], sekoita: <U>(a: U[]) => U[]): T[] {
   const s = sekoita(kysymykset);
-  const ekaI = s.findIndex((q) => q.paa.tunnettuus === 1 && !q.paa.onnettomuus);
+  const nelja = (x: T) => x.q.options.length >= 4;
+  const ekaI = s.findIndex((x) => nelja(x) && x.paa.tunnettuus === 1 && !x.paa.onnettomuus);
   if (ekaI > 0) s.unshift(...s.splice(ekaI, 1));
-  for (let i = 1; i < Math.min(3, s.length); i++) {
-    if (s[i].paa.tunnettuus === 3) {
-      const j = s.findIndex((q, x) => x >= 3 && q.paa.tunnettuus !== 3);
-      if (j > 0) [s[i], s[j]] = [s[j], s[i]];
-    }
-  }
+  const vaihda = (i: number, ehto: (x: T) => boolean, alku: number) => {
+    const j = s.findIndex((x, k) => k >= alku && ehto(x));
+    if (j > 0) [s[i], s[j]] = [s[j], s[i]];
+  };
+  if (s.length > 2 && !nelja(s[1])) vaihda(1, (x) => nelja(x) && x.paa.tunnettuus < 3 && !x.paa.onnettomuus, 3);
+  for (let i = 1; i < Math.min(3, s.length); i++) if (s[i].paa.tunnettuus === 3) vaihda(i, (x) => x.paa.tunnettuus !== 3, 3);
   const viim = s.length - 1;
   if (viim > 1 && s[viim].paa.onnettomuus) [s[viim], s[viim - 1]] = [s[viim - 1], s[viim]];
   return s;

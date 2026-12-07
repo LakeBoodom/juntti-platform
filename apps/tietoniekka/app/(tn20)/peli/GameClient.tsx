@@ -1049,7 +1049,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      Oljenkorsi-nappi ja kierroksen tila"), muuten toimintorivillä kuten ennen.
      Vastauksen jälkeen se POISTUU DOMista — ei himmennetä, koska se peittäisi
      Tiesitkö-tekstin ja on siinä vaiheessa hyödytön. */
-  const oljenkorsiNappi = (
+  /* Kahden vaihtoehdon kysymyksessä (Aikamatkan "Kumpi aiemmin?") ei ole kahta väärää poistettavaa: ei nappia. */
+  const oljenkorsiNappi = q && q.options.filter((o) => o !== q.correct).length < 2 ? null : (
     <button
       type="button"
       className="tng-life"
