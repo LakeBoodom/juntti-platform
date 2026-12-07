@@ -118,7 +118,7 @@ export default async function AikamatkaHub() {
               {
                 merkki: "’52", // vuosiluvun lyhenne kuvakkeena, ei lukumäärä (Heikki 7.12.)
                 otsikko: "Valitse vuosi",
-                teksti: "Syntymävuosi, hääpäivä, ylioppilasvuosi tai mikä tahansa vuosi, josta luulet tietäväsi kaiken.",
+                teksti: "Käännä rullasta tai napauta vuotta vuosikymmenen kuvassa.", // ei toistoa heron kanssa (Heikki 7.12.)
               },
               {
                 merkki: maarat.length ? (maarat[0] === maarat[maarat.length - 1] ? String(maarat[0]) : `${maarat[0]}–${maarat[maarat.length - 1]}`) : { kuvake: "vaihto" },

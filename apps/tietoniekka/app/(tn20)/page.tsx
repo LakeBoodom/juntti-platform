@@ -1,5 +1,5 @@
 // TIETONIEKKA 2.0 — ETUSIVU v5 (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
-// Osiot: Päivän pelit → Tiesitkö? → Pelaa aiheittain → Valitse peli → Promo 1 → Laura ja Mikko → Promo 2 →
+// Osiot: Päivän pelit → Tiesitkö? → Aikamatka-banneri (7.12.2026) → Pelaa aiheittain → Valitse peli → Promo 1 → Laura ja Mikko → Promo 2 →
 // Tietoniekka lapsille → Visapaketit. Kaikki datasta (lib/etusivu5.ts), näkymä components/tn20/etusivu5/EtusivuV5.tsx.
 // Korvasi 28.8.–27.10.2026 bannerisarjan (Juhlat, Tupla, Rajanaapurit, Kuvavisat, Luonto/Äänivisa, Suositut kokoelmat,
 // Kuka on vanhin?, Päivän sankari, Kuntaliitos, juontajat, Uusimmat visat).
@@ -8,6 +8,8 @@ import { brand } from "@/config/brand";
 import { JsonLd, abs } from "@/lib/jsonLd";
 import { haeEtusivu } from "@/lib/etusivu5";
 import EtusivuV5 from "@/components/tn20/etusivu5/EtusivuV5";
+import { AIKAMATKA_POLKU, aikamatkaNakyvissa } from "@/lib/aikamatka";
+import { haeVuodet } from "@/lib/aikamatkaKortit";
 import "./etusivu.css";
 import "./etusivu-v5.css";
 
@@ -34,6 +36,11 @@ export default async function Etusivu20({
     : sp.pv === "A" ? MALLI_INTRO : sp.pv === "C" ? { headline: null, text: MALLI_INTRO.text } : sp.pv === "B" ? null : undefined;
   const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi" });
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
+  /* Aikamatka-banneri vain, kun Aikamatka on näkyvissä; vuosiväli pelattavista vuosista. */
+  const amVuodet = aikamatkaNakyvissa() ? await haeVuodet().catch(() => []) : [];
+  const aikamatka = amVuodet.length
+    ? { min: amVuodet[0].vuosi, max: amVuodet[amVuodet.length - 1].vuosi, href: AIKAMATKA_POLKU }
+    : null;
 
   return (
     <main className="tn-es-page">
@@ -55,7 +62,7 @@ export default async function Etusivu20({
       {/* H1 = sivuston nimi, näkymätön (design: logo navigaatiossa); "Päivän pelit" on H2. */}
       <h1 className="tn-es-sr-only">{brand.name} – suomalainen tietovisasivusto</h1>
       <PaivaVahti pvm={d.today.iso} />
-      <EtusivuV5 d={d} />
+      <EtusivuV5 d={d} aikamatka={aikamatka} />
     </main>
   );
 }

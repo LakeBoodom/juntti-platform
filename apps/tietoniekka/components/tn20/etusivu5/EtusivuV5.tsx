@@ -16,6 +16,7 @@ import PeliKuvitus, { KUVITETUT } from "./PeliKuvitus";
 import MikaMaaBanneri from "./MikaMaaBanneri";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
+import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
 
 type D = NonNullable<EtusivuData>;
 
@@ -373,13 +374,16 @@ function LapsetJaPaketit({ l, vp }: { l: D["lapset"]; vp: D["visapaketit"] }) {
   );
 }
 
-export default function EtusivuV5({ d }: { d: D }) {
+/** aikamatka: pelattavien vuosien väli, tai null kun Aikamatka ei ole näkyvissä (julkaisukytkin). */
+export default function EtusivuV5({ d, aikamatka = null }: { d: D; aikamatka?: { min: number; max: number; href: string } | null }) {
   return (
     <div className="tn-es5" data-tn-entry="etusivu:muu">
       {/* Haku (Heikki 16.11.2026): näkyvä kenttä Päivän pelien yläpuolella. */}
       <div className="tn-haku-etusivu"><HakuLaatikko id="tn-haku-etusivu-q" entry="etusivu:haku" /></div>
       <PaivanPelit d={d} />
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
+      {/* Aikamatka-banneri Tiesitkö?-osion alla (Heikki 7.12.2026). */}
+      {aikamatka && <AikamatkaBanneri {...aikamatka} />}
       <Aiheet a={d.aiheet} />
       <Pelit p={d.pelit} />
       {d.promo1 && <Promo1 p={d.promo1} lapset={d.lastenJuhla} />}
