@@ -37,6 +37,35 @@ import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
 
 type MenuId = "kokoelmat" | "pelimuodot";
 
+/* Vaakavieritys 1440 px:ssä toistui neljästi (29.8., 20.9., 31.10., 7.12.2026), koska putkinapin leveys riippuu
+   pelaajan putkesta (44–290 px) eikä pelkkä CSS-raja tiedä sitä. Mittaa siksi rivi: menevätkö näkyvät osat
+   päällekkäin tai yli sisältöalueen oikean reunan. Logon leveys luetaan sen viimeisestä tekstiosasta, koska
+   kutistuva brändilaatikko ei kerro, meneekö teksti seuraavan osan päälle. */
+function riviYlivuotaa(inner: HTMLElement): boolean {
+  const reuna = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
+  const osat = inner.querySelectorAll<HTMLElement>(".tn-logo, .tn-topnav, .tn-topbar-right > *");
+  let edellinen = -Infinity;
+  for (const osa of osat) {
+    if (osa.getClientRects().length === 0) continue; // display: none
+    const r = osa.getBoundingClientRect();
+    if (r.left < edellinen - 0.5) return true;
+    edellinen = osa.classList.contains("tn-logo")
+      ? (osa.lastElementChild ?? osa).getBoundingClientRect().right
+      : r.right;
+  }
+  return edellinen > reuna + 0.5;
+}
+
+/* Piilottaa nostot HEADER_PROMOS-järjestyksessä, kunnes rivi mahtuu (CSS: .tn-promo[data-ei-mahdu]). */
+function sovitaNostot(inner: HTMLElement) {
+  const nostot = Array.from(inner.querySelectorAll<HTMLElement>(".tn-promo"));
+  for (const n of nostot) n.removeAttribute("data-ei-mahdu");
+  for (const n of nostot) {
+    if (!riviYlivuotaa(inner)) return;
+    n.setAttribute("data-ei-mahdu", "");
+  }
+}
+
 /* Puhelimissa (< 400 px) taglinesta näkyy vain loppuosa ("700+ visaa") — ei ellipsiä (korttisääntö, 29.10.2026). */
 function taglineOsat(t: string) {
   const i = t.lastIndexOf(" · ");
@@ -82,6 +111,21 @@ export default function TopBar({ tagline }: { tagline?: string } = {}) {
   };
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  /* Nostot vain jos rivi mahtuu: uudelleen kun leveys, putkinappi (luetaan localStoragesta) tai valikon
+     aktiivinen tila muuttuu, ja kun fontit ovat latautuneet. */
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return;
+    const sovita = () => sovitaNostot(inner);
+    sovita();
+    const ro = new ResizeObserver(sovita);
+    ro.observe(inner);
+    inner.querySelectorAll(".tn-brand, .tn-topnav, .tn-putki").forEach((e) => ro.observe(e));
+    document.fonts?.ready.then(sovita).catch(() => {});
+    return () => ro.disconnect();
+  }, [pathname]);
   const kokoelmatBtn = useRef<HTMLButtonElement>(null);
   const pelimuodotBtn = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -160,7 +204,7 @@ export default function TopBar({ tagline }: { tagline?: string } = {}) {
   return (
     <div ref={rootRef} className="tn-nav-root" data-variant={home ? "home" : "page"}>
       <header className="tn-topbar">
-        <div className="tn-topbar-in">
+        <div ref={innerRef} className="tn-topbar-in">
           <div className="tn-brand">
             <a className="tn-logo" href="/">
               <b>TIETO</b>
