@@ -67,19 +67,25 @@ function valitseAiheet(ehdokkaat: Vuosikortti[], n: number, sekoita: <T>(a: T[])
   return valitut;
 }
 
-/** Järjestää kysymykset: 1. monivalinta (4 vaihtoehtoa), tunnettuus 1 eikä onnettomuus; ei kahden vaihtoehdon
- *  kysymystä kahden ensimmäisen joukossa; t3 ei kolmen ensimmäisen joukossa; onnettomuus ei viimeisenä. */
+/** Järjestää kysymykset. Perusmonivalinnat (4 vaihtoehtoa, "tapahtui" / vuosikymmenpelin "minä vuonna") ja
+ *  erikoiskysymykset (Kumpi aiemmin?, EI tapahtunut) erikseen: erikoiset paikoille 3, 6, 8 ja 9, jolloin alku on
+ *  helppo ja samanlaiset eivät tule peräkkäin. 1. kysymys tunnettuus 1 eikä onnettomuus; tunnettuus 3 ei kolmen
+ *  ensimmäisen joukossa; onnettomuus ei viimeisenä. */
 function jarjesta<T extends { paa: Vuosikortti; q: GameQuestion }>(kysymykset: T[], sekoita: <U>(a: U[]) => U[]): T[] {
-  const s = sekoita(kysymykset);
-  const nelja = (x: T) => x.q.options.length >= 4;
-  const ekaI = s.findIndex((x) => nelja(x) && x.paa.tunnettuus === 1 && !x.paa.onnettomuus);
-  if (ekaI > 0) s.unshift(...s.splice(ekaI, 1));
-  const vaihda = (i: number, ehto: (x: T) => boolean, alku: number) => {
-    const j = s.findIndex((x, k) => k >= alku && ehto(x));
-    if (j > 0) [s[i], s[j]] = [s[j], s[i]];
-  };
-  if (s.length > 2 && !nelja(s[1])) vaihda(1, (x) => nelja(x) && x.paa.tunnettuus < 3 && !x.paa.onnettomuus, 3);
-  for (let i = 1; i < Math.min(3, s.length); i++) if (s[i].paa.tunnettuus === 3) vaihda(i, (x) => x.paa.tunnettuus !== 3, 3);
+  const erikoinen = (x: T) => x.q.options.length < 4 || x.q.question.includes(" EI ");
+  const perus = sekoita(kysymykset.filter((x) => !erikoinen(x)));
+  const erikoiset = sekoita(kysymykset.filter(erikoinen));
+  const ekaI = perus.findIndex((x) => x.paa.tunnettuus === 1 && !x.paa.onnettomuus);
+  if (ekaI > 0) perus.unshift(...perus.splice(ekaI, 1));
+  for (let i = 1; i < Math.min(3, perus.length); i++) {
+    if (perus[i].paa.tunnettuus === 3) {
+      const j = perus.findIndex((x, k) => k >= 3 && x.paa.tunnettuus !== 3);
+      if (j > 0) [perus[i], perus[j]] = [perus[j], perus[i]];
+    }
+  }
+  const s = perus.slice();
+  for (const [n, paikka] of [2, 5, 7, 8].entries()) if (erikoiset[n]) s.splice(Math.min(paikka, s.length), 0, erikoiset[n]);
+  s.push(...erikoiset.slice(4));
   const viim = s.length - 1;
   if (viim > 1 && s[viim].paa.onnettomuus) [s[viim], s[viim - 1]] = [s[viim - 1], s[viim]];
   return s;
