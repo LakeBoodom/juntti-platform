@@ -1,0 +1,65 @@
+/* AIKAMATKA (CD kierros 2, Heikki 7.12.2026). Hubin vuosivalitsin (laskurin rulla), vuosikymmen- ja vuosichipit,
+   Kaikki vuodet -lista. Vuosikymmenten värit vain tunnistamiseen (--am-c): tausta 14 %, reuna 45 %; toimintoväri on
+   lime vain Pelaa-napissa. Liike: ei animaatioita (rulla vaihtaa numeron heti). */
+
+.tn20 .am-valitsin { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; min-width: 0; }
+
+/* Rulla: ▲-rivi, ikkunat, ▼-rivi. Leveys enintään 320 px; 320 px:n näytöllä tilaa 280 px → ikkuna (280 − 3 × 8) / 4 = 64 px. */
+.tn20 .am-rulla { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 320px; }
+.tn20 .am-napit, .tn20 .am-ikkunarivi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tn20 .am-nappi {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: #e8a320; cursor: pointer;
+}
+.tn20 .am-nappi:hover { background: #1c1810; }
+.tn20 .am-nappi svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.tn20 .am-ikkunarivi { position: relative; border-radius: 12px; }
+.tn20 .am-ikkunarivi:has(.am-syote:focus-visible) { outline: 2px solid var(--tn-lime); outline-offset: 4px; }
+/* Näkymätön numerokenttä ikkunoiden päällä: napautus avaa numeronäppäimistön. 16 px estää iOS:n zoomauksen. */
+.tn20 .am-syote {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0;
+  font-size: 16px; color: transparent; caret-color: transparent; background: transparent; cursor: text;
+}
+/* Ikkuna: keskellä nykyinen numero, ylä- ja alareunassa pala viereisestä (flex keskittää ylivuodon molempiin suuntiin). */
+.tn20 .am-ikkuna {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 92px;
+  overflow: clip; border-radius: 10px; background: #1c1810; border: 1px solid #3a3122;
+  font-family: var(--tn-font-display); font-weight: 900; font-size: 50px; line-height: 54px; font-variant-numeric: tabular-nums;
+}
+.tn20 .am-ikkuna::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(#131109 0%, rgba(19, 17, 9, 0) 34%, rgba(19, 17, 9, 0) 66%, #131109 100%);
+}
+.tn20 .am-numero { color: #e8a320; }
+.tn20 .am-viereinen { color: #8e7a52; min-height: 54px; }
+.tn20 .am-ikkuna[data-tyhja] .am-numero { color: #5d5340; }
+
+/* Vuosikymmen- ja vuosichipit (myös Kaikki vuodet -linkit). Teksti #F5F0E6 sävytetyllä tummalla > 10:1. */
+.tn20 .am-kymmenet, .tn20 .am-vuodet { display: flex; flex-wrap: wrap; gap: 8px; }
+.tn20 .am-chip {
+  --am-c: #c9a96a;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; box-sizing: border-box;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--am-c) 45%, transparent);
+  background: color-mix(in srgb, var(--am-c) 14%, transparent); color: var(--tn-text);
+  font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; cursor: pointer;
+}
+.tn20 .am-chip:hover { border-color: var(--am-c); }
+.tn20 .am-chip[aria-pressed="true"] { border-color: var(--am-c); background: color-mix(in srgb, var(--am-c) 32%, transparent); }
+.tn20 .am-chip--vuosi { min-width: 64px; padding: 0 10px; }
+.tn20 .am-chip--tulossa {
+  border-style: dashed; border-color: color-mix(in srgb, var(--am-c) 40%, transparent); background: transparent; color: #8e8676; cursor: default;
+}
+.tn20 .am-chip--tulossa:hover { border-color: color-mix(in srgb, var(--am-c) 40%, transparent); }
+
+.tn20 .am-cta { margin-top: 4px; }
+.tn20 .am-cta--pois { border: 0; border-radius: 999px; background: #2c2517; color: #8e8676; text-transform: uppercase; cursor: not-allowed; }
+.tn20 .am-virhe { margin: 0; min-height: 20px; font-size: 14px; font-weight: 700; color: #f2b94a; }
+.tn20 .am-virhe:empty { min-height: 0; }
+
+/* Kaikki vuodet: vuosikymmenittäin, otsikko vuosikymmenen värillä. */
+.tn20 .am-kaikki { display: flex; flex-direction: column; gap: 18px; }
+.tn20 .am-kaikki-ryhma { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.tn20 .am-kaikki-ryhma h3 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--am-c); }
+
+/* Vuosikymmensivun ja vuosisivun syntyneet-lista käyttää valmiita luokkia (.hub, HubRivit, .tn-seo-related). */
