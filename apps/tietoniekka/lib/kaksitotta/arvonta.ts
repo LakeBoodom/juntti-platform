@@ -7,8 +7,8 @@ import type { KtAihe, KtData, KtFakta, KtKortti, KtVaite } from "./tyypit";
 export const KIERROS = 10;
 
 /** Aiheen yksi kortti: taru ja kaksi totta eri ryhmistä. null, jos aiheesta ei saa korttia. */
-function kortti(a: KtAihe, rng: () => number): KtKortti | null {
-  const tarut = sekoitaSiemenella(a.faktat.filter((f) => f.taru), rng);
+function kortti(a: KtAihe, rng: () => number, taruId?: string): KtKortti | null {
+  const tarut = sekoitaSiemenella(a.faktat.filter((f) => f.taru && (!taruId || f.id === taruId)), rng);
   for (const t of tarut) {
     const tosiVaitteet: KtFakta[] = [];
     const kaytetyt = new Set([t.ryhma]);
@@ -35,12 +35,17 @@ function kortti(a: KtAihe, rng: () => number): KtKortti | null {
   return null;
 }
 
-/** Kierros: KIERROS eri aihetta. null, jos dataa ei riitä. */
-export function arvoKierros(data: KtData, teema: string, siemenTeksti: string, n = KIERROS): KtKortti[] | null {
+/** Kierros: KIERROS eri aihetta. null, jos dataa ei riitä. `alku` = valmiiksi annettu ensimmäinen kortti (kokoelman
+ *  banneri, ?kortti=): se pysyy ensimmäisenä, ja loput arvotaan muista kuin sen aiheesta ja siihen liittyvistä. */
+export function arvoKierros(data: KtData, teema: string, siemenTeksti: string, n = KIERROS, alku?: KtKortti): KtKortti[] | null {
   const rng = siemen(`kt-${teema}-${siemenTeksti}`);
   const kortit: Array<{ k: KtKortti; taso: number }> = [];
   const estetyt = new Set<string>();
   for (const a of data.aiheet) for (const b of a.liittyy ?? []) estetyt.add(`${a.id}|${b}`).add(`${b}|${a.id}`);
+  if (alku) {
+    const muut = arvoKierros({ aiheet: data.aiheet.filter((a) => a.id !== alku.aihe && !estetyt.has(`${alku.aihe}|${a.id}`)) }, teema, siemenTeksti, n - 1);
+    return muut ? [alku, ...muut] : null;
+  }
   for (const a of sekoitaSiemenella(data.aiheet, rng)) {
     if (kortit.some((x) => estetyt.has(`${x.k.aihe}|${a.id}`))) continue;
     const k = kortti(a, rng);
@@ -50,4 +55,26 @@ export function arvoKierros(data: KtData, teema: string, siemenTeksti: string, n
   }
   if (kortit.length < n) return null;
   return kortit.map((x, i) => ({ ...x, i })).sort((a, b) => a.taso - b.taso || a.i - b.i).map((x) => x.k);
+}
+
+/* ─── Kokoelman banneri (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit") ─────────────────────────────
+   Hubissa näkyy oikea kortti; väitteen napautus avaa pelin samalla kortilla ja valinta tehtynä
+   (?kortti=<tarun fakta-id>&valinta=1–3). Kortti rakennetaan tarun faktasta aina samoin, joten linkki ei tarvitse muuta. */
+
+/** Kortti, jonka taru on annettu fakta: tosiväitteet ja järjestys siemenestä faktan id:stä (sama kaikkialla). */
+export function korttiFaktasta(data: KtData, faktaId: string): KtKortti | null {
+  const a = data.aiheet.find((x) => x.faktat.some((f) => f.id === faktaId && f.taru));
+  if (!a) return null;
+  return kortti(a, siemen(`kt-kortti-${faktaId}`), faktaId);
+}
+
+/** Päivän bannerikortti: sama kaikille koko Helsingin päivän. Vain tasot 1–2 (banneri on houkutin, ei vaikein kortti). */
+export function paivanKortti(data: KtData, teema: string, paivaIso: string): KtKortti | null {
+  const ehdokkaat = data.aiheet.flatMap((a) => a.faktat.filter((f) => f.taru && f.taso <= 2).map((f) => f.id));
+  const rng = siemen(`kt-paiva-${teema}-${paivaIso}`);
+  for (const id of sekoitaSiemenella(ehdokkaat, rng)) {
+    const k = korttiFaktasta(data, id);
+    if (k) return k;
+  }
+  return null;
 }

@@ -148,6 +148,7 @@ export default function KumpiKierros({
   pvm,
   putki,
   seuraavat,
+  alkuValinta = null,
 }: {
   kysymykset: KumpiKysymys[];
   teema: { slug: string; nimi: string };
@@ -159,6 +160,8 @@ export default function KumpiKierros({
   pvm?: string;
   putki?: PutkiAsetus;
   seuraavat: SkPaikka[];
+  /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
+  alkuValinta?: 0 | 1 | null;
 }) {
   const onPutki = pelitapa === "putki" && !!putki;
   const [lista, setLista] = useState(kysymykset);
@@ -355,6 +358,14 @@ export default function KumpiKierros({
   };
   const valitseRef = useRef(valitse);
   valitseRef.current = valitse;
+
+  // Bannerista tultaessa ensimmäinen vastaus on jo annettu: paljastus heti, sitten normaali eteneminen.
+  const alkuTehty = useRef(false);
+  useEffect(() => {
+    if (alkuValinta === null || alkuTehty.current || !tarkistettu || i !== 0 || vaihe !== "kysymys") return;
+    alkuTehty.current = true;
+    valitseRef.current(alkuValinta);
+  }, [alkuValinta, tarkistettu, i, vaihe]);
 
   // Putken kello: käynnistyy, kun kysymys on tullut sisään (240 ms), ja aikakatkaisu on virhe.
   useEffect(() => {

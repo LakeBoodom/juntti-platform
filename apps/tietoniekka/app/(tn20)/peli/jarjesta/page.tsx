@@ -5,12 +5,14 @@
 // varhaisimmasta presidentistä (Heikki 3.11.2026), koska koko joukosta arvottu rivi oli liian helppo. Otsikon alla ei tekstiä
 // (UI-sääntö 9): Heikin poikkeus koskee vain heroa ja tehtävää.
 
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Crumbs from "@/components/tn20/Crumbs";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
-import { haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
+import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
+import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
 import { paivaAvain } from "@/lib/jarjesta/siemen";
 import { HENKILOPAKKA, HUB_HREF, IKA_PAKAT, KIERRON_PAKAT, aloitaHref, hubPakka, seuraavaPakka, type HubPakka } from "@/lib/jarjesta/hub";
@@ -69,7 +71,14 @@ const RYHMAT = [
 ] as const;
 const jarjestys = (pakat: readonly string[], slug: string) => (pakat.includes(slug) ? pakat.indexOf(slug) : pakat.length);
 
+/* Euroviisut (Heikki 8.12.2026): oma ryhmä, johon kokoelman Järjestä-banneri voi viitata (#euroviisut). Näkyy vain, kun
+   Euroviisut on auki (tuotannossa julkaisukytkimen jälkeen, esikatselussa aina). */
+const EUROVIISUPAKAT = ["euroviisut-suomen-edustajat", "euroviisut-suomen-sijoitukset", "euroviisut-voittajat"];
+
 export default async function JarjestaHub() {
+  const euroviisut = (await euroviisutTila()).auki
+    ? EUROVIISUPAKAT.map((slug) => NAKYVAT.find((p) => p.slug === slug)).filter((p) => !!p).map(hubPakka)
+    : [];
   const pakka = haePakka(ENSIMMAINEN)!;
   const rivi = await haePaivanRivi(ENSIMMAINEN, paivaAvain(), ENSIMMAISEN_NIMET);
   const seuraava = seuraavaPakka(ENSIMMAINEN);
@@ -104,6 +113,13 @@ export default async function JarjestaHub() {
         <section className="jh-lisaa" aria-labelledby="jh-lisaa-h">
           <h2 id="jh-lisaa-h" className="jh-lisaa-h">Uskallatko kokeilla seuraavaa?</h2>
           <div className="jh-ryhmat">
+            {/* CD: Euroviisut ensimmäisenä ja kokoelman värillä (#FB7185). */}
+            {euroviisut.length > 0 && (
+              <div id="euroviisut" className="jh-ryhma" style={{ "--pk-acc": "#FB7185" } as CSSProperties}>
+                <h3 className="jh-ryhma-h">Euroviisut</h3>
+                <Ikonit pakat={euroviisut} />
+              </div>
+            )}
             <div id="henkilot" className="jh-ryhma">
               <h3 className="jh-ryhma-h">{HENKILOPAKKA.nimi}</h3>
               <Ikonit pakat={IKA_PAKAT} />

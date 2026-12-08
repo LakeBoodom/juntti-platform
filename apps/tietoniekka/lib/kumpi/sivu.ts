@@ -1,6 +1,6 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
 import { haeKumpiData } from "./data";
-import { teeKierros, teePutki } from "./generate";
+import { NOSTO_KAAVA, teeKierros, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
 import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import type { KumpiKysymys } from "./tyypit";
@@ -18,8 +18,20 @@ export function sarjaSiemen(teema: Teema, pyydetty: unknown): { siemen: string; 
 export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKysymys[] | null> {
   const data = await haeKumpiData();
   if (!data) return null;
-  const k = teeKierros(data, teema, siemen);
+  const k = teeKierros(data, teema, siemen, siemen.startsWith(NOSTO_ETULIITE) ? NOSTO_KAAVA : undefined);
   return k.length >= 10 ? k : null;
+}
+
+/* ─── Kokoelman banneri (Heikki 8.12.2026) ─────────────────────────────────────────────────────────────────────────
+   Hubissa näkyy päivän kierroksen ensimmäinen kysymys; vaihtoehdon napautus avaa kierroksen (?sarja=<siemen>&valinta=1|2)
+   vastaus valmiina. Siemen "nosto-<teema>-<päivä>" → sama kierros kaikille koko päivän, ensimmäinen kysymys keskivaikea. */
+export const NOSTO_ETULIITE = "nosto-";
+export const nostoSiemen = (teema: string, iso: string) => `${NOSTO_ETULIITE}${teema}-${iso}`;
+
+export async function nostoKysymys(teema: Teema, iso: string): Promise<{ siemen: string; q: KumpiKysymys } | null> {
+  const siemen = nostoSiemen(teema.slug, iso);
+  const k = await arvoKierros(teema, siemen);
+  return k ? { siemen, q: k[0] } : null;
 }
 
 /* ─── Päivän Kumpi? ja Putki (vaihe 2, Heikki 17.–22.11.2026) ─────────── */

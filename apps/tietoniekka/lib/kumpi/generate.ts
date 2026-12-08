@@ -532,8 +532,12 @@ export function teeKysymys(ctx: Konteksti, tavoite: Vaikeus, jakso: Jakso, speci
 /** Kierros ja Päivän Kumpi?: 4 helppoa → 4 keskivaikeaa → 2 vaikeaa. */
 export const KIERROS_KAAVA: Vaikeus[] = ["helppo", "helppo", "helppo", "helppo", "keski", "keski", "keski", "keski", "vaikea", "vaikea"];
 
-export function teeKierros(data: KumpiData, teema: Teema, siemen: string): KumpiKysymys[] {
-  return teeJakso(uusiKierrosTila(data, teema, siemen));
+/** Kokoelman bannerin kierros (Heikki 8.12.2026): ensimmäinen kysymys näkyy hubissa houkuttimena, joten se on
+ *  keskivaikea eikä itsestään selvä (Lordi vai Käärijä). Muuten sama jakauma kuin KIERROS_KAAVA: 4 helppoa, 4 keski, 2 vaikeaa. */
+export const NOSTO_KAAVA: Vaikeus[] = ["keski", "helppo", "helppo", "helppo", "helppo", "keski", "keski", "keski", "vaikea", "vaikea"];
+
+export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava: Vaikeus[] = KIERROS_KAAVA): KumpiKysymys[] {
+  return teeJakso(uusiKierrosTila(data, teema, siemen), kaava);
 }
 
 /* ─── Kierroksen tila: perus- tai yhdistelmäteema + visakysymykset ─── */

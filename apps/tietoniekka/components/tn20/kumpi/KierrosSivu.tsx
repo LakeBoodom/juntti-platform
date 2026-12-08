@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
-import { arvoKierros, sarjaSiemen } from "@/lib/kumpi/sivu";
+import { NOSTO_ETULIITE, arvoKierros, sarjaSiemen } from "@/lib/kumpi/sivu";
 import type { Teema } from "@/lib/kumpi/teemat";
 import KumpiKierros from "./KumpiKierros";
 import "./kumpi.css";
@@ -16,8 +16,11 @@ const KOTI: Partial<Record<Teema["ryhma"], string>> = {
   viihde: "musiikki",
 };
 
-export default async function KierrosSivu({ teema, polku, sarja }: { teema: Teema; polku: string; sarja: unknown }) {
+export default async function KierrosSivu({ teema, polku, sarja, valinta }: { teema: Teema; polku: string; sarja: unknown; valinta?: unknown }) {
   const { siemen } = sarjaSiemen(teema, sarja);
+  /* Kokoelman banneri (Heikki 8.12.2026): ?valinta=1|2 = ensimmäiseen kysymykseen on jo vastattu bannerissa. Vain bannerin
+     siemenelle, ei jaetuille linkeille (kaveri pelaa itse). */
+  const alkuValinta = siemen.startsWith(NOSTO_ETULIITE) && (valinta === "1" || valinta === "2") ? (Number(valinta) - 1) as 0 | 1 : null;
   const kysymykset = await arvoKierros(teema, siemen);
   if (!kysymykset) notFound();
   return (
@@ -28,6 +31,7 @@ export default async function KierrosSivu({ teema, polku, sarja }: { teema: Teem
         teema={{ slug: teema.slug, nimi: teema.nimi }}
         siemen={siemen}
         polku={polku}
+        alkuValinta={alkuValinta}
         seuraavat={seuraavatPelit(teema.slug === "euroviisut" ? "kumpi-euroviisut" : "kumpi", KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
       />
     </>

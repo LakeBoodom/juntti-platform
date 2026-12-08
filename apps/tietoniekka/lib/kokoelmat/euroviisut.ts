@@ -20,7 +20,7 @@ export const EUROVIISU_LASKURIT = [
 export const EUROVIISUT: Kokoelma = {
   slug: "euroviisut",
   nimi: "Euroviisut",
-  eyebrow: "Euroviisut · visat ja pelit",
+  eyebrow: "",
   /* H1 versio A (brief 28.11.); versio B esikatselussa ?h1=b, Heikki valitsee. */
   title: "Euroviisuissa kaikki ovat tuomareita. ",
   highlight: "Entä kun kysytään?",
@@ -47,6 +47,8 @@ export const EUROVIISUT: Kokoelma = {
       jarjestys: ["kaarija-euroopan-valloittanut-villi-kortti", "lordi-hirviot-haltuun", "carola-ruotsin-euroviisupriima", "krista-siegfrids-euroviisuista-tv-ruutuun"],
     },
   ],
+  /* Heikki 8.12.2026 (CD "pelimuotojen bannerit"): eyebrow pois, heron kuvaan määrät ja Mikä maa? -promo, pelit bannereina
+     (sivu app/(tn20)/kokoelma/euroviisut/page.tsx). */
   heroCtaPois: true,
   pelitOsionJalkeen: 1,
   pelitOtsikko: "Euroviisupelit",

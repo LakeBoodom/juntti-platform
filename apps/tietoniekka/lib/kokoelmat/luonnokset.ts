@@ -12,7 +12,7 @@ import { EUROVIISUT, EUROVIISUT_AUKI, EUROVIISUT_JULKAISTU } from "./euroviisut"
 export const esikatselu = () => process.env.VERCEL_ENV !== "production";
 
 /** Osiotagit, joiden luonnosvisat näkyvät ja ovat pelattavissa esikatselussa. */
-export const LUONNOS_TAGIT = EUROVIISUT.sections.map((s) => s.slug);
+export const LUONNOS_TAGIT = EUROVIISUT.sections.flatMap((s) => s.tagit ?? [s.slug]);
 
 /** Service role -asiakas vain esikatselussa; muuten null. */
 export function luonnosAsiakas() {

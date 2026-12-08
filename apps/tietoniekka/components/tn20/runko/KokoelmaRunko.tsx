@@ -73,8 +73,14 @@ function RiviC({ v }: { v: RunkoKortti }) {
 
 /** v3Lisa: V3:n yläpuolelle tuleva lisä (Tunnetut henkilöt: henkilöhaku + A–Ö-linkki, brief §3). */
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto }: {
+/** heroYla + heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): rivi kuvan yläreunaan ja pelin promo kuvan
+ *  alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
+ *  (pelibannerit) pelikorttirivin tilalle. */
+export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroYla, heroPromo, pelitSisalto }: {
   d: RunkoData;
+  heroYla?: ReactNode;
+  heroPromo?: ReactNode;
+  pelitSisalto?: ReactNode;
   tunnusosa?: ReactNode;
   v3Lisa?: ReactNode;
   heroLisa?: ReactNode;
@@ -91,17 +97,17 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
   const pelitVali = !sisalto && k.pelitOsionJalkeen != null && osiot.length > k.pelitOsionJalkeen ? k.pelitOsionJalkeen : null;
   const nosto = pelitVali !== null;
   const monta = !nosto && d.pelit.length > 3;
-  const pelitOsio = d.pelit.length > 0 ? (
-        <section id="pelit" className="rk-pelit" aria-labelledby="rk-pelit-h" data-monta={monta || undefined} data-nosto={nosto || undefined}>
+  const pelitOsio = d.pelit.length > 0 || pelitSisalto ? (
+        <section id="pelit" className="rk-pelit" aria-labelledby="rk-pelit-h" data-monta={monta || undefined} data-nosto={nosto || undefined} data-bannerit={pelitSisalto ? "" : undefined}>
           <div className="rk-osio-otsake">
             <h2 id="rk-pelit-h" className={nosto ? "rk-h2" : "rk-h2 rk-h2--pieni"}>{nosto ? katko(k.pelitOtsikko ?? "Pelaa myös näitä", true) : "Pelaa myös näitä"}</h2>
-            {monta && (
+            {monta && !pelitSisalto && (
               <a className="rk-kaikki-pelit" href="/kokoelmat#pelimuodot">
                 Kaikki pelit →
               </a>
             )}
           </div>
-          <div className="rk-pelit-rivi">
+          {pelitSisalto ?? <div className="rk-pelit-rivi">
             {d.pelit.map((p, i) => p.variantit ? (
               /* Rajanaapurit (CD-handoff 1.11.2026, 7a): kahtia jaettu reittikuva ja varianttirivit. Kuva ja teksti vievät
                  maapeliin, rivit varianttiin (ei sisäkkäisiä linkkejä). */
@@ -155,7 +161,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
                 <span className="tn-card-cta">{p.tila === "tulossa" ? "Tulossa" : "Pelaa →"}</span>
               </a>
             ))}
-          </div>
+          </div>}
         </section>
   ) : null;
   const tunnus = tunnusosa ?? <Tunnusosa d={d} />;
@@ -171,7 +177,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: k.nimi }]} />
 
       {/* ─── V1 Hero ─── */}
-      <section className="rk-hero" aria-labelledby="rk-h1">
+      <section className="rk-hero" aria-labelledby="rk-h1" data-promo={heroPromo ? "" : undefined}>
         <div className="rk-hero-kuva" data-tyhja={!k.hero.image || undefined}>
           {/* Kuvaa ei vielä ole → raidallinen paikka (CD 6a) */}
           {k.hero.image && (
@@ -183,6 +189,8 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
               <img src={k.hero.image} alt={k.hero.alt} fetchPriority="high" style={{ objectPosition: focal }} />
             </picture>
           )}
+          {heroYla && <p className="rk-hero-yla">{heroYla}</p>}
+          {heroPromo}
         </div>
         <div className="rk-hero-teksti">
           {/* UI-tekstit B1 (26.10.2026): "Teemakokoelma"-yläotsikko pois — murupolku ja otsikko kertovat jo. */}

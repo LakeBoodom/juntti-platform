@@ -33,5 +33,5 @@ export default async function KumpiTeemaSivu({ params, searchParams }: Props) {
   const t = teemaSlugilla((await params).teema);
   if (!t || !teemaNakyvissa(t)) notFound();
   const sp = await searchParams;
-  return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} />;
+  return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} valinta={sp.valinta} />;
 }
