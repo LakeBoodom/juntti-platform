@@ -83,6 +83,7 @@ const TAVUT: Record<string, string> = {
   "Eduskuntavuodet": "Eduskunta­vuodet",
   "Eduskuntaryhmät": "Eduskunta­ryhmät",
   "Kansallispuistot": "Kansallis­puistot",
+  "Euroviisuvoittajat": "Euroviisu­voittajat", // KORTTISÄÄNTÖ @320 (Heikki 8.12.2026, CD "Euroviisu-/voittajat")
 };
 
 export const hubPakka = (p: Pakka): HubPakka => ({
