@@ -10,11 +10,18 @@ import { haeEtusivu } from "@/lib/etusivu5";
 import EtusivuV5 from "@/components/tn20/etusivu5/EtusivuV5";
 import { AIKAMATKA_POLKU, aikamatkaNakyvissa } from "@/lib/aikamatka";
 import { haeVuodet } from "@/lib/aikamatkaKortit";
+import { jakoMeta } from "@/lib/jakoMeta";
+import { ETUSIVU_JAKO } from "@/lib/etusivu";
+import type { Metadata } from "next";
 import "./etusivu.css";
 import "./etusivu-v5.css";
 
 /* ISR 5 min. Keskiyön vaihto: PaivaVahti (app/api/etusivu-paiva). */
 export const revalidate = 300;
+
+/* Somejaon tekstit vain etusivulle (Heikki 8.12.2026). Hakutuloksen otsikko ja meta description tulevat
+   (tn20)-layoutista ennallaan; muiden sivujen oletus-og (juurilayout) ei muutu. */
+export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/og-image.png" });
 
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
