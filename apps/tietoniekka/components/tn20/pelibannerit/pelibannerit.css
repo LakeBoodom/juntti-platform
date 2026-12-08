@@ -153,6 +153,8 @@
 .tn20 .pb-jarj-pakka img { flex: none; width: 64px; height: 36px; border-radius: 6px; object-fit: cover; }
 .tn20 .pb-jarj-nimi { flex: 1; min-width: 0; font-family: var(--rk-cond); font-weight: 700; font-size: 16px; line-height: 1.15; text-transform: uppercase; }
 .tn20 .pb-jarj-nuoli { flex: none; display: grid; color: #E8A320; }
+/* KORTTISÄÄNTÖ @320: "Euroviisuvoittajat" (18 merkkiä) ylitti 53 px → kapeassa kortissa (< 280 px) pakkakuva pois. */
+@container (max-width: 279px) { .tn20 .pb-jarj-pakka img { display: none; } }
 @media (hover: hover) { .tn20 .rk .pb-jarj-pakka:hover { border-color: #E8A320; } }
 .tn20 .rk .pb-jarj-pakka:active { transform: scale(.985); }
 
