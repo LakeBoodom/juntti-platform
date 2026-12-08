@@ -29,12 +29,11 @@ export const ETUSIVU_JAKO = {
   description: "Tietovisoja ja -pelejä Leijonista Lordiin.",
 } as const;
 
-export type HeaderPromo = { key: "yhdessa" | "suosittu"; kicker: string; label: string; href: string };
+export type HeaderPromo = { key: "suosittu"; kicker: string; label: string; href: string };
 
-/* Ylätunnisteen nostot: "Pelaa yhdessä" (Visapaketit, Heikki 31.10.2026 — korvasi "Uusin kokoelma: Vaalit ja
-   politiikka") ja "Suosittu nyt" ≥ 700 px. Näkyvyysrajat mitattu, ks. topbar.css. */
+/* Ylätunnisteen nosto: "Suosittu nyt" ≥ 700 px, kun rivi mahtuu (ks. topbar.css). "Pelaa yhdessä · Visapaketit"
+   (31.10.2026) poistettu 8.12.2026 (Heikki): ei mahtunut pääviestirivin ja putkinapin rinnalle millään leveydellä. */
 export const HEADER_PROMOS: HeaderPromo[] = [
-  { key: "yhdessa", kicker: "Pelaa yhdessä", label: "Visapaketit", href: "/visapaketit" },
   { key: "suosittu", kicker: "Suosittu nyt", label: "Suomen kaupungit", href: "/kokoelma/kaupungit" },
 ];
 

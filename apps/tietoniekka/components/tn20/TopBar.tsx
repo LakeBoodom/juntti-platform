@@ -282,7 +282,7 @@ export default function TopBar() {
           </nav>
 
           <div className="tn-topbar-right">
-            {/* Nostot: Pelaa yhdessä (≥1440 px) · Suosittu nyt (≥700 px) */}
+            {/* Nosto: Suosittu nyt (≥700 px, kun rivi mahtuu). Pelaa yhdessä poistettu 8.12.2026. */}
             {HEADER_PROMOS.map((p) => (
               <a key={p.key} className="tn-promo" data-promo={p.key} href={p.href}>
                 <span className="tn-promo-dot" aria-hidden />
