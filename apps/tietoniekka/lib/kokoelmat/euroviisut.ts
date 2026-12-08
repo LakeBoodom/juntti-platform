@@ -1,5 +1,5 @@
 // EUROVIISUT (runko vaihe 2, 19.10.2026; CC-brief 28.11.2026) — kokoelma pelkästä asetuksesta: ei sivukohtaista
-// komponenttia, V4 = sijoitusnauha (data kannasta, fact_entities kind eurovision_entry). Visat tulevat osioihin tagista
+// komponenttia, ei V4-tunnusosaa (sijoitusnauha pois, Heikki 8.12.2026). Visat tulevat osioihin tagista
 // (section_tags euroviisut-*). Sivu avautuu tuotannossa, kun julkaistuja visoja on ≥ 3 (EUROVIISUT_AUKI);
 // esikatselussa se näkyy aina, luonnosvisat mukaan lukien (lib/kokoelmat/luonnokset.ts).
 import type { Kokoelma } from "./tyypit";
@@ -35,7 +35,7 @@ export const EUROVIISUT: Kokoelma = {
   cta: "suosituin",
   osiotNimi: "Osiot",
   /* Heikki 8.12.2026: yksi osio neljälle Euroviisuvisalle (Suomi ja UMK + historia), sitten pelit, sitten artistit
-     (myös ulkomaiset: Carola). Ei osionappeja, ei heron Pelaa-nappia, sijoitusnauha sivun loppuun. */
+     (myös ulkomaiset: Carola). Ei osionappeja, ei heron Pelaa-nappia. */
   sections: [
     {
       slug: "euroviisut-suomi-umk", title: "Suomi, UMK ja historia", tagit: ["euroviisut-suomi-umk", "euroviisut-historia"],
@@ -47,13 +47,12 @@ export const EUROVIISUT: Kokoelma = {
       jarjestys: ["kaarija-euroopan-valloittanut-villi-kortti", "lordi-hirviot-haltuun", "carola-ruotsin-euroviisupriima", "krista-siegfrids-euroviisuista-tv-ruutuun"],
     },
   ],
-  /* Heikki 8.12.2026 (CD "pelimuotojen bannerit"): eyebrow pois, heron kuvaan määrät ja Mikä maa? -promo, pelit bannereina
-     (sivu app/(tn20)/kokoelma/euroviisut/page.tsx). */
+  /* Heikki 8.12.2026 (CD "pelimuotojen bannerit"): eyebrow pois, heron kuvaan Mikä maa? -promo, pelit bannereina
+     (sivu app/(tn20)/kokoelma/euroviisut/page.tsx). Heikki 8.12.2026 myöhemmin: heron määrärivi ja sijoitusnauha pois
+     (sivulla on tarpeeksi; nauhaa voi harkita myöhemmin uudelleen). */
   heroCtaPois: true,
   pelitOsionJalkeen: 1,
   pelitOtsikko: "Euroviisupelit",
-  tunnusosaLopussa: true,
-  signature: "sijoitusnauha",
   related: ["musiikki", "tv", "tunnetut-henkilot"],
   mastery: { name: "Viisuniekka", icon: "viisut" },
   haku: { sectionTags: true },

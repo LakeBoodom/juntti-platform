@@ -40,7 +40,7 @@ export const KOKOELMA_KORTIT: KokoelmaKortti[] = [
   { slug: "kuvavisat", nimi: "Kuvavisat", href: "/kokoelma/kuvavisat", img: "/20/kokoelmakortit/kuvavisat.webp", teema: "tieto", suosio: 16, mastery: { name: "Kuvaniekka", icon: "kuva", color: "#4C9AFF" } },
   /* Euroviisut (runko vaihe 2, 19.10.2026): ensimmäinen pelkästä asetuksesta syntynyt kokoelma. avoin: false, kunnes
      sivulla on ≥ 3 julkaistua visaa; esikatselussa näkyy aina (naapurit(…, auki), lib/kokoelmat/luonnokset.ts).
-     Kortin kuva = Euroviisut kautta aikojen -visan lavakuva, kunnes kokoelman oma kuva valmistuu (28.11.2026). */
+     Kortin kuva = Euroviisujen tähdet ja voittajat -visan (ent. Euroviisut kautta aikojen) lavakuva, kunnes kokoelman oma kuva valmistuu (28.11.2026). */
   { slug: "euroviisut", nimi: "Euroviisut", href: "/kokoelma/euroviisut", img: "/20/musiikki/euroviisut-kautta-aikojen.webp", teema: "viihde", suosio: 17, mastery: { name: "Viisuniekka", icon: "viisut", color: "#FB7185" }, avoin: false },
 ];
 

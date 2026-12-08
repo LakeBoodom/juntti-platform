@@ -1,14 +1,14 @@
 // /kokoelma/euroviisut — kokoelma pelkästä asetuksesta (lib/kokoelmat/euroviisut.ts). Tuotannossa 404,
 // kunnes julkaistuja visoja on ≥ 3; esikatselussa näkyy aina (runko vaihe 2, 19.10.2026).
-// Pelimuotojen bannerit (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit"): heron kuvaan kokoelman määrät ja
-// Mikä maa? -promo, pelikaistalle Kaksi totta (päivän kortti), Kumpi? (päivän kysymys) ja Järjestä (pakat suoraan).
+// Pelimuotojen bannerit (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit"): heron kuvaan
+// Mikä maa? -promo (määrärivi pois, Heikki 8.12.2026), pelikaistalle Kaksi totta (päivän kortti), Kumpi? (päivän kysymys) ja Järjestä (pakat suoraan).
 import "../../runko.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta } from "@/lib/jakoMeta";
 import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
 import Euroviisulaskuri from "@/components/tn20/runko/Euroviisulaskuri";
-import { HeroPeliPromo, JarjestaBanneri, KaksiTottaBanneri, KokoelmaMaarat, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
+import { HeroPeliPromo, JarjestaBanneri, KaksiTottaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { EUROVIISUT } from "@/lib/kokoelmat/euroviisut";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
@@ -28,9 +28,6 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 const esikatselu = () => process.env.VERCEL_ENV !== "production";
 
 const LUKUSANAT = ["Nolla", "Yksi", "Kaksi", "Kolme", "Neljä", "Viisi", "Kuusi", "Seitsemän", "Kahdeksan", "Yhdeksän", "Kymmenen"];
-
-/** Pelimuodon tunniste määrään: Järjestä-pakat ovat yksi peli (CD: "15 visaa ja 4 peliä"). */
-const muoto = (slug: string) => (slug.startsWith("jarjesta-") ? "jarjesta" : slug);
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Euroviisut – tietovisat Suomen viisutaipaleesta ja UMK:sta";
@@ -56,7 +53,6 @@ export default async function EuroviisutSivu() {
   const kumpiTeema = teemaSlugilla("euroviisut");
   const kumpi = kumpiTeema ? await nostoKysymys(kumpiTeema, iso) : null;
   const pakat = NAKYVAT.filter((p) => p.collection.slug === "euroviisut").map(hubPakka);
-  const peleja = new Set(d.pelit.map((p) => muoto(p.slug))).size;
 
   const bannerit = (
     <Pelibannerit>
@@ -94,7 +90,6 @@ export default async function EuroviisutSivu() {
     <KokoelmaRunko
       d={d}
       heroLisa={<Euroviisulaskuri />}
-      heroYla={<KokoelmaMaarat nimi={EUROVIISUT.nimi} visoja={d.visoja} peleja={peleja} />}
       heroPromo={
         <HeroPeliPromo
           href={EV_SIVU}

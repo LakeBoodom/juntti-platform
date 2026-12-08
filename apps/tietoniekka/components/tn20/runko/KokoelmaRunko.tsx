@@ -73,12 +73,10 @@ function RiviC({ v }: { v: RunkoKortti }) {
 
 /** v3Lisa: V3:n yläpuolelle tuleva lisä (Tunnetut henkilöt: henkilöhaku + A–Ö-linkki, brief §3). */
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
-/** heroYla + heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): rivi kuvan yläreunaan ja pelin promo kuvan
- *  alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
+/** heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): pelin promo kuvan alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
  *  (pelibannerit) pelikorttirivin tilalle. */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroYla, heroPromo, pelitSisalto }: {
+export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto }: {
   d: RunkoData;
-  heroYla?: ReactNode;
   heroPromo?: ReactNode;
   pelitSisalto?: ReactNode;
   tunnusosa?: ReactNode;
@@ -189,7 +187,6 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
               <img src={k.hero.image} alt={k.hero.alt} fetchPriority="high" style={{ objectPosition: focal }} />
             </picture>
           )}
-          {heroYla && <p className="rk-hero-yla">{heroYla}</p>}
           {heroPromo}
         </div>
         <div className="rk-hero-teksti">

@@ -16,21 +16,6 @@ const Nuoli = () => (
   </svg>
 );
 
-/** Heron yläreunan rivi: "Olet Euroviisut-kokoelmassa: 15 visaa ja 4 peliä." */
-export function KokoelmaMaarat({ nimi, visoja, peleja }: { nimi: string; visoja: number; peleja: number }) {
-  const visat = `${visoja} ${visoja === 1 ? "visa" : "visaa"}`;
-  const pelit = peleja > 0 ? ` ja ${peleja} ${peleja === 1 ? "peli" : "peliä"}` : "";
-  return (
-    <>
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
-      </svg>
-      <span>Olet {nimi}-kokoelmassa: {visat}{pelit}.</span>
-    </>
-  );
-}
-
 export function HeroPeliPromo({ href, kuvake, peli, otsikko, rivi, cta, merkki }: {
   href: string;
   kuvake: string;
