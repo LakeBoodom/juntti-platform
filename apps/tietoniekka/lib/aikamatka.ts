@@ -5,8 +5,9 @@
 //
 // Julkaisukytkin: tuotannossa hubi ja vuosisivut ovat 404, kunnes AIKAMATKA_JULKAISTU = true (konsepti §8: julkaisu
 // vasta, kun vähintään 1985–2014 on valmis). Esikatselussa ja paikallisesti sivut näkyvät aina.
+// JULKAISTU 8.12.2026 (Heikki): vuodet 1917–2026, kortit tagilla aikamatka-vain (ei Kumpi?:ssä).
 
-export const AIKAMATKA_JULKAISTU = false;
+export const AIKAMATKA_JULKAISTU = true;
 export const aikamatkaNakyvissa = () => AIKAMATKA_JULKAISTU || process.env.VERCEL_ENV !== "production";
 
 export const AIKAMATKA_POLKU = "/aikamatka";
