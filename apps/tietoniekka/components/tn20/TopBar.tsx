@@ -204,8 +204,9 @@ export default function TopBar() {
               <b>TIETO</b>
               <span>NIEKKA</span>
             </a>
-            {/* Etusivulla mobiilissa ei taglinea (Heikki 11.11.2026): sama visamäärä on Pelaa aiheittain -osion yläpuolella. */}
-            <span className="tn-tagline" data-etusivu={pathname === "/" ? "" : undefined}>
+            {/* Pääviestirivi näkyy kaikilla sivuilla, myös etusivulla mobiilissa (Heikki 8.12.2026; 11.11. piilotus poistettu,
+                koska rivissä ei enää ole visamäärää). */}
+            <span className="tn-tagline">
               {SITE_TAGLINE.alku}
               <span className="tn-tagline-loppu"> · {SITE_TAGLINE.loppu}</span>
             </span>

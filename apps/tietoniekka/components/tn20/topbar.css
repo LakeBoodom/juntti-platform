@@ -58,7 +58,6 @@
    jostain syystä mahdu (data-lyhyt). */
 @media (max-width: 459px) { .tn20 .tn-tagline-loppu { display: none; } }
 .tn20 .tn-tagline[data-lyhyt] .tn-tagline-loppu { display: none; }
-@media (max-width: 767px) { .tn20 .tn-tagline[data-etusivu] { display: none; } }
 .tn20 .tn-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0; min-width: 0; }
 
 /* ── Kapeat puhelimet (7.12.2026): logo + haku + putki + valikko eivät mahtuneet 320 px:iin (vaje 25 px jo ilman
