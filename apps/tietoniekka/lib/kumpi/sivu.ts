@@ -28,10 +28,24 @@ export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKy
 export const NOSTO_ETULIITE = "nosto-";
 export const nostoSiemen = (teema: string, iso: string) => `${NOSTO_ETULIITE}${teema}-${iso}`;
 
+/** Houkutin ei saa olla itsestään selvä (Heikki 8.12.2026: "Lordi vai Käärijä"): sijoituskysymyksessä kumpikaan ei ole
+ *  ollut kolmen parhaan joukossa (voittaja tai mitalisija ratkaisee kysymyksen heti). */
+const NOSTO_PARHAAT = 3;
+function selvaVoittaja(q: KumpiKysymys): boolean {
+  if (q.attr !== "esc_final_place") return false;
+  return q.vaihtoehdot.some((v) => Number(v.arvo.match(/\d+/)?.[0] ?? 99) <= NOSTO_PARHAAT);
+}
+
 export async function nostoKysymys(teema: Teema, iso: string): Promise<{ siemen: string; q: KumpiKysymys } | null> {
-  const siemen = nostoSiemen(teema.slug, iso);
-  const k = await arvoKierros(teema, siemen);
-  return k ? { siemen, q: k[0] } : null;
+  let vara: { siemen: string; q: KumpiKysymys } | null = null;
+  for (let n = 0; n < 12; n++) {
+    const siemen = nostoSiemen(teema.slug, n ? `${iso}-${n}` : iso);
+    const k = await arvoKierros(teema, siemen);
+    if (!k) continue;
+    if (!selvaVoittaja(k[0])) return { siemen, q: k[0] };
+    vara ??= { siemen, q: k[0] };
+  }
+  return vara;
 }
 
 /* ─── Päivän Kumpi? ja Putki (vaihe 2, Heikki 17.–22.11.2026) ─────────── */

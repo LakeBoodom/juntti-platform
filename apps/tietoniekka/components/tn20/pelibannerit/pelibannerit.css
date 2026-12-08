@@ -10,6 +10,8 @@
   background: linear-gradient(180deg, rgba(19, 17, 9, .85) 0%, rgba(19, 17, 9, 0) 22%, rgba(19, 17, 9, 0) 38%, rgba(19, 17, 9, .96) 80%, var(--rk-bg) 100%);
 }
 .tn20 .rk-hero[data-promo] .rk-hero-teksti { margin-top: 0; padding-top: 24px; gap: 16px; }
+/* Otsikko kuvan alla on toissijainen promoon nähden: mobiilissa 38 px (CD), ei rungon 46 px. */
+.tn20 .rk-hero[data-promo] .rk-h1 { --rk-katto: 38px; }
 .tn20 .rk-hero-yla {
   position: absolute; z-index: 1; top: 16px; left: var(--rk-x); right: var(--rk-x); margin: 0;
   display: flex; align-items: flex-start; gap: 8px; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--rk-ink);
@@ -25,10 +27,10 @@
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 var(--rk-x) 20px; color: var(--rk-ink);
 }
 .tn20 .pb-promo-peli { display: flex; align-items: center; gap: 10px; font-family: var(--rk-cond); font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
-.tn20 .pb-promo-peli img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.tn20 .rk-hero-kuva .pb-promo-peli img { position: static; inset: auto; flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
 /* 40 px (CD); pisin sana "pistettä" 8 merkkiä → mahtuu 320:ssa (280 px / (8 × 0,52 × 1,04) ≈ 65 px). */
 .tn20 .pb-promo-otsikko {
-  font-family: var(--rk-cond); font-weight: 800; line-height: 1; text-transform: uppercase; max-width: 12ch;
+  font-family: var(--rk-cond); font-weight: 800; line-height: 1; text-transform: uppercase;
   font-size: min(40px, calc(100cqi / (var(--lw, 10) * .52 * 1.04)));
   word-break: normal; overflow-wrap: normal; hyphens: manual; text-wrap: balance;
 }
@@ -51,6 +53,7 @@
       linear-gradient(180deg, rgba(19, 17, 9, .8) 0%, rgba(19, 17, 9, 0) 18%, rgba(19, 17, 9, 0) 40%, rgba(19, 17, 9, .94) 86%);
   }
   .tn20 .rk-hero[data-promo] .rk-hero-teksti { padding-top: 28px; }
+  .tn20 .rk-hero[data-promo] .rk-h1 { --rk-katto: 56px; }
   .tn20 .rk-hero-yla { top: 24px; left: 40px; right: 40px; }
   .tn20 .pb-promo-merkki { top: 76px; right: 40px; width: 120px; height: 120px; font-size: 80px; }
   .tn20 .rk .pb-promo { padding: 0 40px 32px; }

@@ -340,7 +340,8 @@ export default function KumpiKierros({
   const seuraavaRef = useRef(seuraava);
   useEffect(() => { seuraavaRef.current = seuraava; }, [seuraava]);
 
-  const valitse = (ix: 0 | 1 | null) => {
+  /** esivalinta = bannerissa annettu vastaus: ei kirjata vastauksiin (vastausaika olisi 0 ms ja vääristäisi tilastot). */
+  const valitse = (ix: 0 | 1 | null, esivalinta = false) => {
     if (vaihe !== "kysymys") return;
     pysaytaKello();
     const uudet = [...valinnat];
@@ -352,7 +353,7 @@ export default function KumpiKierros({
     const tilanne = ix === null ? "Aika loppui." : osui ? "Oikein." : "Väärin.";
     const putkiLause = onPutki ? (osui ? ` Putki ${putkessa + 1}.` : " Putki katkesi.") : "";
     setIlmoitus(`${tilanne} ${q.fakta}${putkiLause}`);
-    kirjaaVastaus(q, pelitapa, ix, performance.now() - alku.current, i + 1);
+    if (!esivalinta) kirjaaVastaus(q, pelitapa, ix, performance.now() - alku.current, i + 1);
     if (ajastin.current) clearTimeout(ajastin.current);
     ajastin.current = setTimeout(() => seuraavaRef.current(), ETENEMINEN_MS);
   };
@@ -364,7 +365,7 @@ export default function KumpiKierros({
   useEffect(() => {
     if (alkuValinta === null || alkuTehty.current || !tarkistettu || i !== 0 || vaihe !== "kysymys") return;
     alkuTehty.current = true;
-    valitseRef.current(alkuValinta);
+    valitseRef.current(alkuValinta, true);
   }, [alkuValinta, tarkistettu, i, vaihe]);
 
   // Putken kello: käynnistyy, kun kysymys on tullut sisään (240 ms), ja aikakatkaisu on virhe.
