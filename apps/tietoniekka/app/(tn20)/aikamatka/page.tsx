@@ -40,6 +40,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const kymmenenNimi = (alku: number, nimi: string, vuodet: number[]) =>
+  vuodet.length && vuodet[0] > alku ? `${vuodet[0]}–${vuodet[vuodet.length - 1]}` : nimi;
+
 export default async function AikamatkaHub() {
   if (!aikamatkaNakyvissa()) notFound();
   const vuodet = await haeVuodet();
@@ -84,7 +87,8 @@ export default async function AikamatkaHub() {
                         loading="lazy"
                         decoding="async"
                       />
-                      <h3 className="am-kymmen-nimi">{d.nimi}</h3>
+                      {/* Vajaa vuosikymmen (1910-luku = 1917–1919, Cowork-brief 8.12.2026): nimeksi vuosiväli. */}
+                      <h3 className="am-kymmen-nimi">{kymmenenNimi(d.alku, d.nimi, vuosikymmenenVuodet(d.alku, tamaVuosi))}</h3>
                       <div className="am-vuodet am-kymmen-vuodet">
                         {vuosikymmenenVuodet(d.alku, tamaVuosi).map((y) =>
                           valmiit.has(y) ? (

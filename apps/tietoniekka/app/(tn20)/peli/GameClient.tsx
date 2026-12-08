@@ -26,7 +26,7 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 // KORTTISÄÄNTÖ: kysymys- ja aloitusotsikot sovitetaan JS:llä (fitHeading) —
 // staattinen Archivo, suomen sanoja ei katkaista.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IkaMerkki } from "@/components/tn20/IkaMerkki";
 import { getSupabase, SITE_SLUG } from "../../../lib/supabase";
 import { PAIVAN_VISA_KEY, localDateKey } from "../../../components/tn20/PaivanVisaCard";
@@ -174,6 +174,10 @@ export type GameQuiz = {
     aloita?: string;
     /** Tuloksen ensisijainen jatko (oletus "Pelaa uusi megavisa" → related[0]). Aikamatka: seuraava vuosi. */
     jatko?: { teksti: string; href: string } | null;
+    /** Muut pelin omat linkit jatkon perään (Aikamatka 8.12.2026: edellinen vuosi ja vuosikymmen). */
+    lisaJatkot?: Array<{ teksti: string; href: string }>;
+    /** Pelin oma sisältö tulosnäkymässä omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
+    tulosJalki?: ReactNode;
   };
 };
 
@@ -1196,13 +1200,14 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
             toiminnot={
               kehys.jatko !== undefined
-                ? [...(kehys.jatko ? [kehys.jatko] : []), { teksti: kehys.jatko ? "Pelaa tämä uudestaan" : "Pelaa uudelleen", onClick: restart }]
+                ? [...(kehys.jatko ? [kehys.jatko] : []), ...(kehys.lisaJatkot ?? []), { teksti: kehys.jatko ? "Pelaa tämä uudestaan" : "Pelaa uudelleen", onClick: restart }]
                 : uusi
                 ? [{ teksti: "Pelaa uusi megavisa", href: uusi.href ?? `/peli?quiz_id=${uusi.id}` }, { teksti: "Pelaa tämä uudestaan", onClick: restart }]
                 : [{ teksti: "Pelaa uudelleen", onClick: restart }]
             }
             seuraavat={kehys.seuraavat}
             toiminnotEnsin={kehys.jatko !== undefined}
+            jalki={kehys.tulosJalki}
           />
         </main>
         </div>

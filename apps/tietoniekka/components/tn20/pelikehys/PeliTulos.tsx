@@ -25,6 +25,7 @@ export default function PeliTulos({
   toiminnot,
   toiminnotEnsin = false,
   vertailu,
+  jalki,
 }: {
   /** Iso luku: "32", "6/7", "41/50". */
   luku: ReactNode;
@@ -45,6 +46,8 @@ export default function PeliTulos({
   toiminnotEnsin?: boolean;
   /** Haastetun polku (v4 §5): oma ja kaverin tulos rinnakkain, tuomio otsikkona; jako on vastahaaste. */
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
+  /** Pelin oma sisältö omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
+  jalki?: ReactNode;
 }) {
   const linkit = toiminnot.length > 0 ? (
     <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
@@ -98,6 +101,7 @@ export default function PeliTulos({
         onJaettu={jako.onJaettu}
       />
       {toiminnotEnsin && linkit}
+      {jalki && <div className="pk-tulos-jalki">{jalki}</div>}
       <SeuraavaPeli seuraavat={seuraavat} />
       {!toiminnotEnsin && linkit}
     </div>

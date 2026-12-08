@@ -5,10 +5,12 @@
 // 1. kysymykseen, tulosnäkymästä seuraavaan vuoteen. Arvonta on siemenellinen, joten jaettu linkki (?tulos=7-10) antaa
 // kaverille samat kysymykset ja vertailun.
 //
-// /aikamatka/1994: peli + palvelimella renderöity "Syntyneet vuonna 1994" -lista henkilösivuille (ei vuoden
-// kohokohtia: ne paljastaisivat vastaukset). Hakutulosotsikko "Takaisin vuoteen 1994 – tietovisa vuoden tapahtumista".
+// /aikamatka/1994: peli + palvelimella renderöity alaosa: vuoden tapahtumat kiinni olevana osiona (paljastavat
+// vastaukset, Cowork-brief 8.12.2026), "Syntyneet vuonna 1994" ja ← 1993 · 1990-luku · 1995 →. Tulosnäkymässä
+// "Vuosi 1994 lyhyesti" auki. Hakutulosotsikko "Takaisin vuoteen 1994 – tietovisa vuoden tapahtumista".
 // /aikamatka/1990-luku: vuosikymmenpeli ("<tapahtuma> – minä vuonna?") + vuosikymmenen vuodet chippeinä (kuten hubissa).
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import GameClient, { type GameQuiz, type GameQuestion } from "../../peli/GameClient";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
@@ -24,7 +26,8 @@ import {
   AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku, vuosikymmenTiedot,
   vuosikymmenelle,
 } from "@/lib/aikamatka";
-import { haeVuodet, vuodenKysymykset, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
+import { haeVuodet, haeVuosikortit, vuodenKysymykset, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
+import { VuodenTapahtumatPiilossa, VuosiLyhyesti, VuosiNavi } from "@/components/tn20/aikamatka/VuodenTapahtumat";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +74,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 function aikamatkaPeli(o: {
   otsikko: string; polku: string; lause: string; kysymykset: GameQuestion[]; sp: Record<string, string | string[] | undefined>;
   nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti]; jatko: { teksti: string; href: string } | null;
+  lisaJatkot?: Array<{ teksti: string; href: string }>; tulosJalki?: ReactNode;
   /** Tilastoavain pelimuoto_pelit-tauluun: "1994" tai "1990-luku". */
   avain: string;
 }): GameQuiz {
@@ -101,6 +105,8 @@ function aikamatkaPeli(o: {
       seuraavat: seuraavatPelit("aikamatka", undefined, 3),
       aloita: "Aloita",
       jatko: o.jatko,
+      lisaJatkot: o.lisaJatkot,
+      tulosJalki: o.tulosJalki,
     },
     questions: o.kysymykset,
     related: [],
@@ -119,6 +125,10 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
   const kysymykset = await vuodenKysymykset(t.vuosi);
   if (!kysymykset) notFound();
   const seuraava = vuodet.find((v) => v > t.vuosi) ?? null;
+  const edellinen = [...vuodet].reverse().find((v) => v < t.vuosi) ?? null;
+  const kymmen = vuosikymmenTiedot(vuosikymmen(t.vuosi));
+  /* Vuoden tapahtumat tekstinä (Cowork-brief 8.12.2026): tuotannossa vain julkaistut kortit. */
+  const tapahtumat = (await haeVuosikortit()).filter((k) => k.vuosi === t.vuosi);
 
   const peli = aikamatkaPeli({
     otsikko: `Takaisin vuoteen ${t.vuosi}`,
@@ -135,7 +145,14 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
       { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset. Muistaako hän vuoden paremmin?" },
     ],
     avain: String(t.vuosi),
-    jatko: seuraava ? { teksti: `Pelaa vuosi ${seuraava}`, href: `${vuosiPolku(seuraava)}?aloita=1` } : null,
+    /* Tulosnäkymä: "Jatka vuosi kerrallaan: 1995 →" (toissijainen linkki), edellinen vuosi ja vuosikymmen samassa
+       linkkirivissä (ei erillistä navigointiriviä, ettei 1995 toistu), sitten "Vuosi 1994 lyhyesti" auki. */
+    jatko: seuraava ? { teksti: `Jatka vuosi kerrallaan: ${seuraava} →`, href: `${vuosiPolku(seuraava)}?aloita=1` } : null,
+    lisaJatkot: [
+      ...(edellinen ? [{ teksti: `← ${edellinen}`, href: vuosiPolku(edellinen) }] : []),
+      ...(kymmen ? [{ teksti: kymmen.nimi, href: vuosikymmenPolku(kymmen.alku) }] : []),
+    ],
+    tulosJalki: tapahtumat.length ? <VuosiLyhyesti vuosi={t.vuosi} kortit={tapahtumat} /> : undefined,
   });
 
   const syntyneet = (await haeHakemisto())
@@ -145,24 +162,27 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
   return (
     <>
       <GameClient quiz={peli} />
-      {syntyneet.length ? (
-        <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:syntyneet">
-          <div className="tn-seo-in">
-            <h2>Syntyneet vuonna {t.vuosi}</h2>
-            <ul>
-              {syntyneet.map((r) => (
-                <li key={r.href}>
-                  <a href={r.href}>{r.name}</a>
-                  <span> · {r.meta}</span>
-                </li>
-              ))}
-            </ul>
-            <a className="tn-seo-hub" href={AIKAMATKA_POLKU}>
-              Aikamatka →
-            </a>
-          </div>
-        </section>
-      ) : null}
+      {/* Aloitusnäkymän alaosa (piilossa pelin ja tuloksen aikana, .tn-seo-ssr): vuoden tapahtumat kiinni olevana
+          osiona, syntyneet ja vuosinavigointi. Kaikki palvelimella renderöityä HTML:ää. */}
+      <section className="tn-seo-related tn-seo-ssr" data-tn-entry="aikamatka:syntyneet">
+        <div className="tn-seo-in">
+          <VuodenTapahtumatPiilossa vuosi={t.vuosi} kortit={tapahtumat} />
+          {syntyneet.length ? (
+            <>
+              <h2>Syntyneet vuonna {t.vuosi}</h2>
+              <ul>
+                {syntyneet.map((r) => (
+                  <li key={r.href}>
+                    <a href={r.href}>{r.name}</a>
+                    <span> · {r.meta}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          <VuosiNavi vuosi={t.vuosi} vuodet={vuodet} />
+        </div>
+      </section>
     </>
   );
 }
