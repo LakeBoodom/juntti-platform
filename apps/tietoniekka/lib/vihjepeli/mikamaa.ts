@@ -22,7 +22,7 @@ export type MaaPeli = {
   /** Aloitussivun yläotsikko ennen päivämäärää. */
   eyebrow: string;
   /** vihjepeli_pelit.aihe; null = ei tilastoa (aihe ei vielä kannan sallimissa arvoissa). */
-  tilastoAihe: "maa" | null;
+  tilastoAihe: "maa" | "euroviisut" | null;
   /** Päivän tuloksen localStorage-avaimen etuliite. */
   tallenne: string;
   /** "Pelaa seuraavaksi": nykyisen pelin slug ja kokoelma, jonka pelit ensin. */

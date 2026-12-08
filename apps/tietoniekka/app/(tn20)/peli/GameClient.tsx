@@ -1,6 +1,6 @@
 "use client";
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
+import { kirjaaPelimuotoPeli, type PelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 // TIETONIEKKA 2.0 — PELINÄKYMÄ 2026 PROD (design_handoff_peli_2026_prod +
@@ -26,7 +26,7 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 // KORTTISÄÄNTÖ: kysymys- ja aloitusotsikot sovitetaan JS:llä (fitHeading) —
 // staattinen Archivo, suomen sanoja ei katkaista.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IkaMerkki } from "@/components/tn20/IkaMerkki";
 import { getSupabase, SITE_SLUG } from "../../../lib/supabase";
 import { PAIVAN_VISA_KEY, localDateKey } from "../../../components/tn20/PaivanVisaCard";
@@ -150,6 +150,8 @@ export type GameQuiz = {
       oma aloitusnäkymä (10A Sinetti), tulos lukitaan selaimeen eikä "Pelaa
       uudelleen" -nappia ole. Haastelinkki (/h/) EI saa tätä kenttää. */
   viikko?: ViikkoInfo & { kollaasi: KollaasiKuva[] };
+  /** Pelikerran tilastointi pelimuoto_pelit-tauluun, kun visalla ei ole quizzes-riviä (Aikamatka 7.12.2026). */
+  tilasto?: { pelimuoto: PelimuotoPeli; avain: string; taso?: string | null };
   /** Jakoteksti nimen mukaan: "Viikkovisa 38 · Kuvat 12/15". */
   jakoNimi?: string;
   /** Varakysymykset teknistä ohitusta varten (kuvavisat) */
@@ -168,6 +170,14 @@ export type GameQuiz = {
     /** Näin pelaat: kolme korttia auki (jaettu NainPelaat, Heikki 22.11.2026). */
     nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti];
     seuraavat: Pelimuoto[];
+    /** Aloitusnapin teksti (oletus "Aloita mega"). Aikamatka 7.12.2026: "Aloita". */
+    aloita?: string;
+    /** Tuloksen ensisijainen jatko (oletus "Pelaa uusi megavisa" → related[0]). Aikamatka: seuraava vuosi. */
+    jatko?: { teksti: string; href: string } | null;
+    /** Muut pelin omat linkit jatkon perään (Aikamatka 8.12.2026: edellinen vuosi ja vuosikymmen). */
+    lisaJatkot?: Array<{ teksti: string; href: string }>;
+    /** Pelin oma sisältö tulosnäkymässä omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
+    tulosJalki?: ReactNode;
   };
 };
 
@@ -703,6 +713,11 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     /* Kuvavisoilla ei ole quizzes-riviä → pelikerta pelimuoto_pelit-tauluun (avain = kortisto, taso = variaatio
        tai viikkoavain). */
     if (!quiz.id) {
+      if (quiz.tilasto) {
+        recorded.current = true;
+        void kirjaaPelimuotoPeli({ ...quiz.tilasto, oikein: right, yhteensa: total, pisteet: finalScore });
+        return;
+      }
       if (!isKuva || !quiz.kuvavisaSlug) return;
       recorded.current = true;
       void kirjaaPelimuotoPeli({ pelimuoto: "kuvavisa", avain: quiz.kuvavisaSlug, taso: [quiz.taso, quiz.maanosa].filter(Boolean).join("/") || null, oikein: right, yhteensa: total, pisteet: finalScore });
@@ -958,7 +973,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      "Voitatko kaverisi?". Canonical pysyy /visa/<slug>:nä. */
   /* Megavisa (23.10.2026): sama tulos linkkiin (&tulos=), jotta Facebookin og-kuvaus kertoo tuloksen. */
   const tulosParam = total <= 0 ? ""
-    : quiz.challengePath.startsWith("/visa/") ? `?tulos=${right}-${total}`
+    : quiz.challengePath.startsWith("/visa/") || quiz.challengePath.startsWith("/aikamatka/") ? `?tulos=${right}-${total}`
     : quiz.challengePath.startsWith("/peli?mega=") ? `&tulos=${right}-${total}` : "";
   const challengeUrl = haasteKoodi ? `${origin}/h/${haasteKoodi}` : `${origin}${quiz.challengePath}${tulosParam}`;
   /* Jakotekstit v4 (6.11.2026): "{korttinimi}: sain 7/10 oikein. Kokeile itse:" (kuvavisa "tunnistin 7/10"), vastahaaste
@@ -1045,7 +1060,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      Oljenkorsi-nappi ja kierroksen tila"), muuten toimintorivillä kuten ennen.
      Vastauksen jälkeen se POISTUU DOMista — ei himmennetä, koska se peittäisi
      Tiesitkö-tekstin ja on siinä vaiheessa hyödytön. */
-  const oljenkorsiNappi = (
+  /* Kahden vaihtoehdon kysymyksessä (Aikamatkan "Kumpi aiemmin?") ei ole kahta väärää poistettavaa: ei nappia. */
+  const oljenkorsiNappi = q && q.options.filter((o) => o !== q.correct).length < 2 ? null : (
     <button
       type="button"
       className="tng-life"
@@ -1147,7 +1163,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             lause={kehys.lause}
             toiminto={
               <button type="button" className="pk-nappi" onClick={startGame}>
-                Aloita mega
+                {kehys.aloita ?? "Aloita mega"}
               </button>
             }
             alarivi={kehys.alarivi}
@@ -1183,11 +1199,15 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             vertailu={kaveri ? { oma: { luku: `${right}/${total}`, lyhyt: `${right}/${total}`, arvo: right }, kaveri } : null}
             jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
             toiminnot={
-              uusi
+              kehys.jatko !== undefined
+                ? [...(kehys.jatko ? [kehys.jatko] : []), ...(kehys.lisaJatkot ?? []), { teksti: kehys.jatko ? "Pelaa tämä uudestaan" : "Pelaa uudelleen", onClick: restart }]
+                : uusi
                 ? [{ teksti: "Pelaa uusi megavisa", href: uusi.href ?? `/peli?quiz_id=${uusi.id}` }, { teksti: "Pelaa tämä uudestaan", onClick: restart }]
                 : [{ teksti: "Pelaa uudelleen", onClick: restart }]
             }
             seuraavat={kehys.seuraavat}
+            toiminnotEnsin={kehys.jatko !== undefined}
+            jalki={kehys.tulosJalki}
           />
         </main>
         </div>

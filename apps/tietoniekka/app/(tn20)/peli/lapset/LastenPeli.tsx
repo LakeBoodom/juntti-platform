@@ -16,7 +16,8 @@
 //     elementillään (ei looppia).
 //   * Äänipalkit ovat CSS-animaatio eivätkä Web Audio -analyysi: AudioContextin kautta reititetty ääni voi
 //     mykistyä iPhonella keskeytyksen jälkeen, joten luotettavuus menee visuaalisen tarkkuuden edelle.
-//   * Ääni pois: kuplat ilmestyvät heti ilman puhetilaa. Valinta muistetaan laitteella.
+//   * Ääni pois: kuplat ilmestyvät heti ilman puhetilaa. Valinta muistetaan laitteella. Sama polku, kun
+//     vihjeeltä puuttuu äänitiedosto (esim. audio.vihje_mikko tyhjä): kupla heti, juontaja korostuu kuplan mukaan.
 // Väärä vastaus: ei punaista eikä rastia (koskee vain lasten visoja). Valittu himmenee katkoviivaksi,
 // oikea korostuu kultaisena ⭐:llä.
 import { lisaaPelirivi } from "@/lib/seuranta";
@@ -633,7 +634,9 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
                 {!vastattu ? (
                   <div className="lp-i-vihjenapit">
                     {(["laura", "mikko"] as Juontaja[]).map((kuka) => {
-                      const kertoo = puhe?.laji === "vihje" && puhe.kuka === kuka;
+                      // Ilman klippiä (ääni pois tai vihjeeltä puuttuu äänitiedosto) kupla näkyy ilman puhetilaa:
+                      // juontaja korostuu silloin kuplan mukaan.
+                      const kertoo = (puhe?.laji === "vihje" && puhe.kuka === kuka) || (!puhe && kupla?.laji === "vihje" && kupla.kuka === kuka);
                       const lukeeNyt = lukee && kuka === lukija;
                       const aktiivinen = kertoo || lukeeNyt;
                       const kaytetty = lamput <= 0 && !kysytyt.includes(`${qi}:${kuka}`);
@@ -747,8 +750,9 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
           !vastattu ? (
             <div className="lp-vihjenapit">
               {(["laura", "mikko"] as Juontaja[]).map((kuka) => {
-                const kertoo = puhe?.laji === "vihje" && puhe.kuka === kuka;
-                const muuKertoo = puhe?.laji === "vihje" && puhe.kuka !== kuka;
+                const kuplaVihje = !puhe && kupla?.laji === "vihje" ? kupla.kuka : null;
+                const kertoo = (puhe?.laji === "vihje" && puhe.kuka === kuka) || kuplaVihje === kuka;
+                const muuKertoo = (puhe?.laji === "vihje" && puhe.kuka !== kuka) || (kuplaVihje != null && kuplaVihje !== kuka);
                 return (
                   <button
                     key={kuka}
@@ -760,7 +764,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
                     disabled={!k.vihje[kuka]}
                     onClick={() => kysyVihje(kuka)}
                   >
-                    {kertoo ? <><Palkit pieni />{JUONTAJA_NIMI[kuka]} kertoo</> : <>Kysy {JUONTAJA_ABL[kuka]}</>}
+                    {kertoo ? <>{puhe && <Palkit pieni />}{JUONTAJA_NIMI[kuka]} kertoo</> : <>Kysy {JUONTAJA_ABL[kuka]}</>}
                   </button>
                 );
               })}

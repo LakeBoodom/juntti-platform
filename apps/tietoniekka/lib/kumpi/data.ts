@@ -87,6 +87,9 @@ export function rakennaKumpiData(r: {
   const inessiivit: Record<string, string> = {};
   const entities: KEnt[] = [];
   for (const x of r.entities) {
+    /* Aikamatkan omat vuosikortit (tagi aikamatka-vain, julkaistu 8.12.2026) eivät kuulu Kumpi?:n Historia-pooliin:
+       Heikin päätös, jotta Kumpi? pysyy ennallaan. Ennen sitä julkaistut 92 vuosikorttia jäävät pooliin. */
+    if (Array.isArray(x.tags) && x.tags.includes("aikamatka-vain")) continue;
     const v: Record<string, number> = {};
     const d: Record<string, string> = {};
     const t: Record<string, string> = {};

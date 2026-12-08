@@ -51,11 +51,31 @@
   overflow: hidden;
   text-overflow: ellipsis; /* varmistus: ei vaakavieritystä (mitattu 29.10.: 320–430 px ei ellipsiä) */
 }
-/* Koko tagline tarvitsee 196 px; mitattu tila (Range, 29.10.): 320 → 141, 360 → 182, 375 → 190, 390 → 196 (0 marginaalia),
-   768 → 201 → alle 400 px vain "700+ visaa" (TopBar taglineOsat). */
-@media (max-width: 399px) { .tn20 .tn-tagline-alku { display: none; } }
-@media (max-width: 767px) { .tn20 .tn-tagline[data-etusivu] { display: none; } }
+/* Pääviestirivi 8.12.2026 "Tietovisoja ja -pelejä · Oletko sinä tietoniekka?": mitattu (Chromium) koko rivi 217 px
+   @ 11 px / 237 px @ 12 px, alku "Tietovisoja ja -pelejä" 98 px @ 11 px (kapeampi kuin logo 121 px 320 px:ssä → mahtuu aina).
+   Oikean reunan napit pahimmillaan 209 px (putki "123 ✓") → koko rivi mahtuu 32 + 217 + 209 = 458 px:ssä.
+   Alle 460 px vain alku. Ei ellipsiä eikä pienempää fonttia (Heikki 8.12.); TopBar lyhentää rivin myös, jos se ei
+   jostain syystä mahdu (data-lyhyt). */
+@media (max-width: 459px) { .tn20 .tn-tagline-loppu { display: none; } }
+.tn20 .tn-tagline[data-lyhyt] .tn-tagline-loppu { display: none; }
 .tn20 .tn-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 0; min-width: 0; }
+
+/* ── Kapeat puhelimet (7.12.2026): logo + haku + putki + valikko eivät mahtuneet 320 px:iin (vaje 25 px jo ilman
+   putkea) → logo meni hakunapin päälle ja 44 px:n napit puristuivat 22 px:iin. Mitattu (Range, Chromium):
+   logo 151 px @ 20 px. Pahin tapaus putki "123" (+ ✓ ≥ 360 px):
+   320 → logo 16 px = 121 + napit 171 = 292 / tila 296 (padding 12) · 360 → 136 + 187 = 323 / 328 ·
+   390 → 147 + 187 = 334 / 358. Alle 360 px ✓ jää pois (näkyy putken popoverissa ja aria-labelissa). */
+@media (max-width: 399px) {
+  .tn20 .tn-topbar-in .tn-logo { font-size: clamp(16px, 5vw, 20px); }
+  .tn20 .tn-topbar-right .tn-haku-btn,
+  .tn20 .tn-topbar-right .tn-putki,
+  .tn20 .tn-topbar-right .tn-selaa { margin-left: 6px; }
+  .tn20 .tn-putki .tn-putki-btn { padding: 0 8px; gap: 5px; } /* spesifisyys: perussääntö on alempana */
+}
+@media (max-width: 359px) {
+  .tn20 .tn-topbar-in { padding-inline: 12px; }
+  .tn20 .tn-putki-btn .tn-putki-done { display: none; }
+}
 
 /* ── Nostot (Pelaa yhdessä ≥ 1440 px · Suosittu nyt ≥ 700 px) ────────────
    QA-002 (29.8.2026): mitattu putki päällä ("1 päivän putki · Tänään pelattu ✓")
@@ -70,7 +90,7 @@
   display: none;
   align-items: center;
   gap: 9px;
-  margin-left: 26px;
+  margin-left: 22px; /* 26 → 22 px 7.12.2026: ilman putkea rivi tarvitsi 1440 px:ssä 1185 / 1184 px */
   color: #b9af9b;
   white-space: nowrap;
   text-decoration: none;
@@ -87,6 +107,11 @@
    "123 päivän putki · Tänään pelattu ✓", Chromium + WebKit): rivi mahtuu ≥ 1422 px → raja 1440 px (3-numeroisella
    putkella 9 px marginaali, tavallisella 1–2-numeroisella ≥ 17 px). */
 @media (min-width: 1440px) { .tn20 .tn-promo[data-promo="yhdessa"] { display: flex; } }
+/* 7.12.2026 (vaakavieritys 1440 px:ssä 4. kerran): palkin sisältö on enintään 1280 px, joten raja-arvo ei yksin riitä —
+   putkinappi vie 44–290 px pelaajan putkesta riippuen. TopBar mittaa rivin (ResizeObserver) ja piilottaa nostot
+   HEADER_PROMOS-järjestyksessä, kunnes rivi mahtuu. Mitattu 1440 px: ilman putkea molemmat mahtuvat, putken
+   kanssa vain "Suosittu nyt". Yllä olevat rajat ovat lähtötila ennen mittausta. */
+.tn20 .tn-promo[data-ei-mahdu] { display: none; }
 
 /* ── Päivän putki -nappi + popover (StreakButton) ────────────────────────── */
 .tn20 .tn-putki { position: relative; flex: none; margin-left: clamp(10px, 1.2vw, 20px); }
@@ -270,6 +295,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  flex: none; /* 7.12.2026: kutistui ahtaassa rivissä 22 px:iin (kosketuskohde ≥ 44 px) */
   margin-left: 14px;
   padding: 0;
   border: 1px solid var(--tn-line);

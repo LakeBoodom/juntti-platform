@@ -6,6 +6,7 @@
 // - KORTIT: V7 "Lisää kokoelmia" -kortti (kuva 4/3, nimi, visamäärä) ja automaattisen naapurivalinnan
 //   pohja (S6: sama pääteema, sitten suosituimmat; suosio = järjestysluku, 1 = suosituin).
 import type { Pääteema } from "./tyypit";
+import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 
 export type KokoelmaKortti = {
   slug: string;
@@ -38,10 +39,10 @@ export const KOKOELMA_KORTIT: KokoelmaKortti[] = [
   { slug: "tiede", nimi: "Tiede ja teknologia", href: "/kokoelma/tiede", img: "/20/etusivu/aihe-tiede.webp", teema: "tieto", suosio: 14, mastery: { name: "Tiedeniekka", icon: "tiede", color: "#4FD1FF" } },
   { slug: "juhlat", nimi: "Juhlat ja pyhät", href: "/kokoelma/juhlat", img: "/20/etusivu/aihe-juhlat.webp", teema: "viihde", suosio: 15, mastery: { name: "Juhlaniekka", icon: "juhla", color: "#E8A320" } },
   { slug: "kuvavisat", nimi: "Kuvavisat", href: "/kokoelma/kuvavisat", img: "/20/kokoelmakortit/kuvavisat.webp", teema: "tieto", suosio: 16, mastery: { name: "Kuvaniekka", icon: "kuva", color: "#4C9AFF" } },
-  /* Euroviisut (runko vaihe 2, 19.10.2026): ensimmäinen pelkästä asetuksesta syntynyt kokoelma. avoin: false, kunnes
-     sivulla on ≥ 3 julkaistua visaa; esikatselussa näkyy aina (naapurit(…, auki), lib/kokoelmat/luonnokset.ts).
-     Kortin kuva = Euroviisujen tähdet ja voittajat -visan (ent. Euroviisut kautta aikojen) lavakuva, kunnes kokoelman oma kuva valmistuu (28.11.2026). */
-  { slug: "euroviisut", nimi: "Euroviisut", href: "/kokoelma/euroviisut", img: "/20/musiikki/euroviisut-kautta-aikojen.webp", teema: "viihde", suosio: 17, mastery: { name: "Viisuniekka", icon: "viisut", color: "#FB7185" }, avoin: false },
+  /* Euroviisut (runko vaihe 2, 19.10.2026): ensimmäinen pelkästä asetuksesta syntynyt kokoelma. Avoin julkaisukytkimellä
+     (julkaistu 8.12.2026, Heikki: myös etusivun Pelaa aiheittain -kortteihin, ei muita etusivunostoja ennen UMK:ta).
+     Kortin kuva = kokoelman herokuva (Basel 2025) etusivun aihekortin kokoon. */
+  { slug: "euroviisut", nimi: "Euroviisut", href: "/kokoelma/euroviisut", img: "/20/etusivu/aihe-euroviisut.webp", teema: "viihde", suosio: 17, mastery: { name: "Viisuniekka", icon: "viisut", color: "#FB7185" }, avoin: EUROVIISUT_JULKAISTU },
 ];
 
 export const kokoelmaKortti = (slug: string) => KOKOELMA_KORTIT.find((k) => k.slug === slug) ?? null;

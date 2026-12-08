@@ -30,28 +30,49 @@
 import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_COLLECTIONS, NAV_MODES, aakkosin, isGameRoute, navHref, type NavCollection } from "@/lib/nav";
+import { NAV_COLLECTIONS, NAV_MODES, isGameRoute, navHref } from "@/lib/nav";
 import { HEADER_PROMOS, SITE_TAGLINE } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
 
 type MenuId = "kokoelmat" | "pelimuodot";
 
-/* Puhelimissa (< 400 px) taglinesta näkyy vain loppuosa ("700+ visaa") — ei ellipsiä (korttisääntö, 29.10.2026). */
-function taglineOsat(t: string) {
-  const i = t.lastIndexOf(" · ");
-  if (i < 0) return t;
-  return (
-    <>
-      <span className="tn-tagline-alku">{t.slice(0, i + 3)}</span>
-      {t.slice(i + 3)}
-    </>
-  );
+/* Vaakavieritys 1440 px:ssä toistui neljästi (29.8., 20.9., 31.10., 7.12.2026), koska putkinapin leveys riippuu
+   pelaajan putkesta (44–290 px) eikä pelkkä CSS-raja tiedä sitä. Mittaa siksi rivi: menevätkö näkyvät osat
+   päällekkäin tai yli sisältöalueen oikean reunan. Logon leveys luetaan sen viimeisestä tekstiosasta, koska
+   kutistuva brändilaatikko ei kerro, meneekö teksti seuraavan osan päälle. */
+function riviYlivuotaa(inner: HTMLElement): boolean {
+  const reuna = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
+  const osat = inner.querySelectorAll<HTMLElement>(".tn-logo, .tn-topnav, .tn-topbar-right > *");
+  let edellinen = -Infinity;
+  for (const osa of osat) {
+    if (osa.getClientRects().length === 0) continue; // display: none
+    const r = osa.getBoundingClientRect();
+    if (r.left < edellinen - 0.5) return true;
+    edellinen = osa.classList.contains("tn-logo")
+      ? (osa.lastElementChild ?? osa).getBoundingClientRect().right
+      : r.right;
+  }
+  return edellinen > reuna + 0.5;
 }
 
-/** lisaKokoelmat: ehdolliset kokoelmat (Euroviisut, kun sivu on auki) — layout päättää palvelimella. */
-export default function TopBar({ tagline, lisaKokoelmat = [] }: { tagline?: string; lisaKokoelmat?: NavCollection[] } = {}) {
-  const kokoelmat = lisaKokoelmat.length ? aakkosin([...NAV_COLLECTIONS, ...lisaKokoelmat]) : NAV_COLLECTIONS;
+/* Piilottaa nostot HEADER_PROMOS-järjestyksessä, kunnes rivi mahtuu (CSS: .tn-promo[data-ei-mahdu]). Lopuksi
+   varmistus: jos pääviestirivi ei mahdu brändin tilaan (ellipsi), näytetään vain sen alku (.tn-tagline[data-lyhyt]). */
+function sovitaNostot(inner: HTMLElement) {
+  const nostot = Array.from(inner.querySelectorAll<HTMLElement>(".tn-promo"));
+  for (const n of nostot) n.removeAttribute("data-ei-mahdu");
+  for (const n of nostot) {
+    if (!riviYlivuotaa(inner)) break;
+    n.setAttribute("data-ei-mahdu", "");
+  }
+  const tagline = inner.querySelector<HTMLElement>(".tn-tagline");
+  if (!tagline) return;
+  tagline.removeAttribute("data-lyhyt");
+  if (tagline.getClientRects().length && tagline.scrollWidth > tagline.clientWidth + 0.5) tagline.setAttribute("data-lyhyt", "");
+}
+
+
+export default function TopBar() {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState<MenuId | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -84,6 +105,21 @@ export default function TopBar({ tagline, lisaKokoelmat = [] }: { tagline?: stri
   };
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  /* Nostot vain jos rivi mahtuu: uudelleen kun leveys, putkinappi (luetaan localStoragesta) tai valikon
+     aktiivinen tila muuttuu, ja kun fontit ovat latautuneet. */
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return;
+    const sovita = () => sovitaNostot(inner);
+    sovita();
+    const ro = new ResizeObserver(sovita);
+    ro.observe(inner);
+    inner.querySelectorAll(".tn-brand, .tn-topnav, .tn-putki").forEach((e) => ro.observe(e));
+    document.fonts?.ready.then(sovita).catch(() => {});
+    return () => ro.disconnect();
+  }, [pathname]);
   const kokoelmatBtn = useRef<HTMLButtonElement>(null);
   const pelimuodotBtn = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -162,14 +198,18 @@ export default function TopBar({ tagline, lisaKokoelmat = [] }: { tagline?: stri
   return (
     <div ref={rootRef} className="tn-nav-root" data-variant={home ? "home" : "page"}>
       <header className="tn-topbar">
-        <div className="tn-topbar-in">
+        <div ref={innerRef} className="tn-topbar-in">
           <div className="tn-brand">
             <a className="tn-logo" href="/">
               <b>TIETO</b>
               <span>NIEKKA</span>
             </a>
-            {/* Etusivulla mobiilissa ei taglinea (Heikki 11.11.2026): sama visamäärä on Pelaa aiheittain -osion yläpuolella. */}
-            <span className="tn-tagline" data-etusivu={pathname === "/" ? "" : undefined}>{taglineOsat(tagline ?? SITE_TAGLINE)}</span>
+            {/* Pääviestirivi näkyy kaikilla sivuilla, myös etusivulla mobiilissa (Heikki 8.12.2026; 11.11. piilotus poistettu,
+                koska rivissä ei enää ole visamäärää). */}
+            <span className="tn-tagline">
+              {SITE_TAGLINE.alku}
+              <span className="tn-tagline-loppu"> · {SITE_TAGLINE.loppu}</span>
+            </span>
           </div>
 
           {/* Työpöytävalikot */}
@@ -191,7 +231,7 @@ export default function TopBar({ tagline, lisaKokoelmat = [] }: { tagline?: stri
                     Kaikki kokoelmat <span aria-hidden>→</span>
                   </a>
                   <div className="tn-menu-grid">
-                    {kokoelmat.map((c) => (
+                    {NAV_COLLECTIONS.map((c) => (
                       <a
                         key={c.slug}
                         className="tn-menu-row"
@@ -314,7 +354,7 @@ export default function TopBar({ tagline, lisaKokoelmat = [] }: { tagline?: stri
               </a>
             ))}
             <p className="tn-sheet-group">Kokoelmat</p>
-            {kokoelmat.map((c) => (
+            {NAV_COLLECTIONS.map((c) => (
               <a
                 key={c.slug}
                 className="tn-sheet-row"

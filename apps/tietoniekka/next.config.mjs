@@ -20,6 +20,8 @@ const nextConfig = {
      (Vercel-osoitteet) ja paikalliseen kehitykseen. */
   async headers() {
     return [
+      /* Seurademot (3.12.2026): piilotetut demosivut, ei indeksoida. */
+      { source: "/demo/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       {
         source: "/esikatselu/:path*",
         headers: [

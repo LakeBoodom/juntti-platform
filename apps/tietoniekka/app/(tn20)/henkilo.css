@@ -84,6 +84,8 @@
 .tn20 .hub-fakta-ala { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hs-gold, #c9a96a); }
 .tn20 .hub-fakta-rivit { display: flex; flex-direction: column; gap: 7px; font-size: 15px; line-height: 1.35; color: var(--hs-text-2, #dcd4c4); min-width: 0; }
 .tn20 .hub-fakta-rivit strong { color: var(--tn-text); }
+.tn20 .hub-fakta-linkki { color: inherit; text-decoration: underline; text-decoration-color: var(--hs-gold, #c9a96a); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tn20 .hub-fakta-linkki:hover { color: var(--hs-gold-2, #e4c98e); }
 @media (min-width: 1100px) { .tn20 .hub-fakta-rivit { font-size: 16px; gap: 8px; } }
 /* Syntymäpäivä (8.10.2026): kultainen merkki + korostettu ikälohko, Päivän sankarin synttärihengessä. */
 .tn20 .hub-fakta.hub-fakta--synttarit {
@@ -418,6 +420,7 @@
 .tn20 .hk-tanaan { display: flex; flex-direction: column; gap: 4px; padding: 18px 0 8px; }
 .tn20 .hk-kuukaudet { display: flex; flex-direction: column; }
 .tn20 .hk-kuukausi { min-height: 56px; border-bottom: 1px solid var(--hs-line, #241e13); font-size: 16px; font-weight: 700; }
+.tn20 .hk-seuraava { margin-top: 24px; border-top: 1px solid var(--hs-line, #241e13); color: var(--hs-gold-2, #e4c98e); }
 
 /* ── Kosketuskohteet (UI-laatu K2 14.10.2026): ≥ 44 px osuma-alue. Pienille tekstilinkeille pystytäyte +
    negatiivinen marginaali (asettelu ei muutu), napeille min-height, karttapisteille ::before-alue. ── */

@@ -27,6 +27,8 @@ import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
+import { AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, vuosiPolku, vuosikymmen, vuosikymmenPolku } from "@/lib/aikamatka";
+import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
 import { NAV_COLLECTIONS } from "@/lib/nav";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { getSupabase } from "@/lib/supabase";
@@ -225,5 +227,19 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
       ]
     : [];
 
-  return [...staticPages, ...collectionPages, ...kaupunkiPages, ...kuvavisaPages, ...pakettiPages, ...henkiloPages, ...megaPages, ...quizPages];
+  /* Aikamatka (julkaistu 8.12.2026): hubi, pelattavat vuodet ja vuosikymmenet, joille syntyy peli. Vain julkaistuna. */
+  const amVuodet = AIKAMATKA_JULKAISTU ? await haeVuodet().catch(() => []) : [];
+  const amKymmenet = (await Promise.all(
+    VUOSIKYMMENET.filter((d) => amVuodet.some((v) => vuosikymmen(v.vuosi) === d.alku))
+      .map(async (d) => ((await vuosikymmenenKysymykset(d.alku).catch(() => null)) ? d.alku : null)),
+  )).filter((x): x is number => x !== null);
+  const aikamatkaPages: MetadataRoute.Sitemap = amVuodet.length
+    ? [
+        u(AIKAMATKA_POLKU, "weekly", 0.8),
+        ...amKymmenet.map((a) => u(vuosikymmenPolku(a), "monthly", 0.6)),
+        ...amVuodet.map((v) => u(vuosiPolku(v.vuosi), "monthly", 0.6)),
+      ]
+    : [];
+
+  return [...staticPages, ...aikamatkaPages, ...collectionPages, ...kaupunkiPages, ...kuvavisaPages, ...pakettiPages, ...henkiloPages, ...megaPages, ...quizPages];
 }

@@ -3,6 +3,7 @@
 // HUOM: Liput EI ole tässä listassa (Heikki 17.8.: lippuvisat ovat osa Kuvavisoja,
 // joiden navigaatio kulkee Pelimuodot-valikon kautta). Visamäärät tulevat AINA
 // kannasta (layout laskee quiz_cards-näkymästä) — ei kovakoodattuja lukuja.
+import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 // Järjestys (Heikki 31.10.2026): kokoelmat ja pelimuodot aakkosjärjestyksessä (suomen lajittelu, aakkosin()) kaikissa
 // valikoissa, mobiilipaneelissa, /kokoelmat-sivulla ja alatunnisteessa — listojen kirjoitusjärjestyksellä ei ole väliä.
 
@@ -17,7 +18,12 @@ export type NavCollection = {
 /** Suomen aakkosjärjestys nimen mukaan (Ä ja Ö lopussa). */
 export const aakkosin = <T extends { label: string }>(lista: T[]): T[] => [...lista].sort((a, b) => a.label.localeCompare(b.label, "fi"));
 
+/** Euroviisut (28.11.2026; julkaistu 8.12.2026, Heikki): valikoissa, mobiilipaneelissa, alatunnisteessa, haussa ja
+ *  /kokoelmat-sivulla julkaisukytkimen mukaan (lib/euroviisutJulkaisu.ts). Ei etusivun nostoa ennen UMK:ta (Heikki). */
+const NAV_EUROVIISUT: NavCollection = { slug: "euroviisut", label: "Euroviisut", color: "#FB7185" };
+
 export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
+  ...(EUROVIISUT_JULKAISTU ? [NAV_EUROVIISUT] : []),
   { slug: "tv", label: "TV ja suoratoisto", color: "#FF3D9E" },
   { slug: "urheilu", label: "Urheilu", color: "#B6FF3C" },
   /* Jääkiekko ja Jalkapallo (Heikki 25.8.2026): omat teemakokoelmat, jotka
@@ -52,9 +58,6 @@ export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
   { slug: "lapset", label: "Lasten visat", color: "#F5BC45", href: "/lapset" },
 ]);
 
-/** Euroviisut (28.11.2026): valikkoon vain, kun kokoelmasivu on auki (esikatselu tai ≥ 3 julkaistua visaa,
- *  lib/kokoelmat/luonnokset.ts euroviisutTila). Layout välittää sen TopBarille ja /kokoelmat lisää sen listaan. */
-export const NAV_EUROVIISUT: NavCollection = { slug: "euroviisut", label: "Euroviisut", color: "#FB7185" };
 
 export type NavMode = {
   href: string;

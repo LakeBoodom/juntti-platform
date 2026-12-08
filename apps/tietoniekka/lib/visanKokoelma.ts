@@ -57,6 +57,8 @@ export function resolveCollection(q: { collection: string | null; category: stri
      Lisätty 19.9.2026 — etusivun Päivän visa -kortti näytti niille
      "Yleistieto" / "Tv". Pelisivu ohjaa megat ?mega=-haaraan, joten tämä
      ei muuta pelinäkymää. */
+  /* Aikamatka (7.12.2026): vuosivisat (collection = category = 'aikamatka') → hubi /aikamatka. */
+  if (collection === "aikamatka") return { key: "aikamatka", label: "Aikamatka", hub: "/aikamatka", bg: "/20/aikamatka/hero-900.webp", accent: "#E8A320" };
   if (cat === "mega") return { key: "megavisat", label: "Megavisat", hub: "/megavisat", bg: "/20/megavisa.webp", accent: "#E8A320" };
   if (cat === "kaupungit") return { key: "kaupungit", label: "Suomen kaupungit", hub: "/kokoelma/kaupungit", bg: KAUPUNGIT_HERO_IMG, accent: "#E8A320" };
   /* Tiede ja teknologia (20.9.2026): visat ovat kannassa yleistietoa, kokoelma

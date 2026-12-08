@@ -11,6 +11,7 @@ import { getSiteId } from "@/lib/queries";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { LASTEN_IAT } from "@/lib/lapset/data";
 import { kuvavisanLahde } from "@/lib/lahdesivu";
+import { aikamatkaNakyvissa } from "@/lib/aikamatka";
 
 // KUVIEN JA ÄÄNIEN LÄHTEET (kuvalähdebrief, Heikki 17.11.2026): tämä sivu on sivuston AINOA kuvakohtainen lähdemerkintä.
 // Jokaisen sivun alatunniste linkittää tänne. Näkymissä ei ole merkintöjä (poikkeukset: jakokortit ja visapakettien
@@ -50,6 +51,7 @@ export default async function KuvienLahteetPage() {
   const kulttuuri = KUVALAHTEET.filter((k) => k.kokoelma === "kulttuuri");
   const urheilu = KUVALAHTEET.filter((k) => k.kokoelma === "urheilulajit");
   const elokuvat = KUVALAHTEET.filter((k) => k.kokoelma === "elokuvat");
+  const aikamatka = aikamatkaNakyvissa() ? KUVALAHTEET.filter((k) => k.kokoelma === "aikamatka") : []; // ei ennen julkaisua
   const ikajarjestys = KUVALAHTEET.filter((k) => k.kokoelma === "ikajarjestys");
   const etusivu = KUVALAHTEET.filter((k) => k.kokoelma === "etusivu");
   const henkilovisat = KUVALAHTEET.filter((k) => k.kokoelma === "henkilot");
@@ -83,6 +85,7 @@ export default async function KuvienLahteetPage() {
     { id: "kulttuuri", otsikko: "Kulttuuri-kokoelma", sisalto: <Lista rivit={kulttuuri} /> },
     { id: "urheilu", otsikko: "Urheilu-kokoelma", sisalto: <Lista rivit={urheilu} /> },
     { id: "elokuvat", otsikko: "Elokuvat-kokoelma", sisalto: <Lista rivit={elokuvat} /> },
+    ...(aikamatka.length ? [{ id: "aikamatka", otsikko: "Aikamatka: vuosikymmenet", sisalto: <Lista rivit={aikamatka} /> }] : []),
     { id: "jalkapallo", otsikko: "Jalkapallo: Valioliiga, Mestarien liiga ja maajoukkueet", sisalto: <Lista rivit={jalkapallo} /> },
     { id: "jalkapallo-euro", otsikko: "Jalkapallo: Euroopan suurseurat", sisalto: <Lista rivit={jalkapalloEuro} /> },
     { id: "etusivu", otsikko: "Etusivu: Pelaa aiheittain", sisalto: <Lista rivit={etusivu} /> },

@@ -9,13 +9,25 @@
 // background-position per kuva (README: "kuvien rajaukset — älä arvaa").
 
 import { NAV_COLLECTIONS, NAV_MODES } from "./nav";
+import { brand } from "@/config/brand";
 
 /** Ylätunnisteen tagline (design: "500+ visaa" = enemmän kuin 500, Heikki 28.8.:
     riittävä tarkkuus — ei lasketa kannasta). */
 /* UI-laatu 14.10.2026: etusivun kortit käyttävät *-kortti.webp-versioita (720 px, q76): kortti on enintään
    ~400 px leveä, alkuperäiset (960–1600 px) jäävät kokoelmasivujen heroiksi. */
-/* C10 (26.10.2026): varateksti ilman lukua — luku tulee aina palvelimelta (layout: getSiteStats), ei kahdesta paikasta. */
-export const SITE_TAGLINE = "Suomalainen tietovisasivusto";
+/* Pääviestirivi (Heikki 8.12.2026, korvasi "Suomalainen tietovisasivusto · 800+ visaa"): ensin mitä sivustolla on,
+   sitten haaste. Kapeassa näkymässä näkyy vain alku (topbar.css .tn-tagline-loppu) — ei ellipsiä eikä pienempää fonttia. */
+export const SITE_TAGLINE = {
+  alku: "Tietovisoja ja -pelejä",
+  loppu: `Oletko sinä ${brand.name.toLowerCase()}?`,
+} as const;
+
+/** Etusivun somejaon tekstit (og/twitter, Heikki 8.12.2026). Hakutuloksen otsikko ja meta description ennallaan
+    (app/(tn20)/layout.tsx). */
+export const ETUSIVU_JAKO = {
+  title: `Oletko sinä ${brand.name.toLowerCase()}? | ${brand.name}`,
+  description: "Tietovisoja ja -pelejä Leijonista Lordiin.",
+} as const;
 
 export type HeaderPromo = { key: "yhdessa" | "suosittu"; kicker: string; label: string; href: string };
 
@@ -131,10 +143,10 @@ export const FOOTER_INSTAGRAM = "https://www.instagram.com/tietoniekka/";
 
 /* ── ETUSIVU v5 (28.10.2026) ──────────────────────────────────────────────────────────────────────────── */
 
-/** Laura ja Mikko suosittelevat: visa arvotaan viikoittain juontajan kokoelmista (vain visat, joilla on teaser). */
+/** Laura ja Mikko suosittelevat: nostot ja varakokoelmat lib/juontajaSuositukset.ts:ssä (6.12.2026). */
 export const JUONTAJIEN_SUOSITUKSET = [
-  { key: "laura", nimi: "Laura", kuva: "/20/etusivu/host-laura.webp", aksentti: "#E8A320", kokoelmat: ["tv", "musiikki", "elokuvat", "jalkapallo"] },
-  { key: "mikko", nimi: "Mikko", kuva: "/20/etusivu/host-mikko.webp", aksentti: "#8FEAB0", kokoelmat: ["urheilu", "jaakiekko", "historia", "matkakohteet"] },
+  { key: "laura", nimi: "Laura", kuva: "/20/etusivu/host-laura.webp", aksentti: "#E8A320" },
+  { key: "mikko", nimi: "Mikko", kuva: "/20/etusivu/host-mikko.webp", aksentti: "#8FEAB0" },
 ] as const;
 
 /** Promo 2: sisarsivu Ootko.fi. nakyvissa = false, kunnes ootko.fi on julkaistu (28.10.2026 domain ei vielä vastaa). */

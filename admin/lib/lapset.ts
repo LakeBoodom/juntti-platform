@@ -26,6 +26,7 @@ export const LASTEN_AIHEET = [
   { value: "joulu", label: "🎄 Joulu" },
   { value: "elaimet", label: "🦔 Eläimet" },
   { value: "linnut", label: "🐦 Linnut" },
+  { value: "suomi", label: "🇫🇮 Suomi" },
   { value: "kirjat", label: "📚 Kirjat" },
 ] as const;
 

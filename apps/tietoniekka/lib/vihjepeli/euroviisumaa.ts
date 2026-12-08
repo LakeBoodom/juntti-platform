@@ -14,8 +14,8 @@ export const EV_PELI: MaaPeli = {
   sivu: EV_SIVU,
   koti: { href: "/kokoelma/euroviisut", nimi: "Euroviisut", linkki: "Kaikki Euroviisut-pelit" },
   eyebrow: "Euroviisut · päivän maa",
-  /* vihjepeli_pelit.aihe sallii vasta maa/henkilo/kaupunki/elain: tilasto kytketään julkaisussa (kannan muutos). */
-  tilastoAihe: null,
+  /* Tilasto omalla aiheellaan (migraatio vihjepeli_pelit_aihe_euroviisut, julkaisu 8.12.2026): ei sekoitu Mikä maa? -tilastoon. */
+  tilastoAihe: "euroviisut",
   tallenne: "tn-mmev-",
   seuraava: { slug: "mika-maa-euroviisut", koti: "euroviisut" },
 };
