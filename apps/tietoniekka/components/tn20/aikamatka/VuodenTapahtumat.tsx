@@ -49,7 +49,7 @@ function Lista({ kortit }: { kortit: Vuosikortti[] }) {
           <ul className="am-tap-lista">
             {r.kortit.map((k) => (
               <li key={k.id}>
-                {k.kk ? <span className="am-tap-kk">{KUUKAUDET[k.kk - 1]}</span> : null}
+                {k.kk ? <><span className="am-tap-kk">{KUUKAUDET[k.kk - 1]}</span>{" "}</> : null}
                 <span className="am-tap-nimi">{k.nimi}</span>
               </li>
             ))}
@@ -66,7 +66,7 @@ export function VuodenTapahtumatPiilossa({ vuosi, kortit }: { vuosi: number; kor
   return (
     <details className="am-tap" data-tn-entry="aikamatka:tapahtumat">
       <summary>
-        <span className="am-tap-otsikko">Näytä vuoden {vuosi} tapahtumat</span>
+        <span className="am-tap-otsikko">Näytä vuoden {vuosi} tapahtumat</span>{" "}
         <span className="am-tap-varoitus">Paljastaa visan vastauksia</span>
         <span className="am-tap-plus" aria-hidden="true">+</span>
       </summary>
