@@ -16,6 +16,11 @@ export type KokoelmaOsio = {
   /** Käsin asetettu visajärjestys (slugit, Heikki 14.11.2026: arvokkaimmasta vähiten arvokkaaseen). Listaamattomat
       visat tulevat perään tavallisessa järjestyksessä. featured voittaa tämänkin. */
   jarjestys?: string[];
+  /** Osion visat näillä tageilla (oletus [slug]): kaksi tagia yhteen osioon ilman kantamuutosta (Euroviisut 8.12.2026). */
+  tagit?: string[];
+  /** Yksittäiset visat (slug) osioon tagista riippumatta ja pois osiosta (Carola artisteihin, Euroviisut 8.12.2026). */
+  visat?: string[];
+  pois?: string[];
 };
 
 export type Tunnusosa = "aikajana" | "vuosikiekko" | "laskuri" | "sijoitusnauha" | "synttarit";
@@ -79,6 +84,15 @@ export type Kokoelma = {
   korttiIlmanKuvaa?: boolean;
   /** Kortin metarivi (vuosi, maa, aihe). Kysymysmäärä lisätään automaattisesti vain, jos ≠ 10. */
   metarivi?: (v: { genre: string | null; subcollection: string | null; category: string | null }) => string;
+  /** Euroviisut (Heikki 8.12.2026): heron Pelaa-nappi pois. */
+  heroCtaPois?: boolean;
+  /** Pelit (V6) nostetaan osioiden väliin tämän monennen osion jälkeen (1 = ensimmäisen jälkeen), kaikki pelit näkyvissä
+   *  isommalla otsikolla. Oletus: sivun lopussa ennen V7:ää. */
+  pelitOsionJalkeen?: number;
+  /** Nostetun pelirivin otsikko (oletus "Pelaa myös näitä"). */
+  pelitOtsikko?: string;
+  /** Tunnusosa (V4) osioiden ja pelien jälkeen eikä ennen osioita. */
+  tunnusosaLopussa?: boolean;
 };
 
 /** Kokoelmasivun visa rungolle normalisoituna. */

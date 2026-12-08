@@ -5,7 +5,7 @@
 //   V4 tunnusosa (valinnainen) · V5 visakortit A/B/C · V6 pelit rekisteristä · V7 lisää kokoelmia
 // Tyylit app/(tn20)/runko.css (sivu tuo). Palvelinkomponentti; selaimessa vain heron napin kohde,
 // "Näytä kaikki" ja metapelin pelattu-tilat.
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { preload } from "react-dom";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
@@ -87,7 +87,78 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
   const lyhyt = otsikko.trim().length <= 12;
   const naytaV3 = osiot.length >= 3 && !k.signatureReplacesNav;
   const focal = `${Math.round((k.hero.focalX ?? 0.5) * 100)}% ${Math.round((k.hero.focalY ?? 0.5) * 100)}%`;
-  const monta = d.pelit.length > 3;
+  /* Pelit osioiden väliin (Euroviisut, Heikki 8.12.2026): kaikki pelit näkyvissä, ei vaakariviä eikä "Kaikki pelit". */
+  const pelitVali = !sisalto && k.pelitOsionJalkeen != null && osiot.length > k.pelitOsionJalkeen ? k.pelitOsionJalkeen : null;
+  const nosto = pelitVali !== null;
+  const monta = !nosto && d.pelit.length > 3;
+  const pelitOsio = d.pelit.length > 0 ? (
+        <section id="pelit" className="rk-pelit" aria-labelledby="rk-pelit-h" data-monta={monta || undefined} data-nosto={nosto || undefined}>
+          <div className="rk-osio-otsake">
+            <h2 id="rk-pelit-h" className={nosto ? "rk-h2" : "rk-h2 rk-h2--pieni"}>{nosto ? katko(k.pelitOtsikko ?? "Pelaa myös näitä", true) : "Pelaa myös näitä"}</h2>
+            {monta && (
+              <a className="rk-kaikki-pelit" href="/kokoelmat#pelimuodot">
+                Kaikki pelit →
+              </a>
+            )}
+          </div>
+          <div className="rk-pelit-rivi">
+            {d.pelit.map((p, i) => p.variantit ? (
+              /* Rajanaapurit (CD-handoff 1.11.2026, 7a): kahtia jaettu reittikuva ja varianttirivit. Kuva ja teksti vievät
+                 maapeliin, rivit varianttiin (ei sisäkkäisiä linkkejä). */
+              <div key={p.slug} className="rk-peli rk-peli--variantit" data-yli={(!nosto && i >= 3) || undefined}>
+                <a className="rk-peli-kansi" href={p.href}>
+                  <span className="rk-peli-jako" aria-hidden="true">
+                    {p.variantit.map((v) => (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img key={v.slug} src={v.kuva} alt="" loading="lazy" width={194} height={219} />
+                    ))}
+                  </span>
+                  <span className="rk-peli-teksti">
+                    <span className="rk-peli-nimi" style={{ "--lw": pisinSana(p.nimi) } as CSSProperties}>{katko(p.nimi, true)}</span>
+                    <span className="rk-peli-kuvaus">{p.kuvaus}</span>
+                  </span>
+                </a>
+                <ul className="rk-variantit">
+                  {p.variantit.map((v) => (
+                    <li key={v.slug}>
+                      <a href={v.href} aria-label={`${p.nimi}: ${v.nimi}`}>
+                        {v.liput && (
+                          <span className="rk-variantti-liput" aria-hidden="true">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={v.liput[0]} alt="" loading="lazy" width={30} height={20} />
+                            <i />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={v.liput[1]} alt="" loading="lazy" width={30} height={20} />
+                          </span>
+                        )}
+                        <span className="rk-variantti-nimi">{v.nimi}</span>
+                        <span className="rk-variantti-nuoli" aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <a key={p.slug} className="rk-peli" href={p.href} data-yli={(!nosto && i >= 3) || undefined} data-tulossa={p.tila === "tulossa" || undefined}>
+                {p.kuva ? (
+                  <span className="rk-peli-kuva" data-contain={p.kuva.contain || undefined} aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.kuva.ruutu ?? p.kuva.src} alt="" loading="lazy" width={240} height={240} />
+                  </span>
+                ) : (
+                  <span className="rk-peli-ikoni" aria-hidden="true"><PeliIkoniSvg ikoni={p.ikoni} /></span>
+                )}
+                <span className="rk-peli-teksti">
+                  <span className="rk-peli-nimi" style={{ "--lw": pisinSana(p.nimi) } as CSSProperties}>{katko(p.nimi, true)}</span>
+                  <span className="rk-peli-kuvaus">{p.kuvaus}</span>
+                </span>
+                <span className="tn-card-cta">{p.tila === "tulossa" ? "Tulossa" : "Pelaa →"}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+  ) : null;
+  const tunnus = tunnusosa ?? <Tunnusosa d={d} />;
 
   if (k.hero.image) {
     preload(pieniKuva(k.hero.image), { as: "image", fetchPriority: "high", media: MOBIILI });
@@ -131,7 +202,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
           )}
           <p className="rk-ingress">{k.ingress}</p>
           {heroLisa}
-          {d.suosituin && <RunkoHeroCta suosituin={d.suosituin} jarjestys={d.jarjestys} tila={k.cta} selite={k.ctaSelite} />}
+          {d.suosituin && !k.heroCtaPois && <RunkoHeroCta suosituin={d.suosituin} jarjestys={d.jarjestys} tila={k.cta} selite={k.ctaSelite} />}
         </div>
       </section>
 
@@ -175,14 +246,16 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
       </div>
 
       {/* ─── V4 Tunnusosa (valinnainen): sivun antama tai asetuksen signature ─── */}
-      {tunnusosa ?? <Tunnusosa d={d} />}
+      {!k.tunnusosaLopussa && tunnus}
 
       {/* ─── V5 Osiot ─── */}
       {osiot.map((o, oi) => {
         const a = o.kortit.filter((x) => x.muoto === "A");
         const c = o.kortit.filter((x) => x.muoto === "C");
         return (
-          <section key={o.slug} id={`osio-${o.slug}`} className="rk-osio" data-osio={o.slug} data-eka={oi === 0 || undefined} aria-labelledby={`osio-${o.slug}-h`}>
+          <Fragment key={o.slug}>
+          {pelitVali === oi && pelitOsio}
+          <section id={`osio-${o.slug}`} className="rk-osio" data-osio={o.slug} data-eka={oi === 0 || undefined} aria-labelledby={`osio-${o.slug}-h`}>
             {/* Heikki 25.10.2026: ei eyebrow-yläotsikkoa ("Kuvataide ja muotoilu") eikä "N visaa" -määrää —
                 osion nimi riittää. Määrärivi täyttyy vain palaavalle pelaajalle ("2/8 pelattu", RunkoMetapeli). */}
             <div className="rk-osio-otsake">
@@ -209,79 +282,15 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto 
               )}
             </div>
           </section>
+          </Fragment>
         );
       })}
+      {k.tunnusosaLopussa && tunnus}
  </>
       )}
 
-      {/* ─── V6 Pelit tässä kokoelmassa (pelimuotorekisteri, S4) ─── */}
-      {d.pelit.length > 0 && (
-        <section id="pelit" className="rk-pelit" aria-labelledby="rk-pelit-h" data-monta={monta || undefined}>
-          <div className="rk-osio-otsake">
-            <h2 id="rk-pelit-h" className="rk-h2 rk-h2--pieni">Pelaa myös näitä</h2>
-            {monta && (
-              <a className="rk-kaikki-pelit" href="/kokoelmat#pelimuodot">
-                Kaikki pelit →
-              </a>
-            )}
-          </div>
-          <div className="rk-pelit-rivi">
-            {d.pelit.map((p, i) => p.variantit ? (
-              /* Rajanaapurit (CD-handoff 1.11.2026, 7a): kahtia jaettu reittikuva ja varianttirivit. Kuva ja teksti vievät
-                 maapeliin, rivit varianttiin (ei sisäkkäisiä linkkejä). */
-              <div key={p.slug} className="rk-peli rk-peli--variantit" data-yli={i >= 3 || undefined}>
-                <a className="rk-peli-kansi" href={p.href}>
-                  <span className="rk-peli-jako" aria-hidden="true">
-                    {p.variantit.map((v) => (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img key={v.slug} src={v.kuva} alt="" loading="lazy" width={194} height={219} />
-                    ))}
-                  </span>
-                  <span className="rk-peli-teksti">
-                    <span className="rk-peli-nimi" style={{ "--lw": pisinSana(p.nimi) } as CSSProperties}>{katko(p.nimi, true)}</span>
-                    <span className="rk-peli-kuvaus">{p.kuvaus}</span>
-                  </span>
-                </a>
-                <ul className="rk-variantit">
-                  {p.variantit.map((v) => (
-                    <li key={v.slug}>
-                      <a href={v.href} aria-label={`${p.nimi}: ${v.nimi}`}>
-                        {v.liput && (
-                          <span className="rk-variantti-liput" aria-hidden="true">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={v.liput[0]} alt="" loading="lazy" width={30} height={20} />
-                            <i />
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={v.liput[1]} alt="" loading="lazy" width={30} height={20} />
-                          </span>
-                        )}
-                        <span className="rk-variantti-nimi">{v.nimi}</span>
-                        <span className="rk-variantti-nuoli" aria-hidden="true">→</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <a key={p.slug} className="rk-peli" href={p.href} data-yli={i >= 3 || undefined} data-tulossa={p.tila === "tulossa" || undefined}>
-                {p.kuva ? (
-                  <span className="rk-peli-kuva" data-contain={p.kuva.contain || undefined} aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.kuva.ruutu ?? p.kuva.src} alt="" loading="lazy" width={240} height={240} />
-                  </span>
-                ) : (
-                  <span className="rk-peli-ikoni" aria-hidden="true"><PeliIkoniSvg ikoni={p.ikoni} /></span>
-                )}
-                <span className="rk-peli-teksti">
-                  <span className="rk-peli-nimi" style={{ "--lw": pisinSana(p.nimi) } as CSSProperties}>{katko(p.nimi, true)}</span>
-                  <span className="rk-peli-kuvaus">{p.kuvaus}</span>
-                </span>
-                <span className="tn-card-cta">{p.tila === "tulossa" ? "Tulossa" : "Pelaa →"}</span>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* ─── V6 Pelit tässä kokoelmassa (pelimuotorekisteri, S4); nostettuna osioiden välissä (pelitOsionJalkeen) ─── */}
+      {pelitVali === null && pelitOsio}
 
       {/* ─── V7 Lisää kokoelmia (asetuksesta tai automaattisesti, S6) ─── */}
       {d.lisaa.length > 0 && (

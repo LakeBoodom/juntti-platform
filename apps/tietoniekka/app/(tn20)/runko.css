@@ -241,6 +241,14 @@
   .tn20 .rk-pelit[data-monta] .rk-kaikki-pelit { display: inline-flex; }
   .tn20 .rk-peli[data-yli] { display: none; }
 }
+/* Nostettu pelirivi osioiden välissä (Euroviisut, Heikki 8.12.2026: "timanttiset pelit menevät hukkaan alhaalla").
+   Koko leveyden teemasävyinen kaista (box-shadow + clip-path, ei ylivuotoa), kaikki pelit pystyssä, teemareunus. */
+.tn20 .rk-pelit[data-nosto] {
+  --rk-nosto-bg: color-mix(in srgb, var(--rk-acc) 9%, var(--rk-bg));
+  margin-top: var(--rk-vali); padding-top: 32px; padding-bottom: 36px;
+  background: var(--rk-nosto-bg); box-shadow: 0 0 0 100vmax var(--rk-nosto-bg); clip-path: inset(0 -100vmax);
+}
+.tn20 .rk-pelit[data-nosto] .rk-peli { border-color: color-mix(in srgb, var(--rk-acc) 45%, var(--rk-line)); }
 .tn20 .rk-peli {
   display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 88px; padding: 14px 16px; border-radius: 14px;
   background: var(--rk-card); border: 1px solid var(--rk-line); transition: transform var(--dur-fast) var(--ease-standard);

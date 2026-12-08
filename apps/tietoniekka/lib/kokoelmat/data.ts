@@ -108,7 +108,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
     : sb.from("quiz_cards" as never).select(`${KENTAT}, suosio_90pv, question_count`);
   if (k.haku.collection) q = q.eq("collection", k.haku.collection);
   if (k.haku.category) q = q.eq("category", k.haku.category);
-  if (k.haku.sectionTags) q = q.overlaps("section_tags", k.sections.map((s) => s.slug));
+  if (k.haku.sectionTags) q = q.overlaps("section_tags", k.sections.flatMap((s) => s.tagit ?? [s.slug]));
   const [{ data }, maarat, paketti, euro] = await Promise.all([q, getCounts(), kokoelmanPaketti(k), euroviisutTila()]);
   const lapsetMukaan = k.lapset && lapsetNakyvissa();
   type Raaka = Rivi & { questions?: Array<{ count: number }> };
@@ -184,7 +184,9 @@ function kokoa(k: Kokoelma, kohteet: UlkoinenKohde[], maarat: Record<string, num
   const osiot: RunkoOsio[] = k.sections
     .map((s) => {
       let vs = kohteet
-        .filter((r) => r.tagit.includes(s.slug))
+        .filter((r) =>
+          ((s.tagit ?? [s.slug]).some((t) => r.tagit.includes(t)) || !!(r.visa.slug && s.visat?.includes(r.visa.slug))) &&
+          !(r.visa.slug && s.pois?.includes(r.visa.slug)))
         /* uniikitOsiot: visa vain ensimmäisessä osiossa, johon se kuuluu (osioiden järjestys ratkaisee). */
         .filter((r) => !k.uniikitOsiot || (!nahty.has(r.visa.id) && (nahty.add(r.visa.id), true)))
         .map((r) => r.visa)

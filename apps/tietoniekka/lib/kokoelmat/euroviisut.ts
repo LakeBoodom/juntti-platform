@@ -34,15 +34,23 @@ export const EUROVIISUT: Kokoelma = {
   hero: { image: "/20/euroviisut/hero.webp", focalX: 0.5, focalY: 0.45, alt: "Euroviisujen lava valoineen Baselissa 2025" },
   cta: "suosituin",
   osiotNimi: "Osiot",
+  /* Heikki 8.12.2026: yksi osio neljälle Euroviisuvisalle (Suomi ja UMK + historia), sitten pelit, sitten artistit
+     (myös ulkomaiset: Carola). Ei osionappeja, ei heron Pelaa-nappia, sijoitusnauha sivun loppuun. */
   sections: [
-    { slug: "euroviisut-suomi-umk", title: "Suomi ja UMK", chip: "Suomi ja UMK", jarjestys: ["suomi-euroviisuissa", "umk-uuden-musiikin-kilpailu"] },
-    /* Heikki 28.11.2026: Euroviisuissa esiintyneiden suomalaisten henkilövisat (tagi euroviisut-artistit). */
     {
-      slug: "euroviisut-artistit", title: "Suomalaiset artistit Euroviisuissa", chip: "Artistit",
-      jarjestys: ["kaarija-euroopan-valloittanut-villi-kortti", "lordi-hirviot-haltuun", "krista-siegfrids-euroviisuista-tv-ruutuun"],
+      slug: "euroviisut-suomi-umk", title: "Suomi, UMK ja historia", tagit: ["euroviisut-suomi-umk", "euroviisut-historia"],
+      pois: ["carola-ruotsin-euroviisupriima"],
+      jarjestys: ["suomi-euroviisuissa", "umk-uuden-musiikin-kilpailu", "euroviisut-kautta-aikojen", "euroviisut-tosifaneille"],
     },
-    { slug: "euroviisut-historia", title: "Euroviisujen historia", chip: "Historia", jarjestys: ["euroviisut-kautta-aikojen", "euroviisut-tosifaneille"] },
+    {
+      slug: "euroviisut-artistit", title: "Artistit Euroviisuissa", visat: ["carola-ruotsin-euroviisupriima"],
+      jarjestys: ["kaarija-euroopan-valloittanut-villi-kortti", "lordi-hirviot-haltuun", "carola-ruotsin-euroviisupriima", "krista-siegfrids-euroviisuista-tv-ruutuun"],
+    },
   ],
+  heroCtaPois: true,
+  pelitOsionJalkeen: 1,
+  pelitOtsikko: "Euroviisupelit",
+  tunnusosaLopussa: true,
   signature: "sijoitusnauha",
   related: ["musiikki", "tv", "tunnetut-henkilot"],
   mastery: { name: "Viisuniekka", icon: "viisut" },
