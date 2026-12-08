@@ -56,29 +56,23 @@ function riviYlivuotaa(inner: HTMLElement): boolean {
   return edellinen > reuna + 0.5;
 }
 
-/* Piilottaa nostot HEADER_PROMOS-järjestyksessä, kunnes rivi mahtuu (CSS: .tn-promo[data-ei-mahdu]). */
+/* Piilottaa nostot HEADER_PROMOS-järjestyksessä, kunnes rivi mahtuu (CSS: .tn-promo[data-ei-mahdu]). Lopuksi
+   varmistus: jos pääviestirivi ei mahdu brändin tilaan (ellipsi), näytetään vain sen alku (.tn-tagline[data-lyhyt]). */
 function sovitaNostot(inner: HTMLElement) {
   const nostot = Array.from(inner.querySelectorAll<HTMLElement>(".tn-promo"));
   for (const n of nostot) n.removeAttribute("data-ei-mahdu");
   for (const n of nostot) {
-    if (!riviYlivuotaa(inner)) return;
+    if (!riviYlivuotaa(inner)) break;
     n.setAttribute("data-ei-mahdu", "");
   }
+  const tagline = inner.querySelector<HTMLElement>(".tn-tagline");
+  if (!tagline) return;
+  tagline.removeAttribute("data-lyhyt");
+  if (tagline.getClientRects().length && tagline.scrollWidth > tagline.clientWidth + 0.5) tagline.setAttribute("data-lyhyt", "");
 }
 
-/* Puhelimissa (< 400 px) taglinesta näkyy vain loppuosa ("700+ visaa") — ei ellipsiä (korttisääntö, 29.10.2026). */
-function taglineOsat(t: string) {
-  const i = t.lastIndexOf(" · ");
-  if (i < 0) return t;
-  return (
-    <>
-      <span className="tn-tagline-alku">{t.slice(0, i + 3)}</span>
-      {t.slice(i + 3)}
-    </>
-  );
-}
 
-export default function TopBar({ tagline }: { tagline?: string } = {}) {
+export default function TopBar() {
   const pathname = usePathname() ?? "";
   const [open, setOpen] = useState<MenuId | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -210,8 +204,12 @@ export default function TopBar({ tagline }: { tagline?: string } = {}) {
               <b>TIETO</b>
               <span>NIEKKA</span>
             </a>
-            {/* Etusivulla mobiilissa ei taglinea (Heikki 11.11.2026): sama visamäärä on Pelaa aiheittain -osion yläpuolella. */}
-            <span className="tn-tagline" data-etusivu={pathname === "/" ? "" : undefined}>{taglineOsat(tagline ?? SITE_TAGLINE)}</span>
+            {/* Pääviestirivi näkyy kaikilla sivuilla, myös etusivulla mobiilissa (Heikki 8.12.2026; 11.11. piilotus poistettu,
+                koska rivissä ei enää ole visamäärää). */}
+            <span className="tn-tagline">
+              {SITE_TAGLINE.alku}
+              <span className="tn-tagline-loppu"> · {SITE_TAGLINE.loppu}</span>
+            </span>
           </div>
 
           {/* Työpöytävalikot */}

@@ -9,13 +9,25 @@
 // background-position per kuva (README: "kuvien rajaukset — älä arvaa").
 
 import { NAV_COLLECTIONS, NAV_MODES } from "./nav";
+import { brand } from "@/config/brand";
 
 /** Ylätunnisteen tagline (design: "500+ visaa" = enemmän kuin 500, Heikki 28.8.:
     riittävä tarkkuus — ei lasketa kannasta). */
 /* UI-laatu 14.10.2026: etusivun kortit käyttävät *-kortti.webp-versioita (720 px, q76): kortti on enintään
    ~400 px leveä, alkuperäiset (960–1600 px) jäävät kokoelmasivujen heroiksi. */
-/* C10 (26.10.2026): varateksti ilman lukua — luku tulee aina palvelimelta (layout: getSiteStats), ei kahdesta paikasta. */
-export const SITE_TAGLINE = "Suomalainen tietovisasivusto";
+/* Pääviestirivi (Heikki 8.12.2026, korvasi "Suomalainen tietovisasivusto · 800+ visaa"): ensin mitä sivustolla on,
+   sitten haaste. Kapeassa näkymässä näkyy vain alku (topbar.css .tn-tagline-loppu) — ei ellipsiä eikä pienempää fonttia. */
+export const SITE_TAGLINE = {
+  alku: "Tietovisoja ja -pelejä",
+  loppu: `Oletko sinä ${brand.name.toLowerCase()}?`,
+} as const;
+
+/** Etusivun somejaon tekstit (og/twitter, Heikki 8.12.2026). Hakutuloksen otsikko ja meta description ennallaan
+    (app/(tn20)/layout.tsx). */
+export const ETUSIVU_JAKO = {
+  title: `Oletko sinä ${brand.name.toLowerCase()}? | ${brand.name}`,
+  description: "Tietovisoja ja -pelejä Leijonista Lordiin.",
+} as const;
 
 export type HeaderPromo = { key: "yhdessa" | "suosittu"; kicker: string; label: string; href: string };
 
