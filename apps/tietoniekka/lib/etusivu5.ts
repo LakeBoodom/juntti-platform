@@ -282,7 +282,7 @@ export async function haeEtusivu(opts: {
     const { data } = ids.length
       ? await sb.from("questions").select("quiz_id, question_text, answers, sort_order").in("quiz_id", ids).order("sort_order")
       : { data: [] };
-    for (const q of (data ?? []) as Array<{ quiz_id: string; question_text: string; answers: Array<{ text: string; is_correct?: boolean }> | null }>) {
+    for (const q of (data ?? []) as unknown as Array<{ quiz_id: string; question_text: string; answers: Array<{ text: string; is_correct?: boolean }> | null }>) {
       if (koukut.has(q.quiz_id)) continue;
       const t = q.question_text?.trim() ?? "";
       const oikea = (q.answers ?? []).find((a) => a.is_correct)?.text?.trim().toLowerCase();

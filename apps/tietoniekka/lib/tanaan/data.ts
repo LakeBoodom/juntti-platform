@@ -19,24 +19,46 @@ function asiakas() {
 
 const PVM = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Paikan nimi pelaajalle (kicker). */
+export const PAIKAN_NIMI: Record<string, string> = {
+  ajankohtaista: "Ajankohtaista",
+  paivan_visa: "Päivän visa",
+  synttarit: "Synttärit",
+  tana_paivana: "Tänä päivänä",
+  pelimuoto: "Pelimuoto",
+};
+
+// Päivän visa 2.0 (9.12.2026): data tulee tauluista paivan_visa_paivat + paivan_visa_kysymykset (paikat 1–7, 7 =
+// pelimuoto). Vaiheen 1 välimalli: vanha lehtinäkymä lukee kysymykset 1–6 juttuina ja paikan 7 pähkinänä. Pelinäkymä
+// kirjoitetaan uuteen malliin vaiheessa 2.
 export async function haeLehti(pvm: string): Promise<Lehti | null> {
   if (!PVM.test(pvm)) return null;
   const sb = asiakas();
   if (!sb) return null;
   const [{ data: l }, { data: j }] = await Promise.all([
-    sb.from("tanaan_lehdet").select("pvm, tila, juhla, kansi, pahkina, loppi").eq("pvm", pvm).maybeSingle(),
-    sb.from("tanaan_jutut").select("*").eq("pvm", pvm).order("sivu"),
+    sb.from("paivan_visa_paivat").select("pvm, tila, juhla, kansi, loppi").eq("pvm", pvm).maybeSingle(),
+    sb.from("paivan_visa_kysymykset").select("*").eq("pvm", pvm).order("nro"),
   ]);
-  if (!l || !l.pahkina || !j || j.length !== 7) return null;
+  if (!l || !j || j.length !== 7) return null;
   // Luonnos vain esikatselussa (tuotannossa RLS ei edes palauta sitä).
   if (l.tila !== "julkaistu" && !tanaanEsikatselu()) return null;
   const jutut: Juttu[] = [];
+  let pahkina: Pahkina | null = null;
   for (const r of j) {
-    if (!r.osasto || !r.juttu || !r.kysymys || !r.selitys || r.oikea == null || r.vaihtoehdot?.length !== 4) return null;
+    if (r.paikka === "pelimuoto") {
+      const peli = r.peli as { muoto?: string; a?: { teksti: string; arvo: string }; b?: { teksti: string; arvo: string }; oikea?: number; kohteet?: Array<{ teksti: string; arvo: string; sija: number }> } | null;
+      if (peli?.muoto === "kumpi" && peli.a && peli.b && (peli.oikea === 0 || peli.oikea === 1)) {
+        pahkina = { muoto: "kumpi", kysymys: r.kysymys ?? "", a: peli.a, b: peli.b, oikea: peli.oikea };
+      } else if (peli?.muoto === "jarjesta" && peli.kohteet?.length === 4) {
+        pahkina = { muoto: "jarjesta", saanto: r.kysymys ?? "", ylin: "", alin: "", kohteet: peli.kohteet };
+      }
+      continue;
+    }
+    if (!r.juonto || !r.kysymys || !r.selitys || r.oikea == null || r.vaihtoehdot?.length !== 4) return null;
     jutut.push({
-      sivu: r.sivu,
-      osasto: r.osasto,
-      juttu: r.juttu,
+      sivu: r.nro,
+      osasto: PAIKAN_NIMI[r.paikka] ?? r.paikka,
+      juttu: r.juonto,
       teksti: (r.teksti as Juttu["teksti"]) ?? null,
       kuva: r.kuva,
       kuvaAlt: r.kuva_alt,
@@ -44,15 +66,16 @@ export async function haeLehti(pvm: string): Promise<Lehti | null> {
       vaihtoehdot: r.vaihtoehdot as Juttu["vaihtoehdot"],
       oikea: r.oikea,
       selitys: r.selitys,
-      lahde: r.lahde,
+      lahde: r.lahde_nimi,
       jatko: (r.jatko as Juttu["jatko"]) ?? null,
     });
   }
+  if (!pahkina) return null;
   return {
     pvm: l.pvm,
     juhla: l.juhla,
     jutut,
-    pahkina: l.pahkina as Pahkina,
+    pahkina,
     kansi: (l.kansi as Kansi | null) ?? null,
     loppi: l.loppi ?? [],
     luonnos: l.tila !== "julkaistu",
