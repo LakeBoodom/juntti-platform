@@ -116,6 +116,8 @@ const NOSTALGIA_TAPAHTUMAT_POIS = [
   "Carl Barks vieraili Suomessa Aku Ankan 60-vuotisjuhlien kunniaksi", "Euro otettiin Suomessa käyttöön tilivaluuttana",
   "Kummelin ensimmäinen jakso esitettiin televisiossa", "Kymppitonni-visailun ensimmäinen jakso esitettiin",
   "Suomeen tuli uusi 1000 markan seteli",
+  /* Tv-sarjojen alut ovat omassa pakassaan (Kotimaiset tv-sarjat). */
+  "Salatut elämät -sarja alkoi", "Vintiöt-sketsisarja alkoi MTV3:lla", "Kyllä isä osaa -komediasarja alkoi Yle TV2:lla",
 ];
 
 export const PAKAT: Pakka[] = [

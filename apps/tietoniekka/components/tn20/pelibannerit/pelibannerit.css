@@ -6,6 +6,9 @@
 /* ─── Hero: promo kuvan päällä ─────────────────────────────────────────────────────────────────────────────────────── */
 /* Mobiili: kuva 460 px (CD), rivi yläreunaan, promo alareunaan, otsikko ja ingressi kuvan alle (ei negatiivista marginaalia). */
 .tn20 .rk-hero[data-promo] .rk-hero-kuva { height: 460px; }
+/* Ilman herokuvaa (paikkamerkki, Nostalgia 9.12.2026) kuva-alueella ei ole näytettävää: vain promon korkeus, jotta H1 ja
+   Aloita visa mahtuvat 390 × 844 -näkymään ilman vieritystä (mitattu: 460 px → CTA:n alareuna 954 px). */
+.tn20 .rk-hero[data-promo] .rk-hero-kuva[data-tyhja] { height: 310px; }
 .tn20 .rk-hero[data-promo] .rk-hero-kuva::after {
   background: linear-gradient(180deg, rgba(19, 17, 9, .85) 0%, rgba(19, 17, 9, 0) 22%, rgba(19, 17, 9, 0) 38%, rgba(19, 17, 9, .96) 80%, var(--rk-bg) 100%);
 }
@@ -42,7 +45,7 @@
 @media (min-width: 900px) {
   /* Desktop: kuva oikeassa sarakkeessa (runko), promo kuvan alareunaan, rivi kuvan yläreunaan. */
   .tn20 .rk-hero[data-promo] { min-height: 560px; }
-  .tn20 .rk-hero[data-promo] .rk-hero-kuva { height: auto; }
+  .tn20 .rk-hero[data-promo] .rk-hero-kuva, .tn20 .rk-hero[data-promo] .rk-hero-kuva[data-tyhja] { height: auto; }
   .tn20 .rk-hero[data-promo] .rk-hero-kuva::after {
     background: linear-gradient(90deg, var(--rk-bg) 0%, rgba(19, 17, 9, 0) 12%),
       linear-gradient(180deg, rgba(19, 17, 9, .8) 0%, rgba(19, 17, 9, 0) 18%, rgba(19, 17, 9, 0) 40%, rgba(19, 17, 9, .94) 86%);
