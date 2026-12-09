@@ -1,4 +1,4 @@
-// TÄNÄÄN — lehden haku palvelimella. Tuotannossa julkinen avain: RLS näyttää vain julkaistut lehdet, joiden päivä on
+// PÄIVÄN VISA (ent. Tänään) — haku palvelimella. Tuotannossa julkinen avain: RLS näyttää vain julkaistut lehdet, joiden päivä on
 // tänään tai aiemmin (Suomen aikaa), joten huomisen vastauksia ei voi lukea etukäteen. Esikatselussa (Vercel preview ja
 // paikallinen kehitys) service role, jotta luonnoksia ja tulevia päiviä voi testata (?pvm=YYYY-MM-DD).
 import { createClient } from "@supabase/supabase-js";
@@ -8,13 +8,24 @@ import type { Juttu, Kansi, Lehti, Pahkina } from "./tyypit";
 /** Esikatselu = kaikki paitsi tuotanto. */
 export const tanaanEsikatselu = () => process.env.VERCEL_ENV !== "production";
 
-function asiakas() {
+/** salliLuonnos: adminin allekirjoittama kannen esikatselu myös tuotannossa (lib/tanaan/kansiAvain.ts). */
+function asiakas(salliLuonnos = false) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const palvelu = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anon) return null;
-  const avain = tanaanEsikatselu() && palvelu ? palvelu : anon;
+  const avain = (tanaanEsikatselu() || salliLuonnos) && palvelu ? palvelu : anon;
   return createClient<Database>(url, avain, { auth: { persistSession: false } });
+}
+
+/** Pelkkä kansi (adminin esikatselu, /paivan-visa/kansi). Ei kysymyksiä eikä vastauksia. */
+export async function haeKansi(pvm: string, salliLuonnos: boolean): Promise<{ kansi: Kansi; juhla: string | null; luonnos: boolean } | null> {
+  if (!PVM.test(pvm)) return null;
+  const sb = asiakas(salliLuonnos);
+  if (!sb) return null;
+  const { data } = await sb.from("paivan_visa_paivat").select("kansi, juhla, tila").eq("pvm", pvm).maybeSingle();
+  if (!data?.kansi) return null;
+  return { kansi: data.kansi as Kansi, juhla: data.juhla, luonnos: data.tila !== "julkaistu" };
 }
 
 const PVM = /^\d{4}-\d{2}-\d{2}$/;

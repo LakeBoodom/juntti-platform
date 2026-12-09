@@ -848,6 +848,20 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     setPicks((p) => { const n = p.slice(); n[qi] = i; return n; });
     setStreak(ns);
     if (ok) { setRight((r) => r + 1); setScore((s) => s + gained); }
+    kirjaaVastaus(q.id, ok, removed.length > 0);
+  }
+  /* Päivän visa 2.0 (9.12.2026): kysymyskohtainen vastaus vaikeustason ohjaukseen (näkymä kysymys_oikein).
+     Vain tavallisten visojen kysymykset (questions.id); kuvavisat ja pelimuodot omilla tauluillaan. Best-effort. */
+  function kirjaaVastaus(questionId: string | undefined, oikein: boolean, oljenkorsi: boolean) {
+    if (!questionId || isKuva || quiz.tilasto || !/^[0-9a-f-]{36}$/i.test(questionId)) return;
+    try {
+      const sb = getSupabase();
+      if (!sb) return;
+      void sb.from("kysymys_vastaukset").insert({
+        question_id: questionId, quiz_id: /^[0-9a-f-]{36}$/i.test(quiz.id) ? quiz.id : null,
+        oikein, oljenkorsi, session_id: getOrCreateSessionId(),
+      }).then(() => undefined, () => undefined);
+    } catch { /* best-effort */ }
   }
   function pick(i: number) {
     if (locked || removed.includes(i) || answersLocked) return;

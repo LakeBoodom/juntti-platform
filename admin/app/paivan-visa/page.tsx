@@ -7,6 +7,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components
 import { haePaivat, helsinkiTanaan, lisaaPaivia, paivaTeksti, type Paiva } from "@/lib/paivan-visa";
 import { DayRow, Merkit } from "./day-row";
 import { Mittaus } from "./mittaus";
+import { V2Valilehdet } from "./v2-valilehdet";
 
 // PÄIVÄN VISA -ADMIN (toteutusohje 19.9.2026, luku 8)
 //   Lista: päivät eteenpäin, visa, kokoelma, intro, automaattimerkintä, sankari
@@ -63,6 +64,7 @@ export default async function PaivanVisaPage({
     <>
       <Nav email={user?.email} />
       <main className={`mx-auto space-y-6 px-4 py-8 ${viikkoNakyma ? "max-w-7xl" : "max-w-5xl"}`}>
+        <V2Valilehdet aktiivinen="kalenteri" pvm={tanaan} />
         <div>
           <h1 className="text-2xl font-semibold">Päivän visa</h1>
           <p className="text-sm text-muted-foreground">

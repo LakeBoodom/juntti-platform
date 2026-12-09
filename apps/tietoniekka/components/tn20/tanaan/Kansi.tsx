@@ -1,4 +1,4 @@
-// TÄNÄÄN — lehden kansi (CD Kansi.dc.html, toteutusbrief vaihe 2). Lehden ensimmäinen ruutu, tumma.
+// PÄIVÄN VISA 2.0 — kansi (9.12.2026: nimiö PÄIVÄN VISA, pähkinärivi pois). Alkuperäinen: TÄNÄÄN — lehden kansi (CD Kansi.dc.html, toteutusbrief vaihe 2). Lehden ensimmäinen ruutu, tumma.
 // Malli valitsee paikat datasta: taysi = pääjuttu + nauha + 2 laattaa, kaksi = pääjuttu + 1 leveä laatta,
 // yksi = pääjuttu + Myös tänään. Tyhjä paikka jää pois ja pääjuttu ottaa tilan. Ilman pääkuvaa pääjuttu on kermalla.
 // Pääotsikon koko pisimmästä rivistä (Spec): min(cap, 94 / (merkit × 0,56)) cqw, cap 19 kuvalla ja 27 ilman;
@@ -44,7 +44,7 @@ export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luon
     <section className="tv-kn" aria-labelledby="tv-kn-h">
       <div className="tv-kn-mast">
         <div className="tv-kn-mid">
-          <span className="tv-kn-name" aria-hidden="true">TÄNÄÄN</span>
+          <span className="tv-kn-name" aria-hidden="true">PÄIVÄN VISA</span>
           <span className="tv-kn-pub">{julkaisija}{arkisto && " · Arkisto"}{luonnos && " · Luonnos"}</span>
         </div>
         <div className="tv-kn-date">
@@ -97,15 +97,10 @@ export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luon
             </div>
           )}
           <div className="tv-kn-foot">
-            <p className="tv-kn-nut">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z" /></svg>
-              <b>Päivän pähkinä</b>
-              <span>{kansi.pahkina}</span>
-            </p>
             {pelattu ? (
               <button type="button" className="tv-kn-sec" onClick={onVastaukset}>Katso vastaukset <Nuoli /></button>
             ) : (
-              <button type="button" className="tv-cta" onClick={onPelaa}>Pelaa päivän lehti <Nuoli /></button>
+              <button type="button" className="tv-cta" onClick={onPelaa}>Pelaa päivän visa <Nuoli /></button>
             )}
           </div>
         </div>

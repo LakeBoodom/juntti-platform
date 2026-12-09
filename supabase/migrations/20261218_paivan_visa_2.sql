@@ -325,8 +325,9 @@ begin
     return old;
   end if;
   select tila = 'julkaistu' into julkaistu from paivan_visa_paivat where pvm = new.pvm;
-  if coalesce(julkaistu, false) and new.tila <> 'tarkistettu' then
-    raise exception 'Päivän visa % kysymys %: hyväksytyn päivän kysymyksen pitää olla tarkistettu', new.pvm, new.nro using errcode = 'check_violation';
+  -- Hyväksytty päivä on lukittu: muutos vaatii hyväksynnän perumisen (muuten tarkistettu rivi muuttuisi tarkistamatta).
+  if coalesce(julkaistu, false) then
+    raise exception 'Päivän visa % kysymys %: päivä on hyväksytty, peru hyväksyntä ennen muutosta', new.pvm, new.nro using errcode = 'check_violation';
   end if;
   v := pv_kysymyksen_virheet(new, new.tila = 'tarkistettu');
   if array_length(v, 1) > 0 then

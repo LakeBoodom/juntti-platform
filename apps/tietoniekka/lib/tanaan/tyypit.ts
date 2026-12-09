@@ -31,7 +31,8 @@ export type Kansi = {
   nauha: { a: string; b: string } | null;
   laatat: Array<{ otsikko: string; alarivi: string; koukku: string | null; kuva: string | null; kuva_alt?: string | null }>;
   myos: string[] | null;
-  pahkina: string;
+  /** Vanha Tänään-malli; Päivän visa 2.0:ssa ei käytössä. */
+  pahkina?: string;
 };
 
 export type Lehti = {
