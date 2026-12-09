@@ -8,6 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { getSupabase } from "@/lib/supabase";
 import { EUROVIISUT, EUROVIISUT_AUKI, EUROVIISUT_JULKAISTU } from "./euroviisut";
+import { NOSTALGIA_TAGI } from "@/lib/nostalgiaJulkaisu";
 
 export const esikatselu = () => process.env.VERCEL_ENV !== "production";
 
@@ -23,8 +24,13 @@ export function luonnosAsiakas() {
   return createClient(url, avain, { auth: { persistSession: false } });
 }
 
+/** Muiden luonnoskokoelmien tagit (Nostalgia 9.12.2026): luonnokset pelattavissa esikatselussa, mutta eivät kuulu
+ *  Euroviisujen julkaistujen määrään (julkaistujaTuotannossa käyttää vain LUONNOS_TAGIT-listaa). */
+const MUUT_LUONNOS_TAGIT = [NOSTALGIA_TAGI];
+
 /** Onko visa esikatselussa pelattava luonnos (osiotagi osuu luonnoskokoelmaan). */
-export const luonnosSallittu = (tagit: string[] | null | undefined) => esikatselu() && (tagit ?? []).some((t) => LUONNOS_TAGIT.includes(t));
+export const luonnosSallittu = (tagit: string[] | null | undefined) =>
+  esikatselu() && (tagit ?? []).some((t) => LUONNOS_TAGIT.includes(t) || MUUT_LUONNOS_TAGIT.includes(t));
 
 const julkaistujaTuotannossa = unstable_cache(
   async (): Promise<number> => {

@@ -12,6 +12,8 @@
 
 import type { KasinKoukku } from "@/lib/koukku";
 import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
+import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
+import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
 export type Pakka = {
   slug: string;
@@ -62,6 +64,8 @@ export type Pakka = {
     tagi?: string;
     /** Vain kohteet, joiden toinen attribuutti on enintään `max` (Euroviisut: tunnettuus ≤ 2). Puuttuva arvo → pois. */
     attrEnintaan?: { attrKey: string; max: number };
+    /** Vain kohteet, joiden pakan arvo on välillä (Nostalgia 9.12.2026: vuodet 1960–2005). */
+    arvoValilla?: { min: number; max: number };
   };
   /** Tekstikortit: ei kuvapaikkaa koskaan. Muuten kuvat näytetään vain, jos kaikilla on kuva. */
   piilotaKuva?: boolean;
@@ -99,6 +103,20 @@ const VAALIT_KUVA = "/20/vaalit/hero.webp";
 /** Eri arvot (epoch-sekunnit, vuodet, paikat): mikä tahansa ero kelpaa. */
 const ERI = { tapa: "absoluuttinen", min: 0.001 } as const;
 const EUROVIISUT = { slug: "euroviisut", nimi: "Euroviisut" };
+const NOSTALGIA = { slug: "nostalgia", nimi: "Nostalgia" };
+/** Nostalgiapakkojen tapahtumat, jotka sivuavat nostalgiavisojen kysymyksiä tai vastauksia (kanta 9.12.2026): pois. */
+const NOSTALGIA_TAPAHTUMAT_POIS = [
+  "Presidentti Urho Kekkonen jäi sairauslomalle", "Uuno Turhapuron aviokriisi sai ensi-iltansa", "Helsingin metro avattiin",
+  "Presidentti Mauno Koivisto täytti 60 vuotta", "Ensimmäiset yleisurheilun MM-kisat järjestettiin Helsingissä",
+  "Suomen ensimmäinen koeputkilapsi syntyi", "Suomen ensimmäinen kaupallinen paikallisradio aloitti lähetykset",
+  "Karhu valittiin Suomen kansalliseläimeksi", "Suomi liittyi EFTAn täysjäseneksi", "Urho Kekkosen museo avattiin Tamminiemessä",
+  "Harri Holkerin hallitus aloitti", "Suomessa otettiin käyttöön uudet 10 ja 50 pennin kolikot", "Suomen markka devalvoitiin 14 prosentilla",
+  "Esko Ahon hallitus aloitti", "Linux julkaistiin", "Suomen markka päästettiin kellumaan ja sen arvo romahti",
+  "Presidentti Mauno Koivisto muutti uuteen Mäntyniemen virka-asuntoon", "Suomen Pankki laski liikkeelle uuden 20 markan setelin",
+  "Carl Barks vieraili Suomessa Aku Ankan 60-vuotisjuhlien kunniaksi", "Euro otettiin Suomessa käyttöön tilivaluuttana",
+  "Kummelin ensimmäinen jakso esitettiin televisiossa", "Kymppitonni-visailun ensimmäinen jakso esitettiin",
+  "Suomeen tuli uusi 1000 markan seteli",
+];
 
 export const PAKAT: Pakka[] = [
   // ── Vaalit ja politiikka (brief 5.10.2026 §2) ──
@@ -600,6 +618,94 @@ export const PAKAT: Pakka[] = [
     koukku: { kysymys: "Kumpi voitti Euroviisut aiemmin?", vaihtoehdot: ["ABBA: Waterloo", "Céline Dion: Ne partez pas sans moi"] },
     ylin: "Vanhin",
     alin: "Uusin",
+    ryhma: "viihde",
+  },
+  // ── Nostalgia (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu" §2): julkaistaan kokoelman kanssa ──
+  {
+    slug: "nostalgia-tv-sarjat",
+    julkaistu: NOSTALGIA_JULKAISTU,
+    esikatselu: true,
+    otsikko: "Kotimaiset tv-sarjat",
+    seoTitle: "Laita järjestykseen: kotimaiset tv-sarjat aloitusvuoden mukaan",
+    kuvaus: "Laita kahdeksan kotimaista tv-sarjaa järjestykseen sen mukaan, minä vuonna ne alkoivat.",
+    rajaus: "Kotimaiset tv-sarjat ja -ohjelmat, jotka alkoivat 1960–2005.",
+    suunta: "Varhaisin ylimmäksi",
+    kind: "tv_series",
+    attrKey: "tv_start_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    /* Nostalgiavisoissa esiintyvät sarjat pois (lib/nostalgiaPelit.ts). */
+    pool: { tagi: "kotimainen", arvoValilla: { min: NOSTALGIA_ALKU, max: NOSTALGIA_LOPPU }, poisNimet: [...NOSTALGIA_VUOTONIMET] },
+    piilotaKuva: true,
+    collection: NOSTALGIA,
+    kortti: { otsikko: "Kotimaiset tv-sarjat", meta: "Alkamisvuosi" },
+    kuva: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp",
+    korttikuva: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp",
+    pelilause: "Kotimaiset tv-sarjat alkamisvuoden mukaan, varhaisin ensin.",
+    koukku: { kysymys: "Kumpi alkoi televisiossa aiemmin?", vaihtoehdot: ["Hyvät herrat", "Salatut elämät"] },
+    ylin: "Varhaisin",
+    alin: "Viimeisin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "nostalgia-80-ja-90-luvun-suomi",
+    julkaistu: NOSTALGIA_JULKAISTU,
+    esikatselu: true,
+    otsikko: "80- ja 90-luvun Suomi",
+    seoTitle: "Laita järjestykseen: 80- ja 90-luvun Suomen tapahtumat aikajärjestyksessä",
+    kuvaus: "Laita kahdeksan 1980- ja 1990-luvun Suomen tapahtumaa järjestykseen sen mukaan, minä vuonna ne tapahtuivat.",
+    rajaus: "Suomen tunnetuimmat tapahtumat 1980–1999 Aikamatkan vuosikorteista.",
+    suunta: "Varhaisin ylimmäksi",
+    kind: "event",
+    groupKey: "historia",
+    attrKey: "year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    pool: { tagi: "suomi", arvoValilla: { min: 1980, max: 1999 }, attrEnintaan: { attrKey: "tunnettuus", max: 2 }, poisNimet: NOSTALGIA_TAPAHTUMAT_POIS },
+    piilotaKuva: true,
+    collection: NOSTALGIA,
+    kortti: { otsikko: "80- ja 90-luvun Suomi", meta: "Vuosi" },
+    kuva: "/20/nostalgia/jarjesta-nostalgia-80-ja-90-luvun-suomi.webp",
+    korttikuva: "/20/nostalgia/jarjesta-nostalgia-80-ja-90-luvun-suomi.webp",
+    pelilause: "Suomen tapahtumat vuoden mukaan, varhaisin ensin.",
+    koukku: { kysymys: "Kumpi tapahtui aiemmin?", vaihtoehdot: ["Martti Ahtisaari valittiin presidentiksi", "Mauno Koivisto aloitti toisen presidenttikautensa"] },
+    ylin: "Varhaisin",
+    alin: "Viimeisin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "nostalgia-suomen-euroviisut",
+    julkaistu: NOSTALGIA_JULKAISTU,
+    esikatselu: true,
+    otsikko: "Suomen euroviisut 1961–2005",
+    seoTitle: "Laita järjestykseen: Suomen euroviisuedustajat 1961–2005",
+    kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen sen mukaan, minä vuonna ne edustivat Suomea.",
+    rajaus: "Suomen edustajat Euroviisuissa 1961–2005, ennen Lordin voittoa.",
+    suunta: "Varhaisin ylimmäksi",
+    kind: "eurovision_entry",
+    groupKey: "euroviisut",
+    attrKey: "esc_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    pool: { arvoValilla: { min: NOSTALGIA_ALKU, max: NOSTALGIA_LOPPU }, poisNimet: [...NOSTALGIA_VUOTONIMET] },
+    piilotaKuva: true,
+    collection: NOSTALGIA,
+    kortti: { otsikko: "Suomen euroviisut 1961–2005", meta: "Edustusvuosi" },
+    kuva: "/20/euroviisut/hero.webp",
+    korttikuva: "/20/musiikki/jarjesta-euroviisut-suomen-edustajat.webp",
+    pelilause: "Suomen euroviisut edustusvuoden mukaan, varhaisin ensin.",
+    koukku: { kysymys: "Kumpi edusti Suomea Euroviisuissa aiemmin?", vaihtoehdot: ["Kirka: Hengaillaan", "Laila Kinnunen: Valoa ikkunassa"] },
+    ylin: "Varhaisin",
+    alin: "Viimeisin",
     ryhma: "viihde",
   },
 ];

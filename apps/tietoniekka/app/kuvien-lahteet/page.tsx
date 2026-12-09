@@ -53,6 +53,8 @@ export default async function KuvienLahteetPage() {
   const elokuvat = KUVALAHTEET.filter((k) => k.kokoelma === "elokuvat");
   const aikamatka = aikamatkaNakyvissa() ? KUVALAHTEET.filter((k) => k.kokoelma === "aikamatka") : []; // ei ennen julkaisua
   const kesa = KUVALAHTEET.filter((k) => k.kokoelma === "kesa");
+  /* Nostalgiavisojen kuvat (9.12.2026): aina näkyvissä, koska osa visoista on julkaistu omissa kokoelmissaan. */
+  const nostalgia = KUVALAHTEET.filter((k) => k.kokoelma === "nostalgia");
   const ikajarjestys = KUVALAHTEET.filter((k) => k.kokoelma === "ikajarjestys");
   const etusivu = KUVALAHTEET.filter((k) => k.kokoelma === "etusivu");
   const henkilovisat = KUVALAHTEET.filter((k) => k.kokoelma === "henkilot");
@@ -88,6 +90,7 @@ export default async function KuvienLahteetPage() {
     { id: "elokuvat", otsikko: "Elokuvat-kokoelma", sisalto: <Lista rivit={elokuvat} /> },
     ...(aikamatka.length ? [{ id: "aikamatka", otsikko: "Aikamatka: vuosikymmenet", sisalto: <Lista rivit={aikamatka} /> }] : []),
     { id: "kesa", otsikko: "Kesän tapahtumat", sisalto: <Lista rivit={kesa} /> },
+    ...(nostalgia.length ? [{ id: "nostalgia", otsikko: "Nostalgia", sisalto: <Lista rivit={nostalgia} /> }] : []),
     { id: "jalkapallo", otsikko: "Jalkapallo: Valioliiga, Mestarien liiga ja maajoukkueet", sisalto: <Lista rivit={jalkapallo} /> },
     { id: "jalkapallo-euro", otsikko: "Jalkapallo: Euroopan suurseurat", sisalto: <Lista rivit={jalkapalloEuro} /> },
     { id: "etusivu", otsikko: "Etusivu: Pelaa aiheittain", sisalto: <Lista rivit={etusivu} /> },

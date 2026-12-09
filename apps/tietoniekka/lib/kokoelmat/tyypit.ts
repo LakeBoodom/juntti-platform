@@ -21,6 +21,9 @@ export type KokoelmaOsio = {
   /** Yksittäiset visat (slug) osioon tagista riippumatta ja pois osiosta (Carola artisteihin, Euroviisut 8.12.2026). */
   visat?: string[];
   pois?: string[];
+  /** Vain visat, joiden oma quizzes.collection on jokin näistä (Nostalgia 9.12.2026: osiot tagin saaneista visoista
+   *  niiden oman kokoelman mukaan, esim. tv → "Tv ja viihde"). */
+  kokoelmat?: string[];
 };
 
 export type Tunnusosa = "aikajana" | "vuosikiekko" | "laskuri" | "sijoitusnauha" | "synttarit";
@@ -91,6 +94,8 @@ export type Kokoelma = {
   pelitOsionJalkeen?: number;
   /** Nostetun pelirivin otsikko (oletus "Pelaa myös näitä"). */
   pelitOtsikko?: string;
+  /** Osiot, joissa on alle `min` visaa, yhdistetään viimeiseksi osioksi (Nostalgia 9.12.2026: "Lisää muistoja"). */
+  pienetOsiotYhteen?: { min: number; slug: string; title: string };
   /** Tunnusosa (V4) osioiden ja pelien jälkeen eikä ennen osioita. */
   tunnusosaLopussa?: boolean;
 };

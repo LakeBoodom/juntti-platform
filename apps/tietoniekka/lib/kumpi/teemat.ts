@@ -4,6 +4,8 @@
 
 import type { KEnt } from "./tyypit";
 import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
+import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
+import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
 /** SM-sarjat-teeman seurojen group_keyt (Heikki 23.11.2026). Myös lib/kumpi/data.ts lataa vain nämä + Liigan. */
 export const SM_SARJAT = ["korisliiga", "lentopallo-mestaruusliiga", "superpesis", "veikkausliiga"];
@@ -43,6 +45,7 @@ export const KUVAUKSET: Record<string, string> = {
   ihmiset: "Tunnetut suomalaiset ja syntymäpaikat, kansanedustajat, pääministerit ja presidentit",
   musiikki: "Spotify-kuuntelut ja yhtyeiden perustamisvuodet",
   euroviisut: "Suomen sijoitukset ja edustusvuodet sekä voittajat",
+  nostalgia: "Kotimaiset tv-sarjat, elokuvat, euroviisut ja tapahtumat 1960–2005",
   historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
   "suomen-historia": "Sodat, politiikka, kulttuuri ja urheilu Suomen historiasta",
 };
@@ -65,6 +68,8 @@ export const RIVIKUVAT: Record<string, string> = {
   euroviisut: "/20/rivi/kokoelma-euroviisut.webp",
   // Sama kuin kokoelmasivun Historia-kortissa (Mannerheim, SA-kuva); krediitti rivillä aihe-historia.
   historia: "/20/rivi/kokoelma-historia.webp",
+  // C-kasetti (krediitti rivillä kadonnut-suomi-arjen-muistot, Nostalgia 9.12.2026).
+  nostalgia: "/20/rivi/kumpi-nostalgia.webp",
   // Svinhufvudin senaatti 1917 (krediitti rivillä suomen-itsenaistyminen-visa).
   "suomen-historia": "/20/rivi/kumpi-suomen-historia.webp",
 };
@@ -135,6 +140,17 @@ export type Teema = {
 
 /** Näkyykö teema: julkaistu tai esikatselu (VERCEL_ENV ≠ production). Kutsutaan vain palvelimella. */
 export const teemaNakyvissa = (t: Teema) => t.julkaistu !== false || process.env.VERCEL_ENV !== "production";
+
+/** Nostalgian kohde: kotimainen ja vuosi 1960–2005 (tv-sarja: alkamisvuosi). Sana yli 18 merkkiä ei mahdu korttiin @320. */
+function nostalgiaKohde(e: KEnt): boolean {
+  if (NOSTALGIA_VUOTONIMET.has(e.nimi) || !e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18)) return false;
+  const vuosi = e.v.tv_start_year ?? e.v.film_year ?? e.v.esc_year ?? e.v.year;
+  if (vuosi === undefined || vuosi < NOSTALGIA_ALKU || vuosi > NOSTALGIA_LOPPU) return false;
+  if (e.kind === "tv_series") return e.tags.includes("kotimainen");
+  if (e.kind === "film") return e.tags.includes("suomalainen");
+  if (e.kind === "eurovision_entry") return e.ryhma === "euroviisut";
+  return e.ryhma === "historia";
+}
 
 /** Perusteemat: yksi pooli ja omat attribuutit. Hubissa näkyvät Suomi, Luonto, Maailma, Legendat ja Liiga; muut ovat
  *  yhdistelmäteemojen osia (Heikki 20.11.2026: kokoelma tiivistetään, jotta kierroksessa on vaihtelua). */
@@ -231,6 +247,16 @@ export const PERUSTEEMAT: Teema[] = [
     pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => e.ryhma === "historia" && e.tags[0] === "suomi" && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
     attrs: ["year"],
   },
+  /* Nostalgia (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu" §2): "Kumpi tuli ensin?" kotimaisista tv-sarjoista
+     (alkamisvuosi), elokuvista, Suomen euroviisuedustajista ja historian tapahtumista 1960–2005. Kukin attribuutti on vain
+     oman lajinsa kohteilla, joten pari on aina kaksi sarjaa, kaksi elokuvaa, kaksi edustajaa tai kaksi tapahtumaa; saman
+     vuoden pareja ei synny (generate: ei tasapelejä). Aikamatkan omat vuosikortit eivät ole mukana (Heikki 8.12.: ei
+     Kumpi?:hin). Nostalgiavisoissa esiintyvät kohteet pois (NOSTALGIA_VUOTONIMET). Julkaistaan kokoelman kanssa. */
+  {
+    slug: "nostalgia", nimi: "Nostalgia", ryhma: "viihde", julkaistu: NOSTALGIA_JULKAISTU,
+    pooli: { tapa: "kind", kinds: ["tv_series", "film", "eurovision_entry", "event"], rajaus: nostalgiaKohde },
+    attrs: ["tv_start_year", "film_year", "esc_year", "year"],
+  },
   { slug: "politiikka", nimi: "Politiikka", ryhma: "ihmiset", pooli: { tapa: "kind", kinds: ["person"] }, attrs: ["mp_first_year", "mp_years", "pm_days", "pm_start", "pres_start"] },
 ];
 
@@ -257,6 +283,7 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "suomen-historia")!,
   PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
   PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
+  PERUSTEEMAT.find((t) => t.slug === "nostalgia")!,
 ];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */

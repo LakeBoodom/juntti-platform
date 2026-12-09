@@ -4,6 +4,7 @@
 // joiden navigaatio kulkee Pelimuodot-valikon kautta). Visamäärät tulevat AINA
 // kannasta (layout laskee quiz_cards-näkymästä) — ei kovakoodattuja lukuja.
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
+import { nostalgiaValikossa } from "./nostalgiaJulkaisu";
 // Järjestys (Heikki 31.10.2026): kokoelmat ja pelimuodot aakkosjärjestyksessä (suomen lajittelu, aakkosin()) kaikissa
 // valikoissa, mobiilipaneelissa, /kokoelmat-sivulla ja alatunnisteessa — listojen kirjoitusjärjestyksellä ei ole väliä.
 
@@ -23,8 +24,12 @@ export const aakkosin = <T extends { label: string }>(lista: T[]): T[] => [...li
  *  Vain Kokoelmat-puolella, EI NAV_MODESissa (Heikki 9.12.2026): kokoelma ei ole pelimuoto, vaikka sen hubissa on pelejä. */
 const NAV_EUROVIISUT: NavCollection = { slug: "euroviisut", label: "Euroviisut", color: "#FB7185" };
 
+/** Nostalgia (Heikki 9.12.2026): Kokoelmat-puolella julkaisukytkimen mukaan, esikatselussa aina (lib/nostalgiaJulkaisu.ts). */
+const NAV_NOSTALGIA: NavCollection = { slug: "nostalgia", label: "Nostalgia", color: "#F0A24B" };
+
 export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
   ...(EUROVIISUT_JULKAISTU ? [NAV_EUROVIISUT] : []),
+  ...(nostalgiaValikossa ? [NAV_NOSTALGIA] : []),
   { slug: "tv", label: "TV ja suoratoisto", color: "#FF3D9E" },
   { slug: "urheilu", label: "Urheilu", color: "#B6FF3C" },
   /* Jääkiekko ja Jalkapallo (Heikki 25.8.2026): omat teemakokoelmat, jotka

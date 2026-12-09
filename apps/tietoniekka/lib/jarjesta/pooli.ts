@@ -83,6 +83,7 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
   q = kinds.length === 1 ? q.eq("fact_entities.kind", kinds[0]) : q.in("fact_entities.kind", kinds);
   if (p.groupKey) q = q.eq("fact_entities.group_key", p.groupKey);
   if (p.pool?.tagi) q = q.contains("fact_entities.tags", [p.pool.tagi]);
+  if (p.pool?.arvoValilla) q = q.gte("num_value", p.pool.arvoValilla.min).lte("num_value", p.pool.arvoValilla.max);
   const { data, error } = await q;
   if (error || !data) {
     console.error("haePool:", error);

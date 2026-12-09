@@ -12,6 +12,7 @@ import { helsinginPaiva } from "@/lib/aika";
 import type { Kokoelma, KokoelmaOsio, RunkoVisa } from "./tyypit";
 import { euroviisutTila, luonnosAsiakas } from "./luonnokset";
 import { henkiloKuva } from "@/lib/henkilokuvat";
+import { nostalgiaNakyvissa } from "@/lib/nostalgiaJulkaisu";
 
 /** S2: ennen "Näytä kaikki" -nappia näkyy osion ensimmäinen kortti + tämä määrä (21.10.2026: kaikki kortit samaa
     A-kokoa → rivit täysiä: mobiili 2 × 3 = 6, tabletti 3 × 2 = 6, desktop 4 × 2 = 8 korttia). */
@@ -52,6 +53,7 @@ type Rivi = {
   genre: string | null; subcollection: string | null; category: string | null; suosio_90pv: number | null;
   question_count: number | null; section_tags: string[] | null; hero_image: string | null;
   hero_focal_x: number | null; hero_focal_y: number | null; target_age: string | null; published_at: string | null;
+  collection: string | null;
 };
 
 /** Näkymätön katkaisukohta (U+200B) jokaisen yhdysmerkin jälkeen — vain renderöinnissä, data ennallaan.
@@ -91,7 +93,7 @@ export const pisinSana = (t: string) =>
   Math.min(TAVUTUSRAJA, Math.max(4, ...t.split(/[\s–—-]+/).map((w) => w.replace(/[^\p{L}\d]/gu, "").length)));
 
 /** Sivun oma tietolähde (Kuvavisat: kuvavisaluokat ja niiden muunnelmat), kun kohteet eivät ole quiz_cards-rivejä. */
-export type UlkoinenKohde = { tagit: string[]; visa: RunkoVisa };
+export type UlkoinenKohde = { tagit: string[]; visa: RunkoVisa; /** quizzes.collection (osion kokoelmat-rajaus). */ kokoelma?: string | null };
 
 export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Promise<RunkoData | null> {
   const sb = getSupabase();
@@ -102,7 +104,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
   }
   /* Esikatselussa luonnoskokoelman visat suoraan quizzes-taulusta (quiz_cards näyttää vain julkaistut). */
   const palvelu = k.luonnoksetEsikatselussa ? luonnosAsiakas() : null;
-  const KENTAT = "id, slug, custom_slug, game_mode, title, display_title, genre, subcollection, category, section_tags, hero_image, hero_focal_x, hero_focal_y, target_age, published_at";
+  const KENTAT = "id, slug, custom_slug, game_mode, title, display_title, genre, subcollection, category, section_tags, hero_image, hero_focal_x, hero_focal_y, target_age, published_at, collection";
   let q = palvelu
     ? palvelu.from("quizzes").select(`${KENTAT}, questions(count)`).in("status", ["published", "draft"])
     : sb.from("quiz_cards" as never).select(`${KENTAT}, suosio_90pv, question_count`);
@@ -129,7 +131,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
   }
   /* Euroviisut V7-tiilinä (Musiikki) ja määrä vain, kun sivu on auki (esikatselu tai julkaistu). */
   maarat.euroviisut = euro.maara;
-  const auki = euro.auki ? ["euroviisut"] : [];
+  const auki = [...(euro.auki ? ["euroviisut"] : []), ...(nostalgiaNakyvissa() ? ["nostalgia"] : [])];
 
   const visa = (r: Rivi): RunkoVisa => {
     const kuva0 = (r.slug && k.korttikuva?.(r.slug)) || r.hero_image || henkiloKuvat.get(r.id) || null;
@@ -157,7 +159,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
     };
   };
 
-  return { ...kokoa(k, rivit.map((r) => ({ tagit: r.section_tags ?? [], visa: visa(r) })), maarat, auki), paketti };
+  return { ...kokoa(k, rivit.map((r) => ({ tagit: r.section_tags ?? [], visa: visa(r), kokoelma: r.collection })), maarat, auki), paketti };
 }
 
 /** Heron Pelaa-napin visa (Heikki 14.11.2026): vaihtuu päivittäin (Suomen aika), sama kaikille saman päivän aikana.
@@ -181,12 +183,27 @@ function paivanNosto<T extends { id: string; kuva?: string | null }>(slug: strin
 /** Osiot, korttianatomia (S1), katkaisu (S2) ja hero/V6/V7-data kohteista. */
 function kokoa(k: Kokoelma, kohteet: UlkoinenKohde[], maarat: Record<string, number>, auki: string[] = []): RunkoData {
   const nahty = new Set<string>();
-  const osiot: RunkoOsio[] = k.sections
+  /* Osion jäsenyys: tagi tai nimetty visa, kokoelmarajaus (Nostalgia) ja pois-lista. */
+  const jasen = (s: KokoelmaOsio, r: UlkoinenKohde) =>
+    ((s.tagit ?? [s.slug]).some((t) => r.tagit.includes(t)) || !!(r.visa.slug && s.visat?.includes(r.visa.slug))) &&
+    (!s.kokoelmat || s.kokoelmat.includes(r.kokoelma ?? "")) &&
+    !(r.visa.slug && s.pois?.includes(r.visa.slug));
+  /* Pienet osiot yhteen (Nostalgia 9.12.2026): osiot, joissa on 1..min-1 visaa, yhdistetään viimeiseksi osioksi. */
+  let osioLista = k.sections;
+  if (k.pienetOsiotYhteen) {
+    const { min, slug, title } = k.pienetOsiotYhteen;
+    const pienet = k.sections.filter((s) => { const n = kohteet.filter((r) => jasen(s, r)).length; return n > 0 && n < min; });
+    if (pienet.length) {
+      osioLista = [
+        ...k.sections.filter((s) => !pienet.includes(s)),
+        { slug, title, tagit: [...new Set(pienet.flatMap((s) => s.tagit ?? [s.slug]))], kokoelmat: pienet.flatMap((s) => s.kokoelmat ?? []) },
+      ];
+    }
+  }
+  const osiot: RunkoOsio[] = osioLista
     .map((s) => {
       let vs = kohteet
-        .filter((r) =>
-          ((s.tagit ?? [s.slug]).some((t) => r.tagit.includes(t)) || !!(r.visa.slug && s.visat?.includes(r.visa.slug))) &&
-          !(r.visa.slug && s.pois?.includes(r.visa.slug)))
+        .filter((r) => jasen(s, r))
         /* uniikitOsiot: visa vain ensimmäisessä osiossa, johon se kuuluu (osioiden järjestys ratkaisee). */
         .filter((r) => !k.uniikitOsiot || (!nahty.has(r.visa.id) && (nahty.add(r.visa.id), true)))
         .map((r) => r.visa)

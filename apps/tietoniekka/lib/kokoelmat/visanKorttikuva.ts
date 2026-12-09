@@ -14,6 +14,7 @@ import { TIEDE } from "./tiede";
 import { HISTORIA } from "./historia";
 import { KAUPUNGIT_KOKOELMA } from "./kaupungit";
 import { LUONTO } from "./luonto";
+import { nostalgiaKorttikuva } from "@/lib/nostalgiaKuvat";
 
 const KONFIGIT: Kokoelma[] = [TV, ELOKUVAT, MUSIIKKI, MATKAKOHTEET, KULTTUURI, URHEILU, JAAKIEKKO, JALKAPALLO, TIEDE, HISTORIA, KAUPUNGIT_KOKOELMA, LUONTO];
 
@@ -24,6 +25,8 @@ export function visanKorttikuva(r: {
   hero_focal_y?: number | string | null;
 }): { kuva: string | null; kuvaPos?: string } {
   if (r.slug) {
+    const n = nostalgiaKorttikuva(r.slug);
+    if (n) return { kuva: n };
     for (const k of KONFIGIT) {
       const kuva = k.korttikuva?.(r.slug);
       if (kuva) return { kuva, kuvaPos: k.korttikuvaPos?.(r.slug) };

@@ -27,7 +27,8 @@ export const TV: Kokoelma = {
     { slug: "fantasia", eyebrow: "Toiset maailmat", title: "Fantasia, scifi ja seikkailu", chip: "Fantasia ja scifi" },
     { slug: "reality", eyebrow: "Tosi-tv", title: "Reality ja kilpailut", chip: "Reality", featured: "masked-singer-suomi-visa-naamion-takana" },
   ],
-  related: ["elokuvat", "musiikki", "tunnetut-henkilot"],
+  /* Nostalgia ensin (Heikki 9.12.2026); piilossa, kunnes kokoelma on auki → kolme muuta. */
+  related: ["nostalgia", "elokuvat", "musiikki", "tunnetut-henkilot"],
   mastery: { name: kokoelmaKortti("tv")!.mastery.name, icon: "tv" },
   haku: { collection: "tv" },
   korttikuva: tvImg,

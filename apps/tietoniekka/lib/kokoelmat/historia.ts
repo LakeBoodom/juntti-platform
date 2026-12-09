@@ -54,7 +54,8 @@ export const HISTORIA: Kokoelma = {
   signatureReplacesNav: true,
   tunnusosaTeksti: { eyebrow: "Aikajana", otsikko: "Seitsemän aikakautta" },
   jarjestys: "aika",
-  related: ["vaalit", "kulttuuri", "kaupungit"],
+  /* Nostalgia ensin (Heikki 9.12.2026); piilossa, kunnes kokoelma on auki. */
+  related: ["nostalgia", "vaalit", "kulttuuri", "kaupungit"],
   mastery: { name: kokoelmaKortti("historia")!.mastery.name, icon: "historia" },
   haku: { collection: "historia" },
   korttikuva: (slug) => (HISTORIA_KORTTIKUVAT.has(slug) ? `/20/historia/k/${slug}.webp` : null), // 800 px kopiot (20.10.2026)

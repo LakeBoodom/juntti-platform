@@ -28,9 +28,11 @@ export async function getCounts(): Promise<Record<string, number>> {
   try {
     const sb = getSupabase();
     if (!sb) return {};
-    const { data } = await sb.from("quiz_cards" as never).select("collection, category, slug, target_age");
+    const { data } = await sb.from("quiz_cards" as never).select("collection, category, slug, target_age, section_tags");
     const counts: Record<string, number> = {};
-    for (const r of (data ?? []) as Array<{ collection: string | null; category: string | null; slug: string | null; target_age: string | null }>) {
+    for (const r of (data ?? []) as Array<{ collection: string | null; category: string | null; slug: string | null; target_age: string | null; section_tags: string[] | null }>) {
+      /* Nostalgia (9.12.2026): tagin saaneet visat, lisäksi omassa kokoelmassaan. */
+      if (r.section_tags?.includes("nostalgia")) counts.nostalgia = (counts.nostalgia ?? 0) + 1;
       /* Lasten visat (11.10.2026) lasketaan vain Lasten visat -kokoelmaan, ei Luontoon tai Juhliin. */
       if (r.target_age === "4-7" || r.target_age === "8-12") { counts.lapset = (counts.lapset ?? 0) + 1; continue; }
       if (r.collection) counts[r.collection] = (counts[r.collection] ?? 0) + 1;

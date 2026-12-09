@@ -15,6 +15,7 @@ import type { HakuKohde } from "@/lib/hakuMoottori";
 /** Kokoelmien ja pelien lisähakusanat: sanat, joilla ihmiset niitä etsivät, vaikka ne eivät ole nimessä. */
 const KOKOELMA_SANAT: Record<string, string> = {
   tv: "tv-sarjat sarjat televisio suoratoisto netflix",
+  nostalgia: "muistojen suomi muistot 80-luku 90-luku kasetit markat lapsuus retro",
   urheilu: "urheilulajit ralli golf tennis f1 formula koripallo lentopallo salibandy",
   jaakiekko: "leijonat liiga nhl kiekko",
   jalkapallo: "futis valioliiga mestarien liiga huuhkajat maajoukkueet",

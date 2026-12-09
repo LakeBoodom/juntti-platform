@@ -29,7 +29,8 @@ export const MUSIIKKI: Kokoelma = {
     { slug: "musiikki-ilmiot", eyebrow: "Maailmalta", title: "Maailman musiikki-ilmiöt", chip: "Ilmiöt" },
   ],
   /* Euroviisut nousee naapuriksi, kun se avautuu (avoin: false → ohitetaan, tilalle Elokuvat). */
-  related: ["euroviisut", "tv", "tunnetut-henkilot", "elokuvat"],
+  /* Nostalgia (Heikki 9.12.2026); piilossa, kunnes kokoelma on auki. */
+  related: ["euroviisut", "nostalgia", "tv", "tunnetut-henkilot", "elokuvat"],
   mastery: { name: kokoelmaKortti("musiikki")!.mastery.name, icon: "musiikki" },
   haku: { collection: "musiikki" },
   /* Kari Tapion heron kuva on "kuva + sumennettu jatke" -yhdistelmä → kortissa oma rajaus alkuperäisestä (21.10.2026). */
