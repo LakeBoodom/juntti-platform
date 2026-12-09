@@ -6,7 +6,6 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { notFound } from "next/navigation";
 import { brand } from "@/config/brand";
 import { helsinginPaiva } from "@/lib/aika";
 import { haeLoppi } from "@/lib/tanaan/data";
@@ -31,21 +30,22 @@ async function haeFontit() {
   return fontit;
 }
 
-/** Rivin koko pisimmän sanan ja koko rivin mukaan: sarake 690 px, enintään kaksi riviä (mitattu kerroin 0,5). */
+/** Rivin koko pisimmän sanan ja koko rivin mukaan: sarake 690 px, enintään kaksi riviä (mitattu kerroin 0,5).
+ *  CD 52/34 px → 60/38 (kuvan alaosa jäi tyhjäksi); pahin tapaus 5 riviä × 2 riviä ≈ 476 px < 486 px tilaa. */
 function koko(t: string, max: number) {
   const sana = Math.max(...t.split(/\s+/).map((w) => w.length));
   return Math.floor(Math.min(max, 690 / (sana * 0.5), (690 * 2) / (t.length * 0.5)));
 }
 
 export async function GET(req: Request) {
-  if (!pv2Kaytossa()) notFound();
+  if (!pv2Kaytossa()) return new Response("Ei löydy", { status: 404 });
   const sp = new URL(req.url).searchParams;
   const p = sp.get("pvm");
   const pvm = p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : helsinginPaiva().iso;
   const t = sp.get("t");
   const leima = t && /^[0-7]$/.test(t) ? `${t}/7` : null;
   const d = await haeLoppi(pvm);
-  if (!d || !d.loppi.length) notFound();
+  if (!d || !d.loppi.length) return new Response("Ei löydy", { status: 404 });
   const rivit = d.loppi.slice(0, 5);
 
   return new ImageResponse(
@@ -75,7 +75,7 @@ export async function GET(req: Request) {
             {rivit.map((r, i) => (
               <div key={i} style={{
                 display: "flex", fontFamily: "Archivo SemiCondensed", fontWeight: 800, lineHeight: 1.06,
-                fontSize: i === 0 ? koko(r, 52) : koko(r, 34), color: i % 2 ? KULTA : KERMA,
+                fontSize: i === 0 ? koko(r, 60) : koko(r, 38), color: i % 2 ? KULTA : KERMA,
                 padding: i === 0 ? "0 0 12px" : "10px 0", borderTop: i === 0 ? "none" : `1px solid ${VIIVA}`,
               }}>{r}</div>
             ))}

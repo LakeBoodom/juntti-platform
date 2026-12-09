@@ -13,6 +13,8 @@
 .tn20 .tn-pv2-card .tv-pt { border: 0; border-bottom: 1px solid var(--pv2-reuna); }
 .tn20 .tn-pv2-card .tv-lp { --lpbg: var(--pv2-pinta); border-radius: 0; }
 .tn20 .tn-pv2-act { display: flex; padding: 2px 18px 18px; }
+/* Tumma teksti limellä (15,6:1): sivun linkkiväri jyräsi .tn-cta-limen värin, joten väri tässä tarkemmalla valitsimella. */
+.tn20 .tn-pv2 .tn-pv2-cta { color: #131109; }
 .tn20 .tn-pv2-cta { min-height: 52px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: .02em; text-decoration: none; }
 .tn20 .tn-pv2-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tn20 .tn-pv2-mini {

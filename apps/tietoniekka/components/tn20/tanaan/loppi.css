@@ -45,4 +45,9 @@
   .tv-lp-stamp { font-size: clamp(20px, 2.4cqw, 44px); }
   .tv-lp-name { font-size: 24px; }
 }
+/* Kapea kortti (320 px:n näkymä, kortti ~244 px): brändirivi ylitti 12 px → harvennus ja koko pienemmiksi (mitattu 9.12.). */
+@container (max-width: 300px) {
+  .tv-lp-brand { font-size: 12px; letter-spacing: .12em; gap: 6px; }
+  .tv-lp-name { font-size: 16px; }
+}
 @media (prefers-reduced-motion: reduce) { .tv-lp-stamp { animation: none; } }

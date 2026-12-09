@@ -38,7 +38,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     /* Esikatselu ei indeksoidu (preview-otsake), tuotannossa sivu indeksoidaan vasta kun 2.0 on päällä. */
     ...(d?.loppi.length
       ? jakoMeta({
-          ...esikatselu({ nimi: "Päivän visa", muoto: "tietovisa", n: 7, koukku: d.loppi[0] }),
+          ...esikatselu({ nimi: "Päivän visa", muoto: "tietovisa", n: 7, koukku: /[.!?]$/.test(d.loppi[0]) ? d.loppi[0] : `${d.loppi[0]}.` }),
           url: jakoOsoite(TANAAN_POLKU, sp, ["pvm", "t"]),
           kuva,
         })
