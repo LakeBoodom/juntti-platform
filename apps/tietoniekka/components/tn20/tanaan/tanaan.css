@@ -106,7 +106,7 @@
 .tn20 .tv-cta:active { transform: scale(.98); }
 
 /* ── Kysymys 7 (tumma laatikko, CD Pahkina.dc.html) ─────────────────────────────────────────────
-   Rajat tummalla: #7A6F5A pinnalla #1F1C15 3,4:1 (UI ≥ 3:1); toissijainen teksti #B5AB96 8,1:1. */
+   Rajat tummalla: #7A6F5A pinnalla #1F1C15 3,4:1 (UI ≥ 3:1); toissijainen teksti #B5AB96 7,5:1, ✓ #6FD38E 9,2:1, ✗ #FF8B7B 7,5:1 (mitattu 9.12.). */
 .tn20 .tv-pk {
   background: var(--tv-tumma); color: var(--tv-tumma-ink); border: 1px solid #3A3429; border-radius: 16px; padding: 18px 16px 16px;
 }
@@ -272,15 +272,17 @@
 .tn20 .tv-kn-mast { flex: none; display: flex; align-items: center; gap: 8px; background: var(--tv-kulta); color: var(--tv-tumma); padding: 8px 12px 7px; }
 /* Nimiö pitää leveytensä; päiväys ja juhla (≤ 40 merkkiä) joustavat ja rivittyvät oikeaan reunaan (mitattu 26.11.:
    "Saamelainen liputuspäivä" puristi TÄNÄÄN-nimiön 25 px yli). */
-.tn20 .tv-kn-mid { flex: none; min-width: 0; max-width: 62%; }
-.tn20 .tv-kn-name { display: block; font-family: var(--tv-display); font-weight: 900; font-variation-settings: "wdth" 118; font-stretch: 118%; font-size: clamp(28px, 9.2vw, 36px); line-height: 1; letter-spacing: .01em; }
+/* Nimiö yhdellä rivillä (CD: 27 px, wdth 100). Mitattu 9.12.: PÄIVÄN VISA vie 27 px:llä ~192 px; 320 px:n näkymässä
+   22 px (157 px), jotta päiväykselle jää ≥ 100 px. wdth 118 rivitti nimiön kahdelle riville (+32 px). */
+.tn20 .tv-kn-mid { flex: none; min-width: 0; }
+.tn20 .tv-kn-name { display: block; font-family: var(--tv-display); font-weight: 900; font-variation-settings: "wdth" 100; font-stretch: 100%; font-size: clamp(22px, 6.9vw, 27px); line-height: 1; letter-spacing: .01em; white-space: nowrap; }
 .tn20 .tv-kn-pub { display: block; margin-top: 2px; font-family: var(--tv-cond); font-weight: 700; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; }
 .tn20 .tv-kn-date { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .tn20 .tv-kn-dt { display: inline-block; background: var(--tv-tumma); color: var(--tv-tumma-ink); font-family: var(--tv-display); font-weight: 900; font-variation-settings: "wdth" 80; font-stretch: 80%; font-size: 22px; line-height: 1; padding: 6px 10px 5px; transform: skewX(-10deg); text-transform: uppercase; white-space: nowrap; }
 .tn20 .tv-kn-dt > span { display: inline-block; transform: skewX(10deg); }
 .tn20 .tv-kn-jh { font-family: var(--tv-cond); font-weight: 700; font-size: 13px; line-height: 1.15; letter-spacing: .1em; text-transform: uppercase; text-align: right; overflow-wrap: normal; word-break: keep-all; }
 
-.tn20 .tv-kn-main { min-height: 0; display: grid; grid-template-rows: minmax(220px, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tn20 .tv-kn-main { min-height: 0; display: grid; grid-template-rows: minmax(200px, 1fr) auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .tn20 .tv-kn-lead { position: relative; min-height: 0; container-type: size; background: var(--tv-tumma2); overflow: clip; }
 .tn20 .tv-kn-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tn20 .tv-kn-in { position: absolute; inset: 0; padding: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -362,7 +364,7 @@
 }
 
 /* ── Putki-palkki kannessa (CD Putki.dc.html) ─────────────────────────────────────────────────
-   Kansi on grid: nimiö, putki, pääjuttu (1fr). Kontrastit: #B5AB96 pinnalla #1F1C15 8,1:1, kulta 7,4:1. */
+   Kansi on grid: nimiö, putki, pääjuttu (1fr). Kontrastit (mitattu 9.12.): #B5AB96 pinnalla #1F1C15 7,5:1, kulta 7,8:1, pallon ✓ kullalla 8,7:1. */
 .tn20 .tv-kn:has(> .tv-pt) { grid-template-rows: auto auto minmax(0, 1fr); }
 .tn20 .tv-pt { display: flex; align-items: center; gap: 14px; padding: 11px 14px; background: var(--tv-tumma2); border: 1px solid #3A3429; color: var(--tv-tumma-ink); min-width: 0; }
 .tn20 .tv-pt-tx { flex: 1; min-width: 0; }
@@ -382,6 +384,15 @@
 @keyframes tv-ptpop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .tn20 .tv-pt-l { font-family: var(--tv-cond); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--tv-tumma-ink2); }
 .tn20 .tv-pt-l.t { color: var(--tv-tumma-ink); font-weight: 700; }
+/* Mobiili: tiiviimpi (CD 19/15 px ja 22 px:n pallot veivät 390 px:n kannessa 129 px → 96 px, mitattu 9.12.). */
+@media (max-width: 599px) {
+  .tn20 .tv-pt { padding: 9px 12px; gap: 10px; }
+  .tn20 .tv-pt-h { font-size: 17px; }
+  .tn20 .tv-pt.on .tv-pt-h { font-size: 19px; }
+  .tn20 .tv-pt-s { font-size: 14px; margin-top: 2px; }
+  .tn20 .tv-pt-wk { gap: 4px; }
+  .tn20 .tv-pt-c { width: 20px; height: 20px; }
+}
 /* Alle 360 px: viikkorivi tekstin alle, ettei otsikko puristu alle 150 px:n. */
 @media (max-width: 359px) { .tn20 .tv-pt { flex-wrap: wrap; } .tn20 .tv-pt-wk { width: 100%; justify-content: space-between; } }
 @media (min-width: 1024px) {
