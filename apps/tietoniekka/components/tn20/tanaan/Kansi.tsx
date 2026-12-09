@@ -3,14 +3,14 @@
 // yksi = pääjuttu + Myös tänään. Tyhjä paikka jää pois ja pääjuttu ottaa tilan. Ilman pääkuvaa pääjuttu on kermalla.
 // Pääotsikon koko pisimmästä rivistä (Spec): min(cap, 94 / (merkit × 0,56)) cqw, cap 19 kuvalla ja 27 ilman;
 // korkeusraja 56 / 70 cqh jaettuna rivimäärällä. Kerroin 0,56 olettaa Archivon leveyden 62 (variaabeli fontti).
-// Pelattu päivä: tulosleima tarran paikalla ja "Katso vastaukset" (reunaviiva, ei lime).
-import type { CSSProperties } from "react";
+// Pelattu päivä: tulosleima tarran paikalla ja "Katso vastaukset" (reunaviiva, ei lime). Putki-palkki nimiön alla.
+import type { CSSProperties, ReactNode } from "react";
 import type { Kansi as KansiData } from "@/lib/tanaan/tyypit";
-import { Nuoli } from "./Pahkina";
+import { Nuoli } from "./Seitsemas";
 
 const pisinSana = (t: string) => Math.max(...t.split(/[\s\-–]+/).map((w) => w.length));
 
-export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luonnos, leima, onPelaa, onVastaukset }: {
+export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luonnos, leima, putki, onPelaa, onVastaukset }: {
   kansi: KansiData;
   /** "SU 6.12." */
   pvLyhyt: string;
@@ -19,8 +19,10 @@ export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luon
   arkisto: boolean;
   /** Esikatselu: luonnos. */
   luonnos: boolean;
-  /** Pelatun päivän leima ("6/7 + pähkinä ✓"); null = pelaamaton. */
+  /** Pelatun päivän leima ("6/7"); null = pelaamaton. */
   leima: string | null;
+  /** Putki-palkki nimiön alla (vain pelissä, ei adminin esikatselussa). */
+  putki?: ReactNode;
   onPelaa: () => void;
   onVastaukset: () => void;
 }) {
@@ -52,6 +54,7 @@ export default function Kansi({ kansi, pvLyhyt, juhla, julkaisija, arkisto, luon
           {juhla && <span className="tv-kn-jh">{juhla}</span>}
         </div>
       </div>
+      {putki}
       <div className="tv-kn-main">
         <div className={`tv-kn-lead${kuva ? "" : " noimg"}`}>
           {kuva && (

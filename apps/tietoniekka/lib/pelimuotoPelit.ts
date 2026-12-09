@@ -4,10 +4,10 @@
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 
-export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "tanaan";
+export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "tanaan" | "paivan_visa";
 
 /** Sama selaimen satunnaistunniste kuin visapelin quiz_plays-tallennuksessa. */
-function istunto(): string {
+export function istunto(): string {
   try {
     let id = localStorage.getItem("tn_session_id");
     if (!id) {

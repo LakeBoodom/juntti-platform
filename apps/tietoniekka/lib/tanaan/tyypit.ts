@@ -1,68 +1,80 @@
-// TÄNÄÄN · PÄIVÄN VISA 7+1 — tyypit (toteutusbrief 22.11.2026, Heikin päätökset 24.11.2026).
-// Kanta: tanaan_lehdet (yksi lehti per päivä) + tanaan_jutut (sivut 1–7). Merkkirajat tarkistetaan kannassa.
+// PÄIVÄN VISA 2.0 — pelin tyypit (toteutusbrief 9.12.2026, vaihe 2). Kanta: paivan_visa_paivat + paivan_visa_kysymykset.
+// Seitsemän kysymystä: 1–6 monivalintaa (juonto + kysymys), 7 toinen pelimuoto (Kumpi? tai Järjestä). Tulos x/7.
 
-export type Juttu = {
-  sivu: number;
-  osasto: string;
-  juttu: string;
-  /** Pitkä uutisteksti (vaihe 3): mobiilissa oma uutissivu ennen kysymystä, desktopilla aukeaman vasen sivu.
-   *  Kuva: teksti.kuva (vaaka/pysty); ilman sitä jutun oma kuva pystykuvana tekstin vieressä. */
-  teksti: { ingressi: string; kappaleet: string[]; kuva?: string | null; kuva_alt?: string | null; kuva_muoto?: "vaaka" | "pysty" } | null;
-  kuva: string | null;
-  kuvaAlt: string | null;
+export type Kysymys = {
+  nro: number;
+  /** Paikan nimi kickerinä: Ajankohtaista, Päivän visa, Synttärit, Tänä päivänä. */
+  kicker: string;
+  juonto: string;
   kysymys: string;
   vaihtoehdot: [string, string, string, string];
   oikea: number;
   selitys: string;
   lahde: string | null;
+  /** Jatkovisa tulosnäkymään (ei avaudu kesken pelin). */
   jatko: { teksti: string; url: string } | null;
+  kuva: string | null;
+  kuvaAlt: string | null;
+  /** Kysymyksen versio: vastaukset kirjataan versiolle (yllätysuutisen vaihto ei sotke tilastoa). */
+  versio: number;
 };
 
-/** Päivän pähkinä vuorottelee (Heikki 24.11.2026): Järjestä neljä, Kumpi?-pari tai olemassa oleva päiväpeli. */
-export type Pahkina =
-  | { muoto: "jarjesta"; saanto: string; ylin: string; alin: string; kohteet: Array<{ teksti: string; arvo: string; sija: number }> }
-  | { muoto: "kumpi"; kysymys: string; a: { teksti: string; arvo: string }; b: { teksti: string; arvo: string }; oikea: 0 | 1 }
-  | { muoto: "peli"; peli: "mika-maa" };
+export type Seitsemas = {
+  nro: 7;
+  /** "Kumpi?" tai "Järjestä" */
+  kicker: string;
+  juonto: string;
+  versio: number;
+  peli:
+    | { muoto: "kumpi"; kysymys: string; a: { teksti: string; arvo: string }; b: { teksti: string; arvo: string }; oikea: 0 | 1 }
+    | { muoto: "jarjesta"; saanto: string; kohteet: Array<{ teksti: string; arvo: string; sija: number }> };
+};
 
-/** Lehden kansi (CD Kansi.dc.html). Malli valitsee paikat; tyhjä paikka jää pois ja pääjuttu ottaa tilan. */
+/** Kansi (CD Kansi.dc.html). Malli valitsee paikat; tyhjä paikka jää pois ja pääjuttu ottaa tilan. */
 export type Kansi = {
   malli: "taysi" | "kaksi" | "yksi";
   paajuttu: { karki: string; rivit: string[]; tarra: string | null; kuva: string | null; kuva_alt: string | null };
   nauha: { a: string; b: string } | null;
   laatat: Array<{ otsikko: string; alarivi: string; koukku: string | null; kuva: string | null; kuva_alt?: string | null }>;
   myos: string[] | null;
-  /** Vanha Tänään-malli; Päivän visa 2.0:ssa ei käytössä. */
-  pahkina?: string;
 };
 
-export type Lehti = {
+export type Paiva = {
   /** YYYY-MM-DD (Suomen päivä) */
   pvm: string;
   juhla: string | null;
-  jutut: Juttu[];
-  pahkina: Pahkina;
-  /** Kansi; luonnoksella voi puuttua (silloin sivulla 1 nimiö). */
+  /** Kysymykset 1–6 */
+  kysymykset: Kysymys[];
+  seitsemas: Seitsemas;
   kansi: Kansi | null;
   loppi: string[];
   /** Esikatselu: luonnos näytetään (ei koskaan tuotannossa). */
   luonnos: boolean;
 };
 
-export type PahkinanTila = "ok" | "fail" | "skip";
+/** Kysymyksen 7 vastaus: Kumpi? = valittu kortti (0/1), Järjestä = napautusjärjestys (kohteiden indeksit). */
+export type Vastaus7 = { ok: boolean; valinta: number[] };
 
 /** Pelaajan eteneminen selaimessa (localStorage), yksi avain per päivä. */
 export type Eteneminen = {
-  /** Valinnat sivuittain (vaihtoehdon indeksi tai null). */
+  /** Kysymysten 1–6 valinnat (vaihtoehdon indeksi tai null). */
   valinnat: Array<number | null>;
-  /** 0–6 juttu, 7 pähkinä, 8 tulos */
+  q7: Vastaus7 | null;
+  /** 0–5 kysymys, 6 kysymys 7, 7 tulos */
   sivu: number;
-  pahkina: PahkinanTila | null;
   valmis: boolean;
 };
 
-/** Pähkinän nimi pelaajalle ja tuloslistaan. */
-export function pahkinanNimi(p: Pahkina): string {
-  if (p.muoto === "jarjesta") return "Järjestä neljä";
-  if (p.muoto === "kumpi") return "Kumpi?";
-  return "Mikä maa?";
+export const YHTEENSA = 7;
+
+/** Oikeiden määrä x/7. */
+export function oikeinYhteensa(p: Paiva, e: Pick<Eteneminen, "valinnat" | "q7">): number {
+  return p.kysymykset.filter((k, i) => e.valinnat[i] === k.oikea).length + (e.q7?.ok ? 1 : 0);
+}
+
+/** Kysymyksen 7 oikea vastaus tekstinä (tulos ja vastaukset). */
+export function oikea7(s: Seitsemas): string {
+  const p = s.peli;
+  return p.muoto === "kumpi" ? (p.oikea === 0 ? p.a.teksti : p.b.teksti)
+    : [...p.kohteet].sort((a, b) => a.sija - b.sija).map((k) => k.teksti).join(" → ");
 }
