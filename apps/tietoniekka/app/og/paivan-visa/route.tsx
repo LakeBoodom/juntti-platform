@@ -11,6 +11,7 @@ import { helsinginPaiva } from "@/lib/aika";
 import { haeLoppi } from "@/lib/tanaan/data";
 import { pv2Kaytossa } from "@/lib/tanaan/asetukset";
 import { pvmLyhyt, viikonpaiva } from "@/lib/tanaan/pvm";
+// Päivämäärä 168 px: "9.12." ≈ 310 px palstassa 330; kaksinumeroinen päivä ("24.12.") ≈ 385 px → 132 px (≈ 302 px). Mitattu 9.12.
 
 export const runtime = "nodejs";
 
@@ -63,7 +64,7 @@ export async function GET(req: Request) {
             <div style={{ display: "flex", alignSelf: "flex-start", background: KULTA, color: POHJA, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 26, letterSpacing: 3, textTransform: "uppercase", padding: "5px 14px 4px", transform: "skewX(-12deg)" }}>
               {viikonpaiva(pvm)}
             </div>
-            <div style={{ display: "flex", fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: 168, lineHeight: 0.82, letterSpacing: -2 }}>{pvmLyhyt(pvm)}</div>
+            <div style={{ display: "flex", fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: pvmLyhyt(pvm).length > 5 ? 132 : 168, lineHeight: 0.82, letterSpacing: -2 }}>{pvmLyhyt(pvm)}</div>
             {d.juhla && <div style={{ display: "flex", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 24, letterSpacing: 2, textTransform: "uppercase", color: KULTA }}>{d.juhla}</div>}
             {leima && (
               <div style={{ display: "flex", marginTop: "auto", alignSelf: "flex-start", border: `4px solid ${KULTA}`, borderRadius: 10, padding: "10px 18px 9px", fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: 52, lineHeight: 1, transform: "rotate(-5deg)" }}>
