@@ -29,7 +29,7 @@ export type Kuvalahde = {
   /** Visan slug = kuvatiedoston nimi kansiossa public/20/<kokoelma>/ */
   slug: string;
   /** Kokoelma, jonka kansiossa kuva on. */
-  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka";
+  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka" | "kesa";
   /** Mitä kuvassa on — näytetään lähdesivulla. */
   kuvaus: string;
   /** Tiedoston nimi Wikimedia Commonsissa (ilman File:-etuliitettä). */
@@ -511,6 +511,25 @@ export const KUVALAHTEET: Kuvalahde[] = [
   { slug: "vuosikymmenet/2000", kokoelma: "aikamatka", kuvaus: "Kauppatori juhlii Lordin euroviisuvoittoa 2006", tiedosto: "Helsinki Market Square celebrates Lordi,2006.jpg", tekija: "kallu from Helsinki", lisenssi: "CC BY-SA 2.0", lisenssiUrl: CC("by-sa/2.0"), vuosi: "2006" },
   { slug: "vuosikymmenet/2010", kokoelma: "aikamatka", kuvaus: "Leijonien MM-kultajuhlat Kauppatorilla 2011", tiedosto: "2011 IIHF World Championship gold medal celebrations in Helsinki4.jpg", tekija: "Tuomas Puikkonen", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2011" },
   { slug: "vuosikymmenet/2020", kokoelma: "aikamatka", kuvaus: "Tyhjä rautatieasema koronakeväänä 2020", tiedosto: "Central railway station during the COVID-19 pandemic in Helsinki, Finland, 2020 April.jpg", tekija: "Yehia Eweis", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "2020" },
+  /* Kesän tapahtumat (Heikki 9.12.2026): kesävisojen pääkuvat public/20/kesa/<slug>.webp, 1600 × 900 -rajaus. */
+  { slug: "linnanmaki-huvipuisto", kokoelma: "kesa", kuvaus: "Linnanmäen puinen vuoristorata", tiedosto: "Vuoristorata lintsi.jpg", tekija: "Rollepelle", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2015" },
+  { slug: "savonlinnan-oopperajuhlat", kokoelma: "kesa", kuvaus: "Olavinlinna, Savonlinna", tiedosto: "Olavinlinna 20200611.jpg", tekija: "Santeri Viinamäki", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2020" },
+  { slug: "pori-jazz", kokoelma: "kesa", kuvaus: "Pori Jazzin yleisö Kirjurinluodossa", tiedosto: "Pori Jazz 2012 2.jpg", tekija: "kallerna", lisenssi: "CC BY-SA 3.0", lisenssiUrl: CC("by-sa/3.0"), vuosi: "2012" },
+  { slug: "sarkanniemi-huvipuisto", kokoelma: "kesa", kuvaus: "Tornado-vuoristorata, Särkänniemi", tiedosto: "Särkänniemi - Tornado.jpg", tekija: "Tiia Monto", lisenssi: "CC BY-SA 3.0", lisenssiUrl: CC("by-sa/3.0"), vuosi: "2013" },
+  { slug: "ruisrock-festivaali-tietovisa", kokoelma: "kesa", kuvaus: "Ruisrockin päälava ja yleisö", tiedosto: "Ruisrock 2008.jpg", tekija: "Anssi Koskinen", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2008" },
+  { slug: "flow-festival-tietovisa", kokoelma: "kesa", kuvaus: "Flow Festival Suvilahdessa, Helsinki", tiedosto: "Flow Festival in Suvilahti (Sörnäinen), Helsinki, Finland, 2023 August.jpg", tekija: "Katja Pyykkö", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "2023" },
+  { slug: "seinajoen-tangomarkkinat", kokoelma: "kesa", kuvaus: "Jonna Pirttijoki, Tangomarkkinat", tiedosto: "Jonna Pirttijoki tangomarkkinat.jpg", tekija: "Katja Tamminen", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "2025" },
+  { slug: "ilosaarirock-tietovisa", kokoelma: "kesa", kuvaus: "Ilosaarirockin päälava Laulurinteen edessä", tiedosto: "Ilosaarirock 2018, päälava Laulurinteen edessä.jpg", tekija: "3xJohnny", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2018" },
+  { slug: "helsingin-juhlaviikot", kokoelma: "kesa", kuvaus: "Taiteiden yö Senaatintorilla, Plasticiens Volants", tiedosto: "Night of the Arts- Plasticiens Volants-2009.jpg", tekija: "Miemo Penttinen", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2009" },
+  { slug: "qstock-visa-tunnetko-festarin", kokoelma: "kesa", kuvaus: "Qstockin päälava, Oulu", tiedosto: "NEF 0405TONIESKELINEN.jpg", tekija: "Binta.jabbi", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2019" },
+  { slug: "provinssi-tietovisa", kokoelma: "kesa", kuvaus: "Provinssirockin lava ja yleisö", tiedosto: "Provinssi2006.JPG", tekija: "Qz10", lisenssi: "Public domain", lisenssiUrl: "", vuosi: "2006" },
+  { slug: "kotkan-meripaivat-tietovisa", kokoelma: "kesa", kuvaus: "Purjelaivat Kotkan satamassa", tiedosto: "Kotka in 2017.jpg", tekija: "Olga1969", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2017" },
+  { slug: "hangon-regatta-tietovisa", kokoelma: "kesa", kuvaus: "Hangon Regatta 1957", tiedosto: "Hanko Regatta 1957 (JOKAVN4A1H55-1).tif", tekija: "Bror Brandt / Museovirasto", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1957" },
+  { slug: "kaustisen-kansanmusiikkijuhlat-tietovisa", kokoelma: "kesa", kuvaus: "Kaustisen kansanmusiikkijuhlat", tiedosto: "Kaustinen Folk Music Festival 2019-07-13 (48425814771).jpg", tekija: "Ninara", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2019" },
+  { slug: "kuninkuusravit-tietovisa", kokoelma: "kesa", kuvaus: "Kuninkuusravit 2011", tiedosto: "Kuninkuusravit 2011-30.JPG", tekija: "Joe K.", lisenssi: "CC BY-SA 3.0", lisenssiUrl: CC("by-sa/3.0"), vuosi: "2011" },
+  { slug: "kalevan-kisat-tietovisa", kokoelma: "kesa", kuvaus: "Kalevan kisat 2016", tiedosto: "Kalevan kisat 24.7.2016.jpg", tekija: "Juhm", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2016" },
+  { slug: "korkeasaari-tietovisa", kokoelma: "kesa", kuvaus: "Lumileopardi Korkeasaaressa", tiedosto: "Snow leopard in Korkeasaari Zoo.jpg", tekija: "Annika Sorjonen / Korkeasaari Zoo", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2019" },
+  { slug: "kesateatterit-tietovisa", kokoelma: "kesa", kuvaus: "Pyynikin kesäteatteri 1963", tiedosto: "Pyynikin kesäteatteri 1963 (HK19940104-3311).tif", tekija: "Teuvo Kanerva / Museovirasto", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1963" },
 ];
 
 /* Valioliigan seuravisojen pelinäkymän herot (public/20/urheilu/<visan slug>.webp, 14.11.2026) ovat samoja
