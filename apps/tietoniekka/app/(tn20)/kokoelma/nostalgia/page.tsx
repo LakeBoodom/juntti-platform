@@ -1,26 +1,23 @@
 // /kokoelma/nostalgia — Muistojen Suomi (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu ja visojen kuvat").
 // Kokoelma pelkästä asetuksesta (lib/kokoelmat/nostalgia.ts): visat nostalgia-tagista, osiot visan oman kokoelman mukaan.
 // Tuotannossa 404, kunnes Heikki julkaisee (lib/nostalgiaJulkaisu.ts); esikatselussa auki ja luonnokset pelattavissa.
-// Pelit Euroviisut-sivun mallilla: heron kuvaan Aikamatka-promo (päivän vuosi 1960–2005; Mikä vuosi? -peliä ei ole),
-// pelikaistalle Kumpi? Nostalgia (päivän kysymys) ja Järjestä (nostalgiapakat). Kaksi totta lisätään, kun toimitus on
+// Pelit Euroviisut-sivun mallilla pelikaistalle (ei heropromoa: Aikamatka-promo sotki sivun Aikamatkan kokoelmaksi, Heikki
+// 9.12.2026): Kumpi? Nostalgia (päivän kysymys) ja Järjestä (nostalgiapakat). Kaksi totta lisätään, kun toimitus on
 // toimittanut nostalgian tähtien kortit.
 import "../../runko.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta } from "@/lib/jakoMeta";
 import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { HeroPeliPromo, JarjestaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
+import { JarjestaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { NOSTALGIA } from "@/lib/kokoelmat/nostalgia";
 import { nostalgiaNakyvissa } from "@/lib/nostalgiaJulkaisu";
-import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU } from "@/lib/nostalgiaPelit";
 import { helsinginPaiva } from "@/lib/aika";
 import { nostoKysymys } from "@/lib/kumpi/sivu";
 import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
 import { NAKYVAT } from "@/lib/jarjesta/pakat";
 import { aloitaHref, hubPakka } from "@/lib/jarjesta/hub";
-import { haeVuodet } from "@/lib/aikamatkaKortit";
-import { vuosiPolku, vuosikymmen } from "@/lib/aikamatka";
 
 export const revalidate = 300;
 
@@ -41,29 +38,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Päivän Aikamatka-vuosi 1960–2005: sama kaikille saman päivän aikana (Suomen aika), vaihtuu päivittäin. */
-function paivanVuosi<T extends { vuosi: number }>(vuodet: T[], iso: string): T | null {
-  const ehdokkaat = vuodet.filter((v) => v.vuosi >= NOSTALGIA_ALKU && v.vuosi <= NOSTALGIA_LOPPU);
-  if (!ehdokkaat.length) return null;
-  const paiva = Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
-  /* Askel 17 (alkuluku): peräkkäiset päivät hyppäävät eri vuosikymmenille. */
-  return ehdokkaat[(paiva * 17) % ehdokkaat.length];
-}
-
 export default async function NostalgiaSivu() {
   if (!nostalgiaNakyvissa()) notFound();
   const d = await haeRunkoData(NOSTALGIA);
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
 
   const iso = helsinginPaiva().iso;
-  const [vuodet, kumpi] = await Promise.all([
-    haeVuodet(),
-    (async () => {
-      const t = teemaSlugilla("nostalgia");
-      return t && teemaNakyvissa(t) ? nostoKysymys(t, iso) : null;
-    })(),
-  ]);
-  const vuosi = paivanVuosi(vuodet, iso);
+  const t = teemaSlugilla("nostalgia");
+  const kumpi = t && teemaNakyvissa(t) ? await nostoKysymys(t, iso) : null;
   const pakat = NAKYVAT.filter((p) => p.collection.slug === "nostalgia").map(hubPakka);
 
   const bannerit = (
@@ -91,18 +73,6 @@ export default async function NostalgiaSivu() {
   return (
     <KokoelmaRunko
       d={d}
-      heroPromo={
-        vuosi ? (
-          <HeroPeliPromo
-            href={vuosiPolku(vuosi.vuosi)}
-            kuvake={`/20/aikamatka/vuosikymmenet/${vuosikymmen(vuosi.vuosi)}-640.webp`}
-            peli="Aikamatka"
-            otsikko={`Takaisin vuoteen ${vuosi.vuosi}`}
-            rivi={`${vuosi.kysymyksia} kysymystä vuoden ${vuosi.vuosi} Suomesta ja maailmasta.`}
-            cta="Lähde aikamatkalle"
-          />
-        ) : undefined
-      }
       pelitSisalto={bannerit}
     />
   );

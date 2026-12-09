@@ -45,8 +45,8 @@ export const KOKOELMA_KORTIT: KokoelmaKortti[] = [
      Kortin kuva = kokoelman herokuva (Basel 2025) etusivun aihekortin kokoon. */
   { slug: "euroviisut", nimi: "Euroviisut", href: "/kokoelma/euroviisut", img: "/20/etusivu/aihe-euroviisut.webp", teema: "viihde", suosio: 17, mastery: { name: "Viisuniekka", icon: "viisut", color: "#FB7185" }, avoin: EUROVIISUT_JULKAISTU },
   /* Nostalgia – Muistojen Suomi (Heikki 9.12.2026): avoin vasta julkaisukytkimellä, esikatselussa aina (auki-lista).
-     Kortin kuva toistaiseksi Aikamatkan 1980-luvun kuva (Hurriganes Kaivopuistossa), kunnes oma herokuva valmistuu. */
-  { slug: "nostalgia", nimi: "Nostalgia", href: "/kokoelma/nostalgia", img: "/20/aikamatka/vuosikymmenet/1980-640.webp", teema: "viihde", suosio: 18, mastery: { name: "Muistoniekka", icon: "nostalgia", color: "#F0A24B" }, avoin: NOSTALGIA_JULKAISTU },
+     Kortin kuva on rajaus herokuvasta (Heikin AI-kollaasi). */
+  { slug: "nostalgia", nimi: "Nostalgia", href: "/kokoelma/nostalgia", img: "/20/nostalgia/kortti.webp", teema: "viihde", suosio: 18, mastery: { name: "Muistoniekka", icon: "nostalgia", color: "#F0A24B" }, avoin: NOSTALGIA_JULKAISTU },
 ];
 
 export const kokoelmaKortti = (slug: string) => KOKOELMA_KORTIT.find((k) => k.slug === slug) ?? null;

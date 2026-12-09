@@ -2,7 +2,7 @@
 // Kokoelmaan kuuluu visa, jonka section_tags sisältää "nostalgia" (myös platform juntti, esim. Kummeli). Visa pysyy
 // omassa kokoelmassaan; täällä osiot muodostetaan visojen oman kokoelman (quizzes.collection) mukaan. Osio, jossa on
 // alle kaksi visaa, yhdistetään viimeiseksi osioksi "Lisää muistoja". Tuotannossa sivu on 404, kunnes Heikki julkaisee
-// (lib/nostalgiaJulkaisu.ts). Pelit ja heron Aikamatka-promo: app/(tn20)/kokoelma/nostalgia/page.tsx.
+// (lib/nostalgiaJulkaisu.ts). Pelit: app/(tn20)/kokoelma/nostalgia/page.tsx (ei heropromoa, Heikki 9.12.2026).
 import type { Kokoelma } from "./tyypit";
 import { visanKorttikuva } from "./visanKorttikuva";
 import { nostalgiaKorttikuva } from "@/lib/nostalgiaKuvat";
@@ -21,13 +21,21 @@ export const NOSTALGIA: Kokoelma = {
   ingress:
     "Kummeli ja Kotikatu, kasetit ja markat, Pikku Kakkonen ja lauantai-illan visailut. Testaa, kuinka paljon sinulle jäi mieleen Suomesta, jonka muistat.",
   accent: "#F0A24B",
-  /* Herokuva puuttuu (Heikki teettää, 9.12.2026: ehkä AI-kollaasi nostalgisista esineistä) → raidallinen paikka. */
-  hero: { image: "", alt: "" },
+  /* Herokuva: Heikin teettämä AI-kollaasi nostalgisista esineistä (9.12.2026). Lavea kuva, keskikohta mobiilin
+     150 px:n kaistalle: televisio, levysoitin ja seteli. */
+  hero: { image: "/20/nostalgia/hero.webp", focalX: 0.42, focalY: 0.55, alt: "Puhelin, televisio, levysoitin, kasetit, markkaseteli ja valokuva-albumi senkin päällä" },
   cta: "suosituin",
   osiotNimi: "Osiot",
   sections: [
+    /* Heikki 9.12.2026: Arki ja aikakaudet ensimmäiseksi (sivuston helmet), käsin järjestettynä; vuosikymmenvisat perään. */
+    {
+      slug: "nostalgia-arki", title: "Arki ja aikakaudet", tagit: T, kokoelmat: ["historia"],
+      jarjestys: [
+        "kadonnut-suomi-arjen-muistot", "kekkosen-suomi-kylma-sota-idansuhteet", "lapsuuden-herkut", "markka-ajan-suomi",
+        "suomi-ennen-vanhaan-arjen-historia", "suomalaiset-mainosklassikot", "suomi-1980-luvulla", "90-luvun-suomi-arki-ja-ilmiot",
+      ],
+    },
     { slug: "nostalgia-tv", title: "Tv ja viihde", tagit: T, kokoelmat: ["tv"] },
-    { slug: "nostalgia-arki", title: "Arki ja aikakaudet", tagit: T, kokoelmat: ["historia"] },
     { slug: "nostalgia-musiikki", title: "Musiikki", tagit: T, kokoelmat: ["musiikki"] },
     { slug: "nostalgia-tahdet", title: "Tähdet", tagit: T, kokoelmat: ["tunnetut-henkilot"] },
     { slug: "nostalgia-elokuvat", title: "Elokuvat", tagit: T, kokoelmat: ["elokuvat"] },
