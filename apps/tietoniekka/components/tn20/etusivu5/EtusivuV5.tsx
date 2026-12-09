@@ -17,6 +17,8 @@ import MikaMaaBanneri from "./MikaMaaBanneri";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
+import PaivanPelit2 from "./PaivanPelit2";
+import { JULKAISIJA, TANAAN_POLKU } from "@/lib/tanaan/asetukset";
 
 type D = NonNullable<EtusivuData>;
 
@@ -39,7 +41,17 @@ function Kuva({ src, pos, luokka, eager, sizes = KUVA_SIZES }: {
 }
 
 function PaivanPelit({ d }: { d: D }) {
-  const { pvm, visa, mikaMaa, sankari } = d.paivanPelit;
+  const { pvm, visa, mikaMaa, sankari, pv2 } = d.paivanPelit;
+  /* Päivän visa 2.0 (vaihe 3): uusi osio, kun päivä on pelattavissa ja 2.0 käytössä (lib/tanaan/asetukset.ts). */
+  if (pv2) {
+    return (
+      <PaivanPelit2
+        pvm={pv2.pvm} tanaan={d.today.iso} pitka={pvm.pitka} juhla={pv2.juhla} loppi={pv2.loppi} julkaisija={JULKAISIJA}
+        href={pv2.pvm === d.today.iso ? TANAAN_POLKU : `${TANAAN_POLKU}?pvm=${pv2.pvm}`}
+        mikaMaaHref={mikaMaa?.href ?? "/peli/mika-maa"}
+      />
+    );
+  }
   const mmPelattava = !!mikaMaa;
   /* "n/3 pelattu tänään" vasta kun päiväpelejä (Päivän visa, Mikä maa?) on ≥ 2 pelattavana; Synttärit ei ole päiväpeli. */
   const paivapeleja = [visa, mmPelattava].filter(Boolean).length;

@@ -25,7 +25,8 @@ export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/
 
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
-   ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten. */
+   ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten,
+   ?pv2=YYYY-MM-DD Päivän visa 2.0 -kortti toisen päivän datalla. */
 const ESIKATSELU = process.env.VERCEL_ENV !== "production";
 const MALLI_INTRO = {
   headline: "Kahdeksankymmentä merkkiä pitkä koukkuotsikko täyttää rivin aivan reunaan asti",
@@ -41,7 +42,8 @@ export default async function Etusivu20({
   const sankari = ESIKATSELU && typeof sp.sankari === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.sankari) ? sp.sankari : null;
   const pvMalli = !ESIKATSELU ? undefined
     : sp.pv === "A" ? MALLI_INTRO : sp.pv === "C" ? { headline: null, text: MALLI_INTRO.text } : sp.pv === "B" ? null : undefined;
-  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi" });
+  const pv2Paiva = ESIKATSELU && typeof sp.pv2 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.pv2) ? sp.pv2 : null;
+  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi", pv2Paiva });
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   /* Aikamatka-banneri vain, kun Aikamatka on näkyvissä; vuosiväli pelattavista vuosista. */
   const amVuodet = aikamatkaNakyvissa() ? await haeVuodet().catch(() => []) : [];

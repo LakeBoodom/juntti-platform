@@ -22,6 +22,8 @@ import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { COLLECTION_LABEL, resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
 import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
+import { pv2Kaytossa } from "@/lib/tanaan/asetukset";
+import { haePaiva } from "@/lib/tanaan/data";
 
 const VIIKONPAIVAT = ["Sunnuntai", "Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai"];
 const VP_LYHYT = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
@@ -72,6 +74,8 @@ export async function haeEtusivu(opts: {
   pvMalli?: { headline: string | null; text: string | null } | null;
   /** Esikatselu: uuden Päivän visan kentät (nro, Tänään-chip, rytmirivi) mallidatalla. */
   pvUusi?: boolean;
+  /** Esikatselu: Päivän visa 2.0 -kortti toisen päivän datalla (?pv2=YYYY-MM-DD). */
+  pv2Paiva?: string | null;
 } = {}) {
   const sb = getSupabase();
   if (!sb) return null;
@@ -121,6 +125,13 @@ export async function haeEtusivu(opts: {
   const mmNakyy = mmConf && mmConf.tila === "pelattava" && nakyyEtusivulla(mmConf, today.iso) && mmConf.href ? mmConf : null;
   /* Banneri (CD 1a, 8.11.): päivän vihje 1 otsikkona; ilman vihjettä (kanta ei vastaa) banneri ilman otsikkoa. */
   const mikaMaa = mmNakyy ? { href: mmNakyy.href, vihje: (await maaKierros(today.iso, null))?.vihjeet[0] ?? null } : null;
+  /* Päivän visa 2.0 (vaihe 3, 9.12.2026): kun 2.0 on käytössä ja päivä on pelattavissa (julkaistu, 7 kysymystä,
+     lööppirivit), Päivän pelit -osio vaihtuu uuteen korttiin. Muuten nykyinen osio ennallaan. */
+  const pv2 = pv2Kaytossa()
+    ? await haePaiva(opts.pv2Paiva ?? today.iso)
+        .then((p) => (p && p.loppi.length ? { pvm: p.pvm, juhla: p.juhla, loppi: p.loppi } : null))
+        .catch(() => null)
+    : null;
 
   /* ── 6a Laura ja Mikko: valinta ── lasketaan ennen Tiesitkö?-poolia, jotta päivän juontajavisat eivät toistu koukkuina
      (6.12.2026). Kausinostot (lib/juontajaSuositukset.ts) päiväsiemenellä, eli pari vaihtuu päivittäin. Ilman voimassa
@@ -320,6 +331,7 @@ export async function haeEtusivu(opts: {
       visa: visaKuvalla,
       mikaMaa,
       sankari,
+      pv2,
     },
     tiesitko,
     aiheet: { kicker: `${visat} visaa · ${aiheet.length} kokoelmaa`, tiilet: aiheet },

@@ -1,6 +1,6 @@
 "use client";
 // PÄIVÄN VISA 2.0 — tulosnäkymä (CD Tulos.dc.html, toteutusbrief 9.12.2026 vaihe 2). Järjestys lukittu:
-// x/7 ja lause (+ putki) → [tuloskortti, vaihe 3 jakokuvien kanssa] → Jakoalue → [tilastorivi, kun dataa kertyy] →
+// x/7 ja lause (+ putki) → tuloskortti (Loppi) → Jakoalue → [tilastorivi, kun dataa kertyy] →
 // Nähdään huomenna → päivän kysymykset listana jatkokortteineen → muut päiväpelit (SeuraavaPeli).
 // Tilastoriville ei piirretä tyhjää laatikkoa (UI-sääntö 9); paikka on merkitty tähän kommenttiin.
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import { MIKA_MAA_RIVI } from "@/lib/seuraavaksi/pelirivit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { oikea7, oikeinYhteensa, YHTEENSA, type Eteneminen, type Paiva } from "@/lib/tanaan/tyypit";
 import { Nuoli } from "./Seitsemas";
+import Loppi from "./Loppi";
 
 /** Muut päiväpelit tuloksen lopussa. */
 const PAIVAPELIT: Pelimuoto[] = [
@@ -48,8 +49,9 @@ function useLaskuri() {
   return teksti;
 }
 
-export default function Tulos({ paiva, e, putki, arkisto, jakoUrl }: {
+export default function Tulos({ paiva, e, putki, arkisto, jakoUrl, julkaisija }: {
   paiva: Paiva;
+  julkaisija: string;
   e: Eteneminen;
   putki: number;
   /** Mennyt päivä: ei laskuria. */
@@ -59,6 +61,8 @@ export default function Tulos({ paiva, e, putki, arkisto, jakoUrl }: {
   const oikein = oikeinYhteensa(paiva, e);
   const laskuri = useLaskuri();
   const s = paiva.seitsemas;
+  /* Jaettu linkki kantaa tuloksen (?t=), jolloin jakokuvassa on leima (app/og/paivan-visa). */
+  const url = jakoUrl ? `${jakoUrl}${jakoUrl.includes("?") ? "&" : "?"}t=${oikein}` : null;
   return (
     <div className="tv-tu">
       <div className="tv-tu-vasen">
@@ -75,13 +79,18 @@ export default function Tulos({ paiva, e, putki, arkisto, jakoUrl }: {
             </span>
           )}
         </section>
+        {paiva.loppi.length > 0 && (
+          <div className="tv-tu-kortti">
+            <Loppi pvm={paiva.pvm} juhla={paiva.juhla} rivit={paiva.loppi} leima={`${oikein}/${YHTEENSA}`} arkisto={arkisto} julkaisija={julkaisija} />
+          </div>
+        )}
         <Jakoalue
           className="tv-tu-jako"
           id="tv-jako-h"
           otsikko="Jaa tulos"
           waNappi="Jaa WhatsAppissa"
           teksti={tulosjakoteksti("Päivän visa", `sain ${oikein}/${YHTEENSA}`)}
-          url={jakoUrl}
+          url={url}
           natiiviOtsikko="Päivän visa"
         />
         {!arkisto && (

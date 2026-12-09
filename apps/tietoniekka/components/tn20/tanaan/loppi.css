@@ -1,0 +1,48 @@
+/* PÄIVÄN VISA 2.0 — tuloskortti (CD Loppi.dc.html, muoto "kortti"). Tumma pinta, kulta korostus. Mitat cqw:nä kortin
+   leveydestä (container-type). Värit kuten kannessa: #131109/#F3ECDD/#E8A320/#B5AB96 (kontrastit mitattu kanteen).
+   KORTTISÄÄNTÖ: rivien koko on min(CD:n koko, sarakkeen leveys / (pisin sana × 0,62)). Kerroin 0,62 = Archivo 800/900
+   leveydellä 78–82 mitattu isoilla kirjaimilla (CD:n arvoilla pitkä sana, esim. "Itsenäisyysjulistus", leikkautui). */
+.tv-lp {
+  --lp-bg: var(--lpbg, #131109); --lp-tx: #F3ECDD; --lp-g: #E8A320; --lp-mut: #B5AB96; --lp-ln: #3A3429;
+  --lp-disp: "Archivo Variable", "Archivo", sans-serif; --lp-cond: "Barlow Condensed", sans-serif;
+  position: relative; box-sizing: border-box; width: 100%; overflow: clip; container-type: inline-size;
+  padding: 16px 18px 18px; border-radius: 16px; background: var(--lp-bg); color: var(--lp-tx);
+  font-family: "Barlow", system-ui, sans-serif;
+}
+.tv-lp * { box-sizing: border-box; }
+.tv-lp-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--lp-ln); padding-bottom: 10px; }
+.tv-lp-brand { display: flex; align-items: center; gap: 7px; min-width: 0; font-family: var(--lp-cond); font-weight: 700; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: var(--lp-mut); }
+.tv-lp-dot { flex: none; width: 9px; height: 9px; background: var(--lp-g); transform: rotate(45deg); }
+.tv-lp-name { flex: none; font-family: var(--lp-disp); font-weight: 900; font-variation-settings: "wdth" 100; font-stretch: 100%; font-size: 18px; letter-spacing: .02em; line-height: 1; white-space: nowrap; }
+.tv-lp-body { display: flex; flex-direction: column; }
+.tv-lp-db { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 0 14px; }
+.tv-lp-wd { display: inline-block; background: var(--lp-g); color: #131109; font-family: var(--lp-cond); font-weight: 700; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; padding: 4px 12px 3px; transform: skewX(-12deg); }
+.tv-lp-wd span { display: inline-block; transform: skewX(12deg); }
+.tv-lp-d { font-family: var(--lp-disp); font-weight: 900; font-variation-settings: "wdth" 78; font-stretch: 78%; font-size: clamp(60px, 24cqw, 200px); line-height: .82; letter-spacing: -.01em; white-space: nowrap; }
+.tv-lp-j { font-family: var(--lp-cond); font-weight: 600; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--lp-g); }
+.tv-lp-rows { display: flex; flex-direction: column; min-width: 0; }
+.tv-lp-row {
+  font-family: var(--lp-disp); font-weight: 800; font-variation-settings: "wdth" 82; font-stretch: 82%;
+  font-size: min(clamp(18px, 6.2cqw, 44px), calc(100cqw / (var(--lw, 10) * .62))); line-height: 1.06;
+  padding: 9px 0; border-top: 1px solid var(--lp-ln); text-wrap: balance; overflow-wrap: normal; word-break: keep-all;
+}
+.tv-lp-row.lead { font-weight: 900; font-size: min(clamp(26px, 10cqw, 80px), calc(100cqw / (var(--lw, 10) * .62))); line-height: 1; border-top: 3px solid var(--lp-g); padding-top: 12px; }
+.tv-lp-row.g { color: var(--lp-g); }
+.tv-lp-foot { display: flex; justify-content: flex-end; padding-top: 4px; }
+.tv-lp-stamp {
+  display: inline-block; transform: rotate(-5deg); border: 3px solid var(--lp-g); color: var(--lp-tx); background: var(--lp-bg);
+  font-family: var(--lp-disp); font-weight: 900; font-variation-settings: "wdth" 88; font-stretch: 88%; font-size: clamp(17px, 5.4cqw, 40px);
+  line-height: 1; padding: 7px 12px 6px; border-radius: 8px; white-space: nowrap; animation: tv-lp-stamp 700ms var(--ease-emphasized, cubic-bezier(.22,1,.36,1)) both;
+}
+.tv-lp-stamp.ark { border-color: var(--lp-mut); color: var(--lp-mut); }
+@keyframes tv-lp-stamp { 0% { opacity: 0; transform: rotate(-5deg) scale(1.18); } 60% { opacity: 1; transform: rotate(-5deg) scale(.96); } 100% { opacity: 1; transform: rotate(-5deg) scale(1); } }
+/* Leveä kortti (desktop): päivämäärä vasemmalle, rivit oikealle (.72fr / 1.6fr, väli 40 → rivisarake ≈ 66 % leveydestä). */
+@container (min-width: 640px) {
+  .tv-lp-body { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.6fr); gap: 40px; align-items: start; padding-top: 10px; }
+  .tv-lp-d { font-size: clamp(96px, 13cqw, 240px); }
+  .tv-lp-row { font-size: min(clamp(22px, 2.9cqw, 52px), calc(64cqw / (var(--lw, 10) * .62))); }
+  .tv-lp-row.lead { font-size: min(clamp(34px, 4.9cqw, 96px), calc(64cqw / (var(--lw, 10) * .62))); }
+  .tv-lp-stamp { font-size: clamp(20px, 2.4cqw, 44px); }
+  .tv-lp-name { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .tv-lp-stamp { animation: none; } }

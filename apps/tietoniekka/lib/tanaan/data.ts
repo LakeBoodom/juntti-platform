@@ -45,6 +45,14 @@ type PeliJson = {
   kohteet?: Array<{ teksti: string; arvo: string; sija: number }>;
 } | null;
 
+/** Pitkä uutisteksti: ingressi + 2–3 kappaletta (kanta tarkistaa rajat), muuten null. */
+function uutisteksti(t: unknown): Kysymys["teksti"] {
+  const o = t as { ingressi?: unknown; kappaleet?: unknown } | null;
+  if (!o || typeof o.ingressi !== "string" || !o.ingressi.trim() || !Array.isArray(o.kappaleet)) return null;
+  const kappaleet = o.kappaleet.filter((x): x is string => typeof x === "string" && !!x.trim());
+  return kappaleet.length ? { ingressi: o.ingressi, kappaleet } : null;
+}
+
 /** Päivä peliin. null = ei julkaistua (tai esikatselussa ei kokonaista) päivää → sivu näyttää nykyisen Päivän visan. */
 export async function haePaiva(pvm: string): Promise<Paiva | null> {
   if (!PVM.test(pvm)) return null;
@@ -91,6 +99,7 @@ export async function haePaiva(pvm: string): Promise<Paiva | null> {
       selitys: r.selitys,
       lahde: r.lahde_nimi,
       jatko: j?.teksti && url ? { teksti: j.teksti, url } : null,
+      teksti: uutisteksti(r.teksti),
       kuva: r.kuva,
       kuvaAlt: r.kuva_alt,
       versio: r.versio,
@@ -106,4 +115,23 @@ export async function haePaiva(pvm: string): Promise<Paiva | null> {
     loppi: d.loppi ?? [],
     luonnos: d.tila !== "julkaistu",
   };
+}
+
+/** Tuloskortin ja jakokuvan tiedot (lööppirivit). Sama näkyvyys kuin pelillä: tuotannossa vain julkaistu, pvm ≤ tänään. */
+export async function haeLoppi(pvm: string): Promise<{ pvm: string; juhla: string | null; loppi: string[] } | null> {
+  if (!PVM.test(pvm)) return null;
+  const sb = asiakas();
+  if (!sb) return null;
+  const { data } = await sb.from("paivan_visa_paivat").select("pvm, tila, juhla, loppi").eq("pvm", pvm).maybeSingle();
+  if (!data || (data.tila !== "julkaistu" && !tanaanEsikatselu())) return null;
+  return { pvm: data.pvm, juhla: data.juhla, loppi: data.loppi ?? [] };
+}
+
+/** Jatkovisan piilotus (brief §1): Päivän visa -paikan kysymys on poimittu visasta, joten samana päivänä se piilotetaan
+ *  visasta, ettei pelaaja saa samaa kysymystä kahdesti. Tuotannossa vain julkaistu päivä (RLS), esikatselussa myös luonnos. */
+export async function paivanVisanKysymykset(quizId: string, pvm: string): Promise<Set<string>> {
+  const sb = asiakas();
+  if (!sb || !PVM.test(pvm)) return new Set();
+  const { data } = await sb.from("paivan_visa_kysymykset").select("question_id").eq("pvm", pvm).eq("quiz_id", quizId).not("question_id", "is", null);
+  return new Set((data ?? []).map((r) => r.question_id).filter((x): x is string => !!x));
 }

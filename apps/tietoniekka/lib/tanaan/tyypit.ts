@@ -13,6 +13,9 @@ export type Kysymys = {
   lahde: string | null;
   /** Jatkovisa tulosnäkymään (ei avaudu kesken pelin). */
   jatko: { teksti: string; url: string } | null;
+  /** Pitkä uutisteksti (valinnainen, CD Aukeama.dc.html): mobiilissa oma uutissivu ennen kysymystä, desktopilla aukeama.
+   *  Kuvana kysymyksen oma kuva pystykuvana tekstissä. */
+  teksti: { ingressi: string; kappaleet: string[] } | null;
   kuva: string | null;
   kuvaAlt: string | null;
   /** Kysymyksen versio: vastaukset kirjataan versiolle (yllätysuutisen vaihto ei sotke tilastoa). */
@@ -63,6 +66,8 @@ export type Eteneminen = {
   /** 0–5 kysymys, 6 kysymys 7, 7 tulos */
   sivu: number;
   valmis: boolean;
+  /** Tulos 0–7 (tallennetaan valmiina; etusivu lukee tämän). */
+  oikein?: number;
 };
 
 export const YHTEENSA = 7;

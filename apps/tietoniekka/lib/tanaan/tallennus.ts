@@ -22,6 +22,7 @@ export function lueEteneminen(pvm: string): Eteneminen | null {
       q7,
       sivu: Math.max(0, Math.min(7, v.sivu)),
       valmis: v.valmis === true && !!q7,
+      oikein: typeof v.oikein === "number" && v.oikein >= 0 && v.oikein <= 7 ? v.oikein : undefined,
     };
   } catch {
     return null;

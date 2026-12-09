@@ -4,6 +4,7 @@
 // Oikealla kuluvan viikon 7 päivää (ma–su): putken päivät täytettyinä, tämä päivä korostettuna. Putki luetaan
 // samasta lähteestä kuin ylätunnisteen Putki-nappi (lib/tanaan/tallennus.ts luePutki).
 import type { Putki as PutkiData } from "@/lib/tanaan/tallennus";
+import "./putki.css";
 
 const PAIVAT = ["ma", "ti", "ke", "to", "pe", "la", "su"];
 

@@ -5,6 +5,9 @@
 // polku; kuvavisoissa pelattu kuvasarja kulkee ?ids=-parametrissa, jotta
 // kaveri saa täsmälleen saman sarjan.
 
+import { pv2Kaytossa } from "@/lib/tanaan/asetukset";
+import { helsinginPaiva } from "@/lib/aika";
+import { paivanVisanKysymykset } from "@/lib/tanaan/data";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
 import { korttinimi } from "@/lib/korttinimi";
 import { jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
@@ -716,7 +719,7 @@ export default async function Peli20({
   const resolved = resolveCollection(quiz);
   /* Ristiinnostot (SEO-erä A3): portaittainen, satunnaistettu haku — ks. lib/related.ts. */
   const pakettiLinkki = tulosPakettiLinkki(quiz.section_tags);
-  const [{ data: qs }, genreRes, relatedRes, celebRes, mukana, paikka] = await Promise.all([
+  const [{ data: kaikkiKysymykset }, genreRes, relatedRes, celebRes, mukana, paikka, piilotettavat] = await Promise.all([
     kysymysAsiakas
       .from("questions")
       .select("id, sort_order, question_text, explanation, answers, audio")
@@ -734,7 +737,10 @@ export default async function Peli20({
     haeVisassaMukana(sb, quiz.id),
     /* Kaupunkisivut (brief 7.11.2026 §2): saman paikkakunnan visat omana ryhmänään ennen ristiinnostoja. */
     haePaikkakunnanMuutVisat(quiz),
+    /* Päivän visa 2.0: tänään Päivän visassa oleva kysymys piilotetaan tästä visasta (lib/tanaan/data.ts). */
+    pv2Kaytossa() ? paivanVisanKysymykset(quiz.id, helsinginPaiva().iso).catch(() => new Set<string>()) : Promise.resolve(new Set<string>()),
   ]);
+  const qs = piilotettavat.size ? (kaikkiKysymykset ?? []).filter((q) => !piilotettavat.has(q.id)) : kaikkiKysymykset;
 
   const collection = quiz.collection ?? "yleistieto";
   let accent = resolved.accent;
