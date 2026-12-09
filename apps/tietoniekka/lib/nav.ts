@@ -19,8 +19,8 @@ export type NavCollection = {
 export const aakkosin = <T extends { label: string }>(lista: T[]): T[] => [...lista].sort((a, b) => a.label.localeCompare(b.label, "fi"));
 
 /** Euroviisut (28.11.2026; julkaistu 8.12.2026, Heikki): valikoissa, mobiilipaneelissa, alatunnisteessa, haussa ja
- *  /kokoelmat-sivulla julkaisukytkimen mukaan (lib/euroviisutJulkaisu.ts). Ei etusivun nostoa ennen UMK:ta (Heikki). */
-const hubHrefEV = "/kokoelma/euroviisut";
+ *  /kokoelmat-sivulla julkaisukytkimen mukaan (lib/euroviisutJulkaisu.ts). Ei etusivun nostoa ennen UMK:ta (Heikki).
+ *  Vain Kokoelmat-puolella, EI NAV_MODESissa (Heikki 9.12.2026): kokoelma ei ole pelimuoto, vaikka sen hubissa on pelejä. */
 const NAV_EUROVIISUT: NavCollection = { slug: "euroviisut", label: "Euroviisut", color: "#FB7185" };
 
 export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
@@ -89,16 +89,7 @@ export const NAV_MODES: NavMode[] = aakkosin([
   /* Kumpi? ja Junankuljettaja (Heikki 22.11.2026): ylävalikkoon ja alatunnisteeseen. Kuvaus = etusivun pelikortin rivi. */
   { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, vain toinen on oikein", color: "#F0A24B" },
   { href: "/peli/junankuljettaja", label: "Junankuljettaja", desc: "Järjestä asemat radan varrelle lähdöstä määränpäähän", color: "#4ADE80" },
-  /* Euroviisut (Heikki 9.12.2026): pelikokoelma (Kumpi?, Järjestä, Mikä maa?, Kaksi totta, yksi tarua ja visat), joten
-     myös Pelimuodot-valikkoon ja alatunnisteen Pelimuodot-sarakkeeseen. Haku ja /kokoelmat näyttävät sen kerran
-     (kokoelmana), ks. NAV_MODES_ILMAN_KOKOELMIA. */
-  ...(EUROVIISUT_JULKAISTU
-    ? [{ href: hubHrefEV, label: "Euroviisut", desc: "Euroviisupelejä ja -visoja Waterloosta Cha Cha Chahan", color: "#FB7185" }]
-    : []),
 ]);
-
-/** Pelimuodot ilman kokoelmasivuja (Euroviisut): haku ja /kokoelmat listaavat kokoelman jo kokoelmana. */
-export const NAV_MODES_ILMAN_KOKOELMIA = NAV_MODES.filter((m) => !m.href.startsWith("/kokoelma/") || m.href === "/kokoelma/kuvavisat");
 
 export const hubHref = (slug: string) => `/kokoelma/${slug}`;
 /** Kokoelman osoite navigaatiossa: oma href (Lasten visat) tai /kokoelma/<slug>. */

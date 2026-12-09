@@ -10,7 +10,7 @@ import HubHero from "@/components/tn20/korttirivi/HubHero";
 import HubRivit, { type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getCounts } from "@/lib/kokoelmaMaarat";
-import { NAV_COLLECTIONS, NAV_MODES_ILMAN_KOKOELMIA, navHref } from "@/lib/nav";
+import { NAV_COLLECTIONS, NAV_MODES, navHref } from "@/lib/nav";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 
@@ -60,7 +60,7 @@ export default async function KokoelmatPage() {
     const n = counts[c.slug] ?? 0;
     return { href: navHref(c), kuva: `/20/rivi/kokoelma-${c.slug}.webp`, kuvaton: c.label, nimi: c.label, rivi: n > 0 ? `${n} visaa` : null };
   });
-  const pelimuodot: RiviKortti[] = [...NAV_MODES_ILMAN_KOKOELMIA].sort((a, b) => etusivunPaikka(a.href) - etusivunPaikka(b.href)).map((m) => ({
+  const pelimuodot: RiviKortti[] = [...NAV_MODES].sort((a, b) => etusivunPaikka(a.href) - etusivunPaikka(b.href)).map((m) => ({
     href: m.href, kuva: PELIMUOTOKUVAT[m.href]?.kuva ?? null, sovitus: PELIMUOTOKUVAT[m.href]?.sovitus, kuvaton: m.label, nimi: m.label, rivi: m.desc,
   }));
 
