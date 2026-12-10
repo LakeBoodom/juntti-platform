@@ -34,6 +34,9 @@ const VUOSI_ATTR = new Set([
   "eu_join_year", "nato_join_year",
   // Euroviisujen edustus- ja voittovuosi (Heikki 28.11.2026).
   "esc_year", "esc_win_year",
+  // Nostalgian tv-sarjojen ja elokuvien vuodet (puuttuivat 9.12.2026: kortilla näkyi "1 987") sekä yritysten, keksintöjen
+  // ja kirjojen vuodet (Heikki 10.12.2026).
+  "tv_start_year", "film_year", "company_founded", "invention_year", "book_year",
 ]);
 
 /** "Kumpi heistä on pelannut enemmän [Liiga-otteluita]?" → osat. Paikkamerkit täytetään ennen jakoa. */
@@ -183,6 +186,8 @@ function nayttoarvo(e: KEnt, s: Spec): string {
   // Maan korkein kohta: kannan näyttöarvossa on huipun nimi ("Qullai Ismoili Somonī, 7 495 m"), joka ei mahdu korttiin.
   // Kortille korkeus, huipun nimi faktalauseeseen ({apvm} = text_value).
   if (s.key === "country_highpoint") return siistiArvo(`${Math.round(v)} m`, s.key);
+  // Huippunopeus: kannan näyttöarvossa voi olla selite ("tavallisesti noin 40 km/h, enintään 72 km/h"), kortille luku.
+  if (s.key === "speed_kmh") return `${fiLuku(v)}\u00a0km/h`;
   if (!s.seura && e.d[s.key]) return siistiArvo(e.d[s.key], s.key);
   if (VUOSI_ATTR.has(s.key)) return String(Math.round(v));
   return fiLuku(v);
@@ -663,10 +668,21 @@ export type Sekoitus = {
   ryhmaMaara: Map<string, number>;
 };
 
+/** Teema Yleistiedon osana: pooliin lisäksi Teema.yleinen-rajaus ja arvontaan Teema.yleinenRyhma. */
+function yleisversio(t: Teema): Teema {
+  const y = t.yleinen;
+  const ryhma = t.yleinenRyhma ?? t.ryhma;
+  if (!y || t.pooli.tapa !== "kind") return { ...t, ryhma };
+  const r = t.pooli.rajaus;
+  return { ...t, ryhma, pooli: { ...t.pooli, rajaus: (e) => y(e) && (!r || r(e)) } };
+}
+
 export function uusiSekoitus(data: KumpiData, teema: Teema, siemen: string): Sekoitus {
   const osat = (teema.osat ?? [])
     .map((slug) => mikaTahansaTeema(slug))
     .filter((t): t is Teema => !!t && !t.osat)
+    // Yleistiedossa (myös Päivän Kumpi? ja Putki) vain teeman tunnetuimmat kohteet (Teema.yleinen).
+    .map((t) => (teema.slug === "yleistieto" ? yleisversio(t) : t))
     .map((t) => {
       const ctx = uusiKonteksti(data, t, `${siemen}-${t.slug}`);
       const specit = teemanSpecit(ctx);

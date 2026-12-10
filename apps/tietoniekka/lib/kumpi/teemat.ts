@@ -14,7 +14,8 @@ export const SM_SARJAT = ["korisliiga", "lentopallo-mestaruusliiga", "superpesis
  *  joki menee oikeaan teemaan tagin perusteella, ilman nimilistaa. */
 export const suomenVesi = (e: KEnt) => e.tags.includes("suomi");
 
-export type Ryhma = "yleistieto" | "jaakiekko" | "urheilu" | "suomi" | "luonto" | "maailma" | "ihmiset" | "historia" | "viihde";
+export type Ryhma = "yleistieto" | "jaakiekko" | "urheilu" | "suomi" | "luonto" | "maailma" | "ihmiset" | "historia" | "viihde"
+  | "talous" | "tiede" | "kulttuuri";
 
 /** Hubin ryhmäjärjestys (Heikki 20.11.2026): jääkiekko ei alussa, jotta hubi ei näytä jääkiekkopeliltä. */
 export const RYHMAT: Array<{ avain: Ryhma; nimi: string }> = [
@@ -29,6 +30,11 @@ export const RYHMAT: Array<{ avain: Ryhma; nimi: string }> = [
   { avain: "historia", nimi: "Historia" },
   /* Viihde (Heikki 24.11.2026): ensimmäisenä teemana Musiikki. */
   { avain: "viihde", nimi: "Viihde" },
+  /* Talous, Tiede ja Kulttuuri (Cowork 6.12.2026, Heikki 10.12.2026): yritysten perustamis-, keksintöjen ja kirjojen
+     ilmestymisvuodet. */
+  { avain: "talous", nimi: "Talous" },
+  { avain: "tiede", nimi: "Tiede" },
+  { avain: "kulttuuri", nimi: "Kulttuuri" },
 ];
 
 /** Hubin rivikuvat (288 × 216, scripts/rivikuvat.py): sivuston omia kopioita, krediitit jo /kuvien-lahteet-sivulla. */
@@ -48,6 +54,10 @@ export const KUVAUKSET: Record<string, string> = {
   nostalgia: "Kotimaiset tv-sarjat, elokuvat, euroviisut ja tapahtumat 1960–2005",
   historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
   "suomen-historia": "Sodat, politiikka, kulttuuri ja urheilu Suomen historiasta",
+  talous: "Suomalaisten ja maailman yritysten perustamisvuodet",
+  "suomalaiset-yritykset": "Suomalaisten yritysten perustamisvuodet",
+  tiede: "Keksintöjen ja läpimurtojen vuodet",
+  kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
 };
 
 /* Heikki 22.11.2026: Liiga ja Oma seura Liigan otteluvalokuviin (Manse- ja Satakunnan derby), Barkov Suomikiekon
@@ -72,6 +82,14 @@ export const RIVIKUVAT: Record<string, string> = {
   nostalgia: "/20/rivi/kumpi-nostalgia.webp",
   // Svinhufvudin senaatti 1917 (krediitti rivillä suomen-itsenaistyminen-visa).
   "suomen-historia": "/20/rivi/kumpi-suomen-historia.webp",
+  // Nokia 9000 Communicator (krediitti rivillä suomi-maailmalle-modernin-suomen-nousu).
+  talous: "/20/rivi/kumpi-talous.webp",
+  // Iittalan lasitehdas 1950-luvulla (krediitti rivillä suomalainen-design-tunnetko-klassikot).
+  "suomalaiset-yritykset": "/20/rivi/kumpi-suomalaiset-yritykset.webp",
+  // Sama kuin Teknologian ensimmäiset hetket -visan kuva (puhelin, lennätin ja lentokone).
+  tiede: "/20/rivi/kumpi-tiede.webp",
+  // Sama kuin Tunnetko suomalaiset kirjailijat -visan kuva (kirjahyllyt; krediitti visan rivillä).
+  kirjat: "/20/rivi/kumpi-kirjat.webp",
 };
 
 /** Jääkiekon jakauma kymmenen kysymyksen jaksossa (A2): 3 tilasto + 3 ura/seura + 2 saavutus + 2 tausta. */
@@ -136,7 +154,16 @@ export type Teema = {
   merkki?: string;
   /** false = teema näkyy (hubi, oma sivu, sivukartta) vain esikatselussa (Euroviisut ennen julkaisua). */
   julkaistu?: boolean;
+  /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi? ja Putki): vain tunnetuimmat kohteet. Teeman oma
+   *  kierros käyttää koko poolia. */
+  yleinen?: (e: KEnt) => boolean;
+  /** Ryhmä Yleistiedon arvonnassa, jos eri kuin hubin ryhmä. Yleistieto arpoo ensin ryhmän tasaisesti, joten Talous,
+   *  Tiede ja Kirjat jakavat yhden ryhmän paikan eivätkä vie kolmannesta Päivän Kumpi?:sta (Heikki 10.12.2026). */
+  yleinenRyhma?: Ryhma;
 };
+
+/** Tunnettuus 1–2 (1 = laajasti tunnettu, 3 = harvinaisempi). Puuttuva tunnettuus luetaan harvinaiseksi. */
+export const tunnettu = (e: KEnt) => (e.v.tunnettuus ?? 3) <= 2;
 
 /** Näkyykö teema: julkaistu tai esikatselu (VERCEL_ENV ≠ production). Kutsutaan vain palvelimella. */
 export const teemaNakyvissa = (t: Teema) => t.julkaistu !== false || process.env.VERCEL_ENV !== "production";
@@ -197,9 +224,11 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "luonto", nimi: "Luonto", ryhma: "luonto",
     pooli: { tapa: "kind", kinds: ["lake", "river", "park", "lighthouse", "fell", "species"], rajaus: (e) => (e.kind !== "lake" && e.kind !== "river") || suomenVesi(e) },
     // Eläimet (Cowork 20.11.2026): elinikä ja kanta verrataan vain saman mittarin lajien kesken (metric: pisin_todettu /
-    // tyypillinen, paria / yksilöä), ks. mittaritSopivat generaattorissa. Huippunopeus (4 lajia) jää pois.
+    // tyypillinen, paria / yksilöä), ks. mittaritSopivat generaattorissa. Huippunopeus (Cowork 6.12.2026, 42 lajia) samoin:
+    // metric juosten / uiden / lentaen / syoksyssa (asetettu 10.12.2026 display_valuen perusteella), joten valas ei kohtaa
+    // haukan syöksyä.
     attrs: ["area_km2", "river_length", "height_m", "park_area_km2", "park_founded", "park_visits", "lh_built", "lh_height_m",
-      "length_cm", "species_weight_kg", "lifespan_years", "wingspan_cm", "population_fi"],
+      "length_cm", "species_weight_kg", "lifespan_years", "wingspan_cm", "speed_kmh", "population_fi"],
   },
   {
     slug: "maailma", nimi: "Maailma", ryhma: "maailma",
@@ -258,6 +287,16 @@ export const PERUSTEEMAT: Teema[] = [
     attrs: ["tv_start_year", "film_year", "esc_year", "year"],
   },
   { slug: "politiikka", nimi: "Politiikka", ryhma: "ihmiset", pooli: { tapa: "kind", kinds: ["person"] }, attrs: ["mp_first_year", "mp_years", "pm_days", "pm_start", "pres_start"] },
+  /* Talous, Tiede ja Kirjat (Cowork 6.12.2026, YRITYKSET_KEKSINNOT_ELAIMET_KIRJAT; Heikki 10.12.2026): vuosivertailut,
+     saman vuoden pareja ei synny (generate: ei tasapelejä). Yleistiedossa vain tunnettuus 1–2; oma kierros koko pooli.
+     Suomalaiset yritykset tagilla "suomalainen" (kirjoja ja keksintöjä on Suomesta liian vähän omaksi kierrokseksi). */
+  { slug: "talous", nimi: "Talous", ryhma: "talous", pooli: { tapa: "kind", kinds: ["company"] }, attrs: ["company_founded"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  {
+    slug: "suomalaiset-yritykset", nimi: "Suomalaiset yritykset", ryhma: "talous",
+    pooli: { tapa: "kind", kinds: ["company"], rajaus: (e) => e.tags.includes("suomalainen") }, attrs: ["company_founded"],
+  },
+  { slug: "tiede", nimi: "Tiede", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["invention"] }, attrs: ["invention_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"] }, attrs: ["book_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
 ];
 
 
@@ -266,7 +305,8 @@ const sekoitus = (slug: string, nimi: string, ryhma: Ryhma, osat: string[]): Tee
 });
 
 /** Yleistiedon osat: kaikki perusteemat. Jääkiekkoa enintään 2/10 ja kustakin muusta ryhmästä enintään 3/10. */
-export const YLEISTIETO_OSAT = ["suomi", "luonto", "maailma", "tunnetut-suomalaiset", "politiikka", "olympiavoittajat", "f1", "suomikiekon-legendat", "liiga-pelaajat", "liiga-seurat", "historia"];
+export const YLEISTIETO_OSAT = ["suomi", "luonto", "maailma", "tunnetut-suomalaiset", "politiikka", "olympiavoittajat", "f1", "suomikiekon-legendat", "liiga-pelaajat", "liiga-seurat", "historia",
+  "talous", "tiede", "kirjat"];
 
 /** Hubin seitsemän riviä (Heikki 20.11.2026) + Oma seura. Järjestys hubissa tulee RYHMAT-listasta. */
 export const TEEMAT: Teema[] = [
@@ -284,6 +324,10 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
   PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
   PERUSTEEMAT.find((t) => t.slug === "nostalgia")!,
+  PERUSTEEMAT.find((t) => t.slug === "talous")!,
+  PERUSTEEMAT.find((t) => t.slug === "suomalaiset-yritykset")!,
+  PERUSTEEMAT.find((t) => t.slug === "tiede")!,
+  PERUSTEEMAT.find((t) => t.slug === "kirjat")!,
 ];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */
