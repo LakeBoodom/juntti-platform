@@ -1252,7 +1252,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                   href: r.href ?? `/peli?quiz_id=${r.id}`,
                   kuva: r.kuva ?? null,
                   kuvaPos: r.kuvaPos,
-                  ala: i === 0 ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
+                  /* Nostalgian ehdotukset arvotaan koko kokoelmasta (lib/related.ts), joten ei "Samasta aiheesta" (Heikki 10.12.). */
+                  ala: i === 0 && quiz.hubHref !== "/kokoelma/nostalgia" ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
                 })),
               ]}
               pelaaUudelleen={vk ? null : restart}
