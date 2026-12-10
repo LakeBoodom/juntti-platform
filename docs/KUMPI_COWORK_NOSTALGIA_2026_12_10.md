@@ -88,7 +88,7 @@ Pikku Kakkonen -visan ohjelmat jäävät pois.
   - `tags`: `{kotimainen, nostalgia, tv-sarja}`
   - Attribuutti `tv_start_year`. Lisäksi `tv_channel` (`display_value`, esim. "Yle TV1" tai "MTV3"), jos se on
     tiedossa.
-- Kaikille kohteille lisätään `tunnettuus` (1–3, toimituksellinen arvio: 3 = melkein kaikki muistavat, 1 = harva
+- Kaikille kohteille lisätään `tunnettuus` (1–3, toimituksellinen arvio: 1 = melkein kaikki muistavat, 3 = harva
   muistaa). Lähteeksi kirjataan "Tietoniekan toimituksellinen luokitus 1–3 (pvm)".
 - Jokaisessa vuosiattribuutissa on `source` (lähteen nimi tai URL ja hakupäivä), `verified_at = current_date` ja
   `volatility = 'stable'`.
