@@ -30,6 +30,7 @@ import { tulosPakettiLinkki } from "@/lib/visapaketit";
 import { visanKoti, COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { type Learn } from "@/lib/learn";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
+import { henkiloKuva } from "@/lib/henkilokuvat";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import GameClient, { type GameQuiz } from "./GameClient";
@@ -840,6 +841,17 @@ export default async function Peli20({
   const relatedRows = ((relatedRes.data ?? []) as RelatedRow[]).filter((r) => !paikkaIdt.has(r.id));
   const relHref = (r: RelatedRow) =>
     visaHref(r);
+  /* Henkilövisan ristiinnostokortin kuva (Heikki 10.12.2026: Spede ja Loiri ilman kuvaa): henkilövisalla ei ole
+     hero_imagea, joten kuva tulee celebrities-riviltä omana kopiona (henkiloKuva), kuten kokoelmasivuilla. */
+  const henkiloIdt = relatedRows.slice(0, 3).filter((r) => r.collection === "tunnetut-henkilot" && !r.hero_image).map((r) => r.id);
+  const relHenkiloKuvat = new Map<string, string>();
+  if (henkiloIdt.length) {
+    const { data } = await sb.from("celebrities").select("trivia_quiz_id, image_url").in("trivia_quiz_id", henkiloIdt);
+    for (const c of (data ?? []) as Array<{ trivia_quiz_id: string | null; image_url: string | null }>) {
+      const k = henkiloKuva(c.image_url);
+      if (c.trivia_quiz_id && k) relHenkiloKuvat.set(c.trivia_quiz_id, k);
+    }
+  }
 
   const game: GameQuiz = {
     id: quiz.id,
@@ -911,7 +923,9 @@ export default async function Peli20({
       href: relHref(r),
       ika: r.target_age ?? null,
       ...visanKorttikuva(r),
-      kokoelma: COLLECTION_LABEL[r.collection ?? ""] ?? undefined,
+      ...(relHenkiloKuvat.has(r.id) ? { kuva: relHenkiloKuvat.get(r.id)!, kuvaPos: "50% 15%" } : {}),
+      /* Nostalgian visa ehdottaa vain Nostalgiaa: kortin alarivi kokoelman nimi, ei visan oma kokoelma (Heikki 10.12.). */
+      kokoelma: resolved.key === "nostalgia" ? resolved.label : COLLECTION_LABEL[r.collection ?? ""] ?? undefined,
     })),
   };
 
