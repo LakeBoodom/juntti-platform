@@ -16,6 +16,7 @@ import { TIEDE_ACCENT, TIEDE_HERO } from "@/lib/tiede";
 import { KAUPUNGIT_HERO_IMG } from "@/lib/kaupungit";
 import { JK_HERO, JK_ACCENT } from "@/lib/jaakiekko";
 import { JP_HERO } from "@/lib/jalkapallo";
+import { NOSTALGIA_TAGI, nostalgiaNakyvissa } from "@/lib/nostalgiaJulkaisu";
 
 export const COLLECTION_ACCENT: Record<string, string> = {
   tv: "#FF3D9E",
@@ -76,6 +77,14 @@ export function resolveCollection(q: { collection: string | null; category: stri
     bg: COLLECTION_BG[collection] ?? "/20/hero-mikko-laura.webp",
     accent: COLLECTION_ACCENT[collection] ?? "#E8A320",
   };
+}
+
+/** Pelisivun kotikokoelma (Heikki 10.12.2026): Nostalgia-tagin visan paluulinkki, "Pelaa seuraavaksi" ja ristiinnostot
+ *  tulevat Nostalgiasta, kun kokoelma on näkyvissä (tuotannossa vasta julkaisun jälkeen). Muuten resolveCollection. */
+export function visanKoti(q: { collection: string | null; category: string | null; genre: string | null; section_tags?: string[] | null }): Resolved {
+  if (q.section_tags?.includes(NOSTALGIA_TAGI) && nostalgiaNakyvissa())
+    return { key: "nostalgia", label: "Nostalgia", hub: "/kokoelma/nostalgia", bg: "/20/nostalgia/hero.webp", accent: "#F0A24B" };
+  return resolveCollection(q);
 }
 
 export const COLLECTION_BG: Record<string, string> = {

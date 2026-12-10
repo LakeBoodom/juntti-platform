@@ -69,6 +69,7 @@ export function kokoelmanJoukko(q: Kysely, r: Pick<Resolved, "key">, collection:
     : r.key === "jaakiekko" ? q.or("category.eq.jaakiekko,genre.eq.jaakiekko")
     : r.key === "jalkapallo" ? q.eq("genre", "jalkapallo")
     : r.key === "vaalit" ? q.eq("category", "politiikka")
+    : r.key === "nostalgia" ? q.contains("section_tags", ["nostalgia"])
     : r.key === "yleistieto" ? q.eq("collection", "yleistieto").neq("category", "kaupungit").neq("category", "ruoka-juoma")
     : q.eq("collection", collection ?? r.key);
 }
@@ -124,6 +125,12 @@ export async function haeRistiinnostot(
   }
 
   const eiJuhlia = (q: Kysely) => (quiz.collection === "juhlat" ? q : q.neq("collection", "juhlat"));
+  /* Nostalgia (10.12.2026): vain saman kokoelman visat, ei genreä eikä naapureita (Heikki: "saman kokoelman pelejä"). */
+  if (resolved.key === "nostalgia") {
+    const { data } = await kokoelmanJoukko(pohja(sb, ohita), resolved, null);
+    k.lisaa(data as RelatedRow[]);
+    return k.valitut;
+  }
   if (quiz.genre) {
     const { data } = await eiJuhlia(pohja(sb, ohita).eq("genre", quiz.genre));
     k.lisaa(data as RelatedRow[]);

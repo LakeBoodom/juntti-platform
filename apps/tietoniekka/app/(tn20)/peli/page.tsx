@@ -27,7 +27,7 @@ import { urheiluImg } from "@/lib/urheilu";
 import { maantietoImg } from "@/lib/maantieto";
 import { KAUPUNGIT } from "@/lib/kaupungit";
 import { tulosPakettiLinkki } from "@/lib/visapaketit";
-import { resolveCollection, COLLECTION_LABEL } from "@/lib/visanKokoelma";
+import { visanKoti, COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { type Learn } from "@/lib/learn";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
@@ -713,7 +713,8 @@ export default async function Peli20({
   if (!quiz) notFound();
   const kysymysAsiakas = (luonnosVisa && luonnos ? luonnos : sb) as typeof sb;
 
-  const resolved = resolveCollection(quiz);
+  /* Nostalgia-tagin visa: koti Nostalgia (paluulinkki, ristiinnostot), Heikki 10.12.2026. */
+  const resolved = visanKoti(quiz);
   /* Ristiinnostot (SEO-erä A3): portaittainen, satunnaistettu haku — ks. lib/related.ts. */
   const pakettiLinkki = tulosPakettiLinkki(quiz.section_tags);
   const [{ data: qs }, genreRes, relatedRes, celebRes, mukana, paikka] = await Promise.all([
@@ -768,7 +769,8 @@ export default async function Peli20({
   const celeb = (celebRes.data ?? null) as unknown as { name: string; role: string | null; image_url: string | null; wikipedia_url?: string | null; nimi_elatiivi?: string | null; laji?: string | null; ryhma?: string | null; politiikka_roolit?: string[] | null; death_date?: string | null } | null;
   /* "Pelaa seuraavaksi" (toteutusbrief 8.11.2026): pilotti kaikki urheilu (Heikki 9.11.) ja kaikki henkilövisat (11.11.).
      Muut visat: null → ennallaan. */
-  const seuraavaksi = await haeSeuraavat(sb, {
+  /* Nostalgian visoissa ei pilottia: ehdotukset tulevat Nostalgia-kokoelmasta (ristiinnostot), Heikki 10.12.2026. */
+  const seuraavaksi = resolved.key === "nostalgia" ? null : await haeSeuraavat(sb, {
     id: quiz.id, slug: quiz.slug, title: quiz.title, display_title: quiz.display_title,
     collection: quiz.collection, category: quiz.category, genre: quiz.genre, subcollection: quiz.subcollection ?? null,
     paikkakunnat: quiz.paikkakunnat ?? null, henkilonLaji: isPerson ? celeb?.laji ?? null : null,

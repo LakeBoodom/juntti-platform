@@ -47,6 +47,8 @@ export type Kokoelma = {
   hero: { image: string; focalX?: number; focalY?: number; alt: string };
   /** Heron Pelaa-napin kohde: ensikävijälle suosituin, palaavalle seuraava pelaamaton. */
   cta: "suosituin" | "seuraava" | "arvo";
+  /** Heron napin kiinteä ensikävijän visa (slug) päivän noston sijaan (Nostalgia: Markka-ajan Suomi, Heikki 10.12.2026). */
+  ctaVisa?: string;
   /** V3-otsikko ja osion lopun "↑ <nimi>" -linkki. */
   osiotNimi: string;
   sections: KokoelmaOsio[];

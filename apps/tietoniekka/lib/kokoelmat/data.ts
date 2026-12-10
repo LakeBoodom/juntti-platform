@@ -183,11 +183,13 @@ function paivanNosto<T extends { id: string; kuva?: string | null }>(slug: strin
 /** Osiot, korttianatomia (S1), katkaisu (S2) ja hero/V6/V7-data kohteista. */
 function kokoa(k: Kokoelma, kohteet: UlkoinenKohde[], maarat: Record<string, number>, auki: string[] = []): RunkoData {
   const nahty = new Set<string>();
-  /* Osion jäsenyys: tagi tai nimetty visa, kokoelmarajaus (Nostalgia) ja pois-lista. */
-  const jasen = (s: KokoelmaOsio, r: UlkoinenKohde) =>
-    ((s.tagit ?? [s.slug]).some((t) => r.tagit.includes(t)) || !!(r.visa.slug && s.visat?.includes(r.visa.slug))) &&
-    (!s.kokoelmat || s.kokoelmat.includes(r.kokoelma ?? "")) &&
-    !(r.visa.slug && s.pois?.includes(r.visa.slug));
+  /* Osion jäsenyys: pois-lista ensin, nimetty visa aina (myös kokoelmarajauksen ohi: Nostalgian Pikku Kakkonen
+     Näin me elimme -osioon, Heikki 10.12.2026), muuten tagi ja kokoelmarajaus (Nostalgia). */
+  const jasen = (s: KokoelmaOsio, r: UlkoinenKohde) => {
+    if (r.visa.slug && s.pois?.includes(r.visa.slug)) return false;
+    if (r.visa.slug && s.visat?.includes(r.visa.slug)) return true;
+    return (s.tagit ?? [s.slug]).some((t) => r.tagit.includes(t)) && (!s.kokoelmat || s.kokoelmat.includes(r.kokoelma ?? ""));
+  };
   /* Pienet osiot yhteen (Nostalgia 9.12.2026): osiot, joissa on 1..min-1 visaa, yhdistetään viimeiseksi osioksi. */
   let osioLista = k.sections;
   if (k.pienetOsiotYhteen) {
@@ -243,7 +245,7 @@ function kokoa(k: Kokoelma, kohteet: UlkoinenKohde[], maarat: Record<string, num
 
   const kaikki = osiot.flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]);
   const uniikit = [...new Map(kaikki.map((v) => [v.id, v])).values()];
-  const top = paivanNosto(k.slug, uniikit);
+  const top = (k.ctaVisa ? uniikit.find((v) => v.slug === k.ctaVisa) : undefined) ?? paivanNosto(k.slug, uniikit);
 
   return {
     k,

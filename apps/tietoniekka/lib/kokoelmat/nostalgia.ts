@@ -25,17 +25,22 @@ export const NOSTALGIA: Kokoelma = {
      150 px:n kaistalle: televisio, levysoitin ja seteli. */
   hero: { image: "/20/nostalgia/hero.webp", focalX: 0.42, focalY: 0.55, alt: "Puhelin, televisio, levysoitin, kasetit, markkaseteli ja valokuva-albumi senkin päällä" },
   cta: "suosituin",
+  /* Heikki 10.12.2026: henkilövisa ei ole hyvä intro → ensikävijän nappi aina Markka-ajan Suomeen. */
+  ctaVisa: "markka-ajan-suomi",
   osiotNimi: "Osiot",
   sections: [
-    /* Heikki 9.12.2026: Arki ja aikakaudet ensimmäiseksi (sivuston helmet), käsin järjestettynä; vuosikymmenvisat perään. */
+    /* Heikki 9.12.2026: arjen visat ensimmäiseksi (sivuston helmet), käsin järjestettynä; vuosikymmenvisat perään.
+       10.12.2026: nimi "Näin me elimme" ja Pikku Kakkonen (tv-kokoelman visa) tähän osioon mainosklassikoiden jälkeen. */
     {
-      slug: "nostalgia-arki", title: "Arki ja aikakaudet", tagit: T, kokoelmat: ["historia"],
+      slug: "nostalgia-arki", title: "Näin me elimme", tagit: T, kokoelmat: ["historia"],
+      visat: ["pikku-kakkonen-ja-lapsuuden-tv"],
       jarjestys: [
         "kadonnut-suomi-arjen-muistot", "kekkosen-suomi-kylma-sota-idansuhteet", "lapsuuden-herkut", "markka-ajan-suomi",
-        "suomi-ennen-vanhaan-arjen-historia", "suomalaiset-mainosklassikot", "suomi-1980-luvulla", "90-luvun-suomi-arki-ja-ilmiot",
+        "suomi-ennen-vanhaan-arjen-historia", "suomalaiset-mainosklassikot", "pikku-kakkonen-ja-lapsuuden-tv",
+        "suomi-1980-luvulla", "90-luvun-suomi-arki-ja-ilmiot",
       ],
     },
-    { slug: "nostalgia-tv", title: "Tv ja viihde", tagit: T, kokoelmat: ["tv"] },
+    { slug: "nostalgia-tv", title: "Tv ja viihde", tagit: T, kokoelmat: ["tv"], pois: ["pikku-kakkonen-ja-lapsuuden-tv"] },
     { slug: "nostalgia-musiikki", title: "Musiikki", tagit: T, kokoelmat: ["musiikki"] },
     { slug: "nostalgia-tahdet", title: "Tähdet", tagit: T, kokoelmat: ["tunnetut-henkilot"] },
     { slug: "nostalgia-elokuvat", title: "Elokuvat", tagit: T, kokoelmat: ["elokuvat"] },
