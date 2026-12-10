@@ -170,6 +170,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     ...(lapsetNakyvissa() ? [u(LAPSET_SIVU, "weekly", 0.8)] : []),
     u("/kuvien-lahteet", "monthly", 0.2),
     u("/tietosuoja", "yearly", 0.2),
+    u("/yhteystiedot", "yearly", 0.3),
   ];
 
   const collectionPages = COLLECTION_HUBS.map((slug) =>

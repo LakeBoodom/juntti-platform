@@ -137,6 +137,7 @@ export const FOOTER_MODES = NAV_MODES.map((m) => ({ label: m.label, href: m.href
 export const FOOTER_SITE = [
   { label: "Tietosuoja", href: "/tietosuoja" },
   { label: "Kuvien lähteet", href: "/kuvien-lahteet" },
+  { label: "Ota yhteyttä", href: "/yhteystiedot" },
 ];
 
 export const FOOTER_INSTAGRAM = "https://www.instagram.com/tietoniekka/";
