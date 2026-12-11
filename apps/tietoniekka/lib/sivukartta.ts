@@ -61,7 +61,7 @@ export function myohaisin(...ajat: Muutos[]): Date | null {
   return paras;
 }
 
-type Visa = { slug: string; updated_at: string | null; published_at: string | null; game_mode: string | null; collection: string | null; paikkakunnat: string[] | null };
+type Visa = { id: string; slug: string; updated_at: string | null; published_at: string | null; game_mode: string | null; collection: string | null; paikkakunnat: string[] | null };
 
 /** Julkaistut visat sivuittain (PostgREST palauttaa kerralla enintään 1000 riviä). */
 async function haeVisat(): Promise<Visa[]> {
@@ -72,7 +72,7 @@ async function haeVisat(): Promise<Visa[]> {
   for (let alku = 0; alku < 100_000; alku += 1000) {
     let q = sb
       .from("quizzes")
-      .select("slug, updated_at, published_at, game_mode, collection, paikkakunnat" as never)
+      .select("id, slug, updated_at, published_at, game_mode, collection, paikkakunnat" as never)
       .eq("status", "published")
       .not("slug", "is", null);
     if (siteId) q = q.eq("site_id", siteId);
@@ -184,7 +184,9 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
 
   /* Visasivut /visa/<slug>. Megoilla ei ole /visa/-sivua (404); niiden indeksoitava osoite on pelkkä /peli?mega=<slug>
      (Heikki 14.11.2026: megat haussa, 15.11.2026: megat sivukarttaan). Muita /peli?…-osoitteita ei ole koskaan täällä. */
-  const quizPages = tavalliset.map((q) => u(`/visa/${q.slug}`, "monthly", 0.7, q.updated_at));
+  /* Henkilövisat pois (brief 11.12.2026): niiden /visa/<slug> ohjaa henkilösivulle, joka on sivukartassa alempana. */
+  const henkilovisat = new Set(henkilot.flatMap((h) => (h.trivia_quiz_id ? [h.trivia_quiz_id] : [])));
+  const quizPages = tavalliset.filter((q) => !henkilovisat.has(q.id)).map((q) => u(`/visa/${q.slug}`, "monthly", 0.7, q.updated_at));
   const megaPages = megat.map((q) => u(`/peli?mega=${encodeURIComponent(q.slug)}`, "monthly", 0.6, q.updated_at));
 
   // Henkilöhakemisto, synttärikuukaudet ja henkilösivut (erä B3; ryhmä- ja lajisivut poistuivat 25.10.2026).

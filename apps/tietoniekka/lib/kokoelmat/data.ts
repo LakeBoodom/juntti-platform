@@ -1,7 +1,7 @@
 // KOKOELMARUNKO — datakerros (runko §1 + §3, 19.10.2026). Hakee kokoelman visat, jakaa ne osioihin
 // tagista (S3) ja laskee korttianatomian (S1) sekä katkaisun (S2). Komponentit vain piirtävät.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase } from "@/lib/supabase";
-import { visaHref } from "@/lib/visaHref";
 import { getCounts } from "@/lib/kokoelmaMaarat";
 import { kokoelmanPelimuodot, type Pelimuoto } from "@/lib/pelimuodot";
 import { naapurit, type KokoelmaKortti } from "./rekisteri";
@@ -133,6 +133,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
   maarat.euroviisut = euro.maara;
   const auki = [...(euro.auki ? ["euroviisut"] : []), ...(nostalgiaNakyvissa() ? ["nostalgia"] : [])];
 
+  const hv = await haeHenkiloVisat();
   const visa = (r: Rivi): RunkoVisa => {
     const kuva0 = (r.slug && k.korttikuva?.(r.slug)) || r.hero_image || henkiloKuvat.get(r.id) || null;
     const kuva = kuva0 && k.kuvaKevyt ? k.kuvaKevyt(kuva0) : kuva0;
@@ -144,7 +145,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
       id: r.id,
       slug: r.slug ?? "",
       nimi: r.display_title ?? r.title,
-      href: visaHref(r),
+      href: visaTaiHenkiloHref(r, hv),
       kuva,
       kuvaPos: henkiloKuvat.has(r.id) && !r.hero_image
         ? "50% 22%"

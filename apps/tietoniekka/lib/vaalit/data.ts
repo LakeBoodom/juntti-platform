@@ -1,10 +1,10 @@
 // Vaalit ja politiikka -hub (Claude Design 5.10.2026, katselmus kierros 1). Kaikki luvut kannasta:
 // kansanedustajat (fact_attributes mp_sitting), vaalipiirit (vaalipiirit.seats_2023), poliitikot
 // (celebrities ryhmä poliitikot), visat (quiz_cards category politiikka + ristiinlistatut).
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase } from "../supabase";
 import { getSiteId } from "../queries";
 import { henkiloHref } from "../henkiloSlug";
-import { visaHref } from "../visaHref";
 import { resolveCollection } from "../visanKokoelma";
 import { VAALIPIIRI_GEOM } from "./geometria";
 
@@ -61,6 +61,7 @@ type Celeb = { id: string; name: string; role: string | null; image_url: string 
 type Kortti = { id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null; collection: string | null; category: string | null; genre: string | null; question_count: number | null };
 
 export async function haeVaalitHub(): Promise<VaalitHub> {
+  const hv = await haeHenkiloVisat();
   const sb = getSupabase();
   const siteId = await getSiteId();
   const tyhja: VaalitHub = { kansanedustajia: 0, tilanne: null, vaalipiirit: [], kasvot: [], omatVisat: [], ristiinVisat: [] };
@@ -163,7 +164,7 @@ export async function haeVaalitHub(): Promise<VaalitHub> {
     const r = resolveCollection(q);
     return {
       id: q.id,
-      href: visaHref(q),
+      href: visaTaiHenkiloHref(q, hv),
       otsikko: q.display_title ?? q.title,
       meta: q.question_count ? `${q.question_count} kysymystä` : "Visa",
       koti: r.key === "vaalit" ? null : r.label,

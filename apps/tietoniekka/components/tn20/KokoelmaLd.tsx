@@ -1,12 +1,12 @@
 // SEO-erä A9 (2.10.2026): kokoelmahubin CollectionPage + ItemList (visat /visa/<slug>-osoitteina).
 // Käyttäjälle näkymätön. Visajoukko sama kuin ristiinnostoissa (lib/related.ts kokoelmanJoukko).
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
 import { kokoelmanJoukko } from "@/lib/related";
 import { JsonLd, abs } from "@/lib/jsonLd";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { NAV_COLLECTIONS } from "@/lib/nav";
-import { visaHref } from "@/lib/visaHref";
 
 const ERIKOIS = new Set(["kaupungit", "tiede", "jaakiekko", "jalkapallo"]);
 
@@ -23,9 +23,9 @@ async function kohteet(avain: string): Promise<Kohde[]> {
   q = avain === "megavisat" ? q.eq("game_mode" as never, "mega") : kokoelmanJoukko(q.neq("game_mode" as never, "mega"), { key: avain }, ERIKOIS.has(avain) ? null : avain);
   /* Lasten visat (11.10.2026) kuuluvat vain /lapset-kokoelmaan, eivät Luonnon listaan. */
   if (avain === "luonto") q = q.not("target_age" as never, "in", "(4-7,8-12)");
-  const { data } = await q;
+  const [{ data }, hv] = await Promise.all([q, haeHenkiloVisat()]);
   return ((data ?? []) as unknown as Array<{ id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null; game_mode: string | null }>)
-    .map((r) => ({ name: r.display_title ?? r.title, url: visaHref(r) }));
+    .map((r) => ({ name: r.display_title ?? r.title, url: visaTaiHenkiloHref(r, hv) }));
 }
 
 export async function KokoelmaLd({ avain, nimi, polku }: { avain: string; nimi: string; polku: string }) {

@@ -29,10 +29,11 @@
   .tn20 .hs-vasen, .tn20 .hs-oikea { display: contents; }
   .tn20 .hs-paa { order: 1; }
   .tn20 .hub-fakta { order: 2; }
-  .tn20 .hub-hylly { order: 3; }
-  .tn20 .hs-esittely { order: 4; }
-  .tn20 .hub-lyhyesti { order: 5; }
-  .tn20 .hub-muista { order: 6; }
+  .tn20 .hs-visanosto { order: 3; } /* visanosto heti ikärivin alle (brief 11.12.2026) */
+  .tn20 .hub-hylly { order: 4; }
+  .tn20 .hs-esittely { order: 5; }
+  .tn20 .hub-lyhyesti { order: 6; }
+  .tn20 .hub-muista { order: 7; }
 }
 .tn20 .hs-paa { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; align-items: end; }
 .tn20 .hs-muotokuva { margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -426,3 +427,49 @@
    negatiivinen marginaali (asettelu ei muutu), napeille min-height, karttapisteille ::before-alue. ── */
 .tn20 .hub-laatat-kaikki { display: inline-block; padding-block: 13.5px; margin-block: -13.5px; }
 .tn20 .hub-lahde a { padding-block: 13px; margin-block: -13px; }
+
+/* ── Visanosto (brief 11.12.2026) ─────────────────────────────────────
+   Visan ensimmäinen kysymys ja neljä vaihtoehtoa linkkeinä (components/tn20/hub/VisaNosto.tsx). Henkilövisan meripihka-
+   aksentti kuten hyllyn visakortissa; lime jää pelien CTA:ille (vaihtoehdot eivät ole CTA). Kysymys virkekirjaimin
+   (pelinäkymän tapaan, ei versaalia), joten teksti rivittyy sanaväleistä eikä tarvitse pisimmän sanan kaavaa:
+   KORTTISÄÄNTÖ-mitattu 320–2450 px + WebKit 320–430 pisimmillä kysymyksillä ja vaihtoehdoilla, 0 ylivuotoa. */
+.tn20 .hs-visanosto {
+  display: flex; flex-direction: column; gap: 14px; padding: 20px; min-width: 0;
+  border: 1px solid #6b4a1e; border-radius: 18px;
+  background: linear-gradient(160deg, #2a1e0e 0%, #17120a 70%);
+}
+.tn20 .hs-visanosto-johdanto {
+  margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--hub-amber, #f0a24b); overflow-wrap: normal; word-break: keep-all;
+}
+.tn20 .hs-visanosto-kysymys {
+  margin: 0; font-family: var(--tn-font-body, inherit); font-weight: 800; font-size: 20px; line-height: 1.3;
+  color: var(--tn-text); text-wrap: pretty; overflow-wrap: break-word;
+}
+.tn20 .hs-visanosto-vaihtoehdot { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.tn20 .hs-visanosto-vaihtoehto {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border-radius: 12px;
+  border: 1px solid #4a3a22; background: rgba(255, 255, 255, 0.04); color: var(--tn-text);
+  font-size: 16px; font-weight: 700; line-height: 1.3; text-decoration: none;
+  transition: transform var(--dur-fast, 120ms) var(--ease-standard, ease), opacity var(--dur-fast, 120ms) var(--ease-standard, ease);
+}
+.tn20 .hs-visanosto-vaihtoehto:hover { border-color: var(--hub-amber, #f0a24b); background: rgba(240, 162, 75, 0.1); }
+.tn20 .hs-visanosto-vaihtoehto:active { transform: scale(0.98); }
+.tn20 .hs-visanosto-vaihtoehto:focus-visible, .tn20 .hs-visanosto-kaikki:focus-visible { outline: 2px solid var(--hub-amber-2, #f2c874); outline-offset: 2px; }
+.tn20 .hs-visanosto-kirjain {
+  flex: none; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  background: #3a2a14; color: var(--hub-amber-2, #f2c874); font-size: 14px; font-weight: 900;
+}
+.tn20 .hs-visanosto-teksti { min-width: 0; overflow-wrap: break-word; }
+.tn20 .hs-visanosto-kaikki {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-size: 15px; font-weight: 800; color: var(--hub-amber-2, #f2c874); text-decoration: none;
+}
+.tn20 .hs-visanosto-kaikki:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 600px) {
+  .tn20 .hs-visanosto-vaihtoehdot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .tn20 .hs-visanosto { padding: 26px; gap: 16px; }
+  .tn20 .hs-visanosto-kysymys { font-size: 24px; }
+}

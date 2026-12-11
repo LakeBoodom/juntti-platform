@@ -12,8 +12,8 @@
 // syntymävuoden mukaan) ja p2 = lajin peli → Ikäjärjestys · Urheilijat. Muut henkilöt: haeHenkiloille (alla, alat.ts).
 // Muistovisa (henkilö kuollut viimeisen vuoden aikana): paikassa 3 ei live-pistettä eikä pelikortin leikkisää riviä.
 // Lasten visat ja megavisat pois kuten lib/related.ts:ssä. Lähdevisa ei koskaan ehdokkaana.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { visaHref } from "@/lib/visaHref";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { PELIMUODOT, viikonKuvat, type Pelimuoto } from "@/lib/pelimuodot";
@@ -118,13 +118,13 @@ async function pelikerrat(sb: Sb, visat: Array<Pick<Rivi, "id" | "suosio_90pv">>
   return { kerrat: new Map(visat.map((v) => [v.id, v.suosio_90pv ?? 0])), lahde: "90pv" };
 }
 
-function visaEhdokas(v: Rivi & { henkilo: Henkilo | null; laji?: Laji }, porras: string, kuvaton?: string): Ehdokas {
+function visaEhdokas(hv: Map<string, string>, v: Rivi & { henkilo: Henkilo | null; laji?: Laji }, porras: string, kuvaton?: string): Ehdokas {
   const kuva = v.henkilo ? { kuva: v.henkilo.kuva, kuvaPos: "50% 22%" } : visanKorttikuva(v);
   return {
     tyyppi: "visa",
     id: v.id,
     nimi: v.display_title ?? v.title,
-    href: visaHref(v),
+    href: visaTaiHenkiloHref(v, hv),
     kuva: kuva.kuva,
     kuvaPos: kuva.kuvaPos,
     merkki: "Tietovisa",
@@ -219,6 +219,7 @@ export async function haeSeuraavat(sb: Sb, l: Lahde): Promise<Seuraavat | null> 
   const pilotti = onPilotissa(l);
   if (!pilotti) return null;
   const iso = l.testipaiva ?? helsinginPaiva().iso;
+  const hv = await haeHenkiloVisat();
   if (pilotti === "henkilot") return haeHenkiloille(sb, l, iso);
   const [kaikkiVisat, paiva] = await Promise.all([haeUrheiluvisat(sb), haePaiva(sb, iso, !!l.testipaiva)]);
   const lahdeVisa = kaikkiVisat.find((v) => v.id === l.id) ?? null;
@@ -274,18 +275,18 @@ export async function haeSeuraavat(sb: Sb, l: Lahde): Promise<Seuraavat | null> 
     ].filter(([, v]) => !kaytetty.has(v.id));
     const p1Hlot = jono.slice(0, 8).map(([por, v]) => {
       kaytetty.add(v.id);
-      return visaEhdokas(v, por);
+      return visaEhdokas(hv, v, por);
     });
     /* p2: lajin peli → Ikäjärjestys · Urheilijat (laajennus 11.11.) → saman aiheen seura- tai tapahtumavisa. */
     const ika = ikaEhdokas("urheilijat", "p2.ikajarjestys:urheilijat");
     p2 = [...peliEhdokkaat, ...(ika ? [ika] : [])];
-    if (p2.length < N) p2.push(...keraa(aihePortaat("p2"), kaytetty, N - p2.length).map(([por, v]) => visaEhdokas(v, nimea(por, v))));
-    const vara = keraa(aihePortaat("vara>p1"), kaytetty, 3).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
+    if (p2.length < N) p2.push(...keraa(aihePortaat("p2"), kaytetty, N - p2.length).map(([por, v]) => visaEhdokas(hv, v, nimea(por, v))));
+    const vara = keraa(aihePortaat("vara>p1"), kaytetty, 3).map(([por, v]) => visaEhdokas(hv, v, nimea(por, v)));
     p1 = [...p1Hlot, ...vara];
   } else {
     /* Seura-, sarja- ja tapahtumavisa: p1 saman lajin toinen visa; p2 peli, ilman peliä saman aiheen henkilö. */
-    p1 = keraa(aihePortaat("p1"), kaytetty, N).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
-    p2 = pelitJarj.length ? peliEhdokkaat : keraa(henkiloPortaat("p2"), kaytetty, N).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
+    p1 = keraa(aihePortaat("p1"), kaytetty, N).map(([por, v]) => visaEhdokas(hv, v, nimea(por, v)));
+    p2 = pelitJarj.length ? peliEhdokkaat : keraa(henkiloPortaat("p2"), kaytetty, N).map(([por, v]) => visaEhdokas(hv, v, nimea(por, v)));
   }
 
   /* p3 Tänään: liittyy lähteeseen = urheiluvisa samasta lajista (ei yleinen urheilu) tai yhteinen aihe. */
@@ -335,6 +336,7 @@ async function haeHenkilovisat(sb: Sb, kokoelmat: AlanKokoelma[]): Promise<{ hen
 }
 
 async function haeHenkiloille(sb: Sb, l: Lahde, iso: string): Promise<Seuraavat> {
+  const hv = await haeHenkiloVisat();
   const oma = ryhmaOf(l.henkilonRyhma, l.henkilonLaji);
   const ala = alaHenkilolle(oma, l.henkilonLaji, l.henkilonRoolit ?? null);
   const [{ henkilot, aihevisat }, paiva] = await Promise.all([haeHenkilovisat(sb, ala.kokoelmat), haePaiva(sb, iso, !!l.testipaiva)]);
@@ -360,7 +362,7 @@ async function haeHenkiloille(sb: Sb, l: Lahde, iso: string): Promise<Seuraavat>
     if (p1.length >= 8) break;
     if (kaytetty.has(v.id)) continue;
     kaytetty.add(v.id);
-    p1.push(visaEhdokas(v, por, ryhmanNimi));
+    p1.push(visaEhdokas(hv, v, por, ryhmanNimi));
   }
 
   /* p2: alan peli → Ikäjärjestys omalla ryhmällä → alan aihevisa → Ikäjärjestys · Kaikki alat. */
@@ -375,7 +377,7 @@ async function haeHenkiloille(sb: Sb, l: Lahde, iso: string): Promise<Seuraavat>
   const p2Visat = aihe.slice(0, Math.max(0, N - p2.length));
   for (const v of p2Visat) {
     kaytetty.add(v.id);
-    p2.push(visaEhdokas(v, `p2.alan-visa:${v.collection}`, ryhmanNimi));
+    p2.push(visaEhdokas(hv, v, `p2.alan-visa:${v.collection}`, ryhmanNimi));
   }
   if (!omaIka) {
     const kaikki = ikaEhdokas(KAIKKI_ALAT, `p2.ikajarjestys:${KAIKKI_ALAT}`);
@@ -386,7 +388,7 @@ async function haeHenkiloille(sb: Sb, l: Lahde, iso: string): Promise<Seuraavat>
     if (p1.length >= 11) break;
     if (kaytetty.has(v.id)) continue;
     kaytetty.add(v.id);
-    p1.push(visaEhdokas(v, `vara>p1.alan-visa:${v.collection}`, ryhmanNimi));
+    p1.push(visaEhdokas(hv, v, `vara>p1.alan-visa:${v.collection}`, ryhmanNimi));
   }
 
   /* p3 Tänään: porras a = päivän visa tai sankari samasta ryhmästä tai alan kokoelmasta. */
