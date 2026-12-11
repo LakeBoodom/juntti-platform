@@ -55,7 +55,12 @@
   .tn20 .tn-es-foot-col--desk { display: none; }
   .tn20 .tn-es-foot-brand { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tn20 .tn-es-foot-brand .tn-es-foot-desc, .tn20 .tn-es-foot-brand .tn-es-foot-h { display: none; }
-  .tn20 .tn-es-foot-brand .tn-es-foot-ig { margin-top: 0; }
+  .tn20 .tn-es-foot-brand .tn-es-foot-ig { margin-top: 0; flex: none; }
+  /* 11.12.2026: 320 px:ssä logo (tn20.css:n 22 px ≈ 174 px) + väli 12 + Instagram 116 = 302 > 288 px → nappi työntyi
+     reunan yli ja sivu vieri sivuttain. Logo skaalautuu leveyden mukaan (320 px → ~18 px ≈ 142 px, 390 px → 22 px);
+     flex-wrap varmistaa, ettei leveämpi fontti (Safari) koskaan ylitä reunaa. */
+  .tn20 .tn-es-foot-brand { flex-wrap: wrap; }
+  .tn20 .tn-es-foot-brand .tn-es-foot-logo { font-size: clamp(17px, 5.6vw, 22px); }
   .tn20 .tn-es-foot-mob { display: flex; flex-direction: column; flex-basis: 100%; border-top: 1px solid #241e13; }
   .tn20 .tn-es-foot-det { border-bottom: 1px solid #241e13; }
   .tn20 .tn-es-foot-det summary {
