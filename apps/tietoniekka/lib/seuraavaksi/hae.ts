@@ -212,6 +212,14 @@ function keraa<T extends { id: string }>(portaat: Array<[string, T[]]>, kaytetty
   return ulos;
 }
 
+/** Paikka 3 (Heikki 11.12.2026: Darts-visan perään tuli rockbasistin synttärivisa): päivän ehdokas ensin vain, kun se liittyy
+ *  lähteeseen (porras a). Sen jälkeen saman aiheen varavisat ja vasta viimeisenä muut päivän ehdokkaat (b–e). Selain valitsee
+ *  ensimmäisen pelaamattoman, joten aiheeseen liittymätön Tänään-kortti näkyy vain, kun aiheen visat on pelattu. */
+function jarjestaP3(p3: Ehdokas[], vara: Ehdokas[]): Ehdokas[] {
+  const liittyva = (e: Ehdokas) => e.porras.startsWith("p3.tanaan:aihe");
+  return [...p3.filter(liittyva), ...vara, ...p3.filter((e) => !liittyva(e))];
+}
+
 const jaettu = (a: Aihe[], b: Aihe[]) => a.some((x) => b.some((y) => y.avain === x.avain));
 const aiheNimi = (lahde: Aihe[], v: Visa) => lahde.find((a) => v.aiheet.some((b) => b.avain === a.avain))?.avain ?? "";
 
@@ -286,7 +294,21 @@ export async function haeSeuraavat(sb: Sb, l: Lahde): Promise<Seuraavat | null> 
     /* Seura-, sarja- ja tapahtumavisa: p1 saman lajin toinen visa; p2 peli, ilman peliä saman aiheen henkilö. */
     p1 = keraa(aihePortaat("p1"), kaytetty, N).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
     p2 = pelitJarj.length ? peliEhdokkaat : keraa(henkiloPortaat("p2"), kaytetty, N).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
+    /* Ilman peliä ja lajin henkilöitä (Darts, Heikki 11.12.2026): saman lajin visat jaetaan paikoille 1 ja 2 vuorotellen,
+       jotta kumpikin näkyy (selain näyttää paikasta vain ensimmäisen pelaamattoman). */
+    if (!p2.length) {
+      const lajin = p1.filter((e) => !e.porras.startsWith("p1.urheilu"));
+      p2 = lajin.filter((_, i) => i % 2 === 1).map((e) => ({ ...e, porras: e.porras.replace(/^p1/, "p2") }));
+      p1 = p1.filter((e) => !p2.some((x) => x.id === e.id));
+    }
   }
+
+  /* p3:n vara ennen aiheeseen liittymätöntä Tänään-korttia: saman lajin visat ja henkilöt, sitten suosituimmat muut
+     urheiluvisat (90 pv). */
+  const lajinVara = keraa([...aihePortaat("p3").slice(0, 4), ...henkiloPortaat("p3")], kaytetty, 3).map(([por, v]) => visaEhdokas(v, nimea(por, v)));
+  const suosituimmat = muut.filter((v) => !kaytetty.has(v.id)).sort((a, b) => (b.suosio_90pv ?? 0) - (a.suosio_90pv ?? 0)).slice(0, 3);
+  for (const v of suosituimmat) kaytetty.add(v.id);
+  const p3Vara = [...lajinVara, ...suosituimmat.map((v) => visaEhdokas(v, "p3.urheilu-suosituin"))];
 
   /* p3 Tänään: liittyy lähteeseen = urheiluvisa samasta lajista (ei yleinen urheilu) tai yhteinen aihe. */
   const urheilu = new Map(visat.map((v) => [v.id, v]));
@@ -297,7 +319,7 @@ export async function haeSeuraavat(sb: Sb, l: Lahde): Promise<Seuraavat | null> 
   };
   const p3Kaytetty = new Set([...kaytetty].filter((id) => !varatut.has(id)));
   const p3raa = await tanaanEhdokkaat(sb, paiva, { liittyy }, p3Kaytetty, N).catch(() => [] as Ehdokas[]);
-  const p3 = henkilo && onMuistovisa(l.henkiloKuoli, iso) ? muistoP3(p3raa) : p3raa;
+  const p3 = jarjestaP3(henkilo && onMuistovisa(l.henkiloKuoli, iso) ? muistoP3(p3raa) : p3raa, p3Vara);
   return { pilotti: "urheilu", p1, p2, p3, lajiLinkki: laji.hub, lahde: l.slug ?? l.id };
 }
 
@@ -389,10 +411,25 @@ async function haeHenkiloille(sb: Sb, l: Lahde, iso: string): Promise<Seuraavat>
     p1.push(visaEhdokas(v, `vara>p1.alan-visa:${v.collection}`, ryhmanNimi));
   }
 
+  /* p3:n vara ennen aiheeseen liittymätöntä Tänään-korttia: ryhmän seuraavat henkilöt, sitten alan aihevisat. */
+  const p3Vara: Ehdokas[] = [];
+  for (const [por, v] of jono) {
+    if (p3Vara.length >= 3) break;
+    if (kaytetty.has(v.id)) continue;
+    kaytetty.add(v.id);
+    p3Vara.push(visaEhdokas(v, por.replace(/^p1/, "p3"), ryhmanNimi));
+  }
+  for (const v of aihevisat) {
+    if (p3Vara.length >= 5) break;
+    if (kaytetty.has(v.id)) continue;
+    kaytetty.add(v.id);
+    p3Vara.push(visaEhdokas(v, `p3.alan-visa:${v.collection}`, ryhmanNimi));
+  }
+
   /* p3 Tänään: porras a = päivän visa tai sankari samasta ryhmästä tai alan kokoelmasta. */
   const liittyvat = new Set([...ryhman.map((v) => v.id), ...aihevisat.map((v) => v.id)]);
   const p3Kaytetty = new Set([...kaytetty].filter((id) => !varatut.has(id)));
   const p3raa = await tanaanEhdokkaat(sb, paiva as Paiva, { liittyy: (id) => liittyvat.has(id) }, p3Kaytetty, N).catch(() => [] as Ehdokas[]);
-  const p3 = onMuistovisa(l.henkiloKuoli, iso) ? muistoP3(p3raa) : p3raa;
+  const p3 = jarjestaP3(onMuistovisa(l.henkiloKuoli, iso) ? muistoP3(p3raa) : p3raa, p3Vara);
   return { pilotti: "henkilot", p1, p2, p3, lajiLinkki: HENKILOT_HUB, lahde: l.slug ?? l.id };
 }
