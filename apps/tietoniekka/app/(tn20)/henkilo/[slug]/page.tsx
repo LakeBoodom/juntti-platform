@@ -11,6 +11,7 @@ import Crumbs from "@/components/tn20/Crumbs";
 import FaktaRivi from "@/components/tn20/hub/FaktaRivi";
 import Lyhyesti from "@/components/tn20/hub/Lyhyesti";
 import PeliHylly, { type HyllyPeli } from "@/components/tn20/hub/PeliHylly";
+import VisaNosto from "@/components/tn20/hub/VisaNosto";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import SukulaisLaatat from "@/components/tn20/hub/SukulaisLaatat";
 import LahdeRivi from "@/components/tn20/hub/LahdeRivi";
@@ -179,7 +180,8 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
     ...(kuva ? { image: abs(kuva) } : {}),
     ...(h.wikipedia_url ? { sameAs: [h.wikipedia_url] } : {}),
     url: abs(henkiloHref(h.slug)),
-    ...(h.visa ? { subjectOf: { "@type": "Quiz", name: h.visa.otsikko, url: abs(h.visa.href) } } : {}),
+    /* Visan pääsivu on henkilösivu (parametriton /visa/<slug> ohjaa tänne, brief 11.12.2026). */
+    ...(h.visa ? { subjectOf: { "@type": "Quiz", name: h.visa.otsikko, url: abs(henkiloHref(h.slug)) } } : {}),
   };
 
   // CD "TN Henkilösivu pelinostot" 5a (25.10.2026): henkilövisa ensin (nosto, lime-CTA), Ikäjärjestys toiseksi.
@@ -191,7 +193,10 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
   /* Kokeilu (Heikki 11.11.2026, tuotantoon 12.11.): otsikon tilalla visan oikea kysymys; Aloita visa alkaa sillä (&k=,
      ilman haastebanneria). Ei sopivaa kysymystä → nykyinen otsikko. Mittaus: kortti_kokeilut + quiz_plays.entry. */
   const kk = h.korttikysymys;
-  if (h.visa)
+  /* Visanosto (brief 11.12.2026): ensimmäinen kysymys vastausnappeineen korvaa hyllyn visakortin (ja 11.11. korttikokeilun),
+     ettei sama visa näy kahdesti. Ilman sopivaa kysymystä sivu toimii kuten ennen. */
+  const nosto = h.visa ? h.visaNosto : null;
+  if (h.visa && !nosto)
     hyllyPelit.push({
       tyyppi: "visa", id: h.visa.id, href: kk ? `${aloitaHref}&k=${kk.id}` : aloitaHref, fanitasot: h.visa.fanitasot,
       otsikko: kk ? kk.kysymys : genetiivi ? `Kuinka hyvin tunnet ${genetiivi}?` : h.visa.otsikko,
@@ -246,6 +251,7 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
               <Lyhyesti rivit={h.faktat} />
             </div>
             <div className="hs-oikea" data-tn-entry="henkilosivu">
+              {nosto && <VisaNosto nosto={nosto} aloitaHref={aloitaHref} />}
               <PeliHylly
                 otsikko={h.elatiivi ? `Pelaa ${h.elatiivi}` : `Pelaa: ${h.name}`}
                 pelit={hyllyPelit}

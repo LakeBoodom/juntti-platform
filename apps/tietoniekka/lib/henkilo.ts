@@ -105,6 +105,9 @@ export type HenkiloSivu = {
   /** Kokeilu 11.11.2026: visakortin otsikoksi visan oikea kysymys (FB-kysymyskortin sääntö: ≤ 90 merkkiä, ei kuva- eikä
    *  äänikysymys, ensimmäinen sopiva sort_order-järjestyksessä). null = ei sopivaa → "Kuinka hyvin tunnet …?". */
   korttikysymys: { id: string; kysymys: string } | null;
+  /** Henkilösivun visanosto (brief 11.12.2026): visan ensimmäinen kysymys ja sen neljä vaihtoehtoa pelin järjestyksessä.
+   *  Ei oikeaa vastausta: oikeellisuus ratkaistaan vasta visasivulla. null → sivu kuten ennen (visakortti hyllyssä). */
+  visaNosto: VisaNosto | null;
   nosto: JarjestysNosto | null;
   /** "Liittyvät visat" (8.10.2026): celebrity_related_quizzes (score > 0, score desc, enintään 4),
    *  täydennettynä saman lajin / ryhmän henkilövisoilla. */
@@ -365,6 +368,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     ...kaikki.filter((x) => !(c.laji && x.laji === c.laji) && ryhmaOf(x.ryhma, x.laji) === r).sort(jarjesta),
   ].filter((x) => x.trivia_quiz_id && x.trivia_quiz_id !== c.trivia_quiz_id);
   const tayttoIdt = taytto.slice(0, 12).map((x) => x.trivia_quiz_id!);
+  const henkiloSivuVisalle = new Map(kaikki.flatMap((x) => (x.trivia_quiz_id ? [[x.trivia_quiz_id, `/henkilo/${henkiloSlug(x.name)}`] as const] : [])));
   const haettavat = [...new Set([...linkkiIdt, ...tayttoIdt])];
   if (haettavat.length) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -378,8 +382,11 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     linkkiIdt = linkkiIdt.sort((a, b) => (pisteet.get(b) ?? 0) - (pisteet.get(a) ?? 0) || henkiloVisa(a) - henkiloVisa(b));
     const lisaa = (id: string, meta: string | undefined) => {
       const k = julkaistu.get(id);
-      if (!k || aiheet.length >= MAX_AIHEET || aiheet.some((a) => a.href === visaHref(k))) return;
-      aiheet.push({ eyebrow: "Visa", otsikko: k.display_title ?? k.title, href: visaHref(k), meta });
+      if (!k || aiheet.length >= MAX_AIHEET) return;
+      // Toisen henkilön henkilövisa → hänen henkilösivunsa (yksi sivu henkilöä kohden, brief 11.12.2026).
+      const href = henkiloSivuVisalle.get(k.id) ?? visaHref(k);
+      if (aiheet.some((a) => a.href === href)) return;
+      aiheet.push({ eyebrow: "Visa", otsikko: k.display_title ?? k.title, href, meta });
     };
     for (const id of linkkiIdt) {
       const col = julkaistu.get(id)?.collection ?? "";
@@ -416,6 +423,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     visa,
     visanKysymykset: visa ? kysymykset.map((k) => k.question_text.trim()).filter(Boolean) : [],
     korttikysymys: visa ? valitseKorttikysymys(kysymykset as unknown as KysymysRivi[]) : null,
+    visaNosto: visa ? valitseNosto(kysymykset as unknown as NostoRivi[]) : null,
     nosto,
     aiheet,
     muut,
@@ -449,4 +457,21 @@ export function valitseKorttikysymys(rivit: KysymysRivi[]): { id: string; kysymy
     if (r.id && k && k.length <= KYSYMYS_MAX && !r.image_url && r.audio == null && r.animal_sound == null) return { id: r.id, kysymys: k };
   }
   return null;
+}
+
+export type VisaNosto = { id: string; kysymys: string; vaihtoehdot: string[]; kysymyksia: number };
+type NostoRivi = KysymysRivi & { sort_order?: number | null; answers: Array<{ text?: string; is_correct?: boolean }> | null };
+/** Visanosto: ensimmäinen kysymys (pienin sort_order; rivit tulevat järjestyksessä), vain jos siinä on tasan neljä ei-tyhjää
+ *  vaihtoehtoa ja yksi oikea, eikä kuvaa tai ääntä (nosto ei näytä mediaa). Vaihtoehdot samassa järjestyksessä kuin pelissä
+ *  (answers.slice(0, 4), app/(tn20)/peli/page.tsx), jotta ?valinta=<1–4> osuu samaan vaihtoehtoon. is_correct ei lähde
+ *  palvelimelta. */
+export function valitseNosto(rivit: NostoRivi[]): VisaNosto | null {
+  const r = rivit[0];
+  if (!r?.id) return null;
+  const kysymys = r.question_text?.trim() ?? "";
+  const a = Array.isArray(r.answers) ? r.answers : [];
+  const vaihtoehdot = a.map((x) => (typeof x?.text === "string" ? x.text.trim() : ""));
+  if (!kysymys || a.length !== 4 || vaihtoehdot.some((v) => !v) || a.filter((x) => x?.is_correct).length !== 1) return null;
+  if (r.image_url || r.audio != null || r.animal_sound != null) return null;
+  return { id: r.id, kysymys, vaihtoehdot, kysymyksia: rivit.length };
 }
