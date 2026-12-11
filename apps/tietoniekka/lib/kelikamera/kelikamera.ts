@@ -40,6 +40,8 @@ export type KkKierros = {
   teema: string | null;
   oikea: {
     kunta: string;
+    /** Tunnettu paikannimi (Kilpisjärvi), tulosnäkymässä kunnan yläpuolella isona; null = kunta. */
+    paikka: string | null;
     maakunta: string;
     /** Kameran sijainti. */
     lat: number;

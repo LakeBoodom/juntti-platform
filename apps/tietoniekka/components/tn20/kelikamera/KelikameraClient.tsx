@@ -129,7 +129,9 @@ function Kuva({ k, avaa, teipit = true, koko }: { k: KkKierros; avaa?: () => voi
         )}
         {aika && (
           <span className="kk-aika">
-            <span className="kk-aika-piste" aria-hidden="true" />
+            <svg className="kk-aika-ikoni" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" />
+            </svg>
             {aika}
           </span>
         )}
@@ -176,9 +178,9 @@ function KokoNaytto({ k, auki, sulje }: { k: KkKierros; auki: boolean; sulje: ()
 }
 
 const SAANNOT: [OhjeKortti, OhjeKortti, OhjeKortti] = [
-  { merkki: "6", otsikko: "Kuusi yritystä", teksti: "Kirjoita kunta tai paikan nimi. Jokainen väärä vastaus avaa uuden vihjeen." },
-  { merkki: { kuvake: "nuoli" }, otsikko: "Väärä vastaus vie lähemmäs", teksti: "Näet, kuinka kaukana kamera on arvaamastasi kunnasta ja mihin suuntaan." },
-  { merkki: "1", otsikko: "Uusi kamera joka päivä", teksti: "Kaikki arvaavat saman kuvan. Kuva on otettu edellisenä päivänä." },
+  { merkki: "6", otsikko: "Arvaa paikka", teksti: "Tunnista kelikameran sijainti. Sinulla on kuusi yritystä." },
+  { merkki: { kuvake: "nuoli" }, otsikko: "Pääse lähemmäs", teksti: "Saat jokaisesta väärästä arvauksesta etäisyyden, suunnan ja uuden vihjeen." },
+  { merkki: "1", otsikko: "Palaa huomenna", teksti: "Joka päivä uusi kamera. Kaikille sama kuva." },
 ];
 
 function Aloitus({ k, pelattu, aloita }: { k: KkKierros; pelattu: boolean; aloita: () => void }) {
@@ -189,8 +191,9 @@ function Aloitus({ k, pelattu, aloita }: { k: KkKierros; pelattu: boolean; aloit
         <div className="mm-in-yla">
           <span className="mm-in-eyebrow">{k.teema ? `${k.teema} · ${k.paiva}` : `Päivän kamera · ${k.paiva}`}</span>
           <div className="mm-in-otsikko">
-            <h1 className="mm-in-h1" style={{ "--mm-in-lw": 8 } as CSSProperties}>
-              Missä tämä on? <span>{KK_NIMI}</span>
+            {/* Heikki 11.12.: pelin nimi kultaisena yläotsikkona, kysymys koukkuna. Pisin sana "ollaan?" 7 merkkiä. */}
+            <h1 className="mm-in-h1 kk-in-h1" style={{ "--mm-in-lw": 7 } as CSSProperties}>
+              <span className="kk-in-nimi">{KK_NIMI}</span> Missä päin Suomea ollaan?
             </h1>
           </div>
           <div className="kk-in-kuva">
@@ -235,6 +238,9 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
   const syoteAlue = useRef<HTMLDivElement>(null);
 
   const o = k.oikea;
+  /* Tunnettu paikannimi isona, kunta tietorivillä (Heikki 11.12.): KILPISJÄRVI / Enontekiö · Lappi · valtatie 21. */
+  const nimi = o.paikka ?? o.kunta;
+  const nimiJaKunta = o.paikka ? `${o.paikka} (${o.kunta})` : o.kunta;
   const paikat = useMemo(() => new Map(k.paikat.map((p) => [p.nimi, p])), [k.paikat]);
   const oikein = useMemo(() => (nimi: string) => {
     const p = paikat.get(nimi);
@@ -261,6 +267,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
   const alku = alkuvihje(k);
   const jono = useMemo(() => vihjejono(k), [k]);
   const nakyvat: KkVihje[] = [...(alku ? [alku] : []), ...jono.slice(0, vaaria)];
+  const kaikkiaVihjeita = (alku ? 1 : 0) + jono.length;
   const jaljella = ARVAUKSIA - arvaukset.length;
 
   // ── Haku ──
@@ -300,7 +307,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
     kentta.current?.focus();
   };
 
-  const kirjaa = (uudet: string[], alkuteksti: string) => {
+  const kirjaa = (uudet: string[], alkuteksti: string, lisa = " Uusi vihje avautui.") => {
     setArvaukset(uudet);
     setSyote("");
     setLista(false);
@@ -308,7 +315,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
     const viimeinen = uudet[uudet.length - 1];
     const ratkesiNyt = viimeinen !== OHITA && oikein(viimeinen);
     const loppui = ratkesiNyt || uudet.length >= ARVAUKSIA;
-    setViesti(ratkesiNyt ? alkuteksti : loppui ? `Oikea paikka oli ${o.kunta}.` : `${alkuteksti} Uusi vihje avautui.`);
+    setViesti(ratkesiNyt ? alkuteksti : loppui ? `Oikea paikka oli ${nimiJaKunta}.` : `${alkuteksti}${lisa}`);
     const liike = hiljaa() ? "auto" : "smooth";
     if (!loppui) {
       requestAnimationFrame(() => nakyviin(liike));
@@ -339,7 +346,13 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
     }
     if (oikein(p.nimi)) return kirjaa([...arvaukset, p.nimi], `Oikein: ${p.nimi}.`);
     const f = palaute(p, o);
-    kirjaa([...arvaukset, p.nimi], `Väärin: ${p.nimi}, ${lukuna.format(f.km)} km ${SUUNTAAN[f.suunta]}.`);
+    /* Vertailu edelliseen arvaukseen (Heikki 11.12.): korvaa "Uusi vihje avautui", jotta viesti pysyy kahdella rivillä. */
+    const edellinen = [...rivit].reverse().find((r) => r.paikka);
+    const vertailu = !edellinen ? undefined
+      : f.km < edellinen.km ? " Lähempänä kuin äsken."
+      : f.km > edellinen.km ? " Kauempana kuin äsken."
+      : " Yhtä kaukana kuin äsken.";
+    kirjaa([...arvaukset, p.nimi], `Väärin: ${p.nimi}, ${lukuna.format(f.km)} km ${SUUNTAAN[f.suunta]}.`, vertailu);
   };
 
   const ohita = () => {
@@ -377,7 +390,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
     const n = arvaukset.length;
     const napakymppi = ratkesi && n === 1;
     const lahin = ratkesi ? null : rivit.reduce<Rivi | null>((a, r) => (r.paikka && (!a || r.km < a.km) ? r : a), null);
-    const pisin = Math.max(...o.kunta.split(/[\s-]+/).map((w) => w.length));
+    const pisin = Math.max(...nimi.split(/[\s-]+/).map((w) => w.length));
     const jako = tallenne && typeof location !== "undefined"
       ? { teksti: jakoteksti(k.paiva, tallenne, oikein), url: `${location.origin}${KK_SIVU}?tulos=${tallenne.ratkesi ? tallenne.arvaukset.length : 0}-${ARVAUKSIA}` }
       : null;
@@ -396,20 +409,20 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
                   </h1>
                 ) : (
                   <h1 className="mm-iso">
-                    <span className="mm-iso-nimi" style={{ "--mm-len": pisin } as CSSProperties}>{o.kunta}</span>
+                    <span className="mm-iso-nimi" style={{ "--mm-len": pisin } as CSSProperties}>{nimi}</span>
                   </h1>
                 )}
                 <Lokerot arvaukset={arvaukset} oikein={oikein} valmis iso />
                 {lahin && <p className="mm-tulos-rivi">{`${lahin.nimi} oli lähin, ${lukuna.format(lahin.km)} km:n päässä.`}</p>}
               </section>
-              <section className="kk-paikka" aria-label={`Oikea vastaus: ${o.kunta}`}>
+              <section className="kk-paikka" aria-label={`Oikea vastaus: ${nimiJaKunta}`}>
                 <div className="kk-paikka-kuva">
                   <Kuva k={k} teipit={false} avaa={() => setKoko(true)} koko="pieni" />
                   {napakymppi && <span className="kk-leima" aria-label="Napakymppi: oikein ensimmäisellä yrityksellä">Napakymppi</span>}
                 </div>
                 <div className="kk-paikka-t">
-                  <span className="kk-paikka-nimi" style={{ "--mm-len": pisin } as CSSProperties}>{o.kunta}</span>
-                  <span className="kk-paikka-tiedot">{[o.maakunta, o.tie].filter(Boolean).join(" · ")}</span>
+                  <span className="kk-paikka-nimi" style={{ "--mm-len": pisin } as CSSProperties}>{nimi}</span>
+                  <span className="kk-paikka-tiedot">{[o.paikka && o.kunta, o.maakunta, o.tie].filter(Boolean).join(" · ")}</span>
                   {o.kuvaus && <p className="kk-paikka-kuvaus">{o.kuvaus}</p>}
                   {o.kaupunki && (
                     <a className="kk-paikka-linkki" href={o.kaupunki.href}>Lisää {o.kaupunki.elatiivi}: pelaa kaupunkivisa</a>
@@ -507,6 +520,16 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
               return i === uusin ? <div className="mm-uusin-alue" ref={uusinAlue} key="uusin">{kortti}{jaljella === 1 && <p className="mm-uusin mm-viimeinen" data-tuorein="" data-uusi="">Voit yrittää vielä uudelleen.</p>}</div> : kortti;
             })}
             {nakyvat.length === 0 && <div className="mm-uusin-alue" ref={uusinAlue} />}
+            {/* Lukitut vihjeet (Heikki 11.12.): kaikki paikat näkyvissä, sisältö aukeaa väärästä arvauksesta. */}
+            {Array.from({ length: kaikkiaVihjeita - nakyvat.length }, (_, j) => (
+              <div className="kk-lukittu" key={`l${j}`} aria-hidden="true">
+                <span className="mm-vihje-n">{nakyvat.length + j + 1}</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+                <span>Vihje {nakyvat.length + j + 1}</span>
+              </div>
+            ))}
           </section>
 
           <div className="mm-syote" ref={syoteAlue}>

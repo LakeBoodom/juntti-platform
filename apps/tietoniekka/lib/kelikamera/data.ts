@@ -25,7 +25,7 @@ function asiakas(laaja: boolean) {
 export const kuvaOsoite = (polku: string) =>
   `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/kelikamera/${polku}`;
 
-type Kohderivi = { kohde: string; asema: string; ryhma: "A" | "B"; vastaus_kunta: string; hyvaksytyt: string[]; kuvaus: string | null; lat: number; lon: number };
+type Kohderivi = { kohde: string; asema: string; ryhma: "A" | "B"; vastaus_kunta: string; hyvaksytyt: string[]; kuvaus: string | null; paikka: string | null; lat: number; lon: number };
 type Paivarivi = { pvm: string; kohde: string; teema: string | null; kuva_polku: string | null; kuvattu: string | null; kuvakulma: string | null };
 
 /** Hakulista: kaikki kunnat + kaikkien kohteiden lisänimet, jotka eivät ole itse kuntia. Ahvenanmaa vain Eckerön päivänä. */
@@ -60,7 +60,7 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
   const paiva = p as Paivarivi | null;
   if (!paiva?.kuva_polku) return null;
   const [{ data: kohteet, error: e2 }, { data: vihjeet, error: e3 }] = await Promise.all([
-    sb.from("kelikamera_kohteet").select("kohde, asema, ryhma, vastaus_kunta, hyvaksytyt, kuvaus, lat, lon"),
+    sb.from("kelikamera_kohteet").select("kohde, asema, ryhma, vastaus_kunta, hyvaksytyt, kuvaus, paikka, lat, lon"),
     sb.from("vihjepeli_vihjeet").select("taso, teksti").eq("aihe", "kelikamera").eq("kohde", paiva.kohde).lte("taso", 3),
   ]);
   if (e2) throw e2;
@@ -85,6 +85,7 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
     teema: paiva.teema,
     oikea: {
       kunta: kk.n,
+      paikka: kohde.paikka && kohde.paikka !== kk.n ? kohde.paikka : null,
       maakunta: kk.m,
       lat: Number(kohde.lat),
       lon: Number(kohde.lon),
@@ -114,7 +115,7 @@ async function asemanNimi(asema: string): Promise<string | null> {
   }
 }
 
-const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v1"], { revalidate: 300 });
+const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v2"], { revalidate: 300 });
 
 /** Päivän kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
 export async function kelikameraKierros(iso: string, esikatselu = false): Promise<KkKierros | null> {
