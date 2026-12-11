@@ -19,7 +19,7 @@ export type RelatedRow = {
   hero_focal_y?: number | null;
 };
 
-const SEL = "id, slug, custom_slug, display_title, title, teaser, collection, genre, question_count, category, target_age, hero_image, hero_focal_x, hero_focal_y";
+const SEL = "id, slug, custom_slug, display_title, title, teaser, collection, genre, question_count, category, target_age, hero_image, hero_focal_x, hero_focal_y, section_tags";
 const ERA = 60;
 
 function sekoita<T>(a: T[]): T[] {
@@ -110,7 +110,7 @@ async function henkiloPortaat(sb: Sb, k: Keraaja, h: HenkiloAvain, ohita: string
 /** Visasivun ristiinnostot (6 kpl). */
 export async function haeRistiinnostot(
   sb: Sb,
-  quiz: { id: string; collection: string | null; category: string | null; genre: string | null },
+  quiz: { id: string; collection: string | null; category: string | null; genre: string | null; section_tags?: string[] | null; kausi?: string | null },
   resolved: Pick<Resolved, "key">,
   n = 6,
 ): Promise<RelatedRow[]> {
@@ -131,7 +131,26 @@ export async function haeRistiinnostot(
     k.lisaa(data as RelatedRow[]);
     return k.valitut;
   }
-  if (quiz.genre) {
+  /* Ennen genreä (Heikki 11.12.2026: Euroviisut-visan perään tuli Post Malone, Kotkan Meripäivien perään Aivot ja mieli):
+     1) sama kokoelmasivun osio (section_tags, ei kokoelmatagia nostalgia), 2) sama osioperhe (euroviisut-*, kaupungit-*),
+     3) sama kausi (kesä). Ympäri vuoden -kausi ei rajaa mitään. */
+  const osiot = (quiz.section_tags ?? []).filter((t) => t !== "nostalgia" && t !== "ympari-vuoden");
+  if (osiot.length) {
+    const { data } = await pohja(sb, ohita).overlaps("section_tags", osiot);
+    k.lisaa(data as RelatedRow[]);
+  }
+  const perheet = [...new Set(osiot.filter((t) => t.includes("-")).map((t) => `${t.split("-")[0]}-`))];
+  if (!k.taynna && perheet.length && quiz.collection) {
+    const { data } = await pohja(sb, ohita).eq("collection", quiz.collection).not("section_tags", "is", null);
+    const perheen = ((data ?? []) as Array<RelatedRow & { section_tags?: string[] | null }>)
+      .filter((r) => (r.section_tags ?? []).some((t) => perheet.some((p) => t.startsWith(p))));
+    k.lisaa(perheen);
+  }
+  if (!k.taynna && quiz.kausi && quiz.kausi !== "ympari_vuoden") {
+    const { data } = await pohja(sb, ohita).eq("kausi", quiz.kausi);
+    k.lisaa(data as RelatedRow[]);
+  }
+  if (!k.taynna && quiz.genre) {
     const { data } = await eiJuhlia(pohja(sb, ohita).eq("genre", quiz.genre));
     k.lisaa(data as RelatedRow[]);
   }

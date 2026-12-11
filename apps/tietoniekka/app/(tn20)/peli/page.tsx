@@ -238,6 +238,8 @@ type QuizRow = {
   id: string; slug: string | null; title: string; display_title: string | null;
   teaser: string | null; description: string | null; category: string; collection: string | null; genre: string | null;
   section_tags: string[] | null;
+  /** Kausi (kesa / ympari_vuoden): ristiinnostojen porras (Heikki 11.12.2026). */
+  kausi?: string | null;
   learn: Learn | null;
   /* Hero-kuvan data (migraatio 20260914_quiz_hero_fields) — visan OMA kuva ja
      sen rajaus; aiemmin kuva tuli kokoelman oletuksesta, jolloin esim.
@@ -691,7 +693,7 @@ export default async function Peli20({
     return <LastenPeli visa={lasten} muut={muut} paketti={paketti} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
   }
 
-  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
+  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
   let q = sb
     .from("quizzes")
     .select(VISAN_KENTAT)
