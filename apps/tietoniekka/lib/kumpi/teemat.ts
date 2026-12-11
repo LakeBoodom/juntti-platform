@@ -13,6 +13,10 @@ export const SM_SARJAT = ["korisliiga", "lentopallo-mestaruusliiga", "superpesis
 /** Suomalainen järvi tai joki: tags sisältää "suomi" (Cowork 20.11.2026; rajavesillä myös "rajavesi"). Uusi järvi tai
  *  joki menee oikeaan teemaan tagin perusteella, ilman nimilistaa. */
 export const suomenVesi = (e: KEnt) => e.tags.includes("suomi");
+/* Historia-teemoihin eivät tule tuotteiden ja laitteiden lanseeraukset (Heikki 11.12.2026): nostalgiakohteet (karkit,
+   limsat, pelikonsolit, puhelimet) ovat group_key historia, jotta ne pääsevät Nostalgiaan, mutta Historiassa ja Suomen
+   historiassa ne syrjäyttäisivät varsinaiset tapahtumat. Musiikki-, urheilu- ja arkitapahtumat saavat jäädä. */
+const historiaTapahtuma = (e: KEnt) => e.ryhma === "historia" && !e.tags.some((t) => t === "tuote" || t === "laite");
 
 export type Ryhma = "yleistieto" | "jaakiekko" | "urheilu" | "suomi" | "luonto" | "maailma" | "ihmiset" | "historia" | "viihde"
   | "talous" | "tiede" | "kulttuuri";
@@ -267,13 +271,13 @@ export const PERUSTEEMAT: Teema[] = [
   {
     slug: "historia", nimi: "Historia", ryhma: "historia",
     // Nimen sana yli 18 merkkiä ("F1-maailmanmestaruuden", laatu.ts MAX_SANA) ei mahdu korttiin @320: jää pois kuten Musiikissa.
-    pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => e.ryhma === "historia" && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
+    pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => historiaTapahtuma(e) && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
     attrs: ["year"],
   },
   /* Suomen historia (Heikki 26.11.2026): sama pooli, ensimmäinen tagi "suomi" (tagit: suomi/maailma + aihe). */
   {
     slug: "suomen-historia", nimi: "Suomen historia", ryhma: "historia",
-    pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => e.ryhma === "historia" && e.tags[0] === "suomi" && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
+    pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => historiaTapahtuma(e) && e.tags[0] === "suomi" && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
     attrs: ["year"],
   },
   /* Nostalgia (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu" §2): "Kumpi tuli ensin?" kotimaisista tv-sarjoista
