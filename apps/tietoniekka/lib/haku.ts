@@ -34,6 +34,7 @@ const PELI_SANAT: Record<string, string> = {
   "/peli/karttapelit": "kartta rajanaapurit kuntaliitos yhdysvallat osavaltiot reittipeli junankuljettaja juna rautatie",
   "/peli/jarjesta": "ikäjärjestys järjestys presidentit",
   "/peli/mika-maa": "maa liput arvaa maa",
+  "/peli/kelikamera": "kelikamera tiekamera kuva kunta arvaa paikka suomi",
   "/peli/tupla-tai-kuitti": "riski tuplaa",
   "/megavisat": "megavisa iso visa",
   "/kokoelma/kuvavisat": "kuvat liput vaakunat",

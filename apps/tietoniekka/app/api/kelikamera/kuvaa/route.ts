@@ -1,0 +1,38 @@
+// KELIKAMERA — päivittäinen kuvanhaku (Vercel cron klo 10.30 UTC = 12.30 Suomen talviaikaa, vercel.json).
+// Kuvaa huomisen pelin kuvan ja paikkaa tämän päivän kuvan, jos se puuttuu. Ajo on idempotentti: jo kuvattu päivä ohitetaan,
+// joten avoin osoite ei kuluta Digitrafficin kiintiötä. CRON_SECRET, jos asetettu, tarkistetaan.
+// Esikatselussa: ?pvm=YYYY-MM-DD&pakota=1 kuvaa päivän uudelleen tuoreimmasta kuvasta, &vika=C1453508 pakottaa vikatilan.
+import { NextResponse } from "next/server";
+import { helsinginPaiva } from "@/lib/aika";
+import { kuvaaPaiva, palveluAsiakas } from "@/lib/kelikamera/kuvanhaku";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const PVM = /^\d{4}-\d{2}-\d{2}$/;
+const huominen = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+
+export async function GET(req: Request) {
+  const salaisuus = process.env.CRON_SECRET;
+  if (salaisuus && req.headers.get("authorization") !== `Bearer ${salaisuus}`) return NextResponse.json({ virhe: "ei oikeutta" }, { status: 401 });
+  const sb = palveluAsiakas();
+  if (!sb) return NextResponse.json({ virhe: "palvelinavain puuttuu" }, { status: 500 });
+  const u = new URL(req.url);
+  const esikatselu = process.env.VERCEL_ENV !== "production";
+  const tanaan = helsinginPaiva().iso;
+  const pyydetty = u.searchParams.get("pvm");
+  const paivat = esikatselu && pyydetty && PVM.test(pyydetty) ? [pyydetty] : [tanaan, huominen(tanaan)];
+  const pakota = esikatselu && u.searchParams.get("pakota") === "1";
+  const vika = esikatselu ? (u.searchParams.get("vika")?.split(",").filter(Boolean) ?? []) : [];
+  const tulokset = [];
+  for (const pvm of paivat) {
+    try {
+      // Tämä päivä vain, jos rivi on ja kuva puuttuu (myöhässä: lähin kuva koko historiasta); huominen arvotaan tarvittaessa.
+      const myohassa = !pyydetty && pvm === tanaan;
+      tulokset.push(await kuvaaPaiva(sb, pvm, { pakota, vika, arvo: !myohassa, myohassa }));
+    } catch (e) {
+      tulokset.push({ pvm, virhe: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  return NextResponse.json({ tulokset });
+}

@@ -26,6 +26,8 @@ import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
+import { kelikameraKierros } from "@/lib/kelikamera/data";
+import { KK_JULKAISU, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
 import { JK_LAHDE, paivanValinta } from "@/lib/junankuljettaja/vuoro";
 
 /* Viikon reitti vaihtuu maanantaina ja Mikä maa? -päivä keskiyöllä → sivu uusitaan 10 minuutin välein. */
@@ -47,6 +49,7 @@ const KOROSTUS = "Luuletko tuntevasi kartan?";
 const INTRO = "Arvaa maa pelkkien vihjeiden perusteella tai rakenna reitti naapurista naapuriin – maailmalla, Suomen kunnissa ja Yhdysvaltain osavaltioissa. Kartta näyttää selvältä, kunnes pitää muistaa, kuka rajautuu kenenkin kanssa. Löydätkö perille?";
 /** Mikä maa? -rivin tietorivi = etusivun pelikortin rivi (sama teksti kaikkialla). */
 const MM_RIVI = ETUSIVUN_PELIMUODOT.find((p) => p.slug === "mika-maa")?.etusivu_rivi ?? null;
+const KK_RIVI = "Arvaa paikka päivän tiekameran kuvasta";
 
 export default async function KarttapelitSivu() {
   const iso = helsinginPaiva().iso;
@@ -54,6 +57,9 @@ export default async function KarttapelitSivu() {
   /* Mikä maa? tuotannossa julkaisupäivästä (MAA_JULKAISU). Kierros haetaan, jotta rivi näkyy vain kun päivän maa on olemassa. */
   const mm = iso >= MAA_JULKAISU || process.env.VERCEL_ENV !== "production" ? await maaKierros(iso, null) : null;
   const paivan: RiviKortti[] = mm ? [{ href: MM_SIVU, kuva: "/20/rivi/peli-mika-maa.webp", kuvaton: "Mikä maa?", merkki: "Päivän peli", nimi: "Mikä maa?", rivi: MM_RIVI }] : [];
+  /* Kelikamera (CC-brief 11.12.2026): Mikä maa? -rivin alle, rivikuvana päivän kuvan 288 × 216 -kopio (ei paljasta paikkaa). */
+  const kk = iso >= KK_JULKAISU || process.env.VERCEL_ENV !== "production" ? await kelikameraKierros(iso) : null;
+  if (kk) paivan.push({ href: KK_SIVU, kuva: kk.kuva.rivi, kuvaton: KK_NIMI, merkki: "Päivän peli", nimi: KK_NIMI, rivi: KK_RIVI });
   const kartat: RiviKortti[] = KARTTAPELIT.map((k) => ({
     href: k.href,
     kuva: karttapelinRivikuva(k, viikko),
@@ -93,7 +99,7 @@ export default async function KarttapelitSivu() {
             kohdat={[
               { merkki: String(KL_KUNTIA - 2), otsikko: "Kuusi palaa väliin", teksti: "Saat lähdön, maalin ja kuusi palaa sekaisin. Järjestä ne niin, että jokainen rajautuu seuraavaan." },
               { merkki: String(KL_YRITYKSET), otsikko: "Kolme tarkistusta", teksti: "Näet, montako rajaa on väärin, mutta et sitä, mitkä." },
-              { merkki: "1", otsikko: "Uutta joka päivä", teksti: "Mikä maa? ja Junankuljettaja vaihtuvat joka päivä, reittipelien viikon reitti maanantaisin." },
+              { merkki: "1", otsikko: "Uutta joka päivä", teksti: `${kk ? "Mikä maa?, Kelikamera" : "Mikä maa?"} ja Junankuljettaja vaihtuvat joka päivä, reittipelien viikon reitti maanantaisin.` },
             ]}
           />
           <HubOhjeet

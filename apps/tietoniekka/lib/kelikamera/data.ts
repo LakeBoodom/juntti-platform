@@ -1,0 +1,126 @@
+// KELIKAMERA — palvelimen kierros: päivän rivi (kelikamera_paivat), kohde, tarkistetut vihjeet, vaakuna ja kaupunkisivu.
+// RLS näyttää anonille vain kuluvan ja menneet päivät sekä tarkistetut vihjeet, joten huomisen kamera ei vuoda.
+// Esikatselussa (?pvm=) luetaan palvelinroolilla, jotta tulevia päiviä voi testata etukäteen.
+
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import aineisto from "./kunnat.json";
+import type { KkKierros, KkPaikka } from "./kelikamera";
+
+type KuntaRivi = { k: string; n: string; m: string; lat: number; lon: number };
+const KUNNAT = (aineisto as { kunnat: KuntaRivi[] }).kunnat;
+const kunta = (nimi: string) => KUNNAT.find((x) => x.n === nimi) ?? null;
+
+export const kkEsikatselu = () => process.env.VERCEL_ENV !== "production";
+
+/** Anon-asiakas, tai esikatselussa palvelinrooli (tulevat päivät ja tarkistamattomat vihjeet testattaviksi). */
+function asiakas(laaja: boolean) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const palvelu = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anon) return null;
+  return createClient(url, laaja && kkEsikatselu() && palvelu ? palvelu : anon, { auth: { persistSession: false } });
+}
+
+export const kuvaOsoite = (polku: string) =>
+  `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/kelikamera/${polku}`;
+
+type Kohderivi = { kohde: string; asema: string; ryhma: "A" | "B"; vastaus_kunta: string; hyvaksytyt: string[]; kuvaus: string | null; lat: number; lon: number };
+type Paivarivi = { pvm: string; kohde: string; teema: string | null; kuva_polku: string | null; kuvattu: string | null; kuvakulma: string | null };
+
+/** Hakulista: kaikki kunnat + kaikkien kohteiden lisänimet, jotka eivät ole itse kuntia. Ahvenanmaa vain Eckerön päivänä. */
+function paikat(kohteet: Pick<Kohderivi, "kohde" | "vastaus_kunta" | "hyvaksytyt">[], tamaKohde: string): KkPaikka[] {
+  const out: KkPaikka[] = KUNNAT.map((x) => ({ id: x.n, nimi: x.n, taso: "A", kunta: x.n, lat: x.lat, lon: x.lon }));
+  const nimet = new Set(out.map((p) => p.nimi));
+  for (const k of kohteet) {
+    const kk = kunta(k.vastaus_kunta);
+    if (!kk) continue;
+    for (const h of k.hyvaksytyt) {
+      if (nimet.has(h)) continue;
+      if (h === "Ahvenanmaa" && k.kohde !== tamaKohde) continue;
+      nimet.add(h);
+      out.push({ id: h, nimi: h, taso: "A", kunta: kk.n, lat: kk.lat, lon: kk.lon });
+    }
+  }
+  return out.sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
+}
+
+const TIE: Record<string, string> = { vt: "valtatie", kt: "kantatie", st: "seututie", yt: "yhdystie" };
+/** "vt21_Enontekiö_Kilpisjärvi" → "valtatie 21". Kameranimi näytetään vasta tuloksessa. */
+export function tieNimesta(nimi: string | null | undefined): string | null {
+  const m = nimi?.match(/^(vt|kt|st|yt)(\d+)_/);
+  return m ? `${TIE[m[1]]} ${m[2]}` : null;
+}
+
+async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
+  const sb = asiakas(laaja);
+  if (!sb) return null;
+  const { data: p, error: e1 } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku, kuvattu, kuvakulma").eq("pvm", iso).maybeSingle();
+  if (e1) throw e1;
+  const paiva = p as Paivarivi | null;
+  if (!paiva?.kuva_polku) return null;
+  const [{ data: kohteet, error: e2 }, { data: vihjeet, error: e3 }] = await Promise.all([
+    sb.from("kelikamera_kohteet").select("kohde, asema, ryhma, vastaus_kunta, hyvaksytyt, kuvaus, lat, lon"),
+    sb.from("vihjepeli_vihjeet").select("taso, teksti").eq("aihe", "kelikamera").eq("kohde", paiva.kohde).lte("taso", 3),
+  ]);
+  if (e2) throw e2;
+  if (e3) throw e3;
+  const kaikki = (kohteet ?? []) as Kohderivi[];
+  const kohde = kaikki.find((k) => k.kohde === paiva.kohde);
+  const kk = kohde && kunta(kohde.vastaus_kunta);
+  const v = [1, 2, 3].map((t) => (vihjeet as { taso: number; teksti: string }[] | null)?.find((r) => r.taso === t)?.teksti);
+  if (!kohde || !kk || !v[0] || !v[1] || !v[2]) return null;
+  const [{ data: vk }, { data: kp }, asema] = await Promise.all([
+    sb.from("kunnat").select("vaakuna_url").eq("name_fi", kk.n).maybeSingle(),
+    sb.from("kaupungit").select("slug, elatiivi").eq("nimi", kk.n).eq("julkaistu", true).maybeSingle(),
+    asemanNimi(kohde.asema),
+  ]);
+  const [, kuu, pv] = iso.split("-").map(Number);
+  const kpr = kp as { slug: string; elatiivi: string | null } | null;
+  return {
+    iso,
+    paiva: `${pv}.${kuu}.`,
+    kohde: kohde.kohde,
+    ryhma: kohde.ryhma,
+    teema: paiva.teema,
+    oikea: {
+      kunta: kk.n,
+      maakunta: kk.m,
+      lat: Number(kohde.lat),
+      lon: Number(kohde.lon),
+      kuvaus: kohde.kuvaus ?? `${kk.n}, ${kk.m}.`,
+      vaakuna: (vk as { vaakuna_url: string | null } | null)?.vaakuna_url ?? null,
+      kaupunki: kpr ? { href: `/kaupunki/${kpr.slug}`, elatiivi: kpr.elatiivi ?? kk.n } : null,
+      tie: tieNimesta(asema),
+    },
+    hyvaksytyt: kohde.hyvaksytyt,
+    vihjeet: [v[0], v[1], v[2]],
+    kuva: { src: kuvaOsoite(paiva.kuva_polku), rivi: kuvaOsoite(paiva.kuva_polku.replace(/\.jpg$/, "-rivi.jpg")), leveys: 1280, korkeus: 673, kuvattu: paiva.kuvattu },
+    paikat: paikat(kaikki, kohde.kohde),
+  };
+}
+
+/** Kameran nimi Digitrafficin asemalistasta (tienumero tulosnäkymään). Virhe ei estä peliä. */
+async function asemanNimi(asema: string): Promise<string | null> {
+  try {
+    const r = await fetch(`https://tie.digitraffic.fi/api/weathercam/v1/stations/${asema}`, {
+      headers: { "Digitraffic-User": "Tietoniekka/1.0", "Accept-Encoding": "gzip" },
+      next: { revalidate: 86400 },
+    });
+    if (!r.ok) return null;
+    return ((await r.json()) as { properties?: { name?: string } }).properties?.name ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v1"], { revalidate: 300 });
+
+/** Päivän kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
+export async function kelikameraKierros(iso: string, esikatselu = false): Promise<KkKierros | null> {
+  try {
+    return esikatselu && kkEsikatselu() ? await lataa(iso, true) : await valimuisti(iso);
+  } catch {
+    return null;
+  }
+}
