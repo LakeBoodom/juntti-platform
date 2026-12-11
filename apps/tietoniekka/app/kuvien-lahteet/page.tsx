@@ -2,6 +2,7 @@ import { HENKILOKUVALAHTEET } from "@/lib/henkilokuvalahteet";
 import { jakoMeta } from "@/lib/jakoMeta";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { YHTEYS_EMAIL } from "@/lib/yhteystiedot";
 import { KUVALAHTEET, commonsUrl, type Kuvalahde } from "@/lib/kuvalahteet";
 import { JP_EURO } from "@/lib/jalkapallo";
 import { AANI_RYHMAT } from "@/lib/aanivisat";
@@ -188,8 +189,11 @@ export default async function KuvienLahteetPage() {
           </section>
         ))}
         <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 14, marginTop: 28 }}>
-          Huomasitko virheen kuvan tai äänitteen tekijä- tai lisenssitiedossa? Kerro siitä, niin korjaamme tai
-          poistamme kuvan.
+          Huomasitko virheen kuvan tai äänitteen tekijä- tai lisenssitiedossa?{" "}
+          <a href={`mailto:${YHTEYS_EMAIL}?subject=${encodeURIComponent("Kuvan lähdetieto")}`} style={linkki}>
+            Kerro siitä
+          </a>
+          , niin korjaamme tai poistamme kuvan.
         </p>
       </article>
     </main>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { YHTEYS_EMAIL } from "@/lib/yhteystiedot";
 
 export const metadata: Metadata = {
   title: "Tietosuojaseloste",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "17.5.2026";
+const LAST_UPDATED = "10.12.2026";
 
 export default function TietosuojaPage() {
   return (
@@ -80,10 +81,10 @@ export default function TietosuojaPage() {
             <br />
             Sähköposti tietosuoja-asioissa:{" "}
             <a
-              href="mailto:heikki@stanssi.fi"
+              href={`mailto:${YHTEYS_EMAIL}`}
               style={{ color: "var(--color-brand-gold, #E8A320)" }}
             >
-              heikki@stanssi.fi
+              {YHTEYS_EMAIL}
             </a>
           </p>
         </Section>

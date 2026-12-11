@@ -61,6 +61,7 @@ export async function GET() {
   lines.push(`- [Kokoelmat](${SITE_URL}/kokoelmat): Kaikki kokoelmat yhdellä sivulla.`);
   lines.push(`- [Kuvien lähteet](${SITE_URL}/kuvien-lahteet): Vapaasti lisensoitujen kuvien tekijät ja lisenssit.`);
   lines.push(`- [Tietosuoja](${SITE_URL}/tietosuoja): Tietosuojaseloste. Tietoniekka ei kerää henkilötietoja.`);
+  lines.push(`- [Ota yhteyttä](${SITE_URL}/yhteystiedot): Visaehdotukset, virheilmoitukset ja kaupallinen yhteistyö (info@tietoniekka.fi).`);
   lines.push("");
   lines.push("## Kokoelmat");
   lines.push("");

@@ -559,6 +559,7 @@ const SIVUT: Record<string, { eyebrow: string; otsikko: string; kuva: string; ac
   kokoelmat: { eyebrow: "Tietoniekka", otsikko: "Kaikki kokoelmat", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
   viikkovisa: { eyebrow: "Kuvavisa", otsikko: "Viikkovisa", kuva: "/20/kuvavisat/hero.webp", accent: "#22D3EE" },
   "kuvien-lahteet": { eyebrow: "Tietoniekka", otsikko: "Kuvien lähteet", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
+  yhteystiedot: { eyebrow: "Tietoniekka", otsikko: "Ota yhteyttä", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
   visapaketit: { eyebrow: "Tietoniekka", otsikko: "Visapaketit", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
 };
 
