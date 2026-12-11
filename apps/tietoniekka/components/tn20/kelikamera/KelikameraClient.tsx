@@ -410,7 +410,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
                 <div className="kk-paikka-t">
                   <span className="kk-paikka-nimi" style={{ "--mm-len": pisin } as CSSProperties}>{o.kunta}</span>
                   <span className="kk-paikka-tiedot">{[o.maakunta, o.tie].filter(Boolean).join(" · ")}</span>
-                  <p className="kk-paikka-kuvaus">{o.kuvaus}</p>
+                  {o.kuvaus && <p className="kk-paikka-kuvaus">{o.kuvaus}</p>}
                   {o.kaupunki && (
                     <a className="kk-paikka-linkki" href={o.kaupunki.href}>Lisää {o.kaupunki.elatiivi}: pelaa kaupunkivisa</a>
                   )}

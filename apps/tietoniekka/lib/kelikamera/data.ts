@@ -88,7 +88,7 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
       maakunta: kk.m,
       lat: Number(kohde.lat),
       lon: Number(kohde.lon),
-      kuvaus: kohde.kuvaus ?? `${kk.n}, ${kk.m}.`,
+      kuvaus: kohde.kuvaus && !kohde.kuvaus.startsWith(`${kohde.vastaus_kunta}, `) ? kohde.kuvaus : null,
       vaakuna: (vk as { vaakuna_url: string | null } | null)?.vaakuna_url ?? null,
       kaupunki: kpr ? { href: `/kaupunki/${kpr.slug}`, elatiivi: kpr.elatiivi ?? kk.n } : null,
       tie: tieNimesta(asema),

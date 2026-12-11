@@ -44,7 +44,8 @@ export type KkKierros = {
     /** Kameran sijainti. */
     lat: number;
     lon: number;
-    kuvaus: string;
+    /** Lyhyt kuvaus paikasta; null, jos kannassa on vain "Kunta, Maakunta." (toistaisi kortin nimen ja maakuntarivin). */
+    kuvaus: string | null;
     vaakuna: string | null;
     /** Kaupunkisivu, jos kunnalla on sellainen. */
     kaupunki: { href: string; elatiivi: string } | null;
