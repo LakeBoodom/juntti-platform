@@ -1,14 +1,15 @@
 // KELIKAMERA – ARVAA PAIKKA /peli/kelikamera (CC-brief 11.12.2026). Päivän kelikameran kuva, sama kaikille (Helsingin päivä).
 // Kuva otetaan edellisenä päivänä klo 12.30 (cron /api/kelikamera/kuvaa) ja tallennetaan omaksi kopioksi Storageen.
-// Esikatselussa ?pvm=YYYY-MM-DD näyttää tulevan päivän (palvelinrooli), tuotannossa vain kuluva päivä.
+// Tuotannossa ?pvm= avaa arkiston päivän (14 edellistä, 31.12.2026 alkaen), muuten kuluva päivä.
+// Esikatselussa ?pvm=YYYY-MM-DD näyttää minkä tahansa päivän ja ?nyt=2026-12-31 näyttää sivun kuin olisi se päivä (palvelinrooli).
 
 import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
 import { helsinginPaiva } from "@/lib/aika";
-import { kelikameraKierros, kkEsikatselu } from "@/lib/kelikamera/data";
-import { KK_JULKAISU, KK_KOTI, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { kelikameraArkisto, kelikameraKierros, kkEsikatselu } from "@/lib/kelikamera/data";
+import { arkistossa, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
 import KelikameraClient from "@/components/tn20/kelikamera/KelikameraClient";
 import "../mika-maa/mikamaa.css";
 import "./kelikamera.css";
@@ -20,10 +21,15 @@ const PVM = /^\d{4}-\d{2}-\d{2}$/;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-function paiva(sp: Record<string, string | string[] | undefined>): { iso: string; esikatselu: boolean } {
-  const p = sp.pvm;
-  if (kkEsikatselu() && typeof p === "string" && PVM.test(p)) return { iso: p, esikatselu: true };
-  return { iso: helsinginPaiva().iso, esikatselu: false };
+const pvmArvo = (v: string | string[] | undefined) => (typeof v === "string" && PVM.test(v) ? v : null);
+
+function paiva(sp: Record<string, string | string[] | undefined>): { iso: string; tanaan: string; vanha: boolean; esikatselu: boolean } {
+  const p = pvmArvo(sp.pvm);
+  const nyt = kkEsikatselu() ? pvmArvo(sp.nyt) : null;
+  const tanaan = nyt ?? helsinginPaiva().iso;
+  if (p && arkistossa(p, tanaan)) return { iso: p, tanaan, vanha: true, esikatselu: !!nyt };
+  if (kkEsikatselu() && p && !nyt) return { iso: p, tanaan: p, vanha: false, esikatselu: true };
+  return { iso: tanaan, tanaan, vanha: false, esikatselu: !!nyt };
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -35,18 +41,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     description: KUVAUS,
     alternates: { canonical: KK_SIVU },
     /* Jakokortti ei näytä päivän kuvaa eikä paikkaa (brief: jako ei paljasta paikkaa). */
-    ...jakoMeta({ ...esikatselu({ nimi: KK_NIMI, muoto: "vihjepeli", lause: "Arvaa, missä päin Suomea päivän kelikameran kuva on otettu." }), url: jakoOsoite(KK_SIVU, sp, ["tulos"]), kuva: "/og/sivu/kelikamera" }),
+    ...jakoMeta({ ...esikatselu({ nimi: KK_NIMI, muoto: "vihjepeli", lause: "Arvaa, missä päin Suomea päivän kelikameran kuva on otettu." }), url: jakoOsoite(KK_SIVU, sp, paiva(sp).vanha ? ["pvm", "tulos"] : ["tulos"]), kuva: "/og/sivu/kelikamera" }),
   };
 }
 
 export default async function KelikameraSivu({ searchParams }: Props) {
-  const { iso, esikatselu: esi } = paiva(await searchParams);
-  const k = await kelikameraKierros(iso, esi);
+  const { iso, tanaan, vanha, esikatselu: esi } = paiva(await searchParams);
+  const [k, arkisto] = await Promise.all([kelikameraKierros(iso, esi), kelikameraArkisto(tanaan, esi)]);
   return (
     <>
       <JsonLd data={peliLd({ name: KK_NIMI, url: KK_SIVU, description: KUVAUS })} />
       {k ? (
-        <KelikameraClient k={k} key={k.iso} />
+        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} key={k.iso} />
       ) : (
         <div className="mm">
           <div className="mm-main">

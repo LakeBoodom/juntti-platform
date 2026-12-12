@@ -6,9 +6,11 @@
 //   - A-päivä: alussa pelkkä kuva. B-päivä: kuva + maakunta. Väärä arvaus tai ohitus avaa seuraavan vihjeen
 //     (lib/kelikamera/kelikamera.ts vihjejono). Uusin vihje alimpana lähimpänä syötettä (PELINÄKYMÄSÄÄNNÖT 4).
 //   - Väärä arvaus: etäisyys ja suunta arvatun kunnan keskipisteestä kameraan.
+//   - Arkisto (Heikki 12.12.): 14 edellistä päivää kuvarivinä aloituksessa ja tuloksessa (KelikameraArkisto).
 //   - Tulos selaimeen (kerran päivässä) ja tilastoon (vihjepeli_pelit, aihe kelikamera). Jako ei paljasta paikkaa.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import KelikameraArkisto from "./KelikameraArkisto";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
@@ -21,7 +23,7 @@ import { ehdotukset, pisteet } from "@/lib/vihjepeli/arvonta";
 import type { Suunta } from "@/lib/vihjepeli/tyypit";
 import {
   ARVAUKSIA, KK_KOTI, KK_LAHDE, KK_NIMI, KK_SIVU, OHITA, SUUNTAAN, alkuvihje, jakoteksti, lueTallenne, onOikein, palaute,
-  tallenneAvain, tunnistaPaikka, vihjejono, type KkKierros, type KkPaikka, type KkTallenne, type KkVihje,
+  tallenneAvain, tunnistaPaikka, vihjejono, type KkArkistoPaiva, type KkKierros, type KkPaikka, type KkTallenne, type KkVihje,
 } from "@/lib/kelikamera/kelikamera";
 
 const SIJAINEN: Record<Suunta, string> = {
@@ -45,12 +47,12 @@ function istunto(): string {
 }
 
 /** Tilasto (vihjepeli_pelit). Best-effort: epäonnistuminen ei näy pelaajalle. */
-async function tallenna(r: { iso: string; kohde: string; arvaukset: string[]; oikein: boolean }) {
+async function tallenna(r: { iso: string; kohde: string; vanha: boolean; arvaukset: string[]; oikein: boolean }) {
   try {
     const sb = getSupabase();
     if (!sb) return;
     await lisaaPelirivi(sb, "vihjepeli_pelit", {
-      aihe: "kelikamera", siemen: r.iso, kohde: r.kohde, paivan_kohde: true, arvaukset: r.arvaukset,
+      aihe: "kelikamera", siemen: r.iso, kohde: r.kohde, paivan_kohde: !r.vanha, arvaukset: r.arvaukset,
       oikein: r.oikein, pisteet: pisteet(r.oikein ? r.arvaukset.length : null), session_id: istunto(),
     });
   } catch {
@@ -60,15 +62,15 @@ async function tallenna(r: { iso: string; kohde: string; arvaukset: string[]; oi
 
 const hiljaa = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** "Kuvattu eilen klo 12.30" (Helsingin aika suhteessa pelipäivään). */
-export function kuvausaika(kuvattu: string | null, iso: string): string | null {
+/** "Kuvattu eilen klo 12.30" (Helsingin aika suhteessa pelipäivään); arkistossa päivämäärä. */
+export function kuvausaika(kuvattu: string | null, iso: string, vanha = false): string | null {
   if (!kuvattu) return null;
   const t = new Date(kuvattu);
   const osat = new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
     .formatToParts(t).reduce<Record<string, string>>((a, p) => ({ ...a, [p.type]: p.value }), {});
   const pvm = `${osat.year}-${osat.month}-${osat.day}`;
   const eilen = new Date(Date.parse(`${iso}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
-  const paiva = pvm === iso ? "tänään" : pvm === eilen ? "eilen" : `${+osat.day}.${+osat.month}.`;
+  const paiva = vanha ? `${+osat.day}.${+osat.month}.` : pvm === iso ? "tänään" : pvm === eilen ? "eilen" : `${+osat.day}.${+osat.month}.`;
   return `Kuvattu ${paiva} klo ${osat.hour}.${osat.minute}`;
 }
 
@@ -114,7 +116,7 @@ const Teippi = ({ puoli, children }: { puoli: "v" | "o"; children: string }) => 
 
 /** Kuva Tolppa-kehyksessä (CD 2): teipit, kuvausaika ja koko näytön nappi. Lähde kuvan alla (CC BY 4.0, brief). */
 function Kuva({ k, avaa, teipit = true, koko }: { k: KkKierros; avaa?: () => void; teipit?: boolean; koko?: "pieni" }) {
-  const aika = kuvausaika(k.kuva.kuvattu, k.iso);
+  const aika = kuvausaika(k.kuva.kuvattu, k.iso, k.vanha);
   return (
     <figure className="kk-kuva" data-koko={koko}>
       <div className="kk-kehys">
@@ -159,7 +161,7 @@ function KokoNaytto({ k, auki, sulje }: { k: KkKierros; auki: boolean; sulje: ()
     if (auki && !d.open) d.showModal();
     if (!auki && d.open) d.close();
   }, [auki]);
-  const aika = kuvausaika(k.kuva.kuvattu, k.iso);
+  const aika = kuvausaika(k.kuva.kuvattu, k.iso, k.vanha);
   return (
     <dialog ref={ref} className="kk-dialogi" aria-label="Kelikameran kuva koko näytöllä" onClose={sulje} onClick={(e) => e.target === e.currentTarget && sulje()}>
       <div className="kk-dialogi-kuva">
@@ -183,13 +185,13 @@ const SAANNOT: [OhjeKortti, OhjeKortti, OhjeKortti] = [
   { merkki: "1", otsikko: "Palaa huomenna", teksti: "Joka päivä uusi kamera. Kaikille sama kuva." },
 ];
 
-function Aloitus({ k, pelattu, aloita }: { k: KkKierros; pelattu: boolean; aloita: () => void }) {
+function Aloitus({ k, arkisto, pelattu, aloita }: { k: KkKierros; arkisto: KkArkistoPaiva[]; pelattu: boolean; aloita: () => void }) {
   return (
     <div className="mm-in-sivu" data-iho="tumma">
       <Pelipalkki iho="tumma" peli={KK_NIMI} koti={KK_KOTI} />
       <main className="mm-in kk-in">
         <div className="mm-in-yla">
-          <span className="mm-in-eyebrow">{k.teema ? `${k.teema} · ${k.paiva}` : `Päivän kamera · ${k.paiva}`}</span>
+          <span className="mm-in-eyebrow">{k.teema ? `${k.teema} · ${k.paiva}` : `${k.vanha ? "Kamera" : "Päivän kamera"} · ${k.paiva}`}</span>
           <div className="mm-in-otsikko">
             {/* Heikki 11.12.: pelin nimi kultaisena yläotsikkona, kysymys koukkuna. Pisin sana "ollaan?" 7 merkkiä. */}
             <h1 className="mm-in-h1 kk-in-h1" style={{ "--mm-in-lw": 7 } as CSSProperties}>
@@ -203,6 +205,7 @@ function Aloitus({ k, pelattu, aloita }: { k: KkKierros; pelattu: boolean; aloit
             <button type="button" className="tn-cta-lime mm-in-cta" onClick={aloita}>{pelattu ? "Katso tuloksesi" : "Arvaa paikka"}</button>
           </div>
         </div>
+        <KelikameraArkisto paivat={arkisto} iso={k.iso} className="kk-arkisto-in" />
         <NainPelaat kohdat={SAANNOT} id="kk-in-ohje-h" className="mm-in-ohje" />
       </main>
     </div>
@@ -222,7 +225,7 @@ function VihjeSisalto({ v }: { v: KkVihje }) {
   return <span className="mm-uusin-t">{v.teksti}</span>;
 }
 
-export default function KelikameraClient({ k }: { k: KkKierros }) {
+export default function KelikameraClient({ k, arkisto = [] }: { k: KkKierros; arkisto?: KkArkistoPaiva[] }) {
   const [arvaukset, setArvaukset] = useState<string[]>([]);
   const [syote, setSyote] = useState("");
   const [lista, setLista] = useState(false);
@@ -321,14 +324,14 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
       requestAnimationFrame(() => nakyviin(liike));
       return;
     }
-    const t: KkTallenne = { kohde: k.kohde, arvaukset: uudet, ratkesi: ratkesiNyt };
+    const t: KkTallenne = { kohde: k.kohde, arvaukset: uudet, ratkesi: ratkesiNyt, ...(k.vanha ? { arkisto: true } : {}) };
     try {
       localStorage.setItem(tallenneAvain(k.iso), JSON.stringify(t));
     } catch {
       // ei tallennusta selaimeen
     }
     setTallenne(t);
-    void tallenna({ iso: k.iso, kohde: k.kohde, arvaukset: uudet, oikein: ratkesiNyt });
+    void tallenna({ iso: k.iso, kohde: k.kohde, vanha: !!k.vanha, arvaukset: uudet, oikein: ratkesiNyt });
     requestAnimationFrame(() => juuri.current?.scrollIntoView({ block: "start", behavior: liike }));
   };
 
@@ -381,7 +384,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
   if (aloitus) {
     return (
       <>
-        <Aloitus k={k} pelattu={valmis} aloita={() => { setAloitus(false); window.scrollTo({ top: 0 }); }} />
+        <Aloitus k={k} arkisto={arkisto} pelattu={valmis} aloita={() => { setAloitus(false); window.scrollTo({ top: 0 }); }} />
       </>
     );
   }
@@ -392,7 +395,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
     const lahin = ratkesi ? null : rivit.reduce<Rivi | null>((a, r) => (r.paikka && (!a || r.km < a.km) ? r : a), null);
     const pisin = Math.max(...nimi.split(/[\s-]+/).map((w) => w.length));
     const jako = tallenne && typeof location !== "undefined"
-      ? { teksti: jakoteksti(k.paiva, tallenne, oikein), url: `${location.origin}${KK_SIVU}?tulos=${tallenne.ratkesi ? tallenne.arvaukset.length : 0}-${ARVAUKSIA}` }
+      ? { teksti: jakoteksti(k.paiva, tallenne, oikein), url: `${location.origin}${KK_SIVU}?${k.vanha ? `pvm=${k.iso}&` : ""}tulos=${tallenne.ratkesi ? tallenne.arvaukset.length : 0}-${ARVAUKSIA}` }
       : null;
     return (
       <div className="mm kk" data-iho="tumma" ref={juuri}>
@@ -476,6 +479,7 @@ export default function KelikameraClient({ k }: { k: KkKierros }) {
                 </ol>
               </section>
             )}
+            <KelikameraArkisto paivat={arkisto} iso={k.iso} />
             <SeuraavaPeli seuraavat={seuraavatPelit("kelikamera", "matkakohteet")} />
           </div>
         </main>

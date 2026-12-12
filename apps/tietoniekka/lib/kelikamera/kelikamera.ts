@@ -15,6 +15,13 @@ export const KK_SIVU = "/peli/kelikamera";
 export const KK_KOTI = { href: "/peli/karttapelit", nimi: "Karttapelit", linkki: "Kaikki karttapelit" };
 /** Julkaisupäivä: etusivun ja hubin rivit syttyvät, sivukartta ja hakukoneet avautuvat (brief: to 17.12.2026). */
 export const KK_JULKAISU = "2026-12-17";
+/** Arkisto (Heikki 12.12.2026): avautuu, kun kaksi viikkoa on täynnä; aina 14 edellistä päivää pelattavissa. */
+export const KK_ARKISTO = "2026-12-31";
+export const KK_ARKISTO_PV = 14;
+export const siirraPaivaa = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+/** Onko pvm arkistossa, kun tänään on tanaan. */
+export const arkistossa = (pvm: string, tanaan: string) =>
+  tanaan >= KK_ARKISTO && pvm >= KK_JULKAISU && pvm < tanaan && pvm >= siirraPaivaa(tanaan, -KK_ARKISTO_PV);
 export const KK_TALLENNE = "tn-kk-";
 export const KK_LAHDE = "Kuva: Fintraffic / digitraffic.fi, CC BY 4.0";
 /** Arvaus, joka ohitettiin (kuten Mikä maa?). */
@@ -61,7 +68,12 @@ export type KkKierros = {
   /** rivi = 288 × 216 -kopio hubin riviin. */
   kuva: { src: string; rivi: string; leveys: number; korkeus: number; kuvattu: string | null };
   paikat: KkPaikka[];
+  /** Arkiston päivä: ei kasvata putkea, kirjataan tilastoon erikseen (paivan_kohde = false). */
+  vanha?: boolean;
 };
+
+/** Arkistorivin kortti. nimi näytetään vasta, kun päivä on pelattu. */
+export type KkArkistoPaiva = { iso: string; paiva: string; tanaan: boolean; href: string; kuva: string; kohde: string; nimi: string };
 
 /** Vihje, joka näkyy alusta asti: B-päivänä maakunta (brief: "kuva ja maakunta"). */
 export function alkuvihje(k: Pick<KkKierros, "ryhma" | "oikea">): KkVihje | null {
@@ -102,7 +114,7 @@ export function palaute(p: Pick<KkPaikka, "lat" | "lon">, oikea: { lat: number; 
 
 // ── Tallenne ja jako ──────────────────────────────────
 /** Päivän tulos selaimessa. arvaukset = paikkojen nimet järjestyksessä (OHITA = ohitettu). */
-export type KkTallenne = { kohde: string; arvaukset: string[]; ratkesi: boolean };
+export type KkTallenne = { kohde: string; arvaukset: string[]; ratkesi: boolean; /** Pelattu jälkikäteen arkistosta. */ arkisto?: boolean };
 export const tallenneAvain = (iso: string) => `${KK_TALLENNE}${iso}`;
 
 export function lueTallenne(iso: string): KkTallenne | null {
@@ -116,12 +128,12 @@ export function lueTallenne(iso: string): KkTallenne | null {
   }
 }
 
-/** Putki: peräkkäiset päivät, joina päivän paikka ratkesi (tallenteista, ei erillistä laskuria). */
+/** Putki: peräkkäiset päivät, joina päivän paikka ratkesi samana päivänä (tallenteista; arkistopelit eivät kasvata). */
 export function putki(iso: string): number {
   let n = 0;
   for (let d = Date.parse(`${iso}T12:00:00Z`); n < 400; d -= 864e5) {
     const t = lueTallenne(new Date(d).toISOString().slice(0, 10));
-    if (!t?.ratkesi) break;
+    if (!t?.ratkesi || t.arkisto) break;
     n++;
   }
   return n;

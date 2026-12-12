@@ -34,6 +34,10 @@ const PEITOT: Record<string, [number, number, number, number][]> = {
   C0355201: [[0, 0, 560, 40]], // kameranimen toinen rivi (Tammimäki) jää rajauksen alle
   C0254100: [[1090, 105, 160, 235]], // viitta Helsinki / Tammisaari / Salo
   C0450203: [[450, 190, 110, 70]], // viitta Tampere / Hämeenlinna
+  // Heikin kamerat 12.12.: vihjaavat viitat jäävät näkyviin (Kouvola 78, Joensuu / Imatra / Joutseno).
+  C0350504: [[1042, 130, 42, 50]], // viitta Ristiina
+  C0456800: [[590, 122, 56, 20], [662, 114, 56, 38]], // Tampere-talo; Keskusta / Särkänniemi
+  C0161500: [[1134, 4, 70, 60]], // Mäkkylä / Lintuvaara
 };
 
 type Kohde = { kohde: string; asema: string; ryhma: "A" | "B"; vastaus_kunta: string; varakuvakulma: string | null; aktiivinen: boolean };

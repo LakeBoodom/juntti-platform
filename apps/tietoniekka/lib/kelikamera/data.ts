@@ -5,7 +5,7 @@
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import aineisto from "./kunnat.json";
-import type { KkKierros, KkPaikka } from "./kelikamera";
+import { KK_ARKISTO, KK_ARKISTO_PV, KK_JULKAISU, KK_SIVU, siirraPaivaa, type KkArkistoPaiva, type KkKierros, type KkPaikka } from "./kelikamera";
 
 type KuntaRivi = { k: string; n: string; m: string; lat: number; lon: number };
 const KUNNAT = (aineisto as { kunnat: KuntaRivi[] }).kunnat;
@@ -123,6 +123,42 @@ export async function kelikameraKierros(iso: string, esikatselu = false): Promis
     return esikatselu && kkEsikatselu() ? await lataa(iso, true) : await valimuisti(iso);
   } catch {
     return null;
+  }
+}
+
+async function lataaArkisto(tanaan: string, laaja: boolean): Promise<KkArkistoPaiva[]> {
+  const sb = asiakas(laaja);
+  if (!sb) return [];
+  const alku = siirraPaivaa(tanaan, -KK_ARKISTO_PV);
+  const { data: p, error: e1 } = await sb.from("kelikamera_paivat").select("pvm, kohde, kuva_polku")
+    .gte("pvm", alku < KK_JULKAISU ? KK_JULKAISU : alku).lte("pvm", tanaan).not("kuva_polku", "is", null).order("pvm", { ascending: false });
+  if (e1) throw e1;
+  const paivat = (p ?? []) as { pvm: string; kohde: string; kuva_polku: string }[];
+  const { data: k, error: e2 } = await sb.from("kelikamera_kohteet").select("kohde, vastaus_kunta, paikka").in("kohde", paivat.map((x) => x.kohde));
+  if (e2) throw e2;
+  const nimet = new Map(((k ?? []) as Pick<Kohderivi, "kohde" | "vastaus_kunta" | "paikka">[]).map((x) => [x.kohde, x.paikka ?? x.vastaus_kunta]));
+  return paivat.flatMap((x) => {
+    const nimi = nimet.get(x.kohde);
+    if (!nimi) return [];
+    const [, kuu, pv] = x.pvm.split("-").map(Number);
+    return [{
+      iso: x.pvm, paiva: `${pv}.${kuu}.`, tanaan: x.pvm === tanaan, kohde: x.kohde, nimi,
+      href: x.pvm === tanaan ? KK_SIVU : `${KK_SIVU}?pvm=${x.pvm}`,
+      kuva: kuvaOsoite(x.kuva_polku.replace(/\.jpg$/, "-rivi.jpg")),
+    }];
+  });
+}
+
+const arkistoMuisti = unstable_cache((tanaan: string) => lataaArkisto(tanaan, false), ["kelikamera-arkisto-v1"], { revalidate: 300 });
+
+/** Tämä päivä + 14 edellistä, uusin ensin. Tyhjä ennen 31.12.2026. esikatselu = ?nyt= / ?pvm= (palvelinrooli, tulevat päivät). */
+export async function kelikameraArkisto(tanaan: string, esikatselu = false): Promise<KkArkistoPaiva[]> {
+  if (tanaan < KK_ARKISTO) return [];
+  try {
+    if (!(esikatselu && kkEsikatselu())) return await arkistoMuisti(tanaan);
+    return (await lataaArkisto(tanaan, true)).map((x) => ({ ...x, href: `${KK_SIVU}?nyt=${tanaan}${x.tanaan ? "" : `&pvm=${x.iso}`}` }));
+  } catch {
+    return [];
   }
 }
 
