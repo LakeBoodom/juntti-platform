@@ -94,7 +94,7 @@
    leveällä ruudukko. Kortti 148 px: pisin paikka "Kristiinankaupunki" mahtuu yhdelle riville 14 px:n tekstinä. ── */
 .tn20 .kk-arkisto { --kk-reuna: 16px; min-width: 0; display: flex; flex-direction: column; gap: 12px; color: #f5f0e6; }
 .tn20 .kk-arkisto-in { --kk-reuna: 20px; padding: 12px 20px 20px; }
-.tn20 .kk-arkisto-h { margin: 0; font-family: "Archivo Variable", "Archivo", sans-serif; font-variation-settings: "wdth" 72; font-weight: 900; font-size: 24px; line-height: 1; text-transform: uppercase; }
+.tn20 .kk-arkisto-h { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #a79e8c; } /* kuten Näin pelaat ja Yrityksesi */
 .tn20 .kk-arkisto ul {
   list-style: none; margin: 0 calc(-1 * var(--kk-reuna)); padding: 4px var(--kk-reuna) 8px; display: flex; gap: 12px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: var(--kk-reuna); scrollbar-width: none;
@@ -127,7 +127,6 @@
 @container mm-in (min-width: 900px) {
   .tn20 .kk-in .kk-in-kuva { grid-area: k; align-self: center; }
   .tn20 .kk-arkisto-in { padding: 8px 80px 40px; }
-  .tn20 .kk-arkisto-h { font-size: 30px; }
   .tn20 .kk-arkisto ul { margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 20px 12px; overflow: visible; }
   .tn20 .kk-arkisto li { width: auto; }
 }

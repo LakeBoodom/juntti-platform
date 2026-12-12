@@ -183,13 +183,16 @@ async function arvo(sb: SupabaseClient, pvm: string): Promise<string | null> {
   return joukko.sort((a, b) => a.kohde.localeCompare(b.kohde))[(h >>> 0) % joukko.length].kohde;
 }
 
+/** Onko kuva otettu oikeassa kuvausikkunassa? Esikatselun käsiajot ennen sitä korvataan oikealla ajolla. */
+const kuvattuAjallaan = (p: Pick<Paiva, "pvm" | "kuva_polku" | "kuvattu">) =>
+  !!p.kuva_polku && !!p.kuvattu && Date.parse(p.kuvattu) >= kuvaushetki(p.pvm) - 3 * 3600_000;
+
 /** Kuvaa päivän pvm kuvan. pakota = kuvaa uudelleen (esikatselu); vika = kuvakulmat, joiden tila pakotetaan vikatilaksi (testi). */
 export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: boolean; vika?: string[]; arvo?: boolean; myohassa?: boolean } = {}): Promise<Tulos> {
   const hetki = kuvaushetki(pvm);
   let { data: rivi } = await sb.from("kelikamera_paivat").select("pvm, kohde, kiinnitetty, teema, kuva_polku, kuvattu").eq("pvm", pvm).maybeSingle();
   let paiva = rivi as Paiva | null;
-  // Valmis, jos kuva on otettu kuvausikkunassa (esikatselun käsiajot ennen sitä eivät estä oikeaa ajoa).
-  if (paiva?.kuva_polku && paiva.kuvattu && Date.parse(paiva.kuvattu) >= hetki - 3 * 3600_000 && !o.pakota) {
+  if (paiva && kuvattuAjallaan(paiva) && !o.pakota) {
     return { pvm, kohde: paiva.kohde, ohitettu: "kuva on jo otettu" };
   }
   if (!paiva && o.arvo === false) return { pvm, kohde: null, ohitettu: "ei päivän riviä" };
@@ -245,12 +248,12 @@ export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: 
     }
   } else if (!saatu) {
     // Vaihto seuraavan kalenterin B-päivän kanssa (brief): huominen saa B-kameran, A-kamera siirtyy sen päivälle.
-    const { data: tulevat } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku").gt("pvm", pvm).is("teema", null).order("pvm").limit(14);
-    const b = ((tulevat ?? []) as Paiva[]).find((p) => kohteet.get(p.kohde)?.ryhma === "B" && !p.kuva_polku && p.kohde !== kohde);
+    const { data: tulevat } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku, kuvattu").gt("pvm", pvm).is("teema", null).order("pvm").limit(14);
+    const b = ((tulevat ?? []) as Paiva[]).find((p) => kohteet.get(p.kohde)?.ryhma === "B" && !kuvattuAjallaan(p) && p.kohde !== kohde);
     if (b) {
       saatu = await yrita(b.kohde);
       if (saatu) {
-        await sb.from("kelikamera_paivat").update({ kohde, paivitetty: new Date().toISOString() }).eq("pvm", b.pvm);
+        await sb.from("kelikamera_paivat").update({ kohde, kuva_polku: null, kuvattu: null, kuvakulma: null, paivitetty: new Date().toISOString() }).eq("pvm", b.pvm);
         huomiot.push(`vaihdettu päivän ${b.pvm} kanssa`);
         kohde = b.kohde;
       }
