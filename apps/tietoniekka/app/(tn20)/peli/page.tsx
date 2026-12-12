@@ -11,7 +11,7 @@ import { jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
 import { visanKoukku, megaKoukku } from "@/lib/koukku";
 import { haeRistiinnostot, type RelatedRow } from "@/lib/related";
-import { henkiloHref } from "@/lib/henkiloSlug";
+import { henkiloHref, henkiloSlug } from "@/lib/henkiloSlug";
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 
 /** "Formulakuljettaja" → "formulakuljettaja"; "ABBA-laulaja" ennallaan (toinen kirjain iso). */
@@ -41,6 +41,7 @@ import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
+import { onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -790,6 +791,13 @@ export default async function Peli20({
   /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
   if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
+  /* Henkilöhaasteen pilotti (12.12.2026): henkilövisan jälkeen ensin saman henkilön muut pelit, kunnes haaste on suoritettu. */
+  const haasteSlug = isPerson && celeb ? henkiloSlug(celeb.name) : null;
+  if (seuraavaksi && celeb && onPilotissa(haasteSlug))
+    seuraavaksi.p1.unshift({
+      tyyppi: "peli", id: `henkilohaaste-${haasteSlug}`, nimi: celeb.name, href: `/henkilo/${haasteSlug}#pelit`, kuva: henkiloKuva(celeb.image_url), kuvaPos: "50% 8%",
+      merkki: "Henkilöhaaste", rivi: "Jatka haastetta", kuvaton: celeb.name, porras: "p1.henkilohaaste", pelattu: { tapa: "henkilohaaste", slug: haasteSlug! },
+    });
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
      Kannassa olevat kuvat ovat 330 px leveitä — liian pieniä 3:4-kortille — ja
      Wikimedia hyväksyy vain tietyt kokoportaat, joista 1280 on suurin toimiva.

@@ -10,6 +10,7 @@ import { fiPvm, parsePvm } from "@/lib/henkilo";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import { onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import OmaJarjestysClient, { type OmaKohde } from "./OmaJarjestysClient";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   return (
     <OmaJarjestysClient
       attr={a}
+      haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name } : null}
       otsikko={def.otsikko.charAt(0).toUpperCase() + def.otsikko.slice(1)}
       ylin={def.akseli[0]}
       alin={def.akseli[1]}

@@ -20,6 +20,9 @@ export const jaaPeliTeksti = (nimi: string) => `${nimi} – kokeile tätä:`;
 /** Jaa tulokseni: "Suomen majakat: sain 7/10 oikein. Kokeile itse:". Tuloslause pienellä alkukirjaimella. */
 export const tulosjakoteksti = (nimi: string, tuloslause: string) => `${nimi}: ${tuloslause}. Kokeile itse:`;
 
+/** Henkilöhaaste (pilotti 12.12.2026): "Teemu Selänne: sain henkilöhaasteessa 14/18 oikein. Kokeile itse:" */
+export const henkilohaasteTeksti = (nimi: string, oikein: number, kaikki: number) => tulosjakoteksti(nimi, `sain henkilöhaasteessa ${oikein}/${kaikki} oikein`);
+
 /** Vastahaaste lyhyillä tuloksilla ilman verbiä: "Minä 4/5, sinä 3/5. Uusi kierros?" */
 export const vastahaasteteksti = (oma: string, kaveri: string) => `Minä ${oma}, sinä ${kaveri}. Uusi kierros?`;
 

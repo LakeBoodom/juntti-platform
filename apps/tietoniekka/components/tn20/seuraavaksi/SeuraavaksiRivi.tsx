@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { helsinginPaiva } from "@/lib/aika";
 import type { Ehdokas } from "@/lib/seuraavaksi/tyypit";
+import { haasteValmis } from "@/lib/henkilohaaste/edistyminen";
 import { useSeuraavaksiMittaus, type SkMeta } from "@/lib/seuraavaksi/mittaus";
 import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
 import "./seuraavaksi.css";
@@ -43,6 +44,8 @@ function pelattu(e: Ehdokas, t: Pelitieto): boolean {
         return !!t.ls?.getItem(`tn-mm-${t.iso}`);
       case "paivan-visa":
         return !!t.ls?.getItem(`tn_paivan_visa_${t.iso}`) || t.tanaan[e.id] === t.iso || t.kaikki.has(e.id);
+      case "henkilohaaste":
+        return haasteValmis(e.pelattu.slug ?? "");
       default:
         return e.tyyppi === "visa" && t.kaikki.has(e.id);
     }

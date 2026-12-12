@@ -15,6 +15,7 @@ import VisaNosto from "@/components/tn20/hub/VisaNosto";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import SukulaisLaatat from "@/components/tn20/hub/SukulaisLaatat";
 import LahdeRivi from "@/components/tn20/hub/LahdeRivi";
+import HaasteSivu from "@/components/tn20/henkilohaaste/HaasteSivu";
 import { JsonLd, abs } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { kuukausiSlug, ryhma } from "@/lib/henkiloRyhmat";
@@ -117,6 +118,7 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
   // ruudunlukijalle lauseena), pois "Täyttää N · X päivän päästä" ja "Olisi nyt N v · syntymäpäivä" — toistoa.
   let fakta: React.ReactNode = null;
   let synttarit = false;
+  let syntynyt: React.ReactNode = null;
   if (h.birth) {
     const syntRivi = (
       <>
@@ -130,6 +132,7 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
         {h.birth_place ? ` ${h.birth_place}` : ""}
       </>
     );
+    syntynyt = syntRivi;
     if (h.death) {
       fakta = (
         <FaktaRivi
@@ -209,6 +212,37 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
     .map((w) => w[0])
     .join("")
     .slice(0, 2);
+
+  /* Henkilöhaasteen pilotti (Heikki 12.12.2026): 17 jääkiekkoilijaa, lib/henkilohaaste/vaitteet.ts. Muut sivut ennallaan. */
+  if (h.haaste && h.visa && h.visaNosto) {
+    return (
+      <main className="hs">
+        <JsonLd data={personLd} />
+        <Crumbs
+          items={[
+            { label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" },
+            { label: R.lyhyt, href: `/kokoelma/tunnetut-henkilot#osio-henkilot-${h.ryhma}` },
+            { label: h.name },
+          ]}
+        />
+        <div className="tn-shell hs-shell" data-tn-entry="henkilohaaste">
+          <HaasteSivu
+            h={h}
+            kategoria={R.lyhyt}
+            rooli={rooli}
+            kuva={kuva}
+            ika={h.birth && !h.death ? vuodet(h.birth, nyt) : null}
+            synttarit={synttarit}
+            syntynyt={syntynyt}
+            aloitaHref={aloitaHref}
+            samanaPaivana={h.samanaPaivana.length > 0 && h.birth
+              ? { otsikko: `Samana päivänä syntyneet (${h.birth.d}.${h.birth.m}.)`, laatat: h.samanaPaivana.map((l) => ({ ...l, href: henkiloHref(l.slug) })) }
+              : null}
+          />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="hs" style={{ ["--hs-lw" as string]: lw }}>
