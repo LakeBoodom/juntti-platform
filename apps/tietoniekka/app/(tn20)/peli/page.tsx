@@ -12,6 +12,7 @@ import { esikatselu } from "@/lib/esikatselu";
 import { visanKoukku, megaKoukku } from "@/lib/koukku";
 import { haeRistiinnostot, type RelatedRow } from "@/lib/related";
 import { henkiloHref } from "@/lib/henkiloSlug";
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 
 /** "Formulakuljettaja" → "formulakuljettaja"; "ABBA-laulaja" ennallaan (toinen kirjain iso). */
 const pieniAlkukirjain = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLocaleLowerCase("fi") + s.slice(1) : s);
@@ -176,7 +177,10 @@ async function pelinMetadata(p: Record<string, string | string[] | undefined>): 
     const name = data.display_title ?? data.title;
     /* Kanoninen osoite on /visa/<slug> (julkaisu 31.8.2026) — myös silloin kun
        sivulle tultiin ?quiz_id=-parametrilla. metadataBase tulee juurilayoutista. */
-    const canonical = data.slug ? { alternates: { canonical: `/visa/${data.slug}` } } : {};
+    /* Henkilövisa (brief 11.12.2026, yksi sivu henkilöä kohden): kanoninen osoite on henkilösivu, jonne parametriton
+       /visa/<slug> ohjaa. Jaetun tuloksen og:url pysyy tuloslinkkinä. */
+    const henkiloPolku = (await haeHenkiloVisat()).get(data.id) ?? null;
+    const canonical = henkiloPolku ? { alternates: { canonical: henkiloPolku } } : data.slug ? { alternates: { canonical: `/visa/${data.slug}` } } : {};
     /* SEO-pikakorjaus (1.9.2026): teaser on täytetty vain 29 %:lle visoista,
        description sen sijaan 97 %:lle (ks. claude/SEO_PIKATARKISTUS_2026_09_01.md
        kohta 2) — käytetään description-kenttää fallbackina ennen geneeristä
@@ -195,7 +199,7 @@ async function pelinMetadata(p: Record<string, string | string[] | undefined>): 
     const ogKuva = data.slug ? `/og/visa/${encodeURIComponent(data.slug)}` : "/og-image.png";
     const kortti = esikatselu({ nimi: korttinimi({ korttinimi: data.korttinimi, title: name }), muoto: "tietovisa", n: maara || undefined, koukku: koukku?.kysymys });
     const hakuOtsikko = visanHakuotsikko({ nimi: name, seoTitle: data.seo_title, kysymyksia: maara });
-    return { title: { absolute: hakuOtsikko }, description: visaDesc, ...og(kortti, ogKuva, jaettu ? `${visaPolku}?tulos=${tulos}` : visaPolku), ...canonical };
+    return { title: { absolute: hakuOtsikko }, description: visaDesc, ...og(kortti, ogKuva, jaettu ? `${visaPolku}?tulos=${tulos}` : henkiloPolku ?? visaPolku), ...canonical };
   }
   return { title: `Visaa ei löytynyt${suffix}` };
 }
@@ -238,6 +242,8 @@ type QuizRow = {
   id: string; slug: string | null; title: string; display_title: string | null;
   teaser: string | null; description: string | null; category: string; collection: string | null; genre: string | null;
   section_tags: string[] | null;
+  /** Kausi (kesa / ympari_vuoden): ristiinnostojen porras (Heikki 11.12.2026). */
+  kausi?: string | null;
   learn: Learn | null;
   /* Hero-kuvan data (migraatio 20260914_quiz_hero_fields) — visan OMA kuva ja
      sen rajaus; aiemmin kuva tuli kokoelman oletuksesta, jolloin esim.
@@ -691,7 +697,7 @@ export default async function Peli20({
     return <LastenPeli visa={lasten} muut={muut} paketti={paketti} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
   }
 
-  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
+  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
   let q = sb
     .from("quizzes")
     .select(VISAN_KENTAT)
@@ -839,8 +845,9 @@ export default async function Peli20({
   /* Samaa visaa ei näytetä kahdesti: paikkakunnan visat pois ristiinnostoista. */
   const paikkaIdt = new Set(paikka?.visat.map((v) => v.id) ?? []);
   const relatedRows = ((relatedRes.data ?? []) as RelatedRow[]).filter((r) => !paikkaIdt.has(r.id));
-  const relHref = (r: RelatedRow) =>
-    visaHref(r);
+  /* Henkilövisan kortti vie henkilösivulle (brief 11.12.2026), ei parametrittomaan /visa/<slug>-ohjaukseen. */
+  const henkiloVisat = await haeHenkiloVisat();
+  const relHref = (r: RelatedRow) => visaTaiHenkiloHref(r, henkiloVisat);
   /* Henkilövisan ristiinnostokortin kuva (Heikki 10.12.2026: Spede ja Loiri ilman kuvaa): henkilövisalla ei ole
      hero_imagea, joten kuva tulee celebrities-riviltä omana kopiona (henkiloKuva), kuten kokoelmasivuilla. */
   const henkiloIdt = relatedRows.slice(0, 3).filter((r) => r.collection === "tunnetut-henkilot" && !r.hero_image).map((r) => r.id);
@@ -947,6 +954,10 @@ export default async function Peli20({
   const kIndeksi = kParam ? game.questions.findIndex((q) => q.id === kParam) : -1;
   if (kIndeksi >= 0) {
     game.questions = [game.questions[kIndeksi], ...game.questions.filter((_, i) => i !== kIndeksi)];
+    /* Henkilösivun visanosto (brief 11.12.2026): &valinta=1–4 = vastaus kortin kysymykseen annettiin jo henkilösivulla
+       (sama vaihtoehtojärjestys kuin tässä). Oikeellisuus ratkaistaan vasta pelissä; henkilösivun HTML ei tiedä sitä. */
+    const v = typeof params.valinta === "string" && /^[1-4]$/.test(params.valinta) ? Number(params.valinta) - 1 : null;
+    if (v != null && game.autoStart && !game.haaste && v < game.questions[0].options.length) game.alkuValinta = v;
   }
 
   const collectionLabel = resolved.label;
@@ -985,7 +996,7 @@ export default async function Peli20({
           "@context": "https://schema.org",
           "@type": "Quiz",
           name: quiz.display_title ?? quiz.title,
-          url: abs(visaHref(quiz)),
+          url: abs(visaTaiHenkiloHref(quiz, henkiloVisat)),
           description: quiz.teaser ?? quiz.description ?? undefined,
           inLanguage: "fi",
           isAccessibleForFree: true,

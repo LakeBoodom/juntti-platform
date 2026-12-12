@@ -135,6 +135,9 @@ export type GameQuiz = {
   reloadOnRestart?: boolean;
   /** K2: ohita aloitusnäkymä (?aloita=1 uudelleenlatauksen jälkeen). */
   autoStart?: boolean;
+  /** Henkilösivun visanosto (brief 11.12.2026): ensimmäiseen kysymykseen henkilösivulla valittu vaihtoehto (indeksi
+   *  options-taulukossa). Peli alkaa valinnan paljastuksesta, ja pelaaja jatkaa toisesta kysymyksestä. */
+  alkuValinta?: number | null;
   /** K3: pelatun kuvasarjan id:t — lyhyen haastetunnuksen luontiin. */
   kuvaIdt?: string[];
   /** K3: kortiston URL-slug ja variaatio haasteriville. */
@@ -515,6 +518,22 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       }));
       setPhase("end");
       setReview(0);
+    } catch { /* no-op */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Henkilösivun visanosto: valinta lukitaan heti, joten pelaaja näkee, menikö oikein. ?valinta= poistetaan osoitteesta,
+     ettei uudelleenlataus tai jaettu osoite toista valintaa. */
+  const alkuValintaTehty = useRef(false);
+  useEffect(() => {
+    const v = quiz.alkuValinta;
+    if (alkuValintaTehty.current || v == null || !quiz.autoStart || !questions[0] || v < 0 || v >= questions[0].options.length) return;
+    alkuValintaTehty.current = true;
+    lock(v);
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("valinta");
+      window.history.replaceState(window.history.state, "", u.toString());
     } catch { /* no-op */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -1,6 +1,6 @@
 // KUVALÄHTEIDEN KÄYTÄNTÖ (kuvalähdebrief, Heikki 17.11.2026): tekijä, lisenssi ja lähde näytetään vain
 // sivulla /kuvien-lahteet. Näkymissä ei ole kuvakohtaisia merkintöjä; ainoa merkintä on alatunnisteen
-// linkki "Kuvien lähteet" (pelisivuilla PeliAlatunniste). Poikkeukset: jakokortit (lib/kuvakrediitti.ts)
+// linkki "Kuvien lähteet" (pelisivuilla ei alatunnistetta, Heikki 11.12.2026). Poikkeukset: jakokortit (lib/kuvakrediitti.ts)
 // ja visapakettien tuloste (lähdeluettelo viimeisellä sivulla).
 //
 // Siirtymäaika: kuvavisan kuvalla, jonka kuvavisas.source_credit on vielä yleinen ("Wikipedia / Wikimedia

@@ -118,9 +118,24 @@ export const LAJIT: Laji[] = [
     aiheet: [{ avain: "Grand Slam", re: /Wimbledon|US Open|Grand Slam/i, sub: ["grand-slam"] }],
   },
   { avain: "golf", nimi: "Golf", hub: URHEILU_HUB, tunniste: /golf|\bPGA\b|DP World|The Open/i, aiheet: [{ avain: "Major", re: /The Open|major/i, sub: ["major"] }] },
-  /* Vain henkilövisoja (celebrities.laji): ei omia visoja, joten portaat jatkuvat lajin henkilöistä urheiluun. */
-  { avain: "talviurheilu", nimi: "Talviurheilu", hub: URHEILU_HUB, aiheet: [{ avain: "Hiihto", re: /hiiht/i }, { avain: "Mäkihyppy", re: /mäkihyp/i }, { avain: "Taitoluistelu", re: /taitoluist/i }] },
-  { avain: "yleisurheilu", nimi: "Yleisurheilu", hub: URHEILU_HUB, aiheet: [] },
+  /* Talviurheilun visat tunnistetaan nimestä (Heikki 11.12.2026: Talviurheilu-osion 10 visaa saivat aiemmin satunnaisen
+     urheiluvisan perään, koska tunnistetta ei ollut). Alppi- ja ampumahiihto ensin, jotta ne löytävät toisensa. */
+  {
+    avain: "talviurheilu",
+    nimi: "Talviurheilu",
+    hub: URHEILU_HUB,
+    tunniste: /hiiht|hiihdo|mäkihyp|mäkileg|Neljän mäen|Salpausselä|taitoluist/i,
+    aiheet: [
+      { avain: "Alppihiihto", re: /alppi/i },
+      { avain: "Ampumahiihto", re: /ampumahiiht/i },
+      { avain: "Mäkihyppy", re: /mäkihyp|mäkileg|mäestä|Neljän mäen|Planica/i },
+      { avain: "Hiihto", re: /hiiht|hiihdo|Salpausselä/i, laaja: true },
+      { avain: "Taitoluistelu", re: /taitoluist/i },
+    ],
+  },
+  /* Darts (Heikki 11.12.2026): Päivän visan Darts-visan perään tuli alppihiihto, koska lajia ei tunnistettu. */
+  { avain: "darts", nimi: "Darts", hub: URHEILU_HUB, tunniste: /darts/i, aiheet: [] },
+  { avain: "yleisurheilu", nimi: "Yleisurheilu", hub: URHEILU_HUB, tunniste: /yleisurheil|Kalevan kisat|keihä|maraton/i, aiheet: [] },
   { avain: "kamppailulajit", nimi: "Kamppailulajit", hub: URHEILU_HUB, aiheet: [] },
   { avain: "muu-urheilu", nimi: "Urheilu", hub: URHEILU_HUB, aiheet: [] },
 ];
@@ -133,7 +148,7 @@ const LAJI = new Map(LAJIT.map((l) => [l.avain, l]));
 export const lajiAvaimella = (avain: string) => LAJI.get(avain) ?? YLEINEN;
 
 /** Tunnistusjärjestys nimen perusteella: tarkat lajit ennen laajoja ("Turun Palloseura" on jo categoryllä jääkiekko). */
-const TUNNISTUS = ["jalkapallo", "koripallo", "salibandy", "lentopallo", "kasipallo", "jaapallo", "moottoriurheilu", "tennis", "golf", "jaakiekko"];
+const TUNNISTUS = ["jalkapallo", "koripallo", "salibandy", "lentopallo", "kasipallo", "jaapallo", "moottoriurheilu", "tennis", "golf", "jaakiekko", "darts", "talviurheilu", "yleisurheilu"];
 
 export type LajiLahde = { title: string; display_title?: string | null; category?: string | null; genre?: string | null; henkilonLaji?: string | null };
 

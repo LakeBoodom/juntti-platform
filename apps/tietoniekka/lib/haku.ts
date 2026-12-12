@@ -1,9 +1,9 @@
 // Sivuston haku (Heikki 16.11.2026): hakuindeksi palvelimella. Visat (quiz_cards), henkilösivut, kaupunkisivut,
 // kokoelmat ja pelimuodot yhdeksi kevyeksi listaksi. Selain hakee sen /api/haku-reitiltä vasta, kun haku avataan
 // (CDN-välimuisti tunnin), ja /haku-sivu käyttää samaa listaa palvelimella. Hakumoottori: lib/hakuMoottori.ts.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
-import { visaHref } from "@/lib/visaHref";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { kaupunkiHref, haeKaupungit } from "@/lib/kaupunkisivu";
 import { NAV_COLLECTIONS, NAV_MODES, navHref } from "@/lib/nav";
@@ -58,6 +58,7 @@ type Kortti = {
 };
 
 export async function haeHakuindeksi(): Promise<HakuKohde[]> {
+  const hv = await haeHenkiloVisat();
   const sb = getSupabase();
   const siteId = await getSiteId();
   const kohteet: HakuKohde[] = [];
@@ -83,7 +84,7 @@ export async function haeHakuindeksi(): Promise<HakuKohde[]> {
         lasten ? "lapset lasten" : "",
       ].filter(Boolean).join(" ");
       const kokoelma = k.game_mode === "mega" ? "Megavisa" : lasten ? "Lasten visat" : k.collection ? COLLECTION_LABEL[k.collection] : undefined;
-      kohteet.push({ t: "v", n: nimi, h: visaHref(k), a: lisa || undefined, s: k.play_count ?? 0, c: kokoelma });
+      kohteet.push({ t: "v", n: nimi, h: visaTaiHenkiloHref(k, hv), a: lisa || undefined, s: k.play_count ?? 0, c: kokoelma });
     }
     for (const h of (henkilot.data ?? []) as { name: string; nickname: string | null; role: string | null }[]) {
       kohteet.push({ t: "h", n: h.name, h: henkiloHref(h.name), a: [h.nickname, h.role].filter(Boolean).join(" ") || undefined });

@@ -55,7 +55,12 @@
   .tn20 .tn-es-foot-col--desk { display: none; }
   .tn20 .tn-es-foot-brand { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tn20 .tn-es-foot-brand .tn-es-foot-desc, .tn20 .tn-es-foot-brand .tn-es-foot-h { display: none; }
-  .tn20 .tn-es-foot-brand .tn-es-foot-ig { margin-top: 0; }
+  .tn20 .tn-es-foot-brand .tn-es-foot-ig { margin-top: 0; flex: none; }
+  /* 11.12.2026: 320 px:ssä logo (tn20.css:n 22 px ≈ 174 px) + väli 12 + Instagram 116 = 302 > 288 px → nappi työntyi
+     reunan yli ja sivu vieri sivuttain. Logo skaalautuu leveyden mukaan (320 px → ~18 px ≈ 142 px, 390 px → 22 px);
+     flex-wrap varmistaa, ettei leveämpi fontti (Safari) koskaan ylitä reunaa. */
+  .tn20 .tn-es-foot-brand { flex-wrap: wrap; }
+  .tn20 .tn-es-foot-brand .tn-es-foot-logo { font-size: clamp(17px, 5.6vw, 22px); }
   .tn20 .tn-es-foot-mob { display: flex; flex-direction: column; flex-basis: 100%; border-top: 1px solid #241e13; }
   .tn20 .tn-es-foot-det { border-bottom: 1px solid #241e13; }
   .tn20 .tn-es-foot-det summary {
@@ -75,10 +80,3 @@
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .tn20 .tn-es-foot-det summary span { transition: transform var(--dur-fast, 120ms) var(--ease-standard, ease); }
 }
-
-/* ── Pelisivujen kevyt alatunniste (kuvalähdebrief 17.11.2026): vain Tietosuoja + Kuvien lähteet, samaa tyyliä
-   kuin alatunnisteen Tietoniekka-linkit (osuma-alue ≥ 32 px, väli 12 px). Ei omaa korostusta. */
-.tn20 .tn-es-foot-pelirivi { display: flex; flex-wrap: wrap; gap: 12px 24px; padding-block: 14px; }
-.tn20 .tn-es-foot-pelirivi a { display: inline-flex; align-items: center; min-height: 32px; padding: 6px 0; box-sizing: border-box; font-size: clamp(12.5px, 1.15cqw, 14.5px); font-weight: 600; color: #cfc7b6; }
-.tn20 .tn-es-foot-pelirivi a:hover { color: var(--tn-lime); }
-@media print { .tn20 .tn-es-foot--peli { display: none; } }

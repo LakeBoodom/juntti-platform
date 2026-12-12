@@ -2,10 +2,10 @@
 // Jokainen osio renderöityy configista tai kannasta: ei kovakoodattuja päivämääriä, laskureita eikä visojen nimiä.
 // Osiot: 1 Päivän pelit · 2 Tiesitkö? · 3 Pelaa aiheittain · 4 Valitse peli · 5 Promo 1 · 6 Laura ja Mikko ·
 // 7 Promo 2 · 8 Lapsille · 9 Visapaketit.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase, SITE_SLUG } from "@/lib/supabase";
 import { helsinginPaiva } from "@/lib/aika";
 import { vakaasti } from "@/lib/vakaaJarjestys";
-import { visaHref } from "@/lib/visaHref";
 import { getPaivanVisaKortti } from "@/lib/paivanVisaKortti";
 import { muotoileSankari, type SankariRivi } from "@/lib/paivanSankari";
 import { getSiteStats } from "@/lib/siteStats";
@@ -83,10 +83,11 @@ export async function haeEtusivu(opts: {
   const paivaNro = Math.floor(Date.UTC(today.vuosi, today.kk - 1, today.pv) / 864e5);
   const vp = new Date(Date.UTC(today.vuosi, today.kk - 1, today.pv)).getUTCDay();
 
-  const [cardsRes, siteRes, stats] = await Promise.all([
+  const [cardsRes, siteRes, stats, hv] = await Promise.all([
     sb.from("quiz_cards" as never).select("*"),
     sb.from("sites").select("id").eq("slug", SITE_SLUG).maybeSingle(),
     getSiteStats(),
+    haeHenkiloVisat(),
   ]);
   const cards = (cardsRes.data ?? []) as unknown as Kortti[];
   const siteId = (siteRes.data as { id: string } | null)?.id ?? null;
@@ -185,7 +186,7 @@ export async function haeEtusivu(opts: {
            mutta kuuluvat Suomen kaupunkeihin (Heikki 30.10.). Yleistieto ei ole 2.0:ssa kokoelma → pelkkä visan nimi. */
         kicker: (() => { const rc = resolveCollection({ collection: k.collection, category: k.category ?? null, genre: k.genre ?? null });
           return [rc.key === "yleistieto" ? null : rc.label, nimi(k)].filter(Boolean).join(" · "); })(),
-        href: visaHref(k), kuva: kk.kuva, kuvaPos: kk.kuvaPos,
+        href: visaTaiHenkiloHref(k, hv), kuva: kk.kuva, kuvaPos: kk.kuvaPos,
       };
     });
     if (kohteet.length) {
@@ -237,7 +238,7 @@ export async function haeEtusivu(opts: {
         aksentti: lahin.accent, paivia,
         yksikko: paivia === 0 ? (lahin.tervehdys ?? `${lahin.nimi} tänään`) : `${paivia === 1 ? "päivä" : "päivää"} ${lahin.ill}`,
         otsikko: kk?.kysymys ?? nimi(k), korostus: kk?.korostus ?? null, ala: kk?.ala?.trim() || null,
-        cta: kk ? "Selvitä vastaus" : "Pelaa", href: visaHref(k),
+        cta: kk ? "Selvitä vastaus" : "Pelaa", href: visaTaiHenkiloHref(k, hv),
         kuva: kk?.kuva ?? lahin.kuva ?? visanKorttikuva(k).kuva,
       };
     }
@@ -260,10 +261,10 @@ export async function haeEtusivu(opts: {
     const uusimmat = [...pooli].filter((c) => c.published_at).sort((a, b) => (b.published_at! > a.published_at! ? 1 : -1)).slice(0, 5);
     const ehdokkaat: Array<{ id?: string; kicker: string; otsikko: string; href: string; kuva: string | null; kuvaPos?: string }> = [];
     for (const k of [...pelatuimmat, ...uusimmat]) {
-      if (ehdokkaat.some((e) => e.href === visaHref(k))) continue;
+      if (ehdokkaat.some((e) => e.href === visaTaiHenkiloHref(k, hv))) continue;
       const kk = visanKorttikuva(k);
       if (!kk.kuva) continue;
-      ehdokkaat.push({ id: k.id, kicker: kokoelmaNimi(k.collection) ?? "Visa", otsikko: nimi(k), href: visaHref(k), kuva: kk.kuva, kuvaPos: kk.kuvaPos });
+      ehdokkaat.push({ id: k.id, kicker: kokoelmaNimi(k.collection) ?? "Visa", otsikko: nimi(k), href: visaTaiHenkiloHref(k, hv), kuva: kk.kuva, kuvaPos: kk.kuvaPos });
     }
     const { data: promot } = await sb
       .from("etusivu_promot" as never)
@@ -301,7 +302,7 @@ export async function haeEtusivu(opts: {
   }
   if (promo1?.tila === "rotaatio" && promo1Visa) promo1.koukku = koukut.get(promo1Visa) ?? null;
   const juontajat = valitut.map(({ j, k }) =>
-    k ? { key: j.key, nimi: j.nimi, kuva: j.kuva, aksentti: j.aksentti, visa: nimi(k), teaser: koukut.get(k.id) ?? sitaatti(k)!, koukku: koukut.has(k.id), href: visaHref(k) } : null,
+    k ? { key: j.key, nimi: j.nimi, kuva: j.kuva, aksentti: j.aksentti, visa: nimi(k), teaser: koukut.get(k.id) ?? sitaatti(k)!, koukku: koukut.has(k.id), href: visaTaiHenkiloHref(k, hv) } : null,
   ).filter((x): x is NonNullable<typeof x> => !!x);
 
   /* ── 9 Visapaketit "Visailta valmiina" (CD v10, Heikki 30.10.2026): julkaistut paketit kannasta (quiz_packs).

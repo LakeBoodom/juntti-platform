@@ -5,11 +5,11 @@
 //   /<slug>           308 → /kaupunki/<slug> (app/(tn20)/[lyhyt]/page.tsx)
 // Visat ryhmitellään kategorian mukaan (RYHMAT). Henkilöt: born_in-suhteet (H5), varalla syntymäpaikan teksti.
 // Koukku puuttuu → varateksti "Mitä tiedät {elatiivi}?" (CD:n sääntö). Kausinosto: quizzes.kausi = nykyinen kausi.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { cache } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
 import { helsinginPaiva } from "@/lib/aika";
-import { visaHref } from "@/lib/visaHref";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 
@@ -120,10 +120,10 @@ type VisaRivi = {
 const VISA_KENTAT =
   "id, slug, custom_slug, game_mode, title, display_title, teaser, description, category, collection, hero_image, hero_focal_x, hero_focal_y, kausi, published_at, suosio_90pv, paikkakunnat, question_count";
 
-const visaksi = (r: VisaRivi): KaupunkiVisa => ({
+const visaksi = (hv: Map<string, string>) => (r: VisaRivi): KaupunkiVisa => ({
   id: r.id,
   title: r.display_title ?? r.title,
-  href: visaHref(r),
+  href: visaTaiHenkiloHref(r, hv),
   ...visanKorttikuva(r),
   ryhma: ryhmaVisalle(r.category, r.collection),
   kuvaus: r.description ?? r.teaser,
@@ -241,7 +241,7 @@ export type Kaupunkisivu = {
 export const haeKaupunkisivu = cache(async (slug: string): Promise<Kaupunkisivu | null> => {
   const k = await haeNaytettavaKaupunki(slug);
   if (!k) return null;
-  const [visat, henkilot] = await Promise.all([haePaikkakunnanVisat([k.slug]), haeSyntyneet(k)]);
+  const [visat, henkilot, hv] = await Promise.all([haePaikkakunnanVisat([k.slug]), haeSyntyneet(k), haeHenkiloVisat()]);
   const kaupunkivisaRivi = visat.find((v) => v.id === k.kaupunkivisa_quiz_id) ?? null;
   const muut = visat
     .filter((v) => v.id !== k.kaupunkivisa_quiz_id)
@@ -250,12 +250,12 @@ export const haeKaupunkisivu = cache(async (slug: string): Promise<Kaupunkisivu 
   const kausiRivi = kausi
     ? muut.filter((v) => v.kausi === kausi).sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""))[0] ?? null
     : null;
-  const ryhmiin = muut.filter((v) => v.id !== kausiRivi?.id).map(visaksi);
+  const ryhmiin = muut.filter((v) => v.id !== kausiRivi?.id).map(visaksi(hv));
   const ryhmat = RYHMAT.map((g) => ({ nimi: g.nimi, otsikko: g.otsikko, visat: ryhmiin.filter((v) => v.ryhma === g.nimi) })).filter((g) => g.visat.length);
   return {
     kaupunki: k,
-    kaupunkivisa: kaupunkivisaRivi ? visaksi(kaupunkivisaRivi) : null,
-    kausinosto: kausiRivi && kausi ? { ...visaksi(kausiRivi), kausi: KAUDET[kausi].nimi } : null,
+    kaupunkivisa: kaupunkivisaRivi ? visaksi(hv)(kaupunkivisaRivi) : null,
+    kausinosto: kausiRivi && kausi ? { ...visaksi(hv)(kausiRivi), kausi: KAUDET[kausi].nimi } : null,
     ryhmat,
     henkilot: henkilot.length >= HENKILOT_MIN ? henkilot.slice(0, HENKILOT_MAX) : [],
     visoja: (kaupunkivisaRivi ? 1 : 0) + muut.length,
@@ -289,7 +289,8 @@ export async function haePaikkakunnanMuutVisat(quiz: { id: string; paikkakunnat?
   const kaupungit = await haeKaupungit();
   const k = pk.map((s) => kaupungit.find((x) => x.slug === s)).find(Boolean);
   if (!k) return null;
-  const rivit = (await haePaikkakunnanVisat([k.slug])).filter((v) => v.id !== quiz.id);
+  const [kaikki, hv] = await Promise.all([haePaikkakunnanVisat([k.slug]), haeHenkiloVisat()]);
+  const rivit = kaikki.filter((v) => v.id !== quiz.id);
   if (!rivit.length) return null;
   const kaupunkivisa = rivit.filter((v) => v.id === k.kaupunkivisa_quiz_id);
   const muut = rivit.filter((v) => v.id !== k.kaupunkivisa_quiz_id);
@@ -301,7 +302,7 @@ export async function haePaikkakunnanMuutVisat(quiz: { id: string; paikkakunnat?
   return {
     otsikko: `Lisää ${k.elatiivi}`,
     visat: [...kaupunkivisa, ...muut].slice(0, n).map((r) => ({
-      id: r.id, title: r.display_title ?? r.title, href: visaHref(r), ...visanKorttikuva(r), question_count: r.question_count,
+      id: r.id, title: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv), ...visanKorttikuva(r), question_count: r.question_count,
     })),
     kaikki: julkinen ? { href: kaupunkiHref(k.slug), teksti: `Kaikki ${k.nimi}-visat` } : null,
   };

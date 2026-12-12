@@ -9,6 +9,7 @@
 // synttärisankarista: ne ovat ainoa päivän data kannassa. Tänään-sivu on vielä CD-luonnos (kierros 3, 6.11.) ilman omaa
 // ottelu- ja tapahtumadataa; kun se tulee, sen tapahtumat lisätään paivanTapahtumat-listaan, eikä portaita tarvitse muuttaa.
 // Syyrivi tulee aina päivän datasta: "tänään"-väitettä ei koskaan ilman päivän riviä. Muistovisassa ei live-pistettä.
+import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { visaHref } from "@/lib/visaHref";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
@@ -107,6 +108,7 @@ export type TanaanLahde = {
 
 /** Paikan 3 ehdokkaat portaittain a–e. `kaytetty` = paikkojen 1–2 ja lähteen visat (ei kahdesti). */
 export async function tanaanEhdokkaat(sb: Sb, p: Paiva, l: TanaanLahde, kaytetty: Set<string>, n = 5): Promise<Ehdokas[]> {
+  const hv = await haeHenkiloVisat();
   const idt = [...new Set([p.paivanVisa?.id, ...(p.suositut7 ?? [])].filter((x): x is string => !!x))];
   const [{ data: rivit }, { data: varalla }] = await Promise.all([
     idt.length ? sb.from("quiz_cards" as never).select(KORTTI).in("id", idt) : Promise.resolve({ data: [] }),
@@ -182,7 +184,7 @@ export async function tanaanEhdokkaat(sb: Sb, p: Paiva, l: TanaanLahde, kaytetty
     if (kaytetty.has(r.id)) continue;
     const k = kuvaa(r);
     lisaa({
-      tyyppi: "visa", id: r.id, nimi: r.display_title ?? r.title, href: visaHref(r), kuva: k.kuva, kuvaPos: k.kuvaPos,
+      tyyppi: "visa", id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv), kuva: k.kuva, kuvaPos: k.kuvaPos,
       merkki: "Suosittu", kuvaton: "Suosittu", porras: p.suositut7 ? "p3.suosituin-7pv" : "p3.suosituin-90pv",
     });
     lisatty++;

@@ -52,6 +52,15 @@ Aja skill `verify` (`.claude/skills/verify/`) ennen jokaista committia ja ennen 
 valmiiksi. Tarkistuksia ajetaan enintään kolme korjauskierrosta, sitten asia viedään Heikille.
 Commit-viestiin tulee leima `Verifioitu: …` (myös `Verifioitu: ei`).
 
+## Julkaisulista uudelle kokoelmalle tai pelimuodolle (Heikki 11.12.2026)
+
+Kun Tietoniekkaan tulee **uusi kokoelma, pelimuoto, hubi, kokoelman alasivu tai pelin uusi aihe**,
+lue skill `tietoniekka-julkaisulista` (`.claude/skills/tietoniekka-julkaisulista/`) heti työn alussa
+ja käy se läpi ennen merge-lupapyyntöä. Lista kattaa navigaation (kokoelma Kokoelmiin, pelimuoto
+Pelimuotoihin), etusivun, Pelaa seuraavaksi -ehdotukset molempiin suuntiin, SEO:n ja jakokuvan,
+Search Consolen, analytiikan, tietomallin ja esikatselutestin. Raporttiin tulee skillin
+julkaisutaulukko (✅ / ⏭ / ❓). Yksittäinen uusi visa olemassa olevaan kokoelmaan ei vaadi listaa.
+
 ## Core rules
 
 1. **Admin UI uses Lucide icons.** Homepage uses emoji until the Countdown Icons PDF is processed. Never mix emoji + lucide in the same section on the homepage.
@@ -199,7 +208,8 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
 6. **Ei kuvia suoraan Wikimediasta etusivulle.** Käytä omia kopioita `public/`-kansiossa,
    krediitit `lib/kuvalahteet.ts`.
    **Näkymiin ei lisätä kuvakohtaisia lähdemerkintöjä** (Heikki 17.11.2026). Uusi kuva = rivi rekisteriin, näkyy
-   sivulla /kuvien-lahteet, johon jokaisen sivun alatunniste linkittää (pelisivuilla kevyt alatunniste).
+   sivulla /kuvien-lahteet, johon alatunniste linkittää. Pelisivuilla (/visa, /peli, /kumpi, /h, /kuvavisa) ei alatunnistetta
+   lainkaan, ja Ota yhteyttä on vain etusivun alatunnisteessa (Heikki 11.12.2026).
    Poikkeukset: jakokortit (OG) ja visapakettien tulosteen lähdeluettelo. Ks. `lib/lahdesivu.ts`.
 7. **Fokus näkyy aina** (2 px rengas, ei `outline: none` ilman korvaavaa `:focus-visible`-tyyliä).
    Skip-linkki `#main` on (tn20)-layoutissa.
