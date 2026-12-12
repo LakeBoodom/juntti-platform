@@ -25,6 +25,8 @@ export default function TulosNakyma(p: {
   lause: string;
   /** Henkilövisan "Lue lisää …" -linkki. */
   lisaLinkki?: { href: string; teksti: string } | null;
+  /** Heti tuloksen alle: henkilöhaasteen jatko (Heikki 12.12.2026). */
+  jatko?: ReactNode;
   haaste?: { oikein: number; kysymyksia: number } | null;
   vastaukset: TulosVastaus[];
   avaaVastaukset: (i: number, el: HTMLElement) => void;
@@ -86,6 +88,8 @@ export default function TulosNakyma(p: {
             </a>
           )}
         </section>
+
+        {p.jatko && <div className="tn-tulos-jatko">{p.jatko}</div>}
 
         {/* "Vastauksesi": koko laatikko yksi painike (≥ 44 px) — ruudut ovat näyttö, eivät erillisiä kohteita. */}
         <button

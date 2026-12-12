@@ -10,7 +10,8 @@ import { fiPvm, parsePvm } from "@/lib/henkilo";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import { onPilotissa } from "@/lib/henkilohaaste/vaitteet";
+import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
+import { henkiloKuva } from "@/lib/henkilokuvat";
 import OmaJarjestysClient, { type OmaKohde } from "./OmaJarjestysClient";
 
 export const dynamic = "force-dynamic";
@@ -53,9 +54,9 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   }
   const [arvot, { data: celebs }] = await Promise.all([
     haeLaatuArvot(sb, [a], ids),
-    sb.from("celebrities").select("id, name, image_url").in("id", ids),
+    sb.from("celebrities").select("id, name, image_url, trivia_quiz_id").in("id", ids),
   ]);
-  const henkilot = new Map(((celebs ?? []) as Array<{ id: string; name: string; image_url: string | null }>).map((c) => [c.id, c]));
+  const henkilot = new Map(((celebs ?? []) as Array<{ id: string; name: string; image_url: string | null; trivia_quiz_id: string | null }>).map((c) => [c.id, c]));
   const kohteet: OmaKohde[] = (arvot.get(a) ?? [])
     .filter((x) => henkilot.has(x.celebId))
     .map((x) => {
@@ -72,7 +73,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   return (
     <OmaJarjestysClient
       attr={a}
-      haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name } : null}
+      haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
       otsikko={def.otsikko.charAt(0).toUpperCase() + def.otsikko.slice(1)}
       ylin={def.akseli[0]}
       alin={def.akseli[1]}

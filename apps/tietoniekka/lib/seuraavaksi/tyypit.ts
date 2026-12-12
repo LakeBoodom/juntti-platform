@@ -19,7 +19,7 @@ export type Ehdokas = {
   rivi?: string | null;
   /** Pelattu-tieto selaimessa: oletus = visa tn_played_quizzes-listassa (koskaan pelattu). Päivän pelit: pelattu tänään
    *  (Mikä maa: tn-mm-<pvm>; Päivän visa: tn_paivan_visa_<pvm>, tn_pelattu_pvm tai koskaan pelattu). */
-  pelattu?: { tapa: "mika-maa" | "paivan-visa" | "henkilohaaste"; slug?: string };
+  pelattu?: { tapa: "mika-maa" | "paivan-visa" };
   /** Kuvaton visa: kuva-alueelle kokoelman tai lajin nimi aksenttivärillä (CD k2, A1-kuvaton tila). */
   kuvaton: string;
   /** Porras, josta ehdokas tuli (mittaus ja Heikin raportti), esim. "p1.aihe:NHL". */

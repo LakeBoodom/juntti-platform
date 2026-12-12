@@ -71,7 +71,7 @@
 /* Mobiili: jako heti vastausten jälkeen (WhatsApp ensimmäiseen ruutuun), seuraava visa ja linkit sen alle. */
 @media (max-width: 1023px) {
   .tn20 .tn-tulos-vasen { display: contents; }
-  .tn20 .tn-tulos-tulos { order: 1; }
+  .tn20 .tn-tulos-tulos, .tn20 .tn-tulos-jatko { order: 1; }
   .tn20 .tn-tulos-vastaukset { order: 2; }
   .tn20 .tn-tulos > .tn-jako { order: 3; }
   .tn20 .tn-tulos-seuraava { order: 4; }

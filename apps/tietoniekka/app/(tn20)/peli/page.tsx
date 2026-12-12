@@ -41,7 +41,7 @@ import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
-import { onPilotissa } from "@/lib/henkilohaaste/vaitteet";
+import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -791,13 +791,11 @@ export default async function Peli20({
   /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
   if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
-  /* Henkilöhaasteen pilotti (12.12.2026): henkilövisan jälkeen ensin saman henkilön muut pelit, kunnes haaste on suoritettu. */
+  /* Henkilöhaasteen pilotti (12.12.2026): tuloksen alla jatko saman henkilön muihin peleihin ja paluulinkki hänen sivulleen. */
   const haasteSlug = isPerson && celeb ? henkiloSlug(celeb.name) : null;
-  if (seuraavaksi && celeb && onPilotissa(haasteSlug))
-    seuraavaksi.p1.unshift({
-      tyyppi: "peli", id: `henkilohaaste-${haasteSlug}`, nimi: celeb.name, href: `/henkilo/${haasteSlug}#pelit`, kuva: henkiloKuva(celeb.image_url), kuvaPos: "50% 8%",
-      merkki: "Henkilöhaaste", rivi: "Jatka haastetta", kuvaton: celeb.name, porras: "p1.henkilohaaste", pelattu: { tapa: "henkilohaaste", slug: haasteSlug! },
-    });
+  const henkilohaaste = celeb && haasteSlug && onPilotissa(haasteSlug)
+    ? { slug: haasteSlug, nimi: celeb.name, kuva: henkiloKuva(celeb.image_url), visaId: quiz.id, peleja: PILOTTI[haasteSlug].peleja }
+    : null;
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
      Kannassa olevat kuvat ovat 330 px leveitä — liian pieniä 3:4-kortille — ja
      Wikimedia hyväksyy vain tietyt kokoportaat, joista 1280 on suurin toimiva.
@@ -915,6 +913,7 @@ export default async function Peli20({
           visat: paikka.visat.map((v) => ({ id: v.id, title: v.title, meta: `${v.question_count} kysymystä`, href: v.href, kuva: v.kuva, kuvaPos: v.kuvaPos })),
         }
       : null,
+    henkilohaaste,
     seuraavaksi,
     kumpi: kumpi && !seuraavaksi ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
     citySlug: KAUPUNGIT.find((c) => c.quizSlug === quiz.slug)?.id ?? null,

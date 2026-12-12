@@ -16,7 +16,7 @@ import { seuraavatPelit } from "@/lib/pelimuodot";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
-import JatkaHaastetta from "@/components/tn20/henkilohaaste/JatkaHaastetta";
+import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 
 const PELI = "Laita järjestykseen";
 
@@ -55,7 +55,7 @@ export default function OmaJarjestysClient({
   /** Haastetun polku: kaverin tulos samalla rivillä (?tulos=n-total); "Yritä uudelleen" pitää saman rivin. */
   kaverinTulos?: { n: number; kaikki: number } | null;
   /** Henkilöhaasteen pilotti (12.12.2026): tulos kirjataan henkilön haasteeseen ja tuloksesta pääsee takaisin. */
-  haaste?: { slug: string; nimi: string } | null;
+  haaste?: HaasteJatkoTiedot | null;
 }) {
   const kaveri = kaverinTulos ? jarjestaKaveri(kaverinTulos) : null;
   const [order, setOrder] = useState<OmaKohde[]>(kohteet);
@@ -105,7 +105,8 @@ export default function OmaJarjestysClient({
                 uusi={{ teksti: "Yritä uudelleen", onClick: uudelleen }}
                 jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
                 vertailu={kaveri ? { oma: { luku: `${tulos.correctCount}/${tulos.totalCount}`, lyhyt: `${tulos.correctCount}/${tulos.totalCount}`, arvo: tulos.correctCount }, kaveri } : null}
-                lisa={<>{haaste && <JatkaHaastetta {...haaste} />}<SeuraavaPeli seuraavat={seuraavatPelit("", "tunnetut-henkilot")} /></>}
+                alku={haaste ? <HaasteJatko {...haaste} pelattu="jarjesta" /> : null}
+                lisa={<SeuraavaPeli seuraavat={seuraavatPelit("", "tunnetut-henkilot")} />}
               />
             }
             alaviite={tilastot}

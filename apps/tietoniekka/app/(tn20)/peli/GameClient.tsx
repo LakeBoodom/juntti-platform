@@ -39,6 +39,7 @@ import { igAvaus, igValmis } from "../../../lib/igMittaus";
 import "../peli2026.css";
 import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import type { Seuraavat } from "@/lib/seuraavaksi/tyypit";
@@ -128,6 +129,8 @@ export type GameQuiz = {
   } | null;
   /** Erä B6: henkilövisan henkilösivu — aloitusnäkymän yläotsikko ja tulosnäkymän "Lue lisää …" -linkki. */
   henkilo?: { href: string; nimi: string; rooli: string | null } | null;
+  /** Henkilöhaasteen pilotti (12.12.2026): tulosnäkymän jatko henkilön muihin peleihin. */
+  henkilohaaste?: HaasteJatkoTiedot | null;
   /** Tulosnäkymän tekstilinkki visapakettiin (jouluvisat → joulun visapaketti, 1.11.2026). */
   paketti?: { href: string; teksti: string } | null;
   /** Kaupunkisivut (7.11.2026): saman paikkakunnan visat ("Lisää Mikkelistä", enintään 3) ja linkki kaupunkisivulle. */
@@ -1246,17 +1249,19 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   if (done && !kehys) {
     const lyhyt = lyhennettyNimi(quiz.title);
     const h = quiz.haaste ?? null;
+    const hh = quiz.henkilohaaste ?? null;
     return (
       <PeliKehys iho="tumma" style={accentVars}>
         <div ref={pageRef}>
-          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={{ href: quiz.hubHref || "/kokoelmat", nimi: category }} />
+          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: category }} />
           <main>
             <TulosNakyma
               right={right}
               total={total}
               score={score}
               lause={h ? `${erotusLause(right - h.oikein)} · ${score} pistettä` : tier.body}
-              lisaLinkki={quiz.henkilo ? { href: quiz.henkilo.href, teksti: henkiloRiviTeksti(quiz.henkilo) } : quiz.paketti ?? null}
+              jatko={hh ? <HaasteJatko {...hh} pelattu="visa" /> : null}
+              lisaLinkki={hh ? null : quiz.henkilo ? { href: quiz.henkilo.href, teksti: henkiloRiviTeksti(quiz.henkilo) } : quiz.paketti ?? null}
               haaste={h}
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}

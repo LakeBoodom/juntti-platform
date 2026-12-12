@@ -55,7 +55,7 @@ export function tallennaPeli(slug: string, peli: HaastePeli, o: number, n: numbe
   return !kelpo(vanha);
 }
 
-/** Merkitsee haasteen suoritetuksi (visan tulosnäkymä ei enää ehdota sitä). true = ensimmäinen kerta. */
+/** Merkitsee haasteen suoritetuksi. true = ensimmäinen kerta (mittaus kirjataan kerran). */
 export function merkitseValmis(slug: string): boolean {
   const kaikki = lueKaikki();
   if (kaikki[slug]?.valmis) return false;
@@ -63,8 +63,6 @@ export function merkitseValmis(slug: string): boolean {
   try { localStorage.setItem(AVAIN, JSON.stringify(kaikki)); } catch { return false; }
   return true;
 }
-
-export const haasteValmis = (slug: string): boolean => !!lueKaikki()[slug]?.valmis;
 
 /** Päivittyy heti, kun peli päättyy tällä sivulla, ja kun pelaaja palaa visasta tai Järjestästä (myös selaimen
  *  paluunapilla, jolloin sivu tulee muistista ilman uutta latausta). */
