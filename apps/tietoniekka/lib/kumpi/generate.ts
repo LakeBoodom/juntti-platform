@@ -209,7 +209,9 @@ function fakta(def: KDef, s: Spec, w: KEnt, l: KEnt, wArvo: string, lArvo: strin
   } else if (def.mode === "numeric") {
     eroTxt = fiLuku(Math.abs((arvo(w, s) ?? 0) - (arvo(l, s) ?? 0)));
   }
-  const tpl = def.factTemplate ?? (def.mode === "numeric" ? "{a} {aarvo}, {b} {barvo}." : "{a}: {aarvo}. {b}: {barvo}.");
+  // Nimi, joka päättyy numeroon ("Kuoleman varjelukset, osa 1"), ei saa liimautua arvoon ("osa 1 2010"): kaksoispistemuoto.
+  const numeroLoppu = /\d$/.test(w.nimi) || /\d$/.test(l.nimi);
+  const tpl = def.factTemplate ?? (def.mode === "numeric" && !numeroLoppu ? "{a} {aarvo}, {b} {barvo}." : "{a}: {aarvo}. {b}: {barvo}.");
   return tpl
     .replaceAll("{a}", w.nimi).replaceAll("{b}", l.nimi)
     .replaceAll("{aarvo}", wArvo).replaceAll("{barvo}", lArvo)
