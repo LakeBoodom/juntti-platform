@@ -77,7 +77,9 @@ export async function getPaivanVisaKortti(
     koukkuTeksti: visa.intro?.headline ? visa.intro.text : null,
     ajankohtainen: false,
     rytmi: null,
-    href: visa.playHref,
+    /* Suoraan 1. kysymykseen, ei visan aloitusnäkymää: kortti näytti jo kuvan ja aiheen (Heikki 12.12.2026).
+       vastauksetHref ilman aloita-parametria: tulosnäkymä avautuu tallennetusta tuloksesta. */
+    href: `${visa.playHref}&aloita=1`,
     vastauksetHref,
     pelattuAvain: paivanVisaAvain(opts.iso),
     mitta: { kategoria: visa.kategoria, intro: paivanVisaTila(visa) },
