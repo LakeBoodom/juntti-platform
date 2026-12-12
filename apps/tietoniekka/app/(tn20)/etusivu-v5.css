@@ -225,6 +225,60 @@
   .tn20 .tn-es-mmb-nappi { min-height: 52px; padding: 0 26px; font-size: 16px; }
 }
 
+/* Kelikamera-nosto Mikä maa? -paikalla (Heikki 12.12.2026; ilme CD "Kelikamera – Bannerit ja jakokuvat", Pieni nosto):
+   päivän oikea kamerakuva, tumma pohja, tekstittömät teipit kuvan yläkulmissa. Kortin leveydestä:
+   < 400 px (mobiili) kuva ylhäällä 1280:673 ja teksti sen alla; ≥ 400 px (desktopin sivupalsta ≈ 431 px, tabletti) kuva
+   täyttää kortin ja teksti on alareunan tummennuksen päällä, korkeus sama kuin Mikä maa? -bannerilla (65,6 % leveydestä,
+   ≥ 640 px 380 px), joten Päivän pelien ruudukko ei muutu.
+   KORTTISÄÄNTÖ: "KELIKAMERA" (10 merkkiä, wdth 66, 900) ≤ 0,62 em/merkki → koko ≤ tekstipalsta / 6,2; käytetään / 6,8
+   (≈ 9 % varaa). Mitattu Range-menetelmällä 12.12.2026, ks. raportti. */
+.tn20 .tn-es-kkn-paikka { container: kkn / inline-size; display: flex; }
+.tn20 .tn-es-kkn {
+  position: relative; flex: 1 1 auto; display: flex; flex-direction: column; box-sizing: border-box;
+  border-radius: 18px; border: 1px solid var(--es-viiva); overflow: hidden; overflow: clip; isolation: isolate;
+  background: #0F0D08; color: #F2EDE2;
+  transition: transform var(--dur-fast, 120ms) var(--ease-standard, ease);
+}
+@media (hover: hover) { .tn20 a.tn-es-kkn:hover { transform: translateY(-2px); } }
+.tn20 .tn-es-kkn-kuva { position: relative; display: block; aspect-ratio: 1280 / 673; background: #1A1712; }
+.tn20 .tn-es-kkn-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Teipit (koriste, CD): peittävät kuvan yläkulmat kuin kameran nimen päältä. Ei tekstiä (Heikki 12.12.). */
+.tn20 .tn-es-kkn-teippi {
+  position: absolute; z-index: 2; top: 10px; width: 24%; height: 16px; background: #EFE3C2; opacity: .94;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+.tn20 .tn-es-kkn-teippi[data-p="v"] { left: -10px; transform: rotate(-4deg); }
+.tn20 .tn-es-kkn-teippi[data-p="o"] { right: -10px; transform: rotate(3deg); }
+.tn20 .tn-es-kkn-teksti {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 20px;
+}
+.tn20 .tn-es-kkn-nimi {
+  font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 66; line-height: .86;
+  font-size: min(52px, calc((100cqi - 36px) / 6.8)); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap;
+}
+.tn20 .tn-es-kkn-kysymys {
+  font-family: var(--es-display); font-weight: 800; font-variation-settings: "wdth" 88; line-height: 1.1; letter-spacing: -.01em;
+  font-size: 21px; color: #E8A320; overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
+}
+.tn20 .tn-es-kkn-nappi { margin-top: 4px; border: 2px solid #F2EDE2; color: #F2EDE2; }
+@container kkn (min-width: 400px) {
+  .tn20 .tn-es-kkn { min-height: 65.6cqi; justify-content: flex-end; }
+  .tn20 .tn-es-kkn-kuva { position: absolute; inset: 0; aspect-ratio: auto; }
+  .tn20 .tn-es-kkn-kuva::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(12, 10, 6, .94) 0%, rgba(12, 10, 6, .72) 34%, rgba(12, 10, 6, 0) 66%);
+  }
+  .tn20 .tn-es-kkn-teippi { top: 3.2cqi; height: 4cqi; min-height: 14px; }
+  .tn20 .tn-es-kkn-teksti { gap: 2.4cqi; padding: 5.6cqi 6.25cqi; }
+  .tn20 .tn-es-kkn-nimi { font-size: min(72px, 13cqi); }
+  .tn20 .tn-es-kkn-kysymys { font-size: min(28px, 5.4cqi); }
+}
+@container kkn (min-width: 640px) {
+  .tn20 .tn-es-kkn { min-height: 380px; }
+  .tn20 .tn-es-kkn-teksti { padding: 36px 40px; }
+  .tn20 .tn-es-kkn-nappi { min-height: 52px; padding: 0 26px; font-size: 16px; }
+}
+
 /* ── 2 Tiesitkö? ── */
 .tn20 .tn-es-tt { display: flex; flex-direction: column; border-radius: 18px; border: 1px solid #1F3340; background: #0A1418; overflow: hidden; }
 /* Kierto: muut kuin arvottu kortti ovat hidden (EtusivuV5 TT_KIERTO); display-säännöt eivät saa kumota sitä. */

@@ -14,6 +14,7 @@ import Juhlabanneri from "./Juhlabanneri";
 import IkaLaskuri from "./IkaLaskuri";
 import PeliKuvitus, { KUVITETUT } from "./PeliKuvitus";
 import MikaMaaBanneri from "./MikaMaaBanneri";
+import KelikameraNosto from "./KelikameraNosto";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
@@ -39,8 +40,10 @@ function Kuva({ src, pos, luokka, eager, sizes = KUVA_SIZES }: {
 }
 
 function PaivanPelit({ d }: { d: D }) {
-  const { pvm, visa, mikaMaa, sankari } = d.paivanPelit;
-  const mmPelattava = !!mikaMaa;
+  const { pvm, visa, mikaMaa, kelikamera, sankari } = d.paivanPelit;
+  /* Kolmas paikka: Kelikamera (17.12.2026 alkaen, kun päivän kuva on) tai Mikä maa?. */
+  const slotti = kelikamera ? "kelikamera" : mikaMaa ? "mika-maa" : null;
+  const mmPelattava = !!slotti;
   /* "n/3 pelattu tänään" vasta kun päiväpelejä (Päivän visa, Mikä maa?) on ≥ 2 pelattavana; Synttärit ei ole päiväpeli. */
   const paivapeleja = [visa, mmPelattava].filter(Boolean).length;
   const maara = [visa, mmPelattava, sankari].filter(Boolean).length;
@@ -51,12 +54,12 @@ function PaivanPelit({ d }: { d: D }) {
         <h2 id="tn-es-pp-h" className="tn-es-h2 tn-es-h2--iso">Päivän pelit</h2>
         <span className="tn-es-pp-pvm">{pvm.pitka}</span>
         {paivapeleja >= 2 && (
-          <PelattuTanaan visaId={visa?.quizId ?? null} sankariId={sankari?.quizId ?? null} slotti={mmPelattava ? "mika-maa" : null} tanaan={d.today.iso} maara={maara} />
+          <PelattuTanaan visaId={visa?.quizId ?? null} sankariId={sankari?.quizId ?? null} slotti={slotti} tanaan={d.today.iso} maara={maara} />
         )}
       </div>
       <div className="tn-es-pp-ruudukko">
         {visa && <PaivanVisaV5 k={visa} />}
-        <div className="tn-es-pp-sivu" data-yksi={!mikaMaa || undefined}>
+        <div className="tn-es-pp-sivu" data-yksi={!slotti || undefined}>
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
           {sankari && (
@@ -80,7 +83,7 @@ function PaivanPelit({ d }: { d: D }) {
               </span>
             </a>
           )}
-          {mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
+          {kelikamera ? <KelikameraNosto {...kelikamera} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
     </section>

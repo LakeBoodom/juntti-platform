@@ -125,3 +125,18 @@ export async function kelikameraKierros(iso: string, esikatselu = false): Promis
     return null;
   }
 }
+
+/** Supabasen kuvamuunnos (leveys px) etusivun nostolle; alkuperäinen 1280 px on 135 kt. */
+const muunnettu = (src: string, w: number) =>
+  `${src.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${w}&quality=72`;
+
+export type KkNosto = { href: string; src: string; srcSet: string };
+
+/** Etusivun Päivän pelit -nosto (Heikki 12.12.2026): päivän oikea kamerakuva. null = ei kuvaa → Mikä maa? jää paikalle.
+ *  esikatselu = ?kk= esikatselussa (palvelinrooli, tulevat päivät). */
+export async function kelikameraNosto(iso: string, esikatselu = false): Promise<KkNosto | null> {
+  const k = await kelikameraKierros(iso, esikatselu);
+  if (!k) return null;
+  const href = esikatselu && kkEsikatselu() ? `/peli/kelikamera?pvm=${iso}` : "/peli/kelikamera";
+  return { href, src: muunnettu(k.kuva.src, 800), srcSet: `${muunnettu(k.kuva.src, 480)} 480w, ${muunnettu(k.kuva.src, 800)} 800w, ${k.kuva.src} 1280w` };
+}
