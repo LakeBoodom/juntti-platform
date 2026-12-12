@@ -4,7 +4,7 @@
 //   1. väite eikä oikaisu saa paljastaa henkilön oman visan vastausta (vrt. lib/vuotolista.ts)
 //   2. visakortin kysymys ja sivun näkyvät faktat eivät saa paljastaa tarua
 //   3. väite ei ole ristiriidassa kannan muiden tietojen kanssa
-// Kannan teksteistä poikkeavat rivit on merkitty (muokattu / uusi): ne odottavat Heikin hyväksyntää ennen tuotantoa.
+// Kannan teksteistä poikkeavat rivit on merkitty (muokattu / uusi): Heikki hyväksyi ne 12.12.2026.
 // Vain palvelimella (lib/henkilohaaste/data.ts).
 
 export type PilottiHenkilo = {
