@@ -113,7 +113,8 @@ export default function YhteystiedotPage() {
         </Section>
         <Section title="Näin Tietoniekka tehdään">
           <p>
-            Tietoniekan tekemisessä käytetään apuna tekoälyä, esimerkiksi kysymysten luonnostelussa ja faktojen
+            Tietoniekka hyödyntää julkisia ja avoimia tietolähteitä, kuten Tilastokeskuksen, Wikipedian ja Wikimedia
+            Commonsin aineistoja. Apuna käytetään myös tekoälyä, esimerkiksi kysymysten luonnostelussa ja faktojen
             tarkistamisessa. Ihminen valitsee aiheet, käy sisällöt läpi ja päättää jokaisesta julkaisusta.
           </p>
         </Section>
