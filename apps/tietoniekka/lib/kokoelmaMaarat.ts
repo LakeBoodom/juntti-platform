@@ -1,6 +1,6 @@
 // KOKOELMIEN VISAMÄÄRÄT — /kokoelmat-sivun ja kokoelmarungon V7-korttien yhteinen laskenta
 // (siirretty app/(tn20)/kokoelmat/page.tsx:stä 19.10.2026, runko vaihe 1). Logiikka ennallaan.
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseListat } from "@/lib/supabase";
 import { JP_CLUBS, JP_EURO, JP_PL_GENERAL, JP_CL, JP_FINNS } from "@/lib/jalkapallo";
 import { JK_TEAMS, JK_DERBIES, JK_GENERAL, JK_LIONS, JK_NHL, JK_MESTIS } from "@/lib/jaakiekko";
 import { KAUPUNGIT } from "@/lib/kaupungit";
@@ -26,7 +26,8 @@ const VAALIT_RISTIIN = new Set(RISTIIN);
 
 export async function getCounts(): Promise<Record<string, number>> {
   try {
-    const sb = getSupabase();
+    // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat).
+    const sb = getSupabaseListat();
     if (!sb) return {};
     const { data } = await sb.from("quiz_cards" as never).select("collection, category, slug, target_age, section_tags");
     const counts: Record<string, number> = {};

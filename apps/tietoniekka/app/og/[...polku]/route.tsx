@@ -24,7 +24,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getSupabaseListat } from "@/lib/supabase";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import { haePakka } from "@/lib/jarjesta/pakat";
 import { getSiteId } from "@/lib/queries";
@@ -639,8 +639,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
   } else if (tyyppi === "henkilo" && avain) {
     const sb = getSupabase();
     // Henkilösivun osoite johdetaan nimestä (lib/henkiloSlug.ts), ei celebrities.slug-kentästä.
-    const { data } = sb ? await sb.from("celebrities").select("name, role, image_url").limit(2000) : { data: null };
-    const c = ((data ?? []) as Array<{ name: string; role: string | null; image_url: string | null }>).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat); juuri julkaistu henkilö haetaan tuoreena.
+    type C = { name: string; role: string | null; image_url: string | null };
+    const listat = getSupabaseListat();
+    const { data } = listat ? await listat.from("celebrities").select("name, role, image_url").limit(2000) : { data: null };
+    let c = ((data ?? []) as C[]).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    if (!c && sb) {
+      const { data: tuore } = await sb.from("celebrities").select("name, role, image_url").limit(2000);
+      c = ((tuore ?? []) as C[]).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    }
     if (c)
       kortti = {
         eyebrow: "Tunnetut henkilöt",

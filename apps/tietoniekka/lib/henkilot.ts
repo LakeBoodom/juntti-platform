@@ -1,7 +1,7 @@
 // Erä B3 (3.10.2026): henkilöhakemisto /henkilot, ryhmä- ja lajisivut sekä synttärikalenteri.
 // Kaikki näkyvät henkilöt (RLS piilottaa luonnosvisojen henkilöt) yhdellä kevyellä haulla; ikä
 // lasketaan palvelimella Suomen ajassa (ISR 1 h). Rivit linkittävät nimestä johdettuun osoitteeseen.
-import { getSupabase } from "./supabase";
+import { getSupabaseListat } from "./supabase";
 import { getSiteId } from "./queries";
 import { ryhmaOf, type RyhmaKey } from "./henkiloRyhmat";
 import { henkiloSlug } from "./henkiloSlug";
@@ -33,7 +33,8 @@ function sukunimi(nimi: string): string {
 }
 
 export async function haeHakemisto(): Promise<HakemistoRivi[]> {
-  const sb = getSupabase();
+  // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat): sama lista hakemistolle, ryhmä- ja vuosisivuille.
+  const sb = getSupabaseListat();
   const siteId = await getSiteId();
   if (!sb || !siteId) return [];
   const { data } = await sb

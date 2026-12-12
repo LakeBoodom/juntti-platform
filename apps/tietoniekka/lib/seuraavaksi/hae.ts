@@ -13,6 +13,7 @@
 // Muistovisa (henkilö kuollut viimeisen vuoden aikana): paikassa 3 ei live-pistettä eikä pelikortin leikkisää riviä.
 // Lasten visat ja megavisat pois kuten lib/related.ts:ssä. Lähdevisa ei koskaan ehdokkaana.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
+import { getSupabaseListat } from "@/lib/supabase";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
@@ -85,7 +86,9 @@ function sekoita<T>(a: T[]): T[] {
 const kelpaa = (r: Rivi) => r.game_mode !== "mega" && r.target_age !== "4-7" && r.target_age !== "8-12";
 
 /** Urheilun visat: kokoelma 'urheilu' + urheilijoiden henkilövisat (lähde mukana; suodatetaan kutsujassa). */
-async function haeUrheiluvisat(sb: Sb): Promise<Visa[]> {
+async function haeUrheiluvisat(sbSivu: Sb): Promise<Visa[]> {
+  // Koko sivustolle yhteiset listat jaetusta välimuistista (1 h, lib/supabase.ts getSupabaseListat).
+  const sb = (getSupabaseListat() ?? sbSivu) as Sb;
   const [{ data: omat }, { data: hlot }] = await Promise.all([
     sb.from("quiz_cards" as never).select(SEL).eq("collection", "urheilu").limit(600),
     sb.from("celebrities").select("trivia_quiz_id, laji, image_url, birth_date, name").in("laji", [...URHEILULAJIT]).not("trivia_quiz_id", "is", null).limit(600),
@@ -330,7 +333,9 @@ type HVisa = Rivi & { henkilo: Henkilo | null };
 const HENKILOT_HUB = { href: "/kokoelma/tunnetut-henkilot", teksti: "Tunnetut henkilöt" };
 
 /** Kaikki henkilövisat (kokoelma tunnetut-henkilot + celebrities-kytkentä) ja alan aihevisat. */
-async function haeHenkilovisat(sb: Sb, kokoelmat: AlanKokoelma[]): Promise<{ henkilot: HVisa[]; aihevisat: HVisa[] }> {
+async function haeHenkilovisat(sbSivu: Sb, kokoelmat: AlanKokoelma[]): Promise<{ henkilot: HVisa[]; aihevisat: HVisa[] }> {
+  // Koko sivustolle yhteiset listat jaetusta välimuistista (1 h, lib/supabase.ts getSupabaseListat).
+  const sb = (getSupabaseListat() ?? sbSivu) as Sb;
   const kok = [...new Set(kokoelmat.map((k) => k.collection))];
   const [{ data: hRivit }, { data: hlot }, { data: aRivit }] = await Promise.all([
     sb.from("quiz_cards" as never).select(SEL).eq("collection", "tunnetut-henkilot").limit(1000),

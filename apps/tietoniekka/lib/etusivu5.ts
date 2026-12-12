@@ -3,7 +3,7 @@
 // Osiot: 1 Päivän pelit · 2 Tiesitkö? · 3 Pelaa aiheittain · 4 Valitse peli · 5 Promo 1 · 6 Laura ja Mikko ·
 // 7 Promo 2 · 8 Lapsille · 9 Visapaketit.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
-import { getSupabase, SITE_SLUG } from "@/lib/supabase";
+import { getSupabase, getSupabaseListat, SITE_SLUG } from "@/lib/supabase";
 import { helsinginPaiva } from "@/lib/aika";
 import { vakaasti } from "@/lib/vakaaJarjestys";
 import { getPaivanVisaKortti } from "@/lib/paivanVisaKortti";
@@ -35,6 +35,12 @@ const AIHE_POS: Record<string, string> = {
   kulttuuri: "50% 50%", luonto: "50% 50%", matkakohteet: "50% 50%", musiikki: "50% 50%", kaupungit: "50% 50%",
   tiede: "50% 50%", "tunnetut-henkilot": "50% 50%", tv: "50% 50%", urheilu: "50% 50%", vaalit: "50% 40%",
 };
+
+/* Supabase-egress (Heikki 12.12.2026): etusivu haki ennen kaikki quiz_cards-sarakkeet (select *, ≈ 0,85 Mt) jokaisella
+   renderöinnillä. Nyt vain Kortti-tyypin kentät + question_count, ja lista tulee jaetusta välimuistista (1 h,
+   lib/supabase.ts getSupabaseListat). Päivän visan kortti haetaan tuoreena, jos se puuttuu välimuistin listasta. */
+const KORTTI_SEL =
+  "id, slug, custom_slug, title, display_title, collection, suosio_90pv, published_at, game_mode, teaser, description, hero_image, hero_focal_x, hero_focal_y, category, genre, section_tags, question_count";
 
 type Kortti = {
   id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null;
@@ -80,12 +86,17 @@ export async function haeEtusivu(opts: {
   const vp = new Date(Date.UTC(today.vuosi, today.kk - 1, today.pv)).getUTCDay();
 
   const [cardsRes, siteRes, stats, hv] = await Promise.all([
-    sb.from("quiz_cards" as never).select("*"),
+    (getSupabaseListat() ?? sb).from("quiz_cards" as never).select(KORTTI_SEL),
     sb.from("sites").select("id").eq("slug", SITE_SLUG).maybeSingle(),
     getSiteStats(),
     haeHenkiloVisat(),
   ]);
   const cards = (cardsRes.data ?? []) as unknown as Kortti[];
+  const korttiTuoreena = async (id: string) => {
+    if (cards.some((c) => c.id === id)) return;
+    const { data } = await sb.from("quiz_cards" as never).select(KORTTI_SEL).eq("id" as never, id as never).maybeSingle();
+    if (data) cards.push(data as unknown as Kortti);
+  };
   const siteId = (siteRes.data as { id: string } | null)?.id ?? null;
 
   /* ── 1 Päivän pelit ── Linjaus (Heikki 29.10.): tähän osioon ei koskaan Tulossa-kortteja, vain pelattavat päiväpelit.
@@ -99,6 +110,7 @@ export async function haeEtusivu(opts: {
       sb.rpc("paivan_sankari" as never, { p_site: siteId, p_date: opts.sankariPaiva ?? today.iso } as never),
     ]);
     pv = ((pvRes.data ?? []) as PvRivi[])[0] ?? null;
+    if (pv?.quiz_id) await korttiTuoreena(pv.quiz_id);
     sankariRivi = ((sRes.data ?? []) as SankariRivi[])[0] ?? null;
   }
   const visa = pv?.quiz_id

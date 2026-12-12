@@ -2,7 +2,7 @@
 // Lohkokomponentit (components/tn20/hub/*) saavat datan propseina eivätkä lue celebrities-taulua,
 // jotta samat lohkot käyvät myöhemmin aihesivuille (/aihe/<slug>). Ikä, synttärilaskuri ja
 // "Olisi nyt N v" lasketaan palvelimella Suomen ajassa.
-import { getSupabase } from "./supabase";
+import { getSupabase, getSupabaseListat } from "./supabase";
 import { getSiteId } from "./queries";
 import { vakaasti } from "./vakaaJarjestys";
 import { lajiMonikko, ryhma, ryhmaOf, type RyhmaKey } from "./henkiloRyhmat";
@@ -178,9 +178,16 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
 
   // Kaikki henkilöt kevyesti (≈ 380 riviä, ISR-välimuistissa): osoitteen ratkaisu, muut-laatat ja
   // samana päivänä syntyneet. DATE-sarakkeeseen ei voi käyttää like-hakua (CLAUDE.md) → suodatus JS:ssä.
-  const { data: kaikkiData } = await sb.from("celebrities").select(KEVYT).eq("site_id", siteId).limit(2000);
+  // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat). Jos osoitetta ei löydy välimuistin listasta (esim. juuri
+  // julkaistu henkilö), lista haetaan kerran tuoreena, ettei uusi henkilösivu näytä tunnin ajan 404:ää.
+  const listat = getSupabaseListat() ?? sb;
+  const { data: kaikkiData } = await listat.from("celebrities").select(KEVYT).eq("site_id", siteId).limit(2000);
   // Vakaa järjestys (lib/vakaaJarjestys.ts): päivän järjestyskortin siemenarvonta ei riipu kannan rivijärjestyksestä.
-  const kaikkiRivit = vakaasti((kaikkiData ?? []) as unknown as Rivi[], (x) => x.id, paivaIso());
+  let kaikkiRivit = vakaasti((kaikkiData ?? []) as unknown as Rivi[], (x) => x.id, paivaIso());
+  if (!kaikkiRivit.some((x) => henkiloSlug(x.name) === slug || x.slug === slug)) {
+    const { data: tuore } = await sb.from("celebrities").select(KEVYT).eq("site_id", siteId).limit(2000);
+    kaikkiRivit = vakaasti((tuore ?? []) as unknown as Rivi[], (x) => x.id, paivaIso());
+  }
   const osuma = kaikkiRivit.find((x) => henkiloSlug(x.name) === slug);
   if (!osuma) {
     const vanha = kaikkiRivit.find((x) => x.slug === slug);
