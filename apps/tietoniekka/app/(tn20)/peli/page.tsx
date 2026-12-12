@@ -41,6 +41,7 @@ import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
+import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { visanHakuotsikko } from "@/lib/hakuotsikko";
@@ -737,7 +738,7 @@ export default async function Peli20({
     /* Henkilövisan kuva tulee celebrities-riviltä (Wikipedia/Wikimedia), ei
        kokoelmakartasta — henkilövisoja on 243 eikä niille ole omia kuvia. */
     quiz.collection === "tunnetut-henkilot"
-      ? sb.from("celebrities").select("name, role, image_url, wikipedia_url, nimi_elatiivi, laji, ryhma, politiikka_roolit, death_date" as never).eq("trivia_quiz_id", quiz.id).maybeSingle()
+      ? sb.from("celebrities").select("name, role, image_url, wikipedia_url, nimi_elatiivi, laji, ryhma, suomalainen, politiikka_roolit, death_date" as never).eq("trivia_quiz_id", quiz.id).maybeSingle()
       : Promise.resolve({ data: null }),
     haeVisassaMukana(sb, quiz.id),
     /* Kaupunkisivut (brief 7.11.2026 §2): saman paikkakunnan visat omana ryhmänään ennen ristiinnostoja. */
@@ -773,7 +774,7 @@ export default async function Peli20({
      se on juuri se virhe, jossa golfvisa sai tennisvisan kuvan. */
   const heroParam = typeof params.hero === "string" ? params.hero : null;
   const isPerson = collection === "tunnetut-henkilot";
-  const celeb = (celebRes.data ?? null) as unknown as { name: string; role: string | null; image_url: string | null; wikipedia_url?: string | null; nimi_elatiivi?: string | null; laji?: string | null; ryhma?: string | null; politiikka_roolit?: string[] | null; death_date?: string | null } | null;
+  const celeb = (celebRes.data ?? null) as unknown as { name: string; role: string | null; image_url: string | null; wikipedia_url?: string | null; nimi_elatiivi?: string | null; laji?: string | null; ryhma?: string | null; suomalainen?: boolean | null; politiikka_roolit?: string[] | null; death_date?: string | null } | null;
   /* "Pelaa seuraavaksi" (toteutusbrief 8.11.2026): pilotti kaikki urheilu (Heikki 9.11.) ja kaikki henkilövisat (11.11.).
      Muut visat: null → ennallaan. */
   /* Nostalgian visoissa ei pilottia: ehdotukset tulevat Nostalgia-kokoelmasta (ristiinnostot), Heikki 10.12.2026. */
@@ -786,6 +787,9 @@ export default async function Peli20({
     /* Paikan 3 (Tänään) testipäivä vain esikatselussa ja paikallisesti: ?sk_pvm=2026-11-13. */
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
+  /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
+  const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
+  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
      Kannassa olevat kuvat ovat 330 px leveitä — liian pieniä 3:4-kortille — ja
      Wikimedia hyväksyy vain tietyt kokoportaat, joista 1280 on suurin toimiva.
@@ -904,6 +908,7 @@ export default async function Peli20({
         }
       : null,
     seuraavaksi,
+    kumpi: kumpi && !seuraavaksi ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
     citySlug: KAUPUNGIT.find((c) => c.quizSlug === quiz.slug)?.id ?? null,
     jakoNimi: korttinimi({ korttinimi: quiz.korttinimi, title: quiz.display_title ?? quiz.title }),
     fanitasot:

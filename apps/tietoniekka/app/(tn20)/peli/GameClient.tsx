@@ -39,7 +39,7 @@ import { igAvaus, igValmis } from "../../../lib/igMittaus";
 import "../peli2026.css";
 import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
-import TulosNakyma from "@/components/tn20/tulos/TulosNakyma";
+import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import type { Seuraavat } from "@/lib/seuraavaksi/tyypit";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
@@ -74,6 +74,10 @@ export type GameQuestion = {
       kortistoista. Ilman tätä käytetään visan tason quiz.plate-arvoa. */
   plate?: "vaalea" | "tumma";
 };
+
+/** Kumpi?-kortti toiseksi: ensimmäinen kortti on aina saman aiheen visa (tulosnäkymä näyttää kaksi). */
+const kumpiToiseksi = (visat: TulosSeuraava[], kumpi: GameQuiz["kumpi"]): TulosSeuraava[] =>
+  kumpi ? [...visat.slice(0, 1), { ...kumpi, tyyppi: "peli" as const }, ...visat.slice(1)] : visat;
 
 export type GameRelated = {
   id: string; title: string; meta: string; href?: string; /** Lasten visan ikäryhmä → ikämerkki */ ika?: string | null;
@@ -131,6 +135,8 @@ export type GameQuiz = {
   /** "Pelaa seuraavaksi" -pilotti (9.11.2026, kaikki urheilu): kolme paikkaa ehdokkaineen. null = pilotin ulkopuolella,
    *  jolloin aloitus- ja tulosnäkymä ovat ennallaan (paikka + related). */
   seuraavaksi?: Seuraavat | null;
+  /** Saman aiheen Kumpi? (Heikki 12.12.2026, lib/kumpi/visanKumpi.ts): tulosnäkymän 2. kortti pilotin ulkopuolisissa visoissa. */
+  kumpi?: { id: string; title: string; href: string; kuva: string | null; ala: string } | null;
   /** K2: "Pelaa uudelleen" lataa sivun uudelleen uuden arvonnan vuoksi (kuvavisat). */
   reloadOnRestart?: boolean;
   /** K2: ohita aloitusnäkymä (?aloita=1 uudelleenlatauksen jälkeen). */
@@ -1255,7 +1261,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}
               jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
-              seuraavat={sk ? [] : [
+              seuraavat={sk ? [] : kumpiToiseksi([
                 /* Kaupunkisivut: saman paikkakunnan visat ensin ("Lisää Mikkelistä"), sitten ristiinnostot. */
                 ...(quiz.paikka?.visat ?? []).map((r) => ({
                   id: r.id,
@@ -1274,7 +1280,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                   /* Nostalgian ehdotukset arvotaan koko kokoelmasta (lib/related.ts), joten ei "Samasta aiheesta" (Heikki 10.12.). */
                   ala: i === 0 && quiz.hubHref !== "/kokoelma/nostalgia" ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
                 })),
-              ]}
+              ], quiz.kumpi)}
               pelaaUudelleen={vk ? null : restart}
               kaikki={sk ? sk.lajiLinkki : vk ? { href: quiz.hubHref || "/kokoelma/kuvavisat", teksti: "Lisää kuvavisoja" } : quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
               /* Pilotti: lajilinkki ("Jääkiekko →") ja kaupunkisivu, jos visalla on paikkakunta (säännöt §4, Tappara). */

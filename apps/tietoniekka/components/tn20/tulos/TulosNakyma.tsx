@@ -14,7 +14,7 @@ import { useSeuraavaksiMittaus, type SkMeta } from "@/lib/seuraavaksi/mittaus";
 import "@/app/(tn20)/tulosnakyma.css";
 
 export type TulosVastaus = "ok" | "bad" | "skipped" | undefined;
-export type TulosSeuraava = { id: string; title: string; href: string; kuva?: string | null; kuvaPos?: string; ala: string };
+export type TulosSeuraava = { id: string; title: string; href: string; kuva?: string | null; kuvaPos?: string; ala: string; /** Mittaus: oletus visa; saman aiheen Kumpi? on peli. */ tyyppi?: "visa" | "peli" };
 
 export default function TulosNakyma(p: {
   /** Poistettu näkyvistä 23.10.2026 (UI-sääntö 9: visan nimi on jo yläpalkissa); ei enää käytössä. */
@@ -114,7 +114,7 @@ export default function TulosNakyma(p: {
             <h2 id="tn-tulos-seuraava-h" className="tn-tulos-pikku">Pelaa seuraavaksi</h2>
             <div className="tn-tulos-kortit">
               {p.seuraavat.slice(0, 2).map((s, i) => (
-                <a key={s.id} className="tn-tulos-kortti" href={s.href} data-sk-paikka={i + 1} data-sk-tyyppi="visa">
+                <a key={s.id} className="tn-tulos-kortti" href={s.href} data-sk-paikka={i + 1} data-sk-tyyppi={s.tyyppi ?? "visa"}>
                   <span className="tn-tulos-kortti-kuva">
                     {s.kuva && (
                       // eslint-disable-next-line @next/next/no-img-element
