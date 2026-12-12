@@ -111,6 +111,12 @@ export default function YhteystiedotPage() {
             </a>
           </p>
         </Section>
+        <Section title="Näin Tietoniekka tehdään">
+          <p>
+            Tietoniekan tekemisessä käytetään apuna tekoälyä, esimerkiksi kysymysten luonnostelussa ja faktojen
+            tarkistamisessa. Ihminen valitsee aiheet, käy sisällöt läpi ja päättää jokaisesta julkaisusta.
+          </p>
+        </Section>
       </article>
     </main>
   );
