@@ -2,7 +2,7 @@
 // Kumpi?-teema tai liigaseura, tai null. Vain aito aihevastaavuus: esim. golf, tennis, ralli, jalkapalloseurat, elokuvat
 // ja tv-sarjat jäävät ilman, koska niille ei ole Kumpi?-teemaa. Uusi teema = yksi ehto lisää tähän.
 // Paikka: tavallisen visan tuloksessa 2. kortti, henkilö- ja urheiluvisoissa "sama aihe, toinen pelimuoto" (p2) ensimmäisenä.
-// Lasten visat, megavisat ja kuvavisat eivät kulje tätä kautta (app/(tn20)/peli/page.tsx).
+// Lasten visat, megavisat ja kuvavisat eivät kulje tätä kautta (app/(tn20)/peli/page.tsx). Tuotannossa 12.12.2026.
 import type { Ehdokas } from "@/lib/seuraavaksi/tyypit";
 import { SEURAT, teemaNakyvissa, teemaSlugilla } from "./teemat";
 
