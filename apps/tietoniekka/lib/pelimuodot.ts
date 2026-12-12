@@ -4,6 +4,7 @@
 // Uusi pelimuoto tai Tupla tai kuitin aihe ilmestyy oikeille sivuille itsestään.
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
+import { HARRY_POTTER_JULKAISTU } from "./harryPotterJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
 import { PAKAT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
@@ -100,6 +101,8 @@ export const PELIMUODOT: Pelimuoto[] = [
   })),
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
+  /* Kumpi? Harry Potter (Heikki 12.12.2026): Elokuvat-kokoelman pelihyllyyn; kuva sama kuin Harry Potter -visan. */
+  { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -121,8 +124,10 @@ export function viikonKuvat(p: Pelimuoto, paivaIso = helsinginPaiva().iso): Peli
   };
 }
 
+/** Julkaisematon peli (julkaistu: false) näkyy kokoelmasivulla vain esikatselussa (Kumpi? Harry Potter julkaistussa
+ *  Elokuvat-kokoelmassa). Kutsutaan palvelimella (lib/kokoelmat/data.ts). */
 export const kokoelmanPelimuodot = (kokoelma: string) =>
-  PELIMUODOT.filter((p) => p.serves.includes(kokoelma)).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
+  PELIMUODOT.filter((p) => p.serves.includes(kokoelma) && (p.julkaistu !== false || process.env.VERCEL_ENV !== "production")).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
 
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */

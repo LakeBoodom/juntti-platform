@@ -445,13 +445,15 @@ function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: 
   // Kuvasääntö: kuvat vain teemoissa, joissa jokaisessa kysymyksessä on kuva (Teema.kuvat), ja silloinkin vain jos
   // molemmilla on kuva.
   const kuvat = !!ctx.teema.kuvat && !!a.kuva && !!b.kuva;
-  const [la, lb] = lyhytNimet(a, b);
+  // Teeman korttinimi (Harry Potter: ilman yhteistä "Harry Potter ja" -alkua) korteissa, listalauseessa ja faktassa.
+  const nimeksi = ctx.teema.korttinimi ?? ((n: string) => n);
+  const [la, lb] = lyhytNimet(a, b).map(nimeksi);
   const vaihtoehto = (e: KEnt, lyhyt: string, arvoTxt: string): Vaihtoehto => ({
-    id: e.id, nimi: e.nimi, lyhyt, kuva: kuvat ? e.kuva : null, arvo: arvoTxt,
+    id: e.id, nimi: nimeksi(e.nimi), lyhyt, kuva: kuvat ? e.kuva : null, arvo: arvoTxt,
   });
 
-  const w = aVoittaa ? a : b;
-  const l = aVoittaa ? b : a;
+  const w = { ...(aVoittaa ? a : b), nimi: nimeksi((aVoittaa ? a : b).nimi) };
+  const l = { ...(aVoittaa ? b : a), nimi: nimeksi((aVoittaa ? b : a).nimi) };
   return {
     pari: pk,
     attr: s.key,
