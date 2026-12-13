@@ -2,7 +2,7 @@
 // HENKILOHAASTE_KAKSI_TOTTA_LISAKYSYMYKSET_2026_12_12.md). Kysymys 1 on pilotin oma (vaitteet.ts).
 // Samat kolme ehtoa kuin pilotissa, ja lisäksi saman henkilön kysymykset eivät saa paljastaa toisiaan.
 // Kun väite tai oikaisu kertoo tilaston arvon, mittari on lueteltu poisMittareissa (ei Järjestään eikä Kumpi?-pareihin).
-// Coworkin teksteistä poikkeavat rivit on merkitty (CC 13.12.2026). Vain palvelimella.
+// Coworkin teksteistä poikkeavat rivit on merkitty (CC 13.12.2026). Heikki hyväksyi väitteet 13.12.2026. Vain palvelimella.
 import type { KaksiVaite } from "./tyypit";
 
 export const LISAT: Record<string, { kysymykset: [KaksiVaite, KaksiVaite]; poisMittarit?: string[] }> = {

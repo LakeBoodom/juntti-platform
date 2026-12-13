@@ -59,8 +59,9 @@ function PaivanPelit({ d }: { d: D }) {
         <div className="tn-es-pp-sivu" data-yksi={!mikaMaa || undefined}>
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
+          {/* &aloita=1: suoraan 1. kysymykseen kuten Päivän visa -kortista (Heikki 12.12.2026). */}
           {sankari && (
-            <a className="tn-es-synt" href={sankari.playHref} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
+            <a className="tn-es-synt" href={`${sankari.playHref}&aloita=1`} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
               <span className="tn-es-synt-kuva">
                 <Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-synt-img" sizes="(min-width: 1100px) 180px, 132px" />
               </span>
