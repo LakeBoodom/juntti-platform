@@ -4,7 +4,7 @@
 // Julkaisu: tämä true:ksi + kannassa joulun kohteet (fact_entities, _fact_joulu_20261213) julkaistuiksi.
 import type { Kausi } from "./kausi";
 
-export const JOULUPELIT_JULKAISTU = false;
+export const JOULUPELIT_JULKAISTU = true;
 
 export const JOULUKAUSI: Kausi = { alku: "2026-12-01", loppu: "2027-01-10" };
 /** Tapaninpäivän jälkeen rivin Järjestä-peli vaihtuu joululauluista uuteen vuoteen. */

@@ -1,4 +1,4 @@
--- JOULUPELIT (Heikki 13.12.2026). EI AJETTU: ajetaan Heikin luvalla juuri ennen tuotantojulkaisua.
+-- JOULUPELIT (Heikki 13.12.2026). Ajettu Supabase MCP:llä 13.12.2026 Heikin luvalla.
 
 -- 1) Kaksi totta, yksi tarua -pelikerrat yhteiseen tauluun (avain = teema, esim. 'joulu', 'euroviisut').
 alter table public.pelimuoto_pelit drop constraint pelimuoto_pelit_pelimuoto_check;
