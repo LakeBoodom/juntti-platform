@@ -36,7 +36,7 @@ const VUOSI_ATTR = new Set([
   "esc_year", "esc_win_year",
   // Nostalgian tv-sarjojen ja elokuvien vuodet (puuttuivat 9.12.2026: kortilla näkyi "1 987") sekä yritysten, keksintöjen
   // ja kirjojen vuodet (Heikki 10.12.2026).
-  "tv_start_year", "film_year", "company_founded", "invention_year", "book_year",
+  "tv_start_year", "film_year", "song_year", "company_founded", "invention_year", "book_year",
 ]);
 
 /** "Kumpi heistä on pelannut enemmän [Liiga-otteluita]?" → osat. Paikkamerkit täytetään ennen jakoa. */

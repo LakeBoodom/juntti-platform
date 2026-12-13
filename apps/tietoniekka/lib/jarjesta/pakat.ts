@@ -12,6 +12,8 @@
 
 import type { KasinKoukku } from "@/lib/koukku";
 import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
+import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "@/lib/jouluJulkaisu";
+import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
@@ -21,6 +23,8 @@ export type Pakka = {
   julkaistu: boolean;
   /** Julkaisematon pakka pelattavissa esikatselussa (ei tuotannossa): sivu ja kierrokset, ei hubia eikä sitemapia. */
   esikatselu?: boolean;
+  /** Kausipakka (joulu): hubissa, "Seuraava rivi" -kierrossa ja sivukartassa vain kauden aikana (lib/kausi.ts). */
+  kausi?: Kausi;
   /** Sivun H1 "Laita järjestykseen: <otsikko>" ja korttien nimi. */
   otsikko: string;
   /** <title> ilman sivuston nimeä. */
@@ -104,6 +108,7 @@ const VAALIT_KUVA = "/20/vaalit/hero.webp";
 const ERI = { tapa: "absoluuttinen", min: 0.001 } as const;
 const EUROVIISUT = { slug: "euroviisut", nimi: "Euroviisut" };
 const NOSTALGIA = { slug: "nostalgia", nimi: "Nostalgia" };
+const JUHLAT = { slug: "juhlat", nimi: "Juhlat" };
 /** Nostalgiapakkojen tapahtumat, jotka sivuavat nostalgiavisojen kysymyksiä tai vastauksia (kanta 9.12.2026): pois. */
 const NOSTALGIA_TAPAHTUMAT_POIS = [
   "Presidentti Urho Kekkonen jäi sairauslomalle", "Uuno Turhapuron aviokriisi sai ensi-iltansa", "Helsingin metro avattiin",
@@ -708,6 +713,120 @@ export const PAKAT: Pakka[] = [
     koukku: { kysymys: "Kumpi edusti Suomea Euroviisuissa aiemmin?", vaihtoehdot: ["Kirka: Hengaillaan", "Laila Kinnunen: Valoa ikkunassa"] },
     ylin: "Varhaisin",
     alin: "Viimeisin",
+    ryhma: "viihde",
+  },
+  // ── Joulu ja uusivuosi (Cowork + Heikki 13.12.2026): kausipakat, hubissa ja sivukartassa vain kauden aikana ──
+  {
+    slug: "joululaulut",
+    julkaistu: JOULUPELIT_JULKAISTU,
+    esikatselu: true,
+    kausi: JOULUKAUSI,
+    otsikko: "Joululaulut",
+    seoTitle: "Laita järjestykseen: joululaulut vanhimmasta uusimpaan",
+    kuvaus: "Laita kahdeksan joululaulua järjestykseen julkaisuvuoden mukaan, vanhin ylimmäksi.",
+    rajaus: "Suomalaisia ja kansainvälisiä joululauluja.",
+    suunta: "Vanhin ylimmäksi",
+    kind: "song",
+    attrKey: "song_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    pool: { tagi: "joulu" },
+    piilotaKuva: true,
+    collection: JUHLAT,
+    kortti: { otsikko: "Joululaulut", meta: "Julkaisuvuosi" },
+    kuva: "/20/juhlat/adventti.webp",
+    korttikuva: "/20/juhlat/adventti-800.webp",
+    pelilause: "Joululaulut julkaisuvuoden mukaan, vanhin ensin.",
+    koukku: { kysymys: "Kumpi on vanhempi?", vaihtoehdot: ["Jingle Bells", "José Feliciano: Feliz Navidad"] },
+    ylin: "Vanhin",
+    alin: "Uusin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "jouluelokuvat",
+    julkaistu: JOULUPELIT_JULKAISTU,
+    esikatselu: true,
+    kausi: JOULUKAUSI,
+    otsikko: "Jouluelokuvat",
+    seoTitle: "Laita järjestykseen: jouluelokuvat vanhimmasta uusimpaan",
+    kuvaus: "Laita kahdeksan jouluelokuvaa järjestykseen ensi-iltavuoden mukaan, vanhin ylimmäksi.",
+    rajaus: "Tunnettuja jouluelokuvia 1940-luvulta nykypäivään.",
+    suunta: "Vanhin ylimmäksi",
+    kind: "film",
+    attrKey: "film_year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    pool: { tagi: "joulu" },
+    piilotaKuva: true,
+    collection: JUHLAT,
+    kortti: { otsikko: "Jouluelokuvat", meta: "Ensi-iltavuosi" },
+    kuva: "/20/juhlat/joulun-klassikot.webp",
+    korttikuva: "/20/juhlat/joulun-klassikot-800.webp",
+    pelilause: "Jouluelokuvat ensi-iltavuoden mukaan, vanhin ensin.",
+    ylin: "Vanhin",
+    alin: "Uusin",
+    ryhma: "viihde",
+  },
+  {
+    slug: "uusi-vuosi-alkaa",
+    julkaistu: JOULUPELIT_JULKAISTU,
+    esikatselu: true,
+    kausi: JOULUKAUSI,
+    otsikko: "Missä uusi vuosi alkaa ensin?",
+    seoTitle: "Laita järjestykseen: missä uusi vuosi alkaa ensin?",
+    kuvaus: "Laita kahdeksan maata järjestykseen sen mukaan, missä vuosi vaihtuu ensin.",
+    rajaus: "Maat, joissa on yksi aikavyöhyke. Talviaika.",
+    suunta: "Ensimmäinen ylimmäksi",
+    kind: "country",
+    attrKey: "uusivuosi_utc",
+    scope: "",
+    direction: "desc",
+    vali: ERI,
+    yksikko: "",
+    pick: 8,
+    piilotaKuva: true,
+    collection: JUHLAT,
+    kortti: { otsikko: "Missä uusi vuosi alkaa ensin?", meta: "Vuoden vaihtuminen" },
+    kuva: "/20/juhlat/uusivuosi.webp",
+    korttikuva: "/20/juhlat/uusivuosi-800.webp",
+    pelilause: "Maat uudenvuoden alkamisen mukaan, ensimmäinen ensin.",
+    koukku: { kysymys: "Kummassa uusi vuosi alkaa ensin?", vaihtoehdot: ["Intia", "Japani"] },
+    ylin: "Ensimmäisenä",
+    alin: "Viimeisenä",
+    ryhma: "viihde",
+  },
+  {
+    slug: "joulun-perinteet",
+    julkaistu: JOULUPELIT_JULKAISTU,
+    esikatselu: true,
+    kausi: JOULUKAUSI,
+    otsikko: "Joulun ja uudenvuoden perinteet",
+    seoTitle: "Laita järjestykseen: joulun ja uudenvuoden perinteet",
+    kuvaus: "Laita kuusi joulun ja uudenvuoden perinnettä järjestykseen sen mukaan, mikä alkoi ensin.",
+    rajaus: "Joulun ja uudenvuoden perinteitä Suomesta ja maailmalta.",
+    suunta: "Vanhin ylimmäksi",
+    kind: "event",
+    groupKey: "joulu",
+    attrKey: "year",
+    scope: "",
+    direction: "asc",
+    vali: ERI,
+    yksikko: "",
+    pick: 6,
+    piilotaKuva: true,
+    collection: JUHLAT,
+    kortti: { otsikko: "Joulun perinteet", meta: "Alkamisvuosi" },
+    kuva: "/20/juhlat/hiljaiset-tavat.webp",
+    korttikuva: "/20/juhlat/hiljaiset-tavat-800.webp",
+    pelilause: "Joulun ja uudenvuoden perinteet alkamisvuoden mukaan, vanhin ensin.",
+    ylin: "Vanhin",
+    alin: "Uusin",
     ryhma: "viihde",
   },
 ];

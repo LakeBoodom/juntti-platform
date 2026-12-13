@@ -27,6 +27,8 @@ export default function TulosNakyma(p: {
   lisaLinkki?: { href: string; teksti: string } | null;
   /** Heti tuloksen alle: henkilöhaasteen jatko (Heikki 12.12.2026). */
   jatko?: ReactNode;
+  /** Kausipelien rivi (joulupelit, Heikki 13.12.2026): mobiilissa heti jaon alla, desktopissa tuloksen alla. */
+  kausipelit?: ReactNode;
   haaste?: { oikein: number; kysymyksia: number } | null;
   vastaukset: TulosVastaus[];
   avaaVastaukset: (i: number, el: HTMLElement) => void;
@@ -110,6 +112,8 @@ export default function TulosNakyma(p: {
             ))}
           </span>
         </button>
+
+        {p.kausipelit && <div className="tn-tulos-kausi">{p.kausipelit}</div>}
 
         {/* Metapelilohko: METAPELI_ENABLED-lipun takana (ei vielä toteutettu, ei jätä aukkoa). */}
 

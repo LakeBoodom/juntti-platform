@@ -149,6 +149,9 @@
   .tn20 .tn-vp-hero-kuva { max-height: none; aspect-ratio: 4 / 3; }
   .tn20 .tn-vp-h1 { --vp-katto: 64px; }
   .tn20 .tn-vp-kierrokset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  /* Joulupelit koko leveydeltä ensimmäisen kierrosparin jälkeen (mobiilissa kierroksen 1 jälkeen). */
+  .tn20 .tn-vp-kausipelit { grid-column: 1 / -1; order: 1; }
+  .tn20 .tn-vp-kausipelit ~ .tn-vp-kierros ~ .tn-vp-kierros { order: 2; }
 }
 
 /* ══ TULOSTE ═══════════════════════════════════════════════════════

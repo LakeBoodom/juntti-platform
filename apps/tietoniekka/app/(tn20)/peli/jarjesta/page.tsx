@@ -12,10 +12,11 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
+import { kaudella } from "@/lib/kausi";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
 import { paivaAvain } from "@/lib/jarjesta/siemen";
-import { HENKILOPAKKA, HUB_HREF, IKA_PAKAT, KIERRON_PAKAT, aloitaHref, hubPakka, seuraavaPakka, type HubPakka } from "@/lib/jarjesta/hub";
+import { HENKILOPAKKA, HUB_HREF, IKA_PAKAT, kierronPakat, aloitaHref, hubPakka, seuraavaPakka, type HubPakka } from "@/lib/jarjesta/hub";
 import JarjestaHero from "./JarjestaHero";
 import "./jarjesta.css";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
@@ -80,10 +81,11 @@ export default async function JarjestaHub() {
   const euroviisut = (await euroviisutTila()).auki
     ? EUROVIISUPAKAT.map((slug) => NAKYVAT.find((p) => p.slug === slug)).filter((p) => !!p).map(hubPakka)
     : [];
+  const joulu = NAKYVAT.filter((p) => p.collection.slug === "juhlat" && kaudella(p.kausi)).map(hubPakka);
   const pakka = haePakka(ENSIMMAINEN)!;
   const rivi = await haePaivanRivi(ENSIMMAINEN, paivaAvain(), ENSIMMAISEN_NIMET);
   const seuraava = seuraavaPakka(ENSIMMAINEN);
-  const lisaa = KIERRON_PAKAT.filter((p) => p.slug !== ENSIMMAINEN).map((p) => (p.slug === "paaministerit" ? { ...hubPakka(p), meta: "Ensimmäinen kausi" } : hubPakka(p)));
+  const lisaa = kierronPakat().filter((p) => p.slug !== ENSIMMAINEN).map((p) => (p.slug === "paaministerit" ? { ...hubPakka(p), meta: "Ensimmäinen kausi" } : hubPakka(p)));
 
   return (
     <PeliKehys iho="tumma">
@@ -114,6 +116,13 @@ export default async function JarjestaHub() {
         <section className="jh-lisaa" aria-labelledby="jh-lisaa-h">
           <h2 id="jh-lisaa-h" className="jh-lisaa-h">Uskallatko kokeilla seuraavaa?</h2>
           <div className="jh-ryhmat">
+            {/* Joulu ja uusivuosi (Heikki 13.12.2026): kausipakat ensimmäisenä, vain kauden aikana (lib/jouluJulkaisu.ts). */}
+            {joulu.length > 0 && (
+              <div id="joulu" className="jh-ryhma" style={{ "--pk-acc": "#FF8A80" } as CSSProperties}>
+                <h3 className="jh-ryhma-h">Joulu ja uusivuosi</h3>
+                <Ikonit pakat={joulu} />
+              </div>
+            )}
             {/* CD: Euroviisut ensimmäisenä ja kokoelman värillä (#FB7185). */}
             {euroviisut.length > 0 && (
               <div id="euroviisut" className="jh-ryhma" style={{ "--pk-acc": "#FB7185" } as CSSProperties}>

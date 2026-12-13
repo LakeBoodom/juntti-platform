@@ -43,6 +43,7 @@ import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
 import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { visanKumpi } from "@/lib/kumpi/visanKumpi";
+import { joulupelit, onJouluvisa } from "@/lib/joulupelit";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { visanHakuotsikko } from "@/lib/hakuotsikko";
@@ -914,6 +915,7 @@ export default async function Peli20({
         }
       : null,
     henkilohaaste,
+    joulupelit: onJouluvisa(quiz.slug) ? joulupelit() : null,
     seuraavaksi,
     kumpi: kumpi && !seuraavaksi ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
     citySlug: KAUPUNGIT.find((c) => c.quizSlug === quiz.slug)?.id ?? null,

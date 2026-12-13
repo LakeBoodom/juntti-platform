@@ -2,6 +2,7 @@
 // Erotettu kierros.ts:stä, jotta testiskripti voi hakea poolin ilman Server Actionia (vaihe B2).
 // Vain palvelimella: käyttää anon-avaimen Supabase-asiakasta.
 
+import { getSupabaseAdmin } from "@juntti/db";
 import { getSupabase } from "../supabase";
 import { vaakunaKuva } from "./vaakunat";
 import { puolueNimi } from "../vaalit/puolue";
@@ -64,9 +65,14 @@ async function attrKartta(sb: NonNullable<ReturnType<typeof getSupabase>>, kinds
   return m;
 }
 
+/** Julkaisematon pakka esikatselussa: myös luonnoskohteet (service role), jotta pakkaa voi pelata ennen datan julkaisua
+ *  (sama tapa kuin lib/kumpi/data.ts ja lib/aikamatkaKortit.ts). Tuotannossa ja julkaistuilla pakoilla aina vain julkaistut. */
+const luonnoksetMukana = (p: Pakka) => !p.julkaistu && process.env.VERCEL_ENV !== "production" && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+
 /** Pakan koko pelattava joukko (julkaistut kohteet, pakan rajaukset). */
 export async function haePool(p: Pakka): Promise<Ehdokas[]> {
-  const sb = getSupabase();
+  const luonnokset = luonnoksetMukana(p);
+  const sb = luonnokset ? getSupabaseAdmin() : getSupabase();
   if (!sb) return [];
 
   const kinds = pakanKindit(p);
@@ -76,7 +82,7 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
     .select("num_value, display_value, source, metric, fact_entities!inner(id, name, role_label, image_url, prominence, celebrity_id, kind, status, group_key, tags)")
     .eq("attr_key", p.attrKey)
     .eq("scope", p.scope)
-    .eq("fact_entities.status", "published")
+    .in("fact_entities.status", luonnokset ? ["published", "draft"] : ["published"])
     .not("num_value", "is", null);
   // Yksi kind → eq kuten ennen: sama kyselysuunnitelma ja sama rivijärjestys rajapäivään asti
   // (VAKAA_JARJESTYS_ALKAEN). Sen jälkeen päivän rivi ei riipu järjestyksestä (arvonta.ts järjestää).

@@ -1,4 +1,5 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
+import { kaudella } from "@/lib/kausi";
 import { haeKumpiData } from "./data";
 import { NOSTO_KAAVA, teeKierros, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
@@ -86,8 +87,14 @@ export type HubTeema = { teema: Teema; rivi: string };
 
 let hubMuisti: { aika: number; arvo: Promise<{ teemat: HubTeema[]; seurat: Array<{ slug: string; nimi: string }> } | null> } | null = null;
 
-/** Hubin teemat ja seurat, joista syntyy ≥ 30 kysymystä. Tarkistus generoi 30 kysymystä per teema (muistetaan tunti). */
-export function hubinTeemat() {
+/** Hubin rivit tänään: kausiteemat (Joulu) vain kauden aikana. Suodatus tuntimuistin ulkopuolella. */
+export async function hubinTeemat() {
+  const hub = await kelvotTeemat();
+  return hub ? { ...hub, teemat: hub.teemat.filter((t) => kaudella(t.teema.kausi)) } : null;
+}
+
+/** Teemat ja seurat, joista syntyy ≥ 30 kysymystä. Tarkistus generoi 30 kysymystä per teema (muistetaan tunti). */
+function kelvotTeemat() {
   if (hubMuisti && Date.now() - hubMuisti.aika < 3600_000) return hubMuisti.arvo;
   const arvo = (async () => {
     const data = await haeKumpiData();

@@ -79,10 +79,12 @@ function RiviC({ v }: { v: RunkoKortti }) {
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
 /** heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): pelin promo kuvan alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
  *  (pelibannerit) pelikorttirivin tilalle. */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto }: {
+export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto, osionPelit }: {
   d: RunkoData;
   heroPromo?: ReactNode;
   pelitSisalto?: ReactNode;
+  /** Kausipelit yhden osion sisällä, visakorttien ja rivilistan välissä (Juhlat: joulupelit Joulu-osiossa, 13.12.2026). */
+  osionPelit?: { osio: string; sisalto: ReactNode } | null;
   tunnusosa?: ReactNode;
   v3Lisa?: ReactNode;
   heroLisa?: ReactNode;
@@ -277,6 +279,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
                 {a.map((v) => <KorttiA key={v.id} v={v} />)}
               </div>
             )}
+            {osionPelit?.osio === o.slug && osionPelit.sisalto}
             {c.length > 0 && (
               <ul className="rk-c-lista">
                 {c.map((v) => <RiviC key={v.id} v={v} />)}

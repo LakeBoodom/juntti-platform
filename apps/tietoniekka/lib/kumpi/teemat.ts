@@ -6,6 +6,8 @@ import type { KEnt } from "./tyypit";
 import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { HARRY_POTTER_JULKAISTU } from "@/lib/harryPotterJulkaisu";
+import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "@/lib/jouluJulkaisu";
+import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
 /** SM-sarjat-teeman seurojen group_keyt (Heikki 23.11.2026). Myös lib/kumpi/data.ts lataa vain nämä + Liigan. */
@@ -64,6 +66,7 @@ export const KUVAUKSET: Record<string, string> = {
   tiede: "Keksintöjen ja läpimurtojen vuodet",
   kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
   "harry-potter": "Kirjojen ja elokuvien vuodet, elokuvien pituudet ja näyttelijät",
+  joulu: "Joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla",
 };
 
 /* Heikki 22.11.2026: Liiga ja Oma seura Liigan otteluvalokuviin (Manse- ja Satakunnan derby), Barkov Suomikiekon
@@ -98,6 +101,8 @@ export const RIVIKUVAT: Record<string, string> = {
   kirjat: "/20/rivi/kumpi-kirjat.webp",
   // Jacobite-juna Glenfinnanin maasillalla (sama kuin Harry Potter -visan kuva; krediitti rivillä harry-potter-elokuvavisa).
   "harry-potter": "/20/rivi/kumpi-harry-potter.webp",
+  // Sama kuin Joulu maailmalla -visan kuva.
+  joulu: "/20/rivi/kumpi-joulu.webp",
 };
 
 /** Jääkiekon jakauma kymmenen kysymyksen jaksossa (A2): 3 tilasto + 3 ura/seura + 2 saavutus + 2 tausta. */
@@ -162,6 +167,8 @@ export type Teema = {
   merkki?: string;
   /** false = teema näkyy (hubi, oma sivu, sivukartta) vain esikatselussa (Euroviisut ennen julkaisua). */
   julkaistu?: boolean;
+  /** Kausiteema (Joulu): hubissa ja sivukartassa vain kauden aikana, muulloin sivu on noindex (lib/kausi.ts). */
+  kausi?: Kausi;
   /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi? ja Putki): vain tunnetuimmat kohteet. Teeman oma
    *  kierros käyttää koko poolia. */
   yleinen?: (e: KEnt) => boolean;
@@ -322,6 +329,14 @@ export const PERUSTEEMAT: Teema[] = [
       return t.charAt(0).toUpperCase() + t.slice(1);
     },
   },
+  /* Joulu (Cowork + Heikki 13.12.2026): joululaulujen ja jouluelokuvien ilmestymisvuodet, elokuvien lipputulot, joulun ja
+     vuodenvaihteen perinteiden alkuvuodet (tagi joulu) sekä maat, joissa uusi vuosi alkaa ennen Suomea tai sen jälkeen.
+     Kukin attribuutti on vain oman lajinsa kohteilla. Ei osana Yleistietoa. */
+  {
+    slug: "joulu", nimi: "Joulu", ryhma: "kulttuuri", julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI,
+    pooli: { tapa: "kind", kinds: ["song", "film", "event", "country"], rajaus: (e) => e.tags.includes("joulu") || (e.kind === "country" && e.v.uusivuosi_utc !== undefined) },
+    attrs: ["song_year", "film_year", "film_box_usd", "year", "uusivuosi_utc"],
+  },
 ];
 
 
@@ -354,6 +369,7 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "suomalaiset-yritykset")!,
   PERUSTEEMAT.find((t) => t.slug === "tiede")!,
   PERUSTEEMAT.find((t) => t.slug === "kirjat")!,
+  PERUSTEEMAT.find((t) => t.slug === "joulu")!,
 ];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */

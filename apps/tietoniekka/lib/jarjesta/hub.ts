@@ -5,6 +5,7 @@
 // suomalaiset, vanhat ikajarjestys-<aihe>-osoitteet ohjataan vastaavaan pakkaan, next.config.mjs).
 // Tavallinen moduuli: käytetään sekä palvelimella että clientillä.
 
+import { kaudella } from "../kausi";
 import { JULKAISTUT, pakkaHref, type Pakka } from "./pakat";
 import type { KasinKoukku } from "@/lib/koukku";
 
@@ -104,18 +105,20 @@ const KIERTO = [
   "kansallispuistot-pinta-ala", "eduskunta-pisimpaan",
 ];
 const kiertoIndeksi = (p: Pakka) => (KIERTO.includes(p.slug) ? KIERTO.indexOf(p.slug) : KIERTO.length);
-export const KIERRON_PAKAT: Pakka[] = [...JULKAISTUT].sort((a, b) => kiertoIndeksi(a) - kiertoIndeksi(b));
+/** Kierron pakat tänään: kausipakat (joulu) vain kauden aikana, siksi funktio eikä vakio. */
+export const kierronPakat = (): Pakka[] => JULKAISTUT.filter((p) => kaudella(p.kausi)).sort((a, b) => kiertoIndeksi(a) - kiertoIndeksi(b));
 
 /** Kaikki pelattavat pakat ("Seuraava rivi"): henkilöpakat + julkaistut kierron järjestyksessä. */
-export const HUB_PAKAT: HubPakka[] = [...IKA_PAKAT, ...KIERRON_PAKAT.map(hubPakka)];
+export const hubPakat = (): HubPakka[] => [...IKA_PAKAT, ...kierronPakat().map(hubPakka)];
 
 /** Hubin kortti vie suoraan peliin: ensimmäinen kierros arvotaan jo palvelimella. */
 export const aloitaHref = (p: HubPakka) => `${p.href}?aloita=1`;
 
 /** "Seuraava pakka" tulosnäkymässä: listan seuraava, lopusta alkuun. */
 export function seuraavaPakka(slug: string): HubPakka {
-  const i = HUB_PAKAT.findIndex((p) => p.slug === slug);
-  return HUB_PAKAT[(i + 1) % HUB_PAKAT.length];
+  const pakat = hubPakat();
+  const i = pakat.findIndex((p) => p.slug === slug);
+  return pakat[(i + 1) % pakat.length];
 }
 
 export const nakyvaNimi = (nimi: string) => nimi.replace(/­/g, "");
