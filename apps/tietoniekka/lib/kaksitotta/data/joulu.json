@@ -28,16 +28,16 @@
           "id": "kinkku-maara",
           "ryhma": "maara",
           "taso": 2,
-          "tosi": "Suomessa syödään joka joulu noin seitsemän miljoonaa kiloa kinkkua.",
-          "taru": "Suomessa syödään joka joulu noin 20 miljoonaa kiloa kinkkua.",
-          "lahde": "https://www.mtvuutiset.fi/artikkeli/yhden-kinkun-paistorasvalla-voi-ajaa-jopa-kolme-kilometria/6203564"
+          "tosi": "Suomessa syödään joka joulu yli viisi miljoonaa kiloa kinkkua.",
+          "taru": "Suomessa syödään joka joulu yli 20 miljoonaa kiloa kinkkua.",
+          "lahde": "https://stat.fi/fi/uutinen/14-miljoonaa-aitoa-kuusta-ja-yli-viisi-miljoonaa-kinkkua-tutustu-joulun-lukuihin"
         },
         {
           "id": "kinkku-uuni",
           "ryhma": "uuni",
           "taso": 2,
           "tosi": "Joulukinkku paistetaan matalassa, noin 100–120 asteen uunissa.",
-          "taru": "Joulukinkku paistetaan noin 175 asteen uunissa.",
+          "taru": "Joulukinkku paistetaan noin 225 asteen uunissa.",
           "lahde": "https://www.verkkouutiset.fi/a/kuinka-kauan-joulukinkkua-pitaa-paistaa-joka-neljas-ei-tieda/"
         },
         {
@@ -141,8 +141,8 @@
           "id": "lipea-1555",
           "ryhma": "historia",
           "taso": 3,
-          "tosi": "Lipeäkala mainitaan kirjoissa ensimmäisen kerran Olaus Magnuksen teoksessa vuonna 1555.",
-          "taru": "Lipeäkala mainitaan kirjoissa ensimmäisen kerran Olaus Magnuksen teoksessa vuonna 1755.",
+          "tosi": "Olaus Magnus kuvasi lipeäkalaa teoksessaan vuonna 1555.",
+          "taru": "Olaus Magnus kuvasi lipeäkalaa teoksessaan vuonna 1755.",
           "lahde": "https://www.verkkouutiset.fi/a/joulun-inhokkiruoka-tassa-sen-lyhyt-historia/"
         },
         {
@@ -437,7 +437,7 @@
       "faktat": [
         {
           "id": "pikku-osakunnat",
-          "ryhma": "alku",
+          "ryhma": "esikuva",
           "taso": 1,
           "tosi": "Suomessa ensimmäisiä pikkujouluja juhlivat yliopistojen osakunnat.",
           "taru": "Suomessa ensimmäisiä pikkujouluja juhlivat suojeluskunnat.",
@@ -486,9 +486,9 @@
           "id": "lucia-1949",
           "ryhma": "vuosi",
           "taso": 2,
-          "tosi": "Koko Suomen Lucia on valittu vuodesta 1949.",
-          "taru": "Koko Suomen Lucia on valittu vuodesta 1979.",
-          "lahde": "https://www.mtvuutiset.fi/artikkeli/kaunis-nora-on-suomen-lucia-2011/2968788"
+          "tosi": "Koko Suomen Lucia on valittu vuodesta 1950.",
+          "taru": "Koko Suomen Lucia on valittu vuodesta 1980.",
+          "lahde": "https://lucia.fi/SV/Sida/59/briefly-in-english"
         },
         {
           "id": "lucia-folkhalsan",
@@ -500,7 +500,7 @@
         },
         {
           "id": "lucia-kulkue",
-          "ryhma": "kulkue",
+          "ryhma": "vuosi",
           "taso": 3,
           "tosi": "Helsingissä nähtiin Lucia-kulkue ensimmäisen kerran vuonna 1930.",
           "taru": "Helsingissä nähtiin Lucia-kulkue ensimmäisen kerran vuonna 1960.",
@@ -557,9 +557,9 @@
           "id": "uv-lyhennys",
           "ryhma": "historia",
           "taso": 3,
-          "tosi": "2010-luvun alussa ilotulitteiden sallittua käyttöaikaa lyhennettiin neljällä tunnilla.",
+          "tosi": "Vuonna 2009 ilotulitteiden sallittua käyttöaikaa päätettiin lyhentää neljällä tunnilla.",
           "taru": null,
-          "lahde": "https://yle.fi/a/3-5694920"
+          "lahde": "https://yle.fi/a/74-20123970"
         }
       ]
     },
@@ -572,8 +572,8 @@
           "id": "pipari-1991",
           "ryhma": "vuosi",
           "taso": 2,
-          "tosi": "Bergenin piparkakkukaupunkia on rakennettu joka joulu vuodesta 1991.",
-          "taru": "Bergenin piparkakkukaupunkia on rakennettu joka joulu vuodesta 1961.",
+          "tosi": "Bergenin piparkakkukaupunkia on rakennettu vuodesta 1991.",
+          "taru": "Bergenin piparkakkukaupunkia on rakennettu vuodesta 1961.",
           "lahde": "https://www.visitnorway.com/typically-norwegian/christmas/the-worlds-largest-gingerbread-town"
         },
         {
@@ -588,9 +588,9 @@
           "id": "pipari-ennatys",
           "ryhma": "ennatys",
           "taso": 3,
-          "tosi": "Guinnessin ennätystä suurimmasta piparkakkukylästä pitää New York, ei Bergen.",
-          "taru": "Bergenin piparkakkukaupunki pitää Guinnessin ennätystä suurimpana piparkakkukylänä.",
-          "lahde": "https://www.atlasobscura.com/articles/take-a-virtual-tour-of-one-of-the-worlds-largest-gingerbread-cities"
+          "tosi": "Bergenin piparkakkukaupungilla ei ole Guinnessin ennätystä.",
+          "taru": "Bergenin piparkakkukaupungilla on Guinnessin ennätys.",
+          "lahde": "https://www.guinnessworldrecords.com/world-records/largest-gingerbread-village"
         },
         {
           "id": "pipari-tuotto",
@@ -604,9 +604,9 @@
           "id": "pipari-auki",
           "ryhma": "aika",
           "taso": 2,
-          "tosi": "Bergenin piparkakkukaupunki on avoinna marraskuun puolivälistä uudenvuodenaattoon.",
+          "tosi": "Bergenin piparkakkukaupunki on avoinna marraskuun puolivälistä tammikuulle.",
           "taru": "Bergenin piparkakkukaupunki on avoinna marraskuun puolivälistä pääsiäiseen.",
-          "lahde": "https://www.visitnorway.no/reisemal/vestlandet/bergen/verdens-storste-pepperkakeby/"
+          "lahde": "https://en.visitbergen.com/whats-on/gingerbread-city-pepperkakebyen-p895763"
         }
       ]
     },
@@ -627,8 +627,8 @@
           "id": "laulut-maa",
           "ryhma": "maa",
           "taso": 2,
-          "tosi": "Maa on niin kaunis on alun perin tanskalainen laulu.",
-          "taru": "Maa on niin kaunis on alun perin ruotsalainen laulu.",
+          "tosi": "Maa on niin kaunis -laulun sanat ovat alun perin tanskalaiset.",
+          "taru": "Maa on niin kaunis -laulun sanat ovat alun perin ruotsalaiset.",
           "lahde": "https://en.wikipedia.org/wiki/Dejlig_er_jorden"
         },
         {
@@ -737,9 +737,9 @@
           "id": "rauha-tv",
           "ryhma": "tv",
           "taso": 2,
-          "tosi": "Joulurauhan julistus on televisioitu vuodesta 1983.",
-          "taru": "Joulurauhan julistus on televisioitu vuodesta 1963.",
-          "lahde": "https://www.kaleva.fi/joulurauha-julistettiin-turussa-kahden-vuoden-tauo/5195630"
+          "tosi": "Joulurauhan julistus on televisioitu joka vuosi vuodesta 1983.",
+          "taru": "Joulurauhan julistus on televisioitu joka vuosi vuodesta 1973.",
+          "lahde": "https://fi.wikipedia.org/wiki/Joulurauhan_julistus"
         },
         {
           "id": "rauha-kielet",
