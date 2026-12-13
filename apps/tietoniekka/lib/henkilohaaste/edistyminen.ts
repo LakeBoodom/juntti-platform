@@ -27,7 +27,8 @@ function lueKaikki(): Talletus {
   }
 }
 
-const parempi = (a: PeliTulos | undefined, b: PeliTulos): PeliTulos => (kelpo(a) && a.o / a.n >= b.o / b.n ? a : b);
+/* Pidempi peli korvaa aina lyhyemmän (kysymyksiä on lisätty), muuten parempi osuus. */
+const parempi = (a: PeliTulos | undefined, b: PeliTulos): PeliTulos => (!kelpo(a) || a.n < b.n ? b : a.n > b.n || a.o / a.n >= b.o / b.n ? a : b);
 
 export function lueEteneminen(slug: string, visaId: string | null): Eteneminen {
   const pelit: Eteneminen = {};

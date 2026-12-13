@@ -14,7 +14,7 @@ import { henkiloSlug } from "./henkiloSlug";
 import { nimiVuotaa, rakennaVuotolista, vastaustenLuvut, type VisanKysymys } from "./vuotolista";
 import { haeLaatuArvot, haeLaatuDefit, lukuSana, valitseLaatuPakka, type LaatuArvo, type PoolHenkilo } from "./laadullinen";
 import { haeHaaste } from "./henkilohaaste/data";
-import { PILOTTI } from "./henkilohaaste/vaitteet";
+import { onPilotissa, poisMittarit } from "./henkilohaaste/vaitteet";
 import type { HaasteData } from "./henkilohaaste/tyypit";
 
 /* ── Päivämäärät (Europe/Helsinki) ─────────────────────────────────────── */
@@ -279,9 +279,8 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
   };
   let nosto: JarjestysNosto | null = null;
 
-  const haasteen = PILOTTI[henkiloSlug(c.name)];
   const defit = await haeLaatuDefit(sb);
-  for (const k of haasteen?.poisMittarit ?? []) defit.delete(k);
+  for (const k of poisMittarit(henkiloSlug(c.name))) defit.delete(k);
   if (defit.size) {
     // Henkilön omat mittarit → kaikkien niiden arvot (pieni joukko: kymmeniä rivejä per mittari).
     const omat = await haeLaatuArvot(sb, [...defit.keys()], [c.id]);
@@ -407,7 +406,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
   }
 
   const focal = { x: c.image_focal_x ?? 0.5, y: c.image_focal_y ?? 0.25 };
-  const haaste = haasteen && visa
+  const haaste = onPilotissa(henkiloSlug(c.name)) && visa
     ? await haeHaaste(sb, {
         oma: osuma, focal: `${focal.x * 100}% ${focal.y * 100}%`, kaikki, lista, vastausLuvut: vastaustenLuvut(kysymykset),
         jarjestaMittari: nosto?.mittari ?? null, vuosi: nyt.y, rnd: siemen(henkiloSlug(c.name)), sekoita: sekoitaSiemenella,

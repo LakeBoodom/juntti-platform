@@ -4,6 +4,11 @@ export type HaastePeli = "visa" | "kaksi" | "jarjesta" | "kumpi";
 
 export type HaasteVaite = { teksti: string; totta: boolean };
 
+/** "Kaksi totta, yksi tarua" -kysymys aineistossa (vaitteet.ts, lisavaitteet.ts). */
+export type KaksiVaite = { taru: { teksti: string; oikaisu: string }; todet: [string, string] };
+/** Sama kysymys pelissä: väitteet sekoitettuna. */
+export type KaksiKysymys = { vaitteet: HaasteVaite[]; oikaisu: string };
+
 export type KumpiPuoli = { nimi: string; kuva: string; pos?: string; arvo: string };
 export type KumpiPari = {
   kysymys: string;
@@ -18,7 +23,7 @@ export type KumpiPari = {
 export type HaasteHenkilo = { slug: string; nimi: string; kuva: string | null; pos: string; suhde: string | null; visaId: string; peleja: number };
 
 export type HaasteData = {
-  kaksi: { vaitteet: HaasteVaite[]; oikaisu: string };
+  kaksi: KaksiKysymys[];
   kumpi: KumpiPari[];
   seuraavat: HaasteHenkilo[];
 };

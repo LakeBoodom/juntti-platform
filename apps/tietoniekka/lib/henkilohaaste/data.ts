@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import { nimiVuotaa, type Vuotolista } from "@/lib/vuotolista";
-import { PILOTTI } from "./vaitteet";
+import { PILOTTI, kaksiKysymykset, poisMittarit } from "./vaitteet";
 import type { HaasteData, HaasteHenkilo, KumpiPari } from "./tyypit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -132,15 +132,15 @@ export async function haeHaaste(sb: Sb, o: {
   rnd: () => number;
   sekoita: <T>(a: T[], rnd: () => number) => T[];
 }): Promise<HaasteData | null> {
-  const p = PILOTTI[henkiloSlug(o.oma.name)];
-  if (!p) return null;
-  const pois = new Set([...(p.poisMittarit ?? []), ...(o.jarjestaMittari ? [o.jarjestaMittari] : [])]);
+  const slug = henkiloSlug(o.oma.name);
+  if (!Object.hasOwn(PILOTTI, slug)) return null;
+  const pois = new Set([...poisMittarit(slug), ...(o.jarjestaMittari ? [o.jarjestaMittari] : [])]);
   const [kumpi, muut] = await Promise.all([kumpiParit(sb, { ...o, pois }), seuraavat(sb, o.oma, o.kaikki, (a) => o.sekoita(a, o.rnd))]);
   return {
-    kaksi: {
-      vaitteet: o.sekoita([{ teksti: p.taru.teksti, totta: false }, ...p.todet.map((teksti) => ({ teksti, totta: true }))], o.rnd),
-      oikaisu: p.taru.oikaisu,
-    },
+    kaksi: kaksiKysymykset(slug).map((k) => ({
+      vaitteet: o.sekoita([{ teksti: k.taru.teksti, totta: false }, ...k.todet.map((teksti) => ({ teksti, totta: true }))], o.rnd),
+      oikaisu: k.taru.oikaisu,
+    })),
     kumpi,
     seuraavat: muut,
   };

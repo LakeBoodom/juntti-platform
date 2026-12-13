@@ -8,7 +8,7 @@ import Jakoalue from "@/components/tn20/jako/Jakoalue";
 import { henkilohaasteTeksti } from "@/lib/korttinimi";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { merkitseValmis, tallennaPeli, useEteneminen, type PeliTulos } from "@/lib/henkilohaaste/edistyminen";
-import type { HaasteData, HaastePeli, KumpiPari } from "@/lib/henkilohaaste/tyypit";
+import type { HaasteData, HaastePeli, KaksiKysymys, KumpiPari } from "@/lib/henkilohaaste/tyypit";
 import type { VisaNosto } from "@/lib/henkilo";
 import "./henkilohaaste.css";
 
@@ -34,11 +34,11 @@ function otsikkoTilasta(pelattu: number, kaikki: number): string {
 }
 
 /** Pelatun pelin tulos kortin kulmassa. */
-function Kulma({ t, teksti }: { t?: PeliTulos; teksti?: string }) {
+function Kulma({ t }: { t?: PeliTulos }) {
   if (!t) return null;
   return (
     <span className="hh-kulma">
-      <span aria-hidden="true">✓</span> <span className="hh-sr">Pelattu: </span>{teksti ?? `${t.o}/${t.n}`}
+      <span aria-hidden="true">✓</span> <span className="hh-sr">Pelattu: </span>{t.o}/{t.n}
     </span>
   );
 }
@@ -72,33 +72,73 @@ function VisaKortti({ nosto, aloitaHref, tulos, seuraava }: { nosto: VisaNosto; 
   );
 }
 
-function KaksiTotta({ data, tulos, seuraava, valmis }: { data: HaasteData["kaksi"]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
+function KaksiTotta({ kysymykset, tulos, seuraava, valmis }: { kysymykset: KaksiKysymys[]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
+  const [i, setI] = useState(0);
   const [valinta, setValinta] = useState<number | null>(null);
-  /* Aiemmin pelattu kortti on suljettu, kunnes pelaaja avaa sen uudelleen. */
-  const [avattu, setAvattu] = useState(false);
+  const [oikein, setOikein] = useState(0);
+  const [vaihe, setVaihe] = useState<"alku" | "peli" | "tulos">("alku");
+  const korttiRef = useRef<HTMLElement>(null);
+  const jatkaRef = useRef<HTMLButtonElement>(null);
+  const siirto = useRef(false);
+  const k = kysymykset[i];
+  const n = kysymykset.length;
   const auki = valinta !== null;
-  const suljettu = !!tulos && !auki && !avattu;
-  const taru = data.vaitteet.findIndex((v) => !v.totta);
+  const taru = k.vaitteet.findIndex((v) => !v.totta);
   const osui = valinta === taru;
+  /* Aiemmin pelattu kortti on suljettu, kunnes pelaaja avaa sen uudelleen. */
+  const suljettu = !!tulos && vaihe === "alku";
+
+  /* Fokus etenemisnappiin vastauksen jälkeen ja uuden kysymyksen ensimmäiseen väitteeseen. Uusi kysymys alkaa kortin
+     yläreunasta, jos se on vieritetty piiloon. */
+  useEffect(() => {
+    if (!siirto.current) return;
+    siirto.current = false;
+    if (valinta !== null) { jatkaRef.current?.focus({ preventScroll: true }); return; }
+    const kortti = korttiRef.current;
+    if (!kortti) return;
+    kortti.querySelector("button")?.focus({ preventScroll: true });
+    if (kortti.getBoundingClientRect().top < 64) kortti.scrollIntoView({ block: "start" });
+  }, [valinta, i, vaihe]);
+
+  const valitse = (j: number) => {
+    if (auki) return;
+    siirto.current = true;
+    setVaihe("peli");
+    setValinta(j);
+    if (j === taru) setOikein((x) => x + 1);
+  };
+  const jatka = () => {
+    siirto.current = true;
+    setValinta(null);
+    if (i + 1 < n) { setI(i + 1); return; }
+    setVaihe("tulos");
+    valmis(oikein, n);
+  };
+  const uudelleen = () => { siirto.current = true; setI(0); setValinta(null); setOikein(0); setVaihe("peli"); };
+
   return (
-    <section className="hh-peli hh-peli--kaksi" aria-labelledby="hh-kaksi-h" data-seuraava={seuraava ? "" : undefined}>
+    <section ref={korttiRef} className="hh-peli hh-peli--kaksi" aria-labelledby="hh-kaksi-h" data-seuraava={seuraava ? "" : undefined}>
       <div className="hh-ylarivi">
         <span className="hh-laji">Kaksi totta, yksi tarua</span>
-        <Kulma t={tulos} teksti={tulos?.o ? "Oikein" : "Pelattu"} />
+        {vaihe === "tulos" || suljettu ? <Kulma t={tulos} /> : <span className="hh-kulma">{i + 1}/{n}</span>}
       </div>
-      <h2 id="hh-kaksi-h" className="hh-peli-h hh-peli-h--iso" style={lw("Mikä on tarua?")}>Mikä on tarua?</h2>
-      {suljettu ? (
-        <button type="button" className="hh-nappi" onClick={() => setAvattu(true)}>Pelaa uudelleen</button>
+      {suljettu || vaihe === "tulos" ? (
+        <>
+          <h2 id="hh-kaksi-h" className="hh-peli-h hh-peli-h--iso" style={lw("Täydellinen tulos!")} aria-live="polite">
+            {vaihe === "tulos" ? (oikein === n ? "Täydellinen tulos!" : `Sait ${oikein}/${n}`) : "Mikä on tarua?"}
+          </h2>
+          <button type="button" className="hh-nappi" onClick={uudelleen}>Pelaa uudelleen</button>
+        </>
       ) : (
         <>
-          <div className="hh-vaitteet" role="group" aria-labelledby="hh-kaksi-h">
-            {data.vaitteet.map((v, i) => {
+          <h2 id="hh-kaksi-h" className="hh-peli-h hh-peli-h--iso" style={lw("Mikä on tarua?")}>Mikä on tarua?</h2>
+          <div className="hh-vaitteet" role="group" aria-labelledby="hh-kaksi-h" key={i}>
+            {k.vaitteet.map((v, j) => {
               const tila = !auki ? undefined : !v.totta ? "taru" : "totta";
               return (
                 <button
-                  key={i} type="button" className="hh-vaite" data-tila={tila} data-valittu={valinta === i ? (osui ? "oikein" : "vaarin") : undefined}
-                  aria-disabled={auki || undefined}
-                  onClick={() => { if (auki) return; setValinta(i); valmis(i === taru ? 1 : 0, 1); }}
+                  key={j} type="button" className="hh-vaite" data-tila={tila} data-valittu={valinta === j ? (osui ? "oikein" : "vaarin") : undefined}
+                  aria-disabled={auki || undefined} onClick={() => valitse(j)}
                 >
                   <span>{v.teksti}</span>
                   {auki && <span className="hh-tuomio">{v.totta ? "✓ Totta" : "✗ Tarua"}</span>}
@@ -107,8 +147,11 @@ function KaksiTotta({ data, tulos, seuraava, valmis }: { data: HaasteData["kaksi
             })}
           </div>
           <div aria-live="polite">
-            {auki && <p className="hh-palaute"><strong>{osui ? "Oikein, löysit tarun." : "Väärin, tämä oli totta."}</strong> {data.oikaisu}</p>}
+            {auki && <p className="hh-palaute"><strong>{osui ? "Oikein, löysit tarun." : "Väärin, tämä oli totta."}</strong> {k.oikaisu}</p>}
           </div>
+          {auki && (
+            <button type="button" ref={jatkaRef} className="hh-nappi" onClick={jatka}>{i + 1 < n ? "Seuraava" : "Tulos"} <span aria-hidden="true">→</span></button>
+          )}
         </>
       )}
     </section>
@@ -269,7 +312,7 @@ export default function HenkiloHaaste({
       </div>
 
       <div className="hh-pelit" id="pelit" data-n={n}>
-        <KaksiTotta data={data.kaksi} tulos={pelit.kaksi} seuraava={seuraava === "kaksi"} valmis={pelattu("kaksi")} />
+        <KaksiTotta kysymykset={data.kaksi} tulos={pelit.kaksi} seuraava={seuraava === "kaksi"} valmis={pelattu("kaksi")} />
         {jarjesta && <JarjestaKortti {...jarjesta} tulos={pelit.jarjesta} seuraava={seuraava === "jarjesta"} />}
         {data.kumpi.length > 0 && <KumpiKortti parit={data.kumpi} tulos={pelit.kumpi} seuraava={seuraava === "kumpi"} valmis={pelattu("kumpi")} />}
       </div>

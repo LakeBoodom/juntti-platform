@@ -7,12 +7,13 @@
 // Kannan teksteistä poikkeavat rivit on merkitty (muokattu / uusi): Heikki hyväksyi ne 12.12.2026.
 // Vain palvelimella (lib/henkilohaaste/data.ts).
 
-export type PilottiHenkilo = {
+import { LISAT } from "./lisavaitteet";
+import type { KaksiVaite } from "./tyypit";
+
+export type PilottiHenkilo = KaksiVaite & {
   nimi: string;
   /** Pelien määrä (henkilövisa mukaan lukien); muiden henkilöiden eteneminen "Kenet tunnet seuraavaksi" -korteissa. */
   peleja: 3 | 4;
-  taru: { teksti: string; oikaisu: string };
-  todet: [string, string];
   /** Mittarit, joiden arvon väitteet kertovat → ei Järjestään eikä Kumpi?-pareihin. */
   poisMittarit?: string[];
 };
@@ -116,5 +117,11 @@ export const PILOTTI: Record<string, PilottiHenkilo> = {
     todet: ["Peltonen voitti olympiahopeaa Torinossa 2006.", "Peltonen pelasi NHL:ssä kahdeksan kautta."],
   },
 };
+
+/** Henkilön kysymykset pelijärjestyksessä: pilotin oma ja kaksi lisäkysymystä. */
+export const kaksiKysymykset = (slug: string): KaksiVaite[] => [PILOTTI[slug], ...(LISAT[slug]?.kysymykset ?? [])];
+
+/** Mittarit, joiden arvon jokin kysymyksistä kertoo. */
+export const poisMittarit = (slug: string): string[] => [...(PILOTTI[slug]?.poisMittarit ?? []), ...(LISAT[slug]?.poisMittarit ?? [])];
 
 export const onPilotissa = (slug: string | null | undefined): boolean => !!slug && Object.hasOwn(PILOTTI, slug);
