@@ -10,6 +10,7 @@ import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
+import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
@@ -81,7 +82,9 @@ export default function KaksiTottaClient({
     setIlmoitus("");
     if (i + 1 >= n) {
       setVaihe("tulos");
-      plausible("kt_finish", { teema: teema.slug, tulos: valinnat.filter((v, j) => v === kortit[j].taru).length });
+      const tulos = valinnat.filter((v, j) => v === kortit[j].taru).length;
+      plausible("kt_finish", { teema: teema.slug, tulos });
+      void kirjaaPelimuotoPeli({ pelimuoto: "kaksi_totta", avain: teema.slug, oikein: tulos, yhteensa: n });
       try { kirjaaValmis(); } catch { /* jakoseuranta ei estä peliä */ }
       window.scrollTo({ top: 0 });
       return;

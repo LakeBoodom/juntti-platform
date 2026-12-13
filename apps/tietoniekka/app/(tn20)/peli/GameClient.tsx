@@ -39,6 +39,8 @@ import { igAvaus, igValmis } from "../../../lib/igMittaus";
 import "../peli2026.css";
 import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
+import type { Joulupelit } from "@/lib/joulupelit";
 import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
@@ -140,6 +142,8 @@ export type GameQuiz = {
   seuraavaksi?: Seuraavat | null;
   /** Saman aiheen Kumpi? (Heikki 12.12.2026, lib/kumpi/visanKumpi.ts): tulosnäkymän 2. kortti pilotin ulkopuolisissa visoissa. */
   kumpi?: { id: string; title: string; href: string; kuva: string | null; ala: string } | null;
+  /** Aikuisten jouluvisat: kolmen joulupelin rivi tulosnäkymään (lib/joulupelit.ts), vain kauden aikana. */
+  joulupelit?: Joulupelit | null;
   /** K2: "Pelaa uudelleen" lataa sivun uudelleen uuden arvonnan vuoksi (kuvavisat). */
   reloadOnRestart?: boolean;
   /** K2: ohita aloitusnäkymä (?aloita=1 uudelleenlatauksen jälkeen). */
@@ -1262,6 +1266,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               lause={h ? `${erotusLause(right - h.oikein)} · ${score} pistettä` : tier.body}
               jatko={hh ? <HaasteJatko {...hh} pelattu="visa" /> : null}
               lisaLinkki={hh ? null : quiz.henkilo ? { href: quiz.henkilo.href, teksti: henkiloRiviTeksti(quiz.henkilo) } : quiz.paketti ?? null}
+              kausipelit={quiz.joulupelit ? <Kausipelit pelit={quiz.joulupelit} paikka="tulos" /> : null}
               haaste={h}
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}

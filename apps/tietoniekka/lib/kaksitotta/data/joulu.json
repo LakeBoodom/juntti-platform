@@ -1,0 +1,779 @@
+{
+  "aiheet": [
+    {
+      "id": "joulukinkku",
+      "nimi": "Joulukinkku",
+      "tarkenne": "Joulupöydän kunkku",
+      "liittyy": [
+        "kinkkutemppu"
+      ],
+      "faktat": [
+        {
+          "id": "kinkku-aika",
+          "ryhma": "aika",
+          "taso": 2,
+          "tosi": "Kinkku on ollut suomalaisen joulupöydän pääruoka 1930-luvulta lähtien.",
+          "taru": "Kinkku on ollut suomalaisen joulupöydän pääruoka 1960-luvulta lähtien.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/joulun-paras-kinkku/3256324"
+        },
+        {
+          "id": "kinkku-kypsa",
+          "ryhma": "lampo",
+          "taso": 1,
+          "tosi": "Joulukinkku on kypsä, kun sen sisälämpötila on 75 astetta.",
+          "taru": "Joulukinkku on kypsä, kun sen sisälämpötila on 60 astetta.",
+          "lahde": "https://www.verkkouutiset.fi/a/joka-neljas-ei-tieda-tata-joulukinkusta/"
+        },
+        {
+          "id": "kinkku-maara",
+          "ryhma": "maara",
+          "taso": 2,
+          "tosi": "Suomessa syödään joka joulu yli viisi miljoonaa kiloa kinkkua.",
+          "taru": "Suomessa syödään joka joulu yli 20 miljoonaa kiloa kinkkua.",
+          "lahde": "https://stat.fi/fi/uutinen/14-miljoonaa-aitoa-kuusta-ja-yli-viisi-miljoonaa-kinkkua-tutustu-joulun-lukuihin"
+        },
+        {
+          "id": "kinkku-uuni",
+          "ryhma": "uuni",
+          "taso": 2,
+          "tosi": "Joulukinkku paistetaan matalassa, noin 100–120 asteen uunissa.",
+          "taru": "Joulukinkku paistetaan noin 225 asteen uunissa.",
+          "lahde": "https://www.verkkouutiset.fi/a/kuinka-kauan-joulukinkkua-pitaa-paistaa-joka-neljas-ei-tieda/"
+        },
+        {
+          "id": "kinkku-nyrkkisaanto",
+          "ryhma": "uuni",
+          "taso": 2,
+          "tosi": "Nyrkkisäännön mukaan kinkun ensimmäistä kiloa paistetaan puolitoista tuntia.",
+          "taru": "Nyrkkisäännön mukaan kinkun ensimmäistä kiloa paistetaan kolme tuntia.",
+          "lahde": "https://www.verkkouutiset.fi/a/kuinka-kauan-joulukinkkua-pitaa-paistaa-joka-neljas-ei-tieda/"
+        },
+        {
+          "id": "kinkku-maakunta",
+          "ryhma": "alue",
+          "taso": 3,
+          "tosi": "SOK:n myyntitiedoissa kinkkua ostettiin vuonna 2024 suhteessa eniten Etelä-Savossa.",
+          "taru": "SOK:n myyntitiedoissa kinkkua ostettiin vuonna 2024 suhteessa eniten Pohjanmaalla.",
+          "lahde": "https://yle.fi/a/74-20200256"
+        },
+        {
+          "id": "kinkku-ruotsi",
+          "ryhma": "vertailu",
+          "taso": 3,
+          "tosi": "Ruotsissa kinkkua on syöty jouluna kauemmin kuin Suomessa.",
+          "taru": null,
+          "lahde": "https://www.mtvuutiset.fi/makuja/artikkeli/tama-herkku-korvasi-aikoinaan-kinkun-joulupoydassa-maistuisiko/5622266"
+        }
+      ]
+    },
+    {
+      "id": "kinkkutemppu",
+      "nimi": "Kinkkutemppu",
+      "tarkenne": "Rasvat talteen",
+      "liittyy": [
+        "joulukinkku"
+      ],
+      "faktat": [
+        {
+          "id": "temppu-diesel",
+          "ryhma": "tuote",
+          "taso": 1,
+          "tosi": "Kinkkutempussa kerätystä paistinrasvasta valmistetaan uusiutuvaa dieseliä.",
+          "taru": "Kinkkutempussa kerätystä paistinrasvasta valmistetaan saippuaa.",
+          "lahde": "https://neste.com/news/neste-produces-worlds-first-christmas-diesel-in-charity-campaign"
+        },
+        {
+          "id": "temppu-alku",
+          "ryhma": "vuosi",
+          "taso": 2,
+          "tosi": "Kinkkutemppu järjestettiin ensimmäisen kerran jouluna 2016.",
+          "taru": "Kinkkutemppu järjestettiin ensimmäisen kerran jouluna 2006.",
+          "lahde": "https://yle.fi/a/3-9354169"
+        },
+        {
+          "id": "temppu-idea",
+          "ryhma": "idea",
+          "taso": 3,
+          "tosi": "Kinkkutemppu on Kemianteollisuus ry:n ideoima kampanja.",
+          "taru": "Kinkkutemppu on Marttaliiton ideoima kampanja.",
+          "lahde": "https://moottori.fi/uutinen/kinkkutemppu-joulupoydassa-paistorasvasta-dieselia-hyvantekevaisyytee/"
+        },
+        {
+          "id": "temppu-kilometrit",
+          "ryhma": "matka",
+          "taso": 2,
+          "tosi": "Kuuden kilon kinkusta valuvalla rasvalla henkilöauto kulkee jopa kolme kilometriä.",
+          "taru": "Kuuden kilon kinkusta valuvalla rasvalla henkilöauto kulkee jopa 30 kilometriä.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/yhden-kinkun-paistorasvalla-voi-ajaa-jopa-kolme-kilometria/6203564"
+        },
+        {
+          "id": "temppu-kodit",
+          "ryhma": "osallistujat",
+          "taso": 3,
+          "tosi": "Jouluna 2019 Kinkkutemppuun osallistui lähes 200 000 kotitaloutta.",
+          "taru": "Jouluna 2019 Kinkkutemppuun osallistui lähes 20 000 kotitaloutta.",
+          "lahde": "https://www.neste.com/news/the-ham-trick-is-organized-for-the-fifth-time-in-a-row-christmas-cooking-waste-fats-are-recycled-into-neste-my-renewable-diesel"
+        },
+        {
+          "id": "temppu-viemari",
+          "ryhma": "ohje",
+          "taso": 1,
+          "tosi": "Kinkun paistinrasvaa ei saa kaataa viemäriin.",
+          "taru": null,
+          "lahde": "https://www.yrittajat.fi/uutiset/kierrata-kinkun-rasva-polttoaineeksi/"
+        }
+      ]
+    },
+    {
+      "id": "lipeakala",
+      "nimi": "Lipeäkala",
+      "tarkenne": "Joulupöydän erikoisuus",
+      "faktat": [
+        {
+          "id": "lipea-kala",
+          "ryhma": "raaka-aine",
+          "taso": 1,
+          "tosi": "Lipeäkala tehdään nykyään yleensä kuivatusta molvasta, joka on turskakala.",
+          "taru": "Lipeäkala tehdään nykyään yleensä kuivatusta hauesta.",
+          "lahde": "https://yle.fi/a/74-20195193"
+        },
+        {
+          "id": "lipea-1555",
+          "ryhma": "historia",
+          "taso": 3,
+          "tosi": "Olaus Magnus kuvasi lipeäkalaa teoksessaan vuonna 1555.",
+          "taru": "Olaus Magnus kuvasi lipeäkalaa teoksessaan vuonna 1755.",
+          "lahde": "https://www.verkkouutiset.fi/a/joulun-inhokkiruoka-tassa-sen-lyhyt-historia/"
+        },
+        {
+          "id": "lipea-tuhka",
+          "ryhma": "lipea",
+          "taso": 2,
+          "tosi": "Ennen tehtaita kalan liottamiseen käytetty lipeä tehtiin koivuntuhkasta.",
+          "taru": "Ennen tehtaita kalan liottamiseen käytetty lipeä tehtiin happamasta piimästä.",
+          "lahde": "https://www.verkkouutiset.fi/a/joulun-inhokkiruoka-tassa-sen-lyhyt-historia/"
+        },
+        {
+          "id": "lipea-norja",
+          "ryhma": "kulutus",
+          "taso": 2,
+          "tosi": "Norjassa syödään lipeäkalaa enemmän kuin Ruotsissa.",
+          "taru": "Ruotsissa syödään lipeäkalaa enemmän kuin Norjassa.",
+          "lahde": "https://yle.fi/a/74-20195193"
+        },
+        {
+          "id": "lipea-ph",
+          "ryhma": "kemia",
+          "taso": 3,
+          "tosi": "Valmis lipeäkala on emäksistä: sen pH on noin 11.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20195193"
+        },
+        {
+          "id": "lipea-kalajoki",
+          "ryhma": "tuottaja",
+          "taso": 3,
+          "tosi": "Suurin osa Suomessa myytävästä lipeäkalasta valmistetaan Kalajoella.",
+          "taru": "Suurin osa Suomessa myytävästä lipeäkalasta valmistetaan Kotkassa.",
+          "lahde": "https://yle.fi/a/74-20195193"
+        }
+      ]
+    },
+    {
+      "id": "perunalaatikko",
+      "nimi": "Imelletty perunalaatikko",
+      "tarkenne": "Hämäläisten tuuvinki",
+      "faktat": [
+        {
+          "id": "peruna-alue",
+          "ryhma": "alue",
+          "taso": 1,
+          "tosi": "Imelletty perunalaatikko on alun perin hämäläinen ruoka.",
+          "taru": "Imelletty perunalaatikko on alun perin karjalainen ruoka.",
+          "lahde": "https://en.wikipedia.org/wiki/Imelletty_perunalaatikko"
+        },
+        {
+          "id": "peruna-tuuvinki",
+          "ryhma": "alue",
+          "taso": 2,
+          "tosi": "Hämeessä imellettyä perunalaatikkoa kutsutaan tuuvingiksi.",
+          "taru": "Hämeessä imellettyä perunalaatikkoa kutsutaan kropsuksi.",
+          "lahde": "https://www.kemiamedia.fi/wp-content/uploads/2016/12/Tuuvinki_tekee_hamalaisen_joulun_Kemia-lehti_15_12_2016.pdf"
+        },
+        {
+          "id": "peruna-entsyymi",
+          "ryhma": "kemia",
+          "taso": 2,
+          "tosi": "Laatikon makeus syntyy, kun vehnäjauhojen entsyymit pilkkovat perunan tärkkelystä sokereiksi.",
+          "taru": "Laatikon makeus syntyy, kun hiiva pilkkoo perunan tärkkelystä sokereiksi.",
+          "lahde": "https://en.wikipedia.org/wiki/Imelletty_perunalaatikko"
+        },
+        {
+          "id": "peruna-lampo",
+          "ryhma": "lampo",
+          "taso": 3,
+          "tosi": "Perunasosetta imellytetään noin 50–65 asteen lämmössä.",
+          "taru": "Perunasosetta imellytetään noin 90 asteen lämmössä.",
+          "lahde": "https://www.kemiamedia.fi/wp-content/uploads/2016/12/Tuuvinki_tekee_hamalaisen_joulun_Kemia-lehti_15_12_2016.pdf"
+        },
+        {
+          "id": "peruna-aika",
+          "ryhma": "aika",
+          "taso": 2,
+          "tosi": "Imeltyminen kestää tunteja, ja sose voidaan jättää imeltymään yön yli.",
+          "taru": "Imeltyminen tapahtuu noin vartissa, joten sose kypsennetään heti.",
+          "lahde": "https://www.mtvuutiset.fi/makuja/artikkeli/imelletyn-perunalaatikon-resepti-tee-itse-klassikkoherkkua/6095754"
+        },
+        {
+          "id": "peruna-kuohuu",
+          "ryhma": "paisto",
+          "taso": 3,
+          "tosi": "Imelletty perunalaatikko kuohuu uunissa, joten vuokaa ei täytetä piripintaan.",
+          "taru": null,
+          "lahde": "https://www.mtvuutiset.fi/makuja/artikkeli/imelletyn-perunalaatikon-resepti-tee-itse-klassikkoherkkua/6095754"
+        }
+      ]
+    },
+    {
+      "id": "rosolli",
+      "nimi": "Rosolli",
+      "tarkenne": "Joulupöydän salaatti",
+      "faktat": [
+        {
+          "id": "rosolli-nimi",
+          "ryhma": "nimi",
+          "taso": 2,
+          "tosi": "Rosollin nimi juontuu venäjän sanasta, joka tarkoittaa suolakurkkujen lientä.",
+          "taru": "Rosollin nimi juontuu ruotsin sanasta, joka tarkoittaa vaaleanpunaista.",
+          "lahde": "https://en.wikipedia.org/wiki/Herring_salad"
+        },
+        {
+          "id": "rosolli-sinsalla",
+          "ryhma": "murre",
+          "taso": 3,
+          "tosi": "Pohjanmaalla rosollia kutsutaan myös nimellä sinsalla.",
+          "taru": "Pohjanmaalla rosollia kutsutaan myös nimellä punasilli.",
+          "lahde": "https://en.wikipedia.org/wiki/Herring_salad"
+        },
+        {
+          "id": "rosolli-vinegret",
+          "ryhma": "sukulainen",
+          "taso": 3,
+          "tosi": "Venäläinen vinegret-salaatti on lähes samanlainen kuin rosolli.",
+          "taru": null,
+          "lahde": "https://en.wikipedia.org/wiki/Rosolli"
+        },
+        {
+          "id": "rosolli-ainekset",
+          "ryhma": "ainekset",
+          "taso": 1,
+          "tosi": "Rosolliin kuuluu usein suolakurkkua ja omenaa.",
+          "taru": "Rosolliin kuuluu usein suolakurkkua ja ananasta.",
+          "lahde": "https://en.wikipedia.org/wiki/Rosolli"
+        },
+        {
+          "id": "rosolli-kastike",
+          "ryhma": "kastike",
+          "taso": 2,
+          "tosi": "Rosollin kastike tehdään kermavaahdosta tai kermaviilistä.",
+          "taru": "Rosollin kastike tehdään majoneesista ja sinapista.",
+          "lahde": "https://en.wikipedia.org/wiki/Rosolli"
+        }
+      ]
+    },
+    {
+      "id": "joulutorttu",
+      "nimi": "Joulutorttu",
+      "tarkenne": "Luumuhillolla täytetty",
+      "faktat": [
+        {
+          "id": "torttu-taikina",
+          "ryhma": "taikina",
+          "taso": 1,
+          "tosi": "Joulutorttu tehdään perinteisesti lehtitaikinasta.",
+          "taru": "Joulutorttu tehdään perinteisesti murotaikinasta.",
+          "lahde": "https://en.wikipedia.org/wiki/Joulutorttu"
+        },
+        {
+          "id": "torttu-hillo",
+          "ryhma": "tayte",
+          "taso": 1,
+          "tosi": "Joulutortun perinteisin täyte on luumuhillo.",
+          "taru": "Joulutortun perinteisin täyte on puolukkahillo.",
+          "lahde": "https://en.wikipedia.org/wiki/Joulutorttu"
+        },
+        {
+          "id": "torttu-maara",
+          "ryhma": "maara",
+          "taso": 2,
+          "tosi": "Taikinanvalmistajan arvion mukaan suomalainen syö keskimäärin noin 18 joulutorttua vuodessa.",
+          "taru": "Taikinanvalmistajan arvion mukaan suomalainen syö keskimäärin noin 50 joulutorttua vuodessa.",
+          "lahde": "https://en.wikipedia.org/wiki/Joulutorttu"
+        },
+        {
+          "id": "torttu-alkupera",
+          "ryhma": "tayte",
+          "taso": 3,
+          "tosi": "Joulutorttu kehittyi 1800-luvulla englantilaisista luumutäytteisistä leivonnaisista.",
+          "taru": "Joulutorttu kehittyi 1800-luvulla venäläisistä luumutäytteisistä leivonnaisista.",
+          "lahde": "https://en.wikipedia.org/wiki/Joulutorttu"
+        },
+        {
+          "id": "torttu-ruotsi",
+          "ryhma": "levinneisyys",
+          "taso": 3,
+          "tosi": "Joulutorttuja leivotaan Suomen lisäksi myös Ruotsissa.",
+          "taru": null,
+          "lahde": "https://en.wikipedia.org/wiki/Joulutorttu"
+        }
+      ]
+    },
+    {
+      "id": "joulutahti",
+      "nimi": "Joulutähti",
+      "tarkenne": "Joulun ruukkukukka",
+      "faktat": [
+        {
+          "id": "tahti-lehdet",
+          "ryhma": "kasvi",
+          "taso": 1,
+          "tosi": "Joulutähden punaiset osat ovat lehtiä, eivät kukan terälehtiä.",
+          "taru": "Joulutähden punaiset osat ovat kukan terälehtiä.",
+          "lahde": "https://en.wikipedia.org/wiki/Poinsettia"
+        },
+        {
+          "id": "tahti-pimea",
+          "ryhma": "kasvatus",
+          "taso": 2,
+          "tosi": "Joulutähti tarvitsee kukkiakseen pitkiä pimeitä öitä.",
+          "taru": "Joulutähti tarvitsee kukkiakseen valoa ympäri vuorokauden.",
+          "lahde": "https://yle.fi/a/3-6979813"
+        },
+        {
+          "id": "tahti-kylma",
+          "ryhma": "hoito",
+          "taso": 2,
+          "tosi": "Joulutähti ei kestä alle +10 asteen lämpötilaa.",
+          "taru": "Joulutähti kestää hetkellisesti pakkasta.",
+          "lahde": "https://www.k-rauta.fi/tuote/joulutahti-monilatva-m-koko-punainen/6430020950353"
+        },
+        {
+          "id": "tahti-hyasintti",
+          "ryhma": "suosio",
+          "taso": 3,
+          "tosi": "Kauppapuutarhaliiton mukaan joulun aikaan ostetaan eniten hyasintteja.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-12221318"
+        },
+        {
+          "id": "tahti-nimi",
+          "ryhma": "nimi",
+          "taso": 3,
+          "tosi": "Joulutähden tieteellinen nimi on Euphorbia pulcherrima.",
+          "taru": "Joulutähden tieteellinen nimi on Amaryllis belladonna.",
+          "lahde": "https://www.k-rauta.fi/tuote/joulutahti-monilatvainen-punainen-xl/6416719205157"
+        },
+        {
+          "id": "tahti-maara",
+          "ryhma": "maara",
+          "taso": 3,
+          "tosi": "Suomessa viljeltiin 2010-luvun alussa noin 1,8 miljoonaa joulutähteä vuodessa.",
+          "taru": "Suomessa viljeltiin 2010-luvun alussa noin 18 miljoonaa joulutähteä vuodessa.",
+          "lahde": "https://jukuri.luke.fi/bitstream/10024/481531/3/mttraportti120.pdf"
+        }
+      ]
+    },
+    {
+      "id": "joulukortit",
+      "nimi": "Joulukortit",
+      "tarkenne": "Postia ja viestejä",
+      "faktat": [
+        {
+          "id": "kortit-2024",
+          "ryhma": "maara",
+          "taso": 2,
+          "tosi": "Vuonna 2024 suomalaiset lähettivät postitse runsaat 10 miljoonaa joulukorttia.",
+          "taru": "Vuonna 2024 suomalaiset lähettivät postitse runsaat 40 miljoonaa joulukorttia.",
+          "lahde": "https://verkkouutiset.fi/a/seniorikin-laittaa-joulutervehdyksen-nykyisin-viestilla"
+        },
+        {
+          "id": "kortit-2020",
+          "ryhma": "korona",
+          "taso": 2,
+          "tosi": "Koronajouluna 2020 joulukortteja lähetettiin noin viidennes enemmän kuin edellisenä jouluna.",
+          "taru": "Koronajouluna 2020 joulukortteja lähetettiin noin viidennes vähemmän kuin edellisenä jouluna.",
+          "lahde": "https://www.kaleva.fi/suomalaiset-lahettivat-ennatyksellisen-paljon-joul/3214052"
+        },
+        {
+          "id": "kortit-viesti",
+          "ryhma": "viesti",
+          "taso": 1,
+          "tosi": "Kyselyssä 73 prosenttia suomalaisista kertoi lähettävänsä joulutervehdyksiä viesteinä.",
+          "taru": "Kyselyssä 13 prosenttia suomalaisista kertoi lähettävänsä joulutervehdyksiä viesteinä.",
+          "lahde": "https://verkkouutiset.fi/a/seniorikin-laittaa-joulutervehdyksen-nykyisin-viestilla"
+        },
+        {
+          "id": "kortit-90",
+          "ryhma": "huippu",
+          "taso": 3,
+          "tosi": "1990-luvun puolivälissä Suomesta lähetettiin yli 50 miljoonaa joulutervehdystä.",
+          "taru": "1990-luvun puolivälissä Suomesta lähetettiin yli 150 miljoonaa joulutervehdystä.",
+          "lahde": "https://www.svenskakyrkan.se/nyheter/joulukortti-tai-tekstiviesti--tarkeinta-on-muistaminen"
+        },
+        {
+          "id": "kortit-ika",
+          "ryhma": "ika",
+          "taso": 3,
+          "tosi": "Postin kyselyssä joulutervehdyksiä vieroksuivat eniten 35–44-vuotiaat, eivät nuoret.",
+          "taru": null,
+          "lahde": "https://verkkouutiset.fi/a/seniorikin-laittaa-joulutervehdyksen-nykyisin-viestilla"
+        }
+      ]
+    },
+    {
+      "id": "pikkujoulut",
+      "nimi": "Pikkujoulut",
+      "tarkenne": "Joulukauden aloitus",
+      "faktat": [
+        {
+          "id": "pikku-osakunnat",
+          "ryhma": "esikuva",
+          "taso": 1,
+          "tosi": "Suomessa ensimmäisiä pikkujouluja juhlivat yliopistojen osakunnat.",
+          "taru": "Suomessa ensimmäisiä pikkujouluja juhlivat suojeluskunnat.",
+          "lahde": "https://yle.fi/a/3-5462495"
+        },
+        {
+          "id": "pikku-esikuva",
+          "ryhma": "esikuva",
+          "taso": 2,
+          "tosi": "Pikkujoulujen esikuvina olivat Lundin ja Uppsalan yliopistojen opiskelijat.",
+          "taru": "Pikkujoulujen esikuvina olivat Tarton ja Riian yliopistojen opiskelijat.",
+          "lahde": "https://yle.fi/a/3-5462495"
+        },
+        {
+          "id": "pikku-kone",
+          "ryhma": "yritys",
+          "taso": 3,
+          "tosi": "Kone oli ensimmäinen suomalainen yritys, joka vietti pikkujouluja jo 1930-luvulla.",
+          "taru": "Nokia oli ensimmäinen suomalainen yritys, joka vietti pikkujouluja jo 1930-luvulla.",
+          "lahde": "https://yle.fi/a/3-5462495"
+        },
+        {
+          "id": "pikku-puuro",
+          "ryhma": "alku",
+          "taso": 2,
+          "tosi": "Pikkujoulut olivat alun perin osakuntien puurojuhlia.",
+          "taru": "Pikkujoulut olivat alun perin osakuntien sillijuhlia.",
+          "lahde": "https://yle.fi/a/3-5462495"
+        },
+        {
+          "id": "pikku-tv",
+          "ryhma": "tv",
+          "taso": 3,
+          "tosi": "Ylen ensimmäinen pikkujouluohjelma lähetettiin vuonna 1957.",
+          "taru": "Ylen ensimmäinen pikkujouluohjelma lähetettiin vuonna 1967.",
+          "lahde": "https://yle.fi/a/3-5462495"
+        }
+      ]
+    },
+    {
+      "id": "lucia",
+      "nimi": "Lucian päivä",
+      "tarkenne": "13. joulukuuta",
+      "faktat": [
+        {
+          "id": "lucia-1949",
+          "ryhma": "vuosi",
+          "taso": 2,
+          "tosi": "Koko Suomen Lucia on valittu vuodesta 1950.",
+          "taru": "Koko Suomen Lucia on valittu vuodesta 1980.",
+          "lahde": "https://lucia.fi/SV/Sida/59/briefly-in-english"
+        },
+        {
+          "id": "lucia-folkhalsan",
+          "ryhma": "jarjestaja",
+          "taso": 2,
+          "tosi": "Suomen Lucia-perinnettä ylläpitää Folkhälsan.",
+          "taru": "Suomen Lucia-perinnettä ylläpitää Suomen Punainen Risti.",
+          "lahde": "https://lucia.fi/SV/Sida/59/briefly-in-english"
+        },
+        {
+          "id": "lucia-kulkue",
+          "ryhma": "vuosi",
+          "taso": 3,
+          "tosi": "Helsingissä nähtiin Lucia-kulkue ensimmäisen kerran vuonna 1930.",
+          "taru": "Helsingissä nähtiin Lucia-kulkue ensimmäisen kerran vuonna 1960.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/tanaan-vietetaan-lucian-paivaa/8311030"
+        },
+        {
+          "id": "lucia-sokeat",
+          "ryhma": "pyhimys",
+          "taso": 3,
+          "tosi": "Pyhä Lucia on sokeiden suojeluspyhimys.",
+          "taru": "Pyhä Lucia on merimiesten suojeluspyhimys.",
+          "lahde": "https://yle.fi/a/3-12227513"
+        }
+      ]
+    },
+    {
+      "id": "uusivuosi",
+      "nimi": "Uusi vuosi",
+      "tarkenne": "Raketit ja perinteet",
+      "faktat": [
+        {
+          "id": "uv-ika",
+          "ryhma": "ika",
+          "taso": 1,
+          "tosi": "Ilotulitteita saa käyttää vain 18 vuotta täyttänyt.",
+          "taru": "Ilotulitteita saa käyttää 15 vuotta täyttänyt.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/tanaan-juhlitaan-uuttavuotta-raketteja-saa-paukutella-iltakuudesta-aamukahteen/9075020"
+        },
+        {
+          "id": "uv-lasit",
+          "ryhma": "suojaus",
+          "taso": 2,
+          "tosi": "Ilotulitteita ammuttaessa suojalasien käyttö on pakollista.",
+          "taru": "Ilotulitteita ammuttaessa suojalasit ovat vain suositus.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/tanaan-juhlitaan-uuttavuotta-raketteja-saa-paukutella-iltakuudesta-aamukahteen/9075020"
+        },
+        {
+          "id": "uv-pallo",
+          "ryhma": "pallo",
+          "taso": 2,
+          "tosi": "Times Squaren uudenvuodenpallo laskettiin ensimmäisen kerran vuonna 1907.",
+          "taru": "Times Squaren uudenvuodenpallo laskettiin ensimmäisen kerran vuonna 1957.",
+          "lahde": "https://www.smithsonianmag.com/smart-news/the-first-ever-times-square-ball-drop-was-held-atop-the-new-york-times-headquarters-on-this-day-in-1907-starting-a-cherished-tradition-180985753/"
+        },
+        {
+          "id": "uv-wien",
+          "ryhma": "konsertti",
+          "taso": 3,
+          "tosi": "Wienin filharmonikoiden uudenvuodenkonserttien perinne alkoi vuonna 1939.",
+          "taru": "Wienin filharmonikoiden uudenvuodenkonserttien perinne alkoi vuonna 1899.",
+          "lahde": "https://en.wikipedia.org/wiki/Vienna_New_Year%27s_Concert"
+        },
+        {
+          "id": "uv-lyhennys",
+          "ryhma": "historia",
+          "taso": 3,
+          "tosi": "Vuonna 2009 ilotulitteiden sallittua käyttöaikaa päätettiin lyhentää neljällä tunnilla.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20123970"
+        }
+      ]
+    },
+    {
+      "id": "piparkakkukaupunki",
+      "nimi": "Piparkakkukaupunki",
+      "tarkenne": "Bergen, Norja",
+      "faktat": [
+        {
+          "id": "pipari-1991",
+          "ryhma": "vuosi",
+          "taso": 2,
+          "tosi": "Bergenin piparkakkukaupunkia on rakennettu vuodesta 1991.",
+          "taru": "Bergenin piparkakkukaupunkia on rakennettu vuodesta 1961.",
+          "lahde": "https://www.visitnorway.com/typically-norwegian/christmas/the-worlds-largest-gingerbread-town"
+        },
+        {
+          "id": "pipari-tekijat",
+          "ryhma": "tekijat",
+          "taso": 1,
+          "tosi": "Bergenin piparkakkukaupunkia rakentavat muun muassa päiväkotilapset ja koululaiset.",
+          "taru": "Bergenin piparkakkukaupunkia rakentavat vain palkatut ammattileipurit.",
+          "lahde": "https://www.visitnorway.com/typically-norwegian/christmas/the-worlds-largest-gingerbread-town"
+        },
+        {
+          "id": "pipari-ennatys",
+          "ryhma": "ennatys",
+          "taso": 3,
+          "tosi": "Bergenin piparkakkukaupungilla ei ole Guinnessin ennätystä.",
+          "taru": "Bergenin piparkakkukaupungilla on Guinnessin ennätys.",
+          "lahde": "https://www.guinnessworldrecords.com/world-records/largest-gingerbread-village"
+        },
+        {
+          "id": "pipari-tuotto",
+          "ryhma": "tuotto",
+          "taso": 2,
+          "tosi": "Bergenin piparkakkukaupungin tuotto menee lasten hyväksi toimiville järjestöille.",
+          "taru": "Bergenin piparkakkukaupungin tuotto menee kaupungin joulukoristeisiin.",
+          "lahde": "https://www.visitnorway.no/reisemal/vestlandet/bergen/verdens-storste-pepperkakeby/"
+        },
+        {
+          "id": "pipari-auki",
+          "ryhma": "aika",
+          "taso": 2,
+          "tosi": "Bergenin piparkakkukaupunki on avoinna marraskuun puolivälistä tammikuulle.",
+          "taru": "Bergenin piparkakkukaupunki on avoinna marraskuun puolivälistä pääsiäiseen.",
+          "lahde": "https://en.visitbergen.com/whats-on/gingerbread-city-pepperkakebyen-p895763"
+        }
+      ]
+    },
+    {
+      "id": "joululaulut",
+      "nimi": "Joululaulujen klassikot",
+      "tarkenne": "Kuinka vanhoja ne ovat?",
+      "faktat": [
+        {
+          "id": "laulut-jouluyo",
+          "ryhma": "jouluyo",
+          "taso": 2,
+          "tosi": "Jouluyö, juhlayö esitettiin ensimmäisen kerran jouluna 1818.",
+          "taru": "Jouluyö, juhlayö esitettiin ensimmäisen kerran jouluna 1918.",
+          "lahde": "https://www.yorkshirepost.co.uk/news/analysis/how-silent-night-became-the-sound-of-christmas-200-years-ago-tonight-1-9504592"
+        },
+        {
+          "id": "laulut-maa",
+          "ryhma": "maa",
+          "taso": 2,
+          "tosi": "Maa on niin kaunis -laulun sanat ovat alun perin tanskalaiset.",
+          "taru": "Maa on niin kaunis -laulun sanat ovat alun perin ruotsalaiset.",
+          "lahde": "https://en.wikipedia.org/wiki/Dejlig_er_jorden"
+        },
+        {
+          "id": "laulut-jingle",
+          "ryhma": "jingle",
+          "taso": 2,
+          "tosi": "Jingle Bells julkaistiin vuonna 1857.",
+          "taru": "Jingle Bells julkaistiin vuonna 1897.",
+          "lahde": "https://history.com/news/the-origins-of-6-classic-christmas-songs"
+        },
+        {
+          "id": "laulut-joulumaa",
+          "ryhma": "joulumaa",
+          "taso": 1,
+          "tosi": "Katri Helena levytti Joulumaan vuonna 1978.",
+          "taru": "Katri Helena levytti Joulumaan vuonna 1968.",
+          "lahde": "https://sverigesradio.se/artikel/6844010"
+        },
+        {
+          "id": "laulut-fairytale",
+          "ryhma": "fairytale",
+          "taso": 2,
+          "tosi": "The Poguesin Fairytale of New York julkaistiin vuonna 1987.",
+          "taru": "The Poguesin Fairytale of New York julkaistiin vuonna 1977.",
+          "lahde": "https://radiox.co.uk/features/how-old-are-your-favourite-christmas-songs"
+        },
+        {
+          "id": "laulut-feliz",
+          "ryhma": "feliz",
+          "taso": 1,
+          "tosi": "Feliz Navidadin levytti José Feliciano vuonna 1970.",
+          "taru": "Feliz Navidadin levytti Julio Iglesias vuonna 1970.",
+          "lahde": "https://www.musicindustryhowto.com/christmas-songs/"
+        }
+      ]
+    },
+    {
+      "id": "jouluelokuvat",
+      "nimi": "Jouluelokuvat",
+      "tarkenne": "Valkokankaan klassikot",
+      "faktat": [
+        {
+          "id": "elo-grinch",
+          "ryhma": "tuotto",
+          "taso": 2,
+          "tosi": "Grinch (2018) on lipputuloilla mitattuna kaikkien aikojen tuottoisin jouluelokuva.",
+          "taru": "Elf (2003) on lipputuloilla mitattuna kaikkien aikojen tuottoisin jouluelokuva.",
+          "lahde": "https://en.wikipedia.org/wiki/List_of_highest-grossing_Christmas_films"
+        },
+        {
+          "id": "elo-2003",
+          "ryhma": "vuosi2003",
+          "taso": 2,
+          "tosi": "Elf ja Love Actually tulivat elokuvateattereihin samana vuonna.",
+          "taru": null,
+          "lahde": "https://imdb.com/list/ls055701281"
+        },
+        {
+          "id": "elo-ihmeellinen",
+          "ryhma": "ihmeellinen",
+          "taso": 2,
+          "tosi": "Ihmeellinen on elämä valmistui vuonna 1946.",
+          "taru": "Ihmeellinen on elämä valmistui vuonna 1956.",
+          "lahde": "https://www.timeout.com/film/the-50-best-christmas-movies"
+        },
+        {
+          "id": "elo-gremlins",
+          "ryhma": "gremlins",
+          "taso": 2,
+          "tosi": "Gremlins ilmestyi vuonna 1984.",
+          "taru": "Gremlins ilmestyi vuonna 1989.",
+          "lahde": "https://www.gamesradar.com/uk/jalmari-helander-s-8-favourite-christmas-films"
+        },
+        {
+          "id": "elo-klaus",
+          "ryhma": "klaus",
+          "taso": 3,
+          "tosi": "Animaatioelokuva Klaus ilmestyi vuonna 2019.",
+          "taru": "Animaatioelokuva Klaus ilmestyi vuonna 2009.",
+          "lahde": "https://en.wikipedia.org/wiki/Klaus_(film)"
+        },
+        {
+          "id": "elo-polar",
+          "ryhma": "polar",
+          "taso": 3,
+          "tosi": "Polar Express keräsi maailmalla noin 329 miljoonaa dollaria.",
+          "taru": "Polar Express keräsi maailmalla noin 129 miljoonaa dollaria.",
+          "lahde": "https://en.wikipedia.org/wiki/List_of_highest-grossing_Christmas_films"
+        }
+      ]
+    },
+    {
+      "id": "joulurauha",
+      "nimi": "Joulurauhan julistus",
+      "tarkenne": "Jouluaatto kello 12",
+      "faktat": [
+        {
+          "id": "rauha-radio",
+          "ryhma": "radio",
+          "taso": 1,
+          "tosi": "Joulurauhan julistus on radioitu vuodesta 1935.",
+          "taru": "Joulurauhan julistus on radioitu vuodesta 1955.",
+          "lahde": "https://www.kaleva.fi/joulurauha-julistettiin-turussa-kahden-vuoden-tauo/5195630"
+        },
+        {
+          "id": "rauha-tv",
+          "ryhma": "tv",
+          "taso": 2,
+          "tosi": "Joulurauhan julistus on televisioitu joka vuosi vuodesta 1983.",
+          "taru": "Joulurauhan julistus on televisioitu joka vuosi vuodesta 1973.",
+          "lahde": "https://fi.wikipedia.org/wiki/Joulurauhan_julistus"
+        },
+        {
+          "id": "rauha-kielet",
+          "ryhma": "kieli",
+          "taso": 1,
+          "tosi": "Joulurauhan julistus luetaan suomeksi ja ruotsiksi.",
+          "taru": "Joulurauhan julistus luetaan suomeksi, ruotsiksi ja latinaksi.",
+          "lahde": "https://www.kaleva.fi/joulurauha-julistettiin-turussa-kahden-vuoden-tauo/5195630"
+        },
+        {
+          "id": "rauha-1903",
+          "ryhma": "kaava",
+          "taso": 3,
+          "tosi": "Nykyinen joulurauhan julistuksen kaava on vuodelta 1903.",
+          "taru": "Nykyinen joulurauhan julistuksen kaava on vuodelta 1703.",
+          "lahde": "https://www.verkkouutiset.fi/a/suomen-turku-julisti-joulurauhan-2/"
+        },
+        {
+          "id": "rauha-1939",
+          "ryhma": "sota",
+          "taso": 2,
+          "tosi": "Jouluna 1939 joulurauhan julistus peruttiin, koska ilmapommitusta pelättiin.",
+          "taru": "Joulurauha julistettiin yleisön edessä myös jouluna 1939.",
+          "lahde": "https://www.verkkouutiset.fi/a/suomen-turku-julisti-joulurauhan-700-vuotinen-perinne/"
+        },
+        {
+          "id": "rauha-1917",
+          "ryhma": "1917",
+          "taso": 3,
+          "tosi": "Vuonna 1917 joulurauhaa ei julistettu lainkaan.",
+          "taru": null,
+          "lahde": "https://www.verkkouutiset.fi/a/joulurauha-on-julistettu-jo-700-vuotta-vuonna-1917-se-jai-valista/"
+        }
+      ]
+    }
+  ]
+}
