@@ -15,13 +15,36 @@ export const KK_SIVU = "/peli/kelikamera";
 export const KK_KOTI = { href: "/peli/karttapelit", nimi: "Karttapelit", linkki: "Kaikki karttapelit" };
 /** Julkaisupäivä: etusivun ja hubin rivit syttyvät, sivukartta ja hakukoneet avautuvat (brief: to 17.12.2026). */
 export const KK_JULKAISU = "2026-12-17";
-/** Arkisto (Heikki 12.12.2026): avautuu, kun kaksi viikkoa on täynnä; aina 14 edellistä päivää pelattavissa. */
+/** Tahti (Heikki 14.12.2026): uusi kamera tiistaisin ja torstaisin, jotta kuvat riittävät ja pysyvät hyvinä. Uusin kuva on
+ *  pelattavissa seuraavaan asti. Päivät viikonpäivänumeroina (0 = su). */
+export const KK_VIIKONPAIVAT = [2, 4];
+/** Arkisto avautuu 31.12.2026; aina kahdeksan edellistä kameraa pelattavissa (Heikki 12. ja 14.12.2026). */
 export const KK_ARKISTO = "2026-12-31";
-export const KK_ARKISTO_PV = 14;
+export const KK_ARKISTO_KPL = 8;
 export const siirraPaivaa = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
-/** Onko pvm arkistossa, kun tänään on tanaan. */
+export const onJulkaisupaiva = (iso: string) => KK_VIIKONPAIVAT.includes(new Date(`${iso}T12:00:00Z`).getUTCDay());
+/** Viimeisin julkaisupäivä, joka on viimeistään iso. */
+export function uusinJulkaisu(iso: string): string {
+  let d = iso;
+  while (!onJulkaisupaiva(d)) d = siirraPaivaa(d, -1);
+  return d;
+}
+export const edellinenJulkaisu = (iso: string) => uusinJulkaisu(siirraPaivaa(iso, -1));
+/** Ensimmäinen julkaisupäivä iso-päivän jälkeen. */
+export function seuraavaJulkaisu(iso: string): string {
+  let d = siirraPaivaa(iso, 1);
+  while (!onJulkaisupaiva(d)) d = siirraPaivaa(d, 1);
+  return d;
+}
+/** Arkiston vanhin julkaisupäivä, kun tänään on tanaan (ei ennen pelin julkaisua). */
+export function arkistonAlku(tanaan: string): string {
+  let d = uusinJulkaisu(tanaan);
+  for (let i = 0; i < KK_ARKISTO_KPL; i++) d = edellinenJulkaisu(d);
+  return d < KK_JULKAISU ? KK_JULKAISU : d;
+}
+/** Onko pvm arkistossa, kun tänään on tanaan. Uusin kamera ei ole arkistoa. */
 export const arkistossa = (pvm: string, tanaan: string) =>
-  tanaan >= KK_ARKISTO && pvm >= KK_JULKAISU && pvm < tanaan && pvm >= siirraPaivaa(tanaan, -KK_ARKISTO_PV);
+  tanaan >= KK_ARKISTO && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan) && pvm >= arkistonAlku(tanaan);
 export const KK_TALLENNE = "tn-kk-";
 export const KK_LAHDE = "Kuva: Fintraffic / digitraffic.fi, CC BY 4.0";
 /** Arvaus, joka ohitettiin (kuten Mikä maa?). */
@@ -68,12 +91,12 @@ export type KkKierros = {
   /** rivi = 288 × 216 -kopio hubin riviin. */
   kuva: { src: string; rivi: string; leveys: number; korkeus: number; kuvattu: string | null };
   paikat: KkPaikka[];
-  /** Arkiston päivä: ei kasvata putkea, kirjataan tilastoon erikseen (paivan_kohde = false). */
+  /** Arkiston kamera: kirjataan tilastoon erikseen (paivan_kohde = false). */
   vanha?: boolean;
 };
 
 /** Arkistorivin kortti. nimi näytetään vasta, kun päivä on pelattu. */
-export type KkArkistoPaiva = { iso: string; paiva: string; tanaan: boolean; href: string; kuva: string; kohde: string; nimi: string };
+export type KkArkistoPaiva = { iso: string; paiva: string; uusin: boolean; href: string; kuva: string; kohde: string; nimi: string };
 
 /** Vihje, joka näkyy alusta asti: B-päivänä maakunta (brief: "kuva ja maakunta"). */
 export function alkuvihje(k: Pick<KkKierros, "ryhma" | "oikea">): KkVihje | null {
@@ -113,7 +136,7 @@ export function palaute(p: Pick<KkPaikka, "lat" | "lon">, oikea: { lat: number; 
 }
 
 // ── Tallenne ja jako ──────────────────────────────────
-/** Päivän tulos selaimessa. arvaukset = paikkojen nimet järjestyksessä (OHITA = ohitettu). */
+/** Kameran tulos selaimessa (avain = julkaisupäivä). arvaukset = paikkojen nimet järjestyksessä (OHITA = ohitettu). */
 export type KkTallenne = { kohde: string; arvaukset: string[]; ratkesi: boolean; /** Pelattu jälkikäteen arkistosta. */ arkisto?: boolean };
 export const tallenneAvain = (iso: string) => `${KK_TALLENNE}${iso}`;
 
@@ -126,17 +149,6 @@ export function lueTallenne(iso: string): KkTallenne | null {
   } catch {
     return null;
   }
-}
-
-/** Putki: peräkkäiset päivät, joina päivän paikka ratkesi samana päivänä (tallenteista; arkistopelit eivät kasvata). */
-export function putki(iso: string): number {
-  let n = 0;
-  for (let d = Date.parse(`${iso}T12:00:00Z`); n < 400; d -= 864e5) {
-    const t = lueTallenne(new Date(d).toISOString().slice(0, 10));
-    if (!t?.ratkesi || t.arkisto) break;
-    n++;
-  }
-  return n;
 }
 
 /** Jakoteksti (brief): päivä, yritysmäärä ja ruudut, ei paikkaa. "yrityksellä" kuten Mikä maa? (Heikki 8.11.). */

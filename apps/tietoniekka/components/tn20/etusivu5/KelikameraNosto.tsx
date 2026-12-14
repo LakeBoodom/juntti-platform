@@ -1,4 +1,4 @@
-// Etusivu — Päivän pelit, Mikä maa? -paikka Kelikameralle 17.12.2026 alkaen toistaiseksi (Heikki 12.12.2026).
+// Etusivu — Päivän pelit, kolmas paikka Kelikameralle tiistaisin ja torstaisin (viikkokierto lib/paivanPaikka.ts, Heikki 14.12.2026).
 // Nostossa päivän oikea kamerakuva (Heikki: "aidosti se kuva siinä" koukuttaa), joten kortti vaihtuu päivittäin ilman
 // kuvatuotantoa kuten Mikä maa? -vihje. Ilme CD:n "Kelikamera – Bannerit ja jakokuvat" -ehdotuksesta: tumma pohja ja
 // tekstittömät teipit kuvan kulmissa (Heikki hyväksyi: teipit ilman tekstiä, ei punaista pistettä, ei "Kuvattu tänään"

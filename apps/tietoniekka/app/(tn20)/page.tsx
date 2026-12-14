@@ -26,7 +26,7 @@ export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
    ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten,
-   ?kk=YYYY-MM-DD Kelikamera-nosto Mikä maa? -paikalla sen päivän kuvalla. */
+   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto) kuin olisi se päivä. */
 const ESIKATSELU = process.env.VERCEL_ENV !== "production";
 const MALLI_INTRO = {
   headline: "Kahdeksankymmentä merkkiä pitkä koukkuotsikko täyttää rivin aivan reunaan asti",

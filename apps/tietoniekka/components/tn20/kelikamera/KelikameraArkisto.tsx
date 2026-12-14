@@ -1,7 +1,7 @@
 "use client";
-// KELIKAMERA — arkisto (Heikki 12.12.2026): edelliset 14 päivää kuvarivinä, uusin ensin. Mobiilissa vaakasuunnassa vieritettävä,
+// KELIKAMERA — arkisto (Heikki 12.12.2026): kahdeksan edellistä kameraa kuvarivinä, uusin ensin. Mobiilissa vaakasuunnassa vieritettävä,
 // leveällä ruudukko. Pelaamattomasta kuva ja päivä, pelatusta myös paikka ja oma tulos (selaimen tallenteesta).
-// Arkiston päivän sivulla rivi alkaa tästä päivästä ("Tänään"), joten paluu päivän peliin on aina mukana.
+// Arkiston kameran sivulla rivi alkaa uusimmasta ("Uusin"), joten paluu uusimpaan peliin on aina mukana.
 
 import { useEffect, useState } from "react";
 import { ARVAUKSIA, lueTallenne, type KkArkistoPaiva, type KkTallenne } from "@/lib/kelikamera/kelikamera";
@@ -20,7 +20,7 @@ export default function KelikameraArkisto({ paivat, iso, className }: { paivat: 
   if (!muut.length) return null;
   return (
     <section className={`kk-arkisto${className ? ` ${className}` : ""}`} aria-labelledby="kk-arkisto-h">
-      <h2 className="kk-arkisto-h" id="kk-arkisto-h">Edelliset päivät</h2>
+      <h2 className="kk-arkisto-h" id="kk-arkisto-h">Edelliset kamerat</h2>
       <ul>
         {muut.map((p) => {
           const t = tulokset[p.iso];
@@ -36,7 +36,7 @@ export default function KelikameraArkisto({ paivat, iso, className }: { paivat: 
                     </span>
                   )}
                 </span>
-                <span className="kk-arkisto-pv">{p.tanaan ? "Tänään" : p.paiva}</span>
+                <span className="kk-arkisto-pv">{p.uusin ? "Uusin" : p.paiva}</span>
                 {t && <span className="kk-arkisto-nimi">{p.nimi}</span>}
               </a>
             </li>

@@ -1,6 +1,6 @@
-// KELIKAMERA – ARVAA PAIKKA /peli/kelikamera (CC-brief 11.12.2026). Päivän kelikameran kuva, sama kaikille (Helsingin päivä).
-// Kuva otetaan edellisenä päivänä klo 12.30 (cron /api/kelikamera/kuvaa) ja tallennetaan omaksi kopioksi Storageen.
-// Tuotannossa ?pvm= avaa arkiston päivän (14 edellistä, 31.12.2026 alkaen), muuten kuluva päivä.
+// KELIKAMERA – ARVAA PAIKKA /peli/kelikamera (CC-brief 11.12.2026). Uusi kelikameran kuva tiistaisin ja torstaisin, sama kaikille (Helsingin päivä).
+// Kuva otetaan julkaisua edeltävinä päivinä klo 12.30, paras jää (cron /api/kelikamera/kuvaa) ja tallennetaan omaksi kopioksi Storageen.
+// Tuotannossa ?pvm= avaa arkiston kameran (kahdeksan edellistä, 31.12.2026 alkaen), muuten uusimman.
 // Esikatselussa ?pvm=YYYY-MM-DD näyttää minkä tahansa päivän ja ?nyt=2026-12-31 näyttää sivun kuin olisi se päivä (palvelinrooli).
 
 import type { Metadata } from "next";
@@ -16,7 +16,7 @@ import "./kelikamera.css";
 
 export const dynamic = "force-dynamic";
 
-const KUVAUS = "Päivän kelikameran kuva jostain päin Suomea. Arvaa kunta kuudella yrityksellä: jokainen väärä vastaus avaa vihjeen ja kertoo etäisyyden.";
+const KUVAUS = "Kelikameran kuva jostain päin Suomea. Arvaa kunta kuudella yrityksellä: jokainen väärä vastaus avaa vihjeen ja kertoo etäisyyden.";
 const PVM = /^\d{4}-\d{2}-\d{2}$/;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -40,8 +40,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     title: "Kelikamera – arvaa paikka tiekameran kuvasta | Tietoniekka",
     description: KUVAUS,
     alternates: { canonical: KK_SIVU },
-    /* Jakokortti ei näytä päivän kuvaa eikä paikkaa (brief: jako ei paljasta paikkaa). */
-    ...jakoMeta({ ...esikatselu({ nimi: KK_NIMI, muoto: "vihjepeli", lause: "Arvaa, missä päin Suomea päivän kelikameran kuva on otettu." }), url: jakoOsoite(KK_SIVU, sp, paiva(sp).vanha ? ["pvm", "tulos"] : ["tulos"]), kuva: "/og/sivu/kelikamera" }),
+    /* Jakokortti ei näytä pelin kuvaa eikä paikkaa (brief: jako ei paljasta paikkaa). */
+    ...jakoMeta({ ...esikatselu({ nimi: KK_NIMI, muoto: "vihjepeli", lause: "Arvaa, missä päin Suomea kelikameran kuva on otettu." }), url: jakoOsoite(KK_SIVU, sp, paiva(sp).vanha ? ["pvm", "tulos"] : ["tulos"]), kuva: "/og/sivu/kelikamera" }),
   };
 }
 
@@ -57,7 +57,7 @@ export default async function KelikameraSivu({ searchParams }: Props) {
         <div className="mm">
           <div className="mm-main">
             <div className="mm-virhe" role="alert">
-              <b>Päivän kuvaa ei saatu haettua.</b>
+              <b>Kuvaa ei saatu haettua.</b>
               <span>Kokeile hetken päästä uudelleen.</span>
               <a href={KK_KOTI.href}>← {KK_KOTI.nimi}</a>
             </div>

@@ -15,6 +15,7 @@ import IkaLaskuri from "./IkaLaskuri";
 import PeliKuvitus, { KUVITETUT } from "./PeliKuvitus";
 import MikaMaaBanneri from "./MikaMaaBanneri";
 import KelikameraNosto from "./KelikameraNosto";
+import ReittiNosto from "./ReittiNosto";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
@@ -40,9 +41,9 @@ function Kuva({ src, pos, luokka, eager, sizes = KUVA_SIZES }: {
 }
 
 function PaivanPelit({ d }: { d: D }) {
-  const { pvm, visa, mikaMaa, kelikamera, sankari } = d.paivanPelit;
-  /* Kolmas paikka: Kelikamera (17.12.2026 alkaen, kun päivän kuva on) tai Mikä maa?. */
-  const slotti = kelikamera ? "kelikamera" : mikaMaa ? "mika-maa" : null;
+  const { pvm, visa, mikaMaa, kelikamera, reittipeli, sankari } = d.paivanPelit;
+  /* Kolmas paikka: viikkokierto (lib/paivanPaikka.ts). */
+  const slotti = kelikamera ? "kelikamera" : reittipeli ? reittipeli.slug : mikaMaa ? "mika-maa" : null;
   const mmPelattava = !!slotti;
   /* "n/3 pelattu tänään" vasta kun päiväpelejä (Päivän visa, Mikä maa?) on ≥ 2 pelattavana; Synttärit ei ole päiväpeli. */
   const paivapeleja = [visa, mmPelattava].filter(Boolean).length;
@@ -84,7 +85,7 @@ function PaivanPelit({ d }: { d: D }) {
               </span>
             </a>
           )}
-          {kelikamera ? <KelikameraNosto {...kelikamera} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
+          {kelikamera ? <KelikameraNosto {...kelikamera} /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
     </section>

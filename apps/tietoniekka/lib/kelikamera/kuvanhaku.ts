@@ -1,7 +1,8 @@
-// KELIKAMERA — päivittäinen kuvanhaku (brief kohta "Kuvat: päivittäinen ajo"). Ajetaan palvelimella (cron / esikatselu).
-//   1. Päivän rivi kelikamera_paivat, tai arvonta: A ma/ke/la, muuten B; ei samaa maakuntaa kuin edellisenä päivänä; 60 pv toistoväli.
-//   2. Kuva Digitrafficin 24 tunnin kuvahistoriasta mahdollisimman läheltä klo 12.30 (Helsinki) edellisenä päivänä.
-//      Historia sallii ajon uudelleen myöhemmin samana päivänä, jos ensimmäinen ajo kaatui.
+// KELIKAMERA — kuvanhaku (brief kohta "Kuvat: päivittäinen ajo"; tahti ti ja to, Heikki 14.12.2026). Palvelimella (cron / esikatselu).
+//   1. Seuraavan julkaisupäivän rivi kelikamera_paivat, tai arvonta: ei samaa maakuntaa kuin edellisessä; TOISTOVALI pv toistoväli.
+//   2. Kuva Digitrafficin 24 tunnin kuvahistoriasta mahdollisimman läheltä klo 12.30 (Helsinki). Ajo kuvaa joka päivä seuraavaa
+//      julkaisua: ensimmäinen kelvollinen kuva talteen, myöhemmän päivän kuva korvaa sen vain, jos se on selvästi terävämpi
+//      (sumu ja lumisade pehmentävät). Varajärjestys (4) käytetään vasta julkaisua edeltävänä päivänä.
 //   3. Laatu: aseman tila ei vikatila, kuva ≥ 25 kt, kirkkaus ja terävyys yli kynnysten (sumu, pimeä, rikki).
 //   4. Varajärjestys: varakuvakulma → teemapäivänä vaihtoehtoinen kohde (24.12. Napapiiri) / muuten vaihto seuraavan
 //      kalenterin B-päivän kanssa → kohteen viimeisin tallennettu kuva + huomio.
@@ -11,11 +12,14 @@
 import sharp from "sharp";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import aineisto from "./kunnat.json";
+import { edellinenJulkaisu, siirraPaivaa } from "./kelikamera";
 
 const OTSAKE = { "Digitraffic-User": "Tietoniekka/1.0", "Accept-Encoding": "gzip" };
 const KUVIA_MAX = 6;
 const RAJAUS = 0.065;
-const TOISTOVALI = 60;
+const TOISTOVALI = 120;
+/** Myöhemmän päivän kuva korvaa tallennetun, kun sen terävyys on vähintään näin moninkertainen. */
+const PAREMPI = 1.15;
 /** Teemapäivien vaihtoehtoiset kohteet kuvakulman jälkeen (brief: 24.12. C1456802, sitten Napapiiri C1452601). */
 const TEEMAN_VARA: Record<string, string[]> = { C1456801: ["C1452601"] };
 /** Aseman tilat, joissa kamera on kunnossa (muut = vikailmoitus tai korjaus kesken). null = ei ilmoituksia. */
@@ -38,17 +42,22 @@ const PEITOT: Record<string, [number, number, number, number][]> = {
   C0350504: [[1042, 130, 42, 50]], // viitta Ristiina
   C0456800: [[590, 122, 56, 20], [662, 114, 56, 38]], // Tampere-talo; Keskusta / Särkänniemi
   C0161500: [[1134, 4, 70, 60]], // Mäkkylä / Lintuvaara
+  // Kamerat 14.12.: Helsinki, Hovila, Enonkoski, Forssa, Hanko jäävät näkyviin.
+  C0252001: [[1000, 2, 48, 30]], // seinäteksti "Turun Konekeskus"
+  C0358405: [[164, 277, 94, 36]], // viitan Kotka-rivi
 };
 
 type Kohde = { kohde: string; asema: string; ryhma: "A" | "B"; vastaus_kunta: string; varakuvakulma: string | null; aktiivinen: boolean };
-type Paiva = { pvm: string; kohde: string; kiinnitetty: boolean; teema: string | null; kuva_polku: string | null; kuvattu: string | null };
+type Paiva = { pvm: string; kohde: string; kiinnitetty: boolean; teema: string | null; kuva_polku: string | null; kuvattu: string | null; paivitetty?: string };
 export type Laatu = { ok: boolean; syy: string | null; kt: number; keski: number; hajonta: number; teravyys: number };
 type Ehdokas = { kuvakulma: string; aika: string; url: string };
 export type Tulos = { pvm: string; kohde: string | null; kuvakulma?: string; kuvattu?: string; polku?: string; huomio?: string; ohitettu?: string; virhe?: string; laatu?: Laatu[] };
 
 const MAAKUNTA = new Map((aineisto as { kunnat: { n: string; m: string }[] }).kunnat.map((k) => [k.n, k.m]));
-const PAIVA = 864e5;
-const lisaa = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * PAIVA).toISOString().slice(0, 10);
+const lisaa = siirraPaivaa;
+/** Kameran omat kynnykset: Puijon torni kuvataan 4,3 km:n päästä taivasta vasten, joten kuva on aina vaalea ja pehmeä
+ *  (kirkas sää 13.12.: kirkkaus 212, terävyys 5,9). Sumussa torni katoaa ja hajonta putoaa. */
+const OMAT_KYNNYKSET: Record<string, Partial<typeof KYNNYS>> = { C0855706: { hajontaMin: 30, teravyysMin: 4.5, linssiTeravyys: 0 } };
 
 /** Klo 12.30 Helsingin aikaa päivää ennen pelipäivää, UTC-hetkenä (talvi UTC+2, kesä UTC+3). */
 export function kuvaushetki(pvm: string): number {
@@ -66,6 +75,9 @@ export function palveluAsiakas(): SupabaseClient | null {
   const avain = process.env.SUPABASE_SERVICE_ROLE_KEY;
   return url && avain ? createClient(url, avain, { auth: { persistSession: false } }) : null;
 }
+
+/** Tallennetun kuvan osoite (julkinen bucket). */
+const kuvaOsoite = (polku: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/kelikamera/${polku}`;
 
 // ── Digitraffic ───────────────────────────────────────
 async function asemanTila(asema: string): Promise<{ ok: boolean; syy: string | null }> {
@@ -93,7 +105,8 @@ async function ehdokkaat(asema: string, kuvakulma: string, hetki: number, laaja 
 
 /** Laatu: koko, keskikirkkaus (pimeä / ylivalottunut), hajonta ja terävyys (Laplace-suodatuksen hajonta: sumu ja
  *  huurteinen linssi ovat pehmeitä). Yökuvan valopisteet nostavat hajontaa, joten pelkkä hajonta ei riitä (11.12.2026). */
-export async function laatu(kuva: Buffer): Promise<Laatu> {
+export async function laatu(kuva: Buffer, kuvakulma?: string): Promise<Laatu> {
+  const K = { ...KYNNYS, ...(kuvakulma ? OMAT_KYNNYKSET[kuvakulma] : undefined) };
   const kt = Math.round(kuva.length / 1024);
   const m = await sharp(kuva).metadata();
   const w = m.width ?? 1280, h = m.height ?? 720;
@@ -117,12 +130,12 @@ export async function laatu(kuva: Buffer): Promise<Laatu> {
   const hajonta = +Math.sqrt(Math.max(0, nelio / n - ka * ka)).toFixed(1);
   const teravyys = +Math.sqrt(Math.max(0, ln / lc - (ls / lc) ** 2)).toFixed(2);
   const syy =
-    kt < KYNNYS.kokoKt ? "liian pieni tiedosto" :
-    keski < KYNNYS.keskiMin ? "liian pimeä" :
-    keski > KYNNYS.keskiMax ? "ylivalottunut" :
-    hajonta < KYNNYS.hajontaMin ? "tasainen (sumu)" :
-    teravyys < KYNNYS.teravyysMin ? "epäterävä (sumu tai huurre)" :
-    keski > KYNNYS.linssiKeski && teravyys < KYNNYS.linssiTeravyys ? "lunta tai vettä linssissä" : null;
+    kt < K.kokoKt ? "liian pieni tiedosto" :
+    keski < K.keskiMin ? "liian pimeä" :
+    keski > K.keskiMax ? "ylivalottunut" :
+    hajonta < K.hajontaMin ? "tasainen (sumu)" :
+    teravyys < K.teravyysMin ? "epäterävä (sumu tai huurre)" :
+    keski > K.linssiKeski && teravyys < K.linssiTeravyys ? "lunta tai vettä linssissä" : null;
   return { ok: !syy, syy, kt, keski, hajonta, teravyys };
 }
 
@@ -163,36 +176,42 @@ export async function valmista(kuva: Buffer, kohde?: string): Promise<{ iso: Buf
 }
 
 // ── Päivän kohde ──────────────────────────────────────
-/** Arvonta kalenterin ulkopuolella. Siemen = päivä, joten sama ajo antaa saman tuloksen. */
+/** Arvonta kalenterin ulkopuolella. Vain aktiiviset kamerat = hyvät kuvat (Heikki 14.12.). Siemen = päivä, joten sama ajo
+ *  antaa saman tuloksen. */
 async function arvo(sb: SupabaseClient, pvm: string): Promise<string | null> {
-  const viikonpaiva = new Date(`${pvm}T12:00:00Z`).getUTCDay(); // 0 = su
-  const ryhma = [1, 3, 6].includes(viikonpaiva) ? "A" : "B";
   const [{ data: kohteet }, { data: lahella }] = await Promise.all([
     sb.from("kelikamera_kohteet").select("kohde, ryhma, vastaus_kunta, aktiivinen").eq("aktiivinen", true),
     sb.from("kelikamera_paivat").select("pvm, kohde").gte("pvm", lisaa(pvm, -TOISTOVALI)).lte("pvm", lisaa(pvm, TOISTOVALI)),
   ]);
   const ks = (kohteet ?? []) as Kohde[];
   const kaytetyt = new Set(((lahella ?? []) as Paiva[]).map((p) => p.kohde));
-  const eilinen = ((lahella ?? []) as Paiva[]).find((p) => p.pvm === lisaa(pvm, -1));
-  const eilisenMk = eilinen && MAAKUNTA.get(ks.find((k) => k.kohde === eilinen.kohde)?.vastaus_kunta ?? "");
-  let joukko = ks.filter((k) => k.ryhma === ryhma && !kaytetyt.has(k.kohde) && MAAKUNTA.get(k.vastaus_kunta) !== eilisenMk);
-  if (!joukko.length) joukko = ks.filter((k) => k.ryhma === ryhma && MAAKUNTA.get(k.vastaus_kunta) !== eilisenMk);
+  const edellinen = ((lahella ?? []) as Paiva[]).find((p) => p.pvm === edellinenJulkaisu(pvm));
+  const edellisenMk = edellinen && MAAKUNTA.get(ks.find((k) => k.kohde === edellinen.kohde)?.vastaus_kunta ?? "");
+  const eriMaakunta = ks.filter((k) => MAAKUNTA.get(k.vastaus_kunta) !== edellisenMk);
+  const uudet = eriMaakunta.filter((k) => !kaytetyt.has(k.kohde));
+  const joukko = uudet.length ? uudet : eriMaakunta;
   if (!joukko.length) return null;
   let h = 2166136261;
   for (const c of `kelikamera-${pvm}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   return joukko.sort((a, b) => a.kohde.localeCompare(b.kohde))[(h >>> 0) % joukko.length].kohde;
 }
 
-/** Onko kuva otettu oikeassa kuvausikkunassa? Esikatselun käsiajot ennen sitä korvataan oikealla ajolla. */
+/** Onko kuva otettu edellisen julkaisun jälkeen? Esikatselun käsiajot ennen sitä korvataan oikealla ajolla. */
 const kuvattuAjallaan = (p: Pick<Paiva, "pvm" | "kuva_polku" | "kuvattu">) =>
-  !!p.kuva_polku && !!p.kuvattu && Date.parse(p.kuvattu) >= kuvaushetki(p.pvm) - 3 * 3600_000;
+  !!p.kuva_polku && !!p.kuvattu && Date.parse(p.kuvattu) >= Date.parse(`${edellinenJulkaisu(p.pvm)}T09:00:00Z`);
 
-/** Kuvaa päivän pvm kuvan. pakota = kuvaa uudelleen (esikatselu); vika = kuvakulmat, joiden tila pakotetaan vikatilaksi (testi). */
-export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: boolean; vika?: string[]; arvo?: boolean; myohassa?: boolean } = {}): Promise<Tulos> {
-  const hetki = kuvaushetki(pvm);
-  let { data: rivi } = await sb.from("kelikamera_paivat").select("pvm, kohde, kiinnitetty, teema, kuva_polku, kuvattu").eq("pvm", pvm).maybeSingle();
+/** Kuvaa julkaisupäivän pvm kuvan.
+ *  hetki = tavoiteltu kuvaushetki; oletus klo 12.30 julkaisua edeltävänä päivänä.
+ *  viimeinen = julkaisua edeltävä ajo: varakamerat, vaihto ja vanha kuva käytössä. Muulloin epäonnistunut kuva odottaa seuraavaa päivää.
+ *  pakota = kuvaa uudelleen (esikatselu); vika = kuvakulmat, joiden tila pakotetaan vikatilaksi (testi). */
+export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: boolean; vika?: string[]; arvo?: boolean; myohassa?: boolean; hetki?: number; viimeinen?: boolean } = {}): Promise<Tulos> {
+  const hetki = o.hetki ?? kuvaushetki(pvm);
+  const viimeinen = o.viimeinen ?? true;
+  const { data: rivi } = await sb.from("kelikamera_paivat").select("pvm, kohde, kiinnitetty, teema, kuva_polku, kuvattu, paivitetty").eq("pvm", pvm).maybeSingle();
   let paiva = rivi as Paiva | null;
-  if (paiva && kuvattuAjallaan(paiva) && !o.pakota) {
+  const tallessa = !!paiva && kuvattuAjallaan(paiva) && !o.pakota;
+  // Tämän päivän ajo on jo tehty, tai kuva on otettu tältä päivältä (avoin osoite ei kuluta Digitrafficin kiintiötä).
+  if (paiva && tallessa && (o.myohassa || Date.parse(paiva.kuvattu!) >= hetki - 75 * 60_000 || Date.parse(paiva.paivitetty!) >= Math.min(hetki - 5 * 60_000, Date.now() - 20 * 60_000))) {
     return { pvm, kohde: paiva.kohde, ohitettu: "kuva on jo otettu" };
   }
   if (!paiva && o.arvo === false) return { pvm, kohde: null, ohitettu: "ei päivän riviä" };
@@ -211,10 +230,10 @@ export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: 
   const huomiot: string[] = [];
 
   /** Yrittää kohteen kuvakulmia (oma, vara). Palauttaa ensimmäisen laadukkaan kuvan. */
-  const yrita = async (kohde: string): Promise<{ kuva: Buffer; e: Ehdokas } | null> => {
+  const yrita = async (kohde: string, vainOma = false): Promise<{ kuva: Buffer; e: Ehdokas } | null> => {
     const k = kohteet.get(kohde);
     if (!k) return null;
-    for (const kulma of [k.kohde, k.varakuvakulma].filter((x): x is string => !!x)) {
+    for (const kulma of [k.kohde, vainOma ? null : k.varakuvakulma].filter((x): x is string => !!x)) {
       const asema = kulma.slice(0, 6);
       const tila = o.vika?.includes(kulma) ? { ok: false, syy: "vikatila (testi)" } : await asemanTila(asema);
       if (!tila.ok) {
@@ -226,7 +245,7 @@ export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: 
         haettu++;
         const kuva = await haeKuva(e.url);
         if (!kuva) continue;
-        const l = await laatu(kuva);
+        const l = await laatu(kuva, kulma);
         laadut.push(l);
         if (l.ok) return { kuva, e };
         huomiot.push(`${kulma} ${e.aika.slice(11, 16)}: ${l.syy}`);
@@ -236,8 +255,21 @@ export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: 
   };
 
   let kohde = paiva.kohde;
-  let saatu = await yrita(kohde);
-  if (!saatu && paiva.teema) {
+  let saatu = await yrita(kohde, tallessa || !viimeinen);
+  if (tallessa) {
+    // Kuva on jo: uusi korvaa sen vain, jos se on selvästi terävämpi. Vertailu valmiista kuvista samalla mittarilla.
+    const vanha = saatu && (await haeKuva(kuvaOsoite(paiva.kuva_polku!)));
+    const [uusiL, vanhaL] = saatu && vanha ? await Promise.all([valmista(saatu.kuva, saatu.e.kuvakulma).then((v) => laatu(v.iso)), laatu(vanha)]) : [null, null];
+    if (!uusiL || !vanhaL || uusiL.teravyys < vanhaL.teravyys * PAREMPI) {
+      await sb.from("kelikamera_paivat").update({ paivitetty: new Date().toISOString() }).eq("pvm", pvm);
+      return { pvm, kohde, ohitettu: `aiempi kuva jää (terävyys ${vanhaL?.teravyys ?? "-"}, uusi ${uusiL?.teravyys ?? "ei kelpaa"})`, laatu: laadut };
+    }
+    huomiot.push(`parempi kuva (${vanhaL.teravyys} → ${uusiL.teravyys})`);
+  } else if (!saatu && !viimeinen) {
+    const huomio = `ei vielä kuvaa: ${huomiot.join("; ")}`.slice(0, 900);
+    await sb.from("kelikamera_paivat").update({ huomio, paivitetty: new Date().toISOString() }).eq("pvm", pvm);
+    return { pvm, kohde, huomio, laatu: laadut };
+  } else if (!saatu && paiva.teema) {
     for (const vara of TEEMAN_VARA[kohde] ?? []) {
       saatu = await yrita(vara);
       if (saatu) {
@@ -247,7 +279,7 @@ export async function kuvaaPaiva(sb: SupabaseClient, pvm: string, o: { pakota?: 
       }
     }
   } else if (!saatu) {
-    // Vaihto seuraavan kalenterin B-päivän kanssa (brief): huominen saa B-kameran, A-kamera siirtyy sen päivälle.
+    // Vaihto seuraavan kalenterin B-päivän kanssa (brief): seuraava julkaisu saa B-kameran, tämä kamera siirtyy sen päivälle.
     const { data: tulevat } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku, kuvattu").gt("pvm", pvm).is("teema", null).order("pvm").limit(14);
     const b = ((tulevat ?? []) as Paiva[]).find((p) => kohteet.get(p.kohde)?.ryhma === "B" && !kuvattuAjallaan(p) && p.kohde !== kohde);
     if (b) {

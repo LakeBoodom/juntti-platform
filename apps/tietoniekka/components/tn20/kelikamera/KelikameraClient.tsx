@@ -1,5 +1,5 @@
 "use client";
-// KELIKAMERA – ARVAA PAIKKA (CC-brief 11.12.2026, CD "Tolppa · tumma" 2, 3, 7, 8, 9). Päivän kelikameran kuva, kuusi
+// KELIKAMERA – ARVAA PAIKKA (CC-brief 11.12.2026, CD "Tolppa · tumma" 2, 3, 7, 8, 9). Kelikameran kuva, kuusi
 // yritystä ja vihjeet kuten Mikä maa? (VihjepeliClient on malli; Mikä maa? pysyy koskemattomana, joten tämä on oma
 // komponentti, joka käyttää samoja jaettuja osia ja mm-*-tyylejä).
 //   - Kuva Tolppa-kehyksessä teippeineen (CD 2), kuvausaika vasemmassa alakulmassa, koko näytön nappi oikeassa (CD 3).
@@ -62,16 +62,12 @@ async function tallenna(r: { iso: string; kohde: string; vanha: boolean; arvauks
 
 const hiljaa = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-/** "Kuvattu eilen klo 12.30" (Helsingin aika suhteessa pelipäivään); arkistossa päivämäärä. */
-export function kuvausaika(kuvattu: string | null, iso: string, vanha = false): string | null {
+/** "Kuvattu 16.12. klo 12.30" (Helsingin aika). Aina päivämäärä: sama kuva on pelattavissa useamman päivän. */
+export function kuvausaika(kuvattu: string | null): string | null {
   if (!kuvattu) return null;
-  const t = new Date(kuvattu);
-  const osat = new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-    .formatToParts(t).reduce<Record<string, string>>((a, p) => ({ ...a, [p.type]: p.value }), {});
-  const pvm = `${osat.year}-${osat.month}-${osat.day}`;
-  const eilen = new Date(Date.parse(`${iso}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
-  const paiva = vanha ? `${+osat.day}.${+osat.month}.` : pvm === iso ? "tänään" : pvm === eilen ? "eilen" : `${+osat.day}.${+osat.month}.`;
-  return `Kuvattu ${paiva} klo ${osat.hour}.${osat.minute}`;
+  const osat = new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(kuvattu)).reduce<Record<string, string>>((a, p) => ({ ...a, [p.type]: p.value }), {});
+  return `Kuvattu ${+osat.day}.${+osat.month}. klo ${osat.hour}.${osat.minute}`;
 }
 
 function Nuoli({ suunta, koko }: { suunta: Suunta; koko: number }) {
@@ -116,12 +112,12 @@ const Teippi = ({ puoli, children }: { puoli: "v" | "o"; children: string }) => 
 
 /** Kuva Tolppa-kehyksessä (CD 2): teipit, kuvausaika ja koko näytön nappi. Lähde kuvan alla (CC BY 4.0, brief). */
 function Kuva({ k, avaa, teipit = true, koko }: { k: KkKierros; avaa?: () => void; teipit?: boolean; koko?: "pieni" }) {
-  const aika = kuvausaika(k.kuva.kuvattu, k.iso, k.vanha);
+  const aika = kuvausaika(k.kuva.kuvattu);
   return (
     <figure className="kk-kuva" data-koko={koko}>
       <div className="kk-kehys">
         <div className="kk-kuva-sisa">
-          <img src={k.kuva.src} alt={`Päivän kelikameran kuva ${k.paiva}`} width={k.kuva.leveys} height={k.kuva.korkeus} fetchPriority="high" decoding="async" />
+          <img src={k.kuva.src} alt={`Kelikameran kuva ${k.paiva}`} width={k.kuva.leveys} height={k.kuva.korkeus} fetchPriority="high" decoding="async" />
         </div>
         {teipit && (
           <>
@@ -161,11 +157,11 @@ function KokoNaytto({ k, auki, sulje }: { k: KkKierros; auki: boolean; sulje: ()
     if (auki && !d.open) d.showModal();
     if (!auki && d.open) d.close();
   }, [auki]);
-  const aika = kuvausaika(k.kuva.kuvattu, k.iso, k.vanha);
+  const aika = kuvausaika(k.kuva.kuvattu);
   return (
     <dialog ref={ref} className="kk-dialogi" aria-label="Kelikameran kuva koko näytöllä" onClose={sulje} onClick={(e) => e.target === e.currentTarget && sulje()}>
       <div className="kk-dialogi-kuva">
-        <img src={k.kuva.src} alt={`Päivän kelikameran kuva ${k.paiva}`} width={k.kuva.leveys} height={k.kuva.korkeus} />
+        <img src={k.kuva.src} alt={`Kelikameran kuva ${k.paiva}`} width={k.kuva.leveys} height={k.kuva.korkeus} />
         <span className="kk-teippi kk-teippi-koko" aria-hidden="true">EI KURKITA ZOOMAAMALLAKAAN</span>
       </div>
       <div className="kk-dialogi-ala">
@@ -182,7 +178,7 @@ function KokoNaytto({ k, auki, sulje }: { k: KkKierros; auki: boolean; sulje: ()
 const SAANNOT: [OhjeKortti, OhjeKortti, OhjeKortti] = [
   { merkki: "6", otsikko: "Arvaa paikka", teksti: "Tunnista kelikameran sijainti. Sinulla on kuusi yritystä." },
   { merkki: { kuvake: "nuoli" }, otsikko: "Pääse lähemmäs", teksti: "Saat jokaisesta väärästä arvauksesta etäisyyden, suunnan ja uuden vihjeen." },
-  { merkki: "1", otsikko: "Palaa huomenna", teksti: "Joka päivä uusi kamera. Kaikille sama kuva." },
+  { merkki: "2", otsikko: "Kaksi kameraa viikossa", teksti: "Uusi kuva tiistaisin ja torstaisin. Kaikille sama." },
 ];
 
 function Aloitus({ k, arkisto, pelattu, aloita }: { k: KkKierros; arkisto: KkArkistoPaiva[]; pelattu: boolean; aloita: () => void }) {
@@ -191,7 +187,7 @@ function Aloitus({ k, arkisto, pelattu, aloita }: { k: KkKierros; arkisto: KkArk
       <Pelipalkki iho="tumma" peli={KK_NIMI} koti={KK_KOTI} />
       <main className="mm-in kk-in">
         <div className="mm-in-yla">
-          <span className="mm-in-eyebrow">{k.teema ? `${k.teema} · ${k.paiva}` : `${k.vanha ? "Kamera" : "Päivän kamera"} · ${k.paiva}`}</span>
+          <span className="mm-in-eyebrow">{k.teema ? `${k.teema} · ${k.paiva}` : `${k.vanha ? "Kamera" : "Uusin kamera"} · ${k.paiva}`}</span>
           <div className="mm-in-otsikko">
             {/* Heikki 11.12.: pelin nimi kultaisena yläotsikkona, kysymys koukkuna. Pisin sana "ollaan?" 7 merkkiä. */}
             <h1 className="mm-in-h1 kk-in-h1" style={{ "--mm-in-lw": 7 } as CSSProperties}>

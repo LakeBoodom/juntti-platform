@@ -5,7 +5,7 @@
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import aineisto from "./kunnat.json";
-import { KK_ARKISTO, KK_ARKISTO_PV, KK_JULKAISU, KK_SIVU, siirraPaivaa, type KkArkistoPaiva, type KkKierros, type KkPaikka } from "./kelikamera";
+import { arkistonAlku, KK_ARKISTO, KK_SIVU, type KkArkistoPaiva, type KkKierros, type KkPaikka } from "./kelikamera";
 
 type KuntaRivi = { k: string; n: string; m: string; lat: number; lon: number };
 const KUNNAT = (aineisto as { kunnat: KuntaRivi[] }).kunnat;
@@ -52,10 +52,11 @@ export function tieNimesta(nimi: string | null | undefined): string | null {
   return m ? `${TIE[m[1]]} ${m[2]}` : null;
 }
 
+/** Uusin kamera, joka on julkaistu viimeistään päivänä iso ja jolla on kuva (tahti ti ja to, joten muina päivinä edellinen). */
 async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
   const sb = asiakas(laaja);
   if (!sb) return null;
-  const { data: p, error: e1 } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku, kuvattu, kuvakulma").eq("pvm", iso).maybeSingle();
+  const { data: p, error: e1 } = await sb.from("kelikamera_paivat").select("pvm, kohde, teema, kuva_polku, kuvattu, kuvakulma").lte("pvm", iso).not("kuva_polku", "is", null).order("pvm", { ascending: false }).limit(1).maybeSingle();
   if (e1) throw e1;
   const paiva = p as Paivarivi | null;
   if (!paiva?.kuva_polku) return null;
@@ -75,10 +76,10 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
     sb.from("kaupungit").select("slug, elatiivi").eq("nimi", kk.n).eq("julkaistu", true).maybeSingle(),
     asemanNimi(kohde.asema),
   ]);
-  const [, kuu, pv] = iso.split("-").map(Number);
+  const [, kuu, pv] = paiva.pvm.split("-").map(Number);
   const kpr = kp as { slug: string; elatiivi: string | null } | null;
   return {
-    iso,
+    iso: paiva.pvm,
     paiva: `${pv}.${kuu}.`,
     kohde: kohde.kohde,
     ryhma: kohde.ryhma,
@@ -115,9 +116,9 @@ async function asemanNimi(asema: string): Promise<string | null> {
   }
 }
 
-const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v2"], { revalidate: 300 });
+const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v3"], { revalidate: 300 });
 
-/** Päivän kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
+/** Päivän iso uusin kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
 export async function kelikameraKierros(iso: string, esikatselu = false): Promise<KkKierros | null> {
   try {
     return esikatselu && kkEsikatselu() ? await lataa(iso, true) : await valimuisti(iso);
@@ -129,34 +130,34 @@ export async function kelikameraKierros(iso: string, esikatselu = false): Promis
 async function lataaArkisto(tanaan: string, laaja: boolean): Promise<KkArkistoPaiva[]> {
   const sb = asiakas(laaja);
   if (!sb) return [];
-  const alku = siirraPaivaa(tanaan, -KK_ARKISTO_PV);
   const { data: p, error: e1 } = await sb.from("kelikamera_paivat").select("pvm, kohde, kuva_polku")
-    .gte("pvm", alku < KK_JULKAISU ? KK_JULKAISU : alku).lte("pvm", tanaan).not("kuva_polku", "is", null).order("pvm", { ascending: false });
+    .gte("pvm", arkistonAlku(tanaan)).lte("pvm", tanaan).not("kuva_polku", "is", null).order("pvm", { ascending: false });
   if (e1) throw e1;
   const paivat = (p ?? []) as { pvm: string; kohde: string; kuva_polku: string }[];
   const { data: k, error: e2 } = await sb.from("kelikamera_kohteet").select("kohde, vastaus_kunta, paikka").in("kohde", paivat.map((x) => x.kohde));
   if (e2) throw e2;
   const nimet = new Map(((k ?? []) as Pick<Kohderivi, "kohde" | "vastaus_kunta" | "paikka">[]).map((x) => [x.kohde, x.paikka ?? x.vastaus_kunta]));
+  const uusin = paivat[0]?.pvm;
   return paivat.flatMap((x) => {
     const nimi = nimet.get(x.kohde);
     if (!nimi) return [];
     const [, kuu, pv] = x.pvm.split("-").map(Number);
     return [{
-      iso: x.pvm, paiva: `${pv}.${kuu}.`, tanaan: x.pvm === tanaan, kohde: x.kohde, nimi,
-      href: x.pvm === tanaan ? KK_SIVU : `${KK_SIVU}?pvm=${x.pvm}`,
+      iso: x.pvm, paiva: `${pv}.${kuu}.`, uusin: x.pvm === uusin, kohde: x.kohde, nimi,
+      href: x.pvm === uusin ? KK_SIVU : `${KK_SIVU}?pvm=${x.pvm}`,
       kuva: kuvaOsoite(x.kuva_polku.replace(/\.jpg$/, "-rivi.jpg")),
     }];
   });
 }
 
-const arkistoMuisti = unstable_cache((tanaan: string) => lataaArkisto(tanaan, false), ["kelikamera-arkisto-v1"], { revalidate: 300 });
+const arkistoMuisti = unstable_cache((tanaan: string) => lataaArkisto(tanaan, false), ["kelikamera-arkisto-v2"], { revalidate: 300 });
 
-/** Tämä päivä + 14 edellistä, uusin ensin. Tyhjä ennen 31.12.2026. esikatselu = ?nyt= / ?pvm= (palvelinrooli, tulevat päivät). */
+/** Uusin kamera + kahdeksan edellistä, uusin ensin. Tyhjä ennen 31.12.2026. esikatselu = ?nyt= / ?pvm= (palvelinrooli, tulevat päivät). */
 export async function kelikameraArkisto(tanaan: string, esikatselu = false): Promise<KkArkistoPaiva[]> {
   if (tanaan < KK_ARKISTO) return [];
   try {
     if (!(esikatselu && kkEsikatselu())) return await arkistoMuisti(tanaan);
-    return (await lataaArkisto(tanaan, true)).map((x) => ({ ...x, href: `${KK_SIVU}?nyt=${tanaan}${x.tanaan ? "" : `&pvm=${x.iso}`}` }));
+    return (await lataaArkisto(tanaan, true)).map((x) => ({ ...x, href: `${KK_SIVU}?nyt=${tanaan}${x.uusin ? "" : `&pvm=${x.iso}`}` }));
   } catch {
     return [];
   }
@@ -168,11 +169,12 @@ const muunnettu = (src: string, w: number) =>
 
 export type KkNosto = { href: string; src: string; srcSet: string };
 
-/** Etusivun Päivän pelit -nosto (Heikki 12.12.2026): päivän oikea kamerakuva. null = ei kuvaa → Mikä maa? jää paikalle.
+/** Etusivun Päivän pelit -nosto (Heikki 12.12.2026): päivän oikea kamerakuva. Vain julkaisupäivän omalla kuvalla;
+ *  null = ei kuvaa → paikalla Mikä maa? (lib/paivanPaikka.ts).
  *  esikatselu = ?kk= esikatselussa (palvelinrooli, tulevat päivät). */
 export async function kelikameraNosto(iso: string, esikatselu = false): Promise<KkNosto | null> {
   const k = await kelikameraKierros(iso, esikatselu);
-  if (!k) return null;
+  if (!k || k.iso !== iso) return null;
   const href = esikatselu && kkEsikatselu() ? `/peli/kelikamera?pvm=${iso}` : "/peli/kelikamera";
   return { href, src: muunnettu(k.kuva.src, 800), srcSet: `${muunnettu(k.kuva.src, 480)} 480w, ${muunnettu(k.kuva.src, 800)} 800w, ${k.kuva.src} 1280w` };
 }
