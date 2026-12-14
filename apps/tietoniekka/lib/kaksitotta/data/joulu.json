@@ -774,6 +774,391 @@
           "lahde": "https://www.verkkouutiset.fi/a/joulurauha-on-julistettu-jo-700-vuotta-vuonna-1917-se-jai-valista/"
         }
       ]
+    },
+    {
+      "id": "yksin-kotona",
+      "nimi": "Yksin kotona",
+      "tarkenne": "Kevin jää yksin",
+      "faktat": [
+        {
+          "id": "yk-pariisi",
+          "ryhma": "matka",
+          "taso": 1,
+          "tosi": "McCallisterit lähtevät jouluksi Pariisiin.",
+          "taru": "McCallisterit lähtevät jouluksi Lontooseen.",
+          "lahde": "https://en.wikipedia.org/wiki/Home_Alone"
+        },
+        {
+          "id": "yk-harry",
+          "ryhma": "rosvot",
+          "taso": 1,
+          "tosi": "Murtovaras Harrya esittää Joe Pesci.",
+          "taru": "Murtovaras Harrya esittää Jim Carrey.",
+          "lahde": "https://en.wikipedia.org/wiki/Home_Alone"
+        },
+        {
+          "id": "yk-musiikki",
+          "ryhma": "musiikki",
+          "taso": 2,
+          "tosi": "Elokuvan musiikin sävelsi John Williams.",
+          "taru": "Elokuvan musiikin sävelsi Hans Zimmer.",
+          "lahde": "https://en.wikipedia.org/wiki/Home_Alone"
+        },
+        {
+          "id": "yk-hughes",
+          "ryhma": "tekijat",
+          "taso": 2,
+          "tosi": "Yksin kotona -elokuvan käsikirjoitti John Hughes.",
+          "taru": "Yksin kotona -elokuvan käsikirjoitti Steven Spielberg.",
+          "lahde": "https://en.wikipedia.org/wiki/Home_Alone"
+        },
+        {
+          "id": "yk-candy",
+          "ryhma": "candy",
+          "taso": 1,
+          "tosi": "John Candy esittää polkayhtyeen johtajaa.",
+          "taru": "John Candy esittää taksinkuljettajaa.",
+          "lahde": "https://www.cbsnews.com/chicago/news/a-look-back-at-home-alone-30-years-later-with-chicago-polka-musician-eddie-korosa-jr/"
+        },
+        {
+          "id": "yk-palkkio",
+          "ryhma": "palkkio",
+          "taso": 3,
+          "tosi": "John Candy sai roolistaan kerrotusti vain 414 dollaria.",
+          "taru": null,
+          "lahde": "https://www.audacy.com/ez1430/news/john-candy-was-paid-only-usd414-for-his-work-on-home-alone"
+        }
+      ]
+    },
+    {
+      "id": "die-hard",
+      "nimi": "Die Hard",
+      "tarkenne": "Joulu pilvenpiirtäjässä",
+      "faktat": [
+        {
+          "id": "dh-talo",
+          "ryhma": "paikka",
+          "taso": 1,
+          "tosi": "Die Hard tapahtuu jouluaattona pilvenpiirtäjässä.",
+          "taru": "Die Hard tapahtuu jouluaattona loistohotellissa.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        },
+        {
+          "id": "dh-pahis",
+          "ryhma": "pahis",
+          "taso": 1,
+          "tosi": "Pääpahis Hans Gruberia esittää Alan Rickman.",
+          "taru": "Pääpahis Hans Gruberia esittää Christopher Walken.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        },
+        {
+          "id": "dh-holly",
+          "ryhma": "vaimo",
+          "taso": 2,
+          "tosi": "McClanen vaimo Holly on johtajana Nakatomi-yhtiössä.",
+          "taru": "McClanen vaimo Holly on komisariona Los Angelesin poliisissa.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        },
+        {
+          "id": "dh-heinakuu",
+          "ryhma": "ensiilta",
+          "taso": 2,
+          "tosi": "Jouluinen Die Hard tuli Yhdysvalloissa teattereihin heinäkuussa.",
+          "taru": "Jouluinen Die Hard tuli Yhdysvalloissa teattereihin joulukuussa.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        },
+        {
+          "id": "dh-ohjaaja",
+          "ryhma": "ohjaaja",
+          "taso": 2,
+          "tosi": "Die Hardin ohjasi John McTiernan.",
+          "taru": "Die Hardin ohjasi James Cameron.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        },
+        {
+          "id": "dh-fox",
+          "ryhma": "kuvaus",
+          "taso": 3,
+          "tosi": "Nakatomi Plazana nähdään Los Angelesin Fox Plaza.",
+          "taru": "Nakatomi Plazana nähdään New Yorkin Empire State Building.",
+          "lahde": "https://en.wikipedia.org/wiki/Die_Hard"
+        }
+      ]
+    },
+    {
+      "id": "elf",
+      "nimi": "Elf",
+      "tarkenne": "Tonttujen kasvattama",
+      "liittyy": [
+        "jouluelokuvat"
+      ],
+      "faktat": [
+        {
+          "id": "elf-isa",
+          "ryhma": "isa",
+          "taso": 1,
+          "tosi": "Buddyn biologinen isä työskentelee kustantamossa.",
+          "taru": "Buddyn biologinen isä työskentelee lelutehtaassa.",
+          "lahde": "https://en.wikipedia.org/wiki/Elf_(film)"
+        },
+        {
+          "id": "elf-tyo",
+          "ryhma": "tyo",
+          "taso": 2,
+          "tosi": "New Yorkissa Buddy päätyy töihin tavarataloon.",
+          "taru": "New Yorkissa Buddy päätyy töihin lelutehtaaseen.",
+          "lahde": "https://en.wikipedia.org/wiki/Elf_(film)"
+        },
+        {
+          "id": "elf-jovie",
+          "ryhma": "jovie",
+          "taso": 1,
+          "tosi": "Buddyn ihastusta Jovieta esittää Zooey Deschanel.",
+          "taru": "Buddyn ihastusta Jovieta esittää Kristen Bell.",
+          "lahde": "https://en.wikipedia.org/wiki/Elf_(film)"
+        },
+        {
+          "id": "elf-pukki",
+          "ryhma": "pukki",
+          "taso": 2,
+          "tosi": "Elfin joulupukkia esittää Ed Asner.",
+          "taru": "Elfin joulupukkia esittää Danny DeVito.",
+          "lahde": "https://en.wikipedia.org/wiki/Elf_(film)"
+        },
+        {
+          "id": "elf-ohjaaja",
+          "ryhma": "ohjaaja",
+          "taso": 2,
+          "tosi": "Elfin ohjasi Jon Favreau.",
+          "taru": "Elfin ohjasi Ben Stiller.",
+          "lahde": "https://en.wikipedia.org/wiki/Elf_(film)"
+        },
+        {
+          "id": "elf-musikaali",
+          "ryhma": "musikaali",
+          "taso": 3,
+          "tosi": "Elf-elokuvasta tehtiin myöhemmin Broadway-musikaali.",
+          "taru": null,
+          "lahde": "https://simple.wikipedia.com/wiki/Elf_(movie)"
+        }
+      ]
+    },
+    {
+      "id": "gremlins",
+      "nimi": "Gremlins",
+      "tarkenne": "Mogwain kolme sääntöä",
+      "liittyy": [
+        "die-hard",
+        "yksin-kotona",
+        "jouluelokuvat"
+      ],
+      "faktat": [
+        {
+          "id": "gr-vesi",
+          "ryhma": "saanto",
+          "taso": 1,
+          "tosi": "Sääntöjen mukaan mogwai ei saa koskaan kastua.",
+          "taru": "Sääntöjen mukaan mogwai ei saa koskaan kuulla musiikkia.",
+          "lahde": "https://en.wikipedia.org/wiki/Gremlins"
+        },
+        {
+          "id": "gr-columbus",
+          "ryhma": "tekijat",
+          "taso": 2,
+          "tosi": "Gremlinsin käsikirjoitti Chris Columbus, Yksin kotona -ohjaaja.",
+          "taru": "Gremlinsin käsikirjoitti John McTiernan, Die Hard -ohjaaja.",
+          "lahde": "https://en.wikipedia.org/wiki/Gremlins"
+        },
+        {
+          "id": "gr-mandel",
+          "ryhma": "aani",
+          "taso": 2,
+          "tosi": "Gizmon äänenä kuullaan koomikko Howie Mandelia.",
+          "taru": "Gizmon äänenä kuullaan koomikko Eddie Murphya.",
+          "lahde": "https://en.wikipedia.org/wiki/Gremlins"
+        },
+        {
+          "id": "gr-kesakuu",
+          "ryhma": "ensiilta",
+          "taso": 2,
+          "tosi": "Jouluinen Gremlins tuli Yhdysvalloissa teattereihin kesäkuussa.",
+          "taru": "Jouluinen Gremlins tuli Yhdysvalloissa teattereihin joulukuussa.",
+          "lahde": "https://en.wikipedia.org/wiki/Gremlins"
+        },
+        {
+          "id": "gr-spielberg",
+          "ryhma": "tuottaja",
+          "taso": 1,
+          "tosi": "Steven Spielberg oli Gremlinsin vastaava tuottaja.",
+          "taru": "Francis Ford Coppola oli Gremlinsin vastaava tuottaja.",
+          "lahde": "https://en.wikipedia.org/wiki/Gremlins"
+        },
+        {
+          "id": "gr-kulissit",
+          "ryhma": "kaupunki",
+          "taso": 3,
+          "tosi": "Kaupungin kulissit ovat samat kuin Paluu tulevaisuuteen -elokuvassa.",
+          "taru": null,
+          "lahde": "https://m.imdb.com/title/tt0087363/trivia"
+        }
+      ]
+    },
+    {
+      "id": "lumiukko",
+      "nimi": "Lumiukko",
+      "tarkenne": "Jouluaaton animaatio",
+      "faktat": [
+        {
+          "id": "lu-kirja",
+          "ryhma": "kirja",
+          "taso": 1,
+          "tosi": "Lumiukko perustuu Raymond Briggsin kuvakirjaan.",
+          "taru": "Lumiukko perustuu Tove Janssonin kuvakirjaan.",
+          "lahde": "https://en.wikipedia.org/wiki/The_Snowman"
+        },
+        {
+          "id": "lu-joulu",
+          "ryhma": "joulu",
+          "taso": 2,
+          "tosi": "Kuvakirjassa ei ole joulua; se lisättiin animaatioon.",
+          "taru": "Kuvakirjassa ei ole lentoa; se lisättiin animaatioon.",
+          "lahde": "https://www.slashfilm.com/1114219/why-raymond-briggs-the-snowman-has-become-a-holiday-favorite-in-the-united-kingdom"
+        },
+        {
+          "id": "lu-kanava",
+          "ryhma": "kanava",
+          "taso": 2,
+          "tosi": "Lumiukko nähtiin ensimmäisen kerran brittien Channel 4:llä.",
+          "taru": "Lumiukko nähtiin ensimmäisen kerran brittien ITV:llä.",
+          "lahde": "https://en.wikipedia.org/wiki/The_Snowman"
+        },
+        {
+          "id": "lu-bowie",
+          "ryhma": "esittely",
+          "taso": 1,
+          "tosi": "Amerikkalaisessa versiossa animaation esittelee David Bowie.",
+          "taru": "Amerikkalaisessa versiossa animaation esittelee Rod Stewart.",
+          "lahde": "https://www.goldradio.com/artists/david-bowie/snowman-raymond-briggs-scarf-duncan/"
+        },
+        {
+          "id": "lu-oscar",
+          "ryhma": "palkinto",
+          "taso": 2,
+          "tosi": "Lumiukko oli ehdolla Oscar-palkinnon saajaksi.",
+          "taru": "Lumiukko voitti Oscar-palkinnon.",
+          "lahde": "https://wikiwand.com/en/articles/The_Snowman_(1982_film)"
+        },
+        {
+          "id": "lu-jatko",
+          "ryhma": "jatko",
+          "taso": 3,
+          "tosi": "Lumiukolle tehtiin jatko-osa, jossa mukana on koira.",
+          "taru": "Lumiukolle tehtiin jatko-osa, jossa mukana on poro.",
+          "lahde": "https://en.wikipedia.org/wiki/The_Snowman"
+        }
+      ]
+    },
+    {
+      "id": "joulukalenterit",
+      "nimi": "Joulukalenterit",
+      "tarkenne": "Luukku päivässä",
+      "faktat": [
+        {
+          "id": "kal-histamiini",
+          "ryhma": "ensimmainen",
+          "taso": 1,
+          "tosi": "Histamiinin joulukalenteri nähtiin Ylellä ennen Tonttu Toljanteria.",
+          "taru": "Tonttu Toljanteri nähtiin Ylellä ennen Histamiinin joulukalenteria.",
+          "lahde": "https://yle.fi/a/20-10007116"
+        },
+        {
+          "id": "kal-toljanteri",
+          "ryhma": "nayttelija",
+          "taso": 1,
+          "tosi": "Tonttu Toljanteria esittää Kunto Ojansivu.",
+          "taru": "Tonttu Toljanteria esittää Pirkka-Pekka Petelius.",
+          "lahde": "https://yle.fi/a/20-305929"
+        },
+        {
+          "id": "kal-partio",
+          "ryhma": "adventti",
+          "taso": 2,
+          "tosi": "Partiolaiset toivat adventtikalenterin Suomeen.",
+          "taru": "Marttaliitto toi adventtikalenterin Suomeen.",
+          "lahde": "https://yle.fi/a/3-8503451"
+        },
+        {
+          "id": "kal-luukut",
+          "ryhma": "luukut",
+          "taso": 2,
+          "tosi": "Partiolaisten kalenterissa luukkujen määrä vaihtelee vuosittain.",
+          "taru": "Partiolaisten kalenterissa on joka vuosi tasan 24 luukkua.",
+          "lahde": "https://yle.fi/a/3-8503451"
+        },
+        {
+          "id": "kal-maukka",
+          "ryhma": "maukka",
+          "taso": 2,
+          "tosi": "Maukan ja Väykän joulukalenterin käsikirjoitti Timo Parvela.",
+          "taru": "Maukan ja Väykän joulukalenterin käsikirjoitti Kari Hotakainen.",
+          "lahde": "https://yle.fi/a/3-10493017"
+        },
+        {
+          "id": "kal-1980",
+          "ryhma": "alku",
+          "taso": 3,
+          "tosi": "Joulukalentereita on tehty televisioon säännöllisesti vuodesta 1980.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-10493017"
+        }
+      ]
+    },
+    {
+      "id": "kuuma-linja",
+      "nimi": "Joulupukin kuuma linja",
+      "tarkenne": "Aattoaamun soitot",
+      "faktat": [
+        {
+          "id": "kl-aamu",
+          "ryhma": "aika",
+          "taso": 1,
+          "tosi": "Joulupukin kuuma linja lähetetään jouluaaton aamuna.",
+          "taru": "Joulupukin kuuma linja lähetetään jouluaaton iltana.",
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/lahtelaisen-nikon-kosinta-joulupukin-kuumassa-linjassa-sai-mona-rakkaan-tarisemaan-nyt-sai-kylla-yllatettya-tosi-isosti/7671046"
+        },
+        {
+          "id": "kl-kanava",
+          "ryhma": "kanava",
+          "taso": 1,
+          "tosi": "Joulupukin kuuma linja nähdään nykyisin Yle TV2:lla.",
+          "taru": "Joulupukin kuuma linja nähdään nykyisin Yle TV1:llä.",
+          "lahde": "https://yle.fi/a/20-10008033"
+        },
+        {
+          "id": "kl-kosinta",
+          "ryhma": "kosinta",
+          "taso": 2,
+          "tosi": "Joulupukki on lukenut kuumassa linjassa myös kosintaviestin.",
+          "taru": null,
+          "lahde": "https://www.mtvuutiset.fi/artikkeli/yllatyskosinta-legendaarisessa-joulupukin-kuumassa-linjassa-tuutko-mun-vaimokseni-terveisin-niko-lahdesta/7670980"
+        },
+        {
+          "id": "kl-kotiranta",
+          "ryhma": "pukki",
+          "taso": 2,
+          "tosi": "Ohjelman ensimmäisenä pukkina nähtiin Kosti Kotiranta.",
+          "taru": "Ohjelman ensimmäisenä pukkina nähtiin Vesa-Matti Loiri.",
+          "lahde": "https://fi.wikipedia.org/wiki/Joulupukin_kuuma_linja"
+        },
+        {
+          "id": "kl-1991",
+          "ryhma": "alku",
+          "taso": 3,
+          "tosi": "Joulupukin kuuma linja on nähty jouluaattoisin vuodesta 1991.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Joulupukin_kuuma_linja"
+        }
+      ]
     }
   ]
 }

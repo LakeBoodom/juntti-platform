@@ -4,7 +4,7 @@
 
 import { siemen as siemenRng } from "@/lib/jarjesta/siemen";
 import { mittaritSopivat } from "@/lib/vertailu";
-import {
+import { PERUSTEEMAT,
   KIEKKO_JAKAUMA, KIEKKO_LUOKKA, KP_ATTR, MV_ATTR, RYHMAN_MAKSIMI, RYHMAN_OLETUSMAKSIMI, mikaTahansaTeema, onKiekko,
   type KiekkoLuokka, type Teema,
 } from "./teemat";
@@ -545,8 +545,9 @@ export const KIERROS_KAAVA: Vaikeus[] = ["helppo", "helppo", "helppo", "helppo",
  *  keskivaikea eikä itsestään selvä (Lordi vai Käärijä). Muuten sama jakauma kuin KIERROS_KAAVA: 4 helppoa, 4 keski, 2 vaikeaa. */
 export const NOSTO_KAAVA: Vaikeus[] = ["keski", "helppo", "helppo", "helppo", "helppo", "keski", "keski", "keski", "vaikea", "vaikea"];
 
-export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava: Vaikeus[] = KIERROS_KAAVA): KumpiKysymys[] {
-  return teeJakso(uusiKierrosTila(data, teema, siemen), kaava);
+/** `alkuVisa` = kierros alkaa tästä visakysymyksestä (Juhlat-sivun kortin kysymys, Heikki 14.12.2026). */
+export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava: Vaikeus[] = KIERROS_KAAVA, alkuVisa?: KVisa): KumpiKysymys[] {
+  return teeJakso(uusiKierrosTila(data, teema, siemen), kaava, alkuVisa);
 }
 
 /* ─── Kierroksen tila: perus- tai yhdistelmäteema + visakysymykset ─── */
@@ -574,13 +575,19 @@ export function uusiKierrosTila(data: KumpiData, teema: Teema, siemen: string): 
 
 /** Yksi kymmenen kysymyksen jakso (kierros). Visakysymyksiä enintään 3 (Heikki 20.11.2026) ennalta arvotuissa
  *  paikoissa; ensimmäinen kysymys on aina vertailu. Jos visakysymystä ei löydy, paikalle tulee vertailu. */
-export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA): KumpiKysymys[] {
+export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA, alkuVisa?: KVisa): KumpiKysymys[] {
   const jakso = uusiJakso(tila.sek ? 1 : 2);
   tila.sek?.ryhmaMaara.clear();
   const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id)).length;
   const paikat = visaPaikat(vapaat, tila.visaRng);
   const out: KumpiKysymys[] = [];
+  if (alkuVisa) {
+    paikat.delete(Math.min(...paikat)); // enintään VISA_MAX myös silloin, kun ensimmäinen on visakysymys
+    tila.visaKaytetyt.add(alkuVisa.id);
+    out.push(visaKysymys(tila, alkuVisa));
+  }
   kaava.forEach((t, i) => {
+    if (alkuVisa && i === 0) return;
     if (paikat.has(i)) {
       const v = teeVisaKysymys(tila, t);
       if (v) { out.push(v); return; }
@@ -595,9 +602,12 @@ export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA): K
 
 export const VISA_MAX = 3;
 
-/** Teeman visakysymykset. Yleistieto: kaikki paitsi pelkästään seurakohtaiset; muut: oma slug teemat-listassa. */
+/** Kausiteemat (Joulu): kysymykset vain omassa teemassa, ei Yleistiedossa (Päivän Kumpi?, Putki). */
+const KAUSITEEMAT = new Set(PERUSTEEMAT.filter((t) => t.kausi).map((t) => t.slug));
+
+/** Teeman visakysymykset. Yleistieto: kaikki paitsi pelkästään seura- tai kausikohtaiset; muut: oma slug teemat-listassa. */
 export function teemanVisat(data: KumpiData, teema: Teema): KVisa[] {
-  if (teema.slug === "yleistieto") return data.visat.filter((v) => v.teemat.some((t) => !t.startsWith("seura-")));
+  if (teema.slug === "yleistieto") return data.visat.filter((v) => v.teemat.some((t) => !t.startsWith("seura-") && !KAUSITEEMAT.has(t)));
   return data.visat.filter((v) => v.teemat.includes(teema.slug));
 }
 
@@ -615,6 +625,10 @@ function teeVisaKysymys(tila: KierrosTila, tavoite: Vaikeus): KumpiKysymys | nul
   const lista = sopivat.length ? sopivat : vapaat;
   const v = lista[Math.floor(tila.visaRng() * lista.length)];
   tila.visaKaytetyt.add(v.id);
+  return visaKysymys(tila, v);
+}
+
+function visaKysymys(tila: KierrosTila, v: KVisa): KumpiKysymys {
   const oikeaEnsin = tila.visaRng() < 0.5;
   const o: Vaihtoehto = { id: `${v.id}-o`, nimi: v.oikea, lyhyt: v.oikea, kuva: null, arvo: v.oikeaFakta ?? "" };
   const w: Vaihtoehto = { id: `${v.id}-v`, nimi: v.vaara, lyhyt: v.vaara, kuva: null, arvo: v.vaaraFakta ?? "" };
