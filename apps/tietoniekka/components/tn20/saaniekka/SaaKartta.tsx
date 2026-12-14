@@ -52,9 +52,10 @@ export default function SaaKartta({ asemat, tieto, valitse, lukittu }: {
             disabled={lukittu} aria-label={t.label} onClick={() => valitse(a)}
             style={{
               left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%`,
-              /* KORTTISÄÄNTÖ: nimi ≤ 0,56 em/merkki (Barlow 700), toinen rivi ≤ 0,52 em/merkki (500). */
-              "--n": `${Math.min(leveys >= 440 ? 16 : 15, (lw - 10) / (a.n.length * 0.56)).toFixed(1)}px`,
-              "--t": `${Math.min(lukittu ? 15 : 12.5, (lw - 8) / (t.rivi2.length * 0.52)).toFixed(1)}px`, "--i": i,
+              /* KORTTISÄÄNTÖ: nimi ≤ 0,56 em/merkki (Barlow 700), toinen rivi ≤ 0,52 em/merkki (500). Pohja 12 px:
+                 pisin nimi Strömmingsbådan on 6,6 em = 79 px, kapein lappu 98 px (mitattu WebKitillä kaikki 191 asemaa). */
+              "--n": `${Math.max(12, Math.min(leveys >= 440 ? 16 : 15, (lw - 10) / (a.n.length * 0.56))).toFixed(1)}px`,
+              "--t": `${Math.max(12, Math.min(lukittu ? 15 : 12.5, (lw - 8) / (t.rivi2.length * 0.52))).toFixed(1)}px`, "--i": i,
             } as CSSProperties}
           >
             <span className="sn-lappu-n">{a.n}</span>
