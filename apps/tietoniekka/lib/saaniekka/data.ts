@@ -8,7 +8,7 @@
 import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
-  edellinen, havaintohetki, helsinginPvm, historiaksi, jarjestys, julkaisuhetki, lueHavainnot, lukema, muodosta, siirra, SN_SIVU, uusinPvm,
+  edellinen, havaintohetki, helsinginPvm, historiaksi, jarjestys, julkaisuhetki, lueHavainnot, lukema, muodosta, siirra, SN_SIVU, tunnus, uusinPvm,
   type Havainnot, type Historia, type Kierros, type Slotti,
 } from "./saa";
 
@@ -97,7 +97,7 @@ async function lataa(pvm: string, slotti: Slotti): Promise<Kierros> {
   return laskettu(pvm, slotti);
 }
 /* Tallennettu kierros ei muutu, joten tunnin välimuisti riittää; laskettu on muistissa oman avaimensa alla. */
-const valimuisti = unstable_cache(lataa, ["saaniekka-kierros-v1"], { revalidate: 3600 });
+const valimuisti = unstable_cache(lataa, ["saaniekka-kierros-v2"], { revalidate: 3600 });
 
 /** Vuoron uusin julkaistu kierros; jos sitä ei saada, edellisen päivän sama vuoro. */
 async function uusin(ms: number, slotti: Slotti): Promise<Kierros | null> {
@@ -114,13 +114,20 @@ export async function saaniekkaKierrokset(ms = Date.now()): Promise<Kierros[]> {
   return k.filter((x): x is Kierros => !!x).sort((a, b) => b.havaittu.localeCompare(a.havaittu));
 }
 
+/** Haastelinkin kierros. Vanha luetaan vain taulusta: osoitteesta ei voi tilata uusien kierrosten tekoa. */
+export async function haasteKierros(pvm: string, slotti: Slotti, ms = Date.now()): Promise<Kierros | null> {
+  const sb = anonAsiakas();
+  if (!sb || julkaisuhetki(pvm, slotti) > ms) return null;
+  return lueKierros(sb, pvm, slotti).catch(() => null);
+}
+
 /** Etusivun kortti: uusimman kierroksen ensimmäisen tehtävän kärkilukema ilman aseman nimeä. null = peliä ei voi nyt pelata. */
-export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; lukema: string | null; kysymykset: string[] } | null> {
+export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; lukema: string | null; kysymykset: string[] } | null> {
   const [k] = await saaniekkaKierrokset(ms);
   if (!k) return null;
   const t = k.tehtavat[0], kk = Number(helsinginPvm(ms).slice(5, 7));
   return {
-    href: SN_SIVU, lukema: lukema(t.laji, jarjestys(t)[0].v),
+    href: SN_SIVU, tunnus: tunnus(k), lukema: lukema(t.laji, jarjestys(t)[0].v),
     kysymykset: ["Missä oli kylmintä?", "Missä tuuli kovimmin?", kk >= 11 || kk <= 4 ? "Missä on eniten lunta?" : "Missä satoi eniten?"],
   };
 }

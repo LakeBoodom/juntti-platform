@@ -6,17 +6,23 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
-import { seuraavatPelit } from "@/lib/pelimuodot";
-import { tulosjakoteksti } from "@/lib/korttinimi";
+import { KaveriRivi } from "@/components/tn20/kaveri/Kaveri";
+import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
+import type { KaverinTulos } from "@/lib/kaveri";
+import { seuraavatPelit, type Pelimuoto } from "@/lib/pelimuodot";
+import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import {
-  aikarivi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
+  aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros,
 } from "@/lib/saaniekka/saa";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
-/** v = valittu asema tehtävittäin, h = tehtävät joissa vihje, i = näytettävä tehtävä (6 = tulos), u = uusinta. */
-type Tila = { v: string[]; h: number[]; i: number; u: boolean };
+/** v = valittu asema tehtävittäin, h = tehtävät joissa vihje, i = näytettävä tehtävä (6 = tulos), u = uusinta.
+ *  e = ensimmäinen kierros uusinnan aikana ja jälkeen: se on virallinen tulos, koska uusinnassa vastaukset on jo nähty.
+ *  p = virallinen pistemäärä, kun kierros on pelattu (etusivun kortti lukee sen). */
+type Yritys = { v: string[]; h: number[] };
+type Tila = Yritys & { i: number; u: boolean; e?: Yritys; p?: number };
 const TYHJA: Tila = { v: [], h: [], i: 0, u: false };
 const MUISTI = "tn_saaniekka";
 
@@ -29,14 +35,33 @@ function lueMuisti(kierrokset: Kierros[]): Record<string, Tila> {
       if (!t || !Array.isArray(t.v) || !Array.isArray(t.h) || t.v.length > 6) continue;
       if (!t.v.every((id, i) => k.tehtavat[i].asemat.some((a) => a.id === id))) continue;
       if (!(t.i >= 0 && t.i <= t.v.length) || t.i < t.v.length - 1) continue;
-      out[tunnus(k)] = { v: t.v, h: t.h, i: t.i, u: !!t.u };
+      const e = t.e && Array.isArray(t.e.v) && Array.isArray(t.e.h) && t.e.v.length === 6 && t.e.v.every((id, i) => k.tehtavat[i].asemat.some((a) => a.id === id)) ? { v: t.e.v, h: t.e.h } : undefined;
+      out[tunnus(k)] = { v: t.v, h: t.h, i: t.i, u: !!t.u, e, p: typeof t.p === "number" ? t.p : undefined };
     }
   } catch { /* yksityinen selaus */ }
   return out;
 }
+/** Muut kierrokset säilyvät (haastelinkki voi avata vanhan); enintään 12 uusinta. */
+function kirjoitaMuisti(avain: string, tila: Tila) {
+  try {
+    const m = { ...(JSON.parse(localStorage.getItem(MUISTI) ?? "{}") as Record<string, Tila>), [avain]: tila };
+    const pidetaan = Object.keys(m).filter((a) => a !== avain).sort().slice(-11).concat(avain);
+    localStorage.setItem(MUISTI, JSON.stringify(Object.fromEntries(pidetaan.map((a) => [a, m[a]]))));
+  } catch { /* yksityinen selaus */ }
+}
+const laskeTulokset = (k: Kierros, y: Yritys) => y.v.map((id, i) => {
+  const teht = k.tehtavat[i], a = teht.asemat.find((x) => x.id === id)!;
+  return { teht, a, sija: sija(teht, a), vihje: y.h.includes(i), p: pisteet(teht, a, y.h.includes(i)) };
+});
+const summaa = (r: Array<{ p: number }>) => r.reduce((s, x) => s + x.p, 0);
+/** Luonnon pelit, mutta ensin toinen päivittäinen karttapeli (Heikki 14.12.2026). */
+const MIKA_MAA: Pelimuoto = { slug: "mika-maa", nimi: "Mikä maa?", ikoni: "kartta", kuvaus: "Tunnista maa vihjeistä ja siluetista.", href: "/peli/mika-maa", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/mika-maa/tunnus.webp" } };
+const SEURAAVAT = [MIKA_MAA, ...seuraavatPelit("saaniekka", "luonto", 2)];
 const kierroksenNimi = (k: Kierros) => `${slottiNimi(k.slotti)} ${lyhytPvm(k.pvm)} klo ${tunti(k.slotti)}`;
 
-export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Kierros[]; tanaan: string }) {
+export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
+  kierrokset: Kierros[]; tanaan: string; /** Haastelinkin tulos; koskee ensimmäistä kierrosta. */ kaveri: KaverinTulos | null;
+}) {
   const [auki, setAuki] = useState(0);
   const [tilat, setTilat] = useState<Record<string, Tila>>({});
   const k = kierrokset[auki];
@@ -46,16 +71,12 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
 
   useEffect(() => setTilat(lueMuisti(kierrokset)), [kierrokset]);
   const paivita = (uusi: Tila) => {
-    const m = { ...tilat, [tunnus(k)]: uusi };
-    setTilat(m);
-    try { localStorage.setItem(MUISTI, JSON.stringify(m)); } catch { /* yksityinen selaus */ }
+    setTilat({ ...tilat, [tunnus(k)]: uusi });
+    kirjoitaMuisti(tunnus(k), uusi);
   };
 
-  const tulokset = useMemo(() => t.v.map((id, i) => {
-    const teht = k.tehtavat[i], a = teht.asemat.find((x) => x.id === id)!;
-    return { teht, a, sija: sija(teht, a), vihje: t.h.includes(i), p: pisteet(teht, a, t.h.includes(i)) };
-  }), [k, t]);
-  const summa = tulokset.reduce((s, r) => s + r.p, 0);
+  const tulokset = useMemo(() => laskeTulokset(k, t), [k, t]);
+  const summa = summaa(tulokset);
   const osumia = tulokset.filter((r) => r.sija === 1).length;
 
   /* Vaihto tehtävästä toiseen: sivu ylös ja fokus kysymykseen. */
@@ -63,14 +84,19 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
 
   if (t.i >= 6) {
     const toinen = kierrokset.findIndex((_, i) => i !== auki);
+    const viralliset = t.e ? laskeTulokset(k, t.e) : tulokset, tulos = summaa(viralliset);
+    const haastaja = auki === 0 ? kaveri : null;
     return (
       <div className="sn" data-iho="tumma">
         <Pelipalkki iho="tumma" peli={SN_NIMI} koti={SN_KOTI} />
+        <main>
         <PeliTulos
-          luku={summa} yksikko={`/ ${SN_MAX} p`} tasonimi={tasonimi(summa)} lause={`${kierroksenNimi(k)} · Täysosumia ${osumia} / 6`}
+          luku={tulos} yksikko={`/ ${SN_MAX} p`} tasonimi={tasonimi(tulos)}
+          lause={<>{kierroksenNimi(k)} · Täysosumia {viralliset.filter((r) => r.sija === 1).length} / 6{t.e && <span className="sn-uusinta">Uusinnassa {summa} p</span>}</>}
+          vertailu={haastaja ? { oma: { luku: String(tulos), lyhyt: String(tulos), arvo: tulos }, kaveri: haastaja } : null}
           lisa={
             <ol className="sn-rivit" aria-label="Tehtävät">
-              {tulokset.map((r) => (
+              {viralliset.map((r) => (
                 <li key={r.teht.laji}>
                   <span><b>{LAJIT[r.teht.laji].otsikko}</b><span>{[r.a.n, `${r.sija}. sija`, r.vihje && "vihje"].filter(Boolean).join(" · ")}</span></span>
                   <strong>{r.p} p</strong>
@@ -78,16 +104,17 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
               ))}
             </ol>
           }
-          jako={{ teksti: tulosjakoteksti(`${SN_NIMI} ${lyhytPvm(k.pvm)}`, `sain ${summa}/${SN_MAX} pistettä`), url: typeof location === "undefined" ? null : `${location.origin}${SN_SIVU}`, natiiviOtsikko: SN_NIMI }}
+          jako={{ teksti: haastaja ? vastahaasteteksti(String(tulos), haastaja.lyhyt) : tulosjakoteksti(`${SN_NIMI} ${lyhytPvm(k.pvm)}`, `sain ${tulos}/${SN_MAX} pistettä`), url: typeof location === "undefined" ? null : `${location.origin}${SN_SIVU}?kierros=${tunnus(k)}&tulos=${tulos}`, natiiviOtsikko: SN_NIMI }}
           toiminnotEnsin
           toiminnot={[
             ...(toinen >= 0 ? [{ teksti: `Pelaa ${kierrokset[toinen].slotti}kierros ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
-            { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true }); alkuun(); } },
+            { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
             { teksti: SN_KOTI.nimi, href: SN_KOTI.href },
           ]}
           jalki={<Lisatiedot />}
-          seuraavat={seuraavatPelit("saaniekka", "luonto")}
+          seuraavat={SEURAAVAT}
         />
+        </main>
       </div>
     );
   }
@@ -101,24 +128,32 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
   const valitse = (a: Asema) => {
     if (vastattu) return;
     paivita({ ...t, v: [...t.v, a.id] });
-    requestAnimationFrame(() => jatko.current?.focus());
+    /* Vastaus, lukemat ja jatkonappi samaan näkymään: jos nappi jää ruudun alle, kartan yläreuna vieritetään ylös. */
+    requestAnimationFrame(() => {
+      const nappi = jatko.current;
+      if (!nappi) return;
+      nappi.focus({ preventScroll: true });
+      if (nappi.getBoundingClientRect().bottom > window.innerHeight)
+        document.querySelector(".sn-kartta")?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
   };
   const eteenpain = () => {
     if (t.i === 5) {
       void kirjaaPelimuotoPeli({ pelimuoto: "saaniekka", avain: tunnus(k), taso: `${t.u ? "uusinta" : "ensi"}/${t.h.length}`, oikein: osumia, yhteensa: 6, pisteet: summa });
       if (k.pvm === tanaan) kirjaaPelattuTanaan("saaniekka");
     }
-    paivita({ ...t, i: t.i + 1 });
+    paivita({ ...t, i: t.i + 1, p: t.p ?? (t.i === 5 ? summa : undefined) });
     alkuun();
   };
   const tieto = (a: Asema): Lapputieto => {
-    if (!vastattu) return { tila: !vihje ? "valittavissa" : ehdokkaat.includes(a) ? "ehdokas" : "himmea", rivi2: a.t, label: a.nimi };
+    if (!vastattu) return { tila: !vihje ? "valittavissa" : ehdokkaat.includes(a) ? "ehdokas" : "himmea", rivi2: a.t, label: asemanNimi(a) };
     const l = lukema(teht.laji, a.v), oikea = sija(teht, a) === 1, oma = a.id === tulos.a.id;
     return {
       tila: oikea ? "oikea" : oma ? "oma" : "muu", rivi2: `${oikea ? "✓ " : oma ? "● " : ""}${l}`, ponnahda: oikea && oma,
-      label: `${a.nimi}, ${l}${oikea ? ", oikea vastaus" : ""}${oma ? ", valintasi" : ""}`,
+      label: `${asemanNimi(a)}, ${l}${oikea ? ", oikea vastaus" : ""}${oma ? ", valintasi" : ""}`,
     };
   };
+  const haasteAlku = !!kaveri && auki === 0 && !t.v.length; /* haastettu pelaa juuri tämän kierroksen: valitsin vasta sen jälkeen */
   const uutinen = vastattu ? saauutinen(teht) : null;
   const [karki, toinen] = jarjestys(teht), jaettu = karki.v === toinen.v; /* täysosuman lukema on jo tulosrivillä */
 
@@ -128,8 +163,8 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
       <main className="sn-main">
         <h1 className="pk-sr">{SN_NIMI}</h1>
         <div className="sn-yla">
-          {kierrokset.length > 1 && (
-            <div className="sn-valitsin" role="group" aria-label="Kierros">
+          {haasteAlku ? <KaveriRivi kaveri={kaveri!} className="sn-kaveri" /> : kierrokset.length > 1 && (
+            <div className="sn-valitsin" data-kesken={t.v.length > 0 || undefined} role="group" aria-label="Kierros">
               {kierrokset.map((x, i) => (
                 <button key={tunnus(x)} type="button" aria-pressed={i === auki} onClick={() => setAuki(i)}>{kierroksenNimi(x)}</button>
               ))}
@@ -145,7 +180,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
               <section className="sn-kortti sn-tulos">
                 <b>{tulos.sija === 1 ? "Täysosuma!" : `${tulos.sija}. sija`}</b>
                 <strong>+{tulos.p} p</strong>
-                <span>{tulos.a.nimi} · {lukema(teht.laji, tulos.a.v)}</span>
+                <span>{asemanNimi(tulos.a)} · {lukema(teht.laji, tulos.a.v)}</span>
                 {tulos.sija > 1 && <span>Ero kärkeen {ero(teht.laji, Math.abs(tulos.a.v - karki.v))}</span>}
               </section>
             )}
@@ -171,18 +206,15 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
 
 function Lisatiedot() {
   return (
+    <>
+    <NainPelaat
+      kohdat={[
+        { merkki: "6", otsikko: "Kuusi karttaa", teksti: "Valitse joka kartalta asema, jolla oli kysytty sään ääriarvo. Uusi kierros joka päivä klo 5.30 ja 18.30." },
+        { merkki: "100", otsikko: "Pisteet lukemasta", teksti: "Paras asema tuo 100 pistettä ja heikoin 0. Mitä lähempänä kärkeä lukema oli, sitä enemmän pisteitä." },
+        { merkki: `−${VIHJE_HINTA}`, otsikko: "Vihje", teksti: `Vihje näyttää kolme parasta asemaa ja maksaa ${VIHJE_HINTA} pistettä.` },
+      ]}
+    />
     <div className="pk-ohjeet">
-      <details className="pk-ohje">
-        <summary>Säännöt <span aria-hidden="true">+</span></summary>
-        <div className="pk-ohje-sisalto">
-          <ul>
-            <li>Kierroksessa on kuusi karttaa. Valitse joka kartalta asema, jolla oli kysytty sään ääriarvo.</li>
-            <li>Paras asema tuo 100 pistettä ja heikoin 0. Muut saavat pisteitä sen mukaan, miten lähellä kärkeä niiden lukema oli.</li>
-            <li>Vihje näyttää kolme parasta asemaa ja maksaa {VIHJE_HINTA} pistettä.</li>
-            <li>Uusi kierros julkaistaan joka päivä klo 5.30 ja 18.30.</li>
-          </ul>
-        </div>
-      </details>
       <details className="pk-ohje">
         <summary>Havaintolähteet <span aria-hidden="true">+</span></summary>
         <div className="pk-ohje-sisalto">
@@ -192,5 +224,6 @@ function Lisatiedot() {
         </div>
       </details>
     </div>
+    </>
   );
 }

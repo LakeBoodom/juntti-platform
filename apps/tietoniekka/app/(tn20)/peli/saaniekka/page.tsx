@@ -6,8 +6,9 @@ import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
-import { saaniekkaKierrokset, snEsikatselu } from "@/lib/saaniekka/data";
-import { helsinginPvm, helsinki, SN_KOTI, SN_NIMI, SN_SIVU } from "@/lib/saaniekka/saa";
+import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
+import { haasteKierros, saaniekkaKierrokset, snEsikatselu } from "@/lib/saaniekka/data";
+import { helsinginPvm, helsinki, lueTunnus, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU, tunnus } from "@/lib/saaniekka/saa";
 import SaaniekkaClient from "@/components/tn20/saaniekka/SaaniekkaClient";
 import "./saaniekka.css";
 
@@ -27,18 +28,26 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     title: "Sääniekka – päivän sää kartalla | Tietoniekka",
     description: KUVAUS,
     alternates: { canonical: SN_SIVU },
-    ...jakoMeta({ ...esikatselu({ nimi: SN_NIMI, muoto: "saaniekka" }), url: jakoOsoite(SN_SIVU, await searchParams, []), kuva: "/og/sivu/saaniekka" }),
+    ...jakoMeta({ ...esikatselu({ nimi: SN_NIMI, muoto: "saaniekka" }), url: jakoOsoite(SN_SIVU, await searchParams, ["kierros", "tulos"]), kuva: "/og/sivu/saaniekka" }),
   };
 }
 
 export default async function SaaniekkaSivu({ searchParams }: Props) {
-  const ms = hetki((await searchParams).nyt);
-  const kierrokset = await saaniekkaKierrokset(ms);
+  const sp = await searchParams, ms = hetki(sp.nyt);
+  const uusimmat = await saaniekkaKierrokset(ms);
+  /* Haastelinkki ?kierros=2026-12-14-aamu&tulos=418: sama kierros avautuu ensin, vaikka uudempi olisi jo julkaistu. */
+  const pyydetty = lueTunnus(sp.kierros);
+  const haaste = pyydetty ? uusimmat.find((k) => k.pvm === pyydetty[0] && k.slotti === pyydetty[1]) ?? (await haasteKierros(...pyydetty, ms)) : null;
+  const kierrokset = haaste ? [haaste, ...uusimmat.filter((k) => tunnus(k) !== tunnus(haaste))].slice(0, 2) : uusimmat;
+  const p = haaste && typeof sp.tulos === "string" && /^\d{1,3}$/.test(sp.tulos) ? Number(sp.tulos) : null;
+  const kaveri: KaverinTulos | null = p !== null && p <= SN_MAX
+    ? { otsikko: `Kaverisi sai ${p}/${SN_MAX} pistettä.`, rivi: haasterivi("Pelaa sama kierros", p === SN_MAX), luku: String(p), lyhyt: String(p), arvo: p }
+    : null;
   return (
     <>
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_SIVU, description: KUVAUS })} />
       {kierrokset.length ? (
-        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} />
+        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} />
       ) : (
         <div className="sn" data-iho="tumma">
           <main className="sn-main">

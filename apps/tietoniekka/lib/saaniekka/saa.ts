@@ -218,7 +218,7 @@ export function lukema(laji: Laji, v: number): string {
 }
 export function ero(laji: Laji, d: number): string {
   if (laji === "nakyvyys") return km(d);
-  if (laji === "kylmin" || laji === "lampimin") return `${luku(d)} astetta`;
+  if (laji === "kylmin" || laji === "lampimin") return `${luku(d, 1, 1)} astetta`;
   return `${luku(d)} ${laji === "kosteus" ? "prosenttiyksikköä" : YKS[laji]}`;
 }
 export const kysymys = (t: Tehtava) => LAJIT[t.laji].kysymys[t.rajattu ? 1 : 0];
@@ -236,25 +236,36 @@ export function aikarivi(k: Pick<Kierros, "pvm" | "slotti">, laji: Laji, tanaan:
 }
 
 /** Sääuutinen vastauksen jälkeen: vain kuusikon mitatuista lukemista, ei väitteitä koko maasta. */
+/** Aseman nimi lauseessa: "Kevojärvi", "Kuusamo lentoasema". Toinen rivi pienellä = aseman laji, isolla = kunta. */
+export const lyhytNimi = (a: Pick<Asema, "n" | "t">) => (/^\p{Ll}/u.test(a.t) ? `${a.n} ${a.t}` : a.n);
+/** Aseman nimi yksinään: "Kevojärvi, Utsjoki", "Kuusamo lentoasema". Ilmatieteen laitoksen nimi on "Utsjoki Kevo Kevojärvi". */
+export const asemanNimi = (a: Pick<Asema, "n" | "t">) => (/^\p{Ll}/u.test(a.t) ? `${a.n} ${a.t}` : `${a.n}, ${a.t}`);
+
+/** Haastelinkin kierros: "2026-12-14-aamu" → [pvm, slotti]. */
+export function lueTunnus(s: unknown): [string, Slotti] | null {
+  const m = typeof s === "string" ? s.match(/^(\d{4}-\d{2}-\d{2})-(aamu|ilta)$/) : null;
+  return m && !Number.isNaN(Date.parse(m[1])) ? [m[1], m[2] as Slotti] : null;
+}
+
 export function saauutinen(t: Tehtava): { otsikko: string; teksti: string } {
   const j = jarjestys(t);
   const [a, b] = j, z = j[5];
   const karjessa = j.filter((x) => x.v === a.v);
   const vali = ero(t.laji, Math.abs(a.v - z.v));
   const toiseen = ero(t.laji, Math.abs(a.v - b.v));
-  if (karjessa.length > 1) return { otsikko: karjessa.map((x) => x.nimi).join(" ja "), teksti: `Kummallakin asemalla mitattiin sama lukema, ${lukema(t.laji, a.v)}.` };
-  const otsikko = `${a.nimi} · ${lukema(t.laji, a.v)}`;
+  if (karjessa.length > 1) return { otsikko: karjessa.map(asemanNimi).join(" ja "), teksti: `Kummallakin asemalla mitattiin sama lukema, ${lukema(t.laji, a.v)}.` };
+  const otsikko = `${asemanNimi(a)} · ${lukema(t.laji, a.v)}`;
   const L = (x: Asema) => lukema(t.laji, x.v);
   switch (t.laji) {
-    case "kylmin": return { otsikko, teksti: `Kuusikon lämpimimmällä asemalla (${z.nimi}) oli ${L(z)}. Eroa oli ${vali}.` };
-    case "lampimin": return { otsikko, teksti: `Kuusikon kylmimmällä asemalla (${z.nimi}) oli ${L(z)}. Eroa oli ${vali}.` };
-    case "puuska": return { otsikko, teksti: `Puuska oli ${toiseen} voimakkaampi kuin toiseksi tulleella asemalla (${b.nimi}).` };
-    case "tyyni": return { otsikko, teksti: `Kuusikon kovin keskituuli oli ${L(z)} (${z.nimi}).` };
-    case "sade": return { otsikko, teksti: `Kuudesta asemasta ${j.filter((x) => x.v > 0).length} sai sadetta. Toiseksi eniten satoi asemalla ${b.nimi}, ${L(b)}.` };
-    case "lumi": return { otsikko, teksti: `Toisena oli ${b.nimi}, jossa lunta oli ${toiseen} vähemmän. Kuusikon vähälumisimmalla asemalla oli ${L(z)}.` };
-    case "kosteus": return { otsikko, teksti: `Kosteinta oli asemalla ${z.nimi}, ${L(z)}.` };
-    case "paine": return { otsikko, teksti: `Matalin ilmanpaine oli ${L(z)} (${z.nimi}). Eroa oli ${vali}.` };
-    case "nakyvyys": return { otsikko, teksti: z.v >= NAKYVYYS_KATTO ? `Asemalla ${z.nimi} näkyi yli 20 kilometrin päähän.` : `Kuusikon paras näkyvyys oli ${L(z)} (${z.nimi}).` };
+    case "kylmin": return { otsikko, teksti: `Kuusikon lämpimimmällä asemalla (${lyhytNimi(z)}) oli ${L(z)}. Eroa oli ${vali}.` };
+    case "lampimin": return { otsikko, teksti: `Kuusikon kylmimmällä asemalla (${lyhytNimi(z)}) oli ${L(z)}. Eroa oli ${vali}.` };
+    case "puuska": return { otsikko, teksti: `Puuska oli ${toiseen} voimakkaampi kuin toiseksi tulleella asemalla (${lyhytNimi(b)}).` };
+    case "tyyni": return { otsikko, teksti: `Kuusikon kovin keskituuli oli ${L(z)} (${lyhytNimi(z)}).` };
+    case "sade": return { otsikko, teksti: `Kuudesta asemasta ${j.filter((x) => x.v > 0).length} sai sadetta. Toiseksi eniten satoi asemalla ${lyhytNimi(b)}, ${L(b)}.` };
+    case "lumi": return { otsikko, teksti: `Toisena oli ${lyhytNimi(b)}, jossa lunta oli ${toiseen} vähemmän. Kuusikon vähälumisimmalla asemalla oli ${L(z)}.` };
+    case "kosteus": return { otsikko, teksti: `Kosteinta oli asemalla ${lyhytNimi(z)}, ${L(z)}.` };
+    case "paine": return { otsikko, teksti: `Matalin ilmanpaine oli ${L(z)} (${lyhytNimi(z)}). Eroa oli ${vali}.` };
+    case "nakyvyys": return { otsikko, teksti: z.v >= NAKYVYYS_KATTO ? `Asemalla ${lyhytNimi(z)} näkyi yli 20 kilometrin päähän.` : `Kuusikon paras näkyvyys oli ${L(z)} (${lyhytNimi(z)}).` };
   }
 }
 

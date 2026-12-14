@@ -1,6 +1,8 @@
 // SÄÄNIEKKA etusivulla (CD B1 ja B3, Heikki 14.12.2026): Päivän pelit -osion kortti Synttärien paikalla ja pelikortin
 // kuvitus. Lukema on uusimman julkaistun kierroksen ensimmäisen tehtävän kärki ilman aseman nimeä (nimi paljastaisi
 // vastauksen); ilman kierrosta lappu jää pois. Kohdistin ja pisteet ovat koristetta kiinteissä paikoissa.
+import SaaTila from "./SaaTila";
+
 /* eslint-disable @next/next/no-img-element */
 const PISTEET = [[170.9, 101.9], [188.7, 266.4], [210.8, 35.2], [213.3, 99.5], [228.7, 69.9], [242.9, 111.1]];
 
@@ -29,19 +31,19 @@ export function SaaSuomi({ kohdistin = false, lukema = null }: { kohdistin?: boo
   );
 }
 
-export type SaaKorttiData = { href: string; lukema: string | null; kysymykset: string[] };
+export type SaaKorttiData = { href: string; tunnus: string; lukema: string | null; kysymykset: string[] };
 
-export default function SaaniekkaKortti({ href, lukema, kysymykset }: SaaKorttiData) {
+export default function SaaniekkaKortti({ href, tunnus, lukema, kysymykset }: SaaKorttiData) {
   return (
     <a className="tn-es-synt tn-es-saa" href={href} data-tn-entry="etusivu:saaniekka">
       <span className="tn-es-synt-kuva"><SaaSuomi kohdistin lukema={lukema} /></span>
       <span className="tn-es-synt-teksti">
         <span className="tn-es-synt-yla">
-          <span className="tn-es-kicker">Uusi peli · Päivän sää</span>
+          <span className="tn-es-kicker"><SaaTila tunnus={tunnus} osa="kicker" /></span>
           <span className="tn-es-saa-h">Onko säätieto hallussasi?</span>
           <span className="tn-es-saa-lista">{kysymykset.map((k) => <span key={k}>{k}</span>)}</span>
         </span>
-        <span className="tn-es-nappi tn-es-synt-nappi">Pelaa päivän sää</span>
+        <span className="tn-es-nappi tn-es-synt-nappi"><SaaTila tunnus={tunnus} osa="nappi" /></span>
       </span>
     </a>
   );

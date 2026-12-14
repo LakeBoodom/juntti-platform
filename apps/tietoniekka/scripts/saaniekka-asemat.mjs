@@ -29,7 +29,7 @@ const KASIN = {
   "Savonlinna Punkaharju Laukansaari": ["Punkaharju", "Savonlinna"],
   "Kankaanpää Niinisalo lentokenttä": ["Niinisalo", "Kankaanpää"],
   "Salo Kiikala lentokenttä": ["Kiikala", "Salo"],
-  "Kemi I majakka": ["Kemi I", "majakka"],
+  "Kemi I majakka": ["Kemin majakka", "Kemi"],
   "Kokkola-Pietarsaari lentoasema": ["Kruunupyy", "lentoasema"],
   "Tampere-Pirkkala lentoasema": ["Pirkkala", "lentoasema"],
 };
