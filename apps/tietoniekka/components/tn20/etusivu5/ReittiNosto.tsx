@@ -11,6 +11,9 @@ export default function ReittiNosto({ slug, nimi, href, reitti, kuva, juna }: No
         <span className="tn-es-rtn-kuva">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {kuva && <img src={kuva} width={640} height={290} alt="" loading="lazy" decoding="async" />}
+          {/* 4:3-kartta tabletin kaksipalstaiseen korttiin; piilossa oleva lazy-kuva ei lataudu. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {kuva && <img className="tn-es-rtn-iso" src={kuva.replace("/nosto?", "/hub?")} width={640} height={480} alt="" loading="lazy" decoding="async" />}
           {juna && (
             <span className="tn-pk tn-pk--jbn" aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}

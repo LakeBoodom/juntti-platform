@@ -292,6 +292,7 @@
 @media (hover: hover) { .tn20 a.tn-es-rtn:hover { transform: translateY(-2px); } }
 .tn20 .tn-es-rtn-kuva { position: relative; display: block; aspect-ratio: 640 / 290; overflow: hidden; background: #FFFFFF; container: pk / size; }
 .tn20 .tn-es-rtn-kuva > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .tn-es-rtn-kuva > img.tn-es-rtn-iso { display: none; }
 .tn20 .tn-es-rtn-teksti { flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px 20px; }
 .tn20 .tn-es-rtn-ots { container: rtno / inline-size; display: flex; flex-direction: column; gap: 6px; }
 .tn20 .tn-es-rtn-nimi {
@@ -311,9 +312,16 @@
   .tn20 .tn-es-rtn-nappi { flex: none; align-self: center; }
 }
 @container rtn (min-width: 640px) {
-  .tn20 .tn-es-rtn { min-height: 380px; }
+  /* Tabletti: kartta 4:3 vasemmalla, teksti oikealla, jotta korkeus ei kasva yli muiden nostojen (380 px). */
+  .tn20 .tn-es-rtn { min-height: 0; flex-direction: row; }
+  .tn20 .tn-es-rtn-kuva { flex: 0 0 50%; aspect-ratio: 4 / 3; align-self: stretch; }
+  .tn20 .tn-es-rtn-kuva > img { display: none; }
+  .tn20 .tn-es-rtn-kuva > img.tn-es-rtn-iso { display: block; }
   .tn20 .tn-es-rtn-nimi { font-size: min(56px, calc(100cqi / 8.4)); }
-  .tn20 .tn-es-rtn-teksti { padding: 22px 40px; }
+  .tn20 .tn-es-rtn-reitti { font-size: min(28px, calc(100cqi / 14.5)); }
+  .tn20 .tn-es-rtn-teksti { flex-direction: column; align-items: stretch; justify-content: center; gap: 20px; padding: 22px 32px; }
+  .tn20 .tn-es-rtn-ots { flex: none; }
+  .tn20 .tn-es-rtn-nappi { align-self: flex-start; }
   .tn20 .tn-es-rtn-nappi { min-height: 52px; padding: 0 26px; font-size: 16px; }
 }
 
