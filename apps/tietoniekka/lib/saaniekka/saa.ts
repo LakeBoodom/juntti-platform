@@ -11,9 +11,7 @@
 
 import asemaAineisto from "./asemat.json";
 
-export const SN_NIMI = "Sääniekka";
-export const SN_SIVU = "/peli/saaniekka";
-export const SN_KOTI = { href: "/#tn-es-pp-h", nimi: "Päivän pelit" };
+export { SN_KOTI, SN_NIMI, SN_SIVU } from "./nimet";
 export const SN_MAX = 600;
 export const VIHJE_HINTA = 15;
 export const TASOT = [{ raja: 520, nimi: "Sääniekka!" }, { raja: 420, nimi: "Hyvä sääsilmä" }, { raja: 0, nimi: "Kierros pelattu" }];
@@ -62,8 +60,9 @@ export const lyhytPvm = (iso: string) => { const [, k, p] = iso.split("-").map(N
 export const slottiNimi = (s: Slotti) => (s === "aamu" ? "Aamu" : "Ilta");
 
 /* ── Havainnot ──────────────────────────────────────────────────────────────────────────────────────────── */
-type AsemaTieto = { nimi: string; n: string; t: string; x: number; y: number };
-const ASEMAT = asemaAineisto as Record<string, AsemaTieto>;
+/** n ja t = nimilapun rivit, k = kunta. */
+export type AsemaTieto = { nimi: string; n: string; t: string; x: number; y: number; k: string };
+export const ASEMAT = asemaAineisto as Record<string, AsemaTieto>;
 const KENTAT = ["t2m", "ws_10min", "wg_10min", "rh", "r_1h", "snow_aws", "p_sea", "vis"] as const;
 type Kentta = (typeof KENTAT)[number];
 export type Havainnot = Array<{ id: string } & Record<Kentta, number | null>>;
@@ -77,6 +76,12 @@ export const MIN_ASEMIA = 100;
 
 /** Ilmatieteen laitoksen multipointcoverage-vastaus → havainnot. Nimiavaruuden etuliitteellä ei ole väliä. */
 export function lueHavainnot(xml: string, hetkiMs: number): Havainnot {
+  const out: Havainnot = lueRivit(xml).filter((r) => r.ms === hetkiMs).map(({ ms: _, ...h }) => h);
+  if (out.length < MIN_ASEMIA) throw new Error(`Liian vähän asemia: ${out.length}`);
+  return out;
+}
+/** Kaikki havainnot aikoineen (Eilen Suomessa: koko vuorokausi 10 minuutin välein). Puuttuva kenttä = null. */
+export function lueRivit(xml: string): Array<Havainnot[number] & { ms: number }> {
   const osa = (tagi: string) => xml.match(new RegExp(`<(?:[\\w.-]+:)?${tagi}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?${tagi}>`))?.[1]?.trim();
   const rivit = (t: string | undefined) => (t ? t.split(/\s*\n\s*/) : []);
   const kentat = [...xml.matchAll(/<(?:[\w.-]+:)?field\s[^>]*?name="([^"]+)"/g)].map((m) => m[1]);
@@ -87,20 +92,19 @@ export function lueHavainnot(xml: string, hetkiMs: number): Havainnot {
   const sijainnit = rivit(osa("positions"));
   const arvot = rivit(osa("doubleOrNilReasonTupleList"));
   if (!sijainnit.length || sijainnit.length !== arvot.length) throw new Error("Havaintoaineisto on vajaa");
-  const out: Havainnot = [];
+  const out: ReturnType<typeof lueRivit> = [];
   sijainnit.forEach((s, i) => {
     const [lat, lon, t] = s.split(/\s+/).map(Number);
     const id = pisteet.get(`${lat} ${lon}`);
-    if (!id || !ASEMAT[id] || t * 1000 !== hetkiMs) return;
+    if (!id || !ASEMAT[id]) return;
     const r = arvot[i].split(/\s+/).map(Number);
-    const h = { id } as Havainnot[number];
+    const h = { id, ms: t * 1000 } as (typeof out)[number];
     KENTAT.forEach((k, j) => {
       const v = idx[j] >= 0 ? r[idx[j]] : NaN;
       h[k] = Number.isFinite(v) && v >= RAJAT[k][0] && v <= RAJAT[k][1] ? (k === "vis" ? Math.min(v, NAKYVYYS_KATTO) : v) : null;
     });
     out.push(h);
   });
-  if (out.length < MIN_ASEMIA) throw new Error(`Liian vähän asemia: ${out.length}`);
   return out;
 }
 
@@ -139,7 +143,7 @@ function muodostaTehtava(laji: Laji, h: Havainnot, historia: Historia, kaytetyt:
   const L = LAJIT[laji];
   const kaikki: Asema[] = h
     .filter((r) => r[L.kentta] !== null)
-    .map((r) => ({ id: r.id, ...ASEMAT[r.id], v: r[L.kentta]! }))
+    .map((r) => ({ id: r.id, nimi: ASEMAT[r.id].nimi, n: ASEMAT[r.id].n, t: ASEMAT[r.id].t, x: ASEMAT[r.id].x, y: ASEMAT[r.id].y, v: r[L.kentta]! }))
     .sort((a, b) => L.suunta * (b.v - a.v) || a.nimi.localeCompare(b.nimi, "fi"));
   if (kaikki.length < 12) return null;
   const jaahylla = new Set(historia.slice(0, L.jaahy).flatMap((k) => k.filter((t) => t.laji === laji).map((t) => t.voittaja)));
@@ -209,7 +213,7 @@ export const vihjeAsemat = (t: Tehtava): Asema[] => { const k = new Set(jarjesty
 
 /* ── Tekstit ────────────────────────────────────────────────────────────────────────────────────────────── */
 const YKS: Record<Laji, string> = { kylmin: "°C", lampimin: "°C", puuska: "m/s", tyyni: "m/s", sade: "mm", lumi: "cm", kosteus: "%", paine: "hPa", nakyvyys: "m" };
-const luku = (n: number, d = 1, v = 0) => (n === 0 ? 0 : n).toLocaleString("fi-FI", { minimumFractionDigits: v, maximumFractionDigits: d }).replace("-", "−");
+export const luku = (n: number, d = 1, v = 0) => (n === 0 ? 0 : n).toLocaleString("fi-FI", { minimumFractionDigits: v, maximumFractionDigits: d }).replace("-", "−");
 function km(v: number) { return v < 1000 ? `${luku(v, 0)} m` : `${luku(v / 1000)} km`; }
 /** "−30,1 °C", "730 m", "yli 20 km". */
 export function lukema(laji: Laji, v: number): string {
@@ -235,11 +239,13 @@ export function aikarivi(k: Pick<Kierros, "pvm" | "slotti">, laji: Laji, tanaan:
   return `${pv} klo ${kello} · ${mita[laji]}`;
 }
 
-/** Sääuutinen vastauksen jälkeen: vain näiden kuuden aseman lukemista, ei väitteitä koko maasta. */
 /** Aseman nimi lauseessa: "Kevojärvi", "Kuusamo lentoasema". Toinen rivi pienellä = aseman laji, isolla = kunta. */
 export const lyhytNimi = (a: Pick<Asema, "n" | "t">) => (/^\p{Ll}/u.test(a.t) ? `${a.n} ${a.t}` : a.n);
 /** Aseman nimi yksinään: "Kevojärvi, Utsjoki", "Kuusamo lentoasema". Ilmatieteen laitoksen nimi on "Utsjoki Kevo Kevojärvi". */
 export const asemanNimi = (a: Pick<Asema, "n" | "t">) => (/^\p{Ll}/u.test(a.t) ? `${a.n} ${a.t}` : `${a.n}, ${a.t}`);
+
+/** Paikka kuntineen (Eilen Suomessa): "Tulppio, Savukoski", "Ivalo lentoasema, Inari", "Kuusamo lentoasema". */
+export const paikkaKuntineen = (a: Pick<AsemaTieto, "n" | "t" | "k">) => (a.n === a.k ? lyhytNimi(a) : `${lyhytNimi(a)}, ${a.k}`);
 
 /** Haastelinkin kierros: "2026-12-14-aamu" → [pvm, slotti]. */
 export function lueTunnus(s: unknown): [string, Slotti] | null {
@@ -247,6 +253,7 @@ export function lueTunnus(s: unknown): [string, Slotti] | null {
   return m && !Number.isNaN(Date.parse(m[1])) ? [m[1], m[2] as Slotti] : null;
 }
 
+/** Sääuutinen vastauksen jälkeen: vain näiden kuuden aseman lukemista, ei väitteitä koko maasta. */
 export function saauutinen(t: Tehtava): { otsikko: string; teksti: string } {
   const j = jarjestys(t);
   const [a, b] = j, z = j[5];

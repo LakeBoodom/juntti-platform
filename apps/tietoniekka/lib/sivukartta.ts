@@ -28,7 +28,9 @@ import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera";
-import { SN_SIVU } from "@/lib/saaniekka/saa";
+import { paivaPolku, SN_EILEN, SN_HUBI, SN_SIVU } from "@/lib/saaniekka/nimet";
+import { julkaisuhetki, siirra } from "@/lib/saaniekka/saa";
+import { ARKISTO_ALKU, viimeisinPvm } from "@/lib/saaniekka/paiva";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
 import { AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, vuosiPolku, vuosikymmen, vuosikymmenPolku } from "@/lib/aikamatka";
@@ -128,6 +130,13 @@ async function haeTaulunMuutokset(taulu: "kaupungit" | "page_content" | "kuvavis
   return m;
 }
 
+/** Arkiston päivät uusimmasta vanhimpaan. */
+function saaPaivat(): string[] {
+  const out: string[] = [];
+  for (let p = viimeisinPvm(Date.now(), []); p >= ARKISTO_ALKU; p = siirra(p, -1)) out.push(p);
+  return out;
+}
+
 export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
   /* muutos: Date, ISO-aikaleima tai päivämäärä ("2026-11-15"); puuttuessa lastmod jää pois. */
   const u = (polku: string, changeFrequency: Tiheys, priority: number, muutos?: Muutos): MetadataRoute.Sitemap[number] => ({
@@ -171,7 +180,11 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Mikä maa? julkaisupäivästä (MM_JULKAISU, 7.11.2026) alkaen; sitä ennen sivu oli noindex. */
     ...(tanaan >= MAA_JULKAISU ? [u(MM_SIVU, "daily", 0.7, tanaan)] : []),
     ...(tanaan >= KK_JULKAISU ? [u(KK_SIVU, "weekly", 0.7, uusinJulkaisu(tanaan))] : []),
+    u(SN_HUBI, "daily", 0.8, tanaan),
     u(SN_SIVU, "daily", 0.7, tanaan),
+    u(SN_EILEN, "daily", 0.7, tanaan),
+    /* Eilen Suomessa -arkisto: päättynyt päivä ei muutu, lastmod = julkaisuhetki. */
+    ...saaPaivat().map((p) => u(paivaPolku(p), "yearly", 0.4, new Date(julkaisuhetki(siirra(p, 1), "aamu")))),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */
     ...(lapsetNakyvissa() ? [u(LAPSET_SIVU, "weekly", 0.8)] : []),

@@ -8,9 +8,10 @@
 import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
-  bannerinUutinen, edellinen, havaintohetki, helsinginPvm, historiaksi, julkaisuhetki, lueHavainnot, muodosta, siirra, SN_SIVU, tunnus, uusinPvm,
+  bannerinUutinen, edellinen, havaintohetki, helsinginPvm, historiaksi, julkaisuhetki, lueHavainnot, muodosta, siirra, SN_SIVU, tunnus, uusinPvm, uusinSlotti,
   type Havainnot, type Historia, type Kierros, type Slotti, type Uutinen,
 } from "./saa";
+import { ARKISTO_ALKU, muodostaPaiva, PAIVAN_VALI, viimeisinPvm, type Paiva } from "./paiva";
 
 export const snEsikatselu = () => process.env.VERCEL_ENV !== "production";
 const VERSIO = 1;
@@ -108,10 +109,12 @@ async function uusin(ms: number, slotti: Slotti): Promise<Kierros | null> {
   return null;
 }
 
-/** Aamun ja illan uusimmat kierrokset, uusin ensin. Tyhjä = havaintoja ei saatu. */
+/** Pelissä olevat kierrokset, uusin ensin. Tyhjä = havaintoja ei saatu.
+ *  Illan kierros päättyy aamulla klo 5.30 (Heikki 14.12.2026), koska Eilen Suomessa kertoo silloin saman päivän ääripäät:
+ *  aamulla pelattavana on aamun kierros, illalla saman päivän ilta ja aamu. Jos aamun kierrosta ei saada, ilta jatkuu. */
 export async function saaniekkaKierrokset(ms = Date.now()): Promise<Kierros[]> {
-  const k = await Promise.all([uusin(ms, "aamu"), uusin(ms, "ilta")]);
-  return k.filter((x): x is Kierros => !!x).sort((a, b) => b.havaittu.localeCompare(a.havaittu));
+  const k = (await Promise.all([uusin(ms, "aamu"), uusin(ms, "ilta")])).filter((x): x is Kierros => !!x).sort((a, b) => b.havaittu.localeCompare(a.havaittu));
+  return uusinSlotti(ms) === "aamu" && k[0]?.slotti === "aamu" ? k.slice(0, 1) : k;
 }
 
 /** Haastelinkin kierros. Vanha luetaan vain taulusta: osoitteesta ei voi tilata uusien kierrosten tekoa. */
@@ -123,6 +126,55 @@ export async function haasteKierros(pvm: string, slotti: Slotti, ms = Date.now()
 
 /** Etusivun banneri: uusimman kierroksen sääuutinen ilman paikkaa (bannerinUutinen). null = peliä ei voi nyt pelata. */
 export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null } | null> {
-  const [k, edellinenKierros] = await saaniekkaKierrokset(ms);
+  const [k] = await saaniekkaKierrokset(ms);
+  const edellinenKierros = k ? await valimuisti(...edellinen(k.pvm, k.slotti)).catch(() => null) : null;
   return k ? { href: SN_SIVU, tunnus: tunnus(k), slotti: k.slotti, uutinen: bannerinUutinen(k, helsinginPvm(ms), edellinenKierros) } : null;
+}
+
+/* ── Eilen Suomessa: päättyneen päivän ääripäät ─────────────────────────────────────────────────────────── */
+const PAIVATAULU = "saaniekka_paivat";
+
+async function haePaivanXml(pvm: string): Promise<string> {
+  const [alku, loppu] = PAIVAN_VALI(pvm);
+  const q = new URLSearchParams({
+    service: "WFS", version: "2.0.0", request: "getFeature", storedquery_id: "fmi::observations::weather::multipointcoverage",
+    bbox: "19,59,32,71", starttime: aika(alku), endtime: aika(loppu), timestep: "10", parameters: "t2m,wg_10min,r_1h,snow_aws,vis,p_sea",
+  });
+  const r = await fetch(`https://opendata.fmi.fi/wfs?${q}`, { cache: "no-store", signal: AbortSignal.timeout(25_000) });
+  if (!r.ok) throw new Error(`Ilmatieteen laitos ${r.status}`);
+  return r.text();
+}
+const luePaiva = async (sb: SupabaseClient, pvm: string) => {
+  const { data, error } = await sb.from(PAIVATAULU).select("pvm, rivit").eq("pvm", pvm).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as Paiva | null) ?? null;
+};
+/** Laskee ja tallentaa päättyneen päivän; valmis päivä vain luetaan. */
+export async function tallennaPaiva(sb: SupabaseClient, pvm: string): Promise<{ paiva: Paiva; uusi: boolean }> {
+  const valmis = await luePaiva(sb, pvm);
+  if (valmis) return { paiva: valmis, uusi: false };
+  const p = muodostaPaiva(await haePaivanXml(pvm), pvm);
+  const { error } = await sb.from(PAIVATAULU).upsert({ pvm, rivit: p.rivit, julkaistaan: aika(julkaisuhetki(siirra(pvm, 1), "aamu")) }, { onConflict: "pvm", ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+  return { paiva: p, uusi: true };
+}
+/* Ilman taulua (esikatselu ennen migraatiota) päivä lasketaan havainnoista. Päättynyt päivä ei muutu → pysyvä välimuisti. */
+const paivaMuisti = unstable_cache(async (pvm: string): Promise<Paiva> => {
+  const anon = anonAsiakas();
+  let taulu = !!anon;
+  const p = anon ? await luePaiva(anon, pvm).catch(() => { taulu = false; return null; }) : null;
+  if (p) return p;
+  const palvelu = taulu ? palveluAsiakas() : null;
+  if (palvelu) { try { return (await tallennaPaiva(palvelu, pvm)).paiva; } catch { /* lasketaan ilman tallennusta */ } }
+  return muodostaPaiva(await haePaivanXml(pvm), pvm);
+}, ["saaniekka-paiva-v1"], { revalidate: false });
+
+/** Uusin päivä, jonka kaikki kierrokset ovat päättyneet. */
+export async function viimeisinPaiva(ms = Date.now()): Promise<string> {
+  return viimeisinPvm(ms, (await saaniekkaKierrokset(ms)).map((k) => k.pvm));
+}
+/** Päivän ääripäät tai null: ei arkistossa, päivä kesken tai havaintoja ei saatu. */
+export async function saaniekkaPaiva(pvm: string, viimeisin: string): Promise<Paiva | null> {
+  if (pvm < ARKISTO_ALKU || pvm > viimeisin) return null;
+  return paivaMuisti(pvm).catch((e) => { console.error(`saaniekka päivä ${pvm}:`, e instanceof Error ? e.message : e); return null; });
 }

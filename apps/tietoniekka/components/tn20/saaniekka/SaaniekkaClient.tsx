@@ -7,7 +7,6 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
 import { KaveriRivi } from "@/components/tn20/kaveri/Kaveri";
-import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import type { KaverinTulos } from "@/lib/kaveri";
 import { seuraavatPelit, type Pelimuoto } from "@/lib/pelimuodot";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
@@ -16,6 +15,7 @@ import {
   aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
+import SaaOhjeet from "./SaaOhjeet";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
 /** v = valittu asema tehtävittäin, h = tehtävät joissa vihje, i = näytettävä tehtävä (6 = tulos), u = uusinta.
@@ -117,7 +117,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
             { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
             { teksti: SN_KOTI.nimi, href: SN_KOTI.href },
           ]}
-          jalki={<Lisatiedot />}
+          jalki={<SaaOhjeet />}
           seuraavat={SEURAAVAT}
         />
         </main>
@@ -207,29 +207,5 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
         </div>
       </main>
     </div>
-  );
-}
-
-function Lisatiedot() {
-  return (
-    <>
-    <NainPelaat
-      kohdat={[
-        { merkki: "6", otsikko: "Kuusi karttaa", teksti: "Valitse joka kartalta asema, jolla oli kysytty sään ääriarvo. Uusi kierros joka päivä klo 5.30 ja 18.30." },
-        { merkki: "100", otsikko: "Pisteet lukemasta", teksti: "Paras asema tuo 100 pistettä ja heikoin 0. Mitä lähempänä kärkeä lukema oli, sitä enemmän pisteitä." },
-        { merkki: `−${VIHJE_HINTA}`, otsikko: "Vihje", teksti: `Vihje näyttää kolme parasta asemaa ja maksaa ${VIHJE_HINTA} pistettä.` },
-      ]}
-    />
-    <div className="pk-ohjeet">
-      <details className="pk-ohje">
-        <summary>Havaintolähteet <span aria-hidden="true">+</span></summary>
-        <div className="pk-ohje-sisalto">
-          Havainnot: <a href="https://www.ilmatieteenlaitos.fi/avoin-data" rel="noopener">Ilmatieteen laitos</a>, avoin data,{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/deed.fi" rel="noopener">CC BY 4.0</a>. Tietoniekka on poiminut havainnoista kuusi asemaa
-          jokaiseen tehtävään, rajannut näkyvyyden 20 kilometriin ja lyhentänyt asemien nimiä. Yksittäiset lukemat ovat tarkistamattomia. Karttapohja: Natural Earth.
-        </div>
-      </details>
-    </div>
-    </>
   );
 }

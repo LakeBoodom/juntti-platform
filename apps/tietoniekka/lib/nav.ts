@@ -3,6 +3,7 @@
 // HUOM: Liput EI ole tässä listassa (Heikki 17.8.: lippuvisat ovat osa Kuvavisoja,
 // joiden navigaatio kulkee Pelimuodot-valikon kautta). Visamäärät tulevat AINA
 // kannasta (layout laskee quiz_cards-näkymästä) — ei kovakoodattuja lukuja.
+import { SN_HUBI, SN_NIMI } from "@/lib/saaniekka/nimet";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { nostalgiaValikossa } from "./nostalgiaJulkaisu";
 // Järjestys (Heikki 31.10.2026): kokoelmat ja pelimuodot aakkosjärjestyksessä (suomen lajittelu, aakkosin()) kaikissa
@@ -83,8 +84,8 @@ export const NAV_MODES: NavMode[] = aakkosin([
   { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
   // Kelikamera (CC-brief 11.12.2026): tiekameran kuva tiistaisin ja torstaisin; rivi julkaistaan pelin mukana.
   { href: "/peli/kelikamera", label: "Kelikamera", desc: "Arvaa paikka tiekameran kuvasta", color: "#E8A320" },
-  // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin.
-  { href: "/peli/saaniekka", label: "Sääniekka", desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
+  // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin; hubissa myös Eilen Suomessa ja säävisat.
+  { href: SN_HUBI, label: SN_NIMI, desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
   // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
   { href: "/peli/vaalipiiriketju", label: "Vaalipiiriketju", desc: "Ketjuta kansanedustajat vaalipiireittäin", color: "#B4A5FF" },
   // Järjestä (Heikki 1.11.2026): hub korvaa entisen Ikäjärjestys-rivin; ikäjärjestys on hubin henkilöpakka.

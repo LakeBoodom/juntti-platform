@@ -14,8 +14,11 @@ export type Lapputieto = { tila: LapunTila; /** Toinen rivi: kunta tai lukema. *
 const lapunLeveys = (w: number) => (w >= 440 ? 120 : w >= 340 ? 106 : 98);
 const KORKEUS = 54;
 
-export default function SaaKartta({ asemat, tieto, valitse, lukittu }: {
-  asemat: Asema[]; tieto: (a: Asema) => Lapputieto; valitse: (a: Asema) => void; lukittu: boolean;
+type KarttaAsema = Pick<Asema, "id" | "n" | "x" | "y">;
+
+/** Ilman `valitse`-funktiota kartta on kuva (Eilen Suomessa): laput eivät ole nappeja ja tieto on sivulla tekstinä. */
+export default function SaaKartta<A extends KarttaAsema>({ asemat, tieto, valitse, lukittu }: {
+  asemat: A[]; tieto: (a: A) => Lapputieto; valitse?: (a: A) => void; lukittu: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [leveys, setLeveys] = useState(358);
@@ -33,7 +36,7 @@ export default function SaaKartta({ asemat, tieto, valitse, lukittu }: {
   const laput = useMemo(() => sijoitaLaput(pisteet, leveys, w, KORKEUS), [pisteet, leveys, w]);
   const px = leveys / KEHYS.w;
   return (
-    <div className="sn-kartta" ref={ref}>
+    <div className="sn-kartta" ref={ref} aria-hidden={valitse ? undefined : true}>
       <svg viewBox={`0 0 ${KEHYS.w} ${KEHYS.h}`} aria-hidden="true">
         <g transform={`translate(${210 - z * cx} ${205 - z * cy}) scale(${z})`}>
           <image href="/20/saaniekka/kartta.svg" x="-165" y="-25" width="710" height="630" />
@@ -46,10 +49,11 @@ export default function SaaKartta({ asemat, tieto, valitse, lukittu }: {
       </svg>
       {asemat.map((a, i) => {
         const l = laput[i], t = tieto(a), lw = (l.width / 100) * leveys;
+        const Lappu = valitse ? "button" : "span";
         return (
-          <button
-            key={a.id} type="button" className="sn-lappu" data-tila={t.tila} data-ponnahda={t.ponnahda || undefined}
-            disabled={lukittu} aria-label={t.label} onClick={() => valitse(a)}
+          <Lappu
+            key={a.id} className="sn-lappu" data-tila={t.tila} data-ponnahda={t.ponnahda || undefined}
+            {...(valitse ? { type: "button" as const, disabled: lukittu, "aria-label": t.label, onClick: () => valitse(a) } : {})}
             style={{
               left: `${l.left}%`, top: `${l.top}%`, width: `${l.width}%`, height: `${l.height}%`,
               /* KORTTISÄÄNTÖ: nimi ≤ 0,56 em/merkki (Barlow 700), toinen rivi ≤ 0,52 em/merkki (500). Pohja 12 px:
@@ -60,7 +64,7 @@ export default function SaaKartta({ asemat, tieto, valitse, lukittu }: {
           >
             <span className="sn-lappu-n">{a.n}</span>
             <span className="sn-lappu-t" key={t.rivi2}>{t.rivi2}</span>
-          </button>
+          </Lappu>
         );
       })}
     </div>

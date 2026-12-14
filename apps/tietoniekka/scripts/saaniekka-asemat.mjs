@@ -14,6 +14,8 @@ for (const f of ["seed.js", "map.js"]) vm.runInContext(fs.readFileSync(path.join
 const seed = vm.runInContext("seed", ctx);
 const kartta = vm.runInContext("map", ctx);
 
+/** Kunnat: Ilmatieteen laitoksen asematiedot (fmi::ef::stations, location/region) 14.12.2026; Märket käsin Hammarlandiin. */
+const KUNNAT = JSON.parse(fs.readFileSync("scripts/saaniekka-kunnat.json", "utf8"));
 const YLEISET = new Set(["lentoasema", "lentokenttä", "kirkonkylä", "kyläkeskus", "Länsisatama", "rautatieasema"]);
 const KASIN = {
   "Helsinki-Vantaa lentoasema": ["Vantaa", "lentoasema"],
@@ -50,7 +52,7 @@ for (const f of fs.readdirSync(path.join(paketti, "tests/data"))) {
     const s = paikat.get(avain(m[2]));
     if (!s) continue;
     const [n, t] = lappu(s[0]);
-    out[m[1]] = { nimi: s[0], n, t, x: s[1], y: s[2] };
+    out[m[1]] = { nimi: s[0], n, t, x: s[1], y: s[2], k: KUNNAT[m[1]] };
   }
 }
 const rivit = Object.entries(out).sort((a, b) => a[1].nimi.localeCompare(b[1].nimi, "fi"));

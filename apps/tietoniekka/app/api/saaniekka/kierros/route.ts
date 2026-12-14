@@ -3,11 +3,11 @@
 // Kierros tehdään aikaisintaan 20 minuuttia havainnosta ja julkaistaan klo 5.30 tai 18.30. Ajo on idempotentti: valmis
 // kierros vain luetaan. CRON_SECRET, jos asetettu, tarkistetaan.
 import { NextResponse } from "next/server";
-import { palveluAsiakas, tallennaKierros } from "@/lib/saaniekka/data";
-import { havaintohetki, helsinginPvm, type Slotti } from "@/lib/saaniekka/saa";
+import { palveluAsiakas, tallennaKierros, tallennaPaiva } from "@/lib/saaniekka/data";
+import { havaintohetki, helsinginPvm, siirra, type Slotti } from "@/lib/saaniekka/saa";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const VIIVE = 20 * 60_000;
 
@@ -25,6 +25,11 @@ export async function GET(req: Request) {
     } catch (e) {
       tulokset.push({ pvm, slotti, virhe: e instanceof Error ? e.message : String(e) });
     }
+  }
+  /* Eilen Suomessa: eilisen ääripäät samalla ajolla, näkyviin klo 5.30. */
+  if (nyt >= havaintohetki(pvm, "aamu") + VIIVE) {
+    const eilen = siirra(pvm, -1);
+    try { tulokset.push({ paiva: eilen, uusi: (await tallennaPaiva(sb, eilen)).uusi }); } catch (e) { tulokset.push({ paiva: eilen, virhe: e instanceof Error ? e.message : String(e) }); }
   }
   /* 500, jotta epäonnistunut ajo näkyy Vercelin lokissa; seuraava ajo yrittää uudelleen viiden minuutin päästä. */
   return NextResponse.json({ tulokset }, { status: tulokset.some((t) => t.virhe) ? 500 : 200 });
