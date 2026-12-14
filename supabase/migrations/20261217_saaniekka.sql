@@ -1,4 +1,4 @@
--- Sääniekka (14.12.2026): päivän kierrokset ja pelikerrat. EI AJETA ennen Heikin lupaa; esikatselu toimii ilman taulua.
+-- Sääniekka (14.12.2026): päivän kierrokset ja pelikerrat. AJETTU 14.12.2026 Heikin luvalla.
 --
 -- saaniekka_kierrokset: yksi rivi vuoroa kohti (aamu klo 5, ilta klo 18 Suomen aikaa). Rivi on muuttumaton, kun se on tehty:
 -- kaikki pelaavat samat kysymykset samoilla lukemilla. tehtavat = kuusi tehtävää, kussakin kuusi asemaa ja lukemat
