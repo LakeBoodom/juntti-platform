@@ -101,7 +101,7 @@ export default async function KarttapelitSivu() {
             kohdat={[
               { merkki: String(KL_KUNTIA - 2), otsikko: "Kuusi palaa väliin", teksti: "Saat lähdön, maalin ja kuusi palaa sekaisin. Järjestä ne niin, että jokainen rajautuu seuraavaan." },
               { merkki: String(KL_YRITYKSET), otsikko: "Kolme tarkistusta", teksti: "Näet, montako rajaa on väärin, mutta et sitä, mitkä." },
-              { merkki: "1", otsikko: "Uutta joka päivä", teksti: `Mikä maa?, Sääniekka ja Junankuljettaja vaihtuvat joka päivä${kk ? ", Kelikamera tiistaisin ja torstaisin" : ""} ja viikon reitit maanantaisin.` },
+              { merkki: "1", otsikko: "Uutta joka päivä", teksti: `Mikä maa?, ${SN_NIMI} ja Junankuljettaja vaihtuvat joka päivä${kk ? ", Kelikamera tiistaisin ja torstaisin" : ""} ja viikon reitit maanantaisin.` },
             ]}
           />
           <HubOhjeet

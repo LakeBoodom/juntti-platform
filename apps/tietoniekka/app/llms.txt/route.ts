@@ -1,3 +1,4 @@
+import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 
@@ -35,7 +36,7 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/tupla-tai-kuitti", "Tupla tai kuitti", "Kymmenen yhä vaikeampaa kysymystä; jokainen oikea vastaus tuplaa potin"],
   ["/peli/karttapelit", "Karttapelit", "Kaikki karttapelit: reitti naapurista naapuriin maailmankartalla, Suomen kunnissa ja Yhdysvaltain osavaltioissa"],
   ["/peli/kuntaliitos", "Kuntaliitos", "Järjestä kahdeksan kuntaa reitiksi naapurikuntien kautta; uusi reitti joka päivä"],
-  ["/saaniekka", "Sääniekka", "Missä Suomessa oli kylmintä, tuulisinta tai sateisinta? Kuusi karttatehtävää Ilmatieteen laitoksen havainnoista, uusi kierros joka aamu ja ilta"],
+  ["/saaniekka", SN_NIMI, "Missä Suomessa oli kylmintä, tuulisinta tai sateisinta? Kuusi karttatehtävää Ilmatieteen laitoksen havainnoista, uusi kierros joka aamu ja ilta"],
   ["/saaniekka/eilen", "Eilen Suomessa", "Päättyneen päivän sään ääripäät Ilmatieteen laitoksen havainnoista: kylmin, lämpimin, eniten lunta ja sadetta sekä kovin puuska asemineen ja kuntineen"],
   ["/peli/junankuljettaja", "Junankuljettaja", "Järjestä kuusi väliasemaa radan kulkujärjestykseen lähdöstä määränpäähän; uusi päivän vuoro joka päivä kolmella vaikeustasolla"],
   ["/peli/rajanaapurit", "Rajanaapurit", "Sama reittipeli valtioilla ja maarajoilla; uusi viikon reitti joka maanantai"],
