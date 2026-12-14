@@ -235,7 +235,7 @@ export function aikarivi(k: Pick<Kierros, "pvm" | "slotti">, laji: Laji, tanaan:
   return `${pv} klo ${kello} · ${mita[laji]}`;
 }
 
-/** Sääuutinen vastauksen jälkeen: vain kuusikon mitatuista lukemista, ei väitteitä koko maasta. */
+/** Sääuutinen vastauksen jälkeen: vain näiden kuuden aseman lukemista, ei väitteitä koko maasta. */
 /** Aseman nimi lauseessa: "Kevojärvi", "Kuusamo lentoasema". Toinen rivi pienellä = aseman laji, isolla = kunta. */
 export const lyhytNimi = (a: Pick<Asema, "n" | "t">) => (/^\p{Ll}/u.test(a.t) ? `${a.n} ${a.t}` : a.n);
 /** Aseman nimi yksinään: "Kevojärvi, Utsjoki", "Kuusamo lentoasema". Ilmatieteen laitoksen nimi on "Utsjoki Kevo Kevojärvi". */
@@ -257,16 +257,46 @@ export function saauutinen(t: Tehtava): { otsikko: string; teksti: string } {
   const otsikko = `${asemanNimi(a)} · ${lukema(t.laji, a.v)}`;
   const L = (x: Asema) => lukema(t.laji, x.v);
   switch (t.laji) {
-    case "kylmin": return { otsikko, teksti: `Kuusikon lämpimimmällä asemalla (${lyhytNimi(z)}) oli ${L(z)}. Eroa oli ${vali}.` };
-    case "lampimin": return { otsikko, teksti: `Kuusikon kylmimmällä asemalla (${lyhytNimi(z)}) oli ${L(z)}. Eroa oli ${vali}.` };
+    case "kylmin": return { otsikko, teksti: `Lämpimintä näistä kuudesta paikasta oli asemalla ${lyhytNimi(z)}, ${L(z)}. Eroa oli ${vali}.` };
+    case "lampimin": return { otsikko, teksti: `Kylmintä näistä kuudesta paikasta oli asemalla ${lyhytNimi(z)}, ${L(z)}. Eroa oli ${vali}.` };
     case "puuska": return { otsikko, teksti: `Puuska oli ${toiseen} voimakkaampi kuin toiseksi tulleella asemalla (${lyhytNimi(b)}).` };
-    case "tyyni": return { otsikko, teksti: `Kuusikon kovin keskituuli oli ${L(z)} (${lyhytNimi(z)}).` };
+    case "tyyni": return { otsikko, teksti: `Kovin keskituuli näistä kuudesta paikasta oli ${L(z)} (${lyhytNimi(z)}).` };
     case "sade": return { otsikko, teksti: `Kuudesta asemasta ${j.filter((x) => x.v > 0).length} sai sadetta. Toiseksi eniten satoi asemalla ${lyhytNimi(b)}, ${L(b)}.` };
-    case "lumi": return { otsikko, teksti: `Toisena oli ${lyhytNimi(b)}, jossa lunta oli ${toiseen} vähemmän. Kuusikon vähälumisimmalla asemalla oli ${L(z)}.` };
+    case "lumi": return { otsikko, teksti: `Toisena oli ${lyhytNimi(b)}, jossa lunta oli ${toiseen} vähemmän. Vähiten lunta näistä kuudesta paikasta oli asemalla ${lyhytNimi(z)}, ${L(z)}.` };
     case "kosteus": return { otsikko, teksti: `Kosteinta oli asemalla ${lyhytNimi(z)}, ${L(z)}.` };
     case "paine": return { otsikko, teksti: `Matalin ilmanpaine oli ${L(z)} (${lyhytNimi(z)}). Eroa oli ${vali}.` };
-    case "nakyvyys": return { otsikko, teksti: z.v >= NAKYVYYS_KATTO ? `Asemalla ${lyhytNimi(z)} näkyi yli 20 kilometrin päähän.` : `Kuusikon paras näkyvyys oli ${L(z)} (${lyhytNimi(z)}).` };
+    case "nakyvyys": return { otsikko, teksti: z.v >= NAKYVYYS_KATTO ? `Asemalla ${lyhytNimi(z)} näkyi yli 20 kilometrin päähän.` : `Paras näkyvyys näistä kuudesta paikasta oli ${L(z)} (${lyhytNimi(z)}).` };
   }
+}
+
+/* ── Etusivun banneri: päivän sääuutinen (Heikki 14.12.2026) ───────────────────────────────────────────────
+   "Tänä aamuna mitattiin −33,4 °C. Missä?" Kierroksen puhuttelevin lukema ilman paikkaa. Teksti väittää vain, että lukema
+   mitattiin (ei "Suomen kylmin"), koska kierroksen asemat voivat olla rajattu joukko. uutisarvo: 1 = arkinen, 2+ = uutinen. */
+const uutisarvo = (laji: Laji, v: number): number => {
+  switch (laji) {
+    case "kylmin": return v <= -10 ? -v / 12 : v <= 0 ? 0.8 : 0.5;
+    case "lampimin": return v >= 15 ? v / 14 : 0.6;
+    case "puuska": return v / 14;
+    case "lumi": return v >= 10 ? v / 25 : 0.3;
+    case "sade": return v / 3;
+    case "nakyvyys": return v < 1000 ? 1.3 - v / 2000 : 0;
+    default: return 0;
+  }
+};
+export type Uutinen = { laji: Laji; alku: string; lukema: string };
+/** Edellisen kierroksen aihe saa väistyä (× 0,6), jotta banneri ei ole pakkasjaksolla aina sama. null = ei kerrottavaa. */
+export function bannerinUutinen(k: Pick<Kierros, "pvm" | "slotti" | "tehtavat">, tanaan: string, edellinenKierros?: Pick<Kierros, "tehtavat"> | null): Uutinen | null {
+  const paras = (teht: Tehtava[], vaista?: Laji) => teht
+    .map((t) => ({ laji: t.laji, v: jarjestys(t)[0].v }))
+    .map((x) => ({ ...x, arvo: uutisarvo(x.laji, x.v) * (x.laji === vaista ? 0.6 : 1) }))
+    .filter((x) => x.arvo > 0).sort((a, b) => b.arvo - a.arvo)[0];
+  const u = paras(k.tehtavat, edellinenKierros ? paras(edellinenKierros.tehtavat)?.laji : undefined);
+  if (!u) return null;
+  const aika = k.pvm !== tanaan ? "Eilen illalla" : k.slotti === "aamu" ? "Tänä aamuna" : "Tänä iltana";
+  const alku: Partial<Record<Laji, string>> = {
+    kylmin: `${aika} mitattiin`, lampimin: `${aika} mitattiin`, puuska: `${aika} tuuli puuskissa`, lumi: "Lunta on jo", sade: `${aika} satoi tunnissa`, nakyvyys: `${aika} näkyi vain`,
+  };
+  return { laji: u.laji, alku: alku[u.laji]!, lukema: lukema(u.laji, u.v) };
 }
 
 /* ── Kartan rajaus (demon kehys 420 × 410) ──────────────────────────────────────────────────────────────── */

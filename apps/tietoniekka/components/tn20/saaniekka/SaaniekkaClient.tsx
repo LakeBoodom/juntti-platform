@@ -14,7 +14,7 @@ import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import {
   aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
-  tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros,
+  tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
@@ -53,6 +53,8 @@ const laskeTulokset = (k: Kierros, y: Yritys) => y.v.map((id, i) => {
   const teht = k.tehtavat[i], a = teht.asemat.find((x) => x.id === id)!;
   return { teht, a, sija: sija(teht, a), vihje: y.h.includes(i), p: pisteet(teht, a, y.h.includes(i)) };
 });
+/** Oikea vastaus tulosriviin; jaettu kärki mainitaan kokonaan. */
+const karjet = (t: Tehtava) => { const j = jarjestys(t), k = j.filter((a) => a.v === j[0].v); return k.length > 1 ? k.map((a) => a.n).join(" ja ") : asemanNimi(k[0]); };
 const summaa = (r: Array<{ p: number }>) => r.reduce((s, x) => s + x.p, 0);
 /** Luonnon pelit, mutta ensin toinen päivittäinen karttapeli (Heikki 14.12.2026). */
 const MIKA_MAA: Pelimuoto = { slug: "mika-maa", nimi: "Mikä maa?", ikoni: "kartta", kuvaus: "Tunnista maa vihjeistä ja siluetista.", href: "/peli/mika-maa", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/mika-maa/tunnus.webp" } };
@@ -98,7 +100,11 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
             <ol className="sn-rivit" aria-label="Tehtävät">
               {viralliset.map((r) => (
                 <li key={r.teht.laji}>
-                  <span><b>{LAJIT[r.teht.laji].otsikko}</b><span>{[r.a.n, `${r.sija}. sija`, r.vihje && "vihje"].filter(Boolean).join(" · ")}</span></span>
+                  <span>
+                    <b>{LAJIT[r.teht.laji].otsikko}</b>
+                    <span className="sn-rivi-oikea"><span aria-hidden="true">✓ </span><span className="pk-sr">Oikea vastaus: </span>{karjet(r.teht)} · {lukema(r.teht.laji, jarjestys(r.teht)[0].v)}</span>
+                    {r.sija === 1 ? r.vihje && <span>Vihje</span> : <span>Sinä: {r.a.n} · {lukema(r.teht.laji, r.a.v)} · {r.sija}. sija{r.vihje && " · vihje"}</span>}
+                  </span>
                   <strong>{r.p} p</strong>
                 </li>
               ))}

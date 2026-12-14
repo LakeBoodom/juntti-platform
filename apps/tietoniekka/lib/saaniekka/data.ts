@@ -8,8 +8,8 @@
 import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
-  edellinen, havaintohetki, helsinginPvm, historiaksi, jarjestys, julkaisuhetki, lueHavainnot, lukema, muodosta, siirra, SN_SIVU, tunnus, uusinPvm,
-  type Havainnot, type Historia, type Kierros, type Slotti,
+  bannerinUutinen, edellinen, havaintohetki, helsinginPvm, historiaksi, julkaisuhetki, lueHavainnot, muodosta, siirra, SN_SIVU, tunnus, uusinPvm,
+  type Havainnot, type Historia, type Kierros, type Slotti, type Uutinen,
 } from "./saa";
 
 export const snEsikatselu = () => process.env.VERCEL_ENV !== "production";
@@ -121,13 +121,8 @@ export async function haasteKierros(pvm: string, slotti: Slotti, ms = Date.now()
   return lueKierros(sb, pvm, slotti).catch(() => null);
 }
 
-/** Etusivun kortti: uusimman kierroksen ensimmäisen tehtävän kärkilukema ilman aseman nimeä. null = peliä ei voi nyt pelata. */
-export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; lukema: string | null; kysymykset: string[] } | null> {
-  const [k] = await saaniekkaKierrokset(ms);
-  if (!k) return null;
-  const t = k.tehtavat[0], kk = Number(helsinginPvm(ms).slice(5, 7));
-  return {
-    href: SN_SIVU, tunnus: tunnus(k), lukema: lukema(t.laji, jarjestys(t)[0].v),
-    kysymykset: ["Missä oli kylmintä?", "Missä tuuli kovimmin?", kk >= 11 || kk <= 4 ? "Missä on eniten lunta?" : "Missä satoi eniten?"],
-  };
+/** Etusivun banneri: uusimman kierroksen sääuutinen ilman paikkaa (bannerinUutinen). null = peliä ei voi nyt pelata. */
+export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null } | null> {
+  const [k, edellinenKierros] = await saaniekkaKierrokset(ms);
+  return k ? { href: SN_SIVU, tunnus: tunnus(k), slotti: k.slotti, uutinen: bannerinUutinen(k, helsinginPvm(ms), edellinenKierros) } : null;
 }

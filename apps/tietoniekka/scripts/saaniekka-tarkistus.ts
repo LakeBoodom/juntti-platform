@@ -25,7 +25,7 @@ vaadi(S.uusinSlotti(klo(18, 29)) === "aamu" && S.uusinSlotti(klo(18, 30)) === "i
 vaadi(S.uusinSlotti(klo(0, 5)) === "ilta" && S.uusinPvm(klo(0, 5), "aamu") === "2026-12-13", "keskiyön jälkeen eilinen");
 
 console.log("2. Kierrokset");
-let historia: S.Historia = [], edellinenKk = "";
+let historia: S.Historia = [], edellinenKk = "", edellinenK: S.Kierros | null = null;
 const arvaus: number[] = [], lajeja: Record<string, number> = {};
 let tehtavia = 0, jaetut = 0, yli420 = 0, yli520 = 0, n = 0, pienennetty = 0, pitkat = 0, rajattuja = 0;
 const kuvaus = (a: S.Asema, t: S.Tehtava) => `${a.n} ${S.lukema(t.laji, a.v)}`;
@@ -39,6 +39,10 @@ for (const f of fs.readdirSync(kansio).filter((x) => x.endsWith(".xml.gz")).sort
   vaadi(JSON.stringify(k) === JSON.stringify(S.muodosta(h1, pvm, slotti, historia)), `${f}: ei deterministinen`);
   vaadi(k.tehtavat.length === 6 && new Set(k.tehtavat.map((t) => t.laji)).size === 6, `${f}: kuusi eri tehtävää`);
   console.log(`  ${kkpp} ${slotti}: ${k.tehtavat.map((t) => `${t.laji}${t.rajattu ? "*" : ""} ${kuvaus(S.jarjestys(t)[0], t)}`).join(" | ")}`);
+  const u = S.bannerinUutinen(k, pvm, edellinenK);
+  vaadi(u && u.alku && k.tehtavat.some((t) => t.laji === u.laji && S.lukema(t.laji, S.jarjestys(t)[0].v) === u.lukema) && !k.tehtavat.some((t) => t.asemat.some((a) => `${u.alku} ${u.lukema}`.includes(a.n))), `${f}: bannerin uutinen`);
+  console.log(`    banneri: ${u?.alku} ${u?.lukema}. Missä?`);
+  edellinenK = k;
   let ka = 0;
   for (const t of k.tehtavat) {
     tehtavia++; lajeja[t.laji] = (lajeja[t.laji] ?? 0) + 1; if (t.rajattu) rajattuja++;

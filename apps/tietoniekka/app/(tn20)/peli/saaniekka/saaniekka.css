@@ -70,6 +70,7 @@
 .tn20 .sn-rivit li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #2c2517; }
 .tn20 .sn-rivit li > span { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.35; color: #a79e8c; }
 .tn20 .sn-rivit b { font-size: 16px; color: #f2ede2; }
+.tn20 .sn-rivit .sn-rivi-oikea { font-size: 15px; font-weight: 600; color: #d9d1c0; }
 .tn20 .sn-rivit strong { flex: none; font-family: var(--sn-cond); font-weight: 800; font-size: 24px; font-variant-numeric: tabular-nums; }
 .tn20 .sn .pk-ohje-sisalto a { color: #f2ede2; }
 

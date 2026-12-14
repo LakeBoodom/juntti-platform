@@ -3,7 +3,7 @@
 // Uusi kierros (klo 5.30 ja 18.30) palauttaa kortin pelaamattomaksi. Pisteet kirjaa SaaniekkaClient (tn_saaniekka[tunnus].p).
 import { useEffect, useState } from "react";
 
-export default function SaaTila({ tunnus, osa }: { tunnus: string; osa: "kicker" | "nappi" }) {
+export default function SaaTila({ tunnus, kierros, osa }: { tunnus: string; kierros: string; osa: "kicker" | "nappi" }) {
   const [p, setP] = useState<number | null>(null);
   useEffect(() => {
     const lue = () => {
@@ -17,6 +17,6 @@ export default function SaaTila({ tunnus, osa }: { tunnus: string; osa: "kicker"
     window.addEventListener("pageshow", lue);
     return () => window.removeEventListener("pageshow", lue);
   }, [tunnus]);
-  if (osa === "kicker") return <>Sääniekka · {p === null ? "Uusi peli" : `${p}/600 p`}</>;
+  if (osa === "kicker") return <>Sääniekka · {p === null ? kierros : `${p}/600 p`}</>;
   return <>{p === null ? "Pelaa päivän sää" : "Katso tulos"}</>;
 }

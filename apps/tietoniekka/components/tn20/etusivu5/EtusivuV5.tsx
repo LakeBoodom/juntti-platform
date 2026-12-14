@@ -403,7 +403,7 @@ export default function EtusivuV5({ d, aikamatka = null }: { d: D; aikamatka?: {
       {/* Aikamatka-banneri Tiesitkö?-osion alla (Heikki 7.12.2026). */}
       {aikamatka && <AikamatkaBanneri {...aikamatka} />}
       <Aiheet a={d.aiheet} />
-      <Pelit p={d.pelit} lukema={d.paivanPelit.saa?.lukema} />
+      <Pelit p={d.pelit} lukema={d.paivanPelit.saa?.uutinen?.lukema} />
       {d.promo1 && <Promo1 p={d.promo1} lapset={d.lastenJuhla} />}
       {d.juontajat.length > 0 && <Juontajat j={d.juontajat} />}
       {d.promo2 && <Promo2 p={d.promo2} />}

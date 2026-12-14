@@ -178,7 +178,7 @@
 @media (max-width: 359px) { .tn20 .tn-es-synt { grid-template-columns: 112px minmax(0, 1fr); } }
 
 /* Sääniekka Synttärien paikalla (CD B1, Heikki 14.12.2026): sama kortti ja mitat, kuvapalstassa Suomi yötaivaalla.
-   KORTTISÄÄNTÖ: "HALLUSSASI?" 11 merkkiä (wdth 76, 900) ≤ 0,62 em → koko ≤ palsta / 6,9. */
+   KORTTISÄÄNTÖ: pisin sana "MITATTIIN" 9 merkkiä, mitoitus 11 merkille (wdth 76, 900) ≤ 0,62 em → koko ≤ palsta / 6,9. */
 .tn20 .tn-es-saa { --es-saa: #8CCBFF; background: var(--es-kortti); min-height: 236px; }
 .tn20 .tn-es-saa .tn-es-synt-kuva { background: #10263A; }
 .tn20 .tn-es-saa .tn-es-kicker { color: var(--es-saa); letter-spacing: .1em; }
@@ -186,11 +186,10 @@
 .tn20 .tn-es-saa-suomi { position: absolute; inset: 14px 6px; display: block; }
 .tn20 .tn-es-saa-suomi > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .tn20 .tn-es-saa-suomi text { font-family: "Barlow", sans-serif; }
-.tn20 .tn-es-saa-lukema { display: none; }
 .tn20 .tn-es-saa-h { font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 76; line-height: .94; text-transform: uppercase; font-size: min(22px, calc(100cqw / 6.9)); overflow-wrap: normal; word-break: keep-all; text-wrap: balance; }
-.tn20 .tn-es-saa-lista { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--es-teksti2); }
-.tn20 .tn-es-saa-lista > span { display: flex; gap: 8px; }
-.tn20 .tn-es-saa-lista > span::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .4em; border-radius: 999px; background: var(--es-saa); }
+/* Lukema omalla kirjainkoollaan: "18,3 m/s" ja "37 cm" eivät muutu isoiksi. */
+.tn20 .tn-es-saa-h b { font-weight: inherit; color: var(--es-saa); text-transform: none; white-space: nowrap; }
+.tn20 .tn-es-saa-ala { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--es-teksti2); text-wrap: pretty; }
 /* Kapea Synttärit-rivi osion alaosassa (tn-es-ljn oranssina). Kuva neliönä, jotta kasvot eivät leikkaudu. */
 .tn20 .tn-es-ljn.tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
 .tn20 .tn-es-ljn.tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
@@ -903,9 +902,8 @@
      pystykuvasta kapean kaistaleen ja kasvot leikkautuivat (Heikki 31.10.2026) → kuva 44 % kortin leveydestä. */
   .tn20 .tn-es-synt { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); border-radius: 22px; }
   .tn20 .tn-es-saa { grid-template-columns: 190px minmax(0, 1fr); }
-  .tn20 .tn-es-saa-lukema { display: inline; }
   .tn20 .tn-es-saa-h { font-size: min(30px, calc(100cqw / 6.9)); }
-  .tn20 .tn-es-saa-lista { font-size: 15px; }
+  .tn20 .tn-es-saa-ala { font-size: 15px; }
   .tn20 .tn-es-saa .tn-es-synt-yla { gap: 10px; }
   .tn20 .tn-es-ljn.tn-es-synr { width: 100%; }
   .tn20 .tn-es-synt-teksti { gap: 18px; padding: 24px 24px 24px 26px; }
