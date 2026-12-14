@@ -192,8 +192,8 @@
 .tn20 .tn-es-saa-lista > span { display: flex; gap: 8px; }
 .tn20 .tn-es-saa-lista > span::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .4em; border-radius: 999px; background: var(--es-saa); }
 /* Kapea Synttärit-rivi osion alaosassa (tn-es-ljn oranssina). Kuva neliönä, jotta kasvot eivät leikkaudu. */
-.tn20 .tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
-.tn20 .tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
+.tn20 .tn-es-ljn.tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
+.tn20 .tn-es-ljn.tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
 .tn20 .tn-es-synr :is(.tn-es-ljn-kicker, .tn-es-ljn-nuoli) { color: var(--es-oranssi); }
 /* Pelikortin kuvitus (CD B3): siluetti ja laput. Koko kuva-alueen korkeudesta (kontti pk). */
 .tn20 .tn-pk--saa { display: flex; align-items: center; justify-content: center; gap: 7cqw; background: #10263A; }

@@ -120,7 +120,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
     };
   };
   const uutinen = vastattu ? saauutinen(teht) : null;
-  const karki = jarjestys(teht)[0];
+  const [karki, toinen] = jarjestys(teht), jaettu = karki.v === toinen.v; /* täysosuman lukema on jo tulosrivillä */
 
   return (
     <div className="sn" data-iho="tumma">
@@ -162,7 +162,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan }: { kierrokset: Ki
           {vastattu && (
             <button type="button" ref={jatko} className="tn-cta-lime sn-jatko" onClick={eteenpain}>{t.i === 5 ? "Katso tulos" : "Seuraava kartta"} <span aria-hidden="true">→</span></button>
           )}
-          {uutinen && <section className="sn-kortti sn-uutinen"><b>{uutinen.otsikko}</b><p>{uutinen.teksti}</p></section>}
+          {uutinen && <section className="sn-kortti sn-uutinen">{(tulos.sija > 1 || jaettu) && <b>{uutinen.otsikko}</b>}<p>{uutinen.teksti}</p></section>}
         </div>
       </main>
     </div>

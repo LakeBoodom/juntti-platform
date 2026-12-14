@@ -209,12 +209,12 @@ export const vihjeAsemat = (t: Tehtava): Asema[] => { const k = new Set(jarjesty
 
 /* ── Tekstit ────────────────────────────────────────────────────────────────────────────────────────────── */
 const YKS: Record<Laji, string> = { kylmin: "°C", lampimin: "°C", puuska: "m/s", tyyni: "m/s", sade: "mm", lumi: "cm", kosteus: "%", paine: "hPa", nakyvyys: "m" };
-const luku = (n: number, d = 1) => (n === 0 ? 0 : n).toLocaleString("fi-FI", { maximumFractionDigits: d }).replace("-", "−");
+const luku = (n: number, d = 1, v = 0) => (n === 0 ? 0 : n).toLocaleString("fi-FI", { minimumFractionDigits: v, maximumFractionDigits: d }).replace("-", "−");
 function km(v: number) { return v < 1000 ? `${luku(v, 0)} m` : `${luku(v / 1000)} km`; }
 /** "−30,1 °C", "730 m", "yli 20 km". */
 export function lukema(laji: Laji, v: number): string {
   if (laji === "nakyvyys") return v >= NAKYVYYS_KATTO ? "yli 20 km" : km(v);
-  return `${luku(v)} ${YKS[laji]}`;
+  return `${luku(v, 1, laji === "kylmin" || laji === "lampimin" ? 1 : 0)} ${YKS[laji]}`;
 }
 export function ero(laji: Laji, d: number): string {
   if (laji === "nakyvyys") return km(d);
