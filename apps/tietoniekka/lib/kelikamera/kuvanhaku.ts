@@ -20,8 +20,8 @@ const RAJAUS = 0.065;
 const TOISTOVALI = 120;
 /** Myöhemmän päivän kuva korvaa tallennetun, kun sen terävyys on vähintään näin moninkertainen. */
 const PAREMPI = 1.15;
-/** Teemapäivien vaihtoehtoiset kohteet kuvakulman jälkeen (brief: 24.12. C1456802, sitten Napapiiri C1452601). */
-const TEEMAN_VARA: Record<string, string[]> = { C1456801: ["C1452601"] };
+/** Teemapäivien vaihtoehtoiset kohteet kuvakulman jälkeen (24.12. Napapiirin kaksi näkymää, sitten Santa Claus). Varakohteita ei arvota. */
+const TEEMAN_VARA: Record<string, string[]> = { C1452602: ["C1456801"] };
 /** Aseman tilat, joissa kamera on kunnossa (muut = vikailmoitus tai korjaus kesken). null = ei ilmoituksia. */
 const TILA_OK = new Set([null, "OK", "REPAIR_MAINTENANCE_DONE", "OK_FAULT_DOUBT_CANCELLED"]);
 
@@ -183,7 +183,7 @@ async function arvo(sb: SupabaseClient, pvm: string): Promise<string | null> {
     sb.from("kelikamera_kohteet").select("kohde, ryhma, vastaus_kunta, aktiivinen").eq("aktiivinen", true),
     sb.from("kelikamera_paivat").select("pvm, kohde").gte("pvm", lisaa(pvm, -TOISTOVALI)).lte("pvm", lisaa(pvm, TOISTOVALI)),
   ]);
-  const ks = (kohteet ?? []) as Kohde[];
+  const ks = ((kohteet ?? []) as Kohde[]).filter((k) => !Object.values(TEEMAN_VARA).flat().includes(k.kohde));
   const kaytetyt = new Set(((lahella ?? []) as Paiva[]).map((p) => p.kohde));
   const edellinen = ((lahella ?? []) as Paiva[]).find((p) => p.pvm === edellinenJulkaisu(pvm));
   const edellisenMk = edellinen && MAAKUNTA.get(ks.find((k) => k.kohde === edellinen.kohde)?.vastaus_kunta ?? "");
