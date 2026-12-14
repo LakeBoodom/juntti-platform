@@ -42,13 +42,14 @@ function selvaVoittaja(q: KumpiKysymys): boolean {
   return q.vaihtoehdot.some((v) => Number(v.arvo.match(/\d+/)?.[0] ?? 99) <= NOSTO_PARHAAT);
 }
 
-export async function nostoKysymys(teema: Teema, iso: string): Promise<{ siemen: string; q: KumpiKysymys } | null> {
+/** `sopii` = kortin oma ehto (esim. Luonto: vain kysymykset, joihin useimmilla on arvaus); jos mikään ei täytä sitä, ensimmäinen. */
+export async function nostoKysymys(teema: Teema, iso: string, sopii?: (q: KumpiKysymys) => boolean): Promise<{ siemen: string; q: KumpiKysymys } | null> {
   let vara: { siemen: string; q: KumpiKysymys } | null = null;
-  for (let n = 0; n < 12; n++) {
+  for (let n = 0; n < (sopii ? 60 : 12); n++) {
     const siemen = nostoSiemen(teema.slug, n ? `${iso}-${n}` : iso);
     const k = await arvoKierros(teema, siemen);
     if (!k) continue;
-    if (!selvaVoittaja(k[0])) return { siemen, q: k[0] };
+    if (!selvaVoittaja(k[0]) && (sopii?.(k[0]) ?? true)) return { siemen, q: k[0] };
     vara ??= { siemen, q: k[0] };
   }
   return vara;

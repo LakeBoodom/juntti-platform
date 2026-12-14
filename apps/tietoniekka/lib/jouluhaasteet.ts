@@ -2,9 +2,8 @@
 // Napautus avaa pelin samasta kohdasta: Kaksi totta (?kortti=&valinta=) ja Kumpi? (?sarja=&valinta=) vastaus annettuna,
 // Järjestä (?kohteet=) samalla rivillä. Sama kaikille koko päivän. Kohteet otetaan kauden listasta järjestyksessä, joten sama
 // väite tai pari ei toistu ennen kuin lista on käyty läpi. Jos haastetta ei synny, kortti näkyy ilman sitä.
-import { sekoitaSiemenella, siemen } from "./jarjesta/siemen";
 import { haePaivanRivi } from "./jarjesta/kierros";
-import { korttiFaktasta } from "./kaksitotta/arvonta";
+import { lyhyetKortit } from "./kaksitotta/arvonta";
 import { ktTeema } from "./kaksitotta/teemat";
 import type { KtKortti } from "./kaksitotta/tyypit";
 import { JOULUN_KYSYMYKSET } from "./kumpi/joulukysymykset";
@@ -23,24 +22,9 @@ function kaudenPaiva(iso: string): number {
 
 /* ─── Kaksi totta, yksi tarua ─── */
 
-/** Kortissa luettava nopeasti: lyhyet väitteet. Pelkkä väärä vuosiluku ei houkuttele. */
-const VAITE_MAX = 84, VAITTEET_MAX = 205;
-const VUOSI = /vuo(nna|desta) \d{4}/;
-
 export function kaudenKortit(): KtKortti[] {
   const t = ktTeema("joulu");
-  if (!t) return [];
-  const jono = sekoitaSiemenella(
-    t.data.aiheet.flatMap((a) => a.faktat.filter((f) => f.taru && f.taso <= 2 && !VUOSI.test(f.taru)).map((f) => f.id)),
-    siemen("joulupelit-kausi"),
-  ).flatMap((id) => korttiFaktasta(t.data, id) ?? [])
-    .filter((k) => k.vaitteet.every((v) => v.teksti.length <= VAITE_MAX) && k.vaitteet.reduce((s, v) => s + v.teksti.length, 0) <= VAITTEET_MAX);
-  /* Saman aiheen kortit erilleen: kierros kerrallaan yksi kustakin aiheesta. */
-  const nahty = new Map<string, number>();
-  return jono
-    .map((k) => { const n = nahty.get(k.aihe) ?? 0; nahty.set(k.aihe, n + 1); return { k, n }; })
-    .sort((a, b) => a.n - b.n)
-    .map((x) => x.k);
+  return t ? lyhyetKortit(t.data, "joulupelit-kausi") : [];
 }
 
 /* ─── Kumpi? ─── */

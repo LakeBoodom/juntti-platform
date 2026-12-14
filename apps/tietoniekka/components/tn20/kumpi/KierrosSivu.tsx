@@ -20,6 +20,7 @@ const KOTI: Partial<Record<Teema["ryhma"], string>> = {
 const OMA_PELI: Record<string, { peli: string; koti?: string }> = {
   euroviisut: { peli: "kumpi-euroviisut" },
   joulu: { peli: "kumpi-joulu", koti: "juhlat" },
+  luonto: { peli: "kumpi-luonto" },
 };
 
 export default async function KierrosSivu({ teema, polku, sarja, valinta }: { teema: Teema; polku: string; sarja: unknown; valinta?: unknown }) {
