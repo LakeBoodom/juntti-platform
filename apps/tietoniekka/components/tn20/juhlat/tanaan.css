@@ -1,0 +1,7 @@
+/* TÄNÄÄN-merkki: kulta #E8A320, teksti #131109 (8,6:1). Kortin yläreunan päällä; klikkaus menee korttiin. */
+.tn20 :has(> .tanaan) { position: relative; }
+.tn20 .tanaan {
+  position: absolute; z-index: 2; top: -10px; right: 14px; padding: 3px 10px; border-radius: 999px; pointer-events: none;
+  background: #e8a320; color: #131109; box-shadow: 0 0 0 2px var(--rk-bg, #131109);
+  font-size: 12px; font-weight: 800; letter-spacing: .08em; line-height: 1.25; text-transform: uppercase;
+}

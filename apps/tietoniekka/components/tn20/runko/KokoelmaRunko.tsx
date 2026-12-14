@@ -37,7 +37,7 @@ const yli = (k: RunkoKortti) =>
 /** Kaikki kuvalliset kortit ovat samaa A-muotoa (Heikki 21.10.2026: leveä B-kortti rajasi pysty-, neliö- ja
  *  4:3-kuvat huonosti). Osion ensimmäinen tai nostettu visa on vain ensimmäisenä. eka = sivun ensimmäinen kortti
  *  (voi näkyä ensimmäisessä ruudussa): ei lazy, mutta matala prioriteetti, ettei se kilpaile heron (LCP) kanssa. */
-function KorttiA({ v, eka }: { v: RunkoKortti; eka?: boolean }) {
+export function KorttiA({ v, eka }: { v: RunkoKortti; eka?: boolean }) {
   return (
     <a className={["rk-a", yli(v)].filter(Boolean).join(" ")} data-visa-id={v.id} href={v.href} style={{ "--lw": pisinSana(v.nimi) } as CSSProperties}>
       <span className="rk-a-kuva">
@@ -79,16 +79,14 @@ function RiviC({ v }: { v: RunkoKortti }) {
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
 /** heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): pelin promo kuvan alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
  *  (pelibannerit) pelikorttirivin tilalle. */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto, osionPelit }: {
+export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto }: {
   d: RunkoData;
   heroPromo?: ReactNode;
   pelitSisalto?: ReactNode;
-  /** Kausipelit yhden osion sisällä, visakorttien ja rivilistan välissä (Juhlat: joulupelit Joulu-osiossa, 13.12.2026). */
-  osionPelit?: { osio: string; sisalto: ReactNode } | null;
   tunnusosa?: ReactNode;
   v3Lisa?: ReactNode;
   heroLisa?: ReactNode;
-  /** Sivun oma sisältö V2–V5:n tilalle (Kuvavisat: viikon visa + kategoriaruudukko, P5 21.10.2026).
+  /** Sivun oma sisältö V2–V5:n tilalle (Kuvavisat: viikon visa + kategoriaruudukko, P5 21.10.2026; Juhlat 14.12.2026).
    *  Hero (V1), pelit (V6) ja lisää kokoelmia (V7) tulevat rungosta. */
   sisalto?: ReactNode;
 }) {
@@ -279,7 +277,6 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
                 {a.map((v) => <KorttiA key={v.id} v={v} />)}
               </div>
             )}
-            {osionPelit?.osio === o.slug && osionPelit.sisalto}
             {c.length > 0 && (
               <ul className="rk-c-lista">
                 {c.map((v) => <RiviC key={v.id} v={v} />)}

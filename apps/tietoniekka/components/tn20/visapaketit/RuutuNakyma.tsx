@@ -6,6 +6,7 @@
 // eläinääni soi napista kuten lasten pelissä. Aloitusruudussa linkki juontajan näkymään (V-F). Ääni pois -valinta on sama kuin lasten pelissä (tn_lapset_aani).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { kirjaaVp } from "@/lib/vpTapahtuma";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kuvaOnKysymys, kysymysTeksti, oikeaVastaus, viittaaVaihtoehtoihin, type Kierros, type PakettiKysymys } from "@/lib/visapaketit";
 
 const AANI_AVAIN = "tn_lapset_aani";
@@ -19,8 +20,8 @@ type Ruutu =
 /** Kysymystekstin pituusluokka televisiokokoa varten (KORTTISÄÄNTÖ-kalibrointi, visapaketit.css). */
 const pituus = (t: string) => (t.length <= 70 ? "lyhyt" : t.length <= 120 ? "keski" : "pitka");
 
-export default function RuutuNakyma({ packId, otsikko, kierrokset, paluu, vetaja, mittaa }: {
-  packId: string; otsikko: string; kierrokset: Kierros[]; paluu: string; vetaja: string; mittaa: boolean;
+export default function RuutuNakyma({ packId, otsikko, kierrokset, paluu, vetaja, pelattuAvain, mittaa }: {
+  packId: string; otsikko: string; kierrokset: Kierros[]; paluu: string; vetaja: string; pelattuAvain: string; mittaa: boolean;
 }) {
   const ruudut = useMemo<Ruutu[]>(() => [
     ...kierrokset.flatMap((k): Ruutu[] => [
@@ -65,12 +66,12 @@ export default function RuutuNakyma({ packId, otsikko, kierrokset, paluu, vetaja
     const i = Math.max(0, Math.min(ruudut.length - 1, uusi));
     if (i === n) return;
     if (i > 0 && !aloitettu.current) { aloitettu.current = true; if (mittaa) kirjaaVp(packId, "ruutu_aloitus"); }
-    if (ruudut[i].t === "loppu" && !lopetettu.current) { lopetettu.current = true; if (mittaa) kirjaaVp(packId, "ruutu_loppu"); }
+    if (ruudut[i].t === "loppu" && !lopetettu.current) { lopetettu.current = true; merkitsePeliPelatuksi(pelattuAvain); if (mittaa) kirjaaVp(packId, "ruutu_loppu"); }
     setN(i);
     setAuki(false);
     soitaKysymys(ruudut[i]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [n, ruudut, mittaa, packId]);
+  }, [n, ruudut, mittaa, packId, pelattuAvain]);
 
   const eteenpain = useCallback(() => {
     if (r.t === "kysymys" && !auki) { setAuki(true); return; }

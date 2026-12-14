@@ -1,7 +1,0 @@
-/* Kausipelien rivi (components/tn20/kausipelit/Kausipelit.tsx). Kolme peliä: kapeassa tilassa allekkain, ≥ 880 px:n
-   säiliössä kolme saraketta. Säiliökysely, koska rivi on sekä koko leveydellä että tulosnäkymän vasemmassa palstassa. */
-.tn20 .kausipelit { container-type: inline-size; gap: 8px; }
-.tn20 .kausipelit .sk-rivi--hub { grid-template-columns: minmax(0, 1fr); }
-@container (min-width: 880px) {
-  .tn20 .kausipelit .sk-rivi--hub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}

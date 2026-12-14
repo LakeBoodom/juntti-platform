@@ -1,7 +1,7 @@
 // Televisionäkymän palvelinosa: valitun tason kierrokset selaimen RuutuNakyma-komponentille (noindex).
 import "@/app/(tn20)/visapaketit.css";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
-import { hakuosa, sarjaNimi, sivunNimi, tasonKierrokset, type Sivu, type Taso } from "@/lib/visapaketit";
+import { hakuosa, sarjaNimi, sivunNimi, pelattuAvain, tasonKierrokset, type Sivu, type Taso } from "@/lib/visapaketit";
 import RuutuNakyma from "./RuutuNakyma";
 
 export default function RuutuSivu({ sivu, taso, esikatselu }: { sivu: Sivu; taso: Taso; esikatselu: string | null }) {
@@ -16,6 +16,7 @@ export default function RuutuSivu({ sivu, taso, esikatselu }: { sivu: Sivu; taso
         kierrokset={tasonKierrokset(sivu.vp, taso)}
         paluu={sivu.polku + haku}
         vetaja={`${sivu.polku}/vetaja${haku}`}
+        pelattuAvain={pelattuAvain(p, taso)}
         mittaa={!sivu.vp.esikatselu}
       />
     </div>

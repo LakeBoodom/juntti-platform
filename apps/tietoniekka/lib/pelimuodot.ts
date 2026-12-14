@@ -115,7 +115,7 @@ export const PELIMUODOT: Pelimuoto[] = [
   { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
   /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
   { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
-  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi laulu on vanhempi, missä vuosi vaihtuu ensin?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 

@@ -5,6 +5,7 @@
 // entiteetit ja enabled = true -määrittelyt. Mitään ei palauteta selaimeen: sivut lähettävät vain arvotut kysymykset.
 // Haku muistetaan prosessissa tunnin (data on ~2 Mt, liian iso Vercelin datavälimuistiin).
 
+import { JOULUN_KYSYMYKSET } from "./joulukysymykset";
 import { createClient } from "@supabase/supabase-js";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { helsinginPaiva } from "@/lib/aika";
@@ -180,7 +181,8 @@ export function rakennaKumpiData(r: {
     .map((v) => ({
       id: v.id, teemat: v.teemat ?? [], kysymys: v.kysymys, oikea: v.oikea, vaara: v.vaara,
       oikeaFakta: v.oikea_fakta ?? null, vaaraFakta: v.vaara_fakta ?? null, vaikeus: v.vaikeus,
-    }));
+    }))
+    .concat(JOULUN_KYSYMYKSET);
   const kaupunkiInessiivit: Record<string, string> = {};
   for (const k of r.kaupungit ?? []) if (k.entity_id && k.inessiivi) kaupunkiInessiivit[k.entity_id] = k.inessiivi;
   return { entities, defs, blocks, inessiivit, kaupunkiInessiivit, visat };

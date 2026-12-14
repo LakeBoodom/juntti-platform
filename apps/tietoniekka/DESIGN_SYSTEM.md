@@ -72,7 +72,7 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   anonyymista pelihistoriasta (`tn_played_quizzes`). Ensikävijällä pelkkä visamäärä.
 - **V3 osiochipit** · vain kun osioita ≥ 3; jokaisen osion lopussa "↑ <osioiden nimi>".
 - **V4 tunnusosa** · valinnainen, **enintään yksi**. Kolme sallittua tyyppiä:
-  1. navigaatio, joka korvaa V3:n (Historian aikajana, Juhlien juhlakello),
+  1. navigaatio, joka korvaa V3:n (Historian aikajana),
   2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (Euroviisujen sijoitusnauha, synttärit),
   3. **kokoelman ydinpelin kuvabanneri** (Heikki 20.10.2026), kun banneri kertoo pelimuodosta paremmin kuin
      tavallinen pelikortti (Vaalit: Laita järjestykseen -kasvoketju, Luonto: äänivisa). Peli pysyy myös
@@ -80,6 +80,19 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
      se siirtyy heroon (`heroLisa`, Vaalit).
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
 - **V6 pelit** · `lib/pelimuodot.ts` (pelimuotorekisteri, `serves`).
+- **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
+  ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
+  pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.
+- **Haaste pelimuotokortissa** (Juhlat 14.12.2026, `haaste`-prop, sisältö `lib/jouluhaasteet.ts`) · kortissa on päivän oikea
+  väitekolmikko, pari tai rivi, ja napautus avaa pelin samasta kohdasta vastaus annettuna. Väripinta on silloin pieni tunniste.
+  Vastaukset ≥ 48 px, reuna pelimuodon värillä. Tiiviissä paikoissa (tulosnäkymä, visapaketti) kortti ilman haastetta.
+- **Juhlat** · oma sisältö (`components/tn20/juhlat/JuhlatSisalto.tsx`). Joulukausi 1.12.–6.1. (`joulukaudella`): h1 "Joulu",
+  päivän joulupeli (`paivanJoulupeli`, TÄNÄÄN-merkki kohteen omassa kortissa), Joulun haaste (pisterivi, kulta) ja joulun osiot;
+  sitten 2 seuraavaa juhlaa kortteina ja kaikki juhlat siruina. Muulloin herona lähin juhla, jolla on visa, joulu avattavana korttina.
+- **Pelattu-tieto** · visat `tn_played_quizzes` (myös lasten visat 14.12.2026 alkaen), pelit ja visapaketit `tn_pelatut_pelit`
+  (`lib/pelatutPelit.ts`). Merkki on kultainen ✓, ei lime.
+- **Lasten saareke** tummalla sivulla · `.lps-saareke` + kortit `components/tn20/lapset/LastenKortit.tsx` (samat kuin /lapset):
+  #FFFAF0, 2 px #E2D6BF, pyöristys 20 px, teksti #0F1520.
 - **V7 lisää kokoelmia** · `related` tai automaattisesti (sama pääteema, sitten suosituimmat; `lib/kokoelmat/rekisteri.ts`).
 - **Teemaväri** · `accent` = mestaruuden väri rekisteristä. Isot tekstit (h1-korostus, eyebrow) käyttävät sitä
   sellaisenaan; korttikehote `.tn-card-cta` saa vaalennetun version (`color-mix(… 85 %, #fff)`, runko.css),

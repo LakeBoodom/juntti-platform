@@ -1,7 +1,7 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
 import { kaudella } from "@/lib/kausi";
 import { haeKumpiData } from "./data";
-import { NOSTO_KAAVA, teeKierros, teePutki } from "./generate";
+import { NOSTO_KAAVA, teeKierros, teemanVisat, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
 import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import type { KumpiKysymys } from "./tyypit";
@@ -19,7 +19,9 @@ export function sarjaSiemen(teema: Teema, pyydetty: unknown): { siemen: string; 
 export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKysymys[] | null> {
   const data = await haeKumpiData();
   if (!data) return null;
-  const k = teeKierros(data, teema, siemen, siemen.startsWith(NOSTO_ETULIITE) ? NOSTO_KAAVA : undefined);
+  const visa = siemen.match(VISA_SIEMEN)?.[1];
+  const alkuVisa = visa ? teemanVisat(data, teema).find((v) => v.id.startsWith(visa)) : undefined;
+  const k = teeKierros(data, teema, siemen, siemen.startsWith(NOSTO_ETULIITE) ? NOSTO_KAAVA : undefined, alkuVisa);
   return k.length >= 10 ? k : null;
 }
 
@@ -27,6 +29,9 @@ export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKy
    Hubissa näkyy päivän kierroksen ensimmäinen kysymys; vaihtoehdon napautus avaa kierroksen (?sarja=<siemen>&valinta=1|2)
    vastaus valmiina. Siemen "nosto-<teema>-<päivä>" → sama kierros kaikille koko päivän, ensimmäinen kysymys keskivaikea. */
 export const NOSTO_ETULIITE = "nosto-";
+/** Kortin visakysymys: "nosto-<teema>-visa-<kysymyksen id:n alku>" → kierros alkaa siitä. */
+export const visaSiemen = (teema: string, id: string) => `${NOSTO_ETULIITE}${teema}-visa-${id.slice(0, 8)}`;
+const VISA_SIEMEN = /^nosto-[a-z0-9-]+-visa-([0-9a-f]{8})$/;
 export const nostoSiemen = (teema: string, iso: string) => `${NOSTO_ETULIITE}${teema}-${iso}`;
 
 /** Houkutin ei saa olla itsestään selvä (Heikki 8.12.2026: "Lordi vai Käärijä"): sijoituskysymyksessä kumpikaan ei ole
