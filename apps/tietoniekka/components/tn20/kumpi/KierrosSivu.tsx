@@ -16,6 +16,12 @@ const KOTI: Partial<Record<Teema["ryhma"], string>> = {
   viihde: "musiikki",
 };
 
+/** Teemat, joilla on oma kortti pelirekisterissä ja oma kotikokoelma. */
+const OMA_PELI: Record<string, { peli: string; koti?: string }> = {
+  euroviisut: { peli: "kumpi-euroviisut" },
+  joulu: { peli: "kumpi-joulu", koti: "juhlat" },
+};
+
 export default async function KierrosSivu({ teema, polku, sarja, valinta }: { teema: Teema; polku: string; sarja: unknown; valinta?: unknown }) {
   const { siemen } = sarjaSiemen(teema, sarja);
   /* Kokoelman banneri (Heikki 8.12.2026): ?valinta=1|2 = ensimmäiseen kysymykseen on jo vastattu bannerissa. Vain bannerin
@@ -32,7 +38,7 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta }: { te
         siemen={siemen}
         polku={polku}
         alkuValinta={alkuValinta}
-        seuraavat={seuraavatPelit(teema.slug === "euroviisut" ? "kumpi-euroviisut" : "kumpi", KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
+        seuraavat={seuraavatPelit(OMA_PELI[teema.slug]?.peli ?? "kumpi", OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
       />
     </>
   );

@@ -11,6 +11,9 @@ import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
 import Juhlakello from "@/components/tn20/runko/Juhlakello";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { juhlatKokoelma } from "@/lib/kokoelmat/juhlat";
+import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
+import { joulupelit } from "@/lib/joulupelit";
+import { UUSIVUOSI_ALKAEN } from "@/lib/jouluJulkaisu";
 import { JUHLAT_KOKOELMA, JUHLAT_SIVU, helsinginKeskiyo, juhlaKalenteri, lyhyt, nostettava, paavisa, pitka, pvm } from "@/lib/juhlat";
 
 /* SEO-erä A4: ISR 5 min (esikatselun ?pvm= luetaan vain previewissä). */
@@ -87,5 +90,19 @@ export default async function JuhlatSivu({ searchParams }: { searchParams: Promi
       }
     />
   );
-  return <KokoelmaRunko d={d} tunnusosa={kello} />;
+
+  /* Joulupelit (Heikki 13.12.2026): rivi Joulu-osiossa, tapaninpäivän jälkeen lähimmän pyhän osiossa (uusivuosi, loppiainen).
+     Kausipelit eivät ole alareunan pelihyllyssä, jotta samat pelit eivät näy kahdesti. */
+  d.pelit = d.pelit.filter((p) => !p.kausi);
+  const iso = simPvm ?? helsinginPaiva().iso;
+  const pelit = joulupelit(iso);
+  const ensimmainen = d.osiot[0]?.slug;
+  const osio = iso < UUSIVUOSI_ALKAEN ? "joulu" : ensimmainen === "uusivuosi" || ensimmainen === "loppiainen" ? ensimmainen : null;
+  return (
+    <KokoelmaRunko
+      d={d}
+      tunnusosa={kello}
+      osionPelit={pelit && osio ? { osio, sisalto: <Kausipelit pelit={pelit} paikka="juhlat" taso={3} /> } : null}
+    />
+  );
 }

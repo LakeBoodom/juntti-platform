@@ -36,7 +36,7 @@ const VUOSI_ATTR = new Set([
   "esc_year", "esc_win_year",
   // Nostalgian tv-sarjojen ja elokuvien vuodet (puuttuivat 9.12.2026: kortilla näkyi "1 987") sekä yritysten, keksintöjen
   // ja kirjojen vuodet (Heikki 10.12.2026).
-  "tv_start_year", "film_year", "company_founded", "invention_year", "book_year",
+  "tv_start_year", "film_year", "song_year", "company_founded", "invention_year", "book_year",
 ]);
 
 /** "Kumpi heistä on pelannut enemmän [Liiga-otteluita]?" → osat. Paikkamerkit täytetään ennen jakoa. */
@@ -209,7 +209,9 @@ function fakta(def: KDef, s: Spec, w: KEnt, l: KEnt, wArvo: string, lArvo: strin
   } else if (def.mode === "numeric") {
     eroTxt = fiLuku(Math.abs((arvo(w, s) ?? 0) - (arvo(l, s) ?? 0)));
   }
-  const tpl = def.factTemplate ?? (def.mode === "numeric" ? "{a} {aarvo}, {b} {barvo}." : "{a}: {aarvo}. {b}: {barvo}.");
+  // Nimi, joka päättyy numeroon ("Kuoleman varjelukset, osa 1"), ei saa liimautua arvoon ("osa 1 2010"): kaksoispistemuoto.
+  const numeroLoppu = /\d$/.test(w.nimi) || /\d$/.test(l.nimi);
+  const tpl = def.factTemplate ?? (def.mode === "numeric" && !numeroLoppu ? "{a} {aarvo}, {b} {barvo}." : "{a}: {aarvo}. {b}: {barvo}.");
   return tpl
     .replaceAll("{a}", w.nimi).replaceAll("{b}", l.nimi)
     .replaceAll("{aarvo}", wArvo).replaceAll("{barvo}", lArvo)
@@ -445,13 +447,15 @@ function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: 
   // Kuvasääntö: kuvat vain teemoissa, joissa jokaisessa kysymyksessä on kuva (Teema.kuvat), ja silloinkin vain jos
   // molemmilla on kuva.
   const kuvat = !!ctx.teema.kuvat && !!a.kuva && !!b.kuva;
-  const [la, lb] = lyhytNimet(a, b);
+  // Teeman korttinimi (Harry Potter: ilman yhteistä "Harry Potter ja" -alkua) korteissa, listalauseessa ja faktassa.
+  const nimeksi = ctx.teema.korttinimi ?? ((n: string) => n);
+  const [la, lb] = lyhytNimet(a, b).map(nimeksi);
   const vaihtoehto = (e: KEnt, lyhyt: string, arvoTxt: string): Vaihtoehto => ({
-    id: e.id, nimi: e.nimi, lyhyt, kuva: kuvat ? e.kuva : null, arvo: arvoTxt,
+    id: e.id, nimi: nimeksi(e.nimi), lyhyt, kuva: kuvat ? e.kuva : null, arvo: arvoTxt,
   });
 
-  const w = aVoittaa ? a : b;
-  const l = aVoittaa ? b : a;
+  const w = { ...(aVoittaa ? a : b), nimi: nimeksi((aVoittaa ? a : b).nimi) };
+  const l = { ...(aVoittaa ? b : a), nimi: nimeksi((aVoittaa ? b : a).nimi) };
   return {
     pari: pk,
     attr: s.key,

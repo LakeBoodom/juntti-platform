@@ -5,6 +5,9 @@
 import type { KEnt } from "./tyypit";
 import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
+import { HARRY_POTTER_JULKAISTU } from "@/lib/harryPotterJulkaisu";
+import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "@/lib/jouluJulkaisu";
+import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
 /** SM-sarjat-teeman seurojen group_keyt (Heikki 23.11.2026). Myös lib/kumpi/data.ts lataa vain nämä + Liigan. */
@@ -62,6 +65,8 @@ export const KUVAUKSET: Record<string, string> = {
   "suomalaiset-yritykset": "Suomalaisten yritysten perustamisvuodet",
   tiede: "Keksintöjen ja läpimurtojen vuodet",
   kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
+  "harry-potter": "Kirjojen ja elokuvien vuodet, elokuvien pituudet ja näyttelijät",
+  joulu: "Joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla",
 };
 
 /* Heikki 22.11.2026: Liiga ja Oma seura Liigan otteluvalokuviin (Manse- ja Satakunnan derby), Barkov Suomikiekon
@@ -94,6 +99,10 @@ export const RIVIKUVAT: Record<string, string> = {
   tiede: "/20/rivi/kumpi-tiede.webp",
   // Sama kuin Tunnetko suomalaiset kirjailijat -visan kuva (kirjahyllyt; krediitti visan rivillä).
   kirjat: "/20/rivi/kumpi-kirjat.webp",
+  // Jacobite-juna Glenfinnanin maasillalla (sama kuin Harry Potter -visan kuva; krediitti rivillä harry-potter-elokuvavisa).
+  "harry-potter": "/20/rivi/kumpi-harry-potter.webp",
+  // Sama kuin Joulu maailmalla -visan kuva.
+  joulu: "/20/rivi/kumpi-joulu.webp",
 };
 
 /** Jääkiekon jakauma kymmenen kysymyksen jaksossa (A2): 3 tilasto + 3 ura/seura + 2 saavutus + 2 tausta. */
@@ -158,12 +167,17 @@ export type Teema = {
   merkki?: string;
   /** false = teema näkyy (hubi, oma sivu, sivukartta) vain esikatselussa (Euroviisut ennen julkaisua). */
   julkaistu?: boolean;
+  /** Kausiteema (Joulu): hubissa ja sivukartassa vain kauden aikana, muulloin sivu on noindex (lib/kausi.ts). */
+  kausi?: Kausi;
   /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi? ja Putki): vain tunnetuimmat kohteet. Teeman oma
    *  kierros käyttää koko poolia. */
   yleinen?: (e: KEnt) => boolean;
   /** Ryhmä Yleistiedon arvonnassa, jos eri kuin hubin ryhmä. Yleistieto arpoo ensin ryhmän tasaisesti, joten Talous,
    *  Tiede ja Kirjat jakavat yhden ryhmän paikan eivätkä vie kolmannesta Päivän Kumpi?:sta (Heikki 10.12.2026). */
   yleinenRyhma?: Ryhma;
+  /** Kortin nimi teeman sisällä, kun teema jo kertoo yhteisen alun (Harry Potter: "Harry Potter ja viisasten kivi" →
+   *  "Viisasten kivi"). Koskee kortteja, listalausetta ja faktalausetta; kannan nimi ei muutu. */
+  korttinimi?: (nimi: string) => string;
 };
 
 /** Tunnettuus 1–2 (1 = laajasti tunnettu, 3 = harvinaisempi). Puuttuva tunnettuus luetaan harvinaiseksi. */
@@ -300,7 +314,29 @@ export const PERUSTEEMAT: Teema[] = [
     pooli: { tapa: "kind", kinds: ["company"], rajaus: (e) => e.tags.includes("suomalainen") }, attrs: ["company_founded"],
   },
   { slug: "tiede", nimi: "Tiede", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["invention"] }, attrs: ["invention_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
-  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"] }, attrs: ["book_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  // Sarjojen jatko-osat (tagi jatko-osa, Harry Potter 2–7) vain oman teemansa kierroksissa: Kirjoissa sarjan kirjojen
+  // keskinäinen järjestys olisi sarjan tuntemista, ei kirjallisuuden yleistietoa.
+  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"], rajaus: (e) => !e.tags.includes("jatko-osa") }, attrs: ["book_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  /* Harry Potter (Heikki 12.12.2026): kirjojen ja elokuvien ilmestymisvuodet, elokuvien pituudet (film_runtime, BBFC) ja
+     näyttelijöiden iät (birth, ero 1–10 vuotta) sekä Harry Potter -visan kysymykset Kumpi?-muodossa. Kohteet tagilla
+     harry-potter. Kortissa nimi ilman "Harry Potter ja" -alkua. */
+  {
+    slug: "harry-potter", nimi: "Harry Potter", ryhma: "viihde", julkaistu: HARRY_POTTER_JULKAISTU,
+    pooli: { tapa: "kind", kinds: ["film", "book", "person"], rajaus: (e) => e.tags.includes("harry-potter") },
+    attrs: ["book_year", "film_year", "film_runtime", "birth"],
+    korttinimi: (n) => {
+      const t = n.replace(/^Harry Potter ja /, "");
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    },
+  },
+  /* Joulu (Cowork + Heikki 13.12.2026): joululaulujen ja jouluelokuvien ilmestymisvuodet, elokuvien lipputulot, joulun ja
+     vuodenvaihteen perinteiden alkuvuodet (tagi joulu) sekä maat, joissa uusi vuosi alkaa ennen Suomea tai sen jälkeen.
+     Kukin attribuutti on vain oman lajinsa kohteilla. Ei osana Yleistietoa. */
+  {
+    slug: "joulu", nimi: "Joulu", ryhma: "kulttuuri", julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI,
+    pooli: { tapa: "kind", kinds: ["song", "film", "event", "country"], rajaus: (e) => e.tags.includes("joulu") || (e.kind === "country" && e.v.uusivuosi_utc !== undefined) },
+    attrs: ["song_year", "film_year", "film_box_usd", "year", "uusivuosi_utc"],
+  },
 ];
 
 
@@ -328,10 +364,12 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
   PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
   PERUSTEEMAT.find((t) => t.slug === "nostalgia")!,
+  PERUSTEEMAT.find((t) => t.slug === "harry-potter")!,
   PERUSTEEMAT.find((t) => t.slug === "yritykset")!,
   PERUSTEEMAT.find((t) => t.slug === "suomalaiset-yritykset")!,
   PERUSTEEMAT.find((t) => t.slug === "tiede")!,
   PERUSTEEMAT.find((t) => t.slug === "kirjat")!,
+  PERUSTEEMAT.find((t) => t.slug === "joulu")!,
 ];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */

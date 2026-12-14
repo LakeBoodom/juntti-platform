@@ -19,6 +19,8 @@ import { KL_SIVU } from "@/lib/kuntaliitos";
 import { TEEMAT as KUMPI_TEEMAT, SEURAT as KUMPI_SEURAT } from "@/lib/kumpi/teemat";
 import { JK_SIVU } from "@/lib/junankuljettaja";
 import { JULKAISTUT, pakkaHref } from "@/lib/jarjesta/pakat";
+import { kaudella } from "@/lib/kausi";
+import { KT_TEEMAT } from "@/lib/kaksitotta/teemat";
 import { HUB_HREF, IKA_PAKAT } from "@/lib/jarjesta/hub";
 import { VPK_SIVU } from "@/lib/vaalipiiriketju";
 import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
@@ -151,7 +153,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u("/kumpi", "weekly", 0.8),
     u("/kumpi/paivan", "daily", 0.7),
     u("/kumpi/putki", "monthly", 0.6),
-    ...KUMPI_TEEMAT.filter((t) => t.julkaistu !== false).map((t) => u(`/kumpi/${t.slug}`, "weekly", 0.6)),
+    ...KUMPI_TEEMAT.filter((t) => t.julkaistu !== false && kaudella(t.kausi)).map((t) => u(`/kumpi/${t.slug}`, "weekly", 0.6)),
     u("/kumpi/seura", "monthly", 0.5),
     ...KUMPI_SEURAT.map((s) => u(`/kumpi/seura/${s.slug}`, "weekly", 0.5)),
     u(KL_SIVU, "daily", 0.7, viikko),
@@ -162,8 +164,9 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Järjestä-hub (päivän väärä rivi) ja kaikki pakat (osa C 31.10.2026: Ikäjärjestyksen aiheet pakkoina). */
     u(HUB_HREF, "daily", 0.7, tanaan),
     ...IKA_PAKAT.map((p) => u(p.href, "weekly", 0.6)),
-    ...JULKAISTUT.map((p) => u(pakkaHref(p), "monthly", 0.6)),
+    ...JULKAISTUT.filter((p) => kaudella(p.kausi)).map((p) => u(pakkaHref(p), "monthly", 0.6)),
     u(VPK_SIVU, "daily", 0.7, tanaan),
+    ...KT_TEEMAT.filter((t) => t.julkaistu && kaudella(t.kausi)).map((t) => u(`/peli/kaksi-totta/${t.slug}`, "weekly", 0.6)),
     /* Mikä maa? julkaisupäivästä (MM_JULKAISU, 7.11.2026) alkaen; sitä ennen sivu oli noindex. */
     ...(tanaan >= MAA_JULKAISU ? [u(MM_SIVU, "daily", 0.7, tanaan)] : []),
     ...(tanaan >= KK_JULKAISU ? [u(KK_SIVU, "daily", 0.7, tanaan)] : []),

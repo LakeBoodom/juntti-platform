@@ -11,17 +11,21 @@ export default function RiviJatko({
   jako,
   lisa,
   vertailu,
+  alku,
 }: {
   /** Seuraava pakka; ei /oma-pakoissa. */
   seuraava?: string;
   uusi: { teksti: string; onClick: () => void; kesken?: boolean };
   jako: { teksti: string; url: string | null; natiiviOtsikko?: string };
   lisa?: ReactNode;
+  /** Heti tuloksen alle (henkilöhaasteen jatko). */
+  alku?: ReactNode;
   /** Haastetun polku (v4 §5): oma ja kaverin tulos rinnakkain ennen jatkoa; jako on vastahaaste. */
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
 }) {
   return (
     <>
+      {alku}
       {vertailu && <KaveriVertailu oma={vertailu.oma} kaveri={vertailu.kaveri} taso="h2" />}
       {seuraava && <a className="jr-nappi" href={seuraava} data-tn-entry="tulos:seuraava-rivi">Seuraava rivi</a>}
       <Jakoalue className="jr-jako" id="jr-jako-h" otsikko={vertailu ? "Lähetä vastahaaste" : "Haasta kaveri"} waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={jako.natiiviOtsikko} />

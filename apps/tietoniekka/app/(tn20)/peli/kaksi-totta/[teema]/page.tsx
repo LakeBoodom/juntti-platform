@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
+import { kaudella } from "@/lib/kausi";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { arvoKierros, korttiFaktasta } from "@/lib/kaksitotta/arvonta";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
@@ -30,7 +31,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!t) return {};
   const polku = `/peli/kaksi-totta/${t.slug}`;
   return {
-    ...(t.julkaistu ? {} : { robots: { index: false, follow: false } }),
+    ...(t.julkaistu && kaudella(t.kausi) ? {} : { robots: { index: false, follow: t.julkaistu } }),
     title: `${KT_NIMI}: ${t.nimi} | Tietoniekka`,
     description: kuvaus(t.nimi),
     alternates: { canonical: polku },

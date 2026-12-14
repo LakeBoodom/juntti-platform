@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 
 export type KorttiKokeilu = { versio: string; sivu: string };
 
-function laheta(k: KorttiKokeilu, tapahtuma: "naytto" | "klikkaus") {
+function laheta(k: KorttiKokeilu, tapahtuma: "naytto" | "klikkaus", kokeilu = "henkilosivu-kysymys") {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return;
@@ -17,12 +17,17 @@ function laheta(k: KorttiKokeilu, tapahtuma: "naytto" | "klikkaus") {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=minimal" },
-      body: JSON.stringify({ kokeilu: "henkilosivu-kysymys", versio: k.versio.slice(0, 40), tapahtuma, sivu: k.sivu.slice(0, 160) }),
+      body: JSON.stringify({ kokeilu, versio: k.versio.slice(0, 40), tapahtuma, sivu: k.sivu.slice(0, 160) }),
     }).catch(() => {});
   } catch {
     /* mittaus ei saa koskaan rikkoa sivua */
   }
 }
+
+/** Henkilöhaasteen pilotti (12.12.2026): "sivu" + naytto = haastesivu avattiin; pelin nimi + klikkaus = peli pelattiin
+ *  loppuun ensimmäistä kertaa; "valmis" + klikkaus = koko haaste suoritettu. sivu = henkilön slug. */
+export const kirjaaHaaste = (versio: string, slug: string) =>
+  laheta({ versio, sivu: slug }, versio === "sivu" ? "naytto" : "klikkaus", "henkilohaaste");
 
 /** Palauttaa ref:n kortin <a>-elementille; ilman kokeilua ei tee mitään. */
 export function useKorttiKokeilu(k: KorttiKokeilu | undefined) {

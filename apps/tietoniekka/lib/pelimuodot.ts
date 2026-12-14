@@ -5,9 +5,12 @@
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
 import { KK_JULKAISU } from "./kelikamera/kelikamera";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
+import { HARRY_POTTER_JULKAISTU } from "./harryPotterJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
 import { PAKAT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
+import { kaudella, type Kausi } from "./kausi";
+import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "./jouluJulkaisu";
 import { VIIKON_REITIT, maanantai, viikonReitti, viikonSiemen } from "./reittipeli/viikonReitit";
 
 export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
@@ -32,6 +35,8 @@ export type Pelimuoto = {
   /** false = ei vielä julkaistu: näkyy vain oman kokoelmansa sivulla (joka itsekin on vielä vain esikatselussa), ei
    *  muiden pelien "Pelaa seuraavaksi" -ehdotuksissa. */
   julkaistu?: boolean;
+  /** Kausipeli (joulu): kokoelmasivuilla ja ehdotuksissa vain kauden aikana (lib/kausi.ts). */
+  kausi?: Kausi;
 };
 
 /** Tupla tai kuitin aihe → kokoelma. Kausipainokset (Halloween, joulu) palvelevat Juhlia. */
@@ -100,9 +105,15 @@ export const PELIMUODOT: Pelimuoto[] = [
     /* Pakan oma korttikuva (pakat.ts korttikuva; kevyet kopiot, lähteet kuvalahteet.ts). */
     kuva: { src: p.korttikuva },
     ...(p.julkaistu ? {} : { julkaistu: false }),
+    kausi: p.kausi,
   })),
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
+  /* Kumpi? Harry Potter (Heikki 12.12.2026): Elokuvat-kokoelman pelihyllyyn; kuva sama kuin Harry Potter -visan. */
+  { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
+  /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
+  { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi laulu on vanhempi, missä vuosi vaihtuu ensin?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -124,13 +135,15 @@ export function viikonKuvat(p: Pelimuoto, paivaIso = helsinginPaiva().iso): Peli
   };
 }
 
+/** Julkaisematon peli (julkaistu: false) näkyy kokoelmasivulla vain esikatselussa (Kumpi? Harry Potter julkaistussa
+ *  Elokuvat-kokoelmassa). Kutsutaan palvelimella (lib/kokoelmat/data.ts). */
 export const kokoelmanPelimuodot = (kokoelma: string) =>
-  PELIMUODOT.filter((p) => p.serves.includes(kokoelma)).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
+  PELIMUODOT.filter((p) => p.serves.includes(kokoelma) && kaudella(p.kausi) && (p.julkaistu !== false || process.env.VERCEL_ENV !== "production")).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
 
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
 export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false);
+  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
   const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
   const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
   const valitut: Pelimuoto[] = [];
