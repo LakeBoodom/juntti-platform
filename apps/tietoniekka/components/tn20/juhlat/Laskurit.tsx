@@ -1,45 +1,10 @@
 "use client";
-// Juhlat-kokoelman laskurit (CD "Juhlat-kokoelma" + "Juhlat-banneri v0.2").
-//  - NostoLaskuri: kokoelmasivun nosto, päivät/tunnit/minuutit juhlan alkuun (Suomen aikaa),
-//    päivittyy puolen minuutin välein.
+// Juhlat-bannerin laskuri (CD "Juhlat-banneri v0.2"). Kokoelmasivun laskuri on herossa (JuhlatSisalto, 14.12.2026).
 //  - Laskennat: etusivun bannerin päivämäärä, joka laskee nollasta oikeaan lukuun kerran
 //    latauksessa (1,5 s viive, 1,1 s). Vähennetty liike → luku näkyy heti valmiina.
 // Palvelin renderöi valmiin luvun, joten sivu toimii myös ilman JavaScriptiä.
 
 import { useEffect, useRef, useState } from "react";
-
-function osat(ms: number) {
-  if (ms <= 0) return null;
-  const m = Math.floor(ms / 6e4);
-  return [
-    { n: Math.floor(m / 1440), u: "päivää" },
-    { n: Math.floor((m % 1440) / 60), u: "tuntia" },
-    { n: m % 60, u: "min" },
-  ];
-}
-
-export function NostoLaskuri({ kohde, alkuNyt, otsikko }: { kohde: number; alkuNyt: number; otsikko: string }) {
-  const [nyt, setNyt] = useState(alkuNyt);
-  useEffect(() => {
-    setNyt(Date.now());
-    const t = setInterval(() => setNyt(Date.now()), 30000);
-    return () => clearInterval(t);
-  }, []);
-  const o = osat(kohde - nyt);
-  return (
-    <div className="ju-cd">
-      <div className="ju-cd-label">{o ? otsikko : "Juhla on nyt"}</div>
-      <div className="ju-cd-osat">
-        {(o ?? [{ n: 0, u: "päivää" }]).map((p) => (
-          <div key={p.u} className="ju-cd-osa">
-            <span className="ju-cd-n" suppressHydrationWarning>{p.n}</span>
-            <span className="ju-cd-u">{p.u}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function Laskenta({ paivia }: { paivia: number }) {
   const [arvo, setArvo] = useState(paivia);

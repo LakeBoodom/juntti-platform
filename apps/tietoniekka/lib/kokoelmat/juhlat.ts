@@ -2,7 +2,7 @@
 // juhla aina ylimpänä), joten osiot rakennetaan pyynnön päivästä: juhlat tästä päivästä vuoden eteenpäin
 // lähin ensin (lib/juhlat.ts juhlaKalenteri), lopuksi "Ympäri vuoden". Visat osioihin quizzes.section_tags-
 // tagista (= juhlan slug, migraatio 20261119_juhlat_tagit); yhteinen visa näkyy vain lähimmässä juhlassa.
-// V4 = juhlakello (laskuri + vuosikello), korvaa V3:n. Heron nappi vie lähimmän juhlan visaan.
+// Laskuri on herossa ja muut juhlat listana (JuhlatSisalto, 14.12.2026). Heron nappi vie lähimmän juhlan visaan.
 import type { Kokoelma, KokoelmaOsio } from "./tyypit";
 import { kokoelmaKortti } from "./rekisteri";
 import { lyhyt, paavisa, type Esiintyma } from "@/lib/juhlat";
@@ -31,12 +31,8 @@ export function juhlatKokoelma(kalenteri: Esiintyma[], nosto: Esiintyma | null):
       ? { image: nosto.kuva, focalX: 0.5, focalY: 0.45, alt: nosto.nimi }
       : { image: OLETUSKUVA, alt: "Juhlat" },
     cta: "suosituin",
-    ctaSelite: nosto ? `Lähin juhla: ${nosto.nimi} ${lyhyt(nosto.alku)}` : undefined,
-    osiotNimi: "Vuosikello",
+    osiotNimi: "Juhlat",
     sections,
-    signature: "vuosikiekko",
-    signatureReplacesNav: true,
-    tunnusosaTeksti: { eyebrow: "Vuosikello", otsikko: "Vuosikello" },
     uniikitOsiot: true,
     lapset: true,
     /* Korttikuvat: juhlakuvien valmiit 800 px versiot (1600 px alkuperäiset painoivat 1,8 Mt, 20.10.2026). */
