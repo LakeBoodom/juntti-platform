@@ -13,6 +13,7 @@ import SeuraavaksiRivi, { type SkPaikka } from "@/components/tn20/seuraavaksi/Se
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
 import KumpiLogo, { KumpiMerkki } from "./KumpiLogo";
@@ -316,6 +317,7 @@ export default function KumpiKierros({
     }
     plausible("kumpi_finish", { pelitapa, teema: teema.slug, tulos: oikein });
     kirjaaKierrosValmis();
+    merkitsePeliPelatuksi(`kumpi:${teema.slug}`);
     window.scrollTo({ top: 0 });
   }, [lista, onPutki, pelitapa, pvm, teema.slug, pysaytaKello]);
 

@@ -250,6 +250,9 @@ export const kysymysTeksti = (q: Pick<PakettiKysymys, "question_text">) => q.que
 export const oikeaVastaus = (q: Pick<PakettiKysymys, "answers">): string =>
   (q.answers ?? []).find((a) => a.is_correct)?.text ?? "";
 
+/** Selaimen muisti "pelattu" (lib/pelatutPelit.ts): aikuisten ja lasten versio erikseen. */
+export const pelattuAvain = (p: Pick<Paketti, "slug" | "kohderyhma">, taso: Taso) => `paketti:${p.slug}${p.kohderyhma === "molemmat" && taso === "lapset" ? ":lapset" : ""}`;
+
 /** Aikuiset/Lapset-valitsin vain 'molemmat'-paketeissa; muuten paketin oma taso. */
 export const valitsinNakyy = (p: Pick<Paketti, "kohderyhma">) => p.kohderyhma === "molemmat";
 

@@ -26,7 +26,7 @@ export type KokoelmaOsio = {
   kokoelmat?: string[];
 };
 
-export type Tunnusosa = "aikajana" | "vuosikiekko" | "laskuri" | "sijoitusnauha" | "synttarit";
+export type Tunnusosa = "aikajana" | "laskuri" | "sijoitusnauha" | "synttarit";
 export type Pääteema = "viihde" | "urheilu" | "tieto";
 
 export type Kokoelma = {
@@ -55,7 +55,7 @@ export type Kokoelma = {
   signature?: Tunnusosa;
   /** V4:n eyebrow ja otsikko (aikajana: "Aikajana" / "Seitsemän aikakautta"). */
   tunnusosaTeksti?: { eyebrow: string; otsikko: string };
-  /** true = V4 korvaa V3:n (aikajana, vuosikiekko). */
+  /** true = V4 korvaa V3:n (aikajana). */
   signatureReplacesNav?: boolean;
   /** V7-naapurit; tyhjä → sama pääteema ja suosituimmat (S6). */
   related?: string[];

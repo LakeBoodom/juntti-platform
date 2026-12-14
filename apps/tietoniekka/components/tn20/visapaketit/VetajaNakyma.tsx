@@ -5,14 +5,15 @@
 // kohta tallennetaan localStorageen (paketti + taso). Lasten kierroksilla Kuuntele-nappi, ei automaattista soittoa.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type TouchEvent } from "react";
 import { kirjaaVp } from "@/lib/vpTapahtuma";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kevytKuva, kuvaOnKysymys, kysymysTeksti, oikeaVastaus, viittaaVaihtoehtoihin, type Kierros, type PakettiKysymys } from "@/lib/visapaketit";
 
 type Vaihe = { t: "kysymys"; k: Kierros; q: PakettiKysymys; i: number } | { t: "loppu" };
 
 const pisin = (t: string) => Math.max(4, ...t.split(/[\s/–-]+/).map((w) => w.length));
 
-export default function VetajaNakyma({ packId, otsikko, kierrokset, paluu, avain, mittaa }: {
-  packId: string; otsikko: string; kierrokset: Kierros[]; paluu: string; avain: string; mittaa: boolean;
+export default function VetajaNakyma({ packId, otsikko, kierrokset, paluu, avain, pelattuAvain, mittaa }: {
+  packId: string; otsikko: string; kierrokset: Kierros[]; paluu: string; avain: string; pelattuAvain: string; mittaa: boolean;
 }) {
   const vaiheet = useMemo<Vaihe[]>(() => [
     ...kierrokset.flatMap((k) => k.kysymykset.map((q, i): Vaihe => ({ t: "kysymys", k, q, i }))),
@@ -58,12 +59,12 @@ export default function VetajaNakyma({ packId, otsikko, kierrokset, paluu, avain
     const i = Math.max(0, Math.min(vaiheet.length - 1, uusi));
     if (i === n) return;
     if (i > 0 && !aloitettu.current) { aloitettu.current = true; if (mittaa) kirjaaVp(packId, "vetaja_aloitus"); }
-    if (vaiheet[i].t === "loppu" && !lopetettu.current) { lopetettu.current = true; if (mittaa) kirjaaVp(packId, "vetaja_loppu"); }
+    if (vaiheet[i].t === "loppu" && !lopetettu.current) { lopetettu.current = true; merkitsePeliPelatuksi(pelattuAvain); if (mittaa) kirjaaVp(packId, "vetaja_loppu"); }
     vaikene();
     setN(i);
     try { localStorage.setItem(avain, String(i)); } catch { /* ei tallennusta */ }
     window.scrollTo({ top: 0 });
-  }, [n, vaiheet, mittaa, packId, avain]);
+  }, [n, vaiheet, mittaa, packId, avain, pelattuAvain]);
 
   useEffect(() => {
     const kuuntele = (e: KeyboardEvent) => {

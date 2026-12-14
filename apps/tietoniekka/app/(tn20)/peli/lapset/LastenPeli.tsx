@@ -21,6 +21,7 @@
 // Väärä vastaus: ei punaista eikä rastia (koskee vain lasten visoja). Valittu himmenee katkoviivaksi,
 // oikea korostuu kultaisena ⭐:llä.
 import { lisaaPelirivi } from "@/lib/seuranta";
+import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LastenKortti, LastenKysymys, LastenVisa } from "@/lib/lapset/data";
 import { arvoKlippi, valijuontoUrl, VALIJUONNOT, type Juontaja } from "@/lib/lapset/valijuonnot";
@@ -301,6 +302,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
       return;
     }
     setVaihe("tulos");
+    merkitseVisaPelatuksi(visa.id);
     setValittu(null);
     setTiesitko(false);
     const tyyppi = pienet ? "tulos-pienet" : oikeita >= 8 ? "tulos-hyva" : oikeita >= 5 ? "tulos-keski" : "tulos-heikko";

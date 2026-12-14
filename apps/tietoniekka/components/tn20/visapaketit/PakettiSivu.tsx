@@ -16,7 +16,7 @@ import { pieniKuva } from "@/lib/pienetKuvat";
 import {
   VP_LANDING, type Kierros, type PakettiKysymys, type Sivu, type Taso,
   hakuosa, julkaisuPvm, kevytKuva, sarjaNimi, kierrosmaarat, kysymysmaarat, kuvaOnKysymys, kysymysTeksti, lahdevisat, lapsetHref,
-  metarivi, muokattu, oikeaVastaus, pakettiHref, sarjaHref, sivunHakuotsikko, sivunNimi, sivunTekstit, tasonKierrokset, valitsinNakyy,
+  metarivi, muokattu, oikeaVastaus, pakettiHref, pelattuAvain, sarjaHref, sivunHakuotsikko, sivunNimi, sivunTekstit, tasonKierrokset, valitsinNakyy,
   viittaaVaihtoehtoihin,
 } from "@/lib/visapaketit";
 import { joulupelit } from "@/lib/joulupelit";
@@ -184,7 +184,7 @@ export default function PakettiSivu({ sivu, taso, esikatselu }: { sivu: Sivu; ta
         </section>
       )}
 
-      <VpAsiakas packId={p.id} mittaa={!vp.esikatselu} />
+      <VpAsiakas packId={p.id} pelattuAvain={pelattuAvain(p, taso)} mittaa={!vp.esikatselu} />
     </main>
   );
 }

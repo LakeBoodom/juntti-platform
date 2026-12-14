@@ -284,6 +284,10 @@ export function juhlaKalenteri(tanaan: number, julkaistut: Set<string>): Esiinty
 /** Nosto: lähin iso juhla, jolla on julkaistu visa (Heikki 28.9.2026: aina lähin). */
 export const nostettava = (kalenteri: Esiintyma[]) => kalenteri.find((o) => o.iso && o.julkaistut.length > 0) ?? null;
 
+/** Juhlat-sivun hero joulukauden ulkopuolella: lähin juhla, jolla on julkaistu visa, myös pienempi (Runebergin päivä,
+ *  Heikki 14.12.2026). Etusivun banneri käyttää edelleen nostettavaa (vain isot juhlat). */
+export const lahinJuhla = (kalenteri: Esiintyma[]) => kalenteri.find((o) => o.julkaistut.length > 0) ?? null;
+
 export const paiviaValissa = (a: number, b: number) => Math.round((a - b) / PV);
 
 /** Juhlan faktat vuodelle */
@@ -293,14 +297,6 @@ export const faktat = (o: Esiintyma): Fakta[] =>
 /** Nostun visa: koukun visa, jos se on julkaistu, muuten juhlan ensimmäinen julkaistu. */
 export const paavisa = (o: Esiintyma) =>
   o.koukku && o.julkaistut.includes(o.koukku.visa) ? o.koukku.visa : o.julkaistut[0];
-
-/** Suomen ajan keskiyö (epoch ms) kalenteripäivälle — laskurin kohde. */
-export function helsinginKeskiyo(t: number): number {
-  const d = new Date(t);
-  const arvio = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 2 * 36e5;
-  const tunti = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Helsinki", hour: "2-digit", hourCycle: "h23" }).format(arvio));
-  return tunti === 0 ? arvio : arvio - tunti * 36e5;
-}
 
 /** SEO-erä A1: kanoninen /visa/<slug> (ks. lib/visaHref.ts). */
 export const visaHref = (slug: string) => `/visa/${encodeURIComponent(slug)}`;

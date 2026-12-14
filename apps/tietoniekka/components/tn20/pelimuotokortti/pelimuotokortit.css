@@ -1,0 +1,45 @@
+/* PELIMUOTOKORTIT (PelimuotoKortit.tsx, CD "Juhlat ja pyhät – uudistus", 14.12.2026).
+   Väri on varattu pelimuodolle: koralli = Kaksi totta, sininen = Kumpi?, violetti = Järjestä. Lajinimen teksti samasta
+   väristä kortin pohjalla (#1B1710): koralli 6,9:1, sininen 9,2:1, violetti 6,6:1. Ei limeä (varattu ensisijaiselle CTA:lle).
+   KORTTISÄÄNTÖ: otsikko Barlow Condensed 800 säiliön leveydestä (CD: 22 / 32 px). Pisin sana "JOULUVÄITTEISTÄ"
+   (15 merkkiä × 0,52 em) vaatii rivissä 8,6 em: 280 px:n säiliössä tilaa 150 px → 17 px, 350 px:n säiliössä 22 px. */
+.tn20 .pmk { container-type: inline-size; min-width: 0; }
+.tn20 .pmk-rivi { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tn20 .pmk-rivi > li { display: flex; min-width: 0; }
+.tn20 a.pmk-kortti {
+  --pmk-vari: #ff7a59;
+  flex: 1; display: flex; min-width: 0; min-height: 96px; box-sizing: border-box; overflow: hidden; border-radius: 14px;
+  background: #1b1710; border: 1px solid #2c2517; color: #f5f0e6; text-decoration: none;
+  transition: transform var(--dur-fast, 120ms) var(--ease-standard, cubic-bezier(.4, 0, .2, 1));
+}
+.tn20 a.pmk-kortti[data-tyyppi="kumpi"] { --pmk-vari: #45c8f0; }
+.tn20 a.pmk-kortti[data-tyyppi="jarjesta"] { --pmk-vari: #a78bfa; }
+.tn20 .pmk-kortti:focus-visible { outline: 2px solid #f5f0e6; outline-offset: 3px; }
+@media (hover: hover) { .tn20 .pmk-kortti:hover { transform: translateY(-2px); } }
+.tn20 .pmk-kortti:active { transform: scale(.98); }
+.tn20 .pmk-pinta { flex: none; display: flex; align-items: center; justify-content: center; width: 104px; background: var(--pmk-vari); }
+.tn20 .pmk-kuvio { display: block; width: 94px; height: auto; }
+.tn20 .pmk-teksti { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 12px 12px 12px 14px; }
+.tn20 .pmk-laji { font-size: 12px; font-weight: 800; letter-spacing: .07em; line-height: 1.2; text-transform: uppercase; color: var(--pmk-vari); }
+.tn20 .pmk-otsikko {
+  font-family: var(--tn-font-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(17px, 6.2cqi, 24px); line-height: 1.04;
+  text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual; -webkit-hyphens: manual;
+}
+.tn20 .pmk-cta { display: none; }
+@container (min-width: 680px) {
+  .tn20 .pmk-rivi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .tn20 a.pmk-kortti { flex-direction: column; border-radius: 16px; }
+  /* Kuvio absoluuttisena: Chromium venytti muuten pintaa kuvion luontaiseen korkeuteen (+53 px). */
+  .tn20 .pmk-pinta { position: relative; width: auto; aspect-ratio: 16 / 9; }
+  .tn20 .pmk-kuvio { position: absolute; inset: 8% 0; width: 100%; height: 84%; }
+  .tn20 .pmk-teksti { justify-content: flex-start; gap: 6px; padding: 16px 18px 14px; }
+  .tn20 .pmk-otsikko { font-size: clamp(20px, 2.6cqi, 30px); }
+  .tn20 .pmk-cta {
+    display: flex; align-items: center; gap: 4px; min-height: 28px; margin-top: auto; color: #e8a320;
+    font-family: var(--tn-font-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .04em; text-transform: uppercase;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn20 .pmk-kortti { transition: none; }
+  .tn20 .pmk-kortti:hover, .tn20 .pmk-kortti:active { transform: none; }
+}
