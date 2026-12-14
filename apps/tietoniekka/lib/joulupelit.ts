@@ -16,7 +16,7 @@ export function joulupelit(iso: string = helsinginPaiva().iso): Joulupelit | nul
     otsikko: uusivuosi ? "Pyhien pelit" : "Joulupelit",
     kortit: [
       { href: "/peli/kaksi-totta/joulu", tyyppi: "kaksi-totta", otsikko: "Mikä jouluväitteistä on keksitty?" },
-      { href: "/kumpi/joulu", tyyppi: "kumpi", otsikko: "Kumpi joululaulu on vanhempi?" },
+      { href: "/kumpi/joulu", tyyppi: "kumpi", otsikko: "Kumpi joululaulu ilmestyi ensin?" },
       uusivuosi
         ? { href: "/peli/jarjesta/uusi-vuosi-alkaa?aloita=1", tyyppi: "jarjesta", otsikko: "Missä vuosi vaihtuu ensin?" }
         : { href: "/peli/jarjesta/joululaulut?aloita=1", tyyppi: "jarjesta", otsikko: "Joululaulut vanhimmasta uusimpaan" },
