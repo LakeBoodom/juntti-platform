@@ -2,6 +2,7 @@
 // Jokainen osio renderöityy configista tai kannasta: ei kovakoodattuja päivämääriä, laskureita eikä visojen nimiä.
 // Osiot: 1 Päivän pelit · 2 Tiesitkö? · 3 Pelaa aiheittain · 4 Valitse peli · 5 Promo 1 · 6 Laura ja Mikko ·
 // 7 Promo 2 · 8 Lapsille · 9 Visapaketit.
+import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase, SITE_SLUG } from "@/lib/supabase";
 import { helsinginPaiva } from "@/lib/aika";
@@ -118,6 +119,9 @@ export async function haeEtusivu(opts: {
   const pvKuva = pvKortti ? visanKorttikuva(pvKortti) : { kuva: null };
   const visaKuvalla = visa ? { ...visa, kuva: pvKuva.kuva, kuvaPos: pvKuva.kuvaPos } : null;
   const sankari = sankariRivi ? muotoileSankari(sankariRivi) : null;
+  /* Sääniekka on Synttärien paikalla toistaiseksi (Heikki 14.12.2026): aineisto vaihtuu kahdesti päivässä. Synttärit on
+     kapeana rivinä osion alaosassa, kunnes siitä tulee osa Päivän visaa. Jos kierrosta ei saada, Synttärit palaa paikalleen. */
+  const saa = await saaniekkaNosto().catch(() => null);
   /* Kolmas paikka on kiinteästi Mikä maa? (päivitys 29.10.: ei pelimuotojen rotaatiota).
      Päivän peleissä näytetään vain pelattavaa (Heikki 29.10. ilta): Tulossa-kortti ei vie
      etusivun arvokkainta tilaa — Tulossa-sääntö pätee vain Valitse peli -osiossa. */
@@ -332,6 +336,7 @@ export async function haeEtusivu(opts: {
       mikaMaa,
       kelikamera,
       reittipeli,
+      saa,
       sankari,
     },
     tiesitko,

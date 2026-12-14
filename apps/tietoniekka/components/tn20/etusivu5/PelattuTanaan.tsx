@@ -11,24 +11,25 @@ import { PAIVAN_VISA_KEY, localDateKey } from "@/components/tn20/PaivanVisaCard"
 export const PELATTU_PVM = "tn_pelattu_pvm";
 const SLOTTI = "tn_paivan_slotti";
 
-function lue(visaId: string | null, sankariId: string | null, slotti: string | null, tanaan: string): number {
+function lue(visaId: string | null, sankariId: string | null, slotti: string | null, saa: boolean, tanaan: string): number {
   try {
     const pvm = JSON.parse(localStorage.getItem(PELATTU_PVM) ?? "{}") as Record<string, string>;
     const visa = !!visaId && (localStorage.getItem(PAIVAN_VISA_KEY) === localDateKey() || pvm[visaId] === tanaan);
     const sankari = !!sankariId && pvm[sankariId] === tanaan;
     const slot = !!slotti && localStorage.getItem(SLOTTI) === `${tanaan}|${slotti}`;
-    return Number(visa) + Number(sankari) + Number(slot);
+    /* Sääniekka: saman päivän aamu- tai iltakierros pelattu loppuun (SaaniekkaClient kirjaa). */
+    return Number(visa) + Number(sankari) + Number(slot) + Number(saa && pvm.saaniekka === tanaan);
   } catch {
     return 0;
   }
 }
 
-export default function PelattuTanaan({ visaId, sankariId, slotti, tanaan, maara }: {
-  visaId: string | null; sankariId: string | null; slotti: string | null; tanaan: string; maara: number;
+export default function PelattuTanaan({ visaId, sankariId, slotti, saa = false, tanaan, maara }: {
+  visaId: string | null; sankariId: string | null; slotti: string | null; saa?: boolean; tanaan: string; maara: number;
 }) {
   const [n, setN] = useState(0);
   useEffect(() => {
-    setN(lue(visaId, sankariId, slotti, tanaan));
+    setN(lue(visaId, sankariId, slotti, saa, tanaan));
     const klikki = (e: MouseEvent) => {
       if (!slotti || !(e.target as Element | null)?.closest?.('[data-paivan-peli="slotti"]')) return;
       try {
@@ -39,7 +40,7 @@ export default function PelattuTanaan({ visaId, sankariId, slotti, tanaan, maara
     };
     document.addEventListener("click", klikki, { capture: true });
     return () => document.removeEventListener("click", klikki, { capture: true });
-  }, [visaId, sankariId, slotti, tanaan]);
+  }, [visaId, sankariId, slotti, saa, tanaan]);
   return (
     <div className="tn-es-pp-edistys" aria-label={`${n}/${maara} päivän peliä pelattu tänään`}>
       <span className="tn-es-pp-pisteet" aria-hidden="true">

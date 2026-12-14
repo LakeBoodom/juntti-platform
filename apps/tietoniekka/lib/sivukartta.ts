@@ -28,6 +28,7 @@ import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera";
+import { SN_SIVU } from "@/lib/saaniekka/saa";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
 import { AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, vuosiPolku, vuosikymmen, vuosikymmenPolku } from "@/lib/aikamatka";
@@ -170,6 +171,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Mikä maa? julkaisupäivästä (MM_JULKAISU, 7.11.2026) alkaen; sitä ennen sivu oli noindex. */
     ...(tanaan >= MAA_JULKAISU ? [u(MM_SIVU, "daily", 0.7, tanaan)] : []),
     ...(tanaan >= KK_JULKAISU ? [u(KK_SIVU, "weekly", 0.7, uusinJulkaisu(tanaan))] : []),
+    u(SN_SIVU, "daily", 0.7, tanaan),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */
     ...(lapsetNakyvissa() ? [u(LAPSET_SIVU, "weekly", 0.8)] : []),

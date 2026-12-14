@@ -177,6 +177,31 @@
 /* 320 px: kuva 132 → 112 px, jotta iälle ja nimelle jää tilaa (nappi rivittyy, mitattu 31.10.: 0 ylivuotoa Chromium + WebKit). */
 @media (max-width: 359px) { .tn20 .tn-es-synt { grid-template-columns: 112px minmax(0, 1fr); } }
 
+/* Sääniekka Synttärien paikalla (CD B1, Heikki 14.12.2026): sama kortti ja mitat, kuvapalstassa Suomi yötaivaalla.
+   KORTTISÄÄNTÖ: "HALLUSSASI?" 11 merkkiä (wdth 76, 900) ≤ 0,62 em → koko ≤ palsta / 6,9. */
+.tn20 .tn-es-saa { --es-saa: #8CCBFF; background: var(--es-kortti); min-height: 236px; }
+.tn20 .tn-es-saa .tn-es-synt-kuva { background: #10263A; }
+.tn20 .tn-es-saa .tn-es-kicker { color: var(--es-saa); letter-spacing: .1em; }
+.tn20 .tn-es-saa .tn-es-synt-nappi { border-color: var(--es-saa); }
+.tn20 .tn-es-saa-suomi { position: absolute; inset: 14px 6px; display: block; }
+.tn20 .tn-es-saa-suomi > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tn20 .tn-es-saa-suomi text { font-family: "Barlow", sans-serif; }
+.tn20 .tn-es-saa-lukema { display: none; }
+.tn20 .tn-es-saa-h { font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 76; line-height: .94; text-transform: uppercase; font-size: min(22px, calc(100cqw / 6.9)); overflow-wrap: normal; word-break: keep-all; text-wrap: balance; }
+.tn20 .tn-es-saa-lista { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--es-teksti2); }
+.tn20 .tn-es-saa-lista > span { display: flex; gap: 8px; }
+.tn20 .tn-es-saa-lista > span::before { content: ""; flex: none; width: 6px; height: 6px; margin-top: .4em; border-radius: 999px; background: var(--es-saa); }
+/* Kapea Synttärit-rivi osion alaosassa (tn-es-ljn oranssina). Kuva neliönä, jotta kasvot eivät leikkaudu. */
+.tn20 .tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
+.tn20 .tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
+.tn20 .tn-es-synr :is(.tn-es-ljn-kicker, .tn-es-ljn-nuoli) { color: var(--es-oranssi); }
+/* Pelikortin kuvitus (CD B3): siluetti ja laput. Koko kuva-alueen korkeudesta (kontti pk). */
+.tn20 .tn-pk--saa { display: flex; align-items: center; justify-content: center; gap: 7cqw; background: #10263A; }
+.tn20 .tn-pk--saa .tn-es-saa-suomi { position: relative; inset: auto; flex: none; height: 88cqh; width: 44cqh; }
+.tn20 .tn-pk-saa-laput { display: flex; flex-direction: column; align-items: flex-start; gap: 5cqh; }
+.tn20 .tn-pk-saa-laput b { display: grid; place-items: center; min-width: 22cqh; height: 17cqh; padding: 0 5cqh; box-sizing: border-box; border-radius: 5cqh; background: #fff; color: #12222C; font-family: "Barlow", sans-serif; font-weight: 700; font-size: 9cqh; white-space: nowrap; }
+.tn20 .tn-pk-saa-laput b[data-q] { background: #0E3A5C; color: #fff; box-shadow: inset 0 0 0 1.5px #8CCBFF; }
+
 /* Mikä maa? -paikka (CD "Tietoniekka - Mika maa bannerit" v0.2 kierros 2, 2a 640 × 420, Heikki 8.11.2026): laivastonsininen,
    "Mikä maa?" suurimpana, päivän vihje 1 sen alla, ääriviivanappi ja maa kohdistimessa oikealla. Kortin leveydestä:
    < 400 px (mobiili) kohdistin oikeassa yläkulmassa nimen vieressä ja vihje koko leveydeltä sen alla;
@@ -877,6 +902,12 @@
   /* Synttärit desktop: sivupalsta 430–640 px ja kortti Päivän visan korkuinen (≈ 480 px). 168 px:n kuvasarake rajasi
      pystykuvasta kapean kaistaleen ja kasvot leikkautuivat (Heikki 31.10.2026) → kuva 44 % kortin leveydestä. */
   .tn20 .tn-es-synt { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); border-radius: 22px; }
+  .tn20 .tn-es-saa { grid-template-columns: 190px minmax(0, 1fr); }
+  .tn20 .tn-es-saa-lukema { display: inline; }
+  .tn20 .tn-es-saa-h { font-size: min(30px, calc(100cqw / 6.9)); }
+  .tn20 .tn-es-saa-lista { font-size: 15px; }
+  .tn20 .tn-es-saa .tn-es-synt-yla { gap: 10px; }
+  .tn20 .tn-es-ljn.tn-es-synr { width: 100%; }
   .tn20 .tn-es-synt-teksti { gap: 18px; padding: 24px 24px 24px 26px; }
   .tn20 .tn-es-synt-ika b { font-size: min(110px, calc(100cqw / 1.9)); }
   .tn20 .tn-es-synt-ika > span { font-size: 15px; }

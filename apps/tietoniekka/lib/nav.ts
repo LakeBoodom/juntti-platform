@@ -83,6 +83,8 @@ export const NAV_MODES: NavMode[] = aakkosin([
   { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
   // Kelikamera (CC-brief 11.12.2026): tiekameran kuva tiistaisin ja torstaisin; rivi julkaistaan pelin mukana.
   { href: "/peli/kelikamera", label: "Kelikamera", desc: "Arvaa paikka tiekameran kuvasta", color: "#E8A320" },
+  // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin.
+  { href: "/peli/saaniekka", label: "Sääniekka", desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
   // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
   { href: "/peli/vaalipiiriketju", label: "Vaalipiiriketju", desc: "Ketjuta kansanedustajat vaalipiireittäin", color: "#B4A5FF" },
   // Järjestä (Heikki 1.11.2026): hub korvaa entisen Ikäjärjestys-rivin; ikäjärjestys on hubin henkilöpakka.

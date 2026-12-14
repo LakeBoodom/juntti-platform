@@ -574,6 +574,8 @@ const PELISIVUT: Record<string, Pelisivu> = {
   "tupla-tai-kuitti": { nimi: "Tupla tai kuitti", muoto: "tupla", kuva: "/20/tupla/ikoni-kolikko.webp", accent: "#B6FF3C", sovita: true },
   /* Kelikamera (CC-brief 11.12.2026): tunnuskuva tunnistamattomasta tiestä, ei päivän kuvaa eikä paikkaa. */
   kelikamera: { nimi: "Kelikamera", muoto: "vihjepeli", kuva: "/20/maantieto/kelikamera.webp", accent: "#E8A320", lause: "Arvaa, missä päin Suomea kelikameran kuva on otettu." },
+  /* Sääniekka (14.12.2026): tunnuskuva ilman lukemia ja asemien nimiä. */
+  saaniekka: { nimi: "Sääniekka", muoto: "saaniekka", kuva: "/20/saaniekka/kortti.webp", accent: "#8CCBFF" },
   kuntaliitos: { nimi: "Kuntaliitos", muoto: "kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", accent: "#E8A320" },
   rajanaapurit: { nimi: "Rajanaapurit", muoto: "rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
   vaalipiiriketju: { nimi: VPK_JAKONIMI, muoto: "vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF", koukku: VPK_KOUKKU },

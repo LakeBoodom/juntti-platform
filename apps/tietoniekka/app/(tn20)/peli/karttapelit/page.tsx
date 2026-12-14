@@ -28,6 +28,7 @@ import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
 import { kelikameraKierros } from "@/lib/kelikamera/data";
 import { KK_JULKAISU, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { SN_NIMI, SN_SIVU } from "@/lib/saaniekka/saa";
 import { JK_LAHDE, paivanValinta } from "@/lib/junankuljettaja/vuoro";
 
 /* Viikon reitti vaihtuu maanantaina ja Mikä maa? -päivä keskiyöllä → sivu uusitaan 10 minuutin välein. */
@@ -60,6 +61,7 @@ export default async function KarttapelitSivu() {
   /* Kelikamera (CC-brief 11.12.2026): Mikä maa? -rivin alle, rivikuvana uusimman kuvan 288 × 216 -kopio (ei paljasta paikkaa). */
   const kk = iso >= KK_JULKAISU || process.env.VERCEL_ENV !== "production" ? await kelikameraKierros(iso) : null;
   if (kk) paivan.push({ href: KK_SIVU, kuva: kk.kuva.rivi, kuvaton: KK_NIMI, merkki: "Tiistai ja torstai", nimi: KK_NIMI, rivi: KK_RIVI });
+  paivan.push({ href: SN_SIVU, kuva: "/20/rivi/peli-saaniekka.webp", kuvaton: SN_NIMI, merkki: "Päivän peli", nimi: SN_NIMI, rivi: "Missä Suomessa oli kylmintä tai tuulisinta?" });
   const kartat: RiviKortti[] = KARTTAPELIT.map((k) => ({
     href: k.href,
     kuva: karttapelinRivikuva(k, viikko),
@@ -99,7 +101,7 @@ export default async function KarttapelitSivu() {
             kohdat={[
               { merkki: String(KL_KUNTIA - 2), otsikko: "Kuusi palaa väliin", teksti: "Saat lähdön, maalin ja kuusi palaa sekaisin. Järjestä ne niin, että jokainen rajautuu seuraavaan." },
               { merkki: String(KL_YRITYKSET), otsikko: "Kolme tarkistusta", teksti: "Näet, montako rajaa on väärin, mutta et sitä, mitkä." },
-              { merkki: "1", otsikko: "Uutta joka päivä", teksti: `Mikä maa? ja Junankuljettaja vaihtuvat joka päivä${kk ? ", Kelikamera tiistaisin ja torstaisin" : ""} ja viikon reitit maanantaisin.` },
+              { merkki: "1", otsikko: "Uutta joka päivä", teksti: `Mikä maa?, Sääniekka ja Junankuljettaja vaihtuvat joka päivä${kk ? ", Kelikamera tiistaisin ja torstaisin" : ""} ja viikon reitit maanantaisin.` },
             ]}
           />
           <HubOhjeet
