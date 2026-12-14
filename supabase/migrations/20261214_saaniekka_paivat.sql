@@ -1,4 +1,4 @@
--- Eilen Suomessa (14.12.2026): päättyneen päivän sään ääripäät, yksi rivi päivässä. EI AJETTU – odottaa Heikin lupaa.
+-- Eilen Suomessa (14.12.2026): päättyneen päivän sään ääripäät, yksi rivi päivässä. AJETTU 14.12.2026 Heikin luvalla.
 -- rivit = lib/saaniekka/paiva.ts PaivaRivi[] (suure, lukema, asemat kuntineen). Havainnot: Ilmatieteen laitos, CC BY 4.0.
 -- Anon näkee päivän vasta seuraavan aamun julkaisuhetkestä (klo 5.30), kun päivän molemmat kierrokset ovat päättyneet.
 create table if not exists saaniekka_paivat (
