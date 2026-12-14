@@ -14,6 +14,7 @@ import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { juhlatKokoelma } from "@/lib/kokoelmat/juhlat";
 import { joulukaudella } from "@/lib/jouluJulkaisu";
 import { PELIN_AVAIMET, joulupelit, paivanJoulupeli } from "@/lib/joulupelit";
+import { haasteet } from "@/lib/jouluhaasteet";
 import { JUHLAT, JUHLAT_KOKOELMA, JUHLAT_SIVU, juhlaKalenteri, lahinJuhla, lyhyt, nostettava, paavisa, paiviaValissa, pvm } from "@/lib/juhlat";
 import { LAPSET_SIVU, haeLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
 import { lastenPaketti } from "@/lib/lapset/paketti";
@@ -78,7 +79,9 @@ export default async function JuhlatSivu({ searchParams }: { searchParams: Promi
     const lapsille = new Map(lastenVisat.map((v) => [v.slug, v]));
     const lapset = joulunVisat.flatMap((v) => lapsille.get(v.slug) ?? []).sort((a, b) => a.ika.localeCompare(b.ika) || a.otsikko.localeCompare(b.otsikko, "fi"));
     const aikuiset = joulunVisat.filter((v) => !v.meta.startsWith("Lapsille"));
-    const pelit = joulupelit(simPvm ?? helsinginPaiva().iso);
+    const iso = simPvm ?? helsinginPaiva().iso;
+    const korttipelit = joulupelit(iso);
+    const pelit = korttipelit ? await haasteet(korttipelit, iso) : null;
     const paketti = paketit.find((p) => p.slug === "joulu") ?? null;
     /* 24.–26.12. koko perheen visapaketti, muulloin päivän kierto: pelit, visat ja lasten visat. */
     const pyhina = tanaan >= aatto && tanaan <= aatto + 2 * 864e5;
