@@ -83,8 +83,13 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 - **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
   ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
   pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.
-- **Juhlat** · oma sisältö (`components/tn20/juhlat/JuhlatSisalto.tsx`): kaudella juhla ja sen pelit ensin, yksi kuvakortti ja
-  loput visat riveinä, muut juhlat listana; laskuri herossa.
+- **Juhlat** · oma sisältö (`components/tn20/juhlat/JuhlatSisalto.tsx`). Joulukausi 1.12.–6.1. (`joulukaudella`): h1 "Joulu",
+  päivän joulupeli (`paivanJoulupeli`, TÄNÄÄN-merkki kohteen omassa kortissa), Joulun haaste (pisterivi, kulta) ja joulun osiot;
+  sitten 2 seuraavaa juhlaa kortteina ja kaikki juhlat siruina. Muulloin herona lähin juhla, jolla on visa, joulu avattavana korttina.
+- **Pelattu-tieto** · visat `tn_played_quizzes` (myös lasten visat 14.12.2026 alkaen), pelit ja visapaketit `tn_pelatut_pelit`
+  (`lib/pelatutPelit.ts`). Merkki on kultainen ✓, ei lime.
+- **Lasten saareke** tummalla sivulla · `.lps-saareke` + kortit `components/tn20/lapset/LastenKortit.tsx` (samat kuin /lapset):
+  #FFFAF0, 2 px #E2D6BF, pyöristys 20 px, teksti #0F1520.
 - **V7 lisää kokoelmia** · `related` tai automaattisesti (sama pääteema, sitten suosituimmat; `lib/kokoelmat/rekisteri.ts`).
 - **Teemaväri** · `accent` = mestaruuden väri rekisteristä. Isot tekstit (h1-korostus, eyebrow) käyttävät sitä
   sellaisenaan; korttikehote `.tn-card-cta` saa vaalennetun version (`color-mix(… 85 %, #fff)`, runko.css),

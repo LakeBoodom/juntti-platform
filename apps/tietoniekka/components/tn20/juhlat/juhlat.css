@@ -1,8 +1,8 @@
 /* JUHLAT-SIVUN SISÄLTÖ (JuhlatSisalto.tsx, 14.12.2026): yksi kuvakortti ja neutraalit rivit; päivämäärä kullalla.
    Rivit ≥ 56 px, teksti rivittyy (ei leikkauksia). Otsikot Barlow Condensed 800 kiinteällä 20 px:llä: pisin sana
    "ITSENÄISYYSPÄIVÄ" (16 merkkiä × 0,52 em = 166 px) mahtuu 320 px:n rivin 176 px:n tekstipalstaan, ja katko() tavuttaa. */
-.tn20 .jv-lista, .tn20 .jv-avattu { list-style: none; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
-.tn20 .jv-lista > li, .tn20 .jv-avattu > li { display: flex; min-width: 0; }
+.tn20 .jv-lista { list-style: none; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+.tn20 .jv-lista > li { display: flex; min-width: 0; }
 .tn20 .jv-rivi {
   flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 9px 14px; box-sizing: border-box;
   border-radius: 12px; border: 1px solid var(--rk-line); background: var(--rk-card); color: var(--rk-ink);
@@ -14,6 +14,15 @@
 .tn20 .jv-nimi { font-size: 16px; font-weight: 700; line-height: 1.25; text-wrap: pretty; }
 .tn20 .jv-juhla { font-family: var(--rk-cond); font-weight: 800; font-size: 20px; line-height: 1.05; text-transform: uppercase; }
 .tn20 .jv-pvm { flex: none; width: 50px; font-family: var(--rk-cond); font-weight: 800; font-size: 18px; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--rk-acc); }
+/* Seuraavat juhlat: sama rivi korttina, isompi päivä ja nimi. */
+.tn20 .jv-juhlakortti { min-height: 80px; padding: 14px 16px; gap: 16px; border-radius: 14px; }
+.tn20 .jv-juhlakortti .jv-pvm { width: 86px; font-size: 34px; line-height: .95; }
+.tn20 .jv-juhlakortti .jv-juhla { font-size: 22px; }
+/* 320 px: "YSTÄVÄNPÄIVÄ" (22 px) vaatii 107 px, tilaa oli 100 px → kapeampi päivä ja välit. */
+@media (max-width: 359px) {
+  .tn20 .jv-juhlakortti { padding: 14px; gap: 10px; }
+  .tn20 .jv-juhlakortti .jv-pvm { width: 76px; font-size: 30px; }
+}
 .tn20 .jv-nuoli { flex: none; font-size: 18px; font-weight: 700; color: var(--teema-aksentti); }
 
 .tn20 .jv-avattava { flex: 1; min-width: 0; }
@@ -22,17 +31,67 @@
 .tn20 .jv-avattava > summary:focus-visible { outline: 2px solid var(--tn-lime); outline-offset: 2px; }
 .tn20 .jv-avaa { flex: none; width: 9px; height: 9px; margin-right: 3px; border: solid var(--teema-aksentti); border-width: 0 2.5px 2.5px 0; transform: translateY(-3px) rotate(45deg); }
 .tn20 .jv-avattava[open] .jv-avaa { transform: translateY(2px) rotate(225deg); }
-.tn20 .jv-avattu { padding: 8px 0 8px 14px; }
+.tn20 .jv-avattu { padding-top: 8px; }
 
-/* Juhlan visat: kuvakortti ja rivit; ≥ 900 px vierekkäin, kortti venyy rivien korkuiseksi. */
+/* Juhlan visat: kuvakortti ja rivit; ≥ 700 px vierekkäin, kortti venyy rivien korkuiseksi. */
 .tn20 .jv-visat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 @media (min-width: 700px) { .tn20 .jv-lista--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; align-items: start; } }
-@media (min-width: 900px) {
+@media (min-width: 700px) {
   .tn20 .jv-visat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .tn20 .jv-visat .rk-a-kuva { flex: 1 1 0; aspect-ratio: auto; min-height: 260px; }
   .tn20 .jv-visat .rk-a-teksti { flex: none; }
   .tn20 .jv-visat .rk-a-nimi { font-size: min(30px, calc((100cqi - 28px) / (var(--lw, 10) * 0.62))); }
 }
+
+/* Pelattu ✓ (Jouluhaaste asettaa data-pelattu): kulta, ei lime. Rivillä nuolen vieressä, kuvakorteissa kuvan kulmassa. */
+.tn20 .jv-tehty { display: none; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #e8a320; color: #131109; font-size: 14px; font-weight: 800; line-height: 1; }
+.tn20 [data-pelattu] .jv-tehty { display: flex; }
+.tn20 .lps-visa .jv-tehty { position: absolute; right: 6px; bottom: 6px; box-shadow: 0 0 0 2px #fffaf0; }
+.tn20 .jv-nosto [data-pelattu] .rk-pelattu {
+  position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  border-radius: 50%; background: #e8a320; color: #131109; font-size: 16px; font-weight: 800;
+}
+.tn20 .jv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tn20 .jv-nosto { display: flex; min-width: 0; }
+.tn20 .jv-nosto > .rk-a { flex: 1; }
+
+/* Joulun haaste herossa: yksi piste kohdetta kohti, täytetyt kultaa (#E8A320 pohjalla 8,9:1, tyhjän reuna 3,3:1). */
+.tn20 .jv-haaste { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; }
+.tn20 .jv-haaste-rivi { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tn20 .jv-haaste-pisteet { display: flex; gap: 4px; }
+.tn20 .jv-haaste-pisteet i { flex: 1; height: 10px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid #756a52; }
+.tn20 .jv-haaste-pisteet i[data-taysi] { background: #e8a320; border-color: #e8a320; }
+
+/* Mobiilihero: kuva matalana, jotta Joulupelit alkaa ensimmäisessä näkymässä (375 × 812, Heikki 14.12.2026). */
+@media (max-width: 599px) {
+  .tn20 .rk:has(.jv-haaste) .rk-hero-kuva { height: 84px; }
+  .tn20 .rk:has(.jv-haaste) .rk-ingress { line-height: 1.35; }
+}
+
+/* Lasten saareke: /lapset-sivun kermapinta tummalla sivulla. Kortit ja merkit tulevat lastenKortti.css:stä. */
+.tn20 .jv-lapset {
+  --rk-bg: var(--lps-rivi); display: flex; flex-direction: column; gap: 16px; padding: 20px 14px 16px; border-radius: 20px;
+  background: var(--lps-rivi); border: 2px solid var(--lps-raja); color: var(--lps-navy); font-family: var(--lps-body);
+}
+.tn20 .jv-lapset-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding: 0 4px; }
+.tn20 .jv-lapset-yla h2 { margin: 0; font-family: var(--lps-cond); font-weight: 900; font-size: clamp(30px, 3.4cqi, 44px); line-height: .95; text-transform: uppercase; overflow-wrap: normal; }
+.tn20 .jv-lapset-yla a { display: inline-block; padding: 12px 0; font-size: 16px; line-height: 20px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.tn20 .jv-lapset .lps-visat { list-style: none; margin: 0; padding: 0; gap: 12px; }
+.tn20 .jv-lapset .lps-visat > li { display: flex; min-width: 0; }
+.tn20 .jv-lapset .lps-visa { flex: 1; min-width: 0; }
+.tn20 .jv-lapset .lps-nuoli { color: var(--lps-navy); }
+.tn20 .jv-lapset a:focus-visible { outline: 2px solid var(--lps-navy); outline-offset: 2px; }
+@media (min-width: 900px) { .tn20 .jv-lapset { padding: 26px 24px 24px; gap: 20px; } }
+@media (min-width: 1024px) { .tn20 .jv-lapset .lps-visat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+
+/* Kaikki juhlat: linkkisirut, 44 px. */
+.tn20 .jv-sirut { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tn20 .jv-sirut a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid var(--rk-line2);
+  font-size: 15px; font-weight: 700; transition: border-color var(--dur-fast) var(--ease-standard);
+}
+@media (hover: hover) { .tn20 .jv-sirut a:hover { border-color: #8e8676; } }
+#joulu { scroll-margin-top: 24px; }
 
 /* Visapaketti: koko leveys, kultareunus (CD:n kultakortti rauhallisempana, ettei se kilpaile pelien väreistä). */
 .tn20 .jv-paketti { padding-top: 18px; }
@@ -44,4 +103,4 @@
 .tn20 .jv-paketti-laji { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--rk-acc); }
 .tn20 .jv-paketti-nimi { font-family: var(--rk-cond); font-weight: 800; font-size: clamp(26px, 2.4cqi, 34px); line-height: 1; text-transform: uppercase; overflow-wrap: normal; }
 .tn20 .jv-paketti .tn-card-cta { font-size: 16px; }
-@media (prefers-reduced-motion: reduce) { .tn20 .jv-rivi { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tn20 .jv-rivi, .tn20 .jv-sirut a { transition: none; } }

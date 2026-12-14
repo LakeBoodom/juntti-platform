@@ -3,6 +3,7 @@
 // Otsikkona pelin oma kysymys, pelimuodon nimi sen yläpuolella. Kapeassa säiliössä rivi (väripinta 104 px vasemmalla),
 // ≥ 680 px kolme korttia (pelimuotokortit.css). Ensimmäinen käyttäjä: joulupelit (components/tn20/kausipelit).
 import { katko } from "@/lib/kokoelmat/data";
+import Tanaan from "@/components/tn20/juhlat/Tanaan";
 import PelimuotoKuvio from "./PelimuotoKuvio";
 import "./pelimuotokortit.css";
 
@@ -12,7 +13,7 @@ export type PelimuotoKortti = { href: string; tyyppi: PelimuotoTyyppi; /** Kysym
 /** Pelimuodon nimi kortissa. */
 const LAJI: Record<PelimuotoTyyppi, string> = { "kaksi-totta": "Kaksi totta, yksi tarua", kumpi: "Kumpi?", jarjesta: "Järjestä" };
 
-export default function PelimuotoKortit({ kortit, nimi }: { kortit: PelimuotoKortti[]; nimi: string }) {
+export default function PelimuotoKortit({ kortit, nimi, tanaan }: { kortit: PelimuotoKortti[]; nimi: string; /** Päivän pelin osoite: kortti saa TÄNÄÄN-merkin. */ tanaan?: string | null }) {
   if (!kortit.length) return null;
   return (
     <div className="pmk">
@@ -27,6 +28,7 @@ export default function PelimuotoKortit({ kortit, nimi }: { kortit: PelimuotoKor
                 <span className="pmk-cta">Pelaa <span aria-hidden="true">→</span></span>
               </span>
             </a>
+            {tanaan === k.href && <Tanaan />}
           </li>
         ))}
       </ul>

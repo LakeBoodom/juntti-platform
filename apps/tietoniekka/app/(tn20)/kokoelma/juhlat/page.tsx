@@ -1,17 +1,23 @@
-// JUHLAT yhteisellä rungolla. Runko antaa heron ja "Pelaa vielä nämä" -osion, sisältö on sivun oma (JuhlatSisalto,
-// CD "Juhlat ja pyhät – uudistus" vaihe 1, Heikki 14.12.2026): kaudella joulu ja sen pelit ylhäällä, muut juhlat
-// listana. Osiot tulevat pyynnön päivästä (lib/kokoelmat/juhlat.ts). Esikatselussa ?pvm=2027-02-02 näyttää sivun sinä päivänä.
+// JUHLAT yhteisellä rungolla. Runko antaa heron ja "Pelaa vielä nämä" -osion, sisältö on sivun oma (JuhlatSisalto, CD
+// "Juhlat ja pyhät – uudistus", Heikki 14.12.2026). Joulukaudella 1.12.–6.1. sivu on joulun: otsikko, päivän joulupeli,
+// haaste ja joulun osiot. 7.1. alkaen herona lähin juhla, jolla on visa. Kaikki tulee pyynnön päivästä; esikatselussa
+// ?pvm=2027-02-02 näyttää sivun sinä päivänä.
 import "../../runko.css";
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getSupabase } from "@/lib/supabase";
 import { helsinginPaiva } from "@/lib/aika";
 import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import JuhlatSisalto, { Juhlalaskuri, type JuhlanVisat, type ListanJuhla } from "@/components/tn20/juhlat/JuhlatSisalto";
+import Jouluhaaste from "@/components/tn20/juhlat/Jouluhaaste";
+import JuhlatSisalto, { Juhlalaskuri, type Joulukausi, type JuhlaKortti, type Siru } from "@/components/tn20/juhlat/JuhlatSisalto";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { juhlatKokoelma } from "@/lib/kokoelmat/juhlat";
-import { joulupelit } from "@/lib/joulupelit";
-import { JUHLAT_KOKOELMA, JUHLAT_SIVU, juhlaKalenteri, lyhyt, nostettava, paavisa, paiviaValissa, pitka, pvm } from "@/lib/juhlat";
+import { joulukaudella } from "@/lib/jouluJulkaisu";
+import { PELIN_AVAIMET, joulupelit, paivanJoulupeli } from "@/lib/joulupelit";
+import { JUHLAT, JUHLAT_KOKOELMA, JUHLAT_SIVU, juhlaKalenteri, lahinJuhla, lyhyt, nostettava, paavisa, paiviaValissa, pvm } from "@/lib/juhlat";
+import { LAPSET_SIVU, haeLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
+import { lastenPaketti } from "@/lib/lapset/paketti";
+import { korttiHref, listaaVisapaketit, pelattuAvain, valitsinNakyy } from "@/lib/visapaketit";
 
 /* SEO-erä A4: ISR 5 min (esikatselun ?pvm= luetaan vain previewissä). */
 export const revalidate = 300;
@@ -43,47 +49,96 @@ export default async function JuhlatSivu({ searchParams }: { searchParams: Promi
   const hp = simPvm ? (([vuosi, kk, pv]) => ({ vuosi, kk, pv }))(simPvm.split("-").map(Number)) : helsinginPaiva();
   const tanaan = pvm(hp.vuosi, hp.kk, hp.pv);
   const kalenteri = juhlaKalenteri(tanaan, julkaistut);
-  const nosto = nostettava(kalenteri);
+  const kausi = joulukaudella(hp);
+  const jouluJuhla = kalenteri.find((o) => o.slug === "joulu") ?? null;
+  const heroJuhla = kausi ? jouluJuhla : lahinJuhla(kalenteri);
 
-  const d = await haeRunkoData(juhlatKokoelma(kalenteri, nosto));
+  const [d, lastenVisat, paketit] = await Promise.all([
+    haeRunkoData(juhlatKokoelma(kalenteri, heroJuhla, kausi)),
+    kausi && lapsetNakyvissa() ? haeLastenVisat() : [],
+    kausi ? listaaVisapaketit() : [],
+  ]);
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
 
-  /* Heron nappi: lähimmän ison juhlan visa (ensikävijä); palaava saa seuraavan pelaamattoman sivun järjestyksessä. */
-  const paa = nosto ? paavisa(nosto) : null;
-  const paaVisa = paa ? d.osiot.flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]).find((v) => v.slug === paa) : null;
-  if (paaVisa) d.suosituin = { id: paaVisa.id, nimi: paaVisa.nimi, href: paaVisa.href };
-
-  /* Osion visat; yhteinen visa (Isän- ja äitienpäivä) on rungossa vain lähimmällä juhlalla, joten lista hakee slugilla. */
+  /* Osion visat; yhteinen visa (Isän- ja äitienpäivä) on rungossa vain lähimmällä juhlalla, joten juhlan visa haetaan slugilla. */
   const osionVisat = (slug: string) => d.osiot.filter((o) => o.slug === slug).flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]);
-  const kaikki = new Map(d.osiot.flatMap((o) => osionVisat(o.slug)).map((v) => [v.slug, v]));
+  const visat = new Map(d.osiot.flatMap((o) => osionVisat(o.slug)).map((v) => [v.slug, v]));
+  const juhlat = kalenteri.flatMap((o) => {
+    const visa = o.julkaistut.length ? visat.get(paavisa(o)) : undefined;
+    return visa ? [{ o, visa }] : [];
+  });
 
-  /* Joulukausi (1.12.–10.1.): joulun visat kokonaan auki, myös tapaninpäivän jälkeen, kun lähin juhla on jo uusivuosi. */
-  const pelit = joulupelit(simPvm ?? helsinginPaiva().iso);
-  const joulu = pelit ? osionVisat("joulu") : [];
-  const lapsille = (v: { meta: string }) => v.meta.startsWith("Lapsille");
-  const juhla: JuhlanVisat | null = joulu.length
-    ? { slug: "joulu", otsikko: "Joulun visat", aikuiset: joulu.filter((v) => !lapsille(v)), lapset: joulu.filter(lapsille).sort((a, b) => a.meta.localeCompare(b.meta, "fi")), lastenOtsikko: "Lasten jouluvisat" }
-    : null;
+  /* ── Joulukausi ── */
+  const aatto = pvm(hp.kk === 12 ? hp.vuosi : hp.vuosi - 1, 12, 24);
+  const joulunVisat = osionVisat("joulu");
+  let joulu: Joulukausi | null = null;
+  let nappi: { href: string; teksti: string } | null = null;
+  let haaste: { kohteet: string[][]; visat: string[] } | null = null;
+  if (kausi && joulunVisat.length) {
+    const lapsille = new Map(lastenVisat.map((v) => [v.slug, v]));
+    const lapset = joulunVisat.flatMap((v) => lapsille.get(v.slug) ?? []).sort((a, b) => a.ika.localeCompare(b.ika) || a.otsikko.localeCompare(b.otsikko, "fi"));
+    const aikuiset = joulunVisat.filter((v) => !v.meta.startsWith("Lapsille"));
+    const pelit = joulupelit(simPvm ?? helsinginPaiva().iso);
+    const paketti = paketit.find((p) => p.slug === "joulu") ?? null;
+    /* 24.–26.12. koko perheen visapaketti, muulloin päivän kierto: pelit, visat ja lasten visat. */
+    const pyhina = tanaan >= aatto && tanaan <= aatto + 2 * 864e5;
+    const kierto = paivanJoulupeli([pelit?.kortit.map((k) => k.href) ?? [], aikuiset.map((v) => v.href), lapset.map((v) => `/visa/${v.slug}`)], hp);
+    nappi = pyhina && paketti
+      ? { href: korttiHref(paketti), teksti: `Pelaa ${paketti.otsikko}` }
+      : kierto ? { href: kierto, teksti: "Pelaa päivän joulupeli" } : null;
+    const idt = [...aikuiset, ...lapset].map((v) => v.id);
+    haaste = {
+      visat: idt,
+      kohteet: [...idt.map((id) => [id]), ...(pelit?.kortit.map((k) => PELIN_AVAIMET[k.tyyppi]) ?? []), ...(paketti ? [[pelattuAvain(paketti, "aikuiset")]] : [])],
+    };
+    joulu = {
+      pelit, paketti, aikuiset, lapset, visoja: idt.length, tanaan: nappi?.href ?? null, lapsetHref: LAPSET_SIVU,
+      lastenPaketti: paketti && valitsinNakyy(paketti) && paketti.kysymyksia.lapset ? lastenPaketti(paketti) : null,
+    };
+  } else if (heroJuhla && visat.has(paavisa(heroJuhla))) {
+    nappi = { href: visat.get(paavisa(heroJuhla))!.href, teksti: "Aloita visa" };
+  }
 
-  const muut: ListanJuhla[] = kalenteri
-    .filter((o) => o.slug !== juhla?.slug)
-    .map((o) => {
-      const omat = osionVisat(o.slug);
-      const visat = omat.length ? omat : o.julkaistut.map((s) => kaikki.get(s)).filter((v) => v !== undefined);
-      return { slug: o.slug, pvm: lyhyt(o.alku), nimi: o.nimi, visat };
-    })
-    .filter((j) => j.visat.length > 0);
-  for (const v of osionVisat("ympari-vuoden")) muut.push({ slug: v.slug, pvm: "Aina", nimi: v.nimi, visat: [v] });
+  /* Laskuri: joulukaudella tapaninpäivään asti jouluaatto, sitten vuoden vaihtuminen ja loppiainen. */
+  const laskettava = kausi && tanaan > aatto + 2 * 864e5 ? nostettava(kalenteri) : heroJuhla;
+  const kohde = laskettava ? laskettava.alku + (laskettava.kohde ?? 0) * 864e5 : 0;
+
+  const seuraavat: JuhlaKortti[] = juhlat
+    .filter(({ o }) => (joulu ? o.slug !== "joulu" && o.alku > aatto : o.slug !== heroJuhla?.slug))
+    .slice(0, 2)
+    .map(({ o, visa }) => ({ slug: o.slug, pvm: lyhyt(o.alku), nimi: o.nimi, visa }));
+
+  /* Sirut seuraavasta alkaen: kalenteri alkaa tästä päivästä, joten menneet ovat viimeisinä. Sama visa = yksi siru. */
+  const sirut: Siru[] = [];
+  for (const { o, visa } of juhlat) {
+    if (o.slug === "joulu") {
+      if (!joulu) sirut.push({ slug: o.slug, nimi: o.nimi, href: "#joulu" });
+      continue;
+    }
+    if (sirut.some((x) => x.href === visa.href)) continue;
+    sirut.push({ slug: o.slug, nimi: o.slug === "isanpaiva" || o.slug === "aitienpaiva" ? "Äiti- ja isänpäivä" : o.nimi, href: visa.href });
+  }
+
+  /* Joulu on "Viime juhla", kunnes jokin loppiaisen jälkeinen juhla (Runebergin päivä) on ohi. */
+  const viimeJuhla = !kausi && !JUHLAT.some((j) => {
+    const alku = j.paiva(hp.vuosi);
+    return j.visat.some((v) => julkaistut.has(v)) && alku > pvm(hp.vuosi, 1, 6) && alku + (j.loppu ?? 0) * 864e5 < tanaan;
+  });
 
   /* Kausipelit ovat sivun alussa, eivät alareunan pelihyllyssä. Visapaketti on sivun omassa sisällössä. */
   d.pelit = d.pelit.filter((p) => !p.kausi);
   const runko = { ...d, paketti: null };
-  const kohde = nosto ? nosto.alku + (nosto.kohde ?? 0) * 864e5 : 0;
   return (
     <KokoelmaRunko
       d={runko}
-      heroLisa={nosto && <Juhlalaskuri paivia={paiviaValissa(kohde, tanaan)} ill={nosto.ill} pvm={pitka(kohde)} tervehdys={nosto.tervehdys ?? nosto.nimi} />}
-      sisalto={<JuhlatSisalto d={d} pelit={pelit} juhla={juhla} muut={muut} muutOtsikko={juhla ? "Muut juhlat" : "Vuoden juhlat"} />}
+      heroLisa={
+        <>
+          {laskettava && <Juhlalaskuri paivia={paiviaValissa(kohde, tanaan)} ill={laskettava.ill} tervehdys={laskettava.tervehdys ?? laskettava.nimi} />}
+          {nappi && <a className="rk-cta tn-cta-lime" href={nappi.href}>{nappi.teksti} <span aria-hidden="true">→</span></a>}
+          {haaste && <Jouluhaaste kohteet={haaste.kohteet} visat={haaste.visat} />}
+        </>
+      }
+      sisalto={<JuhlatSisalto joulu={joulu} seuraavat={seuraavat} ympariVuoden={osionVisat("ympari-vuoden")} sirut={sirut} joulunVisat={joulunVisat} viimeJuhla={viimeJuhla} />}
     />
   );
 }

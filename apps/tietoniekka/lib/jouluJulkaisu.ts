@@ -9,3 +9,7 @@ export const JOULUPELIT_JULKAISTU = true;
 export const JOULUKAUSI: Kausi = { alku: "2026-12-01", loppu: "2027-01-10" };
 /** Tapaninpäivän jälkeen rivin Järjestä-peli vaihtuu joululauluista uuteen vuoteen. */
 export const UUSIVUOSI_ALKAEN = "2026-12-27";
+
+/** Juhlat-sivun joulukausi 1.12.–6.1. joka vuosi (Heikki 14.12.2026): hero, haaste ja joulun osiot. Pelit tulevat erikseen
+ *  JOULUKAUSI-asetuksesta, joten niiden vuosi päivitetään siihen. */
+export const joulukaudella = (pv: { kk: number; pv: number }) => pv.kk === 12 || (pv.kk === 1 && pv.pv <= 6);
