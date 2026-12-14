@@ -79,10 +79,12 @@ function RiviC({ v }: { v: RunkoKortti }) {
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
 /** heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): pelin promo kuvan alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
  *  (pelibannerit) pelikorttirivin tilalle. */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto }: {
+export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto, pelikortit }: {
   d: RunkoData;
   heroPromo?: ReactNode;
   pelitSisalto?: ReactNode;
+  /** Päivän pelikortit ensimmäisen osion jälkeen (Luonto, Heikki 14.12.2026). */
+  pelikortit?: ReactNode;
   tunnusosa?: ReactNode;
   v3Lisa?: ReactNode;
   heroLisa?: ReactNode;
@@ -264,6 +266,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
         return (
           <Fragment key={o.slug}>
           {pelitVali === oi && pelitOsio}
+          {oi === 1 && pelikortit}
           <section id={`osio-${o.slug}`} className="rk-osio" data-osio={o.slug} data-eka={oi === 0 || undefined} aria-labelledby={`osio-${o.slug}-h`}>
             {/* Heikki 25.10.2026: ei eyebrow-yläotsikkoa ("Kuvataide ja muotoilu") eikä "N visaa" -määrää —
                 osion nimi riittää. Määrärivi täyttyy vain palaavalle pelaajalle ("2/8 pelattu", RunkoMetapeli). */}

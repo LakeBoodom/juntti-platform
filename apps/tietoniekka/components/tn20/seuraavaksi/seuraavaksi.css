@@ -64,6 +64,8 @@
 @keyframes sk-live { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .tn20 .sk-merkki--kuva { display: none; }
 .tn20 .sk-merkki--rivi { color: var(--sk-gold); }
+/* Pisin merkki "Kaksi totta, yksi tarua" ylitti 320 px:n palstan 2 px (mitattu 14.12.2026); .06em säästää 11 px. */
+@media (max-width: 359px) { .tn20 .sk-merkki--rivi { letter-spacing: .06em; } }
 
 .tn20 .sk-teksti { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 10px 12px; min-width: 0; }
 /* KORTTISÄÄNTÖ: Archivo 900 on staattinen (ei wdth-akselia) → koot mitattu ennen julkaisua (Range, 320–2450 + WebKit).
