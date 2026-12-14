@@ -8,12 +8,12 @@
 // näkyi jokaisen visan aloitus- ja tulosnäkymän alla liian usein. Kuvien lähteet ja Tietosuoja löytyvät muiden sivujen
 // alatunnisteesta. Ota yhteyttä vain etusivun alatunnisteessa.
 import { usePathname } from "next/navigation";
-import { isGameRoute } from "@/lib/nav";
+import { isGameRoute, sivunPolku } from "@/lib/nav";
 import { FOOTER_COLLECTIONS, FOOTER_MODES, FOOTER_SITE, FOOTER_INSTAGRAM } from "@/lib/etusivu";
 import "./footer.css";
 
 export default function SiteFooter() {
-  const pathname = usePathname() ?? "";
+  const pathname = sivunPolku(usePathname());
   if (isGameRoute(pathname)) return null;
   const sivu = pathname === "/" ? FOOTER_SITE : FOOTER_SITE.filter((m) => m.href !== "/yhteystiedot");
   const year = new Date().getFullYear();
