@@ -275,18 +275,22 @@ export function PisteTila({ pisteet, putki }: { pisteet: number; putki?: number 
   );
 }
 
-/** Vastauksen jälkeen mobiilissa: tarttuva palaute ei saa peittää omaa valintaa eikä oikeaa vastausta. Vieritetään
- *  vaihtoehtojen alareuna palautteen yläpuolelle (ei vieritystä, jos palaute ei ole tarttuvana eli työpöydällä). */
+/** Vastauksen jälkeen: tarttuva palaute (mobiili) ei saa peittää omaa valintaa eikä oikeaa vastausta, joten vaihtoehtojen
+ *  alareuna vieritetään sen yläpuolelle. Sivun mukana kulkeva palaute vieritetään näkyviin, jos se jää näkymän alle. */
 export function usePalauteNakyviin(auki: boolean, ryhma: React.RefObject<HTMLElement | null>, avain?: unknown) {
   useLayoutEffect(() => {
     if (!auki) return;
     const id = window.requestAnimationFrame(() => {
       const r = ryhma.current;
       const pal = r?.closest(".tg")?.querySelector<HTMLElement>(".tg-palaute");
-      if (!r || !pal || getComputedStyle(pal).position !== "sticky") return;
-      const yli = r.getBoundingClientRect().bottom + 10 - pal.getBoundingClientRect().top;
-      if (yli <= 1) return;
+      if (!r || !pal) return;
       const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      /* Palaute sivun mukana (vaakapuhelin, matala työpöytä): jos tulos ja jatko jäävät näkymän alle, vieritetään
+         palautteen alareuna näkyviin (Heikki 15.12.2026, 852 × 393). */
+      const yli = getComputedStyle(pal).position === "sticky"
+        ? r.getBoundingClientRect().bottom + 10 - pal.getBoundingClientRect().top
+        : pal.getBoundingClientRect().bottom + 12 - window.innerHeight;
+      if (yli <= 1) return;
       window.scrollBy({ top: yli, behavior: reduce ? "auto" : "smooth" });
     });
     return () => window.cancelAnimationFrame(id);

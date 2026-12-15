@@ -14,8 +14,8 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import GameClient, { type GameQuiz, type GameQuestion } from "../../peli/GameClient";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
-import Crumbs from "@/components/tn20/Crumbs";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import HubHero from "@/components/tn20/korttirivi/HubHero";
 import "@/components/tn20/korttirivi/hub.css";
 import "@/components/tn20/aikamatka/aikamatka.css";
@@ -206,7 +206,8 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
   if (!kysymykset) {
     return (
       <PeliKehys iho="tumma">
-        <Crumbs items={[{ label: "Aikamatka", href: AIKAMATKA_POLKU }, { label: d.nimi }]} />
+        {/* Sivuston navigaatio ei näy /aikamatka/-sivuilla (lib/nav.ts isGameRoute): paluu pelipalkista. */}
+        <Pelipalkki iho="tumma" peli="Aikamatka" muunnelma={d.nimi} koti={{ href: AIKAMATKA_POLKU, nimi: "Aikamatka" }} />
         <main>
           <div className="hub">
             <HubHero nimi={`Takaisin ${vuosikymmenelle(alku)}`} intro={`${d.kuvaus}.`} cta={vuosiChipit} />

@@ -318,3 +318,12 @@
   .tn20 .tg[data-laji="rivi"] .tg-tyokalut--kiinni,
   .tn20 .tg[data-laji="rivi"] .tg-palaute { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + var(--tg-safe-bottom)); border-top: 1px solid rgba(255, 255, 255, .14); background: var(--tg-bg); }
 }
+
+/* Vaakapuhelin (≤ 480 px korkea, Heikki 15.12.2026: 852 × 393 ja 932 × 430): kuva on piilossa, joten tehtävä yhtenä
+   keskitettynä palstana koko leveydellä eikä kapeana vasempana palstana. Otsikko pienempi, jotta rivejä mahtuu näkyviin.
+   Perustelu kulkee sivun mukana (palaute ei ole tarttuva), ei omaa vierityslaatikkoa. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .tn20 .tg-grid { grid-template-columns: minmax(0, 1fr); max-width: 720px; margin-inline: auto; }
+  .tn20 .tg .tg-kysymys, .tn20 .tg[data-laji="rivi"] .tg-kysymys { font-size: clamp(22px, 6.5vh, 28px); }
+  .tn20 .tg-perustelu { max-height: none; overflow: visible; }
+}
