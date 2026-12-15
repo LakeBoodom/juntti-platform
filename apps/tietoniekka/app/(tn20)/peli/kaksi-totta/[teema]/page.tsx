@@ -14,6 +14,7 @@ import { seuraavatPelit } from "@/lib/pelimuodot";
 import { arvoKierros, korttiFaktasta } from "@/lib/kaksitotta/arvonta";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import KaksiTottaClient from "@/components/tn20/kaksitotta/KaksiTottaClient";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export default async function KaksiTottaSivu({ params, searchParams }: Props) {
       <JsonLd data={peliLd({ name: `${KT_NIMI}: ${t.nimi}`, url: polku, description: kuvaus(t.nimi) })} />
       <KaksiTottaClient
         kortit={kortit}
-        teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi } }}
+        teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi }, kuva: kokoelmaKortti(t.koti.kokoelma)?.img ?? null }}
         siemen={siemen}
         polku={polku}
         seuraavat={seuraavatPelit(t.pelimuoto, t.koti.kokoelma)}

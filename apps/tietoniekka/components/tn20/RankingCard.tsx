@@ -88,7 +88,7 @@ export const RankingCard = forwardRef<HTMLDivElement, RankingCardProps>(function
     >
       {typeof position === "number" && <span className="tk-rcard-pos" aria-hidden="true">{position}</span>}
 
-      <div className="tk-rcard-kortti">
+      <div className="tk-rcard-kortti" data-sija={typeof position === "number" ? position : undefined}>
         {kuva && (
           // draggable={false}: ilman tätä hiiriraahaus kortin kuvasta käynnistäisi selaimen oman kuvanraahauksen.
           // eslint-disable-next-line @next/next/no-img-element

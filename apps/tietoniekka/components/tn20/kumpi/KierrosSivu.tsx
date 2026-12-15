@@ -8,6 +8,8 @@ import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { NOSTO_ETULIITE, arvoKierros, sarjaSiemen } from "@/lib/kumpi/sivu";
 import type { Teema } from "@/lib/kumpi/teemat";
 import KumpiKierros from "./KumpiKierros";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
+import { RIVIKUVAT } from "@/lib/kumpi/teemat";
 import "./kumpi.css";
 
 /** Teeman kotikokoelma "Pelaa seuraavaksi" -valintaan: saman aiheen pelit ensin. */
@@ -29,6 +31,10 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta }: { te
      siemenelle, ei jaetuille linkeille (kaveri pelaa itse). */
   const alkuValinta = siemen.startsWith(NOSTO_ETULIITE) && (valinta === "1" || valinta === "2") ? (Number(valinta) - 1) as 0 | 1 : null;
   const kysymykset = await arvoKierros(teema, siemen);
+  /* Pelinäkymä 1.5: paluu teeman omaan kokoelmaan (Luonto, Euroviisut, Joulu), muuten Kumpi?-hubiin. Aihekuva kotikokoelmasta
+     (720 px), muuten teeman rivikuva. */
+  const omaKoti = OMA_PELI[teema.slug] ? kokoelmaKortti(OMA_PELI[teema.slug].koti ?? teema.slug) : undefined;
+  const kotiKuva = kokoelmaKortti(OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma] ?? teema.slug)?.img;
   if (!kysymykset) notFound();
   return (
     <>
@@ -39,6 +45,8 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta }: { te
         siemen={siemen}
         polku={polku}
         alkuValinta={alkuValinta}
+        koti={omaKoti ? { href: omaKoti.href, nimi: omaKoti.nimi } : undefined}
+        kuva={kotiKuva ?? RIVIKUVAT[teema.slug] ?? null}
         seuraavat={seuraavatPelit(OMA_PELI[teema.slug]?.peli ?? "kumpi", OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
       />
     </>
