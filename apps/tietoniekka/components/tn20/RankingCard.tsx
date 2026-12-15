@@ -27,6 +27,8 @@ export interface RankingCardProps {
   person: RankingCardPerson;
   /** Järjestysnumero (1-pohjainen). null = ei numeroa (nostettu kortti). */
   position?: number | null;
+  /** Pelinäkymä 1.5: numero kortin sisällä (data-sija), kun position on null (raahattava aave näyttää nykyisen paikkansa). */
+  sija?: number;
   state?: RankingCardState;
   /** Tulos: "Kuuluu paikalle 3." nimen alla. */
   note?: string | null;
@@ -55,7 +57,7 @@ const Kahva = () => (
 );
 
 export const RankingCard = forwardRef<HTMLDivElement, RankingCardProps>(function RankingCard(
-  { person, position, state = "idle", note, value, vino, readOnly, handleProps, dragProps, onActivate, grabbed, className, style, ariaLabel },
+  { person, position, sija, state = "idle", note, value, vino, readOnly, handleProps, dragProps, onActivate, grabbed, className, style, ariaLabel },
   ref,
 ) {
   const kuva = person.hideThumb ? null : henkiloKuva(person.image_url);
@@ -88,7 +90,7 @@ export const RankingCard = forwardRef<HTMLDivElement, RankingCardProps>(function
     >
       {typeof position === "number" && <span className="tk-rcard-pos" aria-hidden="true">{position}</span>}
 
-      <div className="tk-rcard-kortti" data-sija={typeof position === "number" ? position : undefined}>
+      <div className="tk-rcard-kortti" data-sija={typeof position === "number" ? position : sija}>
         {kuva && (
           // draggable={false}: ilman tätä hiiriraahaus kortin kuvasta käynnistäisi selaimen oman kuvanraahauksen.
           // eslint-disable-next-line @next/next/no-img-element

@@ -211,6 +211,12 @@
 .tn20 .tg[data-laji="rivi"] .tk-rcard--wrong .tk-rcard-kortti::before { background: var(--tg-error); color: #2b0f0a; }
 .tn20 .tg[data-laji="rivi"] .tk-rcard--correct .tk-rcard-note { color: var(--tg-correct); }
 .tn20 .tg[data-laji="rivi"] .tk-rcard-ok { display: none; }
+/* Raahaus (15.12.2026): yllä olevat pinnat ovat tarkempia kuin tietoketju.css:n aave- ja paikkasäännöt, joten ne
+   toistetaan tässä. Paikka jää katkoviivaiseksi tyhjäksi, aave nousee korostusreunuksella ja näyttää nykyisen paikkansa. */
+.tn20 .tg[data-laji="rivi"] .tk-rcard--ghost-source .tk-rcard-kortti { border-style: dashed; border-color: #5f594c; background: transparent; }
+.tn20 .tg[data-laji="rivi"] .tk-rcard--ghost-source .tk-rcard-kortti::before { visibility: hidden; }
+.tn20 .tg[data-laji="rivi"] .tk-rcard-ghost .tk-rcard-kortti { border-color: var(--tg-accent); background: #2c271d; transform: scale(1.03); box-shadow: 0 14px 28px rgba(0, 0, 0, .55); }
+.tn20 .tg[data-laji="rivi"] .tk-rcard-ghost .tk-rcard-handle { color: var(--tg-accent); }
 .tn20 .tg-raja { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tg-dim); }
 .tn20 .tg-raja--ala { margin: 4px 0 0; }
 /* Paljastus rivi kerrallaan: rivi on paikallaan, tila vaihtuu. */
