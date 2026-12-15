@@ -40,15 +40,7 @@
 .tn20 .tng-topline { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #e8a320, #f2c46b 40%, rgba(242, 196, 107, 0)); z-index: 6; }
 
 @keyframes tngRise { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-/* Palautekortin tulo (CD kierros 5, arvo 5): 160 ms + 120 ms viive, jotta
-   kysymyksen kevennys (180 ms) ehtii alkaa ennen kuin palaute ilmestyy. */
-@keyframes tngFbIn { from { transform: translateY(6px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-@keyframes tngPop { 0% { transform: scale(0.94); opacity: 0; } 60% { transform: scale(1.03); } 100% { transform: scale(1); opacity: 1; } }
-@keyframes tngGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(182, 255, 60, 0); } 40% { box-shadow: 0 0 0 6px rgba(182, 255, 60, 0.18); } }
-@keyframes tngFlame { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.1) rotate(2deg); } }
-@keyframes tngPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @keyframes tngShimmer { 0% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
-@keyframes tngPerfect { 0%, 100% { box-shadow: 0 0 0 0 rgba(182, 255, 60, 0); } 50% { box-shadow: 0 0 44px -8px rgba(182, 255, 60, 0.28); } }
 
 /* ── HUD ──────────────────────────────────────────────────────────────── */
 .tn20 .tng-top {
@@ -70,19 +62,7 @@
   background: var(--tnAccWash); border: 1px solid var(--tnAccBorder); color: var(--tnAccText);
   font-size: clamp(11px, 0.95cqw, 13px); font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; white-space: nowrap;
 }
-.tn20 .tng-progress { flex: 1 1 170px; min-width: 118px; display: flex; flex-direction: column; gap: 7px; }
-.tn20 .tng-pips { display: flex; gap: 4px; }
-.tn20 .tng-pip { flex: 1; height: 6px; border-radius: 99px; background: #3a3122; }
-.tn20 .tng-pip[data-state="ok"] { background: #b6ff3c; }
-.tn20 .tng-pip[data-state="bad"] { background: #ff6b4a; }
-.tn20 .tng-pip[data-state="skipped"] { background: #cbc1ad; }
-.tn20 .tng-pip[data-state="now"] { background: #f2c46b; box-shadow: 0 0 0 1px rgba(242, 196, 107, 0.35); }
-.tn20 .tng-stats { display: flex; align-items: center; gap: clamp(11px, 1.4cqw, 22px); }
-.tn20 .tng-stat { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.tn20 .tng-stat-v { display: inline-flex; align-items: center; gap: 6px; font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(19px, 1.9cqw, 30px); line-height: 1; color: #fffbf2; }
-.tn20 .tng-stat-v--streak { color: #f7ce7e; }
-.tn20 .tng-flame { display: block; animation: tngFlame 2.6s var(--ease-standard) infinite; }
-.tn20 .tng-statsep { width: 1px; height: clamp(30px, 2.8cqw, 38px); background: #332b1b; }
+
 .tn20 [data-hide="1"] { display: none !important; }
 
 /* ── Päärunko ─────────────────────────────────────────────────────────── */
@@ -96,159 +76,20 @@
   min-height: calc(100dvh - var(--tngHud, 92px));
   align-content: start;
 }
-.tn20 .tng-qcol { min-width: 0; display: flex; flex-direction: column; gap: clamp(12px, 1.5cqw, 20px); padding: 0 clamp(16px, 2.6cqw, 44px); }
-.tn20 .tng-acol { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: clamp(10px, 1.2cqw, 16px); padding: 0 clamp(16px, 2.6cqw, 44px) clamp(16px, 2cqw, 32px); }
 
-/* Kysymysotsikko: CD clamp(28px, min(4.7cqi, 9.2cqh), 74px); qlen med/long portaat;
-   JS auto-fit pienentää edelleen jos pisin sana ei mahdu (KORTTISÄÄNTÖ).
-   12.11.2026 (Heikki): kysymys normaalilla kirjoitusasulla (ei versaaleja). Pienaakkosten ali- ja yläpidennykset
-   (g, j, p, y, Ä, Ö) tarvitsevat ilmaa: rivivälit 0.98–1.05 → 1.06–1.1. */
 .tn20 .tng-context { font-size: clamp(10.5px, 1cqw, 13px); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tnAccText); }
-.tn20 .tng-qh {
-  margin: 0; max-width: 23ch;
-  font-family: var(--tn-font-display); font-weight: 900;
-  font-size: clamp(28px, min(4.7cqw, 9.2dvh), 74px); line-height: 1.06; letter-spacing: -0.015em;
-  color: #fffbf2; text-wrap: balance;
-  hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: keep-all;
-  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
-  /* 1a (CD kierros 5, arvo 5): kevennys lukituksessa 180 ms — vastauslista ei
-     liiku, koska se on omassa palstassaan ja rivit 1/2 jakavat saman korkeuden. */
-  transition: font-size 180ms cubic-bezier(0.2, 0.7, 0.3, 1), line-height 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-.tn20 .tng-qh[data-img="1"] { max-width: 26ch; font-size: clamp(24px, min(3.2cqw, 6.4dvh), 46px); line-height: 1.08; }
-.tn20 .tng-qh[data-qlen="med"] { font-size: clamp(26px, min(4cqw, 7.8dvh), 58px); max-width: 27ch; line-height: 1.08; }
-.tn20 .tng-qh[data-qlen="long"] { font-size: clamp(24px, min(3.4cqw, 6.6dvh), 46px); max-width: 32ch; line-height: 1.1; }
-/* Kannan pisimmät kysymykset (~440 merkkiä, esim. Sibelius-kysymys) — oma porras
-   designin med/long-portaiden jatkoksi, jotta kysymys ei täytä koko ruutua. */
-.tn20 .tng-qh[data-qlen="xlong"] { font-size: clamp(19px, min(2.4cqw, 5dvh), 32px); max-width: 44ch; line-height: 1.12; letter-spacing: 0; }
-@container tnq (min-width: 560px) and (max-width: 879px) {
-  .tn20 .tng-qh { font-size: clamp(32px, 5.2cqw, 52px); max-width: 24ch; }
-  .tn20 .tng-qh[data-qlen="med"] { font-size: clamp(29px, 4.6cqw, 46px); max-width: 28ch; }
-  .tn20 .tng-qh[data-qlen="long"] { font-size: clamp(25px, 3.8cqw, 38px); max-width: 34ch; }
-  .tn20 .tng-qh[data-qlen="xlong"] { font-size: clamp(19px, 2.8cqw, 28px); max-width: 46ch; }
-  .tn20 .tng-ans { min-height: 70px; }
-}
 
-/* Mediakortti (kuvakysymys). Merge 19.9.2026: haaran CD-kierros 7 -kuvalevy
-   (vaalea levy kaikille, [data-img]-ruudukko, alleviivattu suurennuslinkki)
-   poistettu — kuvavisojen kysymysnäkymä on mainin K6-toteutus
-   (.tng[data-lock="1"], kysymyskohtainen levyn sävy), ks. osio K6 alempana. */
-.tn20 .tng-media { margin: 0; display: flex; flex-direction: column; gap: 9px; }
-.tn20 .tng-mediaframe {
-  position: relative; width: 100%; max-width: min(100%, 620px); aspect-ratio: 3 / 2; max-height: min(46dvh, 460px);
-  border-radius: 16px; border: 1px solid var(--tnAccBorder); background: #12100a; overflow: hidden;
-  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.9);
-}
 .tn20 .tng-skeleton { position: absolute; inset: 0; background: linear-gradient(100deg, #17130b 30%, #221c11 50%, #17130b 70%); background-size: 220% 100%; animation: tngShimmer 1.5s linear infinite; }
-.tn20 .tng-zoombtn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
-.tn20 .tng-zoombtn:focus-visible { outline: 2px solid #f2c46b; outline-offset: -3px; }
-.tn20 .tng-zoomhint { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 11px; border: 1px solid rgba(232, 226, 212, 0.28); background: rgba(10, 8, 4, 0.72); backdrop-filter: blur(6px); color: #f4eee0; font-size: 12.5px; font-weight: 800; }
-.tn20 .tng-qimg { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.25s; }
-.tn20 .tng-qimg[data-ready="1"] { opacity: 1; }
+
 .tn20 .tng-imgerr { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #141009; text-align: center; z-index: 2; }
 .tn20 .tng-imgerr-t { font-size: clamp(13px, 1.2cqw, 16px); font-weight: 800; color: #ffa88f; }
 .tn20 .tng-imgerr-p { max-width: 36ch; font-size: clamp(12px, 1.05cqw, 14px); line-height: 1.45; color: #beb4a0; }
 .tn20 .tng-imgerr-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: center; }
-.tn20 .tng-mediameta { display: flex; flex-direction: column; gap: 2px; font-size: clamp(12px, 0.95cqw, 13px); line-height: 1.35; color: #a79e8c; }
+
 .tn20 .tng-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Odotusilmoitus kuvan latautuessa */
-.tn20 .tng-wait { display: flex; align-items: center; gap: 11px; padding: 12px 15px; border-radius: 12px; border: 1px solid #37301f; background: rgba(15, 13, 7, 0.6); font-size: clamp(12px, 1.1cqw, 15px); font-weight: 700; color: #cbc1ad; }
-.tn20 .tng-wait i { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: #f2c46b; animation: tngPulse 1.1s var(--ease-standard) infinite; }
-
-/* Vastauslista */
-.tn20 .tng-agroup { display: flex; flex-direction: column; gap: clamp(9px, 1cqw, 14px); }
-.tn20 .tng-ans {
-  display: flex; align-items: center; gap: clamp(12px, 1.3cqw, 18px);
-  width: 100%; min-height: clamp(56px, 6dvh, 80px);
-  padding: clamp(13px, 1.5cqw, 19px) clamp(14px, 1.6cqw, 24px);
-  border-radius: 15px; border: 1px solid #37301f; background: rgba(21, 17, 10, 0.9);
-  color: #f4eee0; text-align: left; cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
-}
-.tn20 .tng-ans:hover:not(:disabled) { border-color: #6b5a36; background: rgba(33, 27, 16, 0.96); transform: translateY(-1px); }
-.tn20 .tng-ans:active:not(:disabled) { transform: translateY(0) scale(0.995); }
-.tn20 .tng-ans:focus-visible { outline: 2px solid #f2c46b; outline-offset: 3px; }
-.tn20 .tng-ans:disabled { cursor: default; }
-.tn20 .tng-badge { flex: 0 0 auto; display: grid; place-items: center; width: clamp(30px, 2.8cqw, 38px); height: clamp(30px, 2.8cqw, 38px); border-radius: 10px; background: #37301f; color: #ded5c2; font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(14px, 1.3cqw, 18px); }
-.tn20 .tng-abody { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: clamp(10px, 1.2cqw, 18px); }
-.tn20 .tng-atext { flex: 1 1 auto; min-width: 0; font-size: clamp(15.5px, 1.45cqw, 21px); font-weight: 600; line-height: 1.3; color: #f4eee0; hyphens: none; -webkit-hyphens: none; overflow-wrap: break-word; text-wrap: pretty; }
-.tn20 .tng-anote { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: clamp(132px, 11.6cqw, 172px); font-size: clamp(11px, 1cqw, 13.5px); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #cbc1ad; white-space: nowrap; }
-.tn20 .tng-anote i { font-style: normal; font-size: 1.25em; line-height: 1; }
-.tn20 .tng-ans[data-state="sel"] { border-color: #f2c46b; background: rgba(242, 196, 107, 0.13); }
-.tn20 .tng-ans[data-state="correct"] { border-color: #b6ff3c; background: rgba(182, 255, 60, 0.13); animation: tngGlow 0.7s ease-out; }
-.tn20 .tng-ans[data-state="wrong"] { border-color: #ff6b4a; background: rgba(255, 107, 74, 0.13); }
-.tn20 .tng-ans[data-state="dim"] { opacity: 0.45; }
-.tn20 .tng-ans[data-state="gone"] { opacity: 0.3; }
-.tn20 .tng-ans[data-state="gone"] .tng-atext { text-decoration: line-through; }
-.tn20 .tng-ans[data-state="sel"] .tng-badge { background: #f2c46b; color: #0f0d07; }
-.tn20 .tng-ans[data-state="correct"] .tng-badge { background: #b6ff3c; color: #0f0d07; }
-.tn20 .tng-ans[data-state="wrong"] .tng-badge { background: #ff6b4a; color: #0f0d07; }
-.tn20 .tng-ans[data-state="correct"] .tng-atext, .tn20 .tng-ans[data-state="wrong"] .tng-atext { color: #fffbf2; }
-.tn20 .tng-ans[data-state="correct"] .tng-anote { color: #cbff75; }
-.tn20 .tng-ans[data-state="wrong"] .tng-anote { color: #ffa88f; }
-
-/* Palautekortti */
-.tn20 .tng-fbslot { display: flex; flex-direction: column; }
-.tn20 .tng-fb { display: flex; flex-direction: column; gap: clamp(10px, 1.1cqw, 15px); padding: clamp(15px, 1.7cqw, 24px); border-radius: 16px; border: 1px solid #2e2718; background: #17130b; animation: tngFbIn 160ms ease-out 120ms both; }
-/* CD kierros 6: palautekortti oli visuaalisesti raskaampi kuin vaihtoehtolista —
-   kehys ja täyttö laskettu askeleella, jotta huomio pysyy vastauksissa. */
-.tn20 .tng-fb[data-fb="ok"] { border-color: rgba(182, 255, 60, 0.28); background: linear-gradient(180deg, rgba(182, 255, 60, 0.07), rgba(23, 19, 11, 0.92)); }
-.tn20 .tng-fb[data-fb="bad"] { border-color: rgba(255, 107, 74, 0.28); background: linear-gradient(180deg, rgba(255, 107, 74, 0.07), rgba(23, 19, 11, 0.92)); }
-.tn20 .tng-fb-head { display: flex; align-items: center; gap: clamp(10px, 1.1cqw, 14px); flex-wrap: wrap; }
-.tn20 .tng-fbicon { display: grid; place-items: center; width: clamp(28px, 2.6cqw, 36px); height: clamp(28px, 2.6cqw, 36px); border-radius: 50%; font-size: clamp(15px, 1.4cqw, 19px); font-weight: 900; animation: tngPop 0.35s ease-out; }
-.tn20 .tng-fb[data-fb="ok"] .tng-fbicon { background: #b6ff3c; color: #0f0d07; }
-.tn20 .tng-fb[data-fb="bad"] .tng-fbicon { background: #ff6b4a; color: #0f0d07; }
-.tn20 .tng-fbtitle { font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(20px, 2cqw, 31px); line-height: 1; text-transform: uppercase; letter-spacing: -0.01em; }
-.tn20 .tng-fb[data-fb="ok"] .tng-fbtitle { color: #cbff75; }
-.tn20 .tng-fb[data-fb="bad"] .tng-fbtitle { color: #ffa88f; }
-.tn20 .tng-fbpts { margin-left: auto; padding: 7px 14px; border-radius: 999px; border: 1px solid #3f3624; background: rgba(15, 13, 7, 0.6); font-size: clamp(12px, 1.1cqw, 15px); font-weight: 800; color: #fffbf2; white-space: nowrap; }
 .tn20 .tng-fb-body { display: flex; flex-direction: column; gap: 6px; }
 .tn20 .tng-kicker { font-size: clamp(11px, 1cqw, 13px); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #f7ce7e; }
-.tn20 .tng-fb-correct { font-size: clamp(13px, 1.2cqw, 16px); font-weight: 700; color: #cbff75; }
-.tn20 .tng-tip { font-size: clamp(14.5px, 1.35cqw, 19px); line-height: 1.55; color: #e3daca; text-wrap: pretty; max-width: 66ch; }
-/* «Tiesitkö?» -selitys (CD kierros 5, arvo 4): selitys ei pienennä fonttia vaan
-   leikkautuu riveihin ja avautuu paikallaan. Kannan mediaanipituus on 174 merkkiä
-   ja 80 % selityksistä ylittää CD:n 130 merkin kirjoitusohjeen, joten leikkaus
-   tehdään todellisen ylivuodon mukaan (JS mittaa), ei merkkirajalla — muuten
-   nappi näkyisi lähes joka kysymyksessä. */
-.tn20 .tng-tip[data-clamp="1"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-@media (max-height: 820px) { .tn20 .tng-tip[data-clamp="1"] { -webkit-line-clamp: 3; } }
-.tn20 .tng-tipmore { align-self: flex-start; margin-top: 2px; padding: 6px 0; border: 0; background: none; color: var(--tnAccText); font-size: clamp(12.5px, 1.15cqw, 15px); font-weight: 800; letter-spacing: 0.02em; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.tn20 .tng-tipmore:hover { color: #ffe0a3; }
-.tn20 .tng-tipmore:focus-visible { outline: 2px solid #f2c46b; outline-offset: 3px; border-radius: 6px; }
-
-/* Toimintorivi */
-.tn20 .tng-act {
-  position: sticky; bottom: 0; z-index: 4;
-  display: flex; align-items: center; flex-wrap: wrap;
-  min-height: clamp(52px, 4.4cqw, 60px); gap: clamp(10px, 1.2cqw, 16px);
-  margin: 0 clamp(-44px, -2.6cqw, -16px) clamp(-32px, -2cqw, -16px);
-  padding: 12px clamp(16px, 2.6cqw, 44px) calc(12px + env(safe-area-inset-bottom));
-  border-top: 1px solid #241e13; background: rgba(15, 13, 7, 0.94);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.tn20 .tng-life {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 9px;
-  min-height: clamp(44px, 3.8cqw, 52px); padding: 10px 18px; border-radius: 13px;
-  border: 1px dashed #7a6740; background: rgba(23, 19, 11, 0.8); color: #f7ce7e;
-  font-size: clamp(12px, 1.1cqw, 15px); font-weight: 800; letter-spacing: 0.02em; cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tn20 .tng-life:hover:not(:disabled) { border-color: #f2c46b; color: #ffe0a3; }
-.tn20 .tng-life:focus-visible { outline: 2px solid #f2c46b; outline-offset: 3px; }
-.tn20 .tng-life[data-state="used"], .tn20 .tng-life:disabled { border-style: solid; border-color: #332b1b; background: rgba(15, 13, 7, 0.6); color: #a79e8c; cursor: default; }
-.tn20 .tng-life span { white-space: nowrap; }
-.tn20 .tng-next {
-  flex: 0 0 auto; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  /* UI-laatu K2 (Heikki 14.10.2026): ensisijainen CTA lime-pilleri → väri ja muoto .tn-cta-limestä */
-  min-height: clamp(52px, 4.4cqw, 60px); padding: 15px clamp(24px, 2.5cqw, 42px); border: 0;
-  font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(13.5px, 1.3cqw, 18px); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-standard), transform 0.15s;
-}
-.tn20 .tng-next:hover { transform: translateY(-1px); }
-.tn20 .tng-next:focus-visible { outline: 2px solid #fffbf2; outline-offset: 3px; }
-.tn20 .tng-hint { margin-left: auto; font-size: clamp(12px, 1.05cqw, 14px); font-weight: 700; color: #a79e8c; text-align: right; white-space: nowrap; }
 
 /* ── Aloitusnäkymä ────────────────────────────────────────────────────── */
 .tn20 .tng-main[data-mode="aloitus"] { align-content: center; min-height: calc(100dvh - var(--tngHud, 92px)); }
@@ -446,8 +287,6 @@
   .tn20 .tng-heroh1[data-len="m"] { --tng-h1: clamp(26px, 2.8cqw, 42px); max-width: 24ch; }
   .tn20 .tng-heroh1[data-len="l"] { --tng-h1: clamp(22px, 2.2cqw, 32px); max-width: 34ch; line-height: 1.04; }
 }
-/* KORTTISÄÄNTÖ: pisin sana "HARJOITELTAVAA" (n. 9,7 × fonttikoko px) mahtuu kortin sisäleveyteen (100cqw − 70px) myös 320 px:ssä */
-.tn20 .tng-restitle { margin: 0; font-family: var(--tn-font-display); font-weight: 900; font-size: min(clamp(24px, 3cqw, 46px), calc(10.3cqw - 7.3px)); line-height: 1; letter-spacing: -0.015em; text-transform: uppercase; color: #fffbf2; text-wrap: balance; hyphens: none; overflow-wrap: normal; word-break: keep-all; }
 
 .tn20 .tng-sumwrap { display: flex; flex-direction: column; gap: clamp(10px, 1.1cqw, 14px); }
 .tn20 .tng-sumhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -477,15 +316,7 @@
 .tn20 .tng-sum[data-state="ok"] { border-color: rgba(182, 255, 60, 0.45); background: rgba(182, 255, 60, 0.1); color: #cbff75; }
 .tn20 .tng-sum[data-state="bad"] { border-color: rgba(255, 107, 74, 0.45); background: rgba(255, 107, 74, 0.1); color: #ffa88f; }
 .tn20 .tng-sum[data-state="skip"] { border-color: rgba(203, 193, 173, 0.4); background: rgba(203, 193, 173, 0.08); color: #cbc1ad; }
-.tn20 .tng-wa { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: clamp(54px, 4.6cqw, 62px); padding: 15px 24px; border-radius: 14px; background: #1ebe5d; color: #04220f; font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(14px, 1.3cqw, 18px); letter-spacing: 0.03em; text-transform: uppercase; box-shadow: 0 8px 22px -14px rgba(30, 190, 93, 0.7); transition: filter 0.15s, transform 0.15s; }
-/* K4 (UX-korjaus 17.9.2026): ".tn20 .tng a" (rivi 27) on spesifisyydellä 0,2,1
-   vahvempi kuin ".tn20 .tng-wa" (0,2,0), joten globaali amber-linkkiväri #f2c46b
-   yliajoi napin oman tumman tekstin → kontrasti vihreällä pohjalla oli 1,5:1
-   (WCAG vaatii 4,5:1). Nostetaan spesifisyys samalle tasolle linkkisäännön kanssa.
-   #04220f vaaleanvihreällä #1ebe5d antaa n. 8:1. */
-.tn20 .tng a.tng-wa { color: #04220f; }
-.tn20 .tng-wa:hover { filter: brightness(1.06); transform: translateY(-1px); color: #04220f; }
-.tn20 .tng-wa:focus-visible { outline: 2px solid #7bf0ac; outline-offset: 3px; }
+
 .tn20 [data-blocked="true"] { opacity: 0.5; filter: saturate(0.6); cursor: not-allowed; }
 
 /* ── Tarkastelupaneeli + lightbox ─────────────────────────────────────── */
@@ -527,21 +358,7 @@
 .tn20 .tng-zoom-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 clamp(14px, 2cqw, 28px) calc(20px + env(safe-area-inset-bottom)); outline: 0; }
 .tn20 .tng-zoom-body img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 12px; }
 
-/* ── Taitteet ─────────────────────────────────────────────────────────── */
-/* Kapea: merkintä omalle riville, HUD-mittarit vaakariviin */
-@container tnq (max-width: 599px) {
-  .tn20 .tng-abody { flex-wrap: wrap; row-gap: 6px; }
-  .tn20 .tng-qh { text-wrap: pretty; }
-  .tn20 .tng-anote { width: 100%; min-width: 0; justify-content: flex-start; }
-  .tn20 .tng-anote[data-empty="1"] { display: none; }
-  .tn20 .tng-stats { gap: 12px; }
-  .tn20 .tng-stat { flex-direction: row; align-items: baseline; gap: 6px; }
-  .tn20 .tng-statsep { display: none; }
-}
 @container tnq (max-width: 479px) {
-  .tn20 .tng-statsep { display: none; }
-  .tn20 .tng-stat--streak { justify-content: center; }
-  .tn20 .tng-stats { gap: 10px; }
   .tn20 .tng-top { gap: 9px; padding-left: 14px; padding-right: 14px; }
   /* Brändi aina omalle riville, edistyminen + pisteet toiselle (sama asettelu 320–479 px) */
   .tn20 .tng-brand { flex: 0 0 100%; }
@@ -549,16 +366,7 @@
 @container tnq (max-width: 419px) {
   .tn20 .tng-cat, .tn20 .tng-brandsep { display: none; }
 }
-/* Tablet portrait ja mobiili: toimintorivi virtaa sisällön mukana */
-@container tnq (max-width: 879px) {
-  .tn20 .tng-act { position: static; margin: 4px 0 0; padding: 12px 0 calc(4px + env(safe-area-inset-bottom)); border-top: 1px solid #241e13; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; gap: 10px; }
-  .tn20 .tng-act > .tng-life { flex: 1 1 100%; justify-content: center; }
-  .tn20 .tng-act > .tng-next { flex: 1 1 100%; margin-left: 0; }
-  .tn20 .tng-act > .tng-hint { flex: 1 1 100%; margin-left: 0; text-align: center; }
-  .tn20 .tng-acol { gap: clamp(12px, 2.4vw, 18px); }
-  .tn20 .tng-mediaframe { max-width: 100%; max-height: min(38dvh, 340px); }
-  .tn20 .tng-media { gap: 8px; }
-}
+
 /* Tablet landscape + desktop: kaksipalstainen päärivi.
    1a (CD kierros 5): palaute laskeutuu KYSYMYKSEN alle vasempaan palstaan, ei
    enää vastauslistan alle. Ruudukko on kaksirivinen (auto + 1fr) ja korkeus on
@@ -579,18 +387,6 @@
     align-items: start; align-content: stretch;
     padding: clamp(24px, 3.4cqw, 64px) clamp(16px, 2.6cqw, 48px) clamp(28px, 3.4cqw, 64px);
   }
-  /* Poikkeuksellisen pitkä kysymys tai selitys vierittyy omassa palstassaan eikä
-     työnnä koko sivua — teksti pysyy kokonaan luettavana (KORTTISÄÄNTÖ). */
-  .tn20 .tng-main[data-mode="peli"] .tng-qcol { grid-column: 1; grid-row: 1; align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0; }
-  .tn20 .tng-main[data-mode="peli"] .tng-acol { display: contents; }
-  /* Heikki 29.9.2026: vastaukset samalle tasolle kysymyksen kanssa (yläreunat linjassa).
-     Aiempi align-self: center pudotti listan näkymän keskelle, joten korkealla ruudulla
-     (tabletti pystyssä) kysymys ja vastaukset olivat eri tasoilla. Lista ei liiku
-     lukituksessakaan, koska se on ankkuroitu ruudukon yläreunaan. */
-  .tn20 .tng-main[data-mode="peli"] .tng-agroup { grid-column: 2; grid-row: 1 / span 2; width: 100%; max-width: 900px; align-self: start; }
-  .tn20 .tng-main[data-mode="peli"] .tng-wait { grid-column: 2; grid-row: 1; width: 100%; max-width: 900px; }
-  .tn20 .tng-main[data-mode="peli"] .tng-fbslot { grid-column: 1; grid-row: 2; width: 100%; max-width: 900px; min-height: 0; align-self: stretch; overflow-y: auto; overscroll-behavior: contain; }
-  .tn20 .tng-main[data-mode="peli"] .tng-act { grid-column: 2; grid-row: 2; align-self: end; width: 100%; max-width: 900px; position: sticky; bottom: 0; margin: 0; padding: 10px 0; background: linear-gradient(180deg, rgba(15, 13, 7, 0), rgba(15, 13, 7, 0.92) 55%); backdrop-filter: none; -webkit-backdrop-filter: none; border-top: 0; }
 
   /* Keskitys (Heikki 29.9.2026): GameClient laskee siirron --tngOff (kysymys +
      vastaukset hieman keskilinjan yläpuolelle, selitykselle varattu tila) ja
@@ -601,204 +397,33 @@
     position: relative;
     padding-top: calc(clamp(24px, 3.4cqw, 64px) + var(--tngOff, 0px));
   }
-  .tn20 .tng:not([data-lock="1"]) .tng-main[data-mode="peli"] .tng-act {
-    position: absolute; grid-column: 2; grid-row: 1; align-self: start;
-    top: calc(var(--tngAH, 0px) + clamp(16px, 1.6cqw, 24px)); left: 0; bottom: auto;
-    /* Viimeisen palstan sijaintikehys ulottuu ruudukon pehmusteen reunaan asti →
-       oikea reuna rajataan samaan kohtaan kuin vastauslistan (pehmusteen verran). */
-    right: clamp(16px, 2.6cqw, 48px); width: auto;
-    padding: 0; background: none;
-  }
 
-  /* Lukittu kysymys kevenee (CD: 58 → 34 px), jotta palaute mahtuu sen alle
-     ilman vieritystä. JS-auto-fit (KORTTISÄÄNTÖ) ajetaan uudelleen lukituksessa,
-     joten pisin sana mahtuu myös kevennetyssä koossa. */
-  .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh,
-  .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="med"],
-  .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="long"] {
-    font-size: clamp(20px, min(2.6cqw, 5.2dvh), 34px); max-width: 42ch; line-height: 1.14; letter-spacing: -0.005em;
-  }
-  .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="xlong"] {
-    font-size: clamp(18px, min(2.1cqw, 4.4dvh), 28px); max-width: 52ch; line-height: 1.16;
-  }
   /* Lukituksessa kysymys saa enintään puolet korkeudesta, jotta palaute mahtuu
      aina kokonaan näkyviin. Kannan pisimmät kysymykset (yli ~300 merkkiä) saavat
      oman vierityksensä — ne on jo luettu ennen vastaamista, ja opetushetki eli
      selitys on se joka ei saa jäädä ruudun ulkopuolelle. */
   .tn20 .tng-main[data-mode="peli"][data-locked="1"] { grid-template-rows: fit-content(50%) minmax(0, 1fr); }
-  .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qcol { scrollbar-width: thin; }
+
   .tn20 .tng-main[data-mode="valmis"] { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); column-gap: clamp(22px, 2.4cqw, 48px); row-gap: clamp(16px, 1.5cqw, 22px); align-items: start; padding: clamp(24px, 3.4cqw, 64px) clamp(16px, 2.6cqw, 48px) clamp(28px, 3.4cqw, 64px); }
 }
 @container tnq (min-width: 1280px) {
   .tn20 .tng-main[data-mode="peli"] { column-gap: clamp(32px, 2.6cqw, 56px); }
-  .tn20 .tng-ans { min-height: clamp(68px, 6.4dvh, 92px); }
 }
 @container tnq (min-width: 1960px) {
   .tn20 .tng-top { padding-left: calc((100% - 1880px) / 2 + 48px); padding-right: calc((100% - 1880px) / 2 + 48px); }
 }
-/* Tulosnäkymä mahtuu ensimmäiseen näkymään myös 900 px korkealla ruudulla */
-@media (max-height: 1000px) {
-  @container tnq (min-width: 880px) {
-    .tn20 .tng-restitle { font-size: clamp(23px, 2.5cqw, 36px); }
-  }
-}
-@media (max-height: 940px) {
-  @container tnq (min-width: 880px) {
-    .tn20 .tng-restitle { font-size: clamp(22px, 2.3cqw, 32px); }
-  }
-}
-/* Matalat desktop-ruudut (CD kierros 5): alle 800 px korkeudella kysymys putoaa
-   vielä askeleen ja vastausrivit 66 px:ään — selitys mahtuu myös 1280 × 720:ssä. */
-@media (max-height: 800px) {
-  @container tnq (min-width: 880px) {
-    .tn20 .tng-ans { min-height: 66px; padding-top: 10px; padding-bottom: 10px; }
-    .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh,
-    .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="med"],
-    .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="long"] { font-size: clamp(18px, min(2.2cqw, 4.6dvh), 28px); max-width: 48ch; }
-    .tn20 .tng-main[data-mode="peli"][data-locked="1"] .tng-qh[data-qlen="xlong"] { font-size: clamp(17px, min(1.9cqw, 4dvh), 24px); max-width: 58ch; }
-  }
-}
+
 /* Matala näkymä (mobiili vaaka): HUD ja typografia tiivistyvät */
 @media (max-height: 470px) {
   .tn20 .tng-top { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
   .tn20 .tng-main { align-content: start; padding-top: 14px; }
-  .tn20 .tng-qh { font-size: clamp(21px, 4.6vw, 30px); }
-  .tn20 .tng-ans { min-height: 48px; padding: 10px 13px; }
-  .tn20 .tng-mediaframe { max-height: min(52dvh, 220px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tn20 .tng *, .tn20 .tng *::before, .tn20 .tng *::after { animation: none !important; transition: none !important; }
 }
 
-/* ══ K6 (UX-korjaus 17.9.2026) — KUVAVISAN PELINÄKYMÄ ILMAN VIERITYSTÄ ══════
-   Lähde: "TN Kuvavisa — selitys ilman scrollia", kierros 9 (näkymät 9a–9d).
-   Koskee VAIN kuvavisan kysymysvaihetta (.tng[data-lock="1"], asetetaan
-   GameClientissä). Tekstivisat jäävät virtaavaan asetteluun: niiden
-   kysymykset ovat kannassa jopa ~440 merkkiä, kuvavisojen pisin on 37
-   (mitattu 17.9.2026).
-
-   Lohko on kolmessa osassa, koska renderöinti on JS-ehtoista mutta lukko
-   mediaehtoista — osa A on siksi voimassa AINA kun kuvavisaa pelataan, myös
-   matalalla ruudulla jossa lukkoa ei ole. Muuten JS renderöisi kuvalevyn,
-   lähderivin ja varatun palautetilan ilman tyyliä.
-     A) kuvalevy, lähderivi, varattu palautetila — aina
-     B) korkeuslukko ≥880 × ≥620 px: kaksi palstaa (9a–9c)
-     C) korkeuslukko <880 × ≥760 px: yksi palsta + kiinteä alapalkki (9d)
-   Alle näiden rajojen (mobiilivaaka, pienet ikkunat, 360 × 640 -luokan
-   puhelimet) lukko jää pois ja näkymä virtaa kuten ennen — lukittu 640 px
-   korkea ruutu ei mahduttaisi 260 merkin selitystä ilman fontin
-   pienentämistä, ja fontin pienentäminen on kielletty.
-
-   KORKEUSBUDJETTI 1280 × 720 — laskettu, ei arvattu:
-     oikea palsta  720 − 62 header − 38 pehmuste (18 + 20) − 248 vastaukset
-                   (4 × 56 + 3 × 8 gap) − 48 Seuraava-rivi − 28 gap (2 × 14)
-                   = 296 px palautelohkolle
-     vasen palsta  620 käytettävissä − 68 kysymys (2 riviä 33 px / 1.06)
-                   − 28 lähderivi − 28 gap = 496 px kuvalevylle (design: 498)
-   Palautelohkon 296 px: 30 pehmuste + 26 otsikko + 12 viiva ja gapit + 15
-   kicker + 5 = 88 px kiinteää → 208 px selitykselle. 15 px / 1.45 = 21.8 px
-   riviä ja sisäleveys ≈ 569 px ≈ 76 merkkiä/rivi → 9 riviä ≈ 680 merkkiä.
-   Kannan pisin `fact` on 260 merkkiä (0 riviä yli, mitattu 17.9.2026) = 4
-   riviä = 87 px. Fonttia ei pienennetä eikä tekstiä katkaista;
-   .tng-fb-body:n overflow-y on varaventtiili siltä varalta, että kantaan
-   viedään joskus pidempi teksti. */
-
-/* ── A. Kuvalevy, lähderivi ja varattu palautetila (aina kuvavisassa) ──── */
-/* Vaalea levy grafiikalle (BRAND.md §5 + design): tumma letterbox hävittäisi
-   esim. Belgian mustan raidan ja Japanin lipun reunan. Valokuville sama
-   laatikko tummana — sama object-fit: contain, ei erillistä logiikkaa. */
-.tn20 .tng[data-lock="1"] .tng-mediaframe {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(12px, 1.25cqw, 20px);
-  border: 1px solid #cfc4ac;
-  background: #f4efe4;
-  box-shadow: none;
-}
-.tn20 .tng[data-plate="tumma"][data-lock="1"] .tng-mediaframe { border-color: #37301f; background: #12100a; }
-/* Suurennusnappi virtaa levyn sisällä (ei inset: 0), jotta pehmuste jää kuvan
-   ympärille. align-self: stretch antaa napille määräisen korkeuden, jota ilman
-   kuvan max-height: 100% ei ratkeaisi ja pystykuva vuotaisi levyn yli. */
-.tn20 .tng[data-lock="1"] .tng-zoombtn {
-  position: relative;
-  inset: auto;
-  flex: 1 1 auto;
-  align-self: stretch;
-  width: auto;
-  height: auto;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.tn20 .tng[data-lock="1"] .tng-zoomhint { display: none; }
-/* B2 (18.9.2026): kuva täyttää levyn. Aiempi width/height: auto + max-* ei
-   skaalannut YLÖSPÄIN: Golden Gate (lähde 500 × 375) näkyi 1440 × 900:ssa
-   luonnollisessa koossaan keskellä 680 × 691 px levyä (40 % tilasta), mobiilissa
-   202 × 151. Nyt kuvan laatikko on koko napin kokoinen ja contain sovittaa
-   sisällön kumpaan tahansa suuntaan — pystykuva ei silti vuoda levyn yli,
-   koska laatikko ei ole levyä suurempi. */
-.tn20 .tng[data-lock="1"] .tng-qimg { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: none; max-height: none; object-fit: contain; }
-
-/* Lähdemerkintä ja "Suurenna kuva" levyn ALLE (9a–9c). Kuvan päällä nappi
-   peitti pystykuvassa juuri sen alareunan, josta vaakuna tai rakennus
-   tunnistetaan. */
-.tn20 .tng-medialine { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 28px; }
-/* Siirtymäaika (lib/lahdesivu.ts, 17.11.2026): näkyy vain kuvavisan kuvilla, joiden tekijä ja lisenssi eivät
-   vielä ole sivulla /kuvien-lahteet. Poistetaan, kun kaikki kuvavisas.source_credit-rivit on täydennetty.
-   Ei ellipsiä: KORTTISÄÄNTÖ (CLAUDE.md) pitää leikkautunutta tekstiä
-   julkaisublokkerina, ja "Kuva · Wikipedia / Wikimedia Commons" on 36 merkkiä
-   eli se ei mahdu 390 px leveälle riville suurennusnapin viereen. Rivittyy
-   kahdelle riville sen sijaan että katkeaisi kolmeen pisteeseen. */
-.tn20 .tng-credit { flex: 0 1 auto; min-width: 0; font-size: clamp(9.5px, 0.85cqw, 11px); font-weight: 800; letter-spacing: 0.12em; line-height: 1.35; text-transform: uppercase; color: #8e8676; overflow-wrap: break-word; }
-.tn20 .tng-zoomrow {
-  flex: 0 0 auto; margin-left: auto;
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 28px; padding: 0 13px; border-radius: 999px;
-  border: 1px solid #3a3120; background: transparent; color: #cfc7b6;
-  font-size: clamp(12px, 1cqw, 13px); font-weight: 600; cursor: zoom-in;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tn20 .tng-zoomrow:hover:not(:disabled) { border-color: #6b5a36; color: #f4eee0; }
-.tn20 .tng-zoomrow:disabled { opacity: 0.4; cursor: default; }
-
-/* Varattu tila ennen vastaamista: Oljenkorsi asuu tässä, ei Seuraava-rivillä.
-   Sama korkeus, eri sisältö — siksi vastauslista ei liikahda vastaamisessa.
-   Heikin pyyntö 5 (18.9.2026): placeholder-teksti "Palaute ja Tiesitkö-tieto
-   ilmestyvät tähän" poistettu — korkeus tulee flexistä, ei tekstistä. */
-.tn20 .tng-fbwait {
-  display: flex; flex-direction: column;
-  align-items: flex-start; justify-content: center;
-  gap: clamp(8px, 0.85cqw, 12px);
-  padding: clamp(14px, 1.45cqw, 22px) clamp(15px, 1.55cqw, 24px);
-  border-radius: 16px; border: 1px dashed #2e2718; background: rgba(23, 19, 11, 0.45);
-}
-/* Tulos alapalkissa on vain mobiilin ratkaisu (9d) — muualla se on
-   palautelohkon otsikossa. */
-.tn20 .tng-actres { display: none; }
-.tn20 .tng-actres-t { font-family: var(--tn-font-display); font-weight: 900; font-size: 21px; line-height: 1; text-transform: uppercase; }
-.tn20 .tng-actres[data-fb="ok"] .tng-actres-t { color: #b6ff3c; }
-.tn20 .tng-actres[data-fb="bad"] .tng-actres-t { color: #ff6b4a; }
-/* Designin palauteotsikko on pelkkä sana + pistepilleri, ilman merkkiympyrää. */
-.tn20 .tng[data-lock="1"] .tng-fbicon { display: none; }
-.tn20 .tng[data-lock="1"] .tng-fb-head { flex: 0 0 auto; flex-wrap: nowrap; padding-bottom: clamp(8px, 0.85cqw, 12px); border-bottom: 1px solid transparent; }
-.tn20 .tng[data-lock="1"] .tng-fb[data-fb="ok"] .tng-fb-head { border-bottom-color: rgba(182, 255, 60, 0.34); }
-.tn20 .tng[data-lock="1"] .tng-fb[data-fb="bad"] .tng-fb-head { border-bottom-color: rgba(255, 107, 74, 0.34); }
-/* "Vastauslista ei liiku": hover nostaa rivin 1 px, ja kun rivi lukituksessa
-   disabloituu, nosto katoaa hiiren alta — se on liikettä. Pois kuvavisasta. */
-.tn20 .tng[data-lock="1"] .tng-ans:hover:not(:disabled),
-.tn20 .tng[data-lock="1"] .tng-ans:active:not(:disabled) { transform: none; }
-
 /* ── B + C yhteinen juuri: ruudun korkeuteen lukittu pystypylväs ───────── */
 @media (min-width: 880px) and (min-height: 620px), (max-width: 879px) and (min-height: 760px) {
-  body.tn-game-lock { overflow: hidden; }
-  /* Sivuston TopBar ja alatunniste pois lukitun pelin ajaksi: pelin oma header
-     kantaa saman logon ja paluulinkin, joten kaksi navipalkkia päällekkäin
-     veisi 82 px korkeutta ja pakottaisi vierityksen. */
-  body.tn-game-lock .tn20 > .tn-nav-root, body.tn-game-lock .tn20 > .tn-es-foot { display: none; }
-
   .tn20 .tng[data-lock="1"] { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
   /* pageRef-kääre on .tng:n ainoa varsinainen lapsi (dialogien inert-kohde),
      joten flex-pylvään korkeus välitetään sen kautta headerille ja rungolle. */
@@ -812,19 +437,8 @@
     gap: clamp(10px, 1.5cqw, 22px);
   }
   .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] { flex: 1 1 auto; min-height: 0; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-agroup { flex: 0 0 auto; grid-column: auto; width: 100%; max-width: none; align-self: auto; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-fbslot { flex: 1 1 auto; min-height: 0; grid-column: auto; width: 100%; max-width: none; }
-  .tn20 .tng[data-lock="1"] .tng-fb, .tn20 .tng[data-lock="1"] .tng-fbwait { flex: 1 1 auto; min-height: 0; }
-  .tn20 .tng[data-lock="1"] .tng-fb { gap: clamp(8px, 0.85cqw, 12px); padding: clamp(14px, 1.45cqw, 22px) clamp(15px, 1.55cqw, 24px); }
+
   .tn20 .tng[data-lock="1"] .tng-fb-body { flex: 1 1 auto; min-height: 0; gap: 5px; overflow-y: auto; overscroll-behavior: contain; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-act {
-    flex: 0 0 auto; grid-column: auto; width: 100%; max-width: none;
-    position: relative; bottom: auto; margin: 0;
-    border-top: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-    flex-wrap: nowrap;
-  }
-  /* Kuvalevy saa kaiken jäljelle jäävän tilan vasemmassa palstassa. */
-  .tn20 .tng[data-lock="1"] .tng-mediaframe { flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; max-height: none; aspect-ratio: auto; }
 }
 
 /* ── B. Työpöytä ja tabletti vaakaan (9a–9c) ───────────────────────────── */
@@ -841,37 +455,6 @@
     align-content: stretch;
     padding: clamp(13px, 1.4cqw, 24px) clamp(16px, 1.8cqw, 28px) clamp(14px, 1.6cqw, 26px);
   }
-  /* Kumoaa ≥880 px:n display: contents — lukitussa asettelussa oikea palsta on
-     oma flex-pylväs, jotta palautelohko voi olla flex: 1 min-height: 0. */
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-qcol,
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-acol {
-    display: flex; flex-direction: column;
-    min-width: 0; min-height: 0; padding: 0;
-    gap: clamp(10px, 1.1cqw, 16px);
-    align-self: stretch;
-  }
-  .tn20 .tng[data-lock="1"] .tng-qh {
-    flex: 0 0 auto; max-width: none;
-    /* Mitattu tarve: pisin kuvavisan kysymys on 37 merkkiä ("Mikä
-       historiallinen kohde kuvassa on?"), pisin sana 14 ("historiallinen").
-       CD: 32 px @1280 / 40 px @1440 → tämä antaa 33 / 37 px, marginaali
-       Rangella mitattuna ≥ 3 px kaikilla mitatuilla leveyksillä. */
-    font-size: clamp(22px, min(2.6cqw, 5.6dvh), 40px);
-    line-height: 1.06;
-  }
-  .tn20 .tng[data-lock="1"] .tng-media { flex: 1 1 auto; min-height: 0; gap: clamp(7px, 0.8cqw, 11px); }
-  /* 56 px @1280, 64 px @1440 — vakiokorkeus, ei min-height: rivi ei kasva eikä
-     kutistu lukituksessa, koska vain reunaväri, tausta ja merkki muuttuvat. */
-  .tn20 .tng[data-lock="1"] .tng-ans { min-height: 0; height: clamp(50px, 4.4cqw, 64px); padding: 0 clamp(13px, 1.4cqw, 18px); border-radius: 13px; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-agroup { gap: clamp(7px, 0.7cqw, 9px); }
-  .tn20 .tng[data-lock="1"] .tng-badge { width: clamp(24px, 2.05cqw, 28px); height: clamp(24px, 2.05cqw, 28px); border-radius: 7px; font-size: clamp(12px, 0.95cqw, 13px); }
-  .tn20 .tng[data-lock="1"] .tng-atext { font-size: clamp(15px, 1.33cqw, 18px); line-height: 1.2; }
-  .tn20 .tng[data-lock="1"] .tng-anote { min-width: clamp(92px, 7.8cqw, 124px); font-size: clamp(11px, 0.8cqw, 11px); }
-  .tn20 .tng[data-lock="1"] .tng-fbtitle { font-size: clamp(21px, 2.05cqw, 30px); }
-  .tn20 .tng[data-lock="1"] .tng-fbpts { padding: 5px 11px; font-size: clamp(12px, 0.95cqw, 12px); }
-  .tn20 .tng[data-lock="1"] .tng-tip { font-size: clamp(14px, 1.2cqw, 17px); line-height: 1.45; max-width: none; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-act { padding: 0; min-height: clamp(48px, 3.75cqw, 52px); gap: 14px; }
-  .tn20 .tng[data-lock="1"] .tng-next { min-height: clamp(48px, 3.75cqw, 52px); padding: 0 clamp(24px, 2.2cqw, 30px); font-size: clamp(14px, 1.2cqw, 16px); }
 }
 
 /* ── C. Mobiili ja tabletti pystyyn (9d): yksi palsta, kiinteä alapalkki ── */
@@ -881,45 +464,8 @@
     padding: clamp(12px, 3.4vw, 16px) clamp(14px, 4vw, 18px) 0;
     gap: clamp(9px, 2.8vw, 12px);
   }
-  /* display: contents → agroup, fbslot ja act ovat pääpylvään suoria lapsia,
-     jolloin alapalkki päätyy ruudun pohjaan eikä sisältövirran keskelle. */
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-acol { display: contents; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-qcol { display: flex; flex-direction: column; flex: 0 0 auto; min-width: 0; padding: 0; gap: clamp(9px, 2.8vw, 12px); }
-  /* Kuvalevy kiinteäksi (≈186 px @844): jos se joustaisi, palautteen
-     ilmestyminen kutistaisi levyä ja siirtäisi vastausrivejä. */
-  .tn20 .tng[data-lock="1"] .tng-media { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; }
-  .tn20 .tng[data-lock="1"] .tng-mediaframe { flex: 0 0 clamp(150px, 21dvh, 210px); padding: 12px; border-radius: 13px; }
-  .tn20 .tng[data-lock="1"] .tng-qh { flex: 0 0 auto; max-width: none; font-size: clamp(18px, min(5.6vw, 3.1dvh), 26px); line-height: 1.08; }
-  .tn20 .tng[data-lock="1"] .tng-ans { min-height: 0; height: clamp(46px, 6.1dvh, 56px); padding: 0 13px; border-radius: 12px; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-agroup { gap: 7px; }
-  .tn20 .tng[data-lock="1"] .tng-badge { width: 24px; height: 24px; font-size: 12px; }
-  .tn20 .tng[data-lock="1"] .tng-atext { font-size: clamp(14px, 3.9vw, 16px); }
-  .tn20 .tng[data-lock="1"] .tng-fb, .tn20 .tng[data-lock="1"] .tng-fbwait { padding: 12px 14px; border-radius: 14px; gap: 6px; }
-  /* Tulos siirtyy alapalkkiin → otsikko pois lohkosta. Ruudunlukija saa
-     tuloksen .tng-fb:n sr-lauseesta samassa live-alueessa. */
-  .tn20 .tng[data-lock="1"] .tng-fb-head { display: none; }
-  .tn20 .tng[data-lock="1"] .tng-fb[data-fb] { border-color: #2c2517; background: #17140d; }
-  .tn20 .tng[data-lock="1"] .tng-fb-correct[data-dup="1"] { display: none; }
-  .tn20 .tng[data-lock="1"] .tng-tip { font-size: 14px; line-height: 1.42; max-width: none; }
-  .tn20 .tng[data-lock="1"] .tng-kicker { font-size: 11px; }
-  .tn20 .tng[data-lock="1"] .tng-medialine { min-height: 20px; gap: 10px; align-items: flex-start; }
-  .tn20 .tng[data-lock="1"] .tng-credit { font-size: 11px; letter-spacing: 0.1em; padding-top: 4px; }
-  .tn20 .tng[data-lock="1"] .tng-zoomrow { height: 26px; padding: 0 11px; font-size: 12px; }
 
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-act {
-    flex: 0 0 88px; align-items: center;
-    /* width: auto (18.9.2026): yhteisen lohkon width: 100% + negatiiviset
-       marginaalit siirsivät palkin vasemmalle, ja tausta jäi oikeasta reunasta
-       ~31 px vajaaksi 390 px:n ruudulla. */
-    width: auto; align-self: stretch;
-    margin: 0 clamp(-18px, -4vw, -14px);
-    padding: 0 clamp(14px, 4vw, 18px) env(safe-area-inset-bottom);
-    border-top: 1px solid #2c2517; background: #17140d;
-    min-height: 0; gap: 12px;
-  }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-act > .tng-next { flex: 0 0 auto; margin-left: auto; min-height: 52px; padding: 0 22px; }
-  .tn20 .tng[data-lock="1"] .tng-main[data-mode="peli"] .tng-act > .tng-hint { flex: 1 1 auto; margin-left: 0; text-align: center; }
-  .tn20 .tng[data-lock="1"] .tng-actres { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tn20 .tng[data-lock="1"] .tng-kicker { font-size: 11px; }
 }
 /* Kapea: HUD yhdelle riville (logo + edistymispalkit + pisteet), kuten 9d.
    Ilman tätä .tng-brand { flex: 0 0 100% } tekisi headerista kaksirivisen. */
@@ -946,13 +492,6 @@
 /* Herollisessa aloituksessa banneri on ingressin paikalla (vaihe A). */
 .tn20 .tng-start-chal--hero { margin: 0; }
 .tn20 .tng-start-chal span { display: block; margin-top: 4px; font-size: clamp(12px, 1.05cqw, 14px); font-weight: 600; color: #a79e8c; }
-
-/* B3 (18.9.2026): "Vastaa myös näppäimillä A–D" on turha kosketuslaitteella ja
-   vei mobiilin kiinteän alapalkin parhaan paikan ennen vastaamista. Alle 768 px
-   palkki on tyhjä, kunnes Seuraava ilmestyy. */
-@media (max-width: 767px) {
-  .tn20 .tng-hint { display: none; }
-}
 
 /* KORTTISÄÄNTÖ (2.10.2026): heron otsikko ei saa leikkautua. Koko = min(portaan koko, tekstipalstan
    leveys / (pisin sana × 0,76)). --tng-lw = otsikon pisimmän sanan merkkimäärä (GameClient), 0,76 =
