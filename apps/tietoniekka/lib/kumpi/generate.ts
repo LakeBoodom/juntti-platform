@@ -736,6 +736,7 @@ export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA, al
   if (alkuVisa) {
     paikat.delete(Math.min(...paikat)); // enintään VISA_MAX myös silloin, kun ensimmäinen on visakysymys
     tila.visaKaytetyt.add(alkuVisa.id);
+    if (tila.saannot) visaNimet(alkuVisa).forEach((n) => jakso.nimet.add(n));
     out.push(visaKysymys(tila, alkuVisa));
   }
   const vertailu = (t: Vaikeus, tiukka: boolean) =>
@@ -743,13 +744,13 @@ export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA, al
   kaava.forEach((t, i) => {
     if (alkuVisa && i === 0) return;
     if (paikat.has(i) && (!tila.saannot || visoja() < VISA_MAX)) {
-      const v = teeVisaKysymys(tila, t);
+      const v = teeVisaKysymys(tila, t, jakso);
       if (v) { out.push(v); return; }
     }
     let q = vertailu(t, tila.saannot);
     if (!q && tila.saannot) {
       // Täydennys (sekoitussääntö 4): teeman visakysymys → lähiteeman tyyppi → rajaa rikkova toisto.
-      q = visoja() < VISA_MAX ? teeVisaKysymys(tila, t) : null;
+      q = visoja() < VISA_MAX ? teeVisaKysymys(tila, t, jakso) : null;
       q ??= teeLahiKysymys(tila, t, jakso);
       q ??= vertailu(t, false);
     }
@@ -778,13 +779,19 @@ function visaPaikat(vapaat: number, rng: Rng): Set<number> {
   return new Set(alueet.map(([a, b]) => a + Math.floor(rng() * (b - a + 1))));
 }
 
-function teeVisaKysymys(tila: KierrosTila, tavoite: Vaikeus): KumpiKysymys | null {
-  const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id));
+const visaNimet = (v: KVisa) => [v.oikea, v.vaara].map((n) => n.trim().toLowerCase());
+
+/** Sääntötilassa (kierros) sama nimi ei toistu kierroksella: visaparin vaihtoehdot eivät saa olla jo käytettyjä
+ *  (esim. Dingo vääränä vaihtoehtona useassa parissa, Heikki 15.12.2026), ja niiden nimet kirjataan jaksoon. */
+function teeVisaKysymys(tila: KierrosTila, tavoite: Vaikeus, jakso?: Jakso): KumpiKysymys | null {
+  const rajaa = tila.saannot && jakso;
+  const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id) && !(rajaa && visaNimet(v).some((n) => jakso.nimet.has(n))));
   if (!vapaat.length) return null;
   const sopivat = vapaat.filter((v) => v.vaikeus === tavoite);
   const lista = sopivat.length ? sopivat : vapaat;
   const v = lista[Math.floor(tila.visaRng() * lista.length)];
   tila.visaKaytetyt.add(v.id);
+  if (rajaa) visaNimet(v).forEach((n) => jakso.nimet.add(n));
   return visaKysymys(tila, v);
 }
 
