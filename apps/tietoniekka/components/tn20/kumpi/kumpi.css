@@ -245,3 +245,9 @@
     animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
   }
 }
+
+/* Pelinäkymä 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Päivän Kumpi? piilossa, kunnes selain on
+   tarkistanut, onko päivä jo pelattu; kysymyksen vaihto häivyttää vanhan (poistuminen nopeampi kuin tulo). */
+.tn20 .kp-odottaa main { visibility: hidden; }
+.tn20 .tg-grid[data-ulos] { opacity: 0; transform: translateY(-6px); transition: opacity 170ms var(--ease-exit), transform 170ms var(--ease-exit); }
+.tn20 .tg .kp-kello { padding: 0; margin: -4px 0 10px; }

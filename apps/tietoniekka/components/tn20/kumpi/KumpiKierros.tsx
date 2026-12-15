@@ -2,8 +2,9 @@
 // KUMPI? 2.0 — Kierros, Päivän Kumpi? ja Putki (brief 20.11.2026, A6 + B; vaihe 2 22.11.2026). Kierros ja Päivän
 // Kumpi?: kymmenen kysymystä, ei pisteitä eikä kelloa; Päivän tulos säilyy selaimessa koko päivän. Putki: loputon jono,
 // kello 10 s (7 s kysymyksestä 21), väärä vastaus tai loppunut aika katkaisee putken, ennätys selaimessa. Pelihetki (CD spec):
-// napautus kortista → arvot paljastuvat korttiin (✓/✗, ponnahdus/tärähdys) → etenemisrengas 2,5 s → seuraava.
-// Napautus mihin tahansa ohittaa renkaan. Faktalause vain ruudunlukijalle (aria-live), koska arvot näkyvät korteissa.
+// napautus kortista → arvot paljastuvat korttiin (✓/✗, ponnahdus/tärähdys) → palaute ja Seuraava-nappi.
+// PELINÄKYMÄ 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Automaattinen eteneminen ja napautus
+// mihin tahansa poistettu: pelaaja etenee omaan tahtiinsa napista, ja faktalause näkyy palautteessa.
 // Tulosnäkymä: tulos → tuloskortti ja jako → pelin linkit → muut pelit. Vastauslista poistettu (Heikki 20.11.2026:
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
@@ -16,119 +17,15 @@ import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
-import KumpiLogo, { KumpiMerkki } from "./KumpiLogo";
+import KumpiLogo from "./KumpiLogo";
+import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
+import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 
 type Vaihe = "kysymys" | "auki" | "ulos" | "tulos";
 
-const ETENEMINEN_MS = 2500;
 const POISTUMINEN_MS = 170;
 
 const vahennettyLiike = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-/* ─── Sovitus (KORTTISÄÄNTÖ) ──────────────────────────────────────── */
-
-/** Sanan leveys elementin fontilla (Range, ei scrollWidth). */
-function sananLeveys(el: HTMLElement, sana: string, lisaEm = 0): number {
-  const cs = getComputedStyle(el);
-  const s = document.createElement("span");
-  s.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0";
-  // Fonttiominaisuudet yksitellen: cs.font on tyhjä, jos fontilla on esim. tabular-nums (ei mahdu lyhenteeseen).
-  s.style.fontFamily = cs.fontFamily;
-  s.style.fontSize = cs.fontSize;
-  s.style.fontWeight = cs.fontWeight;
-  s.style.fontStyle = cs.fontStyle;
-  s.style.fontStretch = cs.fontStretch;
-  s.style.fontVariantNumeric = cs.fontVariantNumeric;
-  s.style.letterSpacing = cs.letterSpacing;
-  s.style.textTransform = cs.textTransform;
-  s.textContent = sana;
-  document.body.appendChild(s);
-  const r = document.createRange();
-  r.selectNodeContents(s);
-  const w = r.getBoundingClientRect().width + lisaEm * parseFloat(cs.fontSize);
-  s.remove();
-  return w;
-}
-
-/** Rivinvaihto vain välilyönnistä tai yhdysmerkin jälkeen (CD: sana ei katkea koskaan keskeltä). */
-const sanat = (t: string) => t.split(/\s+|(?<=[-–])/).filter(Boolean);
-
-/** Elementin sisältöleveys (clientWidth ilman sisennystä). */
-const sisaltoLeveys = (n: HTMLElement) => {
-  const cs = getComputedStyle(n);
-  return n.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-};
-
-type Osat = (n: HTMLElement) => Array<{ t: string; em?: number }>;
-const sanoina: Osat = (n) => sanat(n.textContent ?? "").map((t) => ({ t }));
-
-/** Pienentää fonttia, kunnes jokaisen solmun jokainen osa (sana) mahtuu rajaan. Kaikki solmut saavat saman koon. */
-function sovita(nodes: HTMLElement[], max: number, min: number, osat: Osat = sanoina, raja: (n: HTMLElement) => number = sisaltoLeveys) {
-  if (!nodes.length) return max;
-  let f = max;
-  const aseta = (k: number) => nodes.forEach((n) => (n.style.fontSize = `${k}px`));
-  aseta(f);
-  while (f > min) {
-    const yli = nodes.some((n) => {
-      const r = raja(n);
-      return osat(n).some((o) => sananLeveys(n, o.t, o.em) > r + 0.5);
-    });
-    if (!yli) break;
-    f -= 1;
-    aseta(f);
-  }
-  return f;
-}
-
-/** Arvorivin tila: rivin leveys miinus ✓/✗-merkki ja väli (varataan aina, ettei koko vaihdu paljastuksessa). */
-const arvonRaja = (b: HTMLElement) => {
-  const rivi = b.parentElement as HTMLElement;
-  return rivi.clientWidth - 26 - 8;
-};
-
-/* ─── Kortti ──────────────────────────────────────────────────────── */
-
-function Kortti({ q, ix, valinta, auki, onValitse, kuvat }: {
-  q: KumpiKysymys;
-  ix: 0 | 1;
-  valinta: 0 | 1 | null;
-  auki: boolean;
-  onValitse: (ix: 0 | 1 | null) => void;
-  kuvat: boolean;
-}) {
-  const v = q.vaihtoehdot[ix];
-  const oikea = q.oikea === ix;
-  const tila = !auki ? "" : oikea ? "ok" : valinta === ix ? "ng" : "muu";
-  const liike = !auki ? "" : oikea && valinta === ix ? " pop" : !oikea && valinta === ix ? " shake" : "";
-  return (
-    <button
-      type="button"
-      className={`kp-kortti ${tila}${liike}`}
-      data-kirjain={v.nimi.charAt(0)}
-      data-ix={ix}
-      aria-disabled={auki || undefined}
-      onClick={(e) => {
-        if (auki) return; // auki-tilassa napautus kuplii juureen ja vie seuraavaan
-        e.stopPropagation();
-        onValitse(ix);
-      }}
-    >
-      {kuvat && v.kuva ? (
-        <span className="kp-kuva" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={v.kuva} alt="" decoding="async" />
-        </span>
-      ) : null}
-      <span className="kp-txt">
-        <span className="kp-nimi">{v.nimi}</span>
-        <span className="kp-arvo" data-tyyppi={q.arvoTyyppi} aria-hidden={!auki}>
-          <span className="kp-badge" aria-hidden="true">{auki ? (oikea ? "✓" : valinta === ix ? "✗" : "") : ""}</span>
-          <b>{v.arvo}</b>
-        </span>
-      </span>
-    </button>
-  );
-}
 
 /* ─── Peli ────────────────────────────────────────────────────────── */
 
@@ -150,6 +47,8 @@ export default function KumpiKierros({
   putki,
   seuraavat,
   alkuValinta = null,
+  koti = { href: "/kumpi", nimi: "Kumpi?" },
+  kuva = null,
 }: {
   kysymykset: KumpiKysymys[];
   teema: { slug: string; nimi: string };
@@ -163,6 +62,10 @@ export default function KumpiKierros({
   seuraavat: SkPaikka[];
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
+  /** Pelipalkin paluu (1.5): teeman kotikokoelma tai Kumpi?-hubi. */
+  koti?: { href: string; nimi: string };
+  /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
+  kuva?: string | null;
 }) {
   const onPutki = pelitapa === "putki" && !!putki;
   const [lista, setLista] = useState(kysymykset);
@@ -182,23 +85,16 @@ export default function KumpiKierros({
   const haetaan = useRef(false);
   const palkkiRef = useRef<HTMLElement>(null);
   const alku = useRef(0);
-  const juuri = useRef<HTMLDivElement>(null);
-  const kysRef = useRef<HTMLParagraphElement>(null);
+  const kysRef = useRef<HTMLHeadingElement>(null);
   const kortitRef = useRef<HTMLDivElement>(null);
-  // Sisääntuloanimaatio käynnistetään vasta ensimmäisessä ruudunpäivityksessä: taustavälilehdessä (ei rAF:ia) kysymys
-  // näkyy suoraan eikä jää animaation alkutilaan himmeäksi (testipalaute 20.11.2026, kohta 8).
-  const sisaanRef = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    requestAnimationFrame(() => el.classList.add("kp-sisaan"));
-  }, []);
+  const jatkoRef = useRef<HTMLButtonElement>(null);
   const fokusKorteissa = useRef(false);
-  /** Paljastuksen hetki: sitä seuraava 400 ms:n napautus ei ohita (tuplanapautus, testipalaute 20.11.2026). */
+  /** Paljastuksen hetki: sitä seuraava 400 ms:n painallus ei etene (tuplanapautus, testipalaute 20.11.2026). */
   const avattu = useRef(0);
 
   const q = lista[Math.min(i, n - 1)];
   const valinta = valinnat[i] ?? null;
   const auki = vaihe === "auki" || vaihe === "ulos";
-  const kuvat = !!q.vaihtoehdot[0].kuva && !!q.vaihtoehdot[1].kuva;
   /** Putkessa oikeita vastauksia peräkkäin (putki katkeaa ensimmäiseen virheeseen, joten = oikeiden määrä). */
   const putkessa = valinnat.filter((v, j) => v !== null && v === lista[j]?.oikea).length;
 
@@ -234,62 +130,14 @@ export default function KumpiKierros({
     if (vaihe === "kysymys") alku.current = performance.now();
   }, [i, vaihe]);
 
-  // KORTTISÄÄNTÖ: kysymys 40 → 26 px (desktop 72), nimet kuvilla 22 → 15 / ilman 36 → 20 (desktop 30/40 → 20).
-  const sovitaKaikki = useCallback(() => {
-    const desk = window.innerWidth >= 1024;
-    const kys = kysRef.current;
-    if (kys) {
-      sovita([kys], desk ? 72 : 40, 26, (el) => {
-        const avain = el.querySelector<HTMLElement>(".kp-avain");
-        const muut = Array.from(el.childNodes).filter((x) => x !== avain).map((x) => x.textContent ?? "").join(" ");
-        return [...sanat(muut).map((t) => ({ t })), ...(avain ? [{ t: avain.textContent ?? "", em: 0.3 }] : [])];
-      });
-    }
-    const k = kortitRef.current;
-    if (k) {
-      const nimet = Array.from(k.querySelectorAll<HTMLElement>(".kp-nimi"));
-      const max = kuvat ? (desk ? 30 : 22) : desk ? 40 : 36;
-      const min = kuvat ? 15 : 20;
-      if (sovita(nimet, max, min) <= min) sovita(nimet, min, 13); // äärimmäinen varakoko: ei koskaan leikkautumista
-      // Korkeus (Euroviisut 29.11.2026): pitkä nimi neljällä rivillä ("Tanel Padar, Dave Benton ja 2XL: Everybody") ei
-      // mahtunut kuvattomaan korttiin, ja arvorivi leikkautui alareunasta. Arvorivi on asettelussa myös ennen paljastusta
-      // (min-height), joten mittaus pätee molemmissa tiloissa. Kuvallisissa korteissa kuva joustaa, joten vain ilman kuvia.
-      if (!kuvat && nimet.length) {
-        const kortit = Array.from(k.querySelectorAll<HTMLElement>(".kp-kortti"));
-        const yli = () => kortit.some((kortti) => (kortti.querySelector<HTMLElement>(".kp-txt")?.offsetHeight ?? 0) > kortti.clientHeight + 0.5);
-        // Pelinäkymä mahtuu ruutuun ilman vieritystä: pitkät nimet kasvattavat kortteja, ja @375 × 667 näkymä valui
-        // ~20 px yli. Tätä varten nimiä pienennetään enintään perusminimiin (20 px), leikkautumisen estämiseksi 13 px:iin.
-        const sivuYli = () => document.documentElement.scrollHeight > window.innerHeight + 0.5;
-        let f = parseFloat(nimet[0].style.fontSize) || min;
-        while (f > 13 && (yli() || (f > min && sivuYli()))) {
-          f -= 1;
-          nimet.forEach((n) => (n.style.fontSize = `${f}px`));
-        }
-      }
-      // Lukuarvot yhdelle riville (30 px → 18), lauseet ("Voitti 2024 ja 2025") sanoittain (22 → 15, saa rivittyä).
-      const luvut = Array.from(k.querySelectorAll<HTMLElement>('.kp-arvo[data-tyyppi="luku"] b'));
-      sovita(luvut, 30, 18, (n) => [{ t: n.textContent ?? "" }], arvonRaja);
-      const lauseet = Array.from(k.querySelectorAll<HTMLElement>('.kp-arvo[data-tyyppi="lause"] b'));
-      sovita(lauseet, 22, 15, sanoina, arvonRaja);
-    }
-  }, [kuvat]);
-
-  useLayoutEffect(() => {
-    if (vaihe === "tulos") return;
-    sovitaKaikki();
-  }, [i, vaihe, sovitaKaikki, tarkistettu]);
-
+  // Näppäimistö: uudessa kysymyksessä fokus otsikkoon (1.5), jos se oli peliosassa; paljastuksen jälkeen Seuraava-nappiin.
   useEffect(() => {
-    const kuuntele = () => sovitaKaikki();
-    window.addEventListener("resize", kuuntele);
-    document.fonts?.ready.then(kuuntele).catch(() => {});
-    return () => window.removeEventListener("resize", kuuntele);
-  }, [sovitaKaikki]);
-
-  // Näppäimistö: fokus uuden kysymyksen ensimmäiseen korttiin, jos se oli korteissa.
-  useEffect(() => {
-    if (vaihe === "kysymys" && fokusKorteissa.current) kortitRef.current?.querySelector<HTMLElement>(".kp-kortti")?.focus();
+    if (vaihe === "kysymys" && fokusKorteissa.current) kysRef.current?.focus({ preventScroll: true });
   }, [i, vaihe]);
+  useEffect(() => {
+    if (vaihe === "auki" && kortitRef.current?.contains(document.activeElement)) jatkoRef.current?.focus({ preventScroll: true });
+  }, [vaihe]);
+  usePalauteNakyviin(vaihe === "auki", kortitRef, i);
 
   // Putki: jatkoerä, kun jäljellä on alle kymmenen kysymystä (sama siemen → sama jono palvelimella).
   useEffect(() => {
@@ -323,7 +171,8 @@ export default function KumpiKierros({
 
   const seuraava = useCallback(() => {
     if (ajastin.current) clearTimeout(ajastin.current);
-    fokusKorteissa.current = !!kortitRef.current?.contains(document.activeElement);
+    if (vaihe !== "auki" || performance.now() - avattu.current < 400) return;
+    fokusKorteissa.current = !!document.activeElement?.closest(".tg");
     setVaihe("ulos");
     const katkesi = onPutki && valinnat[i] !== lista[i]?.oikea;
     ajastin.current = setTimeout(() => {
@@ -336,11 +185,7 @@ export default function KumpiKierros({
         setAikaLoppui(false);
       }
     }, vahennettyLiike() ? 0 : POISTUMINEN_MS);
-  }, [i, n, lista, valinnat, onPutki, lopeta]);
-
-  // Ajastin kutsuu aina tuoreinta seuraava-funktiota (valinnat päivittyvät samassa renderöinnissä).
-  const seuraavaRef = useRef(seuraava);
-  useEffect(() => { seuraavaRef.current = seuraava; }, [seuraava]);
+  }, [i, n, vaihe, lista, valinnat, onPutki, lopeta]);
 
   /** esivalinta = bannerissa annettu vastaus: ei kirjata vastauksiin (vastausaika olisi 0 ms ja vääristäisi tilastot). */
   const valitse = (ix: 0 | 1 | null, esivalinta = false) => {
@@ -356,8 +201,6 @@ export default function KumpiKierros({
     const putkiLause = onPutki ? (osui ? ` Putki ${putkessa + 1}.` : " Putki katkesi.") : "";
     setIlmoitus(`${tilanne} ${q.fakta}${putkiLause}`);
     if (!esivalinta) kirjaaVastaus(q, pelitapa, ix, performance.now() - alku.current, i + 1);
-    if (ajastin.current) clearTimeout(ajastin.current);
-    ajastin.current = setTimeout(() => seuraavaRef.current(), ETENEMINEN_MS);
   };
   const valitseRef = useRef(valitse);
   valitseRef.current = valitse;
@@ -394,7 +237,7 @@ export default function KumpiKierros({
 
   const nuolet = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-    const kortit = Array.from(kortitRef.current?.querySelectorAll<HTMLElement>(".kp-kortti") ?? []);
+    const kortit = Array.from(kortitRef.current?.querySelectorAll<HTMLElement>(".tg-vaihtoehto") ?? []);
     const nyt = kortit.indexOf(document.activeElement as HTMLElement);
     const seur = e.key === "ArrowLeft" || e.key === "ArrowUp" ? 0 : 1;
     if (nyt !== seur) { kortit[seur]?.focus(); e.preventDefault(); }
@@ -409,68 +252,101 @@ export default function KumpiKierros({
   }
 
   const palkinTeema = onPutki ? putki!.teemaNimet[q.teema] ?? teema.nimi : teema.nimi;
-  const juuriLuokka = ["kp-peli", kuvat ? "kuvat" : "ilman", auki ? "auki" : "", vaihe === "ulos" ? "ulos" : "", onPutki ? "putki" : "", tarkistettu ? "" : "kp-odottaa"]
-    .filter(Boolean).join(" ");
   const sekunnit = jaljella === null ? null : Math.ceil(jaljella / 1000);
+  const osui = auki && valinta === q.oikea;
+  const viimeinen = (onPutki && auki && valinta !== q.oikea) || (!onPutki && i + 1 >= n);
+  const oikein = valinnat.filter((v, j) => v !== null && v !== undefined && v === lista[j]?.oikea).length;
+  const askeleet: Askel[] = onPutki ? [] : lista.map((x, j) => (j < i || (j === i && auki) ? (valinnat[j] === x.oikea ? "ok" : "bad") : j === i ? "now" : "todo"));
   return (
-    <div
-      ref={juuri}
-      className={juuriLuokka}
-      onClick={() => { if (vaihe === "auki" && performance.now() - avattu.current > 400) seuraava(); }}
-      onKeyDown={(e) => { if (vaihe === "auki" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); seuraava(); } }}
-    >
-      {onPutki ? (
-        <Palkki teema={palkinTeema} tila={String(putkessa)} tilaSana="Putki" />
-      ) : (
-        /* Viimeinen pari (Heikki 15.12.2026): kierroksen viimeinen kysymys on finaali. Laskurin paikalla "Viimeinen pari"
-           kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole, koska tulos on oikeiden määrä x/10. */
-        <Palkki teema={teema.nimi} tila={`${i + 1}/${n}`} finaali={pelitapa === "kierros" && n >= 10 && i === n - 1} />
-      )}
-      {onPutki ? (
-        <div
-          className={`kp-kello${!auki && jaljella !== null && jaljella <= KELLO_VAROITUS_MS ? " loppu" : ""}${auki ? " seis" : ""}`}
-          role="timer"
-          aria-label={aikaLoppui ? "Aika loppui" : `Aikaa ${sekunnit ?? ""} sekuntia`}
-        >
-          <span className="kp-kello-palkki" aria-hidden="true">
-            <i key={i} ref={palkkiRef} style={{ animationDuration: `${putkenKesto(i)}ms` }} />
-          </span>
-          <b aria-hidden="true">{aikaLoppui ? "Aika loppui" : sekunnit}</b>
-        </div>
-      ) : null}
-      <h1 className="kp-sr">{pelitapa === "paivan" ? "Päivän Kumpi?" : onPutki ? "Kumpi? – Putki" : `Kumpi? – ${teema.nimi}`}</h1>
-      <main id="main" className="kp-paa" key={i} ref={sisaanRef}>
-        <div className="kp-pino">
-          <KumpiMerkki className="kp-taustamerkki" />
-          <p className="kp-kys" ref={kysRef}>
-            {q.osat.ennen}
-            {q.osat.avain ? <span className="kp-avain">{q.osat.avain}</span> : null}
-            {q.osat.jalkeen}
-          </p>
-          <div className="kp-kortit" ref={kortitRef} role="group" aria-label="Vaihtoehdot" onKeyDown={nuolet}>
-            {([0, 1] as const).map((ix) => (
-              <Kortti key={ix} q={q} ix={ix} valinta={valinta} auki={auki} onValitse={valitse} kuvat={kuvat} />
-            ))}
+    <PeliKehys iho="tumma" className={tarkistettu ? undefined : "kp-odottaa"}>
+      <Pelipalkki
+        iho="tumma"
+        peli={pelitapa === "paivan" ? "Päivän Kumpi?" : "Kumpi?"}
+        muunnelma={onPutki ? "Putki" : pelitapa === "paivan" ? undefined : teema.nimi}
+        koti={koti}
+        pelissa
+        paluuNuoli
+      />
+      <main id="main">
+        <PeliAlue laji="kaksi">
+          {onPutki ? (
+            <PeliEteneminen nimi={`Putki ${putkessa}`} tila={null} sr={`Putki ${putkessa}`} />
+          ) : (
+            /* Viimeinen pari (Heikki 15.12.2026, main 47cbda2): kierroksen viimeinen kysymys on finaali. Laskurin paikalla
+               "Viimeinen pari" kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole: tulos on x/10. */
+            pelitapa === "kierros" && n >= 10 && i === n - 1 ? (
+              <PeliEteneminen nimi="Viimeinen pari" korostus askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, viimeinen pari, ${oikein} oikein`} />
+            ) : (
+              <PeliEteneminen nyt={i + 1} yhteensa={n} askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, ${oikein} oikein`} />
+            )
+          )}
+          {onPutki ? (
+            <div
+              className={`kp-kello${!auki && jaljella !== null && jaljella <= KELLO_VAROITUS_MS ? " loppu" : ""}${auki ? " seis" : ""}`}
+              role="timer"
+              aria-label={aikaLoppui ? "Aika loppui" : `Aikaa ${sekunnit ?? ""} sekuntia`}
+            >
+              <span className="kp-kello-palkki" aria-hidden="true">
+                <i key={i} ref={palkkiRef} style={{ animationDuration: `${putkenKesto(i)}ms` }} />
+              </span>
+              <b aria-hidden="true">{aikaLoppui ? "Aika loppui" : sekunnit}</b>
+            </div>
+          ) : null}
+          <div className="tg-grid" key={i} data-ulos={vaihe === "ulos" ? "1" : undefined}>
+            <PeliMedia kuva={kuva} otsikko={palkinTeema} />
+            <section className="tg-tehtava">
+              <PeliKysymys ref={kysRef} avain={`${i}:${q.lause}`}>
+                {q.osat.ennen}
+                {q.osat.avain ? <span className="tg-korostus">{q.osat.avain}</span> : null}
+                {q.osat.jalkeen}
+              </PeliKysymys>
+              <Vaihtoehdot ref={kortitRef} label="Vaihtoehdot" onKeyDown={nuolet}>
+                {([0, 1] as const).map((ix) => {
+                  const v = q.vaihtoehdot[ix];
+                  const oikea = q.oikea === ix;
+                  const oma = auki && valinta === ix;
+                  const tila: VaihtoehtoTila = !auki ? "" : oikea ? "oikein" : oma ? "vaarin" : "muu";
+                  const leima = !auki ? "" : [oikea ? "Oikea vastaus" : "", oma ? "Oma valinta" : ""].filter(Boolean).join(" · ");
+                  return (
+                    <Vaihtoehto
+                      key={ix}
+                      tila={tila}
+                      leima={leima || undefined}
+                      arvo={auki ? v.arvo : undefined}
+                      lukittu={auki}
+                      liike={oma ? (oikea ? "pop" : "shake") : undefined}
+                      ariaLabel={`${v.nimi}${auki ? `, ${v.arvo}` : ""}${leima ? `, ${leima.toLowerCase()}` : ""}`}
+                      onClick={() => valitse(ix)}
+                    >
+                      {v.nimi}
+                    </Vaihtoehto>
+                  );
+                })}
+              </Vaihtoehdot>
+              {auki ? (
+                <PeliPalaute
+                  ref={jatkoRef}
+                  tulos={osui ? "ok" : "bad"}
+                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein!" : "Väärin!"}
+                  lisa={onPutki && osui ? `Putki ${putkessa}` : undefined}
+                  jatkoTeksti={viimeinen ? "Katso tulos" : "Seuraava"}
+                  onJatko={seuraava}
+                >
+                  {q.fakta ? <p>{q.fakta}</p> : null}
+                </PeliPalaute>
+              ) : null}
+              <p className="tg-sr" aria-live="polite">{ilmoitus}</p>
+            </section>
           </div>
-        </div>
-        <div className="kp-fakta">
-          <p className="kp-sr" aria-live="polite">{ilmoitus}</p>
-          <button type="button" className="kp-etene" aria-label={onPutki && valinta !== q.oikea ? "Katso tulos" : "Seuraava kysymys"} tabIndex={auki ? 0 : -1} aria-hidden={!auki}>
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <circle cx="20" cy="20" r="17" fill="none" stroke="rgba(244,237,224,.16)" strokeWidth="3" />
-              <circle className="kp-rengas" cx="20" cy="20" r="17" fill="none" stroke="#E8A320" strokeWidth="3" strokeLinecap="round" />
-            </svg>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
+        </PeliAlue>
       </main>
-    </div>
+    </PeliKehys>
   );
 }
 
 /* ─── Pelipalkki (CD: paluu · logo · teema · tila, 56 px) ─────────── */
 
-function Palkki({ teema, tila, tilaSana = "Kysymys", finaali = false }: { teema: string; tila?: string; tilaSana?: string; finaali?: boolean }) {
+function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: string; tilaSana?: string }) {
   return (
     <header className="kp-palkki">
       <a className="kp-paluu" href="/kumpi" aria-label="Kumpi?-etusivulle">
@@ -480,11 +356,7 @@ function Palkki({ teema, tila, tilaSana = "Kysymys", finaali = false }: { teema:
       </a>
       <KumpiLogo className="kp-logo--palkki" />
       <span className="kp-palkki-teema">{teema}</span>
-      {tila && finaali ? (
-        <span className="kp-palkki-tila kp-palkki-tila--finaali" role="status" aria-label={`${tilaSana} ${tila}, viimeinen pari`}>
-          <span aria-hidden="true">Viimeinen pari</span>
-        </span>
-      ) : tila ? (
+      {tila ? (
         <span className="kp-palkki-tila" role="status" aria-label={`${tilaSana} ${tila}`}>
           <span className="kp-palkki-sana" aria-hidden="true">{tilaSana} </span>
           <span aria-hidden="true">{tila}</span>

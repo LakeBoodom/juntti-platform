@@ -53,6 +53,7 @@ import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { krediittiPelissa } from "@/lib/lahdesivu";
+import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, PeliTyokalut, PisteTila, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 
 const BASE_POINTS = 100;
 const STREAK_BONUS = 50;
@@ -423,9 +424,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   const [zoom, setZoom] = useState(false);
   const [imgs, setImgs] = useState<Record<string, "loading" | "ready" | "error">>({});
   const [bust, setBust] = useState<Record<number, number>>({});
-  /* «Tiesitkö?» -selitys: leikataan vain jos se ei mahdu (CD kierros 5, arvo 4) */
-  const [tipClamped, setTipClamped] = useState(false);
-  const [tipOpen, setTipOpen] = useState(false);
+  /* 1.5: tunnistuskuvan kuvasuhde latauksen jälkeen (vaaka- ja pystykuva oikeassa suhteessa). */
+  const [suhteet, setSuhteet] = useState<Record<string, number>>({});
   const [origin, setOrigin] = useState("https://tietoniekka.fi");
   /* K3: tulosnäkymässä luotu lyhyt haastetunnus (/h/abc123). null = ei vielä
      luotu tai luonti ei onnistunut → jaossa käytetään pitkää ?ids=-osoitetta,
@@ -439,8 +439,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
-  const mainRef = useRef<HTMLElement>(null);
-  const groupRef = useRef<HTMLDivElement>(null);
+  const ryhmaRef = useRef<HTMLDivElement>(null);
   const qhRef = useRef<HTMLHeadingElement>(null);
   const startH1Ref = useRef<HTMLHeadingElement>(null);
   const dlgRef = useRef<HTMLDivElement>(null);
@@ -448,20 +447,11 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   const imgRef = useRef<HTMLImageElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const zoomOpenerRef = useRef<HTMLElement | null>(null);
-  const fbSlotRef = useRef<HTMLDivElement>(null);
   const nextBtnRef = useRef<HTMLButtonElement>(null);
-  const tipRef = useRef<HTMLSpanElement>(null);
   const recorded = useRef(false);
   const playIdRef = useRef<string | null>(null);
 
   const done = phase === "end";
-  /* K6 (UX-korjaus 17.9.2026): kuvavisan kysymysnäkymä lukitaan ruudun
-     korkeuteen — sivu ei vieri lainkaan, Seuraava on aina näkyvissä eikä
-     vastauslista liiku lukituksessa. Koskee VAIN kuvavisoja: tekstivisojen
-     kysymykset ovat kannassa jopa ~440 merkkiä eivätkä mahtuisi kiinteään
-     korkeuteen, kun kuvavisojen pisin on 37 merkkiä. Tekstivisat pysyvät
-     entisellään (virtaava asettelu + freeze + mobiilin vieritys). */
-  const lukittu = isKuva && phase === "play";
   const q = questions[Math.min(qi, total - 1)];
   const imgKey = (i: number) => { const qq = questions[i]; return qq?.image ? qq.image + (bust[i] ? `?r=${bust[i]}` : "") : null; };
   const imgState = (i: number) => { const k = imgKey(i); return k ? (imgs[k] ?? "loading") : null; };
@@ -567,89 +557,12 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     return () => document.body.classList.remove("tn-hero-start");
   }, [quiz.hero]);
 
-  /* K6: kuvavisan kysymysnäkymässä sivu ei vieri. Pelkkä height:100dvh ei riitä,
-     koska pelin alla on SSR-murupolku ja ristiinnostot — body-lukko estää sen
-     rippeen, joka muuten jää vieritettäväksi mobiilin osoitepalkin alla. */
-  useEffect(() => {
-    document.body.classList.toggle("tn-game-lock", lukittu);
-    return () => document.body.classList.remove("tn-game-lock");
-  }, [lukittu]);
-
-  /* ── KORTTISÄÄNTÖ: otsikoiden sovitus ── */
+  /* ── KORTTISÄÄNTÖ: aloitusotsikon sovitus (pelinäkymän kysymys sovitetaan PeliKysymyksessä, 1.5) ── */
   useLayoutEffect(() => {
-    /* Lukituksessa kysymys kevenee animoiden (180 ms), muissa tapauksissa
-       (uusi kysymys, vaiheen vaihto) koko asetetaan suoraan ilman siirtymää. */
-    fitHeading(qhRef.current, locked && phase === "play");
     fitHeading(startH1Ref.current);
-  }, [phase, qi, questions, locked]);
-
-  /* HUD:n todellinen korkeus muuttujaan: pelinäkymän ruudukon korkeus lasketaan
-     tästä (100dvh − HUD), jotta vastauslista ei liiku eikä sivu vierity 3 px
-     kiinteän 92 px:n arvion takia. */
-  useEffect(() => {
-    const root = rootRef.current;
-    const hud = root?.querySelector<HTMLElement>(".tng-top");
-    if (!root || !hud) return;
-    const apply = () => root.style.setProperty("--tngHud", `${Math.round(hud.getBoundingClientRect().height)}px`);
-    apply();
-    const ro = new ResizeObserver(apply);
-    ro.observe(hud);
-    return () => ro.disconnect();
   }, [phase]);
   useEffect(() => {
-    const onR = () => { fitHeading(qhRef.current); fitHeading(startH1Ref.current); };
-    window.addEventListener("resize", onR);
-    return () => window.removeEventListener("resize", onR);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /* Freeze poistettu 14.9.2026 (pelinäkymä 1a): palaute laskeutuu nyt kysymyksen
-     alle vasempaan palstaan ja ruudukon rivit pitävät vastauslistan paikallaan
-     ilman JS-kompensaatiota. Siivotaan vanhat inline-tyylit varmuuden vuoksi,
-     jos selaimeen on jäänyt aiempi tila (esim. HMR tai takaisinnavigointi). */
-  useLayoutEffect(() => {
-    const m = mainRef.current;
-    if (!m) return;
-    m.style.removeProperty("padding-top");
-    m.style.removeProperty("align-content");
-  }, [locked, qi, phase]);
-
-  /* ── Tekstivisan sijoittelu keskelle (Heikki 29.9.2026) ──
-     Työpöydällä ja tabletilla (≥ 880 px, kaksi palstaa) kysymys ja vastaukset
-     nostetaan pystysuunnassa hieman keskilinjan yläpuolelle (40 % vapaasta
-     tilasta yläpuolelle). Korkeus lasketaan uuden kysymyksen alussa niin, että
-     selitykselle on varattu tila kysymyksen alla, ja siirto lukitaan — vastaaminen
-     ei liikuta mitään. Nappirivi (oljenkorsi / Seuraava) sijoittuu heti
-     vastauslistan alle (--tngAH, ks. peli2026.css). Kuvavisoihin (lukittu
-     asettelu) ja yksipalstaiseen mobiiliin tämä ei vaikuta. */
-  const keskitaRef = useRef<() => void>(() => {});
-  keskitaRef.current = () => {
-    const m = mainRef.current, g = groupRef.current;
-    if (!m) return;
-    const kaksiPalstaa = phase === "play" && !lukittu && g != null
-      && getComputedStyle(m).gridTemplateColumns.trim().split(/\s+/).length === 2;
-    if (!kaksiPalstaa) { m.style.removeProperty("--tngOff"); m.style.removeProperty("--tngAH"); return; }
-    const ah = g.getBoundingClientRect().height;
-    m.style.setProperty("--tngAH", `${Math.round(ah)}px`);
-    if (locked) return; // siirto lukitaan kysymyksen alussa
-    const qc = m.querySelector<HTMLElement>(".tng-qcol");
-    const act = m.querySelector<HTMLElement>(".tng-act");
-    const cs = getComputedStyle(m);
-    const nyk = parseFloat(m.style.getPropertyValue("--tngOff")) || 0;
-    const vapaa = m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + nyk;
-    const lapset = qc ? Array.from(qc.children) as HTMLElement[] : [];
-    const qh = lapset.length ? lapset[lapset.length - 1].getBoundingClientRect().bottom - lapset[0].getBoundingClientRect().top : 0;
-    const rowGap = parseFloat(cs.rowGap) || 0;
-    /* Selitykselle varattu tila kysymyksen alla (palautelohko ≈ 170–230 px). */
-    const varaus = Math.min(260, Math.max(190, vapaa * 0.26));
-    const vasen = qh + rowGap + varaus;
-    const oikea = ah + rowGap + (act?.getBoundingClientRect().height ?? 0);
-    const siirto = Math.max(0, Math.round((vapaa - Math.max(vasen, oikea)) * 0.4));
-    m.style.setProperty("--tngOff", `${siirto}px`);
-  };
-  useLayoutEffect(() => { keskitaRef.current(); }, [phase, qi, questions, locked, lukittu]);
-  useEffect(() => {
-    const onR = () => keskitaRef.current();
+    const onR = () => fitHeading(startH1Ref.current);
     window.addEventListener("resize", onR);
     return () => window.removeEventListener("resize", onR);
   }, []);
@@ -665,45 +578,16 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     return () => window.clearTimeout(id);
   }, [locked, phase, qi]);
 
-  /* ── Selityksen leikkaus vain todellisen ylivuodon mukaan ──
-     Ei merkkirajaa: kannan selityksistä 80 % ylittäisi CD:n 130 merkin
-     kirjoitusohjeen, joten kiinteä raja näyttäisi "Lue koko selitys" -napin
-     lähes joka kysymyksessä. Mitataan sen sijaan mahtuuko teksti riveihinsä. */
-  useLayoutEffect(() => {
-    setTipOpen(false);
-    setTipClamped(false);
-    if (!locked || phase !== "play") return;
-    const el = tipRef.current;
-    if (!el) return;
-    const id = window.requestAnimationFrame(() => {
-      const node = tipRef.current;
-      if (!node) return;
-      setTipClamped(node.scrollHeight - node.clientHeight > 2);
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [locked, phase, qi]);
+  /* 1.5: vastauksen jälkeen mobiilissa oma valinta ja oikea vastaus jäävät tarttuvan palautteen yläpuolelle. */
+  usePalauteNakyviin(locked && phase === "play", ryhmaRef, qi);
 
-  /* MOBIILI (Heikki 30.8.2026, QA-kierros 2): kapealla näytöllä palaute ja
-     Seuraava-nappi jäävät vastausten alle piiloon → vieritetään palaute
-     näkyviin heti lukituksen jälkeen (HUD:n korkeus huomioiden), kuten
-     aiemmassa pelinäkymässä. Desktopilla (≥880) freeze hoitaa vakauden. */
+  /* 1.5: seuraavassa kysymyksessä fokus palaa otsikkoon (näppäimistö ja ruudunlukija). */
+  const edellinenQi = useRef(qi);
   useEffect(() => {
-    /* K6: kuvavisassa vieritystä ei tehdä — palaute ja Seuraava ovat kiinteässä
-       alapalkissa ruudun pohjassa. Designin sääntö: automaattinen vieritys
-       rikkoo peukalon lihasmuistin ja aiheuttaa tahattomia klikkauksia. */
-    if (lukittu) return;
-    if (!locked || phase !== "play") return;
-    const m = mainRef.current, el = fbSlotRef.current, root = rootRef.current;
-    if (!m || !el || m.clientWidth >= 880) return;
-    const id = window.setTimeout(() => {
-      const hud = root?.querySelector<HTMLElement>(".tng-top");
-      const hudH = hud ? hud.getBoundingClientRect().height : 0;
-      const top = el.getBoundingClientRect().top + window.scrollY - hudH - 10;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      try { window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" }); } catch { /* no-op */ }
-    }, 80);
-    return () => window.clearTimeout(id);
-  }, [locked, phase, lukittu]);
+    if (phase !== "play" || edellinenQi.current === qi) return;
+    edellinenQi.current = qi;
+    try { qhRef.current?.focus({ preventScroll: true }); } catch { /* no-op */ }
+  }, [qi, phase]);
 
   /* ── Dialogien fokus + inert-tausta ── */
   useEffect(() => {
@@ -965,6 +849,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     function onKey(e: KeyboardEvent) {
       const c = ctx();
       if (zoom) { if (e.key === "Escape") { e.preventDefault(); setZoom(false); } return; }
+      /* 1.5: pohjassa pidetty näppäin ei saa vastata seuraavaan kysymykseen eikä ohittaa palautetta. */
+      if (e.repeat && phase === "play") return;
       /* Viikkovisan pelatussa aloitusnäkymässä tarkastelu avautuu start-vaiheessa,
          joten dialogin näppäimet käsitellään ennen aloitusnäkymän Enteriä. */
       if (phase === "start" && review == null) { if ((e.key === "Enter" || e.key === " ") && !c.control) { e.preventDefault(); startGame(); } return; }
@@ -1064,7 +950,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     setReview(Math.max(0, Math.min(total - 1, i)));
   };
 
-  const qLen = !q ? "short" : q.question.length > 220 ? "xlong" : q.question.length > 100 ? "long" : q.question.length > 58 ? "med" : "short";
   const curImgState = q?.image ? imgState(qi) : null;
   const curImgKey = imgKey(qi);
   const revealed = locked;
@@ -1086,27 +971,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     );
     if (!jatka) e.preventDefault();
   };
-
-  /* K6: sama Oljenkorsi-nappi, kaksi paikkaa. Lukitussa asettelussa se asuu
-     palautelohkon varatussa tilassa (design: "ennen vastaamista siinä on
-     Oljenkorsi-nappi ja kierroksen tila"), muuten toimintorivillä kuten ennen.
-     Vastauksen jälkeen se POISTUU DOMista — ei himmennetä, koska se peittäisi
-     Tiesitkö-tekstin ja on siinä vaiheessa hyödytön. */
-  /* Kahden vaihtoehdon kysymyksessä (Aikamatkan "Kumpi aiemmin?") ei ole kahta väärää poistettavaa: ei nappia. */
-  const oljenkorsiNappi = q && q.options.filter((o) => o !== q.correct).length < 2 ? null : (
-    <button
-      type="button"
-      className="tng-life"
-      data-state={lifeLeft <= 0 ? "used" : undefined}
-      disabled={lifeLeft <= 0 || locked || removed.length > 0 || answersLocked}
-      onClick={useLife}
-    >
-      <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.1" /><circle cx="9" cy="9" r="2.6" /><path d="M4 4l3.1 3.1M14 4l-3.1 3.1M4 14l3.1-3.1M14 14l-3.1-3.1" /></svg>
-      <span>
-        {lifeLeft <= 0 ? "Oljenkorsi käytetty" : oljenkorsiTotal > 1 ? `Oljenkorsi ×${lifeLeft} · poista 2 väärää` : "Oljenkorsi · poista 2 väärää"}
-      </span>
-    </button>
-  );
 
   /* Tulosnäkymän "Vastauksesi"-ruudukko ja tarkasteludialogi: sama komponentti tavallisen visan tuloksessa ja
      pelikehyksen (Megavisat) tuloksessa (Heikki 20.10.2026). */
@@ -1312,8 +1176,161 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     );
   }
 
+  /* ── PELINÄKYMÄ 1.5 (Heikki 15.12.2026, paketti Tietoniekka-1.5) ──
+     Tietovisa ja Kuvavisa samalla rungolla kuin Kumpi?, Kaksi totta yksi tarua ja Järjestä: Pelipalkki (tunnus, pelin
+     nimi, paluu kokoelmaan) → Kysymys X / Y, palkki ja pisteet → [kokoelmakuva tai tunnistuskuva | kysymys, A–D,
+     oljenkorsi, palaute ja jatko]. Pisteytys, putki, oljenkorret, tallennus ja tapahtumat ovat ennallaan (lock, advance,
+     finish yllä). Viimeinen jatko ("Katso tulos") kutsuu finishiä kerran kuten ennenkin. */
+  if (phase === "play" && q) {
+    const hh = quiz.henkilohaaste ?? null;
+    const peliNimi = kehys ? kehys.peli : vk ? quiz.title : quiz.isSankari ? "Päivän visa" : isKuva ? "Kuvavisa" : "Tietovisa";
+    const koti = kehys?.koti ?? (hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: quiz.hubHref ? category : "Kokoelmat" });
+    const askeleet: Askel[] = questions.map((_, i) => (hist[i] === "ok" ? "ok" : hist[i] === "bad" ? "bad" : i === qi ? "now" : "todo"));
+    const voitto = oikeinNyt ? BASE_POINTS + (streak > 1 ? (streak - 1) * STREAK_BONUS : 0) : 0;
+    const viimeinen = qi >= total - 1;
+    const kuvaSuhde = curImgKey ? suhteet[curImgKey] : undefined;
+    /* Lyhyet vaihtoehdot puhelimella 2 × 2, pitkät yhtenä sarakkeena (paketti: Kuvavisa). */
+    const ruudukko = isKuva && q.options.every((o) => o.length <= 22);
+    const oljenkorsi = q.options.filter((o) => o !== q.correct).length < 2 ? null : (
+      <button type="button" className="tg-oljenkorsi" disabled={lifeLeft <= 0 || removed.length > 0 || answersLocked} onClick={useLife}>
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.1" /><circle cx="9" cy="9" r="2.6" /><path d="M4 4l3.1 3.1M14 4l-3.1 3.1M4 14l3.1-3.1M14 14l-3.1-3.1" /></svg>
+        {lifeLeft <= 0 ? "Oljenkorsi käytetty" : oljenkorsiTotal > 1 ? `Oljenkorsi ×${lifeLeft} · poista 2 väärää` : "Oljenkorsi · poista 2 väärää"}
+      </button>
+    );
+    const kuva = q.image ? (
+      <figure className="tg-kuva" style={kuvaSuhde ? ({ "--tg-suhde": kuvaSuhde } as React.CSSProperties) : undefined}>
+        <div className="tg-kuva-kehys">
+          {curImgState !== "ready" && curImgState !== "error" && <div className="tng-skeleton" aria-hidden />}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={curImgKey ?? "img"}
+            ref={imgRef}
+            src={curImgKey ?? undefined}
+            alt={revealed ? `Kysymyksen kuva — oikea vastaus: ${q.correct}` : "Kysymys perustuu kuvan tunnistamiseen"}
+            decoding="async"
+            onLoad={(e) => {
+              const el = e.currentTarget;
+              if (!curImgKey) return;
+              if (el.naturalWidth && el.naturalHeight) setSuhteet((m) => ({ ...m, [curImgKey]: el.naturalWidth / el.naturalHeight }));
+              setImgs((m) => ({ ...m, [curImgKey]: "ready" }));
+            }}
+            onError={() => { if (curImgKey) setImgs((m) => ({ ...m, [curImgKey]: "error" })); }}
+          />
+          {curImgState === "ready" && (
+            <button
+              type="button"
+              className="tg-kuva-nappi"
+              aria-label="Suurenna kuva"
+              onClick={(e) => { zoomOpenerRef.current = e.currentTarget; setZoom(true); }}
+            >
+              <span className="tg-suurenna" aria-hidden="true">＋ Suurenna kuva</span>
+            </button>
+          )}
+          {curImgState === "error" && (
+            <div className="tng-imgerr">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFA88F" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 15l5-4 4 3 3-2.5 6 4.5" /><path d="M2 2l20 20" /></svg>
+              <span className="tng-imgerr-t">Kuvaa ei voitu ladata</span>
+              <span className="tng-imgerr-p">Tekninen virhe ei ole väärä vastaus: se ei vie pisteitä eikä katkaise putkea.</span>
+              <div className="tng-imgerr-row">
+                <button type="button" className="tng-ghost tng-ghost--outline" onClick={retryImg}>Yritä uudelleen</button>
+                <button type="button" className="tng-ghost tng-ghost--dashed" onClick={skipTechnical}>Ohita teknisen virheen vuoksi <span aria-hidden>→</span></button>
+              </div>
+            </div>
+          )}
+        </div>
+        {/* Siirtymäaika (lib/lahdesivu.ts): vain kuvat, joiden tekijä ja lisenssi eivät vielä ole lähdesivulla. */}
+        {krediittiPelissa(q.credit) ? <figcaption className="tg-krediitti">Kuva · {krediittiPelissa(q.credit)}</figcaption> : null}
+        <span className="tg-sr" role="status" aria-live="polite">
+          {curImgState === "loading" ? "Kuva latautuu…" : curImgState === "error" ? "Kuvaa ei voitu ladata." : ""}
+        </span>
+      </figure>
+    ) : null;
+    return (
+      <PeliKehys iho="tumma" style={accentVars}>
+        <div ref={pageRef}>
+          <Pelipalkki iho="tumma" peli={peliNimi} koti={koti} pelissa paluuNuoli onPoistu={varmistaPoistuminen} />
+          <main id="main">
+            <PeliAlue laji={isKuva || q.image ? "kuva" : "visa"}>
+              <PeliEteneminen
+                nyt={qi + 1}
+                yhteensa={total}
+                askeleet={askeleet}
+                tila={<PisteTila pisteet={score} putki={isKuva ? null : streak} />}
+                sr={`Kysymys ${qi + 1}/${total}, ${right} oikein, ${score} pistettä`}
+              />
+              <div className="tg-grid">
+                {kuva ?? <PeliMedia kuva={quiz.bgImg || null} otsikko={lyhennettyNimi(quiz.title)} ala={q.context ?? null} />}
+                <section className="tg-tehtava">
+                  <PeliKysymys ref={qhRef} avain={`${qi}:${q.question}`} pitka={q.question.length > 100}>{q.question}</PeliKysymys>
+                  <Vaihtoehdot ref={ryhmaRef} label="Vastausvaihtoehdot" ruudukko={ruudukko} kiireinen={answersLocked}>
+                    {q.options.map((text, i) => {
+                      const gone = removed.includes(i) && !locked;
+                      const oikea = text === q.correct;
+                      const oma = locked && i === sel;
+                      const tila: VaihtoehtoTila = gone ? "poistettu" : locked ? (oikea ? "oikein" : oma ? "vaarin" : "muu") : sel === i ? "valittu" : "";
+                      const leima = locked ? [oikea ? "Oikea vastaus" : "", oma ? "Oma valinta" : ""].filter(Boolean).join(" · ") : "";
+                      return (
+                        <Vaihtoehto
+                          key={`${qi}-${i}`}
+                          tunnus={KEYS[i]}
+                          tila={tila}
+                          leima={leima || undefined}
+                          lukittu={locked}
+                          disabled={gone || (answersLocked && !locked)}
+                          liike={oma ? (oikea ? "pop" : "shake") : undefined}
+                          ariaLabel={`${KEYS[i]}. ${text}${gone ? " — poistettu oljenkorrella" : leima ? `, ${leima.toLowerCase()}` : ""}`}
+                          onClick={() => lock(i)}
+                        >
+                          {text}
+                        </Vaihtoehto>
+                      );
+                    })}
+                  </Vaihtoehdot>
+                  {locked ? (
+                    <PeliPalaute
+                      ref={nextBtnRef}
+                      tulos={oikeinNyt ? "ok" : "bad"}
+                      otsikko={oikeinNyt ? "Oikein!" : "Väärin!"}
+                      lisa={`+${voitto} p`}
+                      jatkoTeksti={viimeinen ? "Katso tulos" : "Seuraava"}
+                      onJatko={advance}
+                    >
+                      {q.fact ? <p>{q.fact}</p> : null}
+                    </PeliPalaute>
+                  ) : (
+                    <PeliTyokalut>
+                      {answersLocked && curImgState !== "error" ? <span className="tg-ohje" role="status">Kuva latautuu…</span> : oljenkorsi}
+                      <span className="tg-vihje" aria-hidden="true">Vastaa myös näppäimillä A–D</span>
+                    </PeliTyokalut>
+                  )}
+                  <span className="tg-sr" role="status" aria-live="polite">
+                    {locked ? `${oikeinNyt ? "Oikein." : `Väärin. Oikea vastaus: ${q.correct}.`} +${voitto} pistettä.${q.fact ? ` ${q.fact}` : ""}` : ""}
+                  </span>
+                </section>
+              </div>
+            </PeliAlue>
+          </main>
+        </div>
+        {zoom && q.image && (
+          <div className="tng-zoom">
+            <div className="tng-zoom-head">
+              <span className="tng-zoom-l">Suurennettu kuva</span>
+              <button type="button" className="tng-iconbtn tng-iconbtn--right" aria-label="Sulje suurennettu kuva" onClick={() => setZoom(false)}>
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+              </button>
+            </div>
+            <div ref={zoomRef} className="tng-zoom-body" role="dialog" aria-modal="true" aria-label="Kysymyksen kuva suurennettuna" tabIndex={-1}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={curImgKey ?? undefined} alt={revealed ? `Kysymyksen kuva — oikea vastaus: ${q.correct}` : "Kysymys perustuu kuvan tunnistamiseen"} />
+            </div>
+          </div>
+        )}
+      </PeliKehys>
+    );
+  }
+
   return (
-    <div ref={rootRef} className="tng" style={accentVars} data-kuva={isKuva ? "1" : undefined} data-lock={lukittu ? "1" : undefined} data-plate={isKuva ? (q?.plate ?? quiz.plate ?? "tumma") : undefined}>
+    <div ref={rootRef} className="tng" style={accentVars} data-kuva={isKuva ? "1" : undefined} data-plate={isKuva ? (q?.plate ?? quiz.plate ?? "tumma") : undefined}>
       {/* Taustakuva vain tekstivisoissa: hero-aloitusnäkymällä on oma kuvansa,
           ja kuvavisoissa (K1, 17.9.2026) kysymyskuva on itse sisältö eikä sen
           kanssa saa kilpailla toinen kuvakerros. Tyhjä bgImg = tasainen pohja. */}
@@ -1347,42 +1364,9 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               <span className="vv-hud-lyhyt">{vk.voimassaAsti.replace(/^su/, "Su")} asti</span>
             </span>
           )}
-          <div className="tng-progress" data-hide={phase === "start" ? "1" : "0"}>
-            <div className="tng-pips" role="img" aria-label={`Kysymys ${Math.min(qi + 1, total)} / ${total}, ${right} oikein`}>
-              {questions.map((_, i) => (
-                <span key={i} className="tng-pip" data-state={hist[i] ?? (i === qi && !done ? "now" : "todo")} />
-              ))}
-            </div>
-            {/* UI-sääntö 9 (Heikki 23.10.2026): "Kysymys 4 / 10" ja "3 oikein" pois näkyvistä — palkit kertovat
-                saman. Ruudunlukijalle sama tieto elävänä alueena. */}
-            <span className="tng-sr" aria-live="polite">{done ? "Visa valmis" : `Kysymys ${Math.min(qi + 1, total)}/${total}, ${right} oikein`}</span>
-          </div>
-          <div className="tng-stats" data-hide={phase === "start" ? "1" : "0"}>
-            <div className="tng-stat">
-              {/* "Pisteet"-sana pois (UI-sääntö 9); luku ja ruudunlukijan teksti jäävät. */}
-              <span className="tng-stat-v" aria-hidden="true">{score}</span>
-              <span className="tng-sr">{score} pistettä</span>
-            </div>
-            {/* Päätös 5 (17.9.2026): PUTKI ei näy kuvavisan pelinäkymässä.
-                Pisteytyksen logiikkaan ei kosketa — putkibonus lasketaan ja
-                näkyy palautteen pistemäärässä kuten ennen, vain HUD:n mittari
-                jää pois. Tekstivisoissa mittari säilyy. */}
-            {!isKuva && (
-              <>
-                <span className="tng-statsep" aria-hidden />
-                <div className="tng-stat tng-stat--streak">
-                  <span className="tng-sr">Putki</span>
-                  <span className="tng-stat-v tng-stat-v--streak">
-                    <svg className="tng-flame" width="14" height="17" viewBox="0 0 13 16" aria-hidden="true"><path d="M6.4 15.6C3.6 15.6 1.4 13.6 1.4 11c0-3.7 3.4-5.2 3.4-8.5 0-.9-.2-1.7-.5-2.5 3 1.2 5 3.7 5 6.4 0 .8-.2 1.5-.5 2.1 1-.1 1.6-.8 1.8-1.7.7 1 1 2.1 1 3.2 0 3.1-2.4 5.6-5.2 5.6z" fill="#E8A320" /></svg>
-                    {streak}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
         </header>
 
-        <main ref={mainRef} className="tng-main" data-mode={mode} data-locked={phase === "play" && locked && !lukittu ? "1" : undefined} data-img={phase === "play" && q?.image ? "1" : undefined}>
+        <main className="tng-main" data-mode={mode}>
           {/* ── Aloitusnäkymä: HERO (CD kierros 4–5) ──
               Kuvaa ei mitoiteta: sisältölohko saa enintään 37 % korkeudesta ja
               kuva täyttää kaiken mitä jää, joten "Aloita visa" on aina näkyvissä
@@ -1598,224 +1582,10 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             </section>
           )}
 
-          {/* ── Kysymysnäkymä ── */}
-          {phase === "play" && q && (
-            <>
-              <section className="tng-qcol">
-                {q.context && <span className="tng-context">{q.context}</span>}
-                <h1 ref={qhRef} className="tng-qh" data-qlen={qLen} data-img={q.image ? "1" : undefined}>{q.question}</h1>
-                {q.image && (
-                  <figure className="tng-media">
-                    <div className="tng-mediaframe">
-                      {curImgState !== "ready" && curImgState !== "error" && <div className="tng-skeleton" aria-hidden />}
-                      <button
-                        type="button"
-                        className="tng-zoombtn"
-                        aria-label="Suurenna kysymyksen kuva"
-                        disabled={curImgState !== "ready"}
-                        onClick={(e) => { zoomOpenerRef.current = e.currentTarget; setZoom(true); }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          key={curImgKey ?? "img"}
-                          ref={imgRef}
-                          className="tng-qimg"
-                          src={curImgKey ?? undefined}
-                          alt={revealed ? `Kysymyksen kuva — oikea vastaus: ${q.correct}` : "Kysymys perustuu kuvan tunnistamiseen"}
-                          decoding="async"
-                          data-ready={curImgState === "ready" ? "1" : "0"}
-                          onLoad={() => { if (curImgKey) setImgs((m) => ({ ...m, [curImgKey]: "ready" })); }}
-                          onError={() => { if (curImgKey) setImgs((m) => ({ ...m, [curImgKey]: "error" })); }}
-                        />
-                      </button>
-                      {curImgState === "error" && (
-                        <div className="tng-imgerr">
-                          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFA88F" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 5.5h18v13H3zM3 15l5-4 4 3 3-2.5 6 4.5" /><path d="M2 2l20 20" /></svg>
-                          <span className="tng-imgerr-t">Kuvaa ei voitu ladata</span>
-                          <span className="tng-imgerr-p">Tekninen virhe ei ole väärä vastaus: se ei vie pisteitä eikä katkaise putkea.</span>
-                          <div className="tng-imgerr-row">
-                            <button type="button" className="tng-ghost tng-ghost--outline" onClick={retryImg}>
-                              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 11-2.05-4.95M17 3v3.5h-3.5" /></svg>
-                              Yritä uudelleen
-                            </button>
-                            <button type="button" className="tng-ghost tng-ghost--dashed" onClick={skipTechnical}>
-                              Ohita teknisen virheen vuoksi <span aria-hidden>→</span>
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    {/* K6: lähdemerkintä ja "Suurenna kuva" omalle rivilleen LEVYN ALLE.
-                        Kuvan päällä nappi peitti pystykuvassa juuri sen alareunan, josta
-                        vaakuna tai rakennus usein tunnistetaan. Ruudunlukijan ja
-                        näppäimistön suurennuspainike on yhä kuvalaatikko itse
-                        (.tng-zoombtn), joten tämä rivi on pelkkä hiiriaffordanssi —
-                        siksi aria-hidden ja tabIndex -1, ei kaksoiskontrollia. */}
-                    {lukittu && (
-                      <div className="tng-medialine">
-                        {/* Siirtymäaika (lib/lahdesivu.ts): vain kuvat, joiden tekijä ja lisenssi eivät vielä ole lähdesivulla. */}
-                        {krediittiPelissa(q.credit) ? <span className="tng-credit">Kuva · {krediittiPelissa(q.credit)}</span> : null}
-                        <button
-                          type="button"
-                          className="tng-zoomrow"
-                          tabIndex={-1}
-                          aria-hidden="true"
-                          disabled={curImgState !== "ready"}
-                          onClick={() => { zoomOpenerRef.current = imgRef.current?.parentElement ?? null; setZoom(true); }}
-                        >
-                          <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6" /><path d="M12.8 12.8L17 17M6.4 8.6h4.4M8.6 6.4v4.4" /></svg>
-                          Suurenna kuva
-                        </button>
-                      </div>
-                    )}
-                    <span className="tng-sr" role="status" aria-live="polite">
-                      {curImgState === "loading" ? "Kuva latautuu…" : curImgState === "error" ? "Kuvaa ei voitu ladata." : ""}
-                    </span>
-                  </figure>
-                )}
-              </section>
-
-              <section className="tng-acol">
-                {answersLocked && curImgState !== "error" && (
-                  <div className="tng-wait" role="status" aria-live="polite"><i aria-hidden />Kuva latautuu. Vastaaminen avautuu, kun kuva on valmis.</div>
-                )}
-                <div ref={groupRef} className="tng-agroup" role="group" aria-label="Vastausvaihtoehdot" aria-busy={answersLocked}>
-                  {q.options.map((text, i) => {
-                    const gone = removed.includes(i);
-                    let state = "", note = "", mark = "";
-                    /* srNote: ruudunlukijalle tila kerrotaan sanoina, ei pelkällä
-                       värillä (CD kierros 5, arvo 6) — "Savella, valintasi, väärin". */
-                    let srNote = "";
-                    if (gone) state = "gone";
-                    else if (locked) {
-                      if (text === q.correct) { state = "correct"; note = "Oikea vastaus"; mark = "✓"; srNote = "oikea vastaus"; }
-                      else if (i === sel) { state = "wrong"; note = "Sinun valintasi"; mark = "✕"; srNote = "sinun valintasi, väärin"; }
-                      else { state = "dim"; srNote = "väärä vaihtoehto"; }
-                    } else if (sel === i) { state = "sel"; note = "Valittu"; mark = "•"; srNote = "valittu"; }
-                    return (
-                      <button
-                        key={`${qi}-${i}`}
-                        type="button"
-                        className="tng-ans"
-                        data-state={state || undefined}
-                        disabled={gone || locked || answersLocked}
-                        aria-pressed={sel === i}
-                        aria-label={`${KEYS[i]}. ${text}${gone ? " — poistettu oljenkorrella" : srNote ? `, ${srNote}` : ""}`}
-                        onClick={() => lock(i)}
-                      >
-                        <span className="tng-badge" aria-hidden>{KEYS[i]}</span>
-                        <span className="tng-abody">
-                          <span className="tng-atext">{text}</span>
-                          <span className="tng-anote" data-empty={note ? "0" : "1"} aria-hidden>
-                            <i>{mark}</i>{note}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {(locked || lukittu) && (
-                  <div className="tng-fbslot" ref={fbSlotRef}>
-                    {locked ? (
-                      <div className="tng-fb" data-fb={oikeinNyt ? "ok" : "bad"} role="status" aria-live="polite">
-                        {/* K6 (kuvavisa): mobiilissa palautteen otsikko siirtyy
-                            alapalkkiin, joten tulos kerrotaan ruudunlukijalle tässä.
-                            Tekstivisoissa otsikko on aina näkyvissä → ei tuplaa. */}
-                        {lukittu && <span className="tng-sr">{oikeinNyt ? "Oikein." : `Väärin. Oikea vastaus: ${q.correct}.`}</span>}
-                        <div className="tng-fb-head">
-                          <span className="tng-fbicon" aria-hidden>{oikeinNyt ? "✓" : "✕"}</span>
-                          <span className="tng-fbtitle">{oikeinNyt ? "Oikein!" : "Väärin"}</span>
-                          {/* Pisteet näkyvät oikeassa yläkulmassa, mutta ruudunlukija
-                              saa ne vasta oikean vastauksen jälkeen (CD kierros 5,
-                              arvo 6: väärin/oikein → oikea vastaus → pisteet → selitys). */}
-                          <span className="tng-fbpts" aria-hidden="true">
-                            {oikeinNyt
-                              ? `+${BASE_POINTS + (streak > 1 ? (streak - 1) * STREAK_BONUS : 0)} pistettä`
-                              : "+0 pistettä"}
-                          </span>
-                        </div>
-                        <div className="tng-fb-body">
-                          {/* P7: oikealla vastauksella ei "Oikea vastaus: X" -riviä — se on
-                              jo vastauslistassa vihreänä. Kuvavisan lukitussa asettelussa
-                              rivi näkyy vain mobiilin alapalkissa (ks. .tng-actres). */}
-                          {!oikeinNyt && (
-                            <span className="tng-fb-correct" data-dup={lukittu ? "1" : undefined}>Oikea vastaus: {q.correct}</span>
-                          )}
-                          <span className="tng-sr">
-                            {oikeinNyt
-                              ? `+${BASE_POINTS + (streak > 1 ? (streak - 1) * STREAK_BONUS : 0)} pistettä`
-                              : "+0 pistettä"}
-                          </span>
-                          {q.fact && (
-                            <>
-                              <span className="tng-kicker">Tiesitkö?</span>
-                              {/* Selityksen katkaisu (1a) vain tekstivisoissa: kuvavisan
-                                  lukittu näkymä (K6) mitoittaa selityksen kokonaan näkyviin. */}
-                              <span ref={tipRef} className="tng-tip" data-clamp={tipOpen || lukittu ? undefined : "1"}>{q.fact}</span>
-                              {!lukittu && tipClamped && !tipOpen && (
-                                <button type="button" className="tng-tipmore" onClick={() => setTipOpen(true)}>
-                                  Lue koko selitys
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      /* Varattu tila (kuvavisa): sama korkeus, eri sisältö — siksi
-                         mikään ei hyppää vastaamisen hetkellä. */
-                      <div className="tng-fbwait">
-                        {oljenkorsiNappi}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="tng-act">
-                  {!lukittu && oljenkorsiNappi}
-                  {lukittu && locked && (
-                    /* Designin alapalkissa on myös "Oikein: <vastaus>", mutta pisin
-                       vaihtoehto kannassa on 36 merkkiä eikä mahdu 360 px leveään
-                       palkkiin ilman ellipsiä — KORTTISÄÄNTÖ (CLAUDE.md) kieltää
-                       leikkautuvan tekstin. Oikea vastaus näkyy joka tapauksessa
-                       vastauslistassa vihreänä ja merkinnällä "Oikea vastaus". */
-                    <div className="tng-actres" data-fb={oikeinNyt ? "ok" : "bad"} aria-hidden="true">
-                      <span className="tng-actres-t">{oikeinNyt ? "Oikein" : "Väärin"}</span>
-                    </div>
-                  )}
-                  {locked ? (
-                    <button ref={nextBtnRef} type="button" className="tng-next tn-cta-lime" onClick={advance}>
-                      {qi >= total - 1 ? "Näytä tulos" : "Seuraava"} <span aria-hidden>→</span>
-                    </button>
-                  ) : (
-                    <span className="tng-hint">Vastaa myös näppäimillä A–D</span>
-                  )}
-                </div>
-              </section>
-            </>
-          )}
-
           {/* ── Tulosnäkymä ── */}
           {/* Tulosnäkymä renderöidään omana näkymänään (TulosNakyma, vaihe B, 22.10.2026) — ks. yllä. */}
         </main>
       </div>
-
-      {/* ── Suurennettu kuva ── */}
-      {zoom && q?.image && (
-        <div className="tng-zoom">
-          <div className="tng-zoom-head">
-            <span className="tng-zoom-l">Suurennettu kuva</span>
-            <button type="button" className="tng-iconbtn tng-iconbtn--right" aria-label="Sulje suurennettu kuva" onClick={() => setZoom(false)}>
-              <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
-            </button>
-          </div>
-          <div ref={zoomRef} className="tng-zoom-body" role="dialog" aria-modal="true" aria-label="Kysymyksen kuva suurennettuna" tabIndex={-1}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={curImgKey ?? undefined} alt={revealed ? `Kysymyksen kuva — oikea vastaus: ${q.correct}` : "Kysymys perustuu kuvan tunnistamiseen"} />
-          </div>
-        </div>
-      )}
 
       {/* ── Vastausten tarkastelu ── */}
       {tarkastelu}
