@@ -184,7 +184,8 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
   const yla = (
     <p className="sks-yla">
       <span className="sks-yla-nimi">{e.nimi}</span>
-      {pituus ? <span className="sks-yla-pituus"> · {pituus}</span> : null}
+      {/* Sitova välilyönti: "· 10 kysymystä" ei ala omaa riviään. */}
+      {pituus ? <>{"\u00a0"}<span className="sks-yla-pituus">· {pituus}</span></> : null}
     </p>
   );
 
