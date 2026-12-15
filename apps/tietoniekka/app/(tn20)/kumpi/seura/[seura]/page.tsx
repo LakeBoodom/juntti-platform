@@ -25,7 +25,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     ...jakoMeta({
       title: `Kumpi? ${t.nimi}`,
       description: "Kaksi vaihtoehtoa, vain toinen on oikein.",
-      url: jakoOsoite(polku, await searchParams, ["sarja", "oikein"]),
+      url: jakoOsoite(polku, await searchParams, ["sarja", "v", "oikein"]),
       kuva: "/og/sivu/kumpi", // oma Kumpi?-kortti tulee SVG-korttijärjestelmään; siihen asti oletuskuva
     }),
   };
@@ -36,5 +36,5 @@ export default async function KumpiSeuraSivu({ params, searchParams }: Props) {
   const t = seuraTeema(slug);
   if (!t) notFound();
   const sp = await searchParams;
-  return <KierrosSivu teema={t} polku={`/kumpi/seura/${slug}`} sarja={sp.sarja} />;
+  return <KierrosSivu teema={t} polku={`/kumpi/seura/${slug}`} sarja={sp.sarja} oikein={sp.oikein} versio={sp.v} />;
 }
