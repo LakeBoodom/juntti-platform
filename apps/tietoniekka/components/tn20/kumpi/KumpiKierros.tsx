@@ -422,7 +422,9 @@ export default function KumpiKierros({
       {onPutki ? (
         <Palkki teema={palkinTeema} tila={String(putkessa)} tilaSana="Putki" />
       ) : (
-        <Palkki teema={teema.nimi} tila={`${i + 1}/${n}`} />
+        /* Viimeinen pari (Heikki 15.12.2026): kierroksen viimeinen kysymys on finaali. Laskurin paikalla "Viimeinen pari"
+           kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole, koska tulos on oikeiden määrä x/10. */
+        <Palkki teema={teema.nimi} tila={`${i + 1}/${n}`} finaali={pelitapa === "kierros" && n >= 10 && i === n - 1} />
       )}
       {onPutki ? (
         <div
@@ -468,7 +470,7 @@ export default function KumpiKierros({
 
 /* ─── Pelipalkki (CD: paluu · logo · teema · tila, 56 px) ─────────── */
 
-function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: string; tilaSana?: string }) {
+function Palkki({ teema, tila, tilaSana = "Kysymys", finaali = false }: { teema: string; tila?: string; tilaSana?: string; finaali?: boolean }) {
   return (
     <header className="kp-palkki">
       <a className="kp-paluu" href="/kumpi" aria-label="Kumpi?-etusivulle">
@@ -478,7 +480,11 @@ function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: s
       </a>
       <KumpiLogo className="kp-logo--palkki" />
       <span className="kp-palkki-teema">{teema}</span>
-      {tila ? (
+      {tila && finaali ? (
+        <span className="kp-palkki-tila kp-palkki-tila--finaali" role="status" aria-label={`${tilaSana} ${tila}, viimeinen pari`}>
+          <span aria-hidden="true">Viimeinen pari</span>
+        </span>
+      ) : tila ? (
         <span className="kp-palkki-tila" role="status" aria-label={`${tilaSana} ${tila}`}>
           <span className="kp-palkki-sana" aria-hidden="true">{tilaSana} </span>
           <span aria-hidden="true">{tila}</span>
