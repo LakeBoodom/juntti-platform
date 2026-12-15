@@ -7,6 +7,19 @@ import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { HARRY_POTTER_JULKAISTU } from "@/lib/harryPotterJulkaisu";
 import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "@/lib/jouluJulkaisu";
+import { kaudella } from "@/lib/kausi";
+import { helsinginPaiva } from "@/lib/aika";
+
+/** Joululaulut (song_year) Musiikki-teemassa (Heikki 15.12.2026: pois 1.1.2027 alkaen). Palautus esim. seuraavaksi
+ *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?, Putki), jonka osa Musiikki on. */
+export const JOULULAULUT_MUSIIKISSA: Kausi = { alku: "2026-12-01", loppu: "2026-12-31" };
+const MUSIIKKI_ATTRS = ["spotify_streams_fi", "spotify_streams_global", "band_founded", "song_year", "esc_year", "esc_win_year", "esc_final_place"];
+export const musiikinAttrs = (iso: string = helsinginPaiva().iso): string[] =>
+  kaudella(JOULULAULUT_MUSIIKISSA, iso) ? MUSIIKKI_ATTRS : MUSIIKKI_ATTRS.filter((a) => a !== "song_year");
+export const musiikinPerheTavoite = (iso: string = helsinginPaiva().iso): Record<string, number> =>
+  kaudella(JOULULAULUT_MUSIIKISSA, iso)
+    ? { spotify: 2, euroviisut: 3, song_year: 2, band_founded: 2 }
+    : { spotify: 2, euroviisut: 3, band_founded: 2 };
 import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
@@ -282,9 +295,11 @@ export const PERUSTEEMAT: Teema[] = [
       rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18)
         && (e.kind !== "eurovision_entry" || e.ryhma !== "euroviisut-voittajat" || (e.v.tunnettuus ?? 3) <= 2),
     },
-    attrs: ["spotify_streams_fi", "spotify_streams_global", "band_founded", "song_year", "esc_year", "esc_win_year", "esc_final_place"],
+    // Kappaleen ikä (song_year) vain joulukauden ajan: kaikki vuodelliset kappaleet ovat joululauluja (Heikki 15.12.2026).
+    // Getterit lasketaan pyynnön hetkellä, joten vaihto 1.1. ei vaadi julkaisua.
+    get attrs() { return musiikinAttrs(); },
     kohdeKerran: true,
-    perheTavoite: { spotify: 2, euroviisut: 3, song_year: 2, band_founded: 2 },
+    get perheTavoite() { return musiikinPerheTavoite(); },
   },
   /* Euroviisut (Heikki 28.11.2026): Suomen edustajien finaalisijat ja edustusvuodet (group_key euroviisut) sekä kaikkien
      voittajien voittovuodet (euroviisut-voittajat + Lordi). Kukin attribuutti on vain osalla kohteista, joten pari on aina
