@@ -1,9 +1,10 @@
 "use client";
 // JÄRJESTÄ — rivin tarkistus. PELINÄKYMÄ 1.5 (Heikki 15.12.2026): sama lauta kuin järjestäessä (Korjausrivi). Rivit
 // pysyvät pelaajan järjestyksessä; jokainen rivi saa arvon ja tilan sanoin ("Oikea paikka" / "Kuuluu paikalle N.").
-// Paljastus on nopea hallittu sarja rivi kerrallaan, sen jälkeen palaute "3 / 5 oikealla paikalla" Seuraava rivi -napin
-// vieressä (mobiilissa alareunaan tarttuva), listaa ei toisteta. Muut lopputoiminnot (jako, uusi kierros) ennallaan
-// palautteen alla. Ajastimet vain paljastavat kortit, eivät koskaan vaihda näkymää (LIVE-QA 16.9.2026).
+// Paljastus on nopea hallittu sarja rivi kerrallaan, sen jälkeen palaute "3 / 5 oikealla paikalla" Katso tulos -napin
+// vieressä (mobiilissa alareunaan tarttuva), listaa ei toisteta. Rivi on Järjestässä koko peli, joten jatko vie
+// nykyiseen loppuosaan (Seuraava rivi, jako, Uusi kierros) eikä suoraan seuraavaan riviin (Heikki 15.12.2026: "ei
+// ollut mitään lopetusta"). Nappi poistuu, kun loppuosa on näkyvissä. Ajastimet vain paljastavat kortit, eivät koskaan vaihda näkymää (LIVE-QA 16.9.2026).
 // prefers-reduced-motion: sama lopputulos ilman porrastusta.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -52,14 +53,11 @@ export function useRiviPaljastus(total: number, kaynnissa: unknown) {
 export function RevealSequencer({
   items,
   lauta,
-  seuraava,
   jatko,
   alaviite,
 }: {
   items: RevealItem[];
   lauta: RiviLauta;
-  /** Seuraava pakka (palautteen jatkonappi); ei /oma-pakoissa. */
-  seuraava?: string;
   /** Jako ja muut lopputoiminnot: näkyvät palautteen alla, kun kaikki on paljastettu. */
   jatko: ReactNode;
   alaviite?: ReactNode;
@@ -70,6 +68,27 @@ export function RevealSequencer({
   const allRevealed = total > 0 && revealedCount >= total;
   const oikein = ordered.filter((k) => k.placedPosition === k.correctPosition).length;
   const otsikkoRef = useRef<HTMLHeadingElement>(null);
+  const loppuRef = useRef<HTMLDivElement>(null);
+  const [loppuNakyy, setLoppuNakyy] = useState(false);
+
+  // Katso tulos -nappi vain niin kauan kuin loppuosa (jako, Seuraava rivi, Uusi kierros) on ruudun alapuolella.
+  useEffect(() => {
+    const el = loppuRef.current;
+    if (!allRevealed || !el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setLoppuNakyy(true); }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [allRevealed]);
+  useEffect(() => setLoppuNakyy(false), [items]);
+
+  function katsoTulos() {
+    const el = loppuRef.current;
+    if (!el) return;
+    const vahennetty = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: vahennetty ? "auto" : "smooth", block: "start" });
+    setLoppuNakyy(true);
+    el.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  }
 
   // Lukitse rivi -nappi poistui: fokus laudan otsikkoon, ettei se katoa sivun alkuun (näppäimistö, ruudunlukija).
   useEffect(() => {
@@ -108,16 +127,16 @@ export function RevealSequencer({
               tulos={oikein === total ? "ok" : oikein === 0 ? "bad" : "osa"}
               otsikko={`${oikein} / ${total}`}
               lisa="oikealla paikalla"
-              jatko={seuraava ? (
-                <a className="tg-jatko tn-cta-lime" href={seuraava} data-tn-entry="tulos:seuraava-rivi">
-                  Seuraava rivi <span aria-hidden="true">→</span>
-                </a>
-              ) : undefined}
+              jatko={loppuNakyy ? undefined : (
+                <button type="button" className="tg-jatko tn-cta-lime" onClick={katsoTulos}>
+                  Katso tulos <span aria-hidden="true">↓</span>
+                </button>
+              )}
             />
           ) : null}
           <p className="tg-sr" aria-live="polite">{allRevealed ? `${oikein} / ${total} oikealla paikalla.` : ""}</p>
           {allRevealed && (
-            <div className="tg-lopputoiminnot">
+            <div className="tg-lopputoiminnot" ref={loppuRef} style={{ scrollMarginTop: 12 }}>
               {jatko}
               {alaviite && <p className="jr-alaviite">{alaviite}</p>}
             </div>

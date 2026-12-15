@@ -193,9 +193,9 @@ export default function JarjestaClient({
           <RevealSequencer
             items={revealItems}
             lauta={lauta}
-            seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
             jatko={
               <RiviJatko
+                seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
                 uusi={{ teksti: "Uusi kierros", onClick: aloita, kesken: uusiKesken }}
                 jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
                 vertailu={kaveri ? { oma: { luku: `${scoreResult.correctCount}/${scoreResult.totalCount}`, lyhyt: `${scoreResult.correctCount}/${scoreResult.totalCount}`, arvo: scoreResult.correctCount }, kaveri } : null}

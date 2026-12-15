@@ -204,9 +204,9 @@ export default function IkajarjestysClient({
           <RevealSequencer
             items={revealItems}
             lauta={lauta}
-            seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
             jatko={
               <RiviJatko
+                seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
                 uusi={{ teksti: "Uusi kierros", onClick: () => startRound(), kesken: uusiKesken }}
                 jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
                 vertailu={kaveri && scoreResult ? { oma: { luku: `${scoreResult.correctCount}/${scoreResult.totalCount}`, lyhyt: `${scoreResult.correctCount}/${scoreResult.totalCount}`, arvo: scoreResult.correctCount }, kaveri } : null}
