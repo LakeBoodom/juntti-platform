@@ -33,7 +33,7 @@ import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { viikonReitti, viikonSiemen } from "@/lib/reittipeli/viikonReitit";
-import { JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
+import { JK_DATALAHDE, JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
 
 export type ReittipeliNimi = "kuntaliitos" | "rajanaapurit" | "osavaltiot" | "junankuljettaja";
 type Peli = {
@@ -58,6 +58,8 @@ type Peli = {
   valitsin: "valikko" | "segmentit" | "ei";
   /** Hero (CD "Reittipelit intro v0.2", kierros 3): otsikon loppu ja aluevalinnan nappi. */
   pitkin: string; valitse: string;
+  /** Datan lähde Näin pelaat -korttien alle (Junankuljettaja: Fintrafficin lisenssi vaatii maininnan pelissä). */
+  lahde?: string;
   /** Väli palojen välillä: "raja" / "rajaa" tai "asemaväli" / "asemaväliä". */
   vali: [string, string];
   /** Määränpään merkki palassa ja kartalla. */
@@ -102,6 +104,7 @@ const PELIT: Record<ReittipeliNimi, Peli> = {
     info: ["Lähtö ja määränpää pysyvät paikallaan.", "Järjestä väliasemat.", "Raahaa tai napauta kahta asemaa, niin ne vaihtavat paikkaa."],
     valit: "Kuusi väliasemaa", uusi: { merkki: "1", otsikko: "Uusi vuoro joka päivä", teksti: "Kaikki ajavat saman reitin. Kun päivän vuoro on ajettu, voit arpoa uuden." },
     pitkin: "asema kerrallaan", valitse: "", vali: ["asemaväli", "asemaväliä"], maali: "Määränpää",
+    lahde: JK_DATALAHDE,
   },
 };
 
@@ -686,6 +689,7 @@ export default function ReittipeliClient({
       ]}
     >
       <p className="tn-ohjeet-sr">Näppäimistöllä välilyönti valitsee palan ja nuolinäppäimet siirtävät sitä.</p>
+      {peli.lahde && <p>{peli.lahde}</p>}
     </NainPelaat>
   );
 
