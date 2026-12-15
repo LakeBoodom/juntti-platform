@@ -44,7 +44,10 @@ import type { Joulupelit } from "@/lib/joulupelit";
 import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
-import type { Seuraavat } from "@/lib/seuraavaksi/tyypit";
+import type { Seuraavat, Suositukset } from "@/lib/seuraavaksi/tyypit";
+import TulosNakyma12 from "@/components/tn20/tulos/TulosNakyma12";
+import { kirjaa12, kulutaSiirto, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
+import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
@@ -145,6 +148,8 @@ export type GameQuiz = {
   kumpi?: { id: string; title: string; href: string; kuva: string | null; ala: string } | null;
   /** Aikuisten jouluvisat: kolmen joulupelin rivi tulosnäkymään (lib/joulupelit.ts), vain kauden aikana. */
   joulupelit?: Joulupelit | null;
+  /** Suositukset 1.2 (Heikki 15.12.2026): pilottikokoelmien tulosnäkymä 1.2 (pääsuositus + täsmäsuositukset). null = ennallaan. */
+  suositukset?: Suositukset | null;
   /** K2: "Pelaa uudelleen" lataa sivun uudelleen uuden arvonnan vuoksi (kuvavisat). */
   reloadOnRestart?: boolean;
   /** K2: ohita aloitusnäkymä (?aloita=1 uudelleenlatauksen jälkeen). */
@@ -421,6 +426,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   const oljenkorsiTotal = Math.max(1, Math.floor(total / 10));
   const [lifeLeft, setLifeLeft] = useState(oljenkorsiTotal);
   const [review, setReview] = useState<number | null>(null);
+  /* Suositukset 1.2: vastausten tarkistuksen virhesuodatin (pilottien tulosnäkymä). */
+  const [vainVaarat, setVainVaarat] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [imgs, setImgs] = useState<Record<string, "loading" | "ready" | "error">>({});
   const [bust, setBust] = useState<Record<number, number>>({});
@@ -538,6 +545,28 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       u.searchParams.delete("valinta");
       window.history.replaceState(window.history.state, "", u.toString());
     } catch { /* no-op */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Suositukset 1.2: kertakäyttöinen siirtymä tulosnäkymän suosituksesta (lib/seuraavaksi/siirto.ts). Luetaan ja poistetaan
+     heti, joten päivitys, paluu tai tuplanapautus ei kirjaa vastausta tai aloitusta uudelleen. Pääkortin vastaus lukitaan
+     pelin normaalilla vastauskäsittelyllä (vaihtoehto haetaan tekstinä, joten järjestys saa poiketa); kysymys 1 on jo
+     siirretty pakan alkuun (?k=, page.tsx), joten se ei toistu loppupakassa ja kierroksen pituus säilyy. Lähdepaikka,
+     valintasääntö ja näkymäversio säilyvät pelin loppuun (aloitus = 1. vastaus, toinen = 2. vastaus, valmis). */
+  const skRef = useRef<SkMittaus12 | null>(null);
+  const skVastauksia = useRef(0);
+  const siirtoLuettu = useRef(false);
+  useEffect(() => {
+    if (siirtoLuettu.current) return;
+    siirtoLuettu.current = true;
+    const q0 = questions[0];
+    const s = kulutaSiirto({ quizId: quiz.id || null, kysymys1: q0?.id ?? null, vaihtoehdot: q0?.options ?? [] });
+    if (!s) return;
+    skRef.current = s.mittaus;
+    if (s.vastausIndeksi != null && quiz.autoStart && !alkuValintaTehty.current) {
+      alkuValintaTehty.current = true;
+      lock(s.vastausIndeksi);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -705,9 +734,9 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     try { window.scrollTo(0, 0); } catch { /* no-op */ }
     try {
       if (quiz.id) {
-        const KEY = "tn_played_quizzes";
-        const arr = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as string[];
-        if (!arr.includes(quiz.id)) { arr.push(quiz.id); window.localStorage.setItem(KEY, JSON.stringify(arr)); }
+        /* tn_played_quizzes yhteisellä apurilla (Suositukset 1.2): pelattu-tapahtuma päivittää avoimet suositukset ja
+           estetyssä tallennuksessa tieto säilyy tämän istunnon muistissa. Peli lisätään historiaan ennen tulosnäkymää. */
+        merkitseVisaPelatuksi(quiz.id);
         /* Erä B4: henkilösivun pelihylly näyttää viimeisimmän tuloksen ("Sait 4/5 · <fanitaso>"). */
         const TK = "tn_quiz_results";
         const tulokset = JSON.parse(window.localStorage.getItem(TK) ?? "{}") as Record<string, { right: number; total: number }>;
@@ -716,6 +745,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       }
     } catch { /* no-op */ }
     void recordPlay(finalScore);
+    if (skRef.current) { kirjaa12("valmis", skRef.current, quiz.id); skRef.current = null; }
     /* K3: haastetunnus tulosnäkymää varten. right ja finalScore ovat tässä
        ajan tasalla, koska finish kutsutaan vasta seuraavassa klikkauksessa. */
     void luoHaaste(right, finalScore);
@@ -760,6 +790,11 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     const gained = ok ? BASE_POINTS + (ns > 1 ? (ns - 1) * STREAK_BONUS : 0) : 0;
     setSel(i);
     setLocked(true);
+    if (skRef.current) {
+      skVastauksia.current += 1;
+      if (skVastauksia.current === 1) kirjaa12("aloitus", skRef.current, quiz.id);
+      else if (skVastauksia.current === 2) kirjaa12("toinen", skRef.current, quiz.id);
+    }
     setHist((h) => { const n = h.slice(); n[qi] = ok ? "ok" : "bad"; return n; });
     setPicks((p) => { const n = p.slice(); n[qi] = i; return n; });
     setStreak(ns);
@@ -999,6 +1034,11 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       </div>
     </div>
   );
+  const vaaratIdt = hist.map((v, i) => (v === "bad" ? i : -1)).filter((i) => i >= 0);
+  const suodatin = !!quiz.suositukset && vaaratIdt.length > 0;
+  const selattavat = suodatin && vainVaarat ? vaaratIdt : questions.map((_, i) => i);
+  const rvEdellinen = review == null ? -1 : [...selattavat].reverse().find((i) => i < review) ?? -1;
+  const rvSeuraava = review == null ? -1 : selattavat.find((i) => i > review) ?? -1;
   const tarkastelu = review != null && rq ? (
     <div className="tng-overlay">
       <button type="button" className="tng-overlay-close" aria-label="Sulje vastausten tarkastelu" onClick={() => setReview(null)} />
@@ -1013,6 +1053,22 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
           </button>
         </div>
+        {suodatin && (
+          <div className="tng-suodatin-rivi">
+            <button
+              type="button"
+              className="tng-suodatin"
+              aria-pressed={vainVaarat}
+              onClick={() => {
+                const p = !vainVaarat;
+                setVainVaarat(p);
+                if (p && review != null && hist[review] !== "bad") setReview(vaaratIdt.find((i) => i > review) ?? vaaratIdt[0]);
+              }}
+            >
+              Vain väärät ({vaaratIdt.length})
+            </button>
+          </div>
+        )}
         <div className="tng-dlg-body">
           {rq.context && <span className="tng-context">{rq.context}</span>}
           <h3 className="tng-dlg-q">{rq.question}</h3>
@@ -1040,8 +1096,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
           )}
         </div>
         <div className="tng-dlg-foot">
-          <button type="button" className="tng-navbtn" aria-label="Edellinen kysymys" disabled={review <= 0} onClick={() => setReview(Math.max(0, review - 1))}><span aria-hidden>←</span> Edellinen</button>
-          <button type="button" className="tng-navbtn tng-navbtn--right" aria-label="Seuraava kysymys" disabled={review >= total - 1} onClick={() => setReview(Math.min(total - 1, review + 1))}>Seuraava <span aria-hidden>→</span></button>
+          <button type="button" className="tng-navbtn" aria-label="Edellinen kysymys" disabled={rvEdellinen < 0} onClick={() => { if (rvEdellinen >= 0) setReview(rvEdellinen); }}><span aria-hidden>←</span> Edellinen</button>
+          <button type="button" className="tng-navbtn tng-navbtn--right" aria-label="Seuraava kysymys" disabled={rvSeuraava < 0} onClick={() => { if (rvSeuraava >= 0) setReview(rvSeuraava); }}>Seuraava <span aria-hidden>→</span></button>
         </div>
       </div>
     </div>
@@ -1123,6 +1179,30 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
         <div ref={pageRef}>
           <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: category }} />
           <main>
+            {quiz.suositukset ? (
+              /* Suositukset 1.2 (pilotit Juhlat ja pyhät, Luonto, Suomen kaupungit): uusi tulosnäkymä. */
+              <TulosNakyma12
+                right={right}
+                total={total}
+                score={score}
+                haaste={h}
+                vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
+                avaaVastaukset={(i, el) => openReview(i, el)}
+                jako={{
+                  nimi: jakoNimi,
+                  kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
+                  tuloslause: isKuva ? `Tunnistin ${right}/${total}.` : `Sain ${right}/${total} oikein.`,
+                  url: linkReady ? `${origin}${quiz.challengePath}` : null,
+                  tulosUrl: jakoUrl,
+                  onJaettu: (k) => markShared(k),
+                }}
+                pelaaUudelleen={vk ? null : restart}
+                kokoelma={quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
+                lisaLinkki={quiz.paketti ?? null}
+                suositukset={quiz.suositukset}
+                lahtoId={quiz.id}
+              />
+            ) : (
             <TulosNakyma
               right={right}
               total={total}
@@ -1169,6 +1249,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               ) : null}
               mittaus={sk ? null : { pilotti: null, nakyma: "tulos", lahde: quiz.challengePath }}
             />
+            )}
           </main>
         </div>
         {tarkastelu}

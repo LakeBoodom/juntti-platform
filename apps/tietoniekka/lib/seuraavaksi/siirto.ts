@@ -1,0 +1,130 @@
+"use client";
+// SIIRTYMÄTIETO JA SUOSITUSTEN MITTAUS 1.2 (Heikki 15.12.2026; toimeksianto "Vastaa suoraan tulossivulta" ja "Mittaus").
+//
+// Kertakäyttöinen siirtymä (sessionStorage tn_sk_siirto, yksi kerrallaan): kun pelaaja napauttaa suositusta tai vastaa
+// pääkortin kysymykseen, tallennetaan kohde (polku), lähdepaikka, valintasääntö, näkymäversio ja tulosnäkymän tunniste —
+// pääkortissa lisäksi visan, kysymyksen ja vastauksen pysyvät tunnisteet. Uusi peli lukee ja poistaa tiedon heti
+// (kulutaSiirto): päivitys, paluu tai tuplanapautus ei kirjaa vastausta tai aloitusta uudelleen. Tieto kelpaa 10 minuuttia,
+// vain samalle polulle ja vastauksen kanssa vain, kun osoitteen ?sk= vastaa tunnistetta. Muuten visa avautuu tavallisesti.
+// Pelihistoriaa ei lähetetä minnekään. Mittausvirhe ei koskaan estä jatkamista (kaikki try/catchissa).
+import type { Pilotti12 } from "./tyypit";
+
+const AVAIN = "tn_sk_siirto";
+export const SIIRRON_IKA_MS = 10 * 60 * 1000;
+
+export type SkMittaus12 = {
+  nakymaId: string;
+  pilotti: Pilotti12;
+  versio: string;
+  /** Lähdevisan slug. */
+  lahde: string;
+  paikka: number;
+  /** Valintasääntö (ehdokkaan porras + valinnan syy), enintään 60 merkkiä. */
+  saanto: string;
+  tyyppi: "visa" | "peli";
+  monikysymys: boolean;
+  uusinta: boolean;
+};
+
+export type Siirto = {
+  id: string;
+  /** Kohteen polku (location.pathname), jolla tieto kelpaa. */
+  kohde: string;
+  luotu: number;
+  mittaus: SkMittaus12;
+  /** Pääkortin vastaus: visan, kysymyksen ja vastauksen pysyvät tunnisteet (vastaus = vaihtoehdon teksti). */
+  vastaus?: { quizId: string; kysymysId: string; teksti: string };
+};
+
+export const uusiTunnus = (): string => {
+  try { return crypto.randomUUID(); } catch { return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`; }
+};
+
+/** Polku linkistä ("/visa/x?aloita=1" → "/visa/x"). */
+export function polkuHrefista(href: string): string {
+  try { return new URL(href, "https://tietoniekka.fi").pathname; } catch { return href.split(/[?#]/)[0]; }
+}
+
+/** Tallentaa siirtymän; null = muisti estetty (visa avataan tavallisesti ilman oletettua vastausta). */
+export function luoSiirto(s: Omit<Siirto, "id" | "luotu">, nyt = Date.now()): string | null {
+  const id = uusiTunnus();
+  try {
+    window.sessionStorage.setItem(AVAIN, JSON.stringify({ ...s, id, luotu: nyt } satisfies Siirto));
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+/** Puhdas tarkistus (testattava): kelpaako tallennettu siirtymä tälle sivulle. */
+export function tarkistaSiirto(s: Siirto | null, p: { polku: string; urlTunnus: string | null; quizId: string | null; kysymys1: string | null; vaihtoehdot: string[] }, nyt: number):
+  { mittaus: SkMittaus12; vastausIndeksi: number | null } | null {
+  if (!s || typeof s !== "object" || !s.mittaus) return null;
+  if (nyt - s.luotu > SIIRRON_IKA_MS || nyt < s.luotu - 60_000) return null;
+  if (s.kohde !== p.polku) return null;
+  let vastausIndeksi: number | null = null;
+  if (s.vastaus) {
+    /* Vastaus vain, kun osoite kantaa saman tunnisteen ja visa, kysymys ja vaihtoehto täsmäävät (vaihtoehtojen järjestys
+       saa poiketa: vastaus haetaan tekstinä). Muuten mittaus säilyy, mutta visa alkaa ilman oletettua vastausta. */
+    const ok = p.urlTunnus === s.id && p.quizId === s.vastaus.quizId && p.kysymys1 === s.vastaus.kysymysId;
+    const i = ok ? p.vaihtoehdot.indexOf(s.vastaus.teksti) : -1;
+    vastausIndeksi = i >= 0 ? i : null;
+  }
+  return { mittaus: s.mittaus, vastausIndeksi };
+}
+
+/** Lukee ja POISTAA siirtymän (kertakäyttöinen). */
+export function kulutaSiirto(p: { quizId: string | null; kysymys1: string | null; vaihtoehdot: string[] }, nyt = Date.now()) {
+  let s: Siirto | null = null;
+  let urlTunnus: string | null = null;
+  try {
+    urlTunnus = new URLSearchParams(window.location.search).get("sk");
+    s = JSON.parse(window.sessionStorage.getItem(AVAIN) ?? "null") as Siirto | null;
+    if (s) window.sessionStorage.removeItem(AVAIN);
+  } catch {
+    s = null;
+  }
+  /* ?sk= pois osoitteesta, ettei jaettu tai päivitetty osoite toista mitään. */
+  if (urlTunnus) {
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.delete("sk");
+      window.history.replaceState(window.history.state, "", u.toString());
+    } catch { /* no-op */ }
+  }
+  return tarkistaSiirto(s, { polku: window.location.pathname, urlTunnus, ...p }, nyt);
+}
+
+/* ── Mittaus (taulu seuraavaksi_tapahtumat, migraatio 20261217_suositukset_12) ───────────────────────────────────── */
+
+export type Tapahtuma12 = "naytto" | "klikkaus" | "tulos" | "aloitus" | "toinen" | "valmis";
+
+export function kirjaa12(tapahtuma: Tapahtuma12, m: Omit<SkMittaus12, "monikysymys" | "uusinta"> & { monikysymys?: boolean | null; uusinta?: boolean | null }, kohde: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return;
+  try {
+    void fetch(`${url}/rest/v1/seuraavaksi_tapahtumat`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=minimal" },
+      body: JSON.stringify({
+        tapahtuma,
+        pilotti: m.pilotti,
+        nakyma: "tulos",
+        lahde: m.lahde.slice(0, 160) || "-",
+        paikka: m.paikka,
+        tyyppi: m.tyyppi,
+        kohde: kohde.slice(0, 200) || "-",
+        porras: m.saanto ? m.saanto.slice(0, 60) : null,
+        saanto: m.saanto ? m.saanto.slice(0, 60) : null,
+        versio: m.versio.slice(0, 20),
+        nakyma_id: m.nakymaId,
+        monikysymys: m.monikysymys ?? null,
+        uusinta: m.uusinta ?? null,
+      }),
+    }).catch(() => {});
+  } catch {
+    /* mittaus ei saa koskaan rikkoa sivua */
+  }
+}

@@ -41,6 +41,7 @@ import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
+import { haeSuositukset } from "@/lib/seuraavaksi/pilotit";
 import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { joulupelit, onJouluvisa } from "@/lib/joulupelit";
@@ -789,6 +790,14 @@ export default async function Peli20({
     /* Paikan 3 (Tänään) testipäivä vain esikatselussa ja paikallisesti: ?sk_pvm=2026-11-13. */
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
+  /* Suositukset 1.2 (Heikki 15.12.2026): pilotit Juhlat ja pyhät, Luonto ja Suomen kaupungit saavat uuden tulosnäkymän
+     (pääsuositus + täsmäsuositukset). Ei urheilu- tai henkilöpilotin eikä Nostalgian visoissa. Saman aiheen Kumpi? on
+     silloin Lisää aiheesta -ehdokas (lib/seuraavaksi/pilotit.ts). */
+  const suositukset = seuraavaksi || resolved.key === "nostalgia" ? null : await haeSuositukset(sb, {
+    id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
+    paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
+    testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
+  }).catch(() => null);
   /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
   if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
@@ -917,7 +926,8 @@ export default async function Peli20({
     henkilohaaste,
     joulupelit: onJouluvisa(quiz.slug) ? joulupelit() : null,
     seuraavaksi,
-    kumpi: kumpi && !seuraavaksi ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
+    suositukset,
+    kumpi: kumpi && !seuraavaksi && !suositukset ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
     citySlug: KAUPUNGIT.find((c) => c.quizSlug === quiz.slug)?.id ?? null,
     jakoNimi: korttinimi({ korttinimi: quiz.korttinimi, title: quiz.display_title ?? quiz.title }),
     fanitasot:

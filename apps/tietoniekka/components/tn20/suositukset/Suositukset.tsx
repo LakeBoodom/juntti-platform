@@ -1,0 +1,298 @@
+"use client";
+// SUOSITUKSET 1.2 — tulosnäkymän pääsuositus ja täsmäsuositukset (Heikki 15.12.2026; toimeksianto "Näkymä" 3–4,
+// "Vastaa suoraan tulossivulta", sääntökirja 1.0 §1–3 ja §6).
+//
+// Pääkortti (paikka 7): seuraavan visan ensimmäinen kysymys kortin suurimpana tekstinä, nimi ja pituus pienellä yläpuolella,
+// "Valitse vastaus ja aloita visa" ja neljä vaihtoehtoa painikkeina (lyhyet kahteen sarakkeeseen, pitkät allekkain).
+// Vastaus aloittaa visan: kertakäyttöinen siirtymä (lib/seuraavaksi/siirto.ts) + /visa/<slug>?aloita=1&k=<kysymys>&sk=<id>.
+// Pelkkä näyttö ei aloita peliä. Ensimmäinen napautus lukitsee kortin (tuplanapautus ei tee toista valintaa).
+// Ilman sopivaa kysymystä: tavallinen kortti ja lime-aloituspainike. Ilman pääehdokasta: aiheen tai kaupungin valinta.
+// A–D-oikotiet vain, kun kohdistus on kortin sisällä.
+//
+// Alempana enintään kolme täsmäsuositusta (Lisää aiheesta 8, Toimituksen valinta 9, Suosittu nyt 10). Tyhjä paikka jää pois.
+// Valinta: yhteinen valintafunktio (lib/seuraavaksi/valinta.ts) selaimen historiasta; paluu (pageshow) ja pelattu-tapahtuma
+// tarkistavat valinnan uudelleen ja säilyttävät kelvolliset kortit.
+//
+// Mittaus (seuraavaksi_tapahtumat, versio tulos-1.2): tulos (näkymä, paikka 0) kerran, naytto kortille kerran, kun ≥ 50 %
+// on näkynyt sekunnin yhtäjaksoisesti, klikkaus. Mittausvirhe ei koskaan estä jatkamista.
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { PAIKKA, type Ehdokas, type Suositukset as SuosituksetData } from "@/lib/seuraavaksi/tyypit";
+import { onPelattu, valitseSuositukset, type Valittu } from "@/lib/seuraavaksi/valinta";
+import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
+import { kirjaa12, luoSiirto, polkuHrefista, uusiTunnus, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
+import { kirjaaJatko, lueOhitukset, ohituskokeiluPaalla, onSiirretty } from "@/lib/seuraavaksi/ohitus";
+import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
+import { katko } from "@/lib/kokoelmat/data";
+import "./suositukset.css";
+
+const KIRJAIMET = ["A", "B", "C", "D"];
+/** Vaihtoehdot kahteen sarakkeeseen, kun kaikki ovat lyhyitä (mitattu 320 px:n palstalla: 2 × 18 merkkiä mahtuu). */
+const LYHYT = 18;
+
+/** Ohituslaskurin ja kirjausten kohdeavain: peli pelattu-avaimella (eri osoitteet, sama peli), visa id:llä. */
+const kohdeAvain = (e: Ehdokas) => e.pelattuAvain ?? e.id;
+/** Yksitehtäväiset pelit erotetaan päämittarissa (§6). Visa on monikysymyksinen, kun kysymyksiä on yli yksi. */
+const monikysymys = (e: Ehdokas) => (e.tyyppi === "visa" ? (e.pituus ?? 2) > 1 : e.pelattu?.tapa !== "mika-maa");
+
+/** /visa/x → /visa/x?aloita=1&k=…&sk=… (olemassa olevat parametrit säilyvät). */
+function aloitusHref(href: string, kysymysId: string | null, sk: string | null): string {
+  try {
+    const u = new URL(href, window.location.origin);
+    u.searchParams.set("aloita", "1");
+    if (kysymysId) u.searchParams.set("k", kysymysId);
+    if (sk) u.searchParams.set("sk", sk);
+    return u.pathname + u.search;
+  } catch {
+    return href;
+  }
+}
+
+function valitse(d: SuosituksetData, lahto: string, edelliset?: Valittu[]): Valittu[] {
+  let siirretty: ((e: Ehdokas) => boolean) | undefined;
+  if (ohituskokeiluPaalla()) {
+    const tila = lueOhitukset();
+    const nyt = Date.now();
+    siirretty = (e) => onSiirretty(tila, kohdeAvain(e), nyt);
+  }
+  return valitseSuositukset(
+    [
+      { paikka: PAIKKA.paa, ehdokkaat: d.paa },
+      { paikka: PAIKKA.lisaa, ehdokkaat: d.lisaa },
+      { paikka: PAIKKA.toimitus, ehdokkaat: d.toimitus },
+      { paikka: PAIKKA.suosittu, ehdokkaat: d.suosittu },
+    ],
+    lueHistoria(),
+    { lahto, kaikkiPelattu: "piiloon", siirretty, pidetyt: edelliset ? new Map(edelliset.map((v) => [v.paikka, v.e.id])) : undefined },
+  );
+}
+
+/** Näkyvä näyttö (§3): ≥ 50 % kortista näkyvissä sekunnin yhtäjaksoisesti, kerran per näkymä ja kohde. */
+function useNaytot(juuri: React.RefObject<HTMLElement | null>, avain: string, kun: (el: HTMLElement) => void) {
+  const kunRef = useRef(kun);
+  kunRef.current = kun;
+  const kirjatut = useRef(new Set<string>());
+  useEffect(() => {
+    const el = juuri.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const ajastimet = new Map<Element, ReturnType<typeof setTimeout>>();
+    const io = new IntersectionObserver((rivit) => {
+      for (const r of rivit) {
+        const t = r.target as HTMLElement;
+        const id = t.dataset.skKohde ?? "";
+        if (!id || kirjatut.current.has(id)) continue;
+        if (r.intersectionRatio >= 0.5) {
+          if (!ajastimet.has(t)) ajastimet.set(t, setTimeout(() => {
+            ajastimet.delete(t);
+            if (kirjatut.current.has(id)) return;
+            kirjatut.current.add(id);
+            kunRef.current(t);
+          }, 1000));
+        } else {
+          const a = ajastimet.get(t);
+          if (a) { clearTimeout(a); ajastimet.delete(t); }
+        }
+      }
+    }, { threshold: [0, 0.5, 1] });
+    el.querySelectorAll<HTMLElement>("[data-sk-kohde]").forEach((k) => io.observe(k));
+    return () => { io.disconnect(); ajastimet.forEach((a) => clearTimeout(a)); };
+  }, [juuri, avain]);
+  return kirjatut;
+}
+
+export function useSuositukset(d: SuosituksetData, lahto: string) {
+  /* Tulosnäkymä renderöidään vain selaimessa (pelin päätyttyä), joten historia luetaan heti: ei pelatun kortin välähdystä. */
+  const [valitut, setValitut] = useState<Valittu[]>(() => valitse(d, lahto));
+  useEffect(() => {
+    const paivita = () => setValitut((ed) => valitse(d, lahto, ed));
+    const pageshow = (e: PageTransitionEvent) => { if (e.persisted) paivita(); };
+    window.addEventListener("pageshow", pageshow);
+    window.addEventListener(PELATTU_TAPAHTUMA, paivita);
+    window.addEventListener("storage", paivita);
+    return () => {
+      window.removeEventListener("pageshow", pageshow);
+      window.removeEventListener(PELATTU_TAPAHTUMA, paivita);
+      window.removeEventListener("storage", paivita);
+    };
+  }, [d, lahto]);
+  return valitut;
+}
+
+/** Tulosnäkymän tunniste: yksi onnistuminen per näkymä (§6). Uusi tunniste jokaiselle tulokselle. */
+export function useNakymaId() {
+  const [id] = useState(uusiTunnus);
+  return id;
+}
+
+type Yhteiset = { d: SuosituksetData; nakymaId: string; valitut: Valittu[] };
+
+/** Valinnan syy lyhyesti mittauksen saanto-kenttään (≤ 60 merkkiä: porras|syy). */
+const SYY: Record<string, string> = {
+  "ensimmainen-pelaamaton": "1", "ilman-historiaa": "h", pidetty: "p", "ohitus-ainoa-vaihtoehto": "oa", "ohitus-siirretty-ohi": "os",
+  "kaikki-pelattu-ensimmainen": "kp",
+};
+
+function mittaus(p: Yhteiset, v: Valittu): SkMittaus12 {
+  return {
+    nakymaId: p.nakymaId, pilotti: p.d.pilotti, versio: p.d.versio, lahde: p.d.lahde, paikka: v.paikka,
+    saanto: `${v.e.porras.slice(0, 56)}|${SYY[v.syy] ?? "?"}`, tyyppi: v.e.tyyppi, monikysymys: monikysymys(v.e), uusinta: false,
+  };
+}
+
+/** Jatko suositukseen: kertakäyttöinen siirtymä + klikkaus + ohituskokeilu. Palauttaa siirtymän tunnisteen. */
+function jatka(p: Yhteiset, v: Valittu, nahdyt: Set<string>, vastaus?: { kysymysId: string; teksti: string }): string | null {
+  const m = mittaus(p, v);
+  let uusinta = false;
+  try { uusinta = onPelattu(v.e, lueHistoria()); } catch { /* ei historiaa */ }
+  m.uusinta = uusinta;
+  const id = luoSiirto({
+    kohde: polkuHrefista(v.e.href),
+    mittaus: m,
+    vastaus: vastaus ? { quizId: v.e.id, kysymysId: vastaus.kysymysId, teksti: vastaus.teksti } : undefined,
+  });
+  kirjaa12("klikkaus", m, kohdeAvain(v.e));
+  try { if (ohituskokeiluPaalla()) kirjaaJatko([...nahdyt], kohdeAvain(v.e)); } catch { /* kokeilu ei estä jatkoa */ }
+  return id;
+}
+
+/* ── Pääkortti ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>> }) {
+  const v = p.valitut.find((x) => x.paikka === PAIKKA.paa) ?? null;
+  const [valittu, setValittu] = useState<number | null>(null);
+  /* Selaimen paluu välimuistista (bfcache): kortti avautuu uudelleen valittavaksi. */
+  useEffect(() => {
+    const pageshow = (e: PageTransitionEvent) => { if (e.persisted) setValittu(null); };
+    window.addEventListener("pageshow", pageshow);
+    return () => window.removeEventListener("pageshow", pageshow);
+  }, []);
+
+  if (!v) {
+    if (!p.d.valinta) return null;
+    return (
+      <section className="sks-paa sks-paa--valinta" aria-label="Seuraava visa">
+        <a className="sks-valinta" href={p.d.valinta.href}>
+          <span className="sks-valinta-nimi">{p.d.valinta.teksti}</span>
+          <span className="sks-valinta-nuoli" aria-hidden="true">→</span>
+        </a>
+      </section>
+    );
+  }
+
+  const e = v.e;
+  const k = e.kysymys && e.href.startsWith("/visa/") ? e.kysymys : null;
+  const pituus = e.pituus ? `${e.pituus} kysymystä` : null;
+  const yla = (
+    <p className="sks-yla">
+      <span className="sks-yla-nimi">{e.nimi}</span>
+      {pituus ? <span className="sks-yla-pituus"> · {pituus}</span> : null}
+    </p>
+  );
+
+  if (!k) {
+    return (
+      <section className="sks-paa" aria-labelledby="sks-paa-h" data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+        {e.kuva ? (
+          <span className="sks-paa-kuva">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={e.kuva} alt="" loading="lazy" decoding="async" style={e.kuvaPos ? ({ objectPosition: e.kuvaPos } as CSSProperties) : undefined} />
+          </span>
+        ) : null}
+        <h2 id="sks-paa-h" className="sks-paa-nimi">{katko(e.nimi)}</h2>
+        {pituus ? <p className="sks-yla"><span className="sks-yla-pituus">{pituus}</span></p> : null}
+        <a
+          className="sks-aloita tn-cta-lime"
+          href={e.href.startsWith("/visa/") ? `${e.href}${e.href.includes("?") ? "&" : "?"}aloita=1` : e.href}
+          onClick={() => { jatka(p, v, nahdyt.current); }}
+        >
+          Aloita visa
+        </a>
+      </section>
+    );
+  }
+
+  /* Pisin sana ≤ 15 merkkiä: mitattu 390 px:ssä ("Etelä-Afrikasta" mahtuu sarakkeeseen). */
+  const lyhyet = k.vaihtoehdot.every((t) => t.length <= LYHYT && t.split(/\s+/).every((s) => s.length <= 15));
+  const vastaa = (i: number) => {
+    if (valittu != null) return;
+    setValittu(i);
+    let sk: string | null = null;
+    try { sk = jatka(p, v, nahdyt.current, { kysymysId: k.id, teksti: k.vaihtoehdot[i] }); } catch { /* jatketaan ilman siirtymää */ }
+    window.location.assign(aloitusHref(e.href, k.id, sk));
+  };
+  const nappain = (ev: KeyboardEvent<HTMLElement>) => {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    const i = KIRJAIMET.indexOf(ev.key.toUpperCase());
+    if (i < 0 || i >= k.vaihtoehdot.length) return;
+    ev.preventDefault();
+    vastaa(i);
+  };
+
+  return (
+    <section className="sks-paa" aria-labelledby="sks-paa-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+      {yla}
+      <h2 id="sks-paa-h" className="sks-kysymys">{k.teksti}</h2>
+      <p className="sks-ohje" id="sks-paa-ohje">Valitse vastaus ja aloita visa</p>
+      <div className="sks-vaihtoehdot" data-lyhyet={lyhyet ? "" : undefined} role="group" aria-labelledby="sks-paa-h" aria-describedby="sks-paa-ohje">
+        {k.vaihtoehdot.map((t, i) => (
+          <button
+            key={i}
+            type="button"
+            className="sks-vaihtoehto"
+            onClick={() => vastaa(i)}
+            disabled={valittu != null}
+            aria-pressed={valittu === i}
+            data-valittu={valittu === i ? "" : undefined}
+          >
+            <span className="sks-kirjain" aria-hidden="true">{KIRJAIMET[i]}</span>
+            <span className="sks-vastaus">{t}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Täsmäsuositukset ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+export function MuutSuositukset({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>> }) {
+  const muut = p.valitut.filter((v) => v.paikka !== PAIKKA.paa);
+  if (!muut.length) return null;
+  const klikkaus = (ev: MouseEvent<HTMLElement>) => {
+    const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>("a[data-sk-paikka]");
+    if (!a) return;
+    const v = muut.find((x) => String(x.paikka) === a.dataset.skPaikka);
+    if (v) { try { jatka(p, v, nahdyt.current); } catch { /* mittaus ei estä jatkoa */ } }
+  };
+  return (
+    <section className="sk-osio sks-muut" aria-labelledby="sks-muut-h" onClick={klikkaus}>
+      <h2 id="sks-muut-h" className="sk-h">Pelaa seuraavaksi</h2>
+      <div className="sk-rivi sks-rivi">
+        {muut.map((v) => (
+          <RiviLinkki
+            key={v.e.id}
+            k={{ ...v.e, cta: v.paikka === PAIKKA.toimitus ? "Pelaa visa" : undefined }}
+            data={{ "data-sk-paikka": String(v.paikka), "data-sk-tyyppi": v.e.tyyppi, "data-sk-kohde": kohdeAvain(v.e) }}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Mittaus koko tulosnäkymälle: tulos-tapahtuma kerran ja korttien näkyvät näytöt. Palauttaa nähtyjen kohteiden joukon. */
+export function useSuositusMittaus(juuri: React.RefObject<HTMLElement | null>, p: Yhteiset) {
+  const kirjattu = useRef(false);
+  useEffect(() => {
+    if (kirjattu.current) return;
+    kirjattu.current = true;
+    const moni = p.valitut.some((v) => monikysymys(v.e));
+    kirjaa12("tulos", {
+      nakymaId: p.nakymaId, pilotti: p.d.pilotti, versio: p.d.versio, lahde: p.d.lahde, paikka: 0,
+      saanto: p.valitut.map((v) => v.paikka).join(",") || "tyhja", tyyppi: "visa", monikysymys: moni, uusinta: null,
+    }, "-");
+  }, [p]);
+  return useNaytot(juuri, p.valitut.map((v) => `${v.paikka}:${v.e.id}`).join(","), (el) => {
+    const v = p.valitut.find((x) => String(x.paikka) === el.dataset.skPaikka);
+    if (v) kirjaa12("naytto", mittaus(p, v), kohdeAvain(v.e));
+  });
+}

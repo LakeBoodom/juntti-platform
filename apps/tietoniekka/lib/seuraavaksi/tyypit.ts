@@ -24,12 +24,24 @@ export type Ehdokas = {
   kuvaton: string;
   /** Porras, josta ehdokas tuli (mittaus ja Heikin raportti), esim. "p1.aihe:NHL". */
   porras: string;
+  /** Peli ilman quizzes-riviä: avain selaimen listassa tn_pelatut_pelit (lib/pelatutPelit.ts), esim. "kuvavisa:linnut". */
+  pelattuAvain?: string;
+  /** Visan kysymysmäärä (pääkortin "10 kysymystä"; yksitehtäväiset pelit erotetaan mittauksessa). */
+  pituus?: number;
+  /** Pääsuositus (Suositukset 1.2): visan ensimmäinen kysymys ja vaihtoehdot pelin järjestyksessä. Ei oikeaa vastausta. */
+  kysymys?: PaaKysymys;
+  /** Toimituksen valinta: 1–2 käsin kirjoitettua virkettä. */
+  teksti?: string;
 };
+
+export type PaaKysymys = { id: string; teksti: string; vaihtoehdot: string[] };
 
 /** Kolme paikkaa (Heikki 11.11. kierros 3): 1 Lähin sama, 2 Sama aihe toisena pelimuotona, 3 Tänään. Jokaisessa 3–5 ehdokasta järjestyksessä;
  *  selain valitsee kustakin ensimmäisen pelaamattoman. Listat ovat erilliset, joten sama ehdokas ei näy kahdessa paikassa. */
 /** Laajennukset: urheilu (pilotti 9.11.: urheiluvisat ja urheilijat), henkilot (11.11.: muut henkilövisat). */
 export type Pilotti = "urheilu" | "henkilot";
+/** Suositukset 1.2 (Heikki 15.12.2026): kolme uutta pilottia uudella tulosnäkymällä. */
+export type Pilotti12 = "juhlat" | "luonto" | "kaupungit";
 
 export type Seuraavat = {
   pilotti: Pilotti;
@@ -39,5 +51,24 @@ export type Seuraavat = {
   /** Tulosnäkymän lajilinkki ("Jääkiekko →") kokoelmalinkin tilalle. */
   lajiLinkki: { href: string; teksti: string };
   /** Lähde mittaukseen (visan slug). */
+  lahde: string;
+};
+
+/** Suositukset 1.2: neljä paikkaa valintajärjestyksessä (sääntökirja §1). Mittauksen paikkanumerot 7–10 (vanhat 1–3
+ *  säilyvät urheilu- ja henkilöpilotin merkityksessä). */
+export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10 } as const;
+export const NAKYMAN_VERSIO = "tulos-1.2";
+
+export type Suositukset = {
+  pilotti: Pilotti12;
+  versio: typeof NAKYMAN_VERSIO;
+  paa: Ehdokas[];
+  lisaa: Ehdokas[];
+  toimitus: Ehdokas[];
+  suosittu: Ehdokas[];
+  /** Kun pääpaikalle ei löydy mielekästä jatkoa: aiheen tai kaupungin valinta (sääntökirja §2.4). */
+  valinta: { href: string; teksti: string } | null;
+  /** Suosittu nyt -laskennan jakso sisäiseen raporttiin ("2026-12-08–2026-12-14"); null = ei aineistoa. */
+  suosioJakso: string | null;
   lahde: string;
 };
