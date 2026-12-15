@@ -31,6 +31,9 @@
   .tn20 .kp-logo--palkki { font-size: 17px; }
 }
 .tn20 .kp-palkki-tila { flex: none; font: 700 var(--kp-fs-palkki)/1 "Barlow Condensed", var(--tn-font-body); font-variant-numeric: tabular-nums; }
+/* Viimeinen pari (Heikki 15.12.2026): laskurin tilalla kullalla (#E8A320 / #131109 ≈ 8,6:1). Ilmestyy kysymyksen
+   mukana ilman omaa animaatiota. */
+.tn20 .kp-palkki-tila--finaali { color: var(--kp-kulta); white-space: nowrap; }
 
 .tn20 .kp-paa { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .tn20 .kp-paa.kp-sisaan { animation: kp-sisaan var(--kp-sisaantulo) var(--ease-emphasized); }

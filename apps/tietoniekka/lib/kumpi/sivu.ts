@@ -1,7 +1,7 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
 import { kaudella } from "@/lib/kausi";
 import { haeKumpiData } from "./data";
-import { NOSTO_KAAVA, teeKierros, teemanVisat, teePutki } from "./generate";
+import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teemanVisat, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
 import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import type { KumpiKysymys } from "./tyypit";
@@ -16,12 +16,16 @@ export function sarjaSiemen(teema: Teema, pyydetty: unknown): { siemen: string; 
   return { siemen: `${teema.slug}-${satunnainen}`, pyydetty: false };
 }
 
-export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKysymys[] | null> {
+/** `kierros` = pelitapa kierros (Heikki 15.12.2026): sekoitussääntö, vaikeuskäyrä ja parisäännöt. Päivän Kumpi? arpoo
+ *  ilman niitä, jotta päivän kysymykset pysyvät samoina kuin ennen. */
+export async function arvoKierros(teema: Teema, siemen: string, kierros = true): Promise<KumpiKysymys[] | null> {
   const data = await haeKumpiData();
   if (!data) return null;
   const visa = siemen.match(VISA_SIEMEN)?.[1];
   const alkuVisa = visa ? teemanVisat(data, teema).find((v) => v.id.startsWith(visa)) : undefined;
-  const k = teeKierros(data, teema, siemen, siemen.startsWith(NOSTO_ETULIITE) ? NOSTO_KAAVA : undefined, alkuVisa);
+  const nosto = siemen.startsWith(NOSTO_ETULIITE);
+  const kaava = kierros ? kierroksenKaava(siemen, nosto) : nosto ? NOSTO_KAAVA : undefined;
+  const k = teeKierros(data, teema, siemen, kaava, alkuVisa, kierros);
   return k.length >= 10 ? k : null;
 }
 
@@ -65,7 +69,7 @@ export const paivanSiemen = (iso: string) => `paivan-${iso}`;
 
 export async function arvoPaivan(iso: string): Promise<KumpiKysymys[] | null> {
   const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
-  return t ? arvoKierros(t, paivanSiemen(iso)) : null;
+  return t ? arvoKierros(t, paivanSiemen(iso), false) : null;
 }
 
 /** Putken erä: sivu antaa ensimmäiset 40, loput haetaan rajapinnasta (/api/kumpi/putki) samalla siemenellä. */
