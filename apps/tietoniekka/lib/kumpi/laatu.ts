@@ -37,7 +37,9 @@ function tarkistaVisa(q: KumpiKysymys): string[] {
   const nimi = `visa: ${q.lause}`;
   if (!q.osat.avain) v.push(`avainsana puuttuu (${nimi})`);
   if (q.lause.length > MAX_KYSYMYS) v.push(`kysymys liian pitkä ${q.lause.length} (${nimi})`);
-  if (!/^Kum/.test(q.lause)) v.push(`ei ala kumpi-sanalla (${nimi})`);
+  // Kysymyksen ei tarvitse alkaa Kumpi-sanalla, kunhan valitaan kahdesta (Heikki 15.12.2026); listalause() taivuttaa muut
+  // muotoon "…: A vai B?". Kysymysmerkki vaaditaan, jotta muoto pysyy kysymyksenä.
+  if (!q.lause.trim().endsWith("?")) v.push(`ei pääty kysymysmerkkiin (${nimi})`);
   if (a.nimi === b.nimi) v.push(`sama nimi kahdesti (${nimi})`);
   for (const x of q.vaihtoehdot) {
     if (x.nimi.length > 30) v.push(`nimi liian pitkä: ${x.nimi}`);
