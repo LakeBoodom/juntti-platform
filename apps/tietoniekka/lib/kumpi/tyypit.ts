@@ -36,6 +36,8 @@ export type KEnt = {
   ryhma: string | null;
   /** fact_entities.tags (järvillä ja joilla "suomi"/"ulkomaat", Cowork 20.11.2026). */
   tags: string[];
+  /** fact_entities.domain (henkilöillä ala: musiikki, urheilu, politiikka, nayttelemine …). Puuttuu vanhoista tallenteista. */
+  ala?: string | null;
 };
 
 export type KDef = {

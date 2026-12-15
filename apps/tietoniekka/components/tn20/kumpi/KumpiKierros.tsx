@@ -272,7 +272,13 @@ export default function KumpiKierros({
           {onPutki ? (
             <PeliEteneminen nimi={`Putki ${putkessa}`} tila={null} sr={`Putki ${putkessa}`} />
           ) : (
-            <PeliEteneminen nyt={i + 1} yhteensa={n} askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, ${oikein} oikein`} />
+            /* Viimeinen pari (Heikki 15.12.2026, main 47cbda2): kierroksen viimeinen kysymys on finaali. Laskurin paikalla
+               "Viimeinen pari" kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole: tulos on x/10. */
+            pelitapa === "kierros" && n >= 10 && i === n - 1 ? (
+              <PeliEteneminen nimi="Viimeinen pari" korostus askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, viimeinen pari, ${oikein} oikein`} />
+            ) : (
+              <PeliEteneminen nyt={i + 1} yhteensa={n} askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, ${oikein} oikein`} />
+            )
           )}
           {onPutki ? (
             <div

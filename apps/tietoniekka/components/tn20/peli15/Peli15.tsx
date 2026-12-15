@@ -38,7 +38,10 @@ export function PeliEteneminen({
   askeleet,
   tila,
   sr,
+  korostus,
 }: {
+  /** Laskuri kullalla (Kumpi? "Viimeinen pari"). */
+  korostus?: boolean;
   nimi?: string;
   nyt?: number;
   yhteensa?: number;
@@ -54,7 +57,7 @@ export function PeliEteneminen({
   const valmiit = askeleet ? askeleet.filter((a) => a === "ok" || a === "bad" || a === "osa").length : 0;
   return (
     <div className="tg-status">
-      <span className="tg-laskuri" aria-hidden="true">{laskuri}</span>
+      <span className="tg-laskuri" data-korostus={korostus || undefined} aria-hidden="true">{laskuri}</span>
       {n > 0 ? (
         jatkuva ? (
           <span className="tg-palkki" aria-hidden="true">

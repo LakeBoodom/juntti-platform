@@ -36,6 +36,7 @@
 /* ── Eteneminen: Kysymys X / Y · palkki · pelin oma tila ─────────────────────────────── */
 .tn20 .tg-status { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; min-height: 28px; font-size: 14px; font-weight: 700; color: #e8dfcd; }
 .tn20 .tg-laskuri { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn20 .tg-laskuri[data-korostus] { color: var(--tg-accent); }
 .tn20 .tg-askeleet { flex: 1; min-width: 24px; display: flex; gap: 4px; }
 .tn20 .tg-askeleet > span { flex: 1; height: 6px; border-radius: 6px; background: #3e392e; }
 .tn20 .tg-askeleet > [data-a="now"] { background: var(--tg-accent); }
