@@ -1,4 +1,6 @@
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
+import { helsinginPaiva } from "@/lib/aika";
+import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 
 /**
@@ -72,7 +74,9 @@ export async function GET() {
   lines.push("");
   lines.push("## Pelimuodot");
   lines.push("");
-  for (const [polku, title, desc] of PELIMUODOT) {
+  /* Kelikamera näkyy vasta julkaisupäivästä (KK_JULKAISU). Tunnin välimuisti → viive enintään tunti. */
+  const kkJulki = helsinginPaiva().iso >= KK_JULKAISU;
+  for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => kkJulki || p !== KK_SIVU)) {
     lines.push(`- [${title}](${SITE_URL}${polku}): ${desc}.`);
   }
   lines.push("");
