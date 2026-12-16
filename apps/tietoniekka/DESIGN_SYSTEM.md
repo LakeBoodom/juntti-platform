@@ -144,13 +144,17 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 - **Reittipeleillä oma intro** (Heikki 1.11.2026): Kuntaliitos, Rajanaapurit ja Junankuljettaja alkavat viikon reitin
   herosta (kartta + Aloita `.rh-cta`), ei K2-aloituksesta.
 - **Vaalipiiriketju alkaa suoraan laudalta** (Heikki 21.10.2026): ketju ja kortit ensimmäisessä ruudussa.
+- **Kelikamera 1.5 alkaa suoraan kuvasta** (Heikki 16.12.2026): ei aloitusnäkymää eikä Ohita-nappia; kuva, viisi
+  hinnoiteltua vihjenappia (aihe + hinta) ja arvauskenttä ensimmäisessä ruudussa. Desktop ≥ 900 px kaksi saraketta
+  (kuva | vihjeet + syöte), 1366 × 768:ssa kuva, vihjeet ja Arvaa näkyvät yhtä aikaa. Sydämet + pisteet `Pelipalkki`n
+  tilana. Luovutus on hillitty tekstilinkki vahvistuksella.
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
   `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO).
 
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
 1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,
-   Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?) → `/peli/karttapelit`,
+   Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?, Kelikamera) → `/peli/karttapelit`,
    Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Aikamatka → Aikamatkan hubi.
 2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
    Euroviisut, Joulu), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
@@ -169,3 +173,6 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: pelimuodoissa jako (Jakoalue, WhatsApp), tietovisan
   tulosnäkymä 1.2:ssa seuraavan visan interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
+- **Kelikamera 1.5 -poikkeus** (Heikki 16.12.2026, paketti Kelikamera-1.5): tulos → pisteet ja määrät → "Seuraava
+  kelikamera {päivä}" → lime-jatko (uusin pelaamaton aiempi kamera, muuten kaupunkivisa, muuten Karttapelit) → paikka-
+  kortti kartalla ja arvauksilla → jako (toissijainen, oma tulos vain valinnalla) → arkisto → Pelaa seuraavaksi.

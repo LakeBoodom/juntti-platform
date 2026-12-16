@@ -16,7 +16,7 @@ const MOOTTORI = process.argv[3] || "webkit";
 // Aloitustyypit:
 //   k2    = K2-aloitus (.pk-aloitus .pk-nappi): Tupla tai kuitti -aihe, Järjestä-pakat, Megavisat.
 //   intro = reittipelien oma hero (.rh-cta "Aloita", CD intro v0.2, 1.11.2026): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
-//   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju; ei K2-aloitusta, lauta alkaa ensimmäisessä ruudussa.
+//   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju, Kelikamera 1.5 (16.12.2026); ei K2-aloitusta.
 // Paluu (K1) on pelimuodon hubiin, kun sellainen on (Heikki 16.12.2026): Järjestä, Karttapelit, Tupla tai kuitti, Megavisat.
 // /peli/tupla-tai-kuitti on hub-sivu (HUB-RUNKO 12.11.2026) eikä pelin aloitus → aiheen aloitus tarkistetaan SM-liigasta.
 // /peli/ikajarjestys ohjaa Järjestä-hubiin (31.10.2026) → henkilöpakka tarkistetaan suoraan.
@@ -28,10 +28,11 @@ const PELIT = [
   ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "k2"],
   ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
+  ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
 ];
 // Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna
 // myös mobiilissa (vpk-vain-levea), mobiilin lauta on .vpk-ruudukko.
-const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".rh-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju" };
+const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".rh-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15" };
 const LEVEYDET = [320, 375, 390, 430];
 const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaihtoehto,.pk-alarivi,.pk-ohje summary,.pk-valinta legend";
 (async () => {
