@@ -62,14 +62,17 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
   if (!paiva?.kuva_polku) return null;
   const [{ data: kohteet, error: e2 }, { data: vihjeet, error: e3 }] = await Promise.all([
     sb.from("kelikamera_kohteet").select("kohde, asema, ryhma, vastaus_kunta, hyvaksytyt, kuvaus, paikka, lat, lon"),
-    sb.from("vihjepeli_vihjeet").select("taso, teksti").eq("aihe", "kelikamera").eq("kohde", paiva.kohde).lte("taso", 3),
+    sb.from("vihjepeli_vihjeet").select("taso, teksti, otsikko").eq("aihe", "kelikamera").eq("kohde", paiva.kohde).lte("taso", 3),
   ]);
   if (e2) throw e2;
   if (e3) throw e3;
   const kaikki = (kohteet ?? []) as Kohderivi[];
   const kohde = kaikki.find((k) => k.kohde === paiva.kohde);
   const kk = kohde && kunta(kohde.vastaus_kunta);
-  const v = [1, 2, 3].map((t) => (vihjeet as { taso: number; teksti: string }[] | null)?.find((r) => r.taso === t)?.teksti);
+  const v = [1, 2, 3].map((t) => {
+    const r = (vihjeet as { taso: number; teksti: string; otsikko: string | null }[] | null)?.find((x) => x.taso === t);
+    return r ? { teksti: r.teksti, aihe: t === 1 ? "Tie" : r.otsikko } : null;
+  });
   if (!kohde || !kk || !v[0] || !v[1] || !v[2]) return null;
   const [{ data: vk }, { data: kp }, asema] = await Promise.all([
     sb.from("kunnat").select("vaakuna_url").eq("name_fi", kk.n).maybeSingle(),
@@ -116,7 +119,7 @@ async function asemanNimi(asema: string): Promise<string | null> {
   }
 }
 
-const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v3"], { revalidate: 300 });
+const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v4"], { revalidate: 300 });
 
 /** Päivän iso uusin kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
 export async function kelikameraKierros(iso: string, esikatselu = false): Promise<KkKierros | null> {

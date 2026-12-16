@@ -52,6 +52,8 @@ export const KUVALAHTEET: Kuvalahde[] = [
   /* Kelikamera (CC-brief 11.12.2026): päivän kuva Fintrafficin kelikamerasta, oma kopio Storagessa (ei hotlinkkiä).
      Lisenssiehtojen vuoksi merkintä näkyy myös pelissä kuvan alla (brief). */
   { slug: "kelikamera", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin päivittäin vaihtuvat tiekameroiden kuvat", tiedosto: "Fintraffic, kelikamerat", tekija: "Fintraffic / digitraffic.fi", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), muokkaus: "yläreunan kameranimi rajattu pois, kuvaan jääneet paikannimet pikselöity, koko muutettu", lahdeUrl: "https://www.digitraffic.fi/tieliikenne/" },
+  /* Kelikamera 1.5 (Heikki 16.12.2026): tulosnäkymän Suomen kartta, Natural Earth -aineistosta (public domain). */
+  { slug: "20/kelikamera/suomi-kartta", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin tulosnäkymän Suomen kartta", tiedosto: "Natural Earth 1:10m (valtiot ja järvet)", tekija: "Natural Earth", lisenssi: "Public domain", lisenssiUrl: "", muokkaus: "Suomi ja naapurimaat rajattu, värit muutettu", lahdeUrl: "https://www.naturalearthdata.com/" },
   /* Järjestä: Maakunnat (Heikki 2.11.2026): vaakunoiden omat kopiot public/20/jarjesta/vaakunat/. */
   { slug: "vaakunat/ahvenanmaa", kokoelma: "ikajarjestys", kuvaus: "Ahvenanmaa, maakunnan vaakuna", tiedosto: "Coat of arms of Åland 3.svg", tekija: "Ålands landskapsregering", lisenssi: "Public domain", lisenssiUrl: "" },
   { slug: "vaakunat/etela-karjala", kokoelma: "ikajarjestys", kuvaus: "Etelä-Karjala, maakunnan vaakuna", tiedosto: "Etelä-Karjala.vaakuna.svg", tekija: "Etelä-Karjalan liitto", lisenssi: "Public domain", lisenssiUrl: "" },
