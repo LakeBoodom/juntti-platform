@@ -780,11 +780,12 @@ export default function ReittipeliClient({
                 </ol>
               </section>
               <JkArvo tasot={maakunnat} taso={maakuntaTunnus} />
-              <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
+              {/* Omat linkit ennen muita pelimuotoja (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026). */}
               <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
                 {!paivanReitti && <a href={osoite()}>{reittiNimi}</a>}
                 <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
               </nav>
+              <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
             </div>
           </main>
         </div>
@@ -823,12 +824,13 @@ export default function ReittipeliClient({
               url={url}
               natiiviOtsikko={peli.nimi}
             />
-            <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
+            {/* Omat linkit ennen muita pelimuotoja (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026). */}
             <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
               <button type="button" onClick={arvoUusi}>Rakenna uusi reitti</button>
               {!paivanReitti && <a href={osoite()}>{reittiNimi}</a>}
               <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
             </nav>
+            <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
           </div>
         </main>
       </div>

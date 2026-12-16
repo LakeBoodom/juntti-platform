@@ -489,10 +489,11 @@ export default async function Peli20({
         const t = jaettuTulos(params.tulos);
         return t && t.kaikki === questions.length ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined;
       })(),
-      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu /kokoelmat, K2 aloitus, K4 tulos. */
+      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu, K2 aloitus, K4 tulos. Paluu pelimuodon hubiin /megavisat
+         (Heikki 16.12.2026: pelimuodon oma hubi on ensisijainen paluukohde). */
       kehys: {
         peli: "Megavisat",
-        koti: { href: "/kokoelmat", nimi: "Kokoelmat" },
+        koti: { href: "/megavisat", nimi: "Megavisat" },
         lause: mq.teaser ? maaraTekstiin(mq.teaser, questions.length) : "Yksi istunto ilman taukoja: pelaa loppuun asti. Vain pisteet ja putki.",
         alarivi: `${questions.length} kysymystä · ${megaDuration(questions.length)} · yksi istunto`,
         /* Näin pelaat (Heikki 22.11.2026): kolme korttia auki, merkkinä kysymysmäärä. */
