@@ -885,8 +885,9 @@ export default async function Peli20({
     bgImg: topicImg ?? resolved.bg,
     topicImg,
     /* Henkilövisan kysymysnäkymään henkilön oma kuva, ei kokoelman kollaasia (Heikki 16.12.2026). Oma kopio
-       henkiloKuva()-apurilla (UI-sääntö 8); jos kopiota ei ole, ei kuvaa. Kasvot ovat kuvan yläosassa. */
-    ...(isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 15%" } : {}),
+       henkiloKuva()-apurilla (UI-sääntö 8); jos kopiota ei ole, ei kuvaa. Rajaus 25 %: mobiilin matalassa
+       kuvakaistassa (375 × 667: 62 px) 15 % näytti vain otsan, 25 % silmät (mitattu esikatselussa 16.12.2026). */
+    ...(isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 25%" } : {}),
     hero,
     accent,
     isSankari,
