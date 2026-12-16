@@ -1108,7 +1108,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                 : [{ teksti: "Pelaa uudelleen", onClick: restart }]
             }
             seuraavat={kehys.seuraavat}
-            toiminnotEnsin={kehys.jatko !== undefined}
             jalki={kehys.tulosJalki}
           />
         </main>

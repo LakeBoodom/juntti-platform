@@ -1,6 +1,7 @@
 // K4 v2 TULOS (pelimuotojen kehys ja jako, Heikki 25.10.2026; CD "TN Pelimuodot – kehys ja jako" 2a–2r).
 // Järjestys: 1 tulos (iso luku + yksikkö, tasonimi, yksi lause) → pelin oma tulosvisuaali → (2 metapeli, lipun takana)
-// → 3 jakoalue (sama Jakoalue kuin tietovisassa; kermaisella iholla vaalea) → 4 seuraava peli → 5 toissijaiset linkit.
+// → 3 jakoalue (sama Jakoalue kuin tietovisassa; kermaisella iholla vaalea) → 4 pelin omat linkit (toissijaisia) → 5 seuraava
+// peli (muut pelimuodot). Omat linkit aina ennen muita pelimuotoja (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
 // Tulosnäkymässä ei ole lime-painiketta: päätoiminto on WhatsApp-jako, uusi kierros on toissijainen linkki.
 // Desktopilla (≥ 1024 px) tulos ja visuaali vasemmalla, jako oikealla; seuraava peli ja linkit koko leveydellä.
 // Pelin ja muunnelman nimi on pelipalkissa ("Laita järjestykseen: Presidentit"), ei yläotsikkona (UI-sääntö 9).
@@ -23,7 +24,6 @@ export default function PeliTulos({
   jako,
   seuraavat,
   toiminnot,
-  toiminnotEnsin = false,
   vertailu,
   jalki,
 }: {
@@ -42,8 +42,6 @@ export default function PeliTulos({
   seuraavat: Pelimuoto[];
   /** Toissijaiset toiminnot linkkeinä: "Pelaa uusi kierros", "Pelaa sama sarja uudelleen". */
   toiminnot: PeliToiminto[];
-  /** Pelin omat jatkot ennen muiden pelimuotojen nostoja (Aikamatka: "Pelaa vuosi 1995", Heikki 7.12.2026). */
-  toiminnotEnsin?: boolean;
   /** Haastetun polku (v4 §5): oma ja kaverin tulos rinnakkain, tuomio otsikkona; jako on vastahaaste. */
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
   /** Pelin oma sisältö omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
@@ -100,10 +98,9 @@ export default function PeliTulos({
         natiiviOtsikko={jako.natiiviOtsikko}
         onJaettu={jako.onJaettu}
       />
-      {toiminnotEnsin && linkit}
+      {linkit}
       {jalki && <div className="pk-tulos-jalki">{jalki}</div>}
       <SeuraavaPeli seuraavat={seuraavat} />
-      {!toiminnotEnsin && linkit}
     </div>
     </div>
   );
