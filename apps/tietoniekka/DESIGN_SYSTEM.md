@@ -135,6 +135,7 @@ Aloitus, paluu ja tulosjärjestys: ks. seuraava luku.
 Pelikehys = `components/tn20/pelikehys/`: K1 `Pelipalkki` (nimi, tila, paluu), K2 `PeliAloitus`, K4 `PeliTulos`.
 Kysymys-, vastaus- ja palautenäkymä on Pelinäkymät 1.5 -runko `components/tn20/peli15/` (15.12.2026).
 Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulos) ja `scripts/tulos-tarkistus.cjs`.
+`tulos-tarkistus.cjs` ei vielä tue henkilöhaasteen pilottivisoja (avoin tehtävä, `docs/TEHTAVALISTA.md`).
 
 ### Aloitus
 
