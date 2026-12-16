@@ -228,7 +228,7 @@ function Kartta({ k, rivit }: { k: KkKierros; rivit: Rivi[] }) {
   );
 }
 
-export default function KelikameraClient({ k, arkisto = [], esikatselu = false }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean }) {
+export default function KelikameraClient({ k, arkisto = [], esikatselu = false, seuraavaKamera = null }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean; seuraavaKamera?: string | null }) {
   const [tila, setTila] = useState<KkTila>(() => uusiTila(k.kohde, !!k.vanha));
   const tilaRef = useRef(tila);
   const [syote, setSyote] = useState("");
@@ -444,6 +444,12 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false }
                   <span>{lukuna.format(pisteet)}</span> / {lukuna.format(KK_ALKUPISTEET)} p
                 </p>
                 <p className="kk-tulos-meta">{`Arvauksia ${tila.arvaukset.length} / ${KK_YRITYKSET} · Vihjeitä ${tila.avatut.length} / ${vihjeet.length}`}</p>
+                {seuraavaKamera && (
+                  <p className="kk-seuraava">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
+                    {`Seuraava kelikamera ${seuraavaKamera}`}
+                  </p>
+                )}
                 <div className="kk-jatko">
                   {seuraava ? (
                     <a className="tn-cta-lime kk-jatko-cta" href={seuraava.href}>{`Pelaa kamera ${seuraava.paiva}`}</a>

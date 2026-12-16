@@ -117,7 +117,8 @@
 .tn20 .kk-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tn20 .kk-viesti:empty { display: none; }
 .tn20 .kk-viesti { color: var(--mm-heikko); }
-.tn20 .kk-luovuta { align-self: flex-start; }
+/* Luovutus hillitymmin (Heikki 16.12.2026): pienempi ja himmeämpi linkki, osuma-alue 44 px säilyy, vahvistus ennallaan. */
+.tn20 .kk-luovuta { align-self: flex-start; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--mm-himmea); }
 .tn20 .kk-luovutus { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .tn20 .kk-luovutus-k { flex: 1 0 100%; font-size: 15px; font-weight: 700; color: var(--mm-teksti); }
 .tn20 .kk-luovutus button {
@@ -173,6 +174,8 @@
 .tn20 .kk-pisteet { margin: 0; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 28px; line-height: 1; color: var(--mm-heikko); }
 .tn20 .kk-pisteet span { font-size: 72px; letter-spacing: -.03em; color: var(--mm-teksti); font-variant-numeric: tabular-nums; }
 .tn20 .kk-tulos-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-heikko); }
+.tn20 .kk-seuraava { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-teksti); }
+.tn20 .kk-seuraava svg { flex: none; color: #e8a320; }
 .tn20 .kk-jatko { display: flex; }
 .tn20 .kk-jatko-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; text-align: center; }
 .tn20 .kk-paikka-yla { display: flex; flex-direction: column; gap: 16px; }

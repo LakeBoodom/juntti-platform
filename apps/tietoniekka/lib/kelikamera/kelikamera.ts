@@ -38,6 +38,12 @@ export function seuraavaJulkaisu(iso: string): string {
   while (!onJulkaisupaiva(d)) d = siirraPaivaa(d, 1);
   return d;
 }
+/** "tiistaina 22.12." – seuraavan kameran päivä tulosnäkymään (paikka pysyy yllätyksenä, Heikki 16.12.2026). */
+export function seuraavaKameraTeksti(tanaan: string): string {
+  const d = seuraavaJulkaisu(tanaan);
+  const vp = ["sunnuntaina", "maanantaina", "tiistaina", "keskiviikkona", "torstaina", "perjantaina", "lauantaina"][new Date(`${d}T12:00:00Z`).getUTCDay()];
+  return `${vp} ${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}.`;
+}
 /** Arkiston vanhin julkaisupäivä, kun tänään on tanaan (ei ennen pelin julkaisua). */
 export function arkistonAlku(tanaan: string): string {
   let d = uusinJulkaisu(tanaan);

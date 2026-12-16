@@ -9,7 +9,7 @@ import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
 import { helsinginPaiva } from "@/lib/aika";
 import { kelikameraArkisto, kelikameraKierros, kkEsikatselu } from "@/lib/kelikamera/data";
-import { arkistossa, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { arkistossa, seuraavaKameraTeksti, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_SIVU } from "@/lib/kelikamera/kelikamera";
 import KelikameraClient from "@/components/tn20/kelikamera/KelikameraClient";
 import "../mika-maa/mikamaa.css";
 import "./kelikamera.css";
@@ -52,7 +52,7 @@ export default async function KelikameraSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: KK_NIMI, url: KK_SIVU, description: KUVAUS })} />
       {k ? (
-        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} key={k.iso} />
+        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} key={k.iso} />
       ) : (
         <div className="mm">
           <div className="mm-main">
