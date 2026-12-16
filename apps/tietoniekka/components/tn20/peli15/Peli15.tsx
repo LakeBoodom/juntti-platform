@@ -80,14 +80,14 @@ export function PeliEteneminen({
 }
 
 /** Kokoelmakuva tai teeman tausta, aihe ja alaotsikko. Ilman kuvaa teeman väri ja aiheotsikko. */
-export function PeliMedia({ kuva, kuvaPos, otsikko, ala }: { kuva?: string | null; kuvaPos?: string; otsikko: string; ala?: ReactNode }) {
+export function PeliMedia({ kuva, kuvaPos, srcSet, otsikko, ala }: { kuva?: string | null; kuvaPos?: string; srcSet?: string; otsikko: string; ala?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useSovitus(ref, otsikko, 20);
   return (
     <section className="tg-media" data-kuva={kuva ? "1" : undefined} aria-label={otsikko}>
       {kuva ? (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img className="tg-media-kuva" src={kuva} alt="" decoding="async" style={kuvaPos ? { objectPosition: kuvaPos } : undefined} />
+        <img className="tg-media-kuva" src={kuva} srcSet={srcSet} sizes={srcSet ? "(min-width: 851px) 41vw, 100vw" : undefined} alt="" decoding="async" style={kuvaPos ? { objectPosition: kuvaPos } : undefined} />
       ) : null}
       <h2 ref={ref} className="tg-aihe">{otsikko}</h2>
       {ala ? <p className="tg-ala">{ala}</p> : null}
