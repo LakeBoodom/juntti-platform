@@ -98,10 +98,12 @@ export type GameQuiz = {
   hubHref: string;
   bgImg: string;
   topicImg?: string | null;
-  /** Kysymysnäkymän kuva, kun se on eri kuin bgImg. Henkilövisassa henkilön oma kuva (henkiloKuva), null = ei kuvaa
-      (Heikki 16.12.2026: Synttärivisassa näkyi Tunnetut henkilöt -kollaasi). undefined = bgImg. */
+  /** Kysymysnäkymän kuva, kun se on eri kuin bgImg: visan oma kuva tai henkilön oma kuva, null = ei kuvaa
+      (Heikki 16.12.2026: Synttärivisassa näkyi Tunnetut henkilöt -kollaasi, ABBA-visassa musiikin yleiskuva). undefined = bgImg. */
   mediaKuva?: string | null;
   mediaKuvaPos?: string;
+  /** Saman kuvan pienemmät versiot (lib/kuvaVariantit.ts), jottei puhelin lataa täysikokoista kuvaa. */
+  mediaSrcSet?: string | null;
   accent: string;
   isSankari: boolean;
   citySlug?: string | null;
@@ -1263,7 +1265,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                 sr={`Kysymys ${qi + 1}/${total}, ${right} oikein, ${score} pistettä`}
               />
               <div className="tg-grid">
-                {kuva ?? <PeliMedia kuva={quiz.mediaKuva !== undefined ? quiz.mediaKuva : quiz.bgImg || null} kuvaPos={quiz.mediaKuvaPos} otsikko={lyhennettyNimi(quiz.title)} ala={q.context ?? null} />}
+                {kuva ?? <PeliMedia kuva={quiz.mediaKuva !== undefined ? quiz.mediaKuva : quiz.bgImg || null} kuvaPos={quiz.mediaKuvaPos} srcSet={quiz.mediaSrcSet ?? undefined} otsikko={lyhennettyNimi(quiz.title)} ala={q.context ?? null} />}
                 <section className="tg-tehtava">
                   <PeliKysymys ref={qhRef} avain={`${qi}:${q.question}`} pitka={q.question.length > 100}>{q.question}</PeliKysymys>
                   <Vaihtoehdot ref={ryhmaRef} label="Vastausvaihtoehdot" ruudukko={ruudukko} kiireinen={answersLocked}>

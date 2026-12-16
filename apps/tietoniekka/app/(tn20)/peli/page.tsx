@@ -32,6 +32,7 @@ import { visanKoti, COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { type Learn } from "@/lib/learn";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
+import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import GameClient, { type GameQuiz } from "./GameClient";
@@ -884,10 +885,13 @@ export default async function Peli20({
     hubHref: resolved.hub,
     bgImg: topicImg ?? resolved.bg,
     topicImg,
-    /* Henkilövisan kysymysnäkymään henkilön oma kuva, ei kokoelman kollaasia (Heikki 16.12.2026). Oma kopio
-       henkiloKuva()-apurilla (UI-sääntö 8); jos kopiota ei ole, ei kuvaa. Rajaus 25 %: mobiilin matalassa
+    /* Kysymysnäkymän kuva (Heikki 16.12.2026): visan oma kuva, ei kokoelman yleiskuvaa. Järjestys: visan oma hero_image
+       (rajaus sen kohdepisteestä) → henkilövisassa henkilön oma kopio henkiloKuva()-apurilla (UI-sääntö 8; ilman kopiota
+       ei kuvaa, ei kollaasia) → muut visat ennallaan (bgImg). Henkilökuvan rajaus 25 %: mobiilin matalassa
        kuvakaistassa (375 × 667: 62 px) 15 % näytti vain otsan, 25 % silmät (mitattu esikatselussa 16.12.2026). */
-    ...(isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 25%" } : {}),
+    ...(quiz.hero_image
+      ? { mediaKuva: quiz.hero_image, mediaKuvaPos: `${Math.round(heroFocalX * 100)}% ${Math.round(heroFocalY * 100)}%`, mediaSrcSet: kuvanSrcSet(quiz.hero_image) ?? null }
+      : isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 25%" } : {}),
     hero,
     accent,
     isSankari,
