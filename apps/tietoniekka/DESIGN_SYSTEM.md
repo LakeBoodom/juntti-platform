@@ -4,6 +4,9 @@
 > lime `#B6FF3C`, kulta `#E8A320`). Tämä tiedosto kirjaa jaetut komponenttiluokat ja käyttösäännöt.
 > UI-laadun yleissäännöt: `CLAUDE.md` → UI-LAATUSÄÄNNÖT ja skilli `tietoniekka-ui-laatu`.
 > Tyylit: `app/(tn20)/tn20.css`, ellei toisin mainita. Puhdas CSS, ei Tailwindia.
+>
+> **Ylläpito (Heikki 16.12.2026):** jokainen merkittävä käyttöliittymäuudistus päivittää tämän tiedoston samassa haarassa
+> (ks. `CLAUDE.md` → DESIGN_SYSTEM.md ajan tasalla). Vanhentunut kohta korjataan tai poistetaan, ei jätetä rinnalle.
 
 ## Toimintakehotteet
 
@@ -40,8 +43,8 @@ Kortin oma metaluokka (esim. `.tnk-cardmeta`, `.tnh-quiz-meta`) saa määrittä�
 
 ## Järjestämispelin saavutettavuusmalli
 
-Reittipelien (Kuntaliitos, Rajanaapurit, Vaalipiiriketju — `components/tn20/reittipeli/ReittipeliClient.tsx`)
-malli. Kaikki tulevat järjestämispelit (Laita järjestykseen, Ikäjärjestys, Järjestä) tehdään tämän mukaan.
+Reittipelien (Kuntaliitos, Rajanaapurit, Junankuljettaja — `components/tn20/reittipeli/ReittipeliClient.tsx`;
+Vaalipiiriketju — `components/tn20/vaalipiiriketju/VpkClient.tsx`) malli. Kaikki tulevat järjestämispelit (Laita järjestykseen, Ikäjärjestys, Järjestä) tehdään tämän mukaan.
 
 1. **Lista:** järjestettävät kortit ovat `role="list"`-säiliössä (`aria-label` = mitä järjestetään),
    jokainen kortti `role="listitem"` + `tabIndex={0}`.
@@ -106,5 +109,43 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 **Yhtenäisyys = sama kehys, ei sama minimalismi.** Pelikehys (K1 palkki ja paluu, K4 tulosjärjestys) on yhteinen,
 mutta pelin oma selittävä visuaalisuus säilyy: studiokuvat, logot, kasvoketjut, kartat, kuvitukset ja kategoriaruudukot.
 **Kuvitusta ei poisteta ilman Heikin hyväksyntää** — yhtenäistämisen nimissä poistettu kuvitus on regressio.
-Lautapelit (Kuntaliitos, Rajanaapurit, Vaalipiiriketju) alkavat suoraan laudalta (ketju, kartta, tilanne); K2-aloitus
-koskee vain pelejä, joissa valitaan ennen pelaamista (Tupla tai kuitti, Ikäjärjestys, Laita järjestykseen, Megavisat).
+Aloitus, paluu ja tulosjärjestys: ks. seuraava luku.
+
+## Pelikehys: aloitus, paluu ja tulos (päivitetty 16.12.2026)
+
+Pelikehys = `components/tn20/pelikehys/`: K1 `Pelipalkki` (nimi, tila, paluu), K2 `PeliAloitus`, K4 `PeliTulos`.
+Kysymys-, vastaus- ja palautenäkymä on Pelinäkymät 1.5 -runko `components/tn20/peli15/` (15.12.2026).
+Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulos) ja `scripts/tulos-tarkistus.cjs`.
+
+### Aloitus
+
+- **K2-aloitus** (`.pk-aloitus`, lime Aloita) peleissä, joissa valitaan ennen pelaamista: Tupla tai kuitti -aihe,
+  Järjestä-pakat (ent. Ikäjärjestys), Megavisat.
+- **Reittipeleillä oma intro** (Heikki 1.11.2026): Kuntaliitos, Rajanaapurit ja Junankuljettaja alkavat viikon reitin
+  herosta (kartta + Aloita `.rh-cta`), ei K2-aloituksesta.
+- **Vaalipiiriketju alkaa suoraan laudalta** (Heikki 21.10.2026): ketju ja kortit ensimmäisessä ruudussa.
+- **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
+  `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO).
+
+### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
+
+1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,
+   Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?) → `/peli/karttapelit`,
+   Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Aikamatka → Aikamatkan hubi.
+2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
+   Euroviisut, Joulu), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
+3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
+4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
+5. Uusi pelimuoto, jolla on hubi: `koti` = hubi, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
+
+### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
+
+**Tulos → pelaajan vastaukset tai yritykset ja jako → pelin omat linkit → (pelin oma jälkisisältö) → Pelaa seuraavaksi.**
+
+- **Pelin omat linkit tulevat aina ennen muita pelimuotoja** (Heikki 16.12.2026), myös Megavisassa ja reittipeleissä.
+  `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiKierros`,
+  `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
+- **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
+  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: pelimuodoissa jako (Jakoalue, WhatsApp), tietovisan
+  tulosnäkymä 1.2:ssa seuraavan visan interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
+- Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
