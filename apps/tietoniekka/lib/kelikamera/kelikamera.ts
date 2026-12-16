@@ -14,9 +14,9 @@ import type { Kohde, Suunta } from "../vihjepeli/tyypit";
 export const KK_NIMI = "Kelikamera";
 export const KK_SIVU = "/peli/kelikamera";
 export const KK_KOTI = { href: "/peli/karttapelit", nimi: "Karttapelit", linkki: "Kaikki karttapelit" };
-/** Julkaisupäivä: etusivun ja hubin rivit syttyvät, sivukartta ja hakukoneet avautuvat (Heikki 16.12.2026: siirretty
- *  17.12. → ti 22.12.2026, jotta 1.5-malli on mukana alusta asti). */
-export const KK_JULKAISU = "2026-12-22";
+/** Julkaisupäivä: etusivun ja hubin rivit syttyvät, sivukartta ja hakukoneet avautuvat (Heikki 16.12.2026 ilta:
+ *  1.5-malli valmis, julkaisu to 17.12.2026 Keilaniemellä, Forssa ti 22.12.). */
+export const KK_JULKAISU = "2026-12-17";
 /** Tahti (Heikki 14.12.2026): uusi kamera tiistaisin ja torstaisin, jotta kuvat riittävät ja pysyvät hyvinä. Uusin kuva on
  *  pelattavissa seuraavaan asti. Päivät viikonpäivänumeroina (0 = su). */
 export const KK_VIIKONPAIVAT = [2, 4];
@@ -63,6 +63,12 @@ export const vihjeenHinta = (id: KkVihjeId) => KK_VIHJEET.find((v) => v.id === i
 export type KkVihje = { id: KkVihjeId; aihe: string; hinta: number; teksti: string };
 
 /** Viisi vihjettä napeiksi (aihe ja hinta näkyvät ennen avaamista). Alkukirjain johdetaan kunnan nimestä. */
+/* VIHJESÄÄNTÖ (Heikki 16.12.2026). Kohdevihjeet k1 (100 p) ja k2 (120 p) ovat halvempia kuin Maakunta ja Alkukirjain, joten
+   kumpikaan ei saa yksin paljastaa kuntaa: ei kunnan nimeä tai sen osaa, ei yleisesti tunnettuja tunnusmerkkejä (Särkänniemi,
+   Olavinlinna, Aurajoki…), tievihjeessä vain numero (ei Kehä I, Länsiväylä). Napin aihe näkyy ilmaiseksi: neutraali aihe.
+   Suuret kaupungit (yli 100 000 asukasta) selvästi vaikeampia: vihjeen pitää sopia vähintään viiteen kuntaan eri
+   maakunnissa (ei "yli 300 000 asukasta", ei raitiovaunua, ei suurinta lentoasemaa). Pienellä paikkakunnalla vihje saa olla
+   tarkempi. Vihjeet ovat taulussa vihjepeli_vihjeet (aihe kelikamera, taso 1 = tie, 2 = k1, 3 = k2). */
 export function vihjeet(k: Pick<KkKierros, "oikea" | "vihjeet">): KkVihje[] {
   const [tie, k1, k2] = k.vihjeet;
   const teksti: Record<KkVihjeId, { aihe: string; teksti: string }> = {
