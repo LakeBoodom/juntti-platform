@@ -84,15 +84,14 @@ export const VIIKON_VALINTA: ViikonValinta[] = [
     loppu: "2026-12-20",
     syy: "toimeksianto-1.2-ensimmainen",
   },
-  /* Luonnokset B ja C (esikatselu): jonon A → B → C -testi ja Heikin hyväksyttäväksi. Väitteet tarkistettu visoista. */
+  /* B ja C: Heikki hyväksyi tekstit 16.12.2026. Väitteet tarkistettu visoista. */
   {
     slug: "joulun-oudoimmat-tarinat-visa",
     nimi: "Joulun yllättävimmät tarinat",
     teksti: "Mitä pienet lapset lähettävät joulupukille kirjeidensä mukana?",
     alku: "2026-12-14",
     loppu: "2026-12-20",
-    syy: "luonnos-joulusesonki",
-    luonnos: true,
+    syy: "joulusesonki",
   },
   {
     slug: "revontulet-tiedatko-mista-ne-tulevat",
@@ -100,8 +99,7 @@ export const VIIKON_VALINTA: ViikonValinta[] = [
     teksti: "Revontulten aikaan voi kuulla rätinää. Tiedätkö, kuinka korkealla se syntyy?",
     alku: "2026-12-14",
     loppu: "2026-12-20",
-    syy: "luonnos-pimea-aika",
-    luonnos: true,
+    syy: "pimea-aika",
   },
 ];
 
@@ -112,8 +110,16 @@ export const voimassa = (k: { alku?: string; loppu?: string }, iso: string) =>
 /** Esikatselu ja paikallinen kehitys näyttävät luonnokset; tuotanto ei. */
 export const luonnoksetNakyvissa = () => process.env.VERCEL_ENV !== "production";
 
-export const viikonValinnat = (iso: string, luonnokset = luonnoksetNakyvissa()) =>
-  VIIKON_VALINTA.filter((v) => voimassa(v, iso) && (luonnokset || !v.luonnos));
+/** Voimassa oleva jono. Jatkuvuus (Heikki 16.12.2026): kun voimassaoloaika päättyy eikä uutta jonoa ole vielä kirjattu,
+ *  viimeksi alkanut jono pysyy näkyvissä, ettei Toimituksen valinta katoa. Jonoa tarkastellaan viikoittain. */
+export function viikonValinnat(iso: string, luonnokset = luonnoksetNakyvissa()): ViikonValinta[] {
+  const sallitut = VIIKON_VALINTA.filter((v) => luonnokset || !v.luonnos);
+  const nyt = sallitut.filter((v) => voimassa(v, iso));
+  if (nyt.length) return nyt;
+  const alkaneet = sallitut.filter((v) => v.alku <= iso);
+  const viimeisin = alkaneet.reduce((m, v) => (v.alku > m ? v.alku : m), "");
+  return alkaneet.filter((v) => v.alku === viimeisin);
+}
 
 export const jatkoLahteelle = (slug: string | null | undefined, iso: string) =>
   (slug ? JATKOT.find((j) => j.lahto === slug && voimassa(j, iso)) : undefined) ?? null;

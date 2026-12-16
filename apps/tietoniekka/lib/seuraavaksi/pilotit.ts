@@ -1,4 +1,5 @@
-// SUOSITUKSET 1.2 — kolmen pilotin ehdokkaat palvelimella (Heikki 15.12.2026; sääntökirja 1.0 §1–4).
+// SUOSITUKSET 1.2 — ehdokkaat palvelimella (Heikki 15.12.2026; sääntökirja 1.0 §1–4). Laajennus kaikkiin kokoelmiin
+// 16.12.2026: muut kokoelmat yleisillä säännöillä (yleinen(), prioriteetit 1–5 alla), pilotit omillaan.
 // Paikat valintajärjestyksessä: pääsuositus (7) → Lisää aiheesta (8) → Toimituksen valinta (9) → Suosittu nyt (10).
 // Palvelin palauttaa kunkin paikan järjestetyt ehdokkaat; selain poistaa pelatut ja täyttää paikat yhteisellä
 // valintafunktiolla (valinta.ts). Saman näkymän aiemmat paikat rajataan selaimessa, joten sama peli voi olla usean paikan
@@ -27,15 +28,17 @@ import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import kunnat from "@/lib/kuntaliitos/kunnat.json";
 import { pelimuodonEhdokas } from "./hae";
 import { jatkoLahteelle, viikonValinnat } from "./toimitus";
-import { NAKYMAN_VERSIO, type Ehdokas, type PaaKysymys, type Pilotti12, type Suositukset } from "./tyypit";
+import { visaHref } from "@/lib/visaHref";
+import { visanKoti } from "@/lib/visanKokoelma";
+import { NAKYMAN_VERSIO, type Ehdokas, type PaaKysymys, type Pilotti12, type Ryhma12, type Seuraavat, type Suositukset } from "./tyypit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Sb = SupabaseClient<any, any, any>;
 
-const SEL = "id, slug, custom_slug, title, display_title, collection, category, subcollection, paikkakunnat, section_tags, hero_image, hero_focal_x, hero_focal_y, game_mode, target_age, question_count, kausi, suosio_90pv";
+const SEL = "id, slug, custom_slug, title, display_title, collection, category, genre, subcollection, paikkakunnat, section_tags, hero_image, hero_focal_x, hero_focal_y, game_mode, target_age, question_count, kausi, suosio_90pv";
 type Rivi = {
   id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null;
-  collection: string | null; category: string | null; subcollection: string | null; paikkakunnat: string[] | null;
+  collection: string | null; category: string | null; genre: string | null; subcollection: string | null; paikkakunnat: string[] | null;
   section_tags: string[] | null; hero_image: string | null; hero_focal_x: number | null; hero_focal_y: number | null;
   game_mode: string | null; target_age: string | null; question_count: number | null; kausi: string | null; suosio_90pv: number | null;
 };
@@ -43,13 +46,25 @@ type Rivi = {
 export type Lahde12 = {
   id: string; slug: string | null; collection: string | null; category: string | null; subcollection: string | null;
   paikkakunnat: string[] | null; section_tags: string[] | null; target_age?: string | null;
+  genre?: string | null;
+  /** Kotikokoelma (visanKoti.key) ja sen sivu: mittaus kokoelmittain ja "Valitse toinen aihe". */
+  koti: string;
+  kotiHub: string;
+  /** Urheilun ja henkilöiden nykyiset erityissäännöt (lib/seuraavaksi/hae.ts): p1 lähin sama, p2 toinen pelimuoto, p3 tänään. */
+  seuraavat?: Seuraavat | null;
   /** Vain esikatselu (?sk_pvm=): päivä, jonka mukaan kausi ja toimituksen jono valitaan. */
   testipaiva?: string | null;
 };
 
 const LAPSET = new Set(["4-7", "8-12"]);
 
-/** Pilotin rajaus: ainoa paikka, joka päättää, saako visa uuden tulosnäkymän. */
+/** Kuka saa uuden tulosnäkymän (Heikki 16.12.2026): kaikki tavalliset tietovisat; lasten visat eivät (oma näkymä). */
+export function suositusRyhma(l: Pick<Lahde12, "collection" | "category" | "slug" | "target_age">): Ryhma12 | null {
+  if (l.target_age && LAPSET.has(l.target_age)) return null;
+  return pilotti12(l) ?? "yleinen";
+}
+
+/** Pilotin rajaus: pilottikokoelmien omat säännöt (sääntöjen optimointi jatkuu näissä). */
 export function pilotti12(l: Pick<Lahde12, "collection" | "category" | "slug" | "target_age">): Pilotti12 | null {
   if (l.target_age && LAPSET.has(l.target_age)) return null;
   if (l.collection === "juhlat") return "juhlat";
@@ -90,7 +105,7 @@ function visaKortti(r: Rivi, merkki: string, porras: string, kuvaton: string, hK
   const kuva = k.kuva ?? hKuvat.get(r.id) ?? null;
   return {
     tyyppi: "visa", id: r.id, nimi: visanNimi(r), href: visaTaiHenkiloHref(r, henkilot), kuva, kuvaPos: k.kuva ? k.kuvaPos : "50% 22%",
-    merkki, kuvaton, porras: porras.slice(0, 60), pituus: r.question_count ?? undefined,
+    merkki, kuvaton, porras: porras.slice(0, 60), pituus: r.question_count ?? undefined, visaPolku: visaHref(r),
   };
 }
 
@@ -151,16 +166,18 @@ function rajanaapurit(nimi: string): Set<string> {
 type Listat = { paa: Ehdokas[]; lisaa: Ehdokas[]; valinta: { href: string; teksti: string } | null };
 
 export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | null> {
-  const pilotti = pilotti12(l);
+  const pilotti = suositusRyhma(l);
   if (!pilotti) return null;
   const iso = l.testipaiva ?? helsinginPaiva().iso;
   const ajankohtainen = ajankohtaisuus(iso);
   const jatko = jatkoLahteelle(l.slug, iso);
   const viikko = viikonValinnat(iso);
 
-  const kokoelma = pilotti === "kaupungit" ? null : pilotti;
-  const [{ data: omat }, { data: kaupunki }, { data: toim }, suosio] = await Promise.all([
-    kokoelma ? sb.from("quiz_cards" as never).select(SEL).eq("collection", kokoelma).limit(400) : Promise.resolve({ data: [] }),
+  const kokoelma = pilotti === "kaupungit" ? null : pilotti === "yleinen" ? l.collection : pilotti;
+  const [{ data: omat }, { data: nost }, { data: kaupunki }, { data: toim }, suosio] = await Promise.all([
+    kokoelma ? sb.from("quiz_cards" as never).select(SEL).eq("collection", kokoelma).limit(800) : Promise.resolve({ data: [] }),
+    /* Nostalgia on tagikokoelma (useasta kannan kokoelmasta). */
+    pilotti === "yleinen" && l.koti === "nostalgia" ? sb.from("quiz_cards" as never).select(SEL).contains("section_tags", ["nostalgia"]).limit(400) : Promise.resolve({ data: [] }),
     pilotti === "kaupungit" ? sb.from("quiz_cards" as never).select(SEL).not("paikkakunnat", "is", null).limit(800) : Promise.resolve({ data: [] }),
     viikko.length ? sb.from("quiz_cards" as never).select(SEL).in("slug", viikko.map((v) => v.slug)) : Promise.resolve({ data: [] }),
     sb.rpc("suositut_nyt" as never, { p_n: 20 } as never),
@@ -173,7 +190,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   ]);
 
   const kaikki = new Map<string, Rivi>();
-  for (const r of [...(omat ?? []), ...(kaupunki ?? []), ...(toim ?? []), ...(sRivit ?? []), ...(jRivit ?? [])] as Rivi[]) kaikki.set(r.id, r);
+  for (const r of [...(omat ?? []), ...(nost ?? []), ...(kaupunki ?? []), ...(toim ?? []), ...(sRivit ?? []), ...(jRivit ?? [])] as Rivi[]) kaikki.set(r.id, r);
   const ok = (r: Rivi | undefined): r is Rivi => !!r && r.id !== l.id && kelpaa(r) && ajankohtainen(r);
   const slugilla = new Map([...kaikki.values()].map((r) => [r.slug ?? "", r]));
 
@@ -195,21 +212,25 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
     return ok(r) ? [kortti(r, "Lisää aiheesta", `lisaa.toimitus:${jatko!.syy}`, "Lisää aiheesta")] : [];
   });
 
+  /* Saman aiheen Kumpi? (toinen pelimuoto, §1). Urheilun ja henkilöiden p2 sisältää sen jo. */
+  const k0 = l.seuraavat ? null : visanKumpi({ slug: l.slug, collection: l.collection, category: l.category, genre: l.genre ?? null, section_tags: l.section_tags, koti: l.koti, henkilo: null });
+  const kumpi: Ehdokas | null = k0 ? { ...k0, merkki: "Lisää aiheesta", pelattuAvain: `kumpi:${k0.href.split("/").pop()}`, porras: `lisaa.kumpi:${k0.id}`.slice(0, 60) } : null;
+
   const listat: Listat =
     pilotti === "juhlat" ? juhlat(l, (omat ?? []) as Rivi[], ok, kortti)
     : pilotti === "luonto" ? luonto(l, (omat ?? []) as Rivi[], ok, kortti)
-    : kaupungit(l, (kaupunki ?? []) as Rivi[], ok, kortti);
+    : pilotti === "kaupungit" ? kaupungit(l, (kaupunki ?? []) as Rivi[], ok, kortti)
+    : yleinen(l, [...((omat ?? []) as Rivi[]), ...((nost ?? []) as Rivi[])], ok, kortti, kumpi);
 
   const paa = [...jatkoPaa.map((r) => kortti(r, "", `paa.toimitus:${jatko!.syy}`, "")), ...listat.paa];
-  const lisaa = [...jatkoLisaa, ...listat.lisaa];
-  /* Saman aiheen Kumpi? Lisää aiheesta -paikan loppuun (toinen pelimuoto käy, §1). */
-  const kumpi = visanKumpi({ slug: l.slug, collection: l.collection, category: l.category, genre: null, section_tags: l.section_tags, koti: l.collection ?? "", henkilo: null });
-  if (kumpi) lisaa.push({ ...kumpi, merkki: "Lisää aiheesta", pelattuAvain: `kumpi:${kumpi.href.split("/").pop()}`, porras: `lisaa.kumpi:${kumpi.id}`.slice(0, 60) });
+  /* Lisää aiheesta -paikan merkki on aina "Lisää aiheesta" (lähiseutu omana). */
+  const lisaa = [...jatkoLisaa, ...listat.lisaa].map((e) => (e.merkki === "Lähiseutu" ? e : { ...e, merkki: "Lisää aiheesta" }));
+  if (kumpi && pilotti !== "yleinen") lisaa.push(kumpi);
 
   /* Pääkortin ensimmäinen kysymys: enintään 10 ensimmäiselle visaehdokkaalle. */
   const paaVisat = paa.filter((e) => e.tyyppi === "visa").slice(0, 10).map((e) => e.id);
   if (paaVisat.length) {
-    const { data: qs } = await sb.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true });
+    const { data: qs } = await sb.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000);
     const visoittain = new Map<string, Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>>();
     for (const q of (qs ?? []) as Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>) {
       visoittain.set(q.quiz_id, [...(visoittain.get(q.quiz_id) ?? []), q]);
@@ -218,6 +239,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
       const k = visoittain.get(e.id);
       const pk = k ? paaKysymys(k) : null;
       if (pk) e.kysymys = pk;
+      if (k && !e.pituus) e.pituus = k.length;
     }
   }
 
@@ -228,11 +250,12 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   });
   const suosittu = suositut.flatMap((s): Ehdokas[] => {
     const r = kaikki.get(s.quiz_id);
-    return r && kelpaa(r) && ajankohtainen(r) && r.id !== l.id ? [kortti(r, "Pelatuimpia nyt", `suosittu:${s.pelit}pk/${s.pelaajat}pl`, "Pelatuimpia nyt")] : [];
+    return r && kelpaa(r) && ajankohtainen(r) && r.id !== l.id ? [kortti(r, "Suosittu nyt", `suosittu:${s.pelit}pk/${s.pelaajat}pl`, "Suosittu nyt")] : [];
   });
 
   return {
     pilotti,
+    kokoelma: l.koti,
     versio: NAKYMAN_VERSIO,
     paa,
     lisaa,
@@ -318,5 +341,47 @@ function kaupungit(l: Lahde12, rivit: Rivi[], ok: Ok, kortti: Kortti): Listat {
       ...erikois.map((r) => kortti(r, "Lisää aiheesta", `lisaa.paikallinen-erikoisaihe:${r.slug}`, kaupunki.name)),
     ],
     valinta,
+  };
+}
+
+/* ── Yleiset säännöt kaikille muille kokoelmille (Heikki 16.12.2026) ────────────────────────────────────────────────
+   Prioriteetti: 1 sama aihe ja sama pelimuoto → 2 lähin aihe samasta kokoelmasta ja pelimuodosta → 3 sama aihe toisessa
+   pelimuodossa → 4 muu relevantti pelaamaton sisältö (Toimituksen valinta, Suosittu nyt; ne voivat tulla kokoelman ulkopuolelta)
+   → 5 ohjaus kokoelman muihin vaihtoehtoihin ("Valitse toinen aihe").
+   Aihe = yhteiset osiotagit (suomipop, komedia, valioliigan-seurat …), genre, alakokoelma ja paikkakunta. Urheilun ja
+   henkilöiden nykyiset erityissäännöt (hae.ts: saman seuran, lajin tai alan sisältö ensin) ovat prioriteettien 1 ja 3 alku.
+   Pääkortti: visa (kysymyksellä, jos sopiva löytyy); jos visaa ei ole, saman aiheen peli; viimeisenä kokoelman valinta. */
+const YLEISET_TAGIT = new Set(["nostalgia", "ympari-vuoden", "historian-teemat"]);
+
+function aihepisteet(l: Lahde12, r: Rivi): number {
+  const tagit = new Set((l.section_tags ?? []).filter((t) => !YLEISET_TAGIT.has(t) && t !== l.koti));
+  let p = 0;
+  for (const t of r.section_tags ?? []) if (tagit.has(t)) p += 3;
+  if (l.genre && r.genre === l.genre) p += 3;
+  if (l.subcollection && r.subcollection === l.subcollection) p += 2;
+  if ((l.paikkakunnat ?? []).some((k) => (r.paikkakunnat ?? []).includes(k))) p += 2;
+  if (l.category && r.category === l.category && l.category !== l.collection) p += 1;
+  return p;
+}
+
+function yleinen(l: Lahde12, rivit: Rivi[], ok: Ok, kortti: Kortti, kumpi: Ehdokas | null): Listat {
+  const sk = l.seuraavat ?? null;
+  const samaKoti = [...new Map(rivit.map((r) => [r.id, r])).values()]
+    .filter((r) => visanKoti(r).key === l.koti).filter(ok)
+    .map((r) => ({ r, p: aihepisteet(l, r) }))
+    .sort((a, b) => b.p - a.p || (b.r.suosio_90pv ?? 0) - (a.r.suosio_90pv ?? 0));
+  const samaAihe = samaKoti.filter((x) => x.p >= 3).map((x) => kortti(x.r, "", `paa.sama-aihe:${x.p}`, ""));
+  const lahin = samaKoti.filter((x) => x.p < 3).map((x) => kortti(x.r, "", `paa.lahin-aihe:${x.p}`, ""));
+  /* 3: sama aihe toisessa pelimuodossa (urheilu ja henkilöt: p2 = lajin tai alan peli + Kumpi?; muut: Kumpi? ja kokoelman pelit). */
+  const pelit = PELIMUODOT.filter((p) => p.tila === "pelattava" && p.serves.includes(l.koti) && !p.href.startsWith("/visa/"))
+    .map((p) => peliKortti(p.href, "Lisää aiheesta", `lisaa.kokoelman-peli:${p.slug}`)).filter((e): e is Ehdokas => !!e);
+  /* Saman aiheen toinen pelimuoto (3) ennen saman aiheen visoja; kokoelman yleiset pelit (esim. Kumpi? Harry Potter
+     elokuvissa) vasta niiden jälkeen (4–5), koska ne eivät ole samaa aihetta. */
+  const toinenMuoto = [...(sk?.p2 ?? []), ...(kumpi ? [kumpi] : [])];
+  const p1 = (sk?.p1 ?? []).filter((e) => e.tyyppi === "visa");
+  return {
+    paa: [...p1, ...samaAihe, ...lahin, ...toinenMuoto.filter((e) => e.tyyppi === "peli"), ...pelit],
+    lisaa: [...toinenMuoto, ...(sk?.p1 ?? []).filter((e) => e.tyyppi === "peli"), ...samaAihe, ...pelit, ...(sk?.p3 ?? []), ...lahin],
+    valinta: { href: sk?.lajiLinkki.href ?? l.kotiHub, teksti: "Valitse toinen aihe" },
   };
 }

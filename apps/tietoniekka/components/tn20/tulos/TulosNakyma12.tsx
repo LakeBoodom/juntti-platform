@@ -88,10 +88,10 @@ export default function TulosNakyma12(p: {
           type="button"
           className="tn-tulos-vastaukset"
           onClick={(e) => p.avaaVastaukset(ensimmainenVaarin, e.currentTarget)}
-          aria-label={`Vastauksesi: ${p.right} oikein, ${vaarin} väärin${ohi ? `, ${ohi} ohitettu` : ""}. Näytä vastaukset`}
+          aria-label={`Vastauksesi: ${p.right} oikein, ${vaarin} väärin${ohi ? `, ${ohi} ohitettu` : ""}. Tarkista vastaukset`}
         >
           <span className="tn-tulos-vastaukset-yla">
-            <span className="tn-tulos-nayta">Näytä <span aria-hidden="true">▾</span></span>
+            <span className="tn-tulos-nayta">Tarkista vastaukset <span aria-hidden="true">▾</span></span>
           </span>
           {p.total > TIIVIS ? (
             <span className="sks-tiivis" aria-hidden="true">

@@ -1180,7 +1180,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
           <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: category }} />
           <main>
             {quiz.suositukset ? (
-              /* Suositukset 1.2 (pilotit Juhlat ja pyhät, Luonto, Suomen kaupungit): uusi tulosnäkymä. */
+              /* Suositukset 1.2: uusi tulosnäkymä kaikissa kokoelmissa (henkilöhaasteen pilotti omallaan). */
               <TulosNakyma12
                 right={right}
                 total={total}
@@ -1197,8 +1197,12 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                   onJaettu: (k) => markShared(k),
                 }}
                 pelaaUudelleen={vk ? null : restart}
-                kokoelma={quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
-                lisaLinkki={quiz.paketti ?? null}
+                /* Toissijainen linkki: henkilön sivu, laji (urheilu), kaupunki tai kokoelma. Kampanjanostot (visapaketit) eivät
+                   kuulu uuteen näkymään, koska ne kilpailevat suositusten kanssa (Heikki 16.12.2026). */
+                kokoelma={quiz.henkilo ? { href: quiz.henkilo.href, teksti: quiz.henkilo.nimi }
+                  : sk ? sk.lajiLinkki
+                  : quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
+                lisaLinkki={null}
                 suositukset={quiz.suositukset}
                 lahtoId={quiz.id}
               />

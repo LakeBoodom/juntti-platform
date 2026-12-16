@@ -43,6 +43,8 @@
   border: 1px solid #3a3120; border-radius: 18px; background: #1f1b14; color: var(--tt-ink, #f5f0e6);
 }
 .tn20 .sks-paa:focus-within { border-color: #5a4e36; }
+/* SEURAAVA VISA -otsake (Heikki 16.12.2026): pieni kultainen versaali, nimi ja määrä sen alla, kysymys pääelementtinä. */
+.tn20 .sks-otsake { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #e8a320; line-height: 1.2; }
 .tn20 .sks-yla { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--tt-soft, #cfc7b6); overflow-wrap: normal; word-break: normal; }
 .tn20 .sks-yla-pituus { font-weight: 600; color: var(--tt-muted, #a79e8c); white-space: nowrap; }
 /* Kortin suurin teksti: seuraavan visan 1. kysymys. KORTTISÄÄNTÖ: Barlow 700, sanat eivät katkea; koko mitattu
@@ -113,3 +115,8 @@
 }
 .tn20 .tng-suodatin[aria-pressed="true"] { border-color: #f87171; background: rgba(248, 113, 113, .14); }
 .tn20 .tng-suodatin:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+
+/* "Tarkista vastaukset" (Heikki 16.12.2026): teksti ei mahdu ruutujen viereen 320–390 px:ssä, joten se on oma rivinsä
+   ruutujen alla (ruudut pysyvät yhdellä rivillä 10 kysymyksellä). */
+.tn20 .sks-tulos .tn-tulos-vastaukset { flex-direction: column; align-items: stretch; gap: 10px; }
+.tn20 .sks-tulos .tn-tulos-vastaukset-yla { order: 2; }

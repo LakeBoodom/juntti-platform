@@ -762,6 +762,9 @@ export default async function Peli20({
     collection === "luonto" ? luontoImg(quiz.slug) :
     collection === "urheilu" ? urheiluImg(quiz.slug) :
     collection === "matkakohteet" ? maantietoImg(quiz.slug) :
+    /* Juhlat (Heikki 16.12.2026): visan oma juhlakuva. Kokoelman yhteinen tausta on halloween-kuva, joka näkyi
+       pelinäkymässä myös joulun visoissa. */
+    collection === "juhlat" ? quiz.hero_image ?? null :
     null;
 
   const genreLabel = (genreRes.data as { label: string } | null)?.label ?? null;
@@ -790,22 +793,24 @@ export default async function Peli20({
     /* Paikan 3 (Tänään) testipäivä vain esikatselussa ja paikallisesti: ?sk_pvm=2026-11-13. */
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
-  /* Suositukset 1.2 (Heikki 15.12.2026): pilotit Juhlat ja pyhät, Luonto ja Suomen kaupungit saavat uuden tulosnäkymän
-     (pääsuositus + täsmäsuositukset). Ei urheilu- tai henkilöpilotin eikä Nostalgian visoissa. Saman aiheen Kumpi? on
-     silloin Lisää aiheesta -ehdokas (lib/seuraavaksi/pilotit.ts). */
-  const suositukset = seuraavaksi || resolved.key === "nostalgia" ? null : await haeSuositukset(sb, {
-    id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
-    paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
-    testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
-  }).catch(() => null);
-  /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
+  /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): urheilun ja henkilöiden toisen pelimuodon ensimmäinen. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
-  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
+  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift({ ...kumpi, pelattuAvain: `kumpi:${kumpi.href.split("?")[0].split("/").pop()}` });
   /* Henkilöhaasteen pilotti (12.12.2026): tuloksen alla jatko saman henkilön muihin peleihin ja paluulinkki hänen sivulleen. */
   const haasteSlug = isPerson && celeb ? henkiloSlug(celeb.name) : null;
   const henkilohaaste = celeb && haasteSlug && onPilotissa(haasteSlug)
     ? { slug: haasteSlug, nimi: celeb.name, kuva: henkiloKuva(celeb.image_url), visaId: quiz.id, peleja: PILOTTI[haasteSlug].peleja }
     : null;
+  /* Suositukset 1.2 (Heikki 15.–16.12.2026): uusi tulosnäkymä (pääsuositus + täsmäsuositukset) kaikissa kokoelmissa.
+     Pilotit Juhlat ja pyhät, Luonto ja Suomen kaupungit omilla säännöillään, muut yleisillä (lib/seuraavaksi/pilotit.ts);
+     urheilun ja henkilöiden nykyiset erityissäännöt (seuraavaksi) ovat yleisten sääntöjen alku. Henkilöhaasteen pilotin
+     17 visaa säilyttävät oman tulosnäkymänsä (jatko saman henkilön peleihin). */
+  const suositukset = henkilohaaste ? null : await haeSuositukset(sb, {
+    id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
+    genre: quiz.genre, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
+    koti: resolved.key, kotiHub: resolved.hub, seuraavat: seuraavaksi,
+    testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
+  }).catch(() => null);
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
      Kannassa olevat kuvat ovat 330 px leveitä — liian pieniä 3:4-kortille — ja
      Wikimedia hyväksyy vain tietyt kokoportaat, joista 1280 on suurin toimiva.

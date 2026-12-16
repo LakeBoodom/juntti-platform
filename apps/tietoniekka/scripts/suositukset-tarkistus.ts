@@ -34,7 +34,10 @@ console.log("1. Toimituksen jono ja jatkot");
     ok(v.alku <= v.loppu, `voimassaolo järjestyksessä (${v.slug})`);
     ok(v.nimi.trim().length > 0 && v.syy.trim().length > 0, `nimi ja syy (${v.slug})`);
   }
-  ok(viikonValinnat("2026-12-21", true).length === 0, "jono päättyy (21.12. ei voimassa olevia)");
+  /* Jatkuvuus (Heikki 16.12.2026): voimassaolon päätyttyä viimeksi alkanut jono pysyy, kunnes uusi kirjataan. */
+  ok(viikonValinnat("2027-01-15", true).length > 0, "jono ei katoa voimassaolon päätyttyä");
+  ok(viikonValinnat("2027-01-15", true)[0]?.slug === VIIKON_VALINTA[0].slug, "ensimmäinen valinta pysyy ensimmäisenä");
+  ok(viikonValinnat("2020-01-01", true).length === 0, "ennen ensimmäistä jonoa ei valintaa");
   ok(viikonValinnat("2026-12-16", false).every((v) => !v.luonnos), "tuotannossa ei luonnoksia");
   const lahdot = JATKOT.map((j) => j.lahto);
   ok(new Set(lahdot).size === lahdot.length, "jatkoissa kukin lähtö kerran");
@@ -109,7 +112,7 @@ console.log("4. Kertakäyttöinen siirtymä");
   const nyt = Date.UTC(2026, 11, 16, 12);
   const s: Siirto = {
     id: "t1", kohde: "/visa/x", luotu: nyt,
-    mittaus: { nakymaId: "n", pilotti: "luonto", versio: "tulos-1.2", lahde: "l", paikka: 7, saanto: "s", tyyppi: "visa", monikysymys: true, uusinta: false },
+    mittaus: { nakymaId: "n", pilotti: "luonto", kokoelma: "luonto", versio: "tulos-1.2", lahde: "l", paikka: 7, saanto: "s", tyyppi: "visa", monikysymys: true, uusinta: false },
     vastaus: { quizId: "q", kysymysId: "k1", teksti: "Kuikka" },
   };
   const p = { polku: "/visa/x", urlTunnus: "t1", quizId: "q", kysymys1: "k1", vaihtoehdot: ["Metso", "Kuikka", "Teeri", "Pöllö"] };

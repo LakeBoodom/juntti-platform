@@ -34,6 +34,9 @@ const kohdeAvain = (e: Ehdokas) => e.pelattuAvain ?? e.id;
 /** Yksitehtäväiset pelit erotetaan päämittarissa (§6). Visa on monikysymyksinen, kun kysymyksiä on yli yksi. */
 const monikysymys = (e: Ehdokas) => (e.tyyppi === "visa" ? (e.pituus ?? 2) > 1 : e.pelattu?.tapa !== "mika-maa");
 
+/** Pääkortin osoite: visan oma polku (henkilövisa ei vie henkilösivulle, koska kysymys aloittaa visan). */
+const paaPolku = (e: Ehdokas) => (e.tyyppi === "visa" ? e.visaPolku ?? e.href : e.href);
+
 /** /visa/x → /visa/x?aloita=1&k=…&sk=… (olemassa olevat parametrit säilyvät). */
 function aloitusHref(href: string, kysymysId: string | null, sk: string | null): string {
   try {
@@ -133,7 +136,7 @@ const SYY: Record<string, string> = {
 
 function mittaus(p: Yhteiset, v: Valittu): SkMittaus12 {
   return {
-    nakymaId: p.nakymaId, pilotti: p.d.pilotti, versio: p.d.versio, lahde: p.d.lahde, paikka: v.paikka,
+    nakymaId: p.nakymaId, pilotti: p.d.pilotti, kokoelma: p.d.kokoelma, versio: p.d.versio, lahde: p.d.lahde, paikka: v.paikka,
     saanto: `${v.e.porras.slice(0, 56)}|${SYY[v.syy] ?? "?"}`, tyyppi: v.e.tyyppi, monikysymys: monikysymys(v.e), uusinta: false,
   };
 }
@@ -141,11 +144,16 @@ function mittaus(p: Yhteiset, v: Valittu): SkMittaus12 {
 /** Jatko suositukseen: kertakäyttöinen siirtymä + klikkaus + ohituskokeilu. Palauttaa siirtymän tunnisteen. */
 function jatka(p: Yhteiset, v: Valittu, nahdyt: Set<string>, vastaus?: { kysymysId: string; teksti: string }): string | null {
   const m = mittaus(p, v);
+  /* Nopea vastaaja (Heikki 16.12.2026): kortti, jota klikattiin ennen sekunnin näyttörajaa, kirjataan ensin nähdyksi. */
+  if (!nahdyt.has(kohdeAvain(v.e))) {
+    nahdyt.add(kohdeAvain(v.e));
+    kirjaa12("naytto", m, kohdeAvain(v.e));
+  }
   let uusinta = false;
   try { uusinta = onPelattu(v.e, lueHistoria()); } catch { /* ei historiaa */ }
   m.uusinta = uusinta;
   const id = luoSiirto({
-    kohde: polkuHrefista(v.e.href),
+    kohde: polkuHrefista(vastaus || v.paikka === PAIKKA.paa ? paaPolku(v.e) : v.e.href),
     mittaus: m,
     vastaus: vastaus ? { quizId: v.e.id, kysymysId: vastaus.kysymysId, teksti: vastaus.teksti } : undefined,
   });
@@ -179,7 +187,9 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
   }
 
   const e = v.e;
-  const k = e.kysymys && e.href.startsWith("/visa/") ? e.kysymys : null;
+  const polku = paaPolku(e);
+  const k = e.kysymys && polku.startsWith("/visa/") ? e.kysymys : null;
+  const otsake = e.tyyppi === "visa" ? "Seuraava visa" : "Seuraava peli";
   const pituus = e.pituus ? `${e.pituus} kysymystä` : null;
   const yla = (
     <p className="sks-yla">
@@ -192,6 +202,7 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
   if (!k) {
     return (
       <section className="sks-paa" aria-labelledby="sks-paa-h" data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+        <p className="sks-otsake">{otsake}</p>
         {e.kuva ? (
           <span className="sks-paa-kuva">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -199,13 +210,13 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
           </span>
         ) : null}
         <h2 id="sks-paa-h" className="sks-paa-nimi">{katko(e.nimi)}</h2>
-        {pituus ? <p className="sks-yla"><span className="sks-yla-pituus">{pituus}</span></p> : null}
+        {pituus && e.tyyppi === "visa" ? <p className="sks-yla"><span className="sks-yla-pituus">{pituus}</span></p> : null}
         <a
           className="sks-aloita tn-cta-lime"
-          href={e.href.startsWith("/visa/") ? `${e.href}${e.href.includes("?") ? "&" : "?"}aloita=1` : e.href}
+          href={polku.startsWith("/visa/") ? `${polku}${polku.includes("?") ? "&" : "?"}aloita=1` : polku}
           onClick={() => { jatka(p, v, nahdyt.current); }}
         >
-          Aloita visa
+          {e.tyyppi === "visa" ? "Aloita visa" : "Pelaa"}
         </a>
       </section>
     );
@@ -218,7 +229,7 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
     setValittu(i);
     let sk: string | null = null;
     try { sk = jatka(p, v, nahdyt.current, { kysymysId: k.id, teksti: k.vaihtoehdot[i] }); } catch { /* jatketaan ilman siirtymää */ }
-    window.location.assign(aloitusHref(e.href, k.id, sk));
+    window.location.assign(aloitusHref(polku, k.id, sk));
   };
   const nappain = (ev: KeyboardEvent<HTMLElement>) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
@@ -230,6 +241,7 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
 
   return (
     <section className="sks-paa" aria-labelledby="sks-paa-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+      <p className="sks-otsake">Seuraava visa</p>
       {yla}
       <h2 id="sks-paa-h" className="sks-kysymys">{k.teksti}</h2>
       <p className="sks-ohje" id="sks-paa-ohje">Valitse vastaus ja aloita visa</p>
@@ -271,7 +283,7 @@ export function MuutSuositukset({ p, nahdyt }: { p: Yhteiset; nahdyt: React.Muta
         {muut.map((v) => (
           <RiviLinkki
             key={v.e.id}
-            k={{ ...v.e, cta: v.paikka === PAIKKA.toimitus ? "Pelaa visa" : undefined }}
+            k={v.e}
             data={{ "data-sk-paikka": String(v.paikka), "data-sk-tyyppi": v.e.tyyppi, "data-sk-kohde": kohdeAvain(v.e) }}
           />
         ))}
@@ -288,7 +300,7 @@ export function useSuositusMittaus(juuri: React.RefObject<HTMLElement | null>, p
     kirjattu.current = true;
     const moni = p.valitut.some((v) => monikysymys(v.e));
     kirjaa12("tulos", {
-      nakymaId: p.nakymaId, pilotti: p.d.pilotti, versio: p.d.versio, lahde: p.d.lahde, paikka: 0,
+      nakymaId: p.nakymaId, pilotti: p.d.pilotti, kokoelma: p.d.kokoelma, versio: p.d.versio, lahde: p.d.lahde, paikka: 0,
       saanto: p.valitut.map((v) => v.paikka).join(",") || "tyhja", tyyppi: "visa", monikysymys: moni, uusinta: null,
     }, "-");
   }, [p]);

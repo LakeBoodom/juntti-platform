@@ -30,6 +30,9 @@ export type Ehdokas = {
   pituus?: number;
   /** Pääsuositus (Suositukset 1.2): visan ensimmäinen kysymys ja vaihtoehdot pelin järjestyksessä. Ei oikeaa vastausta. */
   kysymys?: PaaKysymys;
+  /** Visan oma polku (/visa/<slug>), kun kortin linkki vie muualle (henkilövisa → henkilösivu). Pääkortin kysymys
+   *  aloittaa visan tästä osoitteesta. */
+  visaPolku?: string;
   /** Toimituksen valinta: 1–2 käsin kirjoitettua virkettä. */
   teksti?: string;
 };
@@ -42,6 +45,8 @@ export type PaaKysymys = { id: string; teksti: string; vaihtoehdot: string[] };
 export type Pilotti = "urheilu" | "henkilot";
 /** Suositukset 1.2 (Heikki 15.12.2026): kolme uutta pilottia uudella tulosnäkymällä. */
 export type Pilotti12 = "juhlat" | "luonto" | "kaupungit";
+/** Laajennus kaikkiin kokoelmiin (Heikki 16.12.2026): muut kokoelmat yleisillä säännöillä, pilotit omillaan. */
+export type Ryhma12 = Pilotti12 | "yleinen";
 
 export type Seuraavat = {
   pilotti: Pilotti;
@@ -60,7 +65,9 @@ export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10 } as const;
 export const NAKYMAN_VERSIO = "tulos-1.2";
 
 export type Suositukset = {
-  pilotti: Pilotti12;
+  pilotti: Ryhma12;
+  /** Lähdevisan kotikokoelma (visanKoti.key), mittaus kokoelmittain. */
+  kokoelma: string;
   versio: typeof NAKYMAN_VERSIO;
   paa: Ehdokas[];
   lisaa: Ehdokas[];

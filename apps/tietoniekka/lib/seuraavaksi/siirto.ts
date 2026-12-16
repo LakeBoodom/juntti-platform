@@ -7,14 +7,16 @@
 // (kulutaSiirto): päivitys, paluu tai tuplanapautus ei kirjaa vastausta tai aloitusta uudelleen. Tieto kelpaa 10 minuuttia,
 // vain samalle polulle ja vastauksen kanssa vain, kun osoitteen ?sk= vastaa tunnistetta. Muuten visa avautuu tavallisesti.
 // Pelihistoriaa ei lähetetä minnekään. Mittausvirhe ei koskaan estä jatkamista (kaikki try/catchissa).
-import type { Pilotti12 } from "./tyypit";
+import type { Ryhma12 } from "./tyypit";
 
 const AVAIN = "tn_sk_siirto";
 export const SIIRRON_IKA_MS = 10 * 60 * 1000;
 
 export type SkMittaus12 = {
   nakymaId: string;
-  pilotti: Pilotti12;
+  pilotti: Ryhma12;
+  /** Lähdevisan kotikokoelma (visanKoti), mittaus kokoelmittain (Heikki 16.12.2026). */
+  kokoelma: string;
   versio: string;
   /** Lähdevisan slug. */
   lahde: string;
@@ -99,11 +101,43 @@ export function kulutaSiirto(p: { quizId: string | null; kysymys1: string | null
 
 export type Tapahtuma12 = "naytto" | "klikkaus" | "tulos" | "aloitus" | "toinen" | "valmis";
 
+/** Testiliikenne (Heikki 16.12.2026): esikatselu, localhost, automaatioselain, testi-istunto tai tn_testi (myös ?testi=1).
+ *  Kirjataan testi = true, ja raporttinäkymät rajaavat sen pois. */
+export function onTestiliikenne(): boolean {
+  try {
+    const h = window.location.hostname;
+    if (h !== "tietoniekka.fi" && h !== "www.tietoniekka.fi") return true;
+    if (navigator.webdriver) return true;
+    if (new URLSearchParams(window.location.search).get("testi") === "1") window.localStorage.setItem("tn_testi", "1");
+    if (window.localStorage.getItem("tn_testi") === "1") return true;
+    return (window.localStorage.getItem("tn_session_id") ?? "").startsWith("testi");
+  } catch {
+    return false;
+  }
+}
+
+/** Vierailu: satunnainen tunniste, joka vaihtuu 30 minuutin tauon jälkeen (localStorage tn_vierailu). `uusiVisa` = tämä on
+ *  vierailun seuraava loppuun pelattu visa (tulos-tapahtuma): palauttaa järjestysnumeron. Ei henkilötietoa. */
+const VIERAILU = "tn_vierailu";
+const VIERAILUN_TAUKO = 30 * 60 * 1000;
+export function vierailu(uusiVisa = false, nyt = Date.now()): { id: string; n: number } | null {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(VIERAILU) ?? "null") as { id: string; viim: number; n: number } | null;
+    const tuore = v && typeof v.id === "string" && nyt - v.viim < VIERAILUN_TAUKO && nyt >= v.viim - 60_000;
+    const uusi = { id: tuore ? v!.id : uusiTunnus(), viim: nyt, n: (tuore ? v!.n : 0) + (uusiVisa ? 1 : 0) };
+    window.localStorage.setItem(VIERAILU, JSON.stringify(uusi));
+    return { id: uusi.id, n: uusi.n };
+  } catch {
+    return null;
+  }
+}
+
 export function kirjaa12(tapahtuma: Tapahtuma12, m: Omit<SkMittaus12, "monikysymys" | "uusinta"> & { monikysymys?: boolean | null; uusinta?: boolean | null }, kohde: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return;
   try {
+    const v = vierailu(tapahtuma === "tulos");
     void fetch(`${url}/rest/v1/seuraavaksi_tapahtumat`, {
       method: "POST",
       keepalive: true,
@@ -122,6 +156,10 @@ export function kirjaa12(tapahtuma: Tapahtuma12, m: Omit<SkMittaus12, "monikysym
         nakyma_id: m.nakymaId,
         monikysymys: m.monikysymys ?? null,
         uusinta: m.uusinta ?? null,
+        kokoelma: (m.kokoelma ?? "").slice(0, 40) || null,
+        vierailu_id: v?.id ?? null,
+        vierailun_visa: tapahtuma === "tulos" && v && v.n >= 1 ? Math.min(v.n, 500) : null,
+        testi: onTestiliikenne(),
       }),
     }).catch(() => {});
   } catch {
