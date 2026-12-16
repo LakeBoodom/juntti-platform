@@ -884,6 +884,9 @@ export default async function Peli20({
     hubHref: resolved.hub,
     bgImg: topicImg ?? resolved.bg,
     topicImg,
+    /* Henkilövisan kysymysnäkymään henkilön oma kuva, ei kokoelman kollaasia (Heikki 16.12.2026). Oma kopio
+       henkiloKuva()-apurilla (UI-sääntö 8); jos kopiota ei ole, ei kuvaa. Kasvot ovat kuvan yläosassa. */
+    ...(isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 15%" } : {}),
     hero,
     accent,
     isSankari,
