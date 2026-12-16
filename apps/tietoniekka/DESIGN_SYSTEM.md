@@ -27,6 +27,25 @@ Tila "Tulossa" (ei pelattavissa) on metarivi, ei kehote.
 Kortin oma metaluokka (esim. `.tnk-cardmeta`, `.tnh-quiz-meta`) saa määrittää vain asettelun
 (flex, gap); typografia tulee `.tn-card-meta`:sta.
 
+## Tietovisan tulosnäkymä 1.2 ja suositukset (Heikki 15.–16.12.2026)
+
+Komponentit: `components/tn20/tulos/TulosNakyma12.tsx` (tulos, vastaukset, toiminnot) ja
+`components/tn20/suositukset/Suositukset.tsx` (+ `suositukset.css`). Suosittelu: `lib/seuraavaksi/pilotit.ts`,
+toimituksellinen ohjaus `lib/seuraavaksi/toimitus.ts`, mittaus `lib/seuraavaksi/siirto.ts`. Mittarit ja jatkokehitys:
+`docs/SUOSITUKSET_1_2.md`. Tarkistus: `scripts/suositukset-tarkistus.ts`.
+
+- **Käyttö:** kaikki tavalliset tietovisat (`/visa/…`). Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa.
+  Muut pelimuodot pitävät oman tulosnäkymänsä (`PeliTulos` ym.); niiden sovitus on erillinen toimeksianto.
+- **Järjestys:** tulos (x/y) → "Tarkista vastaukset" (kiinni) → toiminnot (Pelaa uudelleen, Jaa visa, oma linkki:
+  henkilö, laji, kaupunki tai kokoelma) → pääsuositus → Pelaa seuraavaksi (Lisää aiheesta, Toimituksen valinta, Suosittu nyt).
+  Sama periaate kuin Pelikehyksen K4: omat linkit ennen muita, mutta pääsuositus on ensisijainen jatkotoiminto.
+- **Pääsuositus:** kultainen versaaliotsake "Seuraava visa" (`.sks-otsake`, 12 px) → visan nimi ja kysymysmäärä → visan
+  ensimmäinen kysymys vastausvaihtoehtoineen. Vastaus aloittaa visan suoraan (`?aloita=1&k=…`). Jos sopivaa visaa ei ole,
+  otsake "Seuraava peli" ja Pelaa-nappi (lime). Vaihtoehdot kahteen sarakkeeseen vain ≥ 380 px ja kun jokainen sana ≤ 15 merkkiä.
+- **Alemmat kortit:** jaettu `SeuraavaksiRivi`-kortti, merkki (Lisää aiheesta / Toimituksen valinta / Suosittu nyt) ja
+  kehote "Pelaa →" kaikissa. Toimituksen valinnalla oma käsin kirjoitettu teksti. Korttia ei näytetä, jos sisältöä ei ole.
+- **Ei kampanjanostoja** (visapaketit, juhlanostot) tuloksen alla: ne kilpailevat suositusten kanssa.
+
 ## Tekstikoot (mobiili)
 
 - Badget, chipit ja versaalimerkinnät ≥ 11 px. Kaikki muu teksti ≥ 12 px. Kontrollit (suodattimet) ≥ 12 px.

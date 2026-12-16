@@ -134,8 +134,13 @@ const SYY: Record<string, string> = {
   "kaikki-pelattu-ensimmainen": "kp",
 };
 
+/** Polku, johon suositus vie (pääkortti: visan oma polku). */
+const kohteenPolku = (v: Valittu) => polkuHrefista(v.paikka === PAIKKA.paa ? paaPolku(v.e) : v.e.href);
+
 function mittaus(p: Yhteiset, v: Valittu): SkMittaus12 {
+  const polku = kohteenPolku(v);
   return {
+    mitattava: polku.startsWith("/visa/"), kohdePolku: polku.split("/")[1] || "-",
     nakymaId: p.nakymaId, pilotti: p.d.pilotti, kokoelma: p.d.kokoelma, versio: p.d.versio, lahde: p.d.lahde, paikka: v.paikka,
     saanto: `${v.e.porras.slice(0, 56)}|${SYY[v.syy] ?? "?"}`, tyyppi: v.e.tyyppi, monikysymys: monikysymys(v.e), uusinta: false,
   };
@@ -153,7 +158,7 @@ function jatka(p: Yhteiset, v: Valittu, nahdyt: Set<string>, vastaus?: { kysymys
   try { uusinta = onPelattu(v.e, lueHistoria()); } catch { /* ei historiaa */ }
   m.uusinta = uusinta;
   const id = luoSiirto({
-    kohde: polkuHrefista(vastaus || v.paikka === PAIKKA.paa ? paaPolku(v.e) : v.e.href),
+    kohde: vastaus ? polkuHrefista(paaPolku(v.e)) : kohteenPolku(v),
     mittaus: m,
     vastaus: vastaus ? { quizId: v.e.id, kysymysId: vastaus.kysymysId, teksti: vastaus.teksti } : undefined,
   });

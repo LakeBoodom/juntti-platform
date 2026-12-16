@@ -68,6 +68,9 @@ export type ViikonValinta = {
   /** Voimassa Suomen ajassa, mukaan lukien. */
   alku: string;
   loppu: string;
+  /** Heikki 16.12.2026: ajaton valinta voi jatkaa voimassaolon päätyttyä (kunnes uusi jono kirjataan),
+   *  kausi poistuu loppupäivän jälkeen. Pakollinen, jotta jokaisen uuden valinnan kohdalla päätetään. */
+  laji: "ajaton" | "kausi";
   /** Valinnan syy (mittaus ja maanantaikatsaus). */
   syy: string;
   /** Teksti odottaa Heikin hyväksyntää: vain esikatselussa. */
@@ -82,6 +85,7 @@ export const VIIKON_VALINTA: ViikonValinta[] = [
     teksti: "Muistatko K-kaupan Väiskin? Entä mitä kävit eilen ostamassa?",
     alku: "2026-12-14",
     loppu: "2026-12-20",
+    laji: "ajaton",
     syy: "toimeksianto-1.2-ensimmainen",
   },
   /* B ja C: Heikki hyväksyi tekstit 16.12.2026. Väitteet tarkistettu visoista. */
@@ -91,6 +95,7 @@ export const VIIKON_VALINTA: ViikonValinta[] = [
     teksti: "Mitä pienet lapset lähettävät joulupukille kirjeidensä mukana?",
     alku: "2026-12-14",
     loppu: "2026-12-20",
+    laji: "kausi",
     syy: "joulusesonki",
   },
   {
@@ -99,6 +104,8 @@ export const VIIKON_VALINTA: ViikonValinta[] = [
     teksti: "Revontulten aikaan voi kuulla rätinää. Tiedätkö, kuinka korkealla se syntyy?",
     alku: "2026-12-14",
     loppu: "2026-12-20",
+    /* Pimeän ajan valinta: kausi (Claude 16.12.2026, Heikki voi vaihtaa ajattomaksi). */
+    laji: "kausi",
     syy: "pimea-aika",
   },
 ];
@@ -111,12 +118,13 @@ export const voimassa = (k: { alku?: string; loppu?: string }, iso: string) =>
 export const luonnoksetNakyvissa = () => process.env.VERCEL_ENV !== "production";
 
 /** Voimassa oleva jono. Jatkuvuus (Heikki 16.12.2026): kun voimassaoloaika päättyy eikä uutta jonoa ole vielä kirjattu,
- *  viimeksi alkanut jono pysyy näkyvissä, ettei Toimituksen valinta katoa. Jonoa tarkastellaan viikoittain. */
+ *  viimeksi alkaneen jonon AJATTOMAT valinnat pysyvät näkyvissä, ettei Toimituksen valinta katoa. Kausivalinnat
+ *  poistuvat loppupäivän jälkeen. Jonoa tarkastellaan viikoittain. */
 export function viikonValinnat(iso: string, luonnokset = luonnoksetNakyvissa()): ViikonValinta[] {
   const sallitut = VIIKON_VALINTA.filter((v) => luonnokset || !v.luonnos);
   const nyt = sallitut.filter((v) => voimassa(v, iso));
   if (nyt.length) return nyt;
-  const alkaneet = sallitut.filter((v) => v.alku <= iso);
+  const alkaneet = sallitut.filter((v) => v.laji === "ajaton" && v.alku <= iso);
   const viimeisin = alkaneet.reduce((m, v) => (v.alku > m ? v.alku : m), "");
   return alkaneet.filter((v) => v.alku === viimeisin);
 }

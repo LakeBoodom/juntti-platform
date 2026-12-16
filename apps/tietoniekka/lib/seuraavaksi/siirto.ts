@@ -26,6 +26,11 @@ export type SkMittaus12 = {
   tyyppi: "visa" | "peli";
   monikysymys: boolean;
   uusinta: boolean;
+  /** Kattavuus (Heikki 16.12.2026): voiko kohteen aloituksen ja toisen vastauksen mitata. Nyt vain tietovisapelaaja
+   *  (/visa/…) kirjaa ne; muut pelimuodot ja henkilösivut raportoidaan omana ryhmänään. */
+  mitattava?: boolean;
+  /** Kohteen polun ensimmäinen osa (visa, kumpi, jarjesta, henkilo, kuvavisa, peli …), ≤ 20 merkkiä. */
+  kohdePolku?: string;
 };
 
 export type Siirto = {
@@ -160,6 +165,8 @@ export function kirjaa12(tapahtuma: Tapahtuma12, m: Omit<SkMittaus12, "monikysym
         vierailu_id: v?.id ?? null,
         vierailun_visa: tapahtuma === "tulos" && v && v.n >= 1 ? Math.min(v.n, 500) : null,
         testi: onTestiliikenne(),
+        mitattava: typeof m.mitattava === "boolean" ? m.mitattava : null,
+        kohde_polku: m.kohdePolku ? m.kohdePolku.slice(0, 20) : null,
       }),
     }).catch(() => {});
   } catch {

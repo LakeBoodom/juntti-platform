@@ -38,6 +38,11 @@ console.log("1. Toimituksen jono ja jatkot");
   ok(viikonValinnat("2027-01-15", true).length > 0, "jono ei katoa voimassaolon päätyttyä");
   ok(viikonValinnat("2027-01-15", true)[0]?.slug === VIIKON_VALINTA[0].slug, "ensimmäinen valinta pysyy ensimmäisenä");
   ok(viikonValinnat("2020-01-01", true).length === 0, "ennen ensimmäistä jonoa ei valintaa");
+  /* Ajaton vs. kausi (Heikki 16.12.2026): kausivalinta poistuu loppupäivän jälkeen, ajaton jatkaa. */
+  ok(viikonValinnat("2026-12-20", true).some((v) => v.laji === "kausi"), "kausivalinta näkyy viimeisenä voimassaolopäivänä");
+  ok(viikonValinnat("2026-12-21", true).every((v) => v.laji === "ajaton"), "kausivalinta poistuu loppupäivän jälkeen");
+  ok(VIIKON_VALINTA.find((v) => v.slug === "suomalaiset-mainosklassikot")?.laji === "ajaton", "TV-mainosten klassikot on ajaton");
+  ok(VIIKON_VALINTA.find((v) => v.slug === "joulun-oudoimmat-tarinat-visa")?.laji === "kausi", "Joulun yllättävimmät tarinat on kausi");
   ok(viikonValinnat("2026-12-16", false).every((v) => !v.luonnos), "tuotannossa ei luonnoksia");
   const lahdot = JATKOT.map((j) => j.lahto);
   ok(new Set(lahdot).size === lahdot.length, "jatkoissa kukin lähtö kerran");

@@ -21175,8 +21175,10 @@ export type Database = {
           created_at: string
           id: number
           kohde: string
+          kohde_polku: string | null
           kokoelma: string | null
           lahde: string
+          mitattava: boolean | null
           monikysymys: boolean | null
           nakyma: string
           nakyma_id: string | null
@@ -21197,8 +21199,10 @@ export type Database = {
           created_at?: string
           id?: never
           kohde: string
+          kohde_polku?: string | null
           kokoelma?: string | null
           lahde: string
+          mitattava?: boolean | null
           monikysymys?: boolean | null
           nakyma: string
           nakyma_id?: string | null
@@ -21218,8 +21222,10 @@ export type Database = {
           created_at?: string
           id?: never
           kohde?: string
+          kohde_polku?: string | null
           kokoelma?: string | null
           lahde?: string
+          mitattava?: boolean | null
           monikysymys?: boolean | null
           nakyma?: string
           nakyma_id?: string | null
@@ -22138,6 +22144,19 @@ export type Database = {
           },
         ]
       }
+      seuraavaksi_kattavuus: {
+        Row: {
+          klikattiin: number | null
+          kohde_polku: string | null
+          kokoelma: string | null
+          mitattava: boolean | null
+          nakyi: number | null
+          paikka: number | null
+          paiva: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       seuraavaksi_mittarit: {
         Row: {
           alkaen: string | null
@@ -22158,11 +22177,14 @@ export type Database = {
           kokoelma: string | null
           loppuun: number | null
           paamittari_pct: number | null
+          paamittari_raaka_pct: number | null
           paiva: string | null
           pilotti: string | null
+          siirtyi_mittaamattomaan: number | null
           toiset_vastaukset: number | null
           tulosnakymat: number | null
           uusinnat: number | null
+          vain_mittaamattomia: number | null
           versio: string | null
         }
         ComputedFields: never
@@ -22173,6 +22195,7 @@ export type Database = {
           aloittivat: number | null
           klikkasivat: number | null
           kokoelma: string | null
+          mitattava: boolean | null
           nakivat: number | null
           paikka: number | null
           paiva: string | null
