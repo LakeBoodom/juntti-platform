@@ -10,6 +10,7 @@ const BASE = process.argv[2];
 const MOOTTORI = process.argv[3] || "webkit";
 const POLUT = process.argv.slice(4).length ? process.argv.slice(4) : ["/peli?visa=joker-2019-tietovisa"];
 // 1440 ensin: mitataan tuoreesta latauksesta (WebKit ei asettele leveää ruudukkoa täysin uudelleen 390 → 1440 -koonmuutoksessa).
+const VASTAUS = ".tg-vaihtoehto:not([disabled]):not([aria-disabled=\"true\"])";
 const LEVEYDET = [1440, 2450, 1920, 1024, 768, 390, 320];
 const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-lause,.tn-tulos-pikku,.tn-tulos-nayta,.tn-jako-wa,.tn-jako-linkki,.tn-jako-kanava,.tn-tulos-kortti-nimi,.tn-tulos-kortti-ala,.tn-tulos-kortti-cta,.tn-tulos-linkit a,.tn-tulos-linkit button,.pk-peli,.pk-paluu";
 (async () => {
@@ -26,10 +27,11 @@ const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-
     await p.goto(BASE + polku, { waitUntil: "load", timeout: 180000 }); await p.waitForTimeout(1200);
     await p.click(".tng-herobtn, .tng-start-btn, .vv-btn");
     // Kuvavisoissa vastaukset avautuvat vasta kuvan latauduttua → aikaraja eikä kierrosmäärä.
+    // Pelinäkymät 1.5 (15.12.2026, components/tn20/peli15): vaihtoehto .tg-vaihtoehto (lukittu = aria-disabled), jatko .tg-jatko.
     const loppu = Date.now() + 120000;
     while (Date.now() < loppu && !(await p.$(".tn-tulos"))) {
-      const a = await p.$(".tng-ans:not([disabled])"); if (a) { await a.click().catch(() => {}); await p.waitForTimeout(160); }
-      const n = await p.$(".tng-next"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
+      const a = await p.$(VASTAUS); if (a) { await a.click().catch(() => {}); await p.waitForTimeout(160); }
+      const n = await p.$(".tg-jatko"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
     }
     if (!(await p.$(".tn-tulos"))) { console.log(MOOTTORI, polku, "EI TULOSNÄKYMÄÄ"); virheita++; await ctx.close(); continue; }
     // Jakotekstit v4 (6.11.2026): "{nimi}: sain 7/10 oikein. Kokeile itse:" (kuvavisa "tunnistin 7/10") tai vastahaaste
