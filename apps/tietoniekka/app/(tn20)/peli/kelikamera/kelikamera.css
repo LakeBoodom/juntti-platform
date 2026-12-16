@@ -31,6 +31,9 @@
 .tn20 .kk-koko > span { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: rgba(11, 9, 4, .74); }
 .tn20 .kk-koko:focus-visible { outline: 2px solid #f5f0e6; outline-offset: -2px; border-radius: 10px; }
 .tn20 .kk-lahde { margin: 4px 4px 0; font-size: 12px; line-height: 1.3; color: #a79e8c; }
+/* Lähdelinkit: osuma-alue 33 px (toissijainen linkki ≥ 32 px, UI-laatusääntö 4) ilman rivin kasvua. */
+.tn20 .kk-lahde a { display: inline-block; padding: 9px 0; margin: -9px 0; color: inherit; }
+.tn20 .kk-lahde a:focus-visible { outline: 2px solid var(--mm-teksti, #f5f0e6); outline-offset: -6px; border-radius: 4px; }
 
 /* ── Koko näyttö (CD 3) ── */
 .tn20 .kk-dialogi {
@@ -179,7 +182,7 @@
 .tn20 .kk-tulos-arvaukset .kk-ta-nimi { font-weight: 700; color: var(--mm-teksti); }
 .tn20 .kk-tulos-arvaukset .kk-ta-km { font-variant-numeric: tabular-nums; color: var(--mm-heikko); }
 .tn20 .kk-tulos-arvaukset li[data-oikein] .kk-merkki { background: var(--mm-lime); color: #131109; }
-.tn20 .kk-tulos-arvaukset li[data-kamera] .kk-merkki { background: #006342; box-shadow: 0 0 0 3px #fff inset; }
+.tn20 .kk-tulos-arvaukset li[data-kamera] .kk-merkki { background: none; box-shadow: inset 0 0 0 4px #006342, 0 0 0 2px #fff; }
 .tn20 .kk-kuva[data-koko="pieni"] { max-width: 420px; }
 .tn20 .kk-jako { display: flex; flex-direction: column; gap: 8px; }
 .tn20 .kk-jako .tn-jako { width: 100%; max-width: none; position: static; }

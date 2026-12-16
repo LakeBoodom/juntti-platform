@@ -215,14 +215,15 @@ function Kartta({ k, rivit }: { k: KkKierros; rivit: Rivi[] }) {
       <image href={KARTTA_POHJA} x={vx} y={vy} width={w} height={h} />
       {vaarat.map((r, i) => {
         const [x, y] = karttaXY(r.paikka);
-        return (
-          <g key={i}>
-            <path d={`M${x} ${y}L${cx} ${cy}`} stroke="#b53a19" strokeWidth="3" strokeDasharray="6 4" fill="none" />
-            <circle cx={x} cy={y} r="8" fill="#cb441e" stroke="#fff" strokeWidth="2" />
-          </g>
-        );
+        return <path key={i} d={`M${x} ${y}L${cx} ${cy}`} stroke="#b53a19" strokeWidth="2.5" strokeDasharray="6 4" fill="none" />;
       })}
-      <circle cx={cx} cy={cy} r="11" fill="#006342" stroke="#fff" strokeWidth="4" />
+      {/* Kamera vihreänä renkaana, väärät arvaukset oransseina pisteinä päällä: lähelläkin olevat arvaukset jäävät näkyviin. */}
+      <circle cx={cx} cy={cy} r="12" fill="none" stroke="#fff" strokeWidth="8" />
+      <circle cx={cx} cy={cy} r="12" fill="none" stroke="#006342" strokeWidth="4.5" />
+      {vaarat.map((r, i) => {
+        const [x, y] = karttaXY(r.paikka);
+        return <circle key={i} cx={x} cy={y} r="5.5" fill="#cb441e" stroke="#fff" strokeWidth="1.8" />;
+      })}
     </svg>
   );
 }
