@@ -194,6 +194,6 @@ export function palaute(p: Pick<KkPaikka, "lat" | "lon">, oikea: { lat: number; 
 // ── Jako ──────────────────────────────────
 /** Jakoteksti (Kelikamera 1.5): kierroksen nimi ja julkinen linkki, ei vastausta. Oma tulos vain, kun pelaaja valitsee sen. */
 export function jakoteksti(paiva: string, pisteet: number | null): string {
-  const tulos = pisteet == null ? "" : `\nSain ${new Intl.NumberFormat("fi-FI").format(pisteet)} / 1 000 pistettä.`;
+  const tulos = pisteet == null ? "" : `\nSain ${String(pisteet).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} / 1 000 pistettä.`;
   return `${KK_NIMI} ${paiva}: missä päin Suomea ollaan?${tulos}\nKokeile itse:`;
 }

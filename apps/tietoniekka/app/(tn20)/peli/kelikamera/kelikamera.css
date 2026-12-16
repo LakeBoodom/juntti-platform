@@ -66,15 +66,26 @@
 /* Vihjenapit 2 + 2 + 1: aihe ja hinta näkyvät ennen avaamista, avattu himmenee ja saa ✓-merkin. */
 .tn20 .kk-vihjenapit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tn20 .kk-vnappi:last-child { grid-column: 1 / -1; }
+/* Mobiili: kaksi riviä (kuvake + hinta, alla aihe), jotta pisin aihe ("Kansallispuisto", 15 merkkiä, Barlow 700 15 px ≈ 112 px)
+   mahtuu 2-sarakkeiseen ruudukkoon 360 px:stä ylöspäin; kapeammalla yksi sarake. Leveällä yksi rivi. */
 .tn20 .kk-vnappi {
-  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "i h" "a a"; align-items: center; gap: 4px 8px;
+  min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px; cursor: pointer; text-align: left;
   background: var(--mm-pinta); box-shadow: inset 0 0 0 1.5px var(--mm-viiva2); color: var(--mm-teksti);
   transition: background-color var(--dur-fast) var(--ease-standard);
+}
+.tn20 .kk-vnappi .kk-v-ikoni { grid-area: i; }
+.tn20 .kk-vnappi .kk-vnappi-aihe { grid-area: a; }
+.tn20 .kk-vnappi .kk-vnappi-hinta { grid-area: h; justify-self: end; }
+.tn20 .kk-vnappi:last-child { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i a h"; }
+@container mm (max-width: 359px) {
+  .tn20 .kk-vihjenapit { grid-template-columns: minmax(0, 1fr); }
+  .tn20 .kk-vnappi { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i a h"; }
 }
 .tn20 .kk-vnappi:hover:not([data-auki]) { background: var(--mm-viiva); }
 .tn20 .kk-vnappi:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 2px; }
 .tn20 .kk-v-ikoni { flex: none; color: #e8a320; }
-.tn20 .kk-vnappi-aihe { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.2; }
+.tn20 .kk-vnappi-aihe { min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.2; overflow-wrap: normal; word-break: keep-all; }
 .tn20 .kk-vnappi-hinta { flex: none; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--mm-terra); white-space: nowrap; }
 .tn20 .kk-vnappi[data-auki] { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--mm-viiva); color: var(--mm-himmea); }
 .tn20 .kk-vnappi[data-auki] .kk-v-ikoni, .tn20 .kk-vnappi[data-auki] .kk-vnappi-hinta { color: var(--mm-himmea); }
@@ -208,6 +219,7 @@
   .tn20 .kk-h1 { font-size: 34px; }
   .tn20 .kk-h2 { font-size: 17px; }
   .tn20 .kk-oikea { gap: 10px; }
+  .tn20 .kk-vnappi { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i a h"; padding: 0 12px; }
   .tn20 .kk-avattu { font-size: 16px; padding: 10px 14px; }
   .tn20 .kk-oikea .mm-syote { position: static; margin: 4px 0 0; padding: 0; border: 0; background: none; }
   .tn20 .kk-teippi { height: 32px; font-size: 14px; }

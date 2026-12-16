@@ -34,7 +34,8 @@ const SIJAINEN: Record<Suunta, string> = {
   "etelä": "etelässä", lounas: "lounaassa", "länsi": "lännessä", luode: "luoteessa",
 };
 const ASTEET: Record<Suunta, number> = { pohjoinen: 0, koillinen: 45, "itä": 90, kaakko: 135, "etelä": 180, lounas: 225, "länsi": 270, luode: 315 };
-const lukuna = new Intl.NumberFormat("fi-FI");
+/* Tuhaterotin itse: Node ja selaimet ryhmittelevät nelinumeroiset eri tavoin (1 000 vs 1000) → hydraatioero. */
+const lukuna = { format: (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") };
 const pistetta = (p: number) => `${lukuna.format(p)} p`;
 
 function istunto(): string {
