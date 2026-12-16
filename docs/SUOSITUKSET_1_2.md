@@ -70,6 +70,8 @@ osoitteessa on `?testi=1` (jää selaimeen, localStorage `tn_testi`) tai istunto
 
 ## Jatkokehitys (kirjattu, ei toteutettu)
 
+Heikki 16.12.2026: ei toteuteta vielä. Kerätään ensin käyttökokemuksia ja mittausdataa.
+
 1. **Aiheiden läheisyyden tarkempi arviointi.** Nyt läheisyys = yhteiset osiotagit, genre, alakokoelma, paikkakunta ja
    kategoria. Kun yhteisiä aihepisteitä ei ole lainkaan, suositus valitaan kokoelman sisältä suosion mukaan, jolloin
    tulos voi olla aiheeltaan kaukainen (esimerkki: Joker (2019) → Barbie). Tarvitaan esim. aikakausi, lajityyppi tai
