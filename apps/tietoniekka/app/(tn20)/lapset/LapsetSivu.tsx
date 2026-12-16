@@ -1,5 +1,6 @@
 "use client";
-import { pieniKuva } from "@/lib/pienetKuvat";
+import { LastenPakettiRivi, LastenVisaKortti, kuvaTaiEmoji, visaHref } from "@/components/tn20/lapset/LastenKortit";
+import type { SivuPaketti } from "@/lib/lapset/paketti";
 // LASTEN VISAT — /lapset-sivun sisältö (design v0.2: 3a/3c mobiili, 3b/3d desktop).
 //
 // Ikävalinta ("Kuka pelaa?") suodattaa nostun, aiheet, kaikki visat ja Tulossa-kaistan. Se muistetaan
@@ -17,7 +18,6 @@ export type SivuNosto = { aihe: string; juhla: boolean; emoji: string; nimi: str
 const IKA_AVAIN = "tn-lapset-ika";
 const IAT: LastenIka[] = ["4-7", "8-12"];
 const onIka = (s: string | null): s is LastenIka => s === "4-7" || s === "8-12";
-const visaHref = (slug: string) => `/visa/${encodeURIComponent(slug)}`;
 
 function lueIka(): LastenIka | null {
   try {
@@ -39,9 +39,6 @@ function tallennaIka(ika: LastenIka | null) {
     else window.localStorage.removeItem(IKA_AVAIN);
   } catch {}
 }
-
-/** Lasten visapaketti (1.11.2026): lasten paketti ja 'molemmat'-pakettien lastenversiot (/visapaketti/joulu/lapset). */
-export type SivuPaketti = { href: string; nimi: string; meta: string };
 
 export default function LapsetSivu({
   visat, aiheet, nosto, tulossa, duo, paketit = [],
@@ -102,37 +99,6 @@ export default function LapsetSivu({
           <span className="lps-ika-tapa">{t.tapa}</span>
         </span>
       </button>
-    );
-  };
-
-  const kuvaTaiEmoji = (kuva: string | null, emoji: string, aksentti: string, kohdistus?: string | null) =>
-    kuva ? (
-      /* eslint-disable-next-line @next/next/no-img-element */
-      <img src={pieniKuva(kuva)} alt="" loading="lazy" style={kohdistus ? { objectPosition: kohdistus } : undefined} />
-    ) : (
-      <span className="lps-emoji-pohja" style={{ background: aksentti }} aria-hidden>{emoji}</span>
-    );
-
-  const visaRivi = (v: LastenListaKortti) => {
-    const a = v.aihe ? LASTEN_AIHEET[v.aihe] : null;
-    return (
-      <a key={v.slug} className="lps-visa" href={visaHref(v.slug)}>
-        <span className="lps-visa-kuva">
-          {kuvaTaiEmoji(v.kuva, a?.emoji ?? "⭐", a?.aksentti ?? "#2F6B45")}
-          <span className="lps-visa-merkit lps-visa-merkit--kuva">
-            <span className="lps-merkki" data-ika={v.ika}>{IKA_LYHYT[v.ika]}</span>
-            {v.aani && <span className="lps-merkki lps-merkki--aani">🔊 Äänikysymyksiä</span>}
-          </span>
-        </span>
-        <span className="lps-visa-teksti">
-          {a && <span className="lps-visa-aihe" style={v.aihe === "joulu" ? { color: a.aksentti } : undefined}>{a.nimi}</span>}
-          <span className="lps-visa-nimi">{v.otsikko}</span>
-          <span className="lps-visa-merkit">
-            <span className="lps-merkki" data-ika={v.ika}>{IKA_LYHYT[v.ika]}</span>
-            {v.aani && <span className="lps-merkki lps-merkki--aani">🔊 Äänikysymyksiä</span>}
-          </span>
-        </span>
-      </a>
     );
   };
 
@@ -239,7 +205,7 @@ export default function LapsetSivu({
             </button>
           )}
           {lista.length ? (
-            <div className="lps-visat">{lista.slice(0, sivu).map(visaRivi)}</div>
+            <div className="lps-visat">{lista.slice(0, sivu).map((v) => <LastenVisaKortti key={v.slug} v={v} />)}</div>
           ) : (
             <p className="lps-tyhja">Tälle valinnalle ei ole vielä visoja.</p>
           )}
@@ -253,15 +219,7 @@ export default function LapsetSivu({
           <section className="lps-osio" aria-labelledby="lps-paketit-h">
             <h2 className="lps-h2" id="lps-paketit-h">Visapaketit</h2>
             <div className="lps-paketit">
-              {paketit.map((p) => (
-                <a key={p.href} className="lps-paketti" href={p.href}>
-                  <span className="lps-paketti-teksti">
-                    <span className="lps-paketti-nimi">{p.nimi}</span>
-                    <span className="lps-paketti-meta">{p.meta}</span>
-                  </span>
-                  <span className="lps-nuoli" aria-hidden>→</span>
-                </a>
-              ))}
+              {paketit.map((p) => <LastenPakettiRivi key={p.href} p={p} />)}
             </div>
           </section>
         )}

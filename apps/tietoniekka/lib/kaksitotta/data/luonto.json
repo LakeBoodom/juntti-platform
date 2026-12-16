@@ -1,0 +1,1428 @@
+{
+  "aiheet": [
+    {
+      "id": "hirvi",
+      "nimi": "Hirvi",
+      "tarkenne": "Metsän sarvipää",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "hirvi-sarvet",
+          "ryhma": "sarvet",
+          "taso": 1,
+          "tosi": "Hirvisonni pudottaa sarvensa talvella ja kasvattaa keväällä uudet.",
+          "taru": "Hirvisonni kantaa samoja sarvia koko elämänsä, vuodesta toiseen.",
+          "lahde": "https://yle.fi/a/20-66155"
+        },
+        {
+          "id": "hirvi-talviruoka",
+          "ryhma": "ravinto",
+          "taso": 1,
+          "tosi": "Talvella hirven pääasiallista ravintoa on mänty.",
+          "taru": "Talvella hirven pääasiallista ravintoa on jäkälä.",
+          "lahde": "https://www.helsinki.fi/fi/uutiset/kasvit/hirvelle-maistuvat-mannyn-taimet-erityisesti-lehtipuun-alla"
+        },
+        {
+          "id": "hirvi-uinti",
+          "ryhma": "uinti",
+          "taso": 1,
+          "tosi": "Hirvi on hyvä uimari ja voi uida saareen kilometrien päähän.",
+          "taru": "Hirvi ei osaa uida, sillä pitkät jalat vetävät sen pohjaan.",
+          "lahde": "https://fi.wikipedia.org/wiki/Hirvi"
+        },
+        {
+          "id": "hirvi-vasat",
+          "ryhma": "vasa",
+          "taso": 2,
+          "tosi": "Hirvenvasat syntyvät keväällä.",
+          "taru": "Hirvenvasat syntyvät keskellä talvea.",
+          "lahde": "https://yle.fi/a/20-173035"
+        },
+        {
+          "id": "hirvi-yksin",
+          "ryhma": "elama",
+          "taso": 2,
+          "tosi": "Hirvi elää enimmäkseen yksin.",
+          "taru": "Hirvet elävät ympäri vuoden suurissa laumoissa.",
+          "lahde": "https://yle.fi/a/20-173035"
+        },
+        {
+          "id": "hirvi-aisti",
+          "ryhma": "aisti",
+          "taso": 2,
+          "tosi": "Hirven tärkein aisti on hajuaisti.",
+          "taru": "Hirven tärkein aisti on näköaisti.",
+          "lahde": "https://yle.fi/a/20-68464"
+        },
+        {
+          "id": "hirvi-pyllymaki",
+          "ryhma": "leikki",
+          "taso": 2,
+          "tosi": "Hirvien on nähty laskevan mäkeä takapuolellaan.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/20-68464"
+        },
+        {
+          "id": "hirvi-armeija",
+          "ryhma": "historia",
+          "taso": 2,
+          "tosi": "Ruotsin kuninkaan kerrotaan yrittäneen saada hirviä armeijaansa.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Hirvi"
+        }
+      ]
+    },
+    {
+      "id": "siili",
+      "nimi": "Siili",
+      "tarkenne": "Pihan piikkipallo",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "siili-lahko",
+          "ryhma": "ravinto",
+          "taso": 1,
+          "tosi": "Siili kuuluu hyönteissyöjiin.",
+          "taru": "Siili kuuluu jyrsijöihin.",
+          "lahde": "https://yle.fi/a/20-144561"
+        },
+        {
+          "id": "siili-ravinto",
+          "ryhma": "ravinto",
+          "taso": 1,
+          "tosi": "Siili syö pääasiassa hyönteisiä, etanoita ja matoja.",
+          "taru": "Siili syö pääasiassa omenoita ja sieniä.",
+          "lahde": "https://mappa.fi/lajikortit/siili/"
+        },
+        {
+          "id": "siili-kiipeily",
+          "ryhma": "kiipeily",
+          "taso": 1,
+          "tosi": "Siili on yllättävän etevä kiipeilijä.",
+          "taru": "Siili ei pysty kiipeämään lainkaan.",
+          "lahde": "https://yle.fi/a/20-144561"
+        },
+        {
+          "id": "siili-vauhti",
+          "ryhma": "vauhti",
+          "taso": 2,
+          "tosi": "Siili voi juosta nopeammin kuin ihminen kävelee.",
+          "taru": "Siili ei pysy kävelevän ihmisen vauhdissa edes juosten.",
+          "lahde": "https://yle.fi/a/20-144561"
+        },
+        {
+          "id": "siili-aisti",
+          "ryhma": "aisti",
+          "taso": 2,
+          "tosi": "Siilin tärkein aisti on hajuaisti.",
+          "taru": "Siilin tärkein aisti on näköaisti.",
+          "lahde": "https://yle.fi/a/20-144561"
+        },
+        {
+          "id": "siili-yo",
+          "ryhma": "aktiivisuus",
+          "taso": 1,
+          "tosi": "Siili liikkuu pääasiassa öisin.",
+          "taru": "Siili liikkuu pääasiassa päivisin ja nukkuu yöt.",
+          "lahde": "https://mappa.fi/lajikortit/siili/"
+        },
+        {
+          "id": "siili-maito",
+          "ryhma": "maito",
+          "taso": 1,
+          "tosi": "Siili pitää maidosta, mutta saa siitä vatsakipuja.",
+          "taru": null,
+          "lahde": "https://www.kaleva.fi/siilille-maittaa-keitetty-kala-ja-kissanruoka/2283404"
+        }
+      ]
+    },
+    {
+      "id": "kurki",
+      "nimi": "Kurki",
+      "tarkenne": "Harmaa muuttolintu",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "kurki-kaula",
+          "ryhma": "lento",
+          "taso": 1,
+          "tosi": "Kurki lentää kaula suorana.",
+          "taru": "Kurki lentää kaula S-mutkalle taivutettuna.",
+          "lahde": "https://yle.fi/a/20-87823"
+        },
+        {
+          "id": "kurki-talvi",
+          "ryhma": "talvehtiminen",
+          "taso": 1,
+          "tosi": "Suomen kurkia talvehtii Pohjois-Afrikassa ja Espanjassa.",
+          "taru": "Suomen kurjet talvehtivat Etelä-Amerikassa.",
+          "lahde": "https://yle.fi/a/20-87823"
+        },
+        {
+          "id": "kurki-laikku",
+          "ryhma": "paa",
+          "taso": 2,
+          "tosi": "Kurjen päälaen punainen laikku ilmestyy vasta parin vuoden iässä.",
+          "taru": "Kurjen päälaen punainen laikku on jo untuvapoikasella.",
+          "lahde": "https://yle.fi/a/20-87823"
+        },
+        {
+          "id": "kurki-pari",
+          "ryhma": "pari",
+          "taso": 2,
+          "tosi": "Kurkipari pysyy yhdessä koko elämänsä.",
+          "taru": "Kurki valitsee uuden puolison joka kevät.",
+          "lahde": "https://fi.wikipedia.org/wiki/Kurki"
+        },
+        {
+          "id": "kurki-parvet",
+          "ryhma": "muutto",
+          "taso": 1,
+          "tosi": "Ennen syysmuuttoa kurjet kerääntyvät jopa tuhansien parviin.",
+          "taru": "Kurjet lähtevät syysmuutolle yksin tai pareittain.",
+          "lahde": "https://ranuaresort.com/?p=4142"
+        },
+        {
+          "id": "kurki-ravinto",
+          "ryhma": "ravinto",
+          "taso": 2,
+          "tosi": "Kurki syö kasvien lisäksi myös sammakoita, jyrsijöitä ja kalaa.",
+          "taru": "Kurki syö pelkkiä siemeniä ja kasvinversoja.",
+          "lahde": "https://fi.wikipedia.org/wiki/Kurki"
+        },
+        {
+          "id": "kurki-ruoste",
+          "ryhma": "selka",
+          "taso": 2,
+          "tosi": "Kurjen selän ruosteinen sävy tulee suovedestä.",
+          "taru": "Kurjen selän ruosteinen sävy tulee syödyistä karpaloista.",
+          "lahde": "https://fi.wikipedia.org/wiki/Kurki"
+        },
+        {
+          "id": "kurki-pyrsto",
+          "ryhma": "pyrsto",
+          "taso": 2,
+          "tosi": "Kurjen tuuhea ”pyrstö” on oikeasti siipien höyheniä.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/20-87823"
+        }
+      ]
+    },
+    {
+      "id": "saimaa",
+      "nimi": "Saimaa",
+      "tarkenne": "Tuhansien saarten järvi",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "saimaa-koko",
+          "ryhma": "koko",
+          "taso": 1,
+          "tosi": "Saimaa on Euroopan neljänneksi suurin luonnonjärvi.",
+          "taru": "Saimaa on Euroopan suurin luonnonjärvi.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        },
+        {
+          "id": "saimaa-vuoksi",
+          "ryhma": "virtaus",
+          "taso": 1,
+          "tosi": "Saimaan vedet virtaavat Vuoksea pitkin Laatokkaan.",
+          "taru": "Saimaan vedet virtaavat Vuoksea pitkin Päijänteeseen.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        },
+        {
+          "id": "saimaa-synty",
+          "ryhma": "vuoksi",
+          "taso": 2,
+          "tosi": "Vuoksi syntyi, kun Saimaa puhkaisi itselleen uuden uoman.",
+          "taru": "Vuoksi on ihmisten kaivama kanava.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        },
+        {
+          "id": "saimaa-yhteys",
+          "ryhma": "muinaisuus",
+          "taso": 2,
+          "tosi": "Saimaa ja Päijänne olivat kivikaudella samaa suurta järveä.",
+          "taru": "Saimaa ja Inarijärvi olivat kivikaudella samaa suurta järveä.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        },
+        {
+          "id": "saimaa-selat",
+          "ryhma": "selat",
+          "taso": 2,
+          "tosi": "Haukivesi ja Pihlajavesi ovat osa Saimaata.",
+          "taru": "Näsijärvi ja Pihlajavesi ovat osa Saimaata.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        },
+        {
+          "id": "saimaa-linnansaari",
+          "ryhma": "kansallispuisto",
+          "taso": 2,
+          "tosi": "Saimaalla sijaitsee Linnansaaren kansallispuisto.",
+          "taru": "Saimaalla sijaitsee Repoveden kansallispuisto.",
+          "lahde": "https://en.wikipedia.org/wiki/Haukivesi"
+        },
+        {
+          "id": "saimaa-kanava",
+          "ryhma": "kanava",
+          "taso": 2,
+          "tosi": "Saimaan kanava alkaa Lappeenrannasta.",
+          "taru": "Saimaan kanava alkaa Savonlinnasta.",
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaan_kanava"
+        },
+        {
+          "id": "saimaa-pommit",
+          "ryhma": "pommit",
+          "taso": 2,
+          "tosi": "Saimaasta nostettiin vuonna 2016 yli sata vanhaa lentopommia.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Saimaa"
+        }
+      ]
+    },
+    {
+      "id": "mustikka",
+      "nimi": "Mustikka",
+      "tarkenne": "Metsän marjavarpu",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "mustikka-lehdet",
+          "ryhma": "lehdet",
+          "taso": 1,
+          "tosi": "Mustikka pudottaa lehtensä talveksi, puolukka ei.",
+          "taru": "Puolukka pudottaa lehtensä talveksi, mustikka ei.",
+          "lahde": "https://fi.wikipedia.org/wiki/Mustikka"
+        },
+        {
+          "id": "mustikka-vari",
+          "ryhma": "vari",
+          "taso": 2,
+          "tosi": "Mustikka muuttuu mustaksi, kun sen pinnan vahan pyyhkii pois.",
+          "taru": "Mustikka muuttuu punaiseksi, kun sen pinnan vahan pyyhkii pois.",
+          "lahde": "https://fi.wikipedia.org/wiki/Mustikka"
+        },
+        {
+          "id": "mustikka-valkoinen",
+          "ryhma": "vari",
+          "taso": 2,
+          "tosi": "Metsästä voi löytää valkoisia mustikoita.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Mustikka"
+        },
+        {
+          "id": "mustikka-polytys",
+          "ryhma": "polytys",
+          "taso": 1,
+          "tosi": "Mustikan kukat pölyttävät pääasiassa hyönteiset.",
+          "taru": "Mustikan kukat pölyttää pääasiassa tuuli.",
+          "lahde": "https://fi.wikipedia.org/wiki/Mustikka"
+        },
+        {
+          "id": "mustikka-talteen",
+          "ryhma": "sato",
+          "taso": 1,
+          "tosi": "Metsämarjoista poimitaan talteen vain pieni osa.",
+          "taru": "Metsämarjoista poimitaan talteen yli puolet.",
+          "lahde": "https://lehti.seamk.fi/kestavat-ruokaratkaisut/mustikkasato-2022-ylitti-etelapohjalaisten-odotukset/?print=pdf"
+        },
+        {
+          "id": "mustikka-valo",
+          "ryhma": "valo",
+          "taso": 2,
+          "tosi": "Mustikka tekee niukasti marjoja tiheissä ja pimeissä metsissä.",
+          "taru": "Mustikka tekee eniten marjoja tiheissä ja pimeissä metsissä.",
+          "lahde": "https://lehti.seamk.fi/kestavat-ruokaratkaisut/mustikkasato-2022-ylitti-etelapohjalaisten-odotukset/?print=pdf"
+        },
+        {
+          "id": "mustikka-lentajat",
+          "ryhma": "tarina",
+          "taso": 2,
+          "tosi": "Tarinan mukaan brittilentäjät söivät mustikkahilloa yönäön vuoksi.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Mustikka"
+        }
+      ]
+    },
+    {
+      "id": "poro",
+      "nimi": "Poro",
+      "tarkenne": "Lapin laiduntaja",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "poro-sarvet",
+          "ryhma": "sarvet",
+          "taso": 1,
+          "tosi": "Myös naarasporolle kasvaa sarvet.",
+          "taru": "Poronvaatimet ovat sarvettomia, toisin kuin hirvaat.",
+          "lahde": "https://paliskunnat.fi/poro/poro/"
+        },
+        {
+          "id": "poro-pudotus",
+          "ryhma": "sarvet",
+          "taso": 2,
+          "tosi": "Hirvas pudottaa sarvensa syksyllä, vaadin vasta keväällä.",
+          "taru": "Vaadin pudottaa sarvensa syksyllä, hirvas vasta keväällä.",
+          "lahde": "https://paliskunnat.fi/poro/poro/"
+        },
+        {
+          "id": "poro-kasvu",
+          "ryhma": "kasvu",
+          "taso": 2,
+          "tosi": "Kasvava poronsarvi voi pidentyä kaksi senttiä vuorokaudessa.",
+          "taru": "Kasvava poronsarvi pitenee noin sentin kuukaudessa.",
+          "lahde": "https://paliskunnat.fi/poro/poro/"
+        },
+        {
+          "id": "poro-naksu",
+          "ryhma": "aani",
+          "taso": 1,
+          "tosi": "Poron jaloista kuuluu kävellessä naksuva ääni.",
+          "taru": "Poron naksuva ääni tulee hampaista.",
+          "lahde": "https://paliskunnat.fi/poro/poro/usein-kysyttya/miksi-poron-koparat-naksuvat/"
+        },
+        {
+          "id": "poro-luuydin",
+          "ryhma": "pakkanen",
+          "taso": 2,
+          "tosi": "Poron luuytimessä on ainetta, joka toimii kuin pakkasneste.",
+          "taru": null,
+          "lahde": "https://paliskunnat.fi/poro/wp-content/uploads/2015/05/poro_suomi_web.pdf"
+        },
+        {
+          "id": "poro-vasa",
+          "ryhma": "vasa",
+          "taso": 2,
+          "tosi": "Poronvasan turkin karvat ovat sisältä täynnä ilmaa.",
+          "taru": "Poronvasa syntyy lähes karvattomana ja saa turkin kesällä.",
+          "lahde": "https://paliskunnat.fi/poro/poro/poron-vuosi/kevat/"
+        }
+      ]
+    },
+    {
+      "id": "majava",
+      "nimi": "Majava",
+      "tarkenne": "Litteähäntäinen uimari",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "majava-hampaat",
+          "ryhma": "hampaat",
+          "taso": 1,
+          "tosi": "Majavan etuhampaat ovat oranssit, koska kiilteessä on rautaa.",
+          "taru": "Majavan etuhampaat ovat oranssit, koska se syö paljon kaarnaa.",
+          "lahde": "https://fi.wikipedia.org/wiki/Hammas"
+        },
+        {
+          "id": "majava-sukupuutto",
+          "ryhma": "historia",
+          "taso": 2,
+          "tosi": "Suomen viimeinen alkuperäinen majava ammuttiin 1860-luvulla.",
+          "taru": "Majavia on elänyt Suomessa yhtäjaksoisesti jääkaudesta asti.",
+          "lahde": "https://luontoportti.com/t/3155/euroopanmajava"
+        },
+        {
+          "id": "majava-naaras",
+          "ryhma": "historia",
+          "taso": 2,
+          "tosi": "Satakunnan euroopanmajavat polveutuvat yhdestä Norjan naaraasta.",
+          "taru": null,
+          "lahde": "https://riista.fi/wp-content/uploads/2024/01/majanvanhoitosuunnitelma_202401.pdf"
+        },
+        {
+          "id": "majava-hanta",
+          "ryhma": "varoitus",
+          "taso": 1,
+          "tosi": "Majava varoittaa muita läimäyttämällä häntäänsä veteen.",
+          "taru": "Majava varoittaa muita viheltämällä kovaa.",
+          "lahde": "https://fi.wikipedia.org/wiki/Kanadanmajava"
+        },
+        {
+          "id": "majava-sukellus",
+          "ryhma": "sukellus",
+          "taso": 2,
+          "tosi": "Majava voi olla sukelluksissa noin vartin kerrallaan.",
+          "taru": "Majavan sukellus kestää enintään puoli minuuttia.",
+          "lahde": "https://fi.wikipedia.org/wiki/Euroopanmajava"
+        },
+        {
+          "id": "majava-puu",
+          "ryhma": "puu",
+          "taso": 2,
+          "tosi": "Majava katkaisee kymmensenttisen puun noin vartissa.",
+          "taru": "Kymmensenttisen puun kaataminen vie majavalta viikon.",
+          "lahde": "https://fi.wikipedia.org/wiki/Euroopanmajava"
+        }
+      ]
+    },
+    {
+      "id": "orava",
+      "nimi": "Orava",
+      "tarkenne": "Kuusikon akrobaatti",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "orava-sienet",
+          "ryhma": "sienet",
+          "taso": 1,
+          "tosi": "Orava kuivattaa sieniä ripustamalla ne puun oksille.",
+          "taru": "Orava kuivattaa sieniä levittämällä ne kiville.",
+          "lahde": "https://www.hel.fi/static/ymk/esitteet/orava-ja-vaahtera.pdf"
+        },
+        {
+          "id": "orava-raha",
+          "ryhma": "raha",
+          "taso": 2,
+          "tosi": "Sana raha tarkoitti alun perin oravan nahkaa.",
+          "taru": "Sana raha tarkoitti alun perin hopeaharkkoa.",
+          "lahde": "https://yle.fi/a/3-5964580"
+        },
+        {
+          "id": "orava-kiihtelys",
+          "ryhma": "raha",
+          "taso": 2,
+          "tosi": "Kiihtelysvaara on saanut nimensä 40 oravannahan nipusta.",
+          "taru": "Kiihtelysvaara on saanut nimensä mäen jyrkkyydestä.",
+          "lahde": "https://yle.fi/a/3-7815421"
+        },
+        {
+          "id": "orava-tapporaha",
+          "ryhma": "metsastys",
+          "taso": 2,
+          "tosi": "Oravasta maksettiin 1800-luvulla tapporahaa.",
+          "taru": null,
+          "lahde": "https://www.luke.fi/fi/luonnonvaratieto/tiedetta-ja-tietoa/pienriista/orava"
+        },
+        {
+          "id": "orava-poikaset",
+          "ryhma": "poikaset",
+          "taso": 1,
+          "tosi": "Oravanpoikaset syntyvät sokeina ja karvattomina.",
+          "taru": "Oravanpoikaset syntyvät silmät auki.",
+          "lahde": "https://luontoportti.com/t/3179/orava"
+        },
+        {
+          "id": "orava-katkot",
+          "ryhma": "katkot",
+          "taso": 2,
+          "tosi": "Orava hajauttaa ruokansa moniin pieniin kätköihin.",
+          "taru": "Orava kokoaa talven ruokansa yhteen suureen varastoon.",
+          "lahde": "https://yle.fi/a/3-6514193"
+        }
+      ]
+    },
+    {
+      "id": "kettu",
+      "nimi": "Kettu",
+      "tarkenne": "Metsän ja pellon peto",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "kettu-taivasalla",
+          "ryhma": "talvi",
+          "taso": 1,
+          "tosi": "Kettu ei käytä talvella pesää vaan nukkuu usein taivasalla.",
+          "taru": "Kettu viettää talven lämpimässä maakolossa.",
+          "lahde": "https://suomenluonto.fi/uutiset/karvanaamojen-talvi-kettu-nukkuu-taivasalla/"
+        },
+        {
+          "id": "kettu-loikka",
+          "ryhma": "saalistus",
+          "taso": 1,
+          "tosi": "Kettu pyydystää myyrän lumen alta loikkaamalla korkealle.",
+          "taru": "Kettu pyydystää myyrän lumen alta kaivamalla pitkän tunnelin.",
+          "lahde": "https://suomenluonto.fi/uutiset/karvanaamojen-talvi-kettu-nukkuu-taivasalla/"
+        },
+        {
+          "id": "kettu-hannanpaa",
+          "ryhma": "hanta",
+          "taso": 2,
+          "tosi": "Ketun hännänpää on tavallisesti valkoinen.",
+          "taru": "Ketun hännänpää on tavallisesti musta.",
+          "lahde": "https://luontoportti.com/t/3212/kettu"
+        },
+        {
+          "id": "kettu-varasto",
+          "ryhma": "varasto",
+          "taso": 2,
+          "tosi": "Kettu kätkee ylimääräisen ruoan maakuoppaan.",
+          "taru": "Ylimääräisen saaliin kettu jättää korppien ja varisten syötäväksi.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2011/03/23/kettu-sopeutuja"
+        },
+        {
+          "id": "kettu-rautatieasema",
+          "ryhma": "kaupunki",
+          "taso": 2,
+          "tosi": "Kettu on nähty jolkottamassa Helsingin päärautatieaseman ohi.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20062849"
+        }
+      ]
+    },
+    {
+      "id": "metsajanis",
+      "nimi": "Metsäjänis",
+      "tarkenne": "Metsän pitkäkorva",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "metsajanis-korvat",
+          "ryhma": "korvat",
+          "taso": 1,
+          "tosi": "Metsäjäniksen korvankärjet ovat mustat ympäri vuoden.",
+          "taru": "Metsäjäniksen korvat ovat pidemmät kuin rusakon.",
+          "lahde": "https://riista.fi/riistalajit/metsajanis/"
+        },
+        {
+          "id": "metsajanis-lumikengat",
+          "ryhma": "jalat",
+          "taso": 2,
+          "tosi": "Jänis levittää takavarpaansa lumikengiksi, ettei uppoa hankeen.",
+          "taru": "Jäniksen tassuihin kasvaa talveksi räpylät, ettei se uppoa.",
+          "lahde": "https://riista.fi/riistalajit/metsajanis/"
+        },
+        {
+          "id": "metsajanis-pesa",
+          "ryhma": "pesa",
+          "taso": 2,
+          "tosi": "Jänis ei tee pesää, vaan poikaset piiloutuvat kuka minnekin.",
+          "taru": "Jänis kaivaa poikasilleen syvän pesäkolon maahan.",
+          "lahde": "http://vintti.yle.fi/yle.fi/luonnossa/page.php/kysymykset/9/"
+        },
+        {
+          "id": "metsajanis-imetys",
+          "ryhma": "imetys",
+          "taso": 2,
+          "tosi": "Jänisemo imettää poikasiaan vain parin viikon ajan.",
+          "taru": "Jänisemo imettää poikasiaan koko ensimmäisen talven.",
+          "lahde": "http://vintti.yle.fi/yle.fi/luonnossa/page.php/kysymykset/9/"
+        },
+        {
+          "id": "metsajanis-poikueet",
+          "ryhma": "nimet",
+          "taso": 2,
+          "tosi": "Jäniksen poikueita kutsutaan hanki-, lehti- ja sänkipoikasiksi.",
+          "taru": null,
+          "lahde": "http://vintti.yle.fi/yle.fi/luonnossa/page.php/kysymykset/9/"
+        }
+      ]
+    },
+    {
+      "id": "liito-orava",
+      "nimi": "Liito-orava",
+      "tarkenne": "Harmaa pikkujyrsijä",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "liito-orava-papanat",
+          "ryhma": "papanat",
+          "taso": 1,
+          "tosi": "Liito-oravan papanat ovat keväällä keltaisia.",
+          "taru": "Liito-oravan papanat ovat keväällä kirkkaanpunaisia.",
+          "lahde": "https://yle.fi/a/74-20028833"
+        },
+        {
+          "id": "liito-orava-siitepoly",
+          "ryhma": "papanat",
+          "taso": 2,
+          "tosi": "Liito-oravan papanat kellastuvat norkkojen siitepölystä.",
+          "taru": "Liito-oravan papanat kellastuvat pihkasta, jota se syö.",
+          "lahde": "https://yle.fi/a/74-20028833"
+        },
+        {
+          "id": "liito-orava-liito",
+          "ryhma": "liito",
+          "taso": 1,
+          "tosi": "Liito-orava voi liitää yhdellä kertaa lähes 80 metriä.",
+          "taru": "Liito-orava pystyy liitämään yhdellä kertaa noin viisi metriä.",
+          "lahde": "https://luontoportti.com/t/3182/liito-orava"
+        },
+        {
+          "id": "liito-orava-yo",
+          "ryhma": "aktiivisuus",
+          "taso": 2,
+          "tosi": "Liito-orava liikkuu öisin, joten sen näkee harvoin.",
+          "taru": "Liito-orava liikkuu päivisin ja nukkuu yöt koloissaan.",
+          "lahde": "https://yle.fi/a/3-6573081"
+        },
+        {
+          "id": "liito-orava-kolo",
+          "ryhma": "pesa",
+          "taso": 2,
+          "tosi": "Liito-orava asuu usein tikan kovertamassa kolossa haavassa.",
+          "taru": "Liito-orava rakentaa pesänsä maahan kivenkoloon.",
+          "lahde": "https://fi.wikipedia.org/wiki/Liito-orava"
+        },
+        {
+          "id": "liito-orava-moottoritie",
+          "ryhma": "ihminen",
+          "taso": 2,
+          "tosi": "Liito-orava voi siirtää jopa moottoritien linjausta.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-6573081"
+        }
+      ]
+    },
+    {
+      "id": "lepakot",
+      "nimi": "Lepakot",
+      "tarkenne": "Kesäyön lentäjät",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "lepakot-lento",
+          "ryhma": "lento",
+          "taso": 1,
+          "tosi": "Lepakot ovat ainoita nisäkkäitä, jotka osaavat lentää.",
+          "taru": null,
+          "lahde": "https://yle.fi/aihe/artikkeli/2004/02/20/lentava-lepakko-suunnistaa-aanen-avulla"
+        },
+        {
+          "id": "lepakot-rauhoitus",
+          "ryhma": "rauhoitus",
+          "taso": 1,
+          "tosi": "Kaikki Suomen lepakkolajit ovat rauhoitettuja.",
+          "taru": "Lepakoita saa Suomessa metsästää.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2004/02/20/lentava-lepakko-suunnistaa-aanen-avulla"
+        },
+        {
+          "id": "lepakot-talvi",
+          "ryhma": "talvi",
+          "taso": 1,
+          "tosi": "Lepakot viettävät talven horroksessa vaikkapa kellareissa.",
+          "taru": "Suomen lepakot talvehtivat Afrikassa.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2017/05/02/tutustu-suomen-lepakkoihin"
+        },
+        {
+          "id": "lepakot-veri",
+          "ryhma": "ravinto",
+          "taso": 1,
+          "tosi": "Suomessa ei ole verta imeviä lepakoita.",
+          "taru": "Suomessa elää yksi verta imevä lepakkolaji.",
+          "lahde": "https://yle.fi/uutiset/3-5869947"
+        },
+        {
+          "id": "lepakot-poikanen",
+          "ryhma": "poikaset",
+          "taso": 2,
+          "tosi": "Lepakko saa yleensä vain yhden poikasen vuodessa.",
+          "taru": "Lepakko saa kesässä kymmenkunta poikasta.",
+          "lahde": "https://www.ymparisto.fi/sites/default/files/documents/Liite%209.%20Lepakkoselvitys.pdf"
+        },
+        {
+          "id": "lepakot-ika",
+          "ryhma": "ika",
+          "taso": 2,
+          "tosi": "Lepakko voi elää 15–20-vuotiaaksi.",
+          "taru": "Lepakko elää enintään kolmevuotiaaksi.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2004/02/20/lentava-lepakko-suunnistaa-aanen-avulla"
+        }
+      ]
+    },
+    {
+      "id": "laulujoutsen",
+      "nimi": "Laulujoutsen",
+      "tarkenne": "Pitkäkaulainen uimari",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "laulujoutsen-15-paria",
+          "ryhma": "historia",
+          "taso": 1,
+          "tosi": "1940-luvun lopulla Suomessa pesi enää noin 15 joutsenparia.",
+          "taru": "1940-luvun lopulla Suomessa pesi lähes 5 000 joutsenparia.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2012/07/07/laulujoutsen-kansallislintu"
+        },
+        {
+          "id": "laulujoutsen-kokko",
+          "ryhma": "historia",
+          "taso": 2,
+          "tosi": "Joutsenen pelastumisen käynnisti eläinlääkäri Yrjö Kokon kirja.",
+          "taru": "Joutsenen pelastumisen käynnisti presidentti Kekkosen asetus.",
+          "lahde": "https://yle.fi/a/20-10005149"
+        },
+        {
+          "id": "laulujoutsen-pari",
+          "ryhma": "pari",
+          "taso": 1,
+          "tosi": "Laulujoutsenpari pysyy yhdessä koko elämänsä.",
+          "taru": "Laulujoutsen valitsee itselleen uuden puolison joka kevät.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2012/07/07/laulujoutsen-kansallislintu"
+        },
+        {
+          "id": "laulujoutsen-kolikko",
+          "ryhma": "raha",
+          "taso": 2,
+          "tosi": "Suomen yhden euron kolikossa lentää joutsenia.",
+          "taru": "Suomen yhden euron kolikossa ui norppa.",
+          "lahde": "https://yle.fi/a/3-7225303"
+        },
+        {
+          "id": "laulujoutsen-aani",
+          "ryhma": "aani",
+          "taso": 1,
+          "tosi": "Laulujoutsenen ääni on kuuluva, trumpettimainen toitotus.",
+          "taru": "Laulujoutsenen ääni on hiljainen sihinä.",
+          "lahde": "https://luontoportti.com/t/619/laulujoutsen"
+        },
+        {
+          "id": "laulujoutsen-reviiri",
+          "ryhma": "reviiri",
+          "taso": 2,
+          "tosi": "Laulujoutsen voi ajaa muut vesilinnut reviiriltään rajusti.",
+          "taru": null,
+          "lahde": "https://luontoportti.com/t/619/laulujoutsen"
+        }
+      ]
+    },
+    {
+      "id": "harakka",
+      "nimi": "Harakka",
+      "tarkenne": "Mustavalkoinen pihalintu",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "harakka-peili",
+          "ryhma": "aly",
+          "taso": 2,
+          "tosi": "Harakat ovat peilikokeessa tunnistaneet itsensä.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-9568222"
+        },
+        {
+          "id": "harakka-katto",
+          "ryhma": "pesa",
+          "taso": 1,
+          "tosi": "Harakan pesässä on katto ja kaksi kulkuaukkoa.",
+          "taru": "Harakan pesä on avoin malja ilman kattoa.",
+          "lahde": "https://yle.fi/a/3-5475381"
+        },
+        {
+          "id": "harakka-savi",
+          "ryhma": "pesa",
+          "taso": 2,
+          "tosi": "Harakka muuraa pesänsä sisäosan savesta.",
+          "taru": "Harakan pesä on pelkkiä risuja, savea siinä ei ole.",
+          "lahde": "https://yle.fi/a/3-5475381"
+        },
+        {
+          "id": "harakka-talvi",
+          "ryhma": "muutto",
+          "taso": 1,
+          "tosi": "Harakka viettää talvensakin Suomessa.",
+          "taru": "Harakat muuttavat talveksi Keski-Eurooppaan.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2012/07/06/varikset-nokkelia-ja-uteliaita"
+        },
+        {
+          "id": "harakka-nauru",
+          "ryhma": "perinne",
+          "taso": 2,
+          "tosi": "Kansanperinteessä harakan nauru tiesi huonoa.",
+          "taru": "Kansanperinteessä harakan nauru ennusti hyvää satoa.",
+          "lahde": "https://yle.fi/a/3-8460663"
+        }
+      ]
+    },
+    {
+      "id": "korppi",
+      "nimi": "Korppi",
+      "tarkenne": "Suuri musta lintu",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "korppi-koko",
+          "ryhma": "koko",
+          "taso": 1,
+          "tosi": "Korppi on varislinnuistamme suurin.",
+          "taru": "Korppi on pienempi kuin varis.",
+          "lahde": "https://luontoportti.com/t/638/korppi"
+        },
+        {
+          "id": "korppi-puhe",
+          "ryhma": "aani",
+          "taso": 2,
+          "tosi": "Ihmisen kasvattama korppi voi oppia sanomaan sanoja.",
+          "taru": "Korppi on liian karkeaääninen oppiakseen yhtään sanaa.",
+          "lahde": "https://yle.fi/a/3-5597883"
+        },
+        {
+          "id": "korppi-raivaussaha",
+          "ryhma": "aani",
+          "taso": 2,
+          "tosi": "Korppi on hämännyt ihmisiä matkimalla raivaussahan ääntä.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-5597883"
+        },
+        {
+          "id": "korppi-sudet",
+          "ryhma": "haaska",
+          "taso": 2,
+          "tosi": "Korppi voi houkutella ääntelyllään susia avaamaan raadon.",
+          "taru": null,
+          "lahde": "https://areena.yle.fi/1-50735668"
+        },
+        {
+          "id": "korppi-rauhoitus",
+          "ryhma": "rauhoitus",
+          "taso": 2,
+          "tosi": "Korppi rauhoitettiin poronhoitoalueen ulkopuolella 1990-luvulla.",
+          "taru": "Korppi on ollut rauhoitettu koko Suomessa 1920-luvulta asti.",
+          "lahde": "https://yle.fi/a/3-8465493"
+        }
+      ]
+    },
+    {
+      "id": "hauki",
+      "nimi": "Hauki",
+      "tarkenne": "Kaislikon väijyjä",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "hauki-naaraat",
+          "ryhma": "koko",
+          "taso": 2,
+          "tosi": "Kaikki 10–20-kiloiset suurhauet ovat naaraita.",
+          "taru": "Suurimmat hauet ovat tavallisesti koiraita.",
+          "lahde": "https://www.luke.fi/fi/luonnonvaratieto/tiedetta-ja-tietoa/kalalajit/kaikki-kalalajit/hauki"
+        },
+        {
+          "id": "hauki-kannibaali",
+          "ryhma": "kannibalismi",
+          "taso": 1,
+          "tosi": "Hauki voi syödä lajitoverin, joka on lähes sen oman kokoinen.",
+          "taru": null,
+          "lahde": "https://www.vapaa-ajankalastaja.fi/kalastus/kalavesien-hoito/haukitehtaat/haukifaktoja/"
+        },
+        {
+          "id": "hauki-ravinto",
+          "ryhma": "ravinto",
+          "taso": 1,
+          "tosi": "Iso hauki voi syödä myös myyriä ja vesilintujen poikasia.",
+          "taru": "Aikuinen hauki syö kalojen lisäksi lähinnä vesikasveja.",
+          "lahde": "https://www.luke.fi/fi/luonnonvaratieto/tiedetta-ja-tietoa/kalalajit/kaikki-kalalajit/hauki"
+        },
+        {
+          "id": "hauki-poikanen",
+          "ryhma": "ravinto",
+          "taso": 2,
+          "tosi": "Hauenpoikanen alkaa syödä kalanpoikasia jo kolmisenttisenä.",
+          "taru": "Hauki alkaa syödä kalaa vasta täysikasvuisena.",
+          "lahde": "https://www.luke.fi/fi/luonnonvaratieto/tiedetta-ja-tietoa/kalalajit/kaikki-kalalajit/hauki"
+        },
+        {
+          "id": "hauki-levinneisyys",
+          "ryhma": "levinneisyys",
+          "taso": 2,
+          "tosi": "Hauki on maailman laajimmalle levinnyt sisävesikala.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20006693"
+        },
+        {
+          "id": "hauki-mati",
+          "ryhma": "mati",
+          "taso": 2,
+          "tosi": "Iso haukinaaras voi kantaa yli 100 000 mätimunaa.",
+          "taru": "Haukinaaras laskee kerralla muutaman sata mätimunaa.",
+          "lahde": "https://yle.fi/aihe/artikkeli/2019/10/29/haukikin-tarvitsee-suojelua-kutualueiden-kunnostuksella-kalojen-maara-hurjaan"
+        }
+      ]
+    },
+    {
+      "id": "hyttynen",
+      "nimi": "Hyttynen",
+      "tarkenne": "Kesäillan riesa",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "hyttynen-veri",
+          "ryhma": "veri",
+          "taso": 1,
+          "tosi": "Vain naarashyttynen imee verta.",
+          "taru": "Sekä koiras- että naarashyttynen imevät verta.",
+          "lahde": "https://yle.fi/a/3-7306759"
+        },
+        {
+          "id": "hyttynen-koiras",
+          "ryhma": "veri",
+          "taso": 2,
+          "tosi": "Koirashyttynen elää vain muutaman päivän ja juo mettä.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-5376941"
+        },
+        {
+          "id": "hyttynen-inina",
+          "ryhma": "inina",
+          "taso": 2,
+          "tosi": "Hyttysen ininä on lemmenkutsu, jolla se löytää puolison.",
+          "taru": "Hyttysen ininä varoittaa muita hyttysiä vaarasta.",
+          "lahde": "https://yle.fi/a/3-7306759"
+        },
+        {
+          "id": "hyttynen-siivet",
+          "ryhma": "siivet",
+          "taso": 2,
+          "tosi": "Hyttysen siivet lyövät useita satoja kertoja sekunnissa.",
+          "taru": "Hyttysen siivet lyövät noin kymmenen kertaa sekunnissa.",
+          "lahde": "https://yle.fi/a/3-7306759"
+        },
+        {
+          "id": "hyttynen-maara",
+          "ryhma": "maara",
+          "taso": 2,
+          "tosi": "Hyttynen voi imeä verta jopa kaksi kertaa oman painonsa.",
+          "taru": "Hyttynen imee verta noin sadasosan omasta painostaan.",
+          "lahde": "https://yle.fi/a/3-8070087"
+        },
+        {
+          "id": "hyttynen-sylki",
+          "ryhma": "sylki",
+          "taso": 2,
+          "tosi": "Hyttysen sylki sisältää puudutusainetta.",
+          "taru": null,
+          "lahde": "https://yle.fi/aihe/artikkeli/2017/08/02/cityluonto-pistiko-salakavala-viemarihyttynen"
+        }
+      ]
+    },
+    {
+      "id": "kimalainen",
+      "nimi": "Kimalainen",
+      "tarkenne": "Kukkaniityn ahertaja",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "kimalainen-kylma",
+          "ryhma": "lento",
+          "taso": 1,
+          "tosi": "Kimalainen lentää kylmemmällä säällä kuin mehiläinen.",
+          "taru": "Kimalainen jää viileällä säällä pesäänsä.",
+          "lahde": "https://yle.fi/a/3-5258547"
+        },
+        {
+          "id": "kimalainen-karvat",
+          "ryhma": "karvat",
+          "taso": 2,
+          "tosi": "Kimalaisen karvat keräävät siitepölyä myös staattisella sähköllä.",
+          "taru": null,
+          "lahde": "https://yle.fi/aihe/artikkeli/2017/07/13/yle-tieteen-kesakalenteri-miksi-kimalainen-karvainen"
+        },
+        {
+          "id": "kimalainen-talvi",
+          "ryhma": "talvi",
+          "taso": 1,
+          "tosi": "Kimalaispesästä vain kuningatar talvehtii.",
+          "taru": "Koko kimalaisyhdyskunta talvehtii yhdessä pesässä.",
+          "lahde": "https://areena.yle.fi/1-4411460"
+        },
+        {
+          "id": "kimalainen-hautoo",
+          "ryhma": "munat",
+          "taso": 2,
+          "tosi": "Kimalaiskuningatar hautoo muniaan kuin lintu.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-10942139"
+        },
+        {
+          "id": "kimalainen-kukat",
+          "ryhma": "kukat",
+          "taso": 1,
+          "tosi": "Kimalainen pitää erityisesti sinisistä ja violeteista kukista.",
+          "taru": "Kimalainen pitää erityisesti tulipunaisista kukista.",
+          "lahde": "https://areena.yle.fi/1-72390185"
+        }
+      ]
+    },
+    {
+      "id": "lakka",
+      "nimi": "Lakka",
+      "tarkenne": "Suon kultainen marja",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "lakka-kolikko",
+          "ryhma": "raha",
+          "taso": 1,
+          "tosi": "Suomen kahden euron kolikossa on lakan kukka.",
+          "taru": "Suomen kahden euron kolikossa on kanervan kukka.",
+          "lahde": "https://www.suomenpankki.fi/fi/raha-ja-maksaminen/eurokolikot/kansalliset-puolet-2-euroa/"
+        },
+        {
+          "id": "lakka-kaksikotinen",
+          "ryhma": "kukat",
+          "taso": 2,
+          "tosi": "Lakan hede- ja emikukat kasvavat eri yksilöissä.",
+          "taru": "Jokaisessa lakan kukassa on heteet ja emit.",
+          "lahde": "https://luontoportti.com/t/450/lakka"
+        },
+        {
+          "id": "lakka-satoton",
+          "ryhma": "kukat",
+          "taso": 2,
+          "tosi": "Pelkistä hedekasveista koostuva lakkakasvusto ei tee marjoja.",
+          "taru": null,
+          "lahde": "https://www.arktisetaromit.fi/luonnontuotteet/luonnonmarjat/luonnonmarjat/lakka/"
+        },
+        {
+          "id": "lakka-alue",
+          "ryhma": "levinneisyys",
+          "taso": 1,
+          "tosi": "Lakka marjoo runsaimmin Kainuussa ja Lapissa.",
+          "taru": "Lakka marjoo runsaimmin Uudellamaalla.",
+          "lahde": "http://www.arktisetaromit.fi/fi/yrtit/luonnonyrtit/lakka/"
+        },
+        {
+          "id": "lakka-talvi",
+          "ryhma": "talvi",
+          "taso": 2,
+          "tosi": "Lakan maanpäällinen osa kuolee talveksi.",
+          "taru": "Lakan lehdet säilyvät vihreinä lumen alla talven yli.",
+          "lahde": "https://jukuri.luke.fi/handle/10024/463560"
+        },
+        {
+          "id": "lakka-ojanvarsi",
+          "ryhma": "kasvupaikka",
+          "taso": 2,
+          "tosi": "Lakka voi marjoa myös uusien metsäojien ja metsäteiden varsilla.",
+          "taru": null,
+          "lahde": "http://www.arktisetaromit.fi/fi/yrtit/luonnonyrtit/lakka/"
+        }
+      ]
+    },
+    {
+      "id": "inarijarvi",
+      "nimi": "Inarijärvi",
+      "tarkenne": "Pohjoisen saarimeri",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "inarijarvi-saaret",
+          "ryhma": "saaret",
+          "taso": 1,
+          "tosi": "Inarijärvessä on yli 3 300 saarta.",
+          "taru": "Inarijärvessä on noin 300 saarta.",
+          "lahde": "https://www.inari.fi/fi/matkailu/kestava-matkailu-inarissa/inarijarven-aarteet-kestavaa-matkailua/inarijarvi-elaman-lahteemme.html"
+        },
+        {
+          "id": "inarijarvi-asutus",
+          "ryhma": "asutus",
+          "taso": 2,
+          "tosi": "Yhdelläkään Inarijärven saarella ei ole kiinteää asutusta.",
+          "taru": "Inarijärven suurimmalla saarella on oma kyläkoulu.",
+          "lahde": "https://www.inari.fi/fi/matkailu/kestava-matkailu-inarissa/inarijarven-aarteet-kestavaa-matkailua/inarijarvi-elaman-lahteemme.html"
+        },
+        {
+          "id": "inarijarvi-jaameri",
+          "ryhma": "vedet",
+          "taso": 1,
+          "tosi": "Inarijärven vedet virtaavat lopulta Jäämereen.",
+          "taru": "Inarijärven vedet virtaavat lopulta Pohjanlahteen.",
+          "lahde": "https://www.inari.fi/fi/matkailu/kestava-matkailu-inarissa/inarijarven-aarteet-kestavaa-matkailua/inarijarvi-elaman-lahteemme.html"
+        },
+        {
+          "id": "inarijarvi-ukonkivi",
+          "ryhma": "ukonkivi",
+          "taso": 2,
+          "tosi": "Inarijärven Ukonkivellä on uhrattu jo 1300-luvulla.",
+          "taru": "Ukonkivi on 1900-luvulla tehty matkailunähtävyys.",
+          "lahde": "https://yle.fi/a/3-11408040"
+        },
+        {
+          "id": "inarijarvi-evans",
+          "ryhma": "ukonkivi",
+          "taso": 2,
+          "tosi": "Myöhemmin kuuluisa arkeologi Arthur Evans kaivoi Ukonkivellä 1873.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/Ukko_(Inari)"
+        },
+        {
+          "id": "inarijarvi-kirkas",
+          "ryhma": "vesi",
+          "taso": 2,
+          "tosi": "Inarijärvi on Suomen suurjärvistä kirkkain ja puhtain.",
+          "taru": "Inarijärven vesi on humuksesta ruskeaa kuin tee.",
+          "lahde": "https://www.inari.fi/fi/matkailu/kestava-matkailu-inarissa/inarijarven-aarteet-kestavaa-matkailua/inarijarvi-elaman-lahteemme.html"
+        }
+      ]
+    },
+    {
+      "id": "lappajarvi",
+      "nimi": "Lappajärvi",
+      "tarkenne": "Järviseudun suurin järvi",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "lappajarvi-synty",
+          "ryhma": "synty",
+          "taso": 1,
+          "tosi": "Lappajärvi syntyi meteoriitin törmäyksestä.",
+          "taru": "Lappajärvi syntyi muinaisen tulivuoren kraatteriin.",
+          "lahde": "https://yle.fi/a/74-20043211"
+        },
+        {
+          "id": "lappajarvi-tulivuori",
+          "ryhma": "synty",
+          "taso": 2,
+          "tosi": "Vielä 1960-luvulla Lappajärveä pidettiin tulivuoren kraatterina.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-10588421"
+        },
+        {
+          "id": "lappajarvi-ika",
+          "ryhma": "ika",
+          "taso": 2,
+          "tosi": "Lappajärven synnyttänyt törmäys oli noin 78 miljoonaa vuotta sitten.",
+          "taru": "Lappajärven synnyttänyt törmäys oli noin 10 000 vuotta sitten.",
+          "lahde": "https://lappajarvi.fi/kraatterijarvi-geopark-on-nyt-virallisesti-suomen-viides-unesco-global-geopark/"
+        },
+        {
+          "id": "lappajarvi-karnaiitti",
+          "ryhma": "kivi",
+          "taso": 2,
+          "tosi": "Törmäyksessä syntynyttä kärnäiittiä löytyy vain Lappajärveltä.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20043211"
+        },
+        {
+          "id": "lappajarvi-maakuntakivi",
+          "ryhma": "kivi",
+          "taso": 2,
+          "tosi": "Lappajärven kärnäiitti on Etelä-Pohjanmaan maakuntakivi.",
+          "taru": "Lappajärven kärnäiitti on Suomen kansalliskivi.",
+          "lahde": "https://fi.wikipedia.org/wiki/K%C3%A4rn%C3%A4iitti"
+        },
+        {
+          "id": "lappajarvi-koko",
+          "ryhma": "koko",
+          "taso": 2,
+          "tosi": "Lappajärvelle iskeytynyt kappale oli noin 1,5 km leveä.",
+          "taru": "Lappajärvelle iskeytynyt kappale oli jalkapallon kokoinen.",
+          "lahde": "https://yle.fi/a/3-10588421"
+        }
+      ]
+    },
+    {
+      "id": "saana",
+      "nimi": "Saana",
+      "tarkenne": "Kilpisjärven maamerkki",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "saana-korkeus",
+          "ryhma": "korkeus",
+          "taso": 1,
+          "tosi": "Saana kohoaa yli 500 metriä Kilpisjärven pinnan yläpuolelle.",
+          "taru": "Saana kohoaa noin 100 metriä Kilpisjärven pinnan yläpuolelle.",
+          "lahde": "https://www.metsa.fi/wp-content/uploads/2020/03/saana_hks_lausunnolle.pdf"
+        },
+        {
+          "id": "saana-sija",
+          "ryhma": "sija",
+          "taso": 2,
+          "tosi": "Saana on vasta Suomen 12. korkein tunturi.",
+          "taru": "Saana on Suomen korkein tunturi.",
+          "lahde": "https://fi.wikipedia.org/wiki/Luettelo_Suomen_tuntureista"
+        },
+        {
+          "id": "saana-valo",
+          "ryhma": "valo",
+          "taso": 2,
+          "tosi": "Saana valaistiin 2017 siniseksi Suomen 100-vuotisjuhlan kunniaksi.",
+          "taru": "Saana valaistiin 2017 vihreäksi Suomen 100-vuotisjuhlan kunniaksi.",
+          "lahde": "https://yle.fi/a/3-9961146"
+        },
+        {
+          "id": "saana-portaat",
+          "ryhma": "reitti",
+          "taso": 2,
+          "tosi": "Saanan rinteellä on yli 150 kiviporrasta.",
+          "taru": "Saanan huipulle pääsee tuolihissillä.",
+          "lahde": "http://web.archive.org/web/20250114215616/https://classic.luontoon.fi/kasivarsi/reitit"
+        },
+        {
+          "id": "saana-skandit",
+          "ryhma": "vuoristo",
+          "taso": 2,
+          "tosi": "Saana on osa Skandien vuoristoa.",
+          "taru": "Saana kuuluu samaan vuoristoon kuin Ural.",
+          "lahde": "https://julkaisut.metsa.fi/wp-content/uploads/sites/2/2022/11/kilpisjarvifin.pdf"
+        },
+        {
+          "id": "saana-silitysrauta",
+          "ryhma": "muoto",
+          "taso": 2,
+          "tosi": "Saanan muotoa on verrattu jättiläisen silitysrautaan.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-9961146"
+        }
+      ]
+    },
+    {
+      "id": "bengtskar",
+      "nimi": "Bengtskär",
+      "tarkenne": "Ulkosaariston majakka",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "bengtskar-rakennus",
+          "ryhma": "rakennus",
+          "taso": 2,
+          "tosi": "Bengtskärin majakka rakennettiin vain yhdeksässä kuukaudessa.",
+          "taru": "Bengtskärin majakan rakentaminen kesti kymmenen vuotta.",
+          "lahde": "https://www.bengtskar.fi/?p=1240"
+        },
+        {
+          "id": "bengtskar-koulu",
+          "ryhma": "koulu",
+          "taso": 2,
+          "tosi": "Bengtskärin majakassa toimi aikoinaan oma koulu.",
+          "taru": "Bengtskärin majakalla ei ole asunut lapsia.",
+          "lahde": "https://www.kaleva.fi/bengtskarin-majakkasaarella-oli-ennen-viiden-perhe/3659046"
+        },
+        {
+          "id": "bengtskar-puut",
+          "ryhma": "luonto",
+          "taso": 1,
+          "tosi": "Bengtskärin luodolla ei kasva yhtään puuta.",
+          "taru": "Bengtskärin luodolla kasvaa mäntymetsä.",
+          "lahde": "https://yle.fi/a/20-59745"
+        },
+        {
+          "id": "bengtskar-sammakot",
+          "ryhma": "sammakot",
+          "taso": 2,
+          "tosi": "Kesäisin Bengtskärin karulla luodolla vilisee sammakoita.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/20-59745"
+        },
+        {
+          "id": "bengtskar-syttyi",
+          "ryhma": "valo",
+          "taso": 2,
+          "tosi": "Bengtskärin valo syttyi ensimmäisen kerran joulun alla 1906.",
+          "taru": "Bengtskärin valo syttyi ensimmäisen kerran juhannuksena 1906.",
+          "lahde": "https://www.bengtskar.fi/?p=1240"
+        },
+        {
+          "id": "bengtskar-yopyminen",
+          "ryhma": "matkailu",
+          "taso": 1,
+          "tosi": "Bengtskärin majakassa voi yöpyä.",
+          "taru": "Bengtskärin majakkaan ei päästetä vierailijoita.",
+          "lahde": "https://yle.fi/a/20-59745"
+        }
+      ]
+    },
+    {
+      "id": "yoton-yo",
+      "nimi": "Yötön yö ja kaamos",
+      "tarkenne": "Pohjoisen valon vuosi",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "yoton-yo-nuorgam",
+          "ryhma": "yoton-yo",
+          "taso": 1,
+          "tosi": "Nuorgamissa aurinko ei laske kesällä yli kahteen kuukauteen.",
+          "taru": "Nuorgamissa aurinko ei laske kesällä noin viikkoon.",
+          "lahde": "https://yle.fi/a/74-20096881"
+        },
+        {
+          "id": "yoton-yo-pidempi",
+          "ryhma": "pituus",
+          "taso": 2,
+          "tosi": "Nuorgamissa yötön yö kestää kauemmin kuin kaamos.",
+          "taru": "Nuorgamissa kaamos kestää kauemmin kuin yötön yö.",
+          "lahde": "https://yle.fi/a/74-20009671"
+        },
+        {
+          "id": "yoton-yo-pimea",
+          "ryhma": "kaamos",
+          "taso": 1,
+          "tosi": "Kaamoksenkaan aikana Utsjoella ei ole pimeää koko vuorokautta.",
+          "taru": "Kaamoksen aikana Utsjoella on pilkkopimeää ympäri vuorokauden.",
+          "lahde": "https://yle.fi/a/74-20009671"
+        },
+        {
+          "id": "yoton-yo-sininen",
+          "ryhma": "kaamos",
+          "taso": 2,
+          "tosi": "Kaamoksen päiville ovat tyypillisiä siniset hetket.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-10602741"
+        },
+        {
+          "id": "yoton-yo-yhta-paljon",
+          "ryhma": "valoisa",
+          "taso": 2,
+          "tosi": "Pohjoisessa ja etelässä on vuodessa yhtä paljon valoisaa aikaa.",
+          "taru": "Etelä-Suomessa on vuodessa selvästi enemmän valoisaa aikaa.",
+          "lahde": "https://yle.fi/a/3-9406606"
+        },
+        {
+          "id": "yoton-yo-reklamaatio",
+          "ryhma": "turisti",
+          "taso": 2,
+          "tosi": "Turistin kerrotaan valittaneen, että yöaurinko on sama kuin päivän.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/74-20096881"
+        }
+      ]
+    },
+    {
+      "id": "maankohoaminen",
+      "nimi": "Maankohoaminen",
+      "tarkenne": "Merestä nouseva maa",
+      "liittyy": [],
+      "faktat": [
+        {
+          "id": "maankohoaminen-ala",
+          "ryhma": "ala",
+          "taso": 1,
+          "tosi": "Suomen pinta-ala kasvaa vuosittain noin seitsemän neliökilometriä.",
+          "taru": "Suomen pinta-ala kasvaa maankohoamisen takia hehtaarin vuodessa.",
+          "lahde": "https://fi.wikipedia.org/wiki/Maankohoaminen"
+        },
+        {
+          "id": "maankohoaminen-jalkapallo",
+          "ryhma": "ala",
+          "taso": 2,
+          "tosi": "Merenkurkkuun syntyy vuodessa maata 150 jalkapallokentän verran.",
+          "taru": null,
+          "lahde": "https://yle.fi/a/3-8933350"
+        },
+        {
+          "id": "maankohoaminen-unesco",
+          "ryhma": "unesco",
+          "taso": 1,
+          "tosi": "Merenkurkku on Suomen ensimmäinen luonnon maailmanperintökohde.",
+          "taru": "Suomen ensimmäinen luonnon maailmanperintökohde on Kolin vaara.",
+          "lahde": "https://fi.wikipedia.org/wiki/Merenkurkku"
+        },
+        {
+          "id": "maankohoaminen-degeer",
+          "ryhma": "moreenit",
+          "taso": 2,
+          "tosi": "Merenkurkun De Geer -moreenit näyttävät ilmasta pyykkilaudalta.",
+          "taru": null,
+          "lahde": "https://fi.wikipedia.org/wiki/De_Geer_-moreeni"
+        },
+        {
+          "id": "maankohoaminen-kaakko",
+          "ryhma": "nopeus",
+          "taso": 2,
+          "tosi": "Kaakkois-Suomessakin maa kohoaa, alle 20 cm sadassa vuodessa.",
+          "taru": "Kaakkois-Suomessa maa vajoaa hitaasti mereen.",
+          "lahde": "https://tupa.gtk.fi/kartta/maaperakartta50/mps_47222.pdf"
+        },
+        {
+          "id": "maankohoaminen-ranta",
+          "ryhma": "ranta",
+          "taso": 2,
+          "tosi": "Muinaisia merenrantoja on nyt yli 200 metrin korkeudessa.",
+          "taru": null,
+          "lahde": "https://tupa.gtk.fi/kartta/maaperakartta50/mps_47222.pdf"
+        }
+      ]
+    }
+  ]
+}

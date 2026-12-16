@@ -78,3 +78,23 @@ export function paivanKortti(data: KtData, teema: string, paivaIso: string): KtK
   }
   return null;
 }
+
+/* ─── Pelikortti kokoelmassa (Heikki 14.12.2026) ─────────────────────────────────────────────────────────────────────
+   Kortissa luettava nopeasti: lyhyet väitteet. Pelkkä väärä vuosiluku ei houkuttele. */
+const VAITE_MAX = 84, VAITTEET_MAX = 205;
+const VUOSI = /vuo(nna|desta) \d{4}/;
+
+/** Kaikki pelikorttiin sopivat kortit vakaassa järjestyksessä: päivän kortti = listan kohta päivän numerosta, joten sama
+ *  kortti ei toistu ennen kuin lista on käyty läpi. Saman aiheen kortit erillään: kierros kerrallaan yksi kustakin aiheesta. */
+export function lyhyetKortit(data: KtData, siemenTeksti: string): KtKortti[] {
+  const jono = sekoitaSiemenella(
+    data.aiheet.flatMap((a) => a.faktat.filter((f) => f.taru && f.taso <= 2 && !VUOSI.test(f.taru)).map((f) => f.id)),
+    siemen(siemenTeksti),
+  ).flatMap((id) => korttiFaktasta(data, id) ?? [])
+    .filter((k) => k.vaitteet.every((v) => v.teksti.length <= VAITE_MAX) && k.vaitteet.reduce((s, v) => s + v.teksti.length, 0) <= VAITTEET_MAX);
+  const nahty = new Map<string, number>();
+  return jono
+    .map((k) => { const n = nahty.get(k.aihe) ?? 0; nahty.set(k.aihe, n + 1); return { k, n }; })
+    .sort((a, b) => a.n - b.n)
+    .map((x) => x.k);
+}

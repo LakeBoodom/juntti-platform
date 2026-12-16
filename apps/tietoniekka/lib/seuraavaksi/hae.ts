@@ -13,6 +13,7 @@
 // Muistovisa (henkilö kuollut viimeisen vuoden aikana): paikassa 3 ei live-pistettä eikä pelikortin leikkisää riviä.
 // Lasten visat ja megavisat pois kuten lib/related.ts:ssä. Lähdevisa ei koskaan ehdokkaana.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
+import { visaHref } from "@/lib/visaHref";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
@@ -125,6 +126,7 @@ function visaEhdokas(hv: Map<string, string>, v: Rivi & { henkilo: Henkilo | nul
     id: v.id,
     nimi: v.display_title ?? v.title,
     href: visaTaiHenkiloHref(v, hv),
+    visaPolku: visaHref(v),
     kuva: kuva.kuva,
     kuvaPos: kuva.kuvaPos,
     merkki: "Tietovisa",
@@ -180,13 +182,16 @@ const ETULIITE = /^(Tupla tai kuitti|Laita järjestykseen|Järjestä):\s*/;
 export const pelimuodonEhdokas = (p: Pelimuoto, porras: string): Ehdokas =>
   peliEhdokas(p, { nimi: p.nimi } as Laji, porras);
 
+const KAKSI_TOTTA = "Kaksi totta, yksi tarua";
 function peliEhdokas(p0: Pelimuoto, laji: Laji, porras: string): Ehdokas {
   const p = viikonKuvat(p0);
-  const merkki = PELIN_MERKKI[p.ikoni] ?? "Peli";
+  /* Kaksi totta käyttää Kumpi?-kuvaketta, joten merkki tulee pelin nimestä (14.12.2026). */
+  const kaksiTotta = p.nimi.startsWith(KAKSI_TOTTA);
+  const merkki = kaksiTotta ? KAKSI_TOTTA : PELIN_MERKKI[p.ikoni] ?? "Peli";
   return {
     tyyppi: "peli",
     id: p.slug,
-    nimi: ETULIITE.test(p.nimi) && (p.ikoni === "tupla" || p.ikoni === "jarjestys") ? p.nimi.replace(ETULIITE, "") : p.nimi,
+    nimi: kaksiTotta ? p.nimi.slice(KAKSI_TOTTA.length + 2) : ETULIITE.test(p.nimi) && (p.ikoni === "tupla" || p.ikoni === "jarjestys") ? p.nimi.replace(ETULIITE, "") : p.nimi,
     href: p.href,
     /* Tupla tai kuitti: pelin oma ilme eli logo (sanamerkki + kultakolikko) tummalla pohjalla (Heikki 11.11. katselmus). */
     kuva: p.ikoni === "tupla" ? TUPLA_LOGO : p.kuva?.src ?? null,

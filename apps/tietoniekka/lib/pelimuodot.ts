@@ -75,6 +75,10 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Viikon kuvavisa (15 kuvaa, vaihtuu maanantaisin) — entinen "Tämän viikon visa" -kaista Kuvavisat-sivulla. */
   { slug: "kuvavisa-viikko", nimi: "Viikon kuvavisa", ikoni: "kuva", kuvaus: "15 kuvaa, uusi visa joka maanantai.", href: "/kuvavisa/viikko", tila: "pelattava", serves: ["kuvavisat"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
   { slug: "kuvavisat", nimi: "Kuvavisat", ikoni: "kuva", kuvaus: "Tunnista liput, vaakunat, eläimet ja maalaukset kuvasta.", href: "/kokoelma/kuvavisat", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
+  /* Kaksi totta ja Kumpi? Luonto (Heikki 14.12.2026): Luonto-sivulla pelikortteina (lib/luontopelit.ts), täältä ehdotuksiin.
+     Ennen ääni- ja kuvavisoja, jotta luontopelien jälkeen ehdotetaan ensin eri pelimuotoa. */
+  { slug: "kaksi-totta-luonto", nimi: "Kaksi totta, yksi tarua: Luonto", ikoni: "kumpi", kuvaus: "Kolme väitettä luonnosta, yksi on tarua.", href: "/peli/kaksi-totta/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/luonto/k/naali-tunturien-salaperainen-kettu.webp" } },
+  { slug: "kumpi-luonto", nimi: "Kumpi? Luonto", ikoni: "kumpi", kuvaus: "Kumpi on suurempi, kumpi elää vanhemmaksi?", href: "/kumpi/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/kumpi/studio-800.webp" } },
   { slug: "aanivisat", nimi: "Äänivisa: Suomen linnut", ikoni: "aani", kuvaus: "Tunnista lintu laulusta.", href: "/aanivisa/suomen-linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/aanivisat.webp" } },
   /* Luonnon kuvavisat omina peleinään (runko vaihe 3, 20.10.2026: Luonto-sivun "Valitse pelimuoto" -kortit → V6). */
   { slug: "kuvavisa-linnut", nimi: "Kuvavisa: Suomen linnut", ikoni: "kuva", kuvaus: "Siivet, nokat ja höyhenpuvut lähikuvassa.", href: "/kuvavisa/linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/kuvavisa-linnut.webp" } },
@@ -113,7 +117,7 @@ export const PELIMUODOT: Pelimuoto[] = [
   { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
   /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
   { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
-  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi laulu on vanhempi, missä vuosi vaihtuu ensin?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 

@@ -32,6 +32,7 @@ import { visanKoti, COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { type Learn } from "@/lib/learn";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
+import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import GameClient, { type GameQuiz } from "./GameClient";
@@ -41,6 +42,7 @@ import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
 import { haeSeuraavat } from "@/lib/seuraavaksi/hae";
+import { haeSuositukset } from "@/lib/seuraavaksi/pilotit";
 import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { joulupelit, onJouluvisa } from "@/lib/joulupelit";
@@ -487,10 +489,11 @@ export default async function Peli20({
         const t = jaettuTulos(params.tulos);
         return t && t.kaikki === questions.length ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined;
       })(),
-      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu /kokoelmat, K2 aloitus, K4 tulos. */
+      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu, K2 aloitus, K4 tulos. Paluu pelimuodon hubiin /megavisat
+         (Heikki 16.12.2026: pelimuodon oma hubi on ensisijainen paluukohde). */
       kehys: {
         peli: "Megavisat",
-        koti: { href: "/kokoelmat", nimi: "Kokoelmat" },
+        koti: { href: "/megavisat", nimi: "Megavisat" },
         lause: mq.teaser ? maaraTekstiin(mq.teaser, questions.length) : "Yksi istunto ilman taukoja: pelaa loppuun asti. Vain pisteet ja putki.",
         alarivi: `${questions.length} kysymystä · ${megaDuration(questions.length)} · yksi istunto`,
         /* Näin pelaat (Heikki 22.11.2026): kolme korttia auki, merkkinä kysymysmäärä. */
@@ -761,6 +764,9 @@ export default async function Peli20({
     collection === "luonto" ? luontoImg(quiz.slug) :
     collection === "urheilu" ? urheiluImg(quiz.slug) :
     collection === "matkakohteet" ? maantietoImg(quiz.slug) :
+    /* Juhlat (Heikki 16.12.2026): visan oma juhlakuva. Kokoelman yhteinen tausta on halloween-kuva, joka näkyi
+       pelinäkymässä myös joulun visoissa. */
+    collection === "juhlat" ? quiz.hero_image ?? null :
     null;
 
   const genreLabel = (genreRes.data as { label: string } | null)?.label ?? null;
@@ -789,14 +795,24 @@ export default async function Peli20({
     /* Paikan 3 (Tänään) testipäivä vain esikatselussa ja paikallisesti: ?sk_pvm=2026-11-13. */
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
-  /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): pilotin visoissa paikan 2 ensimmäinen, muissa tuloksen 2. kortti. */
+  /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): urheilun ja henkilöiden toisen pelimuodon ensimmäinen. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
-  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift(kumpi);
+  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift({ ...kumpi, pelattuAvain: `kumpi:${kumpi.href.split("?")[0].split("/").pop()}` });
   /* Henkilöhaasteen pilotti (12.12.2026): tuloksen alla jatko saman henkilön muihin peleihin ja paluulinkki hänen sivulleen. */
   const haasteSlug = isPerson && celeb ? henkiloSlug(celeb.name) : null;
   const henkilohaaste = celeb && haasteSlug && onPilotissa(haasteSlug)
     ? { slug: haasteSlug, nimi: celeb.name, kuva: henkiloKuva(celeb.image_url), visaId: quiz.id, peleja: PILOTTI[haasteSlug].peleja }
     : null;
+  /* Suositukset 1.2 (Heikki 15.–16.12.2026): uusi tulosnäkymä (pääsuositus + täsmäsuositukset) kaikissa kokoelmissa.
+     Pilotit Juhlat ja pyhät, Luonto ja Suomen kaupungit omilla säännöillään, muut yleisillä (lib/seuraavaksi/pilotit.ts);
+     urheilun ja henkilöiden nykyiset erityissäännöt (seuraavaksi) ovat yleisten sääntöjen alku. Henkilöhaasteen pilotin
+     17 visaa säilyttävät oman tulosnäkymänsä (jatko saman henkilön peleihin). */
+  const suositukset = henkilohaaste ? null : await haeSuositukset(sb, {
+    id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
+    genre: quiz.genre, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
+    koti: resolved.key, kotiHub: resolved.hub, seuraavat: seuraavaksi,
+    testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
+  }).catch(() => null);
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
      Kannassa olevat kuvat ovat 330 px leveitä — liian pieniä 3:4-kortille — ja
      Wikimedia hyväksyy vain tietyt kokoportaat, joista 1280 on suurin toimiva.
@@ -884,6 +900,13 @@ export default async function Peli20({
     hubHref: resolved.hub,
     bgImg: topicImg ?? resolved.bg,
     topicImg,
+    /* Kysymysnäkymän kuva (Heikki 16.12.2026): visan oma kuva, ei kokoelman yleiskuvaa. Järjestys: visan oma hero_image
+       (rajaus sen kohdepisteestä) → henkilövisassa henkilön oma kopio henkiloKuva()-apurilla (UI-sääntö 8; ilman kopiota
+       ei kuvaa, ei kollaasia) → muut visat ennallaan (bgImg). Henkilökuvan rajaus 25 %: mobiilin matalassa
+       kuvakaistassa (375 × 667: 62 px) 15 % näytti vain otsan, 25 % silmät (mitattu esikatselussa 16.12.2026). */
+    ...(quiz.hero_image
+      ? { mediaKuva: quiz.hero_image, mediaKuvaPos: `${Math.round(heroFocalX * 100)}% ${Math.round(heroFocalY * 100)}%`, mediaSrcSet: kuvanSrcSet(quiz.hero_image) ?? null }
+      : isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 25%" } : {}),
     hero,
     accent,
     isSankari,
@@ -917,7 +940,8 @@ export default async function Peli20({
     henkilohaaste,
     joulupelit: onJouluvisa(quiz.slug) ? joulupelit() : null,
     seuraavaksi,
-    kumpi: kumpi && !seuraavaksi ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
+    suositukset,
+    kumpi: kumpi && !seuraavaksi && !suositukset ? { id: kumpi.id, title: `Kumpi? ${kumpi.nimi}`, href: kumpi.href, kuva: kumpi.kuva, ala: kumpi.rivi ?? "" } : null,
     citySlug: KAUPUNGIT.find((c) => c.quizSlug === quiz.slug)?.id ?? null,
     jakoNimi: korttinimi({ korttinimi: quiz.korttinimi, title: quiz.display_title ?? quiz.title }),
     fanitasot:

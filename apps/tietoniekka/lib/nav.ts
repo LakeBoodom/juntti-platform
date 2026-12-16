@@ -102,6 +102,12 @@ export const hubHref = (slug: string) => `/kokoelma/${slug}`;
 /** Kokoelman osoite navigaatiossa: oma href (Lasten visat) tai /kokoelma/<slug>. */
 export const navHref = (c: Pick<NavCollection, "slug" | "href">) => c.href ?? hubHref(c.slug);
 
+/** Sivun polku komponenteille, jotka lukevat usePathname()-arvon. Vercel päivittää etusivun välimuistiversion (ISR)
+ *  sisäisellä osoitteella "/index", jolloin usePathname() antaa palvelimella "/index" ja selaimessa "/". Ilman tätä
+ *  palvelimen HTML ei vastaa selainta (hydraatiovirhe #418, 14.12.2026). Build ja next start antavat "/", joten ero
+ *  näkyy vasta Vercelissä ensimmäisen taustapäivityksen jälkeen. Älä vertaa usePathname()-arvoa suoraan "/"-polkuun. */
+export const sivunPolku = (pathname: string | null) => (pathname === "/index" ? "/" : pathname ?? "");
+
 /* Pelikuoren reitit: niillä on oma header (tng-top), joten sivuston TopBar ja
    alatunniste jäävät pois. /h/<koodi> on haastelinkki, joka renderöi saman
    pelisivun — B1 (18.9.2026): se puuttui listalta, ja haasteen aloitus- ja
@@ -116,5 +122,7 @@ export const isGameRoute = (pathname: string) =>
   // sivuston palkki myös vieritti sivua sivuttain WebKitissä 768 → 390 px:n koonmuutoksessa).
   // Visapaketit (28.10.2026): "/visa" ilman kauttaviivaa osui myös /visapaketit-sivuihin, joilla navigaatio kuuluu
   // näkyä. Paketin televisionäkymä, tuloste ja juontajan näkymä ovat koko ruudun näkymiä ilman sivuston palkkia ja alatunnistetta.
-  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
+  // Aikamatka (Heikki 15.12.2026): vuoden ja vuosikymmenen sivu on pelikehys omalla pelipalkillaan; hubi /aikamatka on
+  // sivuston sivu. Ilman tätä pelinäkymässä näkyi kaksi yläpalkkia päällekkäin.
+  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
     /^\/visapaketti\/.+\/(ruutu|tulosta|vetaja)\/?$/.test(pathname));

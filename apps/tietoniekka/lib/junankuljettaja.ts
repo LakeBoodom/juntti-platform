@@ -10,6 +10,11 @@
 
 export const JK_SIVU = "/peli/junankuljettaja";
 
+/** Datan lähdemaininta pelinäkymään (Näin pelaat -korttien alle). Digitrafficin käyttöehdot (CC BY 4.0) vaativat maininnan
+ *  Fintrafficista; kuntarajat (kartta) Tilastokeskukselta, CC BY 4.0. Pidempi muoto aineistossa (reitit.json, lahde) ja
+ *  Karttapelit-sivun lähdeosiossa. Heikki 15.12.2026: ennen kuin pelistä ilmoitetaan Fintrafficille. */
+export const JK_DATALAHDE = "Rautatiedata: Fintraffic / digitraffic.fi, CC BY 4.0. Kuntarajat: Tilastokeskus, CC BY 4.0.";
+
 export type JkTaso = "helppo" | "keski" | "vaikea";
 export const JK_TASOT: Array<{ taso: JkTaso; nimi: string }> = [
   { taso: "helppo", nimi: "Helppo" },

@@ -5,6 +5,7 @@
 // entiteetit ja enabled = true -määrittelyt. Mitään ei palauteta selaimeen: sivut lähettävät vain arvotut kysymykset.
 // Haku muistetaan prosessissa tunnin (data on ~2 Mt, liian iso Vercelin datavälimuistiin).
 
+import { JOULUN_KYSYMYKSET } from "./joulukysymykset";
 import { createClient } from "@supabase/supabase-js";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { helsinginPaiva } from "@/lib/aika";
@@ -150,6 +151,8 @@ export function rakennaKumpiData(r: {
       partitiivi: x.name_partitive ?? null,
       ryhma: x.group_key ?? null,
       tags: Array.isArray(x.tags) ? x.tags : [],
+      // Henkilön ala (fact_entities.domain: musiikki, urheilu, politiikka …): syntymävuosiparit saman alan sisältä.
+      ala: x.domain ?? null,
     });
   }
 
@@ -180,7 +183,8 @@ export function rakennaKumpiData(r: {
     .map((v) => ({
       id: v.id, teemat: v.teemat ?? [], kysymys: v.kysymys, oikea: v.oikea, vaara: v.vaara,
       oikeaFakta: v.oikea_fakta ?? null, vaaraFakta: v.vaara_fakta ?? null, vaikeus: v.vaikeus,
-    }));
+    }))
+    .concat(JOULUN_KYSYMYKSET);
   const kaupunkiInessiivit: Record<string, string> = {};
   for (const k of r.kaupungit ?? []) if (k.entity_id && k.inessiivi) kaupunkiInessiivit[k.entity_id] = k.inessiivi;
   return { entities, defs, blocks, inessiivit, kaupunkiInessiivit, visat };
@@ -194,7 +198,7 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
   const [entities, defs, blocks, relaatiot, faktat, julkkikset, visat, kaupungit] = await Promise.all([
     kaikki((alku, loppu) =>
       sb.from("fact_entities")
-        .select("id, name, kind, group_key, tags, image_url, celebrity_id, lat, lon, name_partitive, fact_attributes(attr_key, scope, num_value, display_value, text_value, metric, volatility, next_review_at)")
+        .select("id, name, kind, group_key, domain, tags, image_url, celebrity_id, lat, lon, name_partitive, fact_attributes(attr_key, scope, num_value, display_value, text_value, metric, volatility, next_review_at)")
         .in("kind", KINDIT).in("status", tilat).order("id").range(alku, loppu)),
     (async () => {
       let q = sb.from("fact_attribute_defs").select("*").not("kumpi_kysymys", "is", null);

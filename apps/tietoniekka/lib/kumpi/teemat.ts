@@ -7,6 +7,19 @@ import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { HARRY_POTTER_JULKAISTU } from "@/lib/harryPotterJulkaisu";
 import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "@/lib/jouluJulkaisu";
+import { kaudella } from "@/lib/kausi";
+import { helsinginPaiva } from "@/lib/aika";
+
+/** Joululaulut (song_year) Musiikki-teemassa (Heikki 15.12.2026: pois 1.1.2027 alkaen). Palautus esim. seuraavaksi
+ *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?, Putki), jonka osa Musiikki on. */
+export const JOULULAULUT_MUSIIKISSA: Kausi = { alku: "2026-12-01", loppu: "2026-12-31" };
+const MUSIIKKI_ATTRS = ["spotify_streams_fi", "spotify_streams_global", "band_founded", "song_year", "esc_year", "esc_win_year", "esc_final_place"];
+export const musiikinAttrs = (iso: string = helsinginPaiva().iso): string[] =>
+  kaudella(JOULULAULUT_MUSIIKISSA, iso) ? MUSIIKKI_ATTRS : MUSIIKKI_ATTRS.filter((a) => a !== "song_year");
+export const musiikinPerheTavoite = (iso: string = helsinginPaiva().iso): Record<string, number> =>
+  kaudella(JOULULAULUT_MUSIIKISSA, iso)
+    ? { spotify: 2, euroviisut: 3, song_year: 2, band_founded: 2 }
+    : { spotify: 2, euroviisut: 3, band_founded: 2 };
 import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
@@ -56,7 +69,7 @@ export const KUVAUKSET: Record<string, string> = {
   liiga: "Ottelut, maalit, pisteet ja seurat",
   maailma: "Maat, vuoret, järvet ja joet",
   ihmiset: "Tunnetut suomalaiset ja syntymäpaikat, kansanedustajat, pääministerit ja presidentit",
-  musiikki: "Spotify-kuuntelut ja yhtyeiden perustamisvuodet",
+  musiikki: "Spotify-kuuntelut, euroviisut sekä kappaleiden ja yhtyeiden vuodet",
   euroviisut: "Suomen sijoitukset ja edustusvuodet sekä voittajat",
   nostalgia: "Kotimaiset tv-sarjat, elokuvat, euroviisut ja tapahtumat 1960–2005",
   historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
@@ -178,6 +191,15 @@ export type Teema = {
   /** Kortin nimi teeman sisällä, kun teema jo kertoo yhteisen alun (Harry Potter: "Harry Potter ja viisasten kivi" →
    *  "Viisasten kivi"). Koskee kortteja, listalausetta ja faktalausetta; kannan nimi ei muutu. */
   korttinimi?: (nimi: string) => string;
+  /** Sama kohde (nimi) enintään kerran kierroksessa (Musiikki, Heikki 15.12.2026: sama kappale ei kahdesti, myös kun
+   *  se on kannassa sekä Spotify-kappaleena että euroviisuna). Muissa teemoissa sama kohde saa esiintyä kahdesti. */
+  kohdeKerran?: boolean;
+  /** Kierroksen tavoitejakauma perheittäin (Musiikki): perhe, joka ei ole vielä tavoitteessaan, arvotaan ensin.
+   *  Kovat rajat (tyyppi ≤ 3, perhe ≤ 2/3) ovat generaattorissa; tämä vain painottaa järjestystä. */
+  perheTavoite?: Record<string, number>;
+  /** Lähiteemojen tyypit kierroksen täydennykseen (Heikki 15.12.2026, sekoitussääntö 4): käytetään vasta, kun teeman
+   *  omat tyypit ja visakysymykset eivät riitä kymmeneen sääntöjen puitteissa. */
+  lahiteemat?: Array<{ slug: string; attrs: string[] }>;
 };
 
 /** Tunnettuus 1–2 (1 = laajasti tunnettu, 3 = harvinaisempi). Puuttuva tunnettuus luetaan harvinaiseksi. */
@@ -234,7 +256,9 @@ export const PERUSTEEMAT: Teema[] = [
      Kaupungit ja maakunnat yhdeksi Suomi-teemaksi (Heikki 20.11.), kunnes niistä on enemmän erilaista dataa. */
   /* Kunnista vain yleiseen joukkoon merkityt (tags "yleinen", Cowork 26.11.2026, KUNNAT_VAKILUVUT_2026_11_26): kaikki
      308 kuntaa ovat kannassa maakuntaformaatteja varten. Maakunnat (region) kaikki. */
-  { slug: "suomi", nimi: "Suomi", ryhma: "suomi", pooli: { tapa: "kind", kinds: ["city", "region"], rajaus: (e) => e.kind !== "city" || e.tags.includes("yleinen") }, attrs: ["population", "founded_year", "region_pop", "region_area"] },
+  { slug: "suomi", nimi: "Suomi", ryhma: "suomi", pooli: { tapa: "kind", kinds: ["city", "region"], rajaus: (e) => e.kind !== "city" || e.tags.includes("yleinen") }, attrs: ["population", "founded_year", "region_pop", "region_area"],
+    // Täydennys (Heikki 15.12.2026): kaupunkien lähiteema = majakoiden rakennusvuodet (maakunnat ovat jo teemassa).
+    lahiteemat: [{ slug: "luonto", attrs: ["lh_built"] }] },
   /* Luonto ja Maailma yhtenä teemana kumpikin (Heikki 20.11.2026): yksin järvet "eivät kanna", ja yhdistettynä
      kysymyksiin tulee vaihtelua. Luonnossa järvet ja joet vain Suomesta (tags "suomi"), maailman järvet ja joet
      Maailmassa. Pooli on kindien yhdiste; kukin kysymys vertaa vain saman attribuutin kohteita. */
@@ -258,13 +282,24 @@ export const PERUSTEEMAT: Teema[] = [
   },
   /* Musiikki (Heikki 24.11.2026, VIIHDE_ERA3_SPOTIFY_2026_11_23): kappaleiden Spotify-kuuntelut Suomessa ja maailmalla
      (kind song) sekä yhtyeiden perustamisvuodet (kind artist). music_sales_fi on kannassa pois käytöstä. Kukin attribuutti
-     on vain osalla kohteista, joten pari on aina kaksi kappaletta tai kaksi yhtyettä. */
+     on vain osalla kohteista, joten pari on aina kaksi kappaletta tai kaksi yhtyettä.
+     Monipuolistus (Heikki 15.12.2026): lisäksi Euroviisut (edustus- ja voittovuosi, finaalisija; kind eurovision_entry,
+     voittajista vain tunnetuimmat kuten Euroviisut-teemassa) ja kappaleen ilmestymisvuosi (song_year). Tavoitejakauma
+     Spotify 2, Euroviisut 3, kappaleen ikä 2, yhtyeen perustaminen 2 (+ visapari, jos sellaisia on). */
   {
     // Kappaleen nimessä on esittäjä ja nimi ("Gettomasa: Shamppanjadieetillä"): sana yli 18 merkkiä (laatu.ts MAX_SANA)
     // ei mahdu korttiin @320, joten tällainen kappale jää pois.
     slug: "musiikki", nimi: "Musiikki", ryhma: "viihde",
-    pooli: { tapa: "kind", kinds: ["song", "artist"], rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
-    attrs: ["spotify_streams_fi", "spotify_streams_global", "band_founded"],
+    pooli: {
+      tapa: "kind", kinds: ["song", "artist", "eurovision_entry"],
+      rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18)
+        && (e.kind !== "eurovision_entry" || e.ryhma !== "euroviisut-voittajat" || (e.v.tunnettuus ?? 3) <= 2),
+    },
+    // Kappaleen ikä (song_year) vain joulukauden ajan: kaikki vuodelliset kappaleet ovat joululauluja (Heikki 15.12.2026).
+    // Getterit lasketaan pyynnön hetkellä, joten vaihto 1.1. ei vaadi julkaisua.
+    get attrs() { return musiikinAttrs(); },
+    kohdeKerran: true,
+    get perheTavoite() { return musiikinPerheTavoite(); },
   },
   /* Euroviisut (Heikki 28.11.2026): Suomen edustajien finaalisijat ja edustusvuodet (group_key euroviisut) sekä kaikkien
      voittajien voittovuodet (euroviisut-voittajat + Lordi). Kukin attribuutti on vain osalla kohteista, joten pari on aina

@@ -151,6 +151,8 @@ export const lapsetNakyvissa = () => esikatselu() || !["0", "false"].includes(pr
 export const LAPSET_SIVU = "/lapset";
 
 export type LastenListaKortti = LastenKortti & {
+  /** quizzes.id: pelattu-tieto (tn_played_quizzes) */
+  id: string;
   /** Visassa on vähintään yksi aani*-kysymys (🔊 Äänikysymyksiä -merkki, brief §6: datasta). */
   aani: boolean;
   /** Lajitteluavain: published_at, luonnoksilla created_at */
@@ -185,7 +187,7 @@ export async function haeLastenVisat(): Promise<LastenListaKortti[]> {
 
   return rivit
     .map((r) => ({
-      slug: r.slug, otsikko: r.display_title ?? r.title, ika: r.target_age as LastenIka, aihe: r.lasten_aihe, kuva: r.image_url,
+      id: r.id, slug: r.slug, otsikko: r.display_title ?? r.title, ika: r.target_age as LastenIka, aihe: r.lasten_aihe, kuva: r.image_url,
       aani: aaniVisat.has(r.id), aika: r.published_at ?? r.created_at, kokoelma: r.collection, julkaistu: r.status === "published",
     }))
     .sort((a, b) => (a.aika < b.aika ? 1 : a.aika > b.aika ? -1 : a.slug.localeCompare(b.slug)));

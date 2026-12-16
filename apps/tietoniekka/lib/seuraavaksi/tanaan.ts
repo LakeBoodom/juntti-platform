@@ -184,7 +184,7 @@ export async function tanaanEhdokkaat(sb: Sb, p: Paiva, l: TanaanLahde, kaytetty
     if (kaytetty.has(r.id)) continue;
     const k = kuvaa(r);
     lisaa({
-      tyyppi: "visa", id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv), kuva: k.kuva, kuvaPos: k.kuvaPos,
+      tyyppi: "visa", id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv), visaPolku: visaHref(r), kuva: k.kuva, kuvaPos: k.kuvaPos,
       merkki: "Suosittu", kuvaton: "Suosittu", porras: p.suositut7 ? "p3.suosituin-7pv" : "p3.suosituin-90pv",
     });
     lisatty++;

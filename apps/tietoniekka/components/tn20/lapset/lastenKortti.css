@@ -1,0 +1,77 @@
+/* LASTEN VISAKORTTI JA VISAPAKETTIRIVI (LastenKortit.tsx): samat /lapset-sivulla ja Juhlat-sivun lasten saarekkeessa
+   (Heikki 14.12.2026). Siirretty lapset-sivu.css:stä muuttamatta. Värit toimivat vain .lps-sivu- tai .lps-saareke-kääreessä. */
+.tn20 :is(.lps-sivu, .lps-saareke) {
+  --lps-cream: #F4EDE0;
+  --lps-navy: #0F1520;
+  --lps-kulta: #E8A320;
+  --lps-kulta-v: #F5BC45;
+  --lps-rivi: #FFFAF0;
+  --lps-raja: #E2D6BF;
+  --lps-pohja: #E6DCC9;
+  --lps-katko: #B9AE98;
+  --lps-harmaa: #5B6475;
+  --lps-vaalea: #D3D8E0;
+  --lps-cond: "Barlow Condensed", "Archivo", sans-serif;
+  --lps-body: "Barlow", sans-serif;
+}
+
+/* Yhteiset merkit (ikä, ääni, Tulossa) */
+.tn20 .lps-merkki {
+  white-space: nowrap; display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  background: var(--lps-navy); color: var(--lps-kulta-v); font-family: var(--lps-cond); font-weight: 800; font-size: 14px; text-transform: uppercase; line-height: 1.25;
+}
+.tn20 .lps-merkki[data-ika="8-12"] { background: var(--lps-kulta); color: var(--lps-navy); }
+.tn20 .lps-merkki--aani { background: transparent; color: var(--lps-navy); box-shadow: inset 0 0 0 2px var(--lps-navy); font-size: 13px; }
+.tn20 .lps-merkki--vaalea, .tn20 .lps-merkki--vaalea[data-ika] { background: var(--lps-cream); color: var(--lps-navy); }
+.tn20 .lps-merkki--tulossa { background: var(--lps-pohja); color: var(--lps-navy); font-size: 13px; letter-spacing: .06em; }
+.tn20 .lps-emoji-pohja { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.tn20 .lps-nuoli { color: var(--lps-kulta-v); font-size: 22px; font-weight: 700; }
+
+/* Visakortti: mobiilissa rivi, ≥ 1024 px kuva ylhäällä */
+.tn20 .lps-visat { display: flex; flex-direction: column; gap: 8px; }
+.tn20 .lps-visa {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 18px;
+  background: var(--lps-rivi); border: 2px solid var(--lps-raja); color: var(--lps-navy); text-decoration: none;
+}
+.tn20 .lps-visa-kuva { position: relative; width: 88px; height: 88px; border-radius: 13px; overflow: hidden; background: var(--lps-pohja); }
+/* Lasten visojen hero-kuvissa eläimet ovat yleensä oikealla puolella */
+.tn20 .lps-visa-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.tn20 .lps-visa-kuva .lps-emoji-pohja { font-size: 34px; }
+.tn20 .lps-visa-teksti { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.tn20 .lps-visa-aihe { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--lps-harmaa); }
+.tn20 .lps-visa-nimi { font-family: var(--lps-cond); font-weight: 800; font-size: 21px; line-height: 1.02; }
+.tn20 .lps-visa-merkit { display: flex; gap: 6px; flex-wrap: wrap; }
+.tn20 .lps-visa-merkit--kuva { display: none; }
+
+/* Visapaketit (1.11.2026): linkkirivit valmiisiin lasten visapaketteihin. */
+.tn20 .lps-paketit { display: grid; gap: 10px; }
+.tn20 .lps-paketti {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 64px; padding: 10px 18px;
+  border-radius: 18px; background: var(--lps-rivi); border: 2px solid var(--lps-raja); color: var(--lps-navy); text-decoration: none;
+}
+.tn20 .lps-paketti-teksti { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tn20 .lps-paketti-nimi { font-family: var(--lps-cond); font-weight: 800; font-size: 20px; line-height: 1.02; text-transform: uppercase; overflow-wrap: normal; word-break: normal; }
+.tn20 .lps-paketti-meta { font-size: 14px; font-weight: 600; color: var(--lps-harmaa); }
+.tn20 .lps-paketti:focus-visible { outline: 2px solid var(--lps-navy); outline-offset: 2px; }
+@media (min-width: 900px) { .tn20 .lps-paketit { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (hover: hover) { .tn20 .lps-visa:hover { transform: translateY(-1px); } }
+@media (min-width: 700px) {
+  .tn20 .lps-visat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .tn20 .lps-visat { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+  .tn20 .lps-visa { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; border-radius: 20px; overflow: hidden; }
+  .tn20 .lps-visa-kuva { width: auto; height: auto; aspect-ratio: 16 / 10; border-radius: 0; }
+  .tn20 .lps-visa-kuva .lps-emoji-pohja { font-size: 48px; }
+  .tn20 .lps-visa-merkit--kuva { display: flex; position: absolute; left: 10px; top: 10px; right: 10px; pointer-events: none; }
+  .tn20 .lps-visa-merkit--kuva .lps-merkki { padding: 4px 10px; font-size: 15px; }
+  .tn20 .lps-visa-merkit--kuva .lps-merkki--aani { background: var(--lps-rivi); box-shadow: none; }
+  .tn20 .lps-visa-teksti { padding: 12px 14px 16px; }
+  .tn20 .lps-visa-teksti .lps-visa-merkit { display: none; }
+  .tn20 .lps-visa-aihe { font-size: 13px; }
+  .tn20 .lps-visa-nimi { font-size: 24px; text-wrap: balance; }
+}
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .tn20 .lps-visat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

@@ -23,6 +23,7 @@ Katso `git diff --name-only origin/main...HEAD` (ja työpuun muutokset) ja aja k
 | tulosnäkymä, jako | `scripts/tulos-tarkistus.cjs` | Heikin kone, jos käytössä |
 | kokoelmasivujen otsikot | `scripts/korttisaanto-webkit.cjs` (Safari-moottori) | Heikin kone, jos käytössä |
 | Supabase-data, visatekstit, page_content | `tietomalli-tarkistus.ts`, `kysymysmaara-tarkistus.ts`, `henkilot-vuototarkistus.ts` (tarvitsevat anon-avaimen ja verkon) | Heikin kone tai Supabase MCP -kyselyt |
+| merkittävä UI-uudistus (jaettu komponentti, pelimuoto, hubi, näkymän rakenne tai järjestys, navigaatio, CD-paketti) | `apps/tietoniekka/DESIGN_SYSTEM.md` päivitetty samassa haarassa; vanhentunut kohta korjattu; ei ristiriitaa CLAUDE.md:n kanssa (Heikki 16.12.2026) | diff |
 | kantamuutos (migraatio) | `get_advisors` (security + performance) ja `generate_typescript_types` → `packages/db/types.ts` | Supabase MCP |
 
 `npm run lint` ei ole käytössä (ESLintiä ei ole konfiguroitu). Älä konfiguroi sitä tämän skillin nimissä.

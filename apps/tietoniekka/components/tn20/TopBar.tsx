@@ -30,7 +30,7 @@
 import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_COLLECTIONS, NAV_MODES, isGameRoute, navHref } from "@/lib/nav";
+import { NAV_COLLECTIONS, NAV_MODES, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
 import { HEADER_PROMOS, SITE_TAGLINE } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
@@ -73,7 +73,7 @@ function sovitaNostot(inner: HTMLElement) {
 
 
 export default function TopBar() {
-  const pathname = usePathname() ?? "";
+  const pathname = sivunPolku(usePathname());
   const [open, setOpen] = useState<MenuId | null>(null);
   const [sheet, setSheet] = useState(false);
   const [haku, setHaku] = useState(false);
