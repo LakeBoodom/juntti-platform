@@ -63,6 +63,8 @@
 }
 .tn20 .kk-h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--mm-teksti); }
 .tn20 .kk-h2 span { font-weight: 600; color: var(--mm-himmea); }
+/* Vaakapuhelin (esim. 844 × 390): kuva enintään ruudun korkuinen (palkki + syöte pois), keskitetty. Pystyssä raja ei vaikuta. */
+.tn20 .kk-vasen .kk-kuva { width: 100%; max-width: max(280px, calc((100dvh - 120px) * 1280 / 673)); align-self: center; }
 .tn20 .kk-kuva-nappi { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; }
 .tn20 .kk-kuva-nappi:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 6px; }
 
@@ -220,6 +222,7 @@
   .tn20 .kk-main { gap: 32px; padding: 16px 40px 48px; }
   .tn20 .kk-lauta15 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 36px; align-items: start; }
   .tn20 .kk-h1 { font-size: 34px; }
+  .tn20 .kk-vasen .kk-kuva { max-width: none; }
   .tn20 .kk-h2 { font-size: 17px; }
   .tn20 .kk-oikea { gap: 10px; }
   .tn20 .kk-vnappi { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "i a h"; padding: 0 12px; }
