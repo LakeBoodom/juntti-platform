@@ -17,17 +17,17 @@ const MOOTTORI = process.argv[3] || "webkit";
 //   k2    = K2-aloitus (.pk-aloitus .pk-nappi): Tupla tai kuitti -aihe, Järjestä-pakat, Megavisat.
 //   intro = reittipelien oma hero (.rh-cta "Aloita", CD intro v0.2, 1.11.2026): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
 //   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju; ei K2-aloitusta, lauta alkaa ensimmäisessä ruudussa.
-// Paluu (K1) on pelimuodon hubiin, kun sellainen on: Järjestä-hub (31.10.2026), Karttapelit-hub (1.11.2026).
+// Paluu (K1) on pelimuodon hubiin, kun sellainen on (Heikki 16.12.2026): Järjestä, Karttapelit, Tupla tai kuitti, Megavisat.
 // /peli/tupla-tai-kuitti on hub-sivu (HUB-RUNKO 12.11.2026) eikä pelin aloitus → aiheen aloitus tarkistetaan SM-liigasta.
 // /peli/ikajarjestys ohjaa Järjestä-hubiin (31.10.2026) → henkilöpakka tarkistetaan suoraan.
 const PELIT = [
-  ["/peli/tupla-tai-kuitti/sm-liiga", "/kokoelmat", "k2"],
+  ["/peli/tupla-tai-kuitti/sm-liiga", "/peli/tupla-tai-kuitti", "k2"],
   ["/peli/kuntaliitos", "/peli/karttapelit", "intro"],
   ["/peli/rajanaapurit", "/peli/karttapelit", "intro"],
   ["/peli/vaalipiiriketju", "/kokoelma/vaalit", "lauta"],
   ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "k2"],
   ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
-  ["/peli?mega=suuri-mega-50", "/kokoelmat", "k2"],
+  ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
 ];
 // Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna
 // myös mobiilissa (vpk-vain-levea), mobiilin lauta on .vpk-ruudukko.
@@ -139,8 +139,8 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
         d.open = true; await new Promise((r) => setTimeout(r, 100));
         d.querySelectorAll(".tng-sum,.tng-ghost").forEach((el) => { if (el.getBoundingClientRect().height < 43.5) out.push(`ruutu ${Math.round(el.getBoundingClientRect().height)} px`); });
       }
-      // K4 v2 (PeliTulos, 25.10.2026): tulos → läpikäynti → jako → Pelaa seuraavaksi; omat linkit (.pk-tulos-linkit) olemassa.
-      const K4 = ["pk-tulos-tulos", "pk-lapikaynti", "pk-tulos-jako", "pk-seuraava"];
+      // K4 (PeliTulos): tulos → läpikäynti → jako → pelin omat linkit → Pelaa seuraavaksi (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
+      const K4 = ["pk-tulos-tulos", "pk-lapikaynti", "pk-tulos-jako", "pk-tulos-linkit", "pk-seuraava"];
       const jarj = [...t.querySelectorAll(K4.map((k) => "." + k).join(","))].map((e) => K4.find((k) => e.classList.contains(k)));
       if (jarj.join(",") !== K4.join(",")) out.push(`järjestys ${jarj.join(",")}`);
       if (!t.querySelector(".pk-tulos-linkit a, .pk-tulos-linkit button")) out.push("ei omia linkkejä");
