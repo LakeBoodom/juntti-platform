@@ -675,6 +675,27 @@ export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava?
   return teeJakso(uusiKierrosTila(data, teema, siemen, saannot), kaava ?? (saannot ? kierroksenKaava(siemen) : KIERROS_KAAVA), alkuVisa);
 }
 
+/* ─── Vanhat haastelinkit (Heikki 15.12.2026) ──────────────────────────────────────────────────────────────────────
+   Kierrosten monipuolistus (47cbda2, 15.12.2026) muutti, mitä samasta siemenestä arvotaan. Haastelinkki (?sarja=…&oikein=…)
+   arpoo kierroksen siemenestä uudelleen, joten ennen muutosta lähetetty linkki avasi eri kierroksen kuin lähettäjä pelasi.
+   Uudet haastelinkit kantavat version (&v=2). Ilman versiota oleva haastelinkki arvotaan vanhalla tavalla: ei sääntötilaa
+   eikä vaikeuskäyrää, ja Musiikin vanha pooli (kappaleet ja yhtyeet, Spotify ja perustamisvuosi; ei euroviisuja, ei
+   kohde-kerran-sääntöä). Tarkistus: scripts/kumpi-haastelinkit.ts vertaa vanhan koodin (47cbda2^) kierroksiin. */
+export const KIERROSVERSIO = "2";
+const VANHAT_TEEMAT: Record<string, Partial<Teema>> = {
+  musiikki: {
+    pooli: { tapa: "kind", kinds: ["song", "artist"], rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
+    attrs: ["spotify_streams_fi", "spotify_streams_global", "band_founded"],
+    kohdeKerran: undefined,
+    perheTavoite: undefined,
+    lahiteemat: undefined,
+  },
+};
+export const vanhaTeema = (t: Teema): Teema => (VANHAT_TEEMAT[t.slug] ? { ...t, ...VANHAT_TEEMAT[t.slug] } : t);
+export function teeVanhaKierros(data: KumpiData, teema: Teema, siemen: string, kaava?: Vaikeus[], alkuVisa?: KVisa): KumpiKysymys[] {
+  return teeKierros(data, vanhaTeema(teema), siemen, kaava, alkuVisa, false);
+}
+
 /* ─── Kierroksen tila: perus- tai yhdistelmäteema + visakysymykset ─── */
 
 export type KierrosTila = {

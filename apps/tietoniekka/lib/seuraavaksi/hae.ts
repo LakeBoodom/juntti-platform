@@ -13,6 +13,7 @@
 // Muistovisa (henkilö kuollut viimeisen vuoden aikana): paikassa 3 ei live-pistettä eikä pelikortin leikkisää riviä.
 // Lasten visat ja megavisat pois kuten lib/related.ts:ssä. Lähdevisa ei koskaan ehdokkaana.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
+import { visaHref } from "@/lib/visaHref";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
@@ -125,6 +126,7 @@ function visaEhdokas(hv: Map<string, string>, v: Rivi & { henkilo: Henkilo | nul
     id: v.id,
     nimi: v.display_title ?? v.title,
     href: visaTaiHenkiloHref(v, hv),
+    visaPolku: visaHref(v),
     kuva: kuva.kuva,
     kuvaPos: kuva.kuvaPos,
     merkki: "Tietovisa",

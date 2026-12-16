@@ -49,6 +49,7 @@ export default function KumpiKierros({
   alkuValinta = null,
   koti = { href: "/kumpi", nimi: "Kumpi?" },
   kuva = null,
+  versio = null,
 }: {
   kysymykset: KumpiKysymys[];
   teema: { slug: string; nimi: string };
@@ -66,6 +67,9 @@ export default function KumpiKierros({
   koti?: { href: string; nimi: string };
   /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
   kuva?: string | null;
+  /** Haastelinkin kierrosversio (&v=2, lib/kumpi/generate.ts KIERROSVERSIO). null = vanha linkki: vastahaaste avaa saman
+   *  vanhalla tavalla arvotun kierroksen, joten versiota ei lisätä. */
+  versio?: string | null;
 }) {
   const onPutki = pelitapa === "putki" && !!putki;
   const [lista, setLista] = useState(kysymykset);
@@ -248,7 +252,7 @@ export default function KumpiKierros({
       return <PutkiTulos tulos={putkenLoppu ?? { n: putkessa, edellinen: 0 }} seuraavat={seuraavat} />;
     }
     const osumat = paivanTulos ?? lista.map((x, j) => valinnat[j] === x.oikea);
-    return <Tulos osumat={osumat} teema={teema} siemen={siemen} polku={polku} pelitapa={pelitapa} pvm={pvm} seuraavat={seuraavat} />;
+    return <Tulos osumat={osumat} teema={teema} siemen={siemen} polku={polku} pelitapa={pelitapa} pvm={pvm} seuraavat={seuraavat} versio={versio} />;
   }
 
   const palkinTeema = onPutki ? putki!.teemaNimet[q.teema] ?? teema.nimi : teema.nimi;
@@ -368,7 +372,8 @@ function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: s
 
 /* ─── Tulos: Kierros ja Päivän Kumpi? ─────────────────────────────── */
 
-function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat }: {
+function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio }: {
+  versio: string | null;
   osumat: boolean[];
   teema: { slug: string; nimi: string };
   siemen: string;
@@ -384,7 +389,7 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat }: {
   useEffect(() => setOrigin(location.origin), []);
   const nimi = paivan ? "Päivän Kumpi?" : `Kumpi? ${teema.nimi}`;
   const kortinNimi = paivan && pvm ? `Päivän peli ${lyhytPvm(pvm)}` : teema.nimi;
-  const url = origin ? (paivan ? `${origin}${polku}?oikein=${oikein}` : `${origin}${polku}?sarja=${encodeURIComponent(siemen)}&oikein=${oikein}`) : null;
+  const url = origin ? (paivan ? `${origin}${polku}?oikein=${oikein}` : `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${versio ? `&v=${versio}` : ""}&oikein=${oikein}`) : null;
   return (
     /* PeliKehys: pelikehyksen tyylit ja tumma iho "Pelaa seuraavaksi" -korteille (sama kuin muiden pelien tuloksissa). */
     <PeliKehys iho="tumma" className="kp-peli kp-peli--tulos">

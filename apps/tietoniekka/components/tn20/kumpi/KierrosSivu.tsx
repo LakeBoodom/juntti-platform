@@ -6,6 +6,7 @@ import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { NOSTO_ETULIITE, arvoKierros, sarjaSiemen } from "@/lib/kumpi/sivu";
+import { KIERROSVERSIO } from "@/lib/kumpi/generate";
 import type { Teema } from "@/lib/kumpi/teemat";
 import KumpiKierros from "./KumpiKierros";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
@@ -25,12 +26,19 @@ const OMA_PELI: Record<string, { peli: string; koti?: string }> = {
   luonto: { peli: "kumpi-luonto" },
 };
 
-export default async function KierrosSivu({ teema, polku, sarja, valinta }: { teema: Teema; polku: string; sarja: unknown; valinta?: unknown }) {
-  const { siemen } = sarjaSiemen(teema, sarja);
+export default async function KierrosSivu({ teema, polku, sarja, valinta, oikein, versio }: {
+  teema: Teema; polku: string; sarja: unknown; valinta?: unknown;
+  /** Haastelinkin kaverin tulos (?oikein=) ja kierrosversio (?v=). */
+  oikein?: unknown; versio?: unknown;
+}) {
+  const { siemen, pyydetty } = sarjaSiemen(teema, sarja);
+  /* Vanha haastelinkki (Heikki 15.12.2026): ?sarja=…&oikein=… ilman &v=2 lähetettiin ennen kierrosten monipuolistusta,
+     joten kierros arvotaan vanhalla tavalla. Bannerien ja korttien sarjalinkeissä ei ole oikein-parametria. */
+  const vanha = pyydetty && typeof oikein === "string" && versio !== KIERROSVERSIO;
   /* Kokoelman banneri (Heikki 8.12.2026): ?valinta=1|2 = ensimmäiseen kysymykseen on jo vastattu bannerissa. Vain bannerin
      siemenelle, ei jaetuille linkeille (kaveri pelaa itse). */
   const alkuValinta = siemen.startsWith(NOSTO_ETULIITE) && (valinta === "1" || valinta === "2") ? (Number(valinta) - 1) as 0 | 1 : null;
-  const kysymykset = await arvoKierros(teema, siemen);
+  const kysymykset = await arvoKierros(teema, siemen, true, vanha);
   /* Pelinäkymä 1.5: paluu teeman omaan kokoelmaan (Luonto, Euroviisut, Joulu), muuten Kumpi?-hubiin. Aihekuva kotikokoelmasta
      (720 px), muuten teeman rivikuva. */
   const omaKoti = OMA_PELI[teema.slug] ? kokoelmaKortti(OMA_PELI[teema.slug].koti ?? teema.slug) : undefined;
@@ -45,6 +53,7 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta }: { te
         siemen={siemen}
         polku={polku}
         alkuValinta={alkuValinta}
+        versio={vanha ? null : KIERROSVERSIO}
         koti={omaKoti ? { href: omaKoti.href, nimi: omaKoti.nimi } : undefined}
         kuva={kotiKuva ?? RIVIKUVAT[teema.slug] ?? null}
         seuraavat={seuraavatPelit(OMA_PELI[teema.slug]?.peli ?? "kumpi", OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
