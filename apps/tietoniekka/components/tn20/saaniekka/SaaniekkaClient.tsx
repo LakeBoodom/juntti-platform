@@ -111,7 +111,6 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
             </ol>
           }
           jako={{ teksti: haastaja ? vastahaasteteksti(String(tulos), haastaja.lyhyt) : tulosjakoteksti(`${SN_NIMI} ${lyhytPvm(k.pvm)}`, `sain ${tulos}/${SN_MAX} pistettä`), url: typeof location === "undefined" ? null : `${location.origin}${SN_SIVU}?kierros=${tunnus(k)}&tulos=${tulos}`, natiiviOtsikko: SN_NIMI }}
-          toiminnotEnsin
           toiminnot={[
             ...(toinen >= 0 ? [{ teksti: `Pelaa ${kierrokset[toinen].slotti}kierros ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
             { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
