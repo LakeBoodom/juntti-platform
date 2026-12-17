@@ -38,6 +38,10 @@
 .tn20 .tn-ji-kortti-nimi { font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--ji-ink); overflow-wrap: normal; word-break: normal; }
 .tn20 .tn-ji-kortti-tulos { font-size: 13px; color: var(--ji-soft); }
 .tn20 .tn-ji-kortti:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+/* Iso linkkikortti (Kelikamera 1.6): jakokuva koko leveydeltä kuten WhatsAppin esikatselussa, alla og:title ja -kuvaus. */
+.tn20 .tn-ji-kortti[data-iso] { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 0 10px; overflow: hidden; }
+.tn20 .tn-ji-kortti[data-iso] img { width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 0; margin-bottom: 4px; }
+.tn20 .tn-ji-kortti[data-iso] .tn-ji-kortti-nimi, .tn20 .tn-ji-kortti[data-iso] .tn-ji-kortti-tulos { padding: 0 10px; }
 
 /* Kytkin (role=switch): koko rivi on painike, ≥ 48 px. Nupin liike transformilla. */
 .tn20 .tn-ji-kytkin {

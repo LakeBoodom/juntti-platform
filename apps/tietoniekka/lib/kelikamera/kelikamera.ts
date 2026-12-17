@@ -53,6 +53,15 @@ export function arkistonAlku(tanaan: string): string {
 /** Onko pvm arkistossa, kun tänään on tanaan. Uusin kamera ei ole arkistoa. */
 export const arkistossa = (pvm: string, tanaan: string) =>
   tanaan >= KK_ARKISTO && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan) && pvm >= arkistonAlku(tanaan);
+/** Jaettu kierros (?pvm=) aukeaa myöhemminkin (Kelikamera 1.6, Heikki 17.12.2026): mikä tahansa julkaistu, jo vaihtunut
+ *  kamera. Arkistolista näyttää silti vain kahdeksan edellistä. Tulevat päivät eivät aukea. */
+export const jaettuKierros = (pvm: string, tanaan: string) =>
+  pvm >= KK_JULKAISU && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan);
+/** Kelikamera 1.5:n jakolinkit olivat muotoa /peli/kelikamera?j=<tunnus> ilman päivää. 1.5 ehti jakaa vain avauskierroksen
+ *  (17.12.2026), ja 1.6 lisää jakoon aina ?pvm=. Siksi ?j= ilman ?pvm=:ää avaa avauskierroksen (Heikki 17.12.2026). */
+export const KK_15_KIERROS = "2026-12-17";
+/** Kierroksen pysyvä jakolinkki: päivä osoitteessa, jotta WhatsAppin välimuisti ei näytä toisen kierroksen kuvaa. */
+export const kierrosLinkki = (iso: string) => `${KK_SIVU}?pvm=${iso}`;
 export const KK_LAHDE = "Kuva: Fintraffic / digitraffic.fi, CC BY 4.0";
 
 // ── 1.5: pisteet, yritykset ja vihjeet ───────────────────
@@ -164,6 +173,8 @@ export type KkKierros = {
     vaakuna: string | null;
     /** Kaupunkisivu, jos kunnalla on sellainen. */
     kaupunki: { href: string; elatiivi: string } | null;
+    /** Julkaistu kaupunkivisa ("Pelaa Espoo-visa →"); null = ei nappia. */
+    kaupunkivisa: { href: string; nimi: string } | null;
     /** Tie kameran nimestä ("valtatie 21"), näytetään tulosnäkymässä. */
     tie: string | null;
   };
@@ -203,9 +214,16 @@ export function palaute(p: Pick<KkPaikka, "lat" | "lon">, oikea: { lat: number; 
   return { km: km < 10 ? Math.max(1, Math.round(km)) : Math.round(km / 10) * 10, suunta: suunta8(suuntaAsteet(p, oikea)) };
 }
 
-// ── Jako ──────────────────────────────────
-/** Jakoteksti (Kelikamera 1.5): kierroksen nimi ja julkinen linkki, ei vastausta. Oma tulos vain, kun pelaaja valitsee sen. */
-export function jakoteksti(paiva: string, pisteet: number | null): string {
-  const tulos = pisteet == null ? "" : `\nSain ${String(pisteet).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} / 1 000 pistettä.`;
-  return `${KK_NIMI} ${paiva}: missä päin Suomea ollaan?${tulos}\nKokeile itse:`;
+// ── Jako (Kelikamera 1.6, Heikki 17.12.2026) ─────────────────
+/** Hakutulos ja jakokortti. Pelin nimi pysyy Kelikamerana; kelikamerapeli on hakusana. */
+export const KK_SEO_OTSIKKO = "Kelikamerapeli – Tunnistatko paikan?";
+export const KK_SEO_KUVAUS = "Tunnistatko, missä päin Suomea kelikameran kuva on otettu? Kolme arvausta ja viisi vihjettä. Uusi paikka tiistaisin ja torstaisin.";
+export const KK_OG_KUVAUS = "Kolme arvausta, viisi vihjettä ja 1\u00a0000 pistettä pelissä.";
+/** Saateviesti ilman tulosta (linkki omalle rivilleen). */
+export const KK_JAKO_PERUS = "Montako vihjettä tarvitset? 👀";
+/** Saateviesti tuloksen kanssa: täydet pisteet, nolla ja muut omilla lauseillaan. */
+export function kkTuloslause(pisteet: number): string {
+  if (pisteet >= KK_ALKUPISTEET) return "Sain täydet 1\u00a0000 pistettä! Tunnistatko sinäkin?";
+  if (pisteet <= 0) return "Tämä jäi minulta ratkaisematta. Tunnistatko paikan?";
+  return `Sain ${String(pisteet).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} pistettä. Pystytkö parempaan?`;
 }
