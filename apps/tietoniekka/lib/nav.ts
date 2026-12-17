@@ -78,7 +78,7 @@ export const NAV_MODES: NavMode[] = aakkosin([
   // Tupla tai kuitti (Heikki 26.9.2026): uusi pelimuoto ensimmäisenä
   { href: "/peli/tupla-tai-kuitti", label: "Tupla tai kuitti", desc: "Tuplaa pottisi tai ota kuitti", color: "#E8A320" },
   // Karttapelit (Heikki 1.11.2026): Rajanaapurit, Kuntaliitos ja Yhdysvallat yhdellä sivulla
-  { href: "/peli/karttapelit", label: "Karttapelit", desc: "Järjestä maat, kunnat ja osavaltiot reitiksi naapurista naapuriin", color: "#4ADE80" },
+  { href: "/peli/karttapelit", label: "Karttapelit", desc: "Tunnista paikka ja löydä reitti Suomessa ja maailmalla", color: "#4ADE80" },
   // Mikä maa? (Heikki 7.11.2026): päivän maa vihjeistä; rivi julkaistaan pelin mukana.
   { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
   // Kelikamera ei ole valikossa (16.12.2026): karttapeli löytyy Karttapelit-hubista ja etusivun päivän paikasta

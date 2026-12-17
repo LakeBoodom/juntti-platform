@@ -30,6 +30,9 @@ export const KL_MAAKUNNAT = moottori.valikko;
 export const maakuntaTunnuksella = moottori.ryhmaTunnuksella;
 export const KL_LAHDE = moottori.lahde;
 export const reittiAlueista = moottori.reittiAlueista;
+/** Karttapelit 2.4: uusi reitti (alueen sisällä, jos mahdollista) ja haastelinkin järjestys. */
+export const uusiReitti = moottori.arvoUusiReitti;
+export const jarjestaReitti = moottori.jarjestaReitti;
 export const PELATTAVIA = moottori.pelattavia;
 export const kuvakartta = moottori.kuvakartta;
 /** Kuntakartta asemille (Junankuljettaja). */

@@ -246,7 +246,9 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    korttia: merkki (pelin luku datasta tai vakioista, esim. 6 yritystä, tai SVG-kuvake, ei emoji) + otsikko + 1–2 lausetta.
    Lisätiedot (pelin tausta, lähteet) suljettuina `HubOhjeet`-osiona korttien alla. Tavallinen tietovisa ilman ohjeita.
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1).
-7. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
+7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
+   korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
+8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
    `koti`), kun sellainen on: Tupla tai kuitti, Megavisat, Karttapelit, Järjestä, Kumpi?, Aikamatka. Poikkeukset
    (kokoelman oma peli, henkilösivulta aloitettu peli, tavallinen tietovisa) ja lista: `DESIGN_SYSTEM.md` → Pelikehys.
 
@@ -258,9 +260,9 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
 
 1. **CD-paketin vastaanotto:** ennen toteutusta korjataan aina nämä, ja poikkeamat kerrotaan
    Heikille lauseella kustakin.
-   - CD:n oma jakolaatikko → jaettu `Jakoalue` (`components/tn20/jako/Jakoalue.tsx`, tumma iho
-     `data-iho`). Jakotekstit `lib/korttinimi.ts`:stä. Jakoalueen otsikko vain ruudunlukijalle;
-     mobiilissa "Jaa WhatsAppissa" + "Jaa linkkinä", Facebook ja Kopioi vain hiirellä.
+   - CD:n oma jakolaatikko → hillitty "Jaa peli" -painike ja jaettu `JakoIkkuna`
+     (`components/tn20/jako/JakoIkkuna.tsx`, Heikki 17.12.2026). Tulos vain, kun pelaaja valitsee
+     "Lisää oma tulokseni". Vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
    - Aputekstit, vinkit, "Tiesitkö?"-faktat ja alaotsikot pois.
    - Fonttikoot kalibroidaan mittaamalla (KORTTISÄÄNTÖ). Lime vain ensisijaiseen CTA:han.
    - "Harjoittele" → "Arvo uusi …". Karttasiluetti aina pohjoinen ylöspäin, ei kiertoa.
@@ -278,8 +280,9 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    vastauskortti ja jako → pelaajan yritykset → tämän pelin omat linkit → vasta lopuksi muut
    pelimuodot (`SeuraavaPeli`). Koskee kaikkia pelejä, myös Megavisaa (Heikki 16.12.2026; megan
    läpikäynti saa olla heti tuloksen alla). Järjestys ei ole hierarkia: omat linkit ovat toissijaisia
-   tekstilinkkejä, ja ensisijainen jatkotoiminto (jako; tietovisan tulosnäkymä 1.2:ssa seuraavan visan
-   kysymys) pysyy näkyvimpänä. Tarkemmin `DESIGN_SYSTEM.md` → Pelikehys.
+   tekstilinkkejä. **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026):
+   lime-nappi vie saman pelin seuraavaan kierrokseen (tietovisan 1.2:ssa seuraavan visan kysymys), jako on
+   hillitty Jaa peli -painike. Tarkemmin `DESIGN_SYSTEM.md` → Pelikehys.
 6. **Etäisyydet** maiden välillä pääkaupungista pääkaupunkiin, ei keskipisteistä.
 7. **Sudenkuopat:** `overflow: clip` eikä `hidden`, kun vain leikataan koriste (hidden puristaa
    flex/grid-lapsen). KORTTISÄÄNTÖ-mittaus tekstisolmuista (TreeWalker + Range).

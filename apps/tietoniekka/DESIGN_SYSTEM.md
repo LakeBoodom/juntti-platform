@@ -141,15 +141,16 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 
 - **K2-aloitus** (`.pk-aloitus`, lime Aloita) peleissä, joissa valitaan ennen pelaamista: Tupla tai kuitti -aihe,
   Järjestä-pakat (ent. Ikäjärjestys), Megavisat.
-- **Reittipeleillä oma intro** (Heikki 1.11.2026): Kuntaliitos, Rajanaapurit ja Junankuljettaja alkavat viikon reitin
-  herosta (kartta + Aloita `.rh-cta`), ei K2-aloituksesta.
+- **Reittipeleillä oma valintanäkymä** (Karttapelit 2.4, 17.12.2026; ent. intro 1.11.2026): Kuntaliitos, Rajanaapurit ja
+  Osavaltionaapurit alkavat yhteisestä haasteesta (viikon reitin juliste + lime `.kv-cta`) ja sen alla "Valitse oma alue"
+  -pillereistä (`.kv-alueet`) + "Arvo reitti". Junankuljettaja alkaa tasovalinnasta. Ei K2-aloitusta. Ks. Karttapelit 2.4.
 - **Vaalipiiriketju alkaa suoraan laudalta** (Heikki 21.10.2026): ketju ja kortit ensimmäisessä ruudussa.
 - **Kelikamera 1.5 alkaa suoraan kuvasta** (Heikki 16.12.2026): ei aloitusnäkymää eikä Ohita-nappia; kuva, viisi
   hinnoiteltua vihjenappia (aihe + hinta) ja arvauskenttä ensimmäisessä ruudussa. Desktop ≥ 900 px kaksi saraketta
   (kuva | vihjeet + syöte), 1366 × 768:ssa kuva, vihjeet ja Arvaa näkyvät yhtä aikaa. Sydämet + pisteet `Pelipalkki`n
   tilana. Luovutus on hillitty tekstilinkki vahvistuksella.
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
-  `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO).
+  `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO). Poikkeus: Karttapelit 2.4 (alla).
 
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
@@ -164,14 +165,21 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 
 ### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
 
-**Tulos → pelaajan vastaukset tai yritykset ja jako → pelin omat linkit → (pelin oma jälkisisältö) → Pelaa seuraavaksi.**
+**Tulos → pelaajan vastaukset tai yritykset → pelin jatkaminen → pelin omat linkit ja Jaa peli → (pelin oma jälkisisältö)
+→ Pelaa seuraavaksi.**
+
+**Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026, Karttapelit 2.4). Ensisijainen
+jatkotoiminto on lime-nappi, joka vie saman pelin seuraavaan kierrokseen ("Uusi reitti · Eurooppa →", "Uusi maa · Oseania
+→", "Arvo uusi vuoro →"). Jako on hillitty "Jaa peli" -painike, joka avaa `JakoIkkuna`n; näkymään ei tule suurta
+jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
 
 - **Pelin omat linkit tulevat aina ennen muita pelimuotoja** (Heikki 16.12.2026), myös Megavisassa ja reittipeleissä.
   `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiKierros`,
   `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
 - **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
-  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: pelimuodoissa jako (Jakoalue, WhatsApp), tietovisan
-  tulosnäkymä 1.2:ssa seuraavan visan interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
+  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: karttapeleissä saman pelin seuraava kierros (lime),
+  vanhoissa pelimuodoissa vielä jako (Jakoalue, WhatsApp), tietovisan tulosnäkymä 1.2:ssa seuraavan visan
+  interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
 - **Kelikamera 1.6 -poikkeus** (Heikki 17.12.2026): "Löysit kameran!" / "Oikea vastaus" → paikka ("Keilaniemi, Espoo")
   → pisteet → "Arvauksia 1/3 · Vihjeitä 4/5" → "Seuraava kelikamera {päivä}" → hillityt ääriviivapainikkeet Jaa peli ·
@@ -180,14 +188,114 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   Kaikki karttapelit → arkisto → Pelaa seuraavaksi. Paikka ja tulos kerran (ei "Kamera: …" -riviä, ei tulosvalintaa
   jakoalueen ulkopuolella). Leveällä (≥ 900 px) tulos ja jatko vasemmalla, kartta ja kuva oikealla.
 
-### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6
+### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6, Karttapelit 2.4
+
+**Yhteinen jakokomponentti kaikille uusille pelimuodoille** (Heikki 17.12.2026). CD-paketin oma jakolaatikko korvataan
+"Jaa peli" -painikkeella ja tällä ikkunalla (ei `Jakoalue`tta uusiin näkymiin).
 
 - Yksi hillitty Jaa-painike avaa ikkunan: viestin esikatselu, "Lisää oma tulokseni" (aina aluksi pois), WhatsApp,
   laitteen jakovalikko (vain tuettu), Kopioi viesti ja linkki. Ei erillistä suurta jakolaatikkoa näkymässä.
 - Tietovisa: viesti = visan nimi (+ tuloslause). Pelimuoto voi antaa oman saateviestin (`viesti.perus`, tuloksen kanssa
   tuloslause sellaisenaan), ikkunan otsikon (`otsikko`, esim. "Jaa peli") ja ison linkkikortin (`linkkikortti`: jakokuva
   koko leveydeltä + og:title + og:description, kuten WhatsApp sen näyttää).
+- **Tulos vain valittaessa.** Kun "Lisää oma tulokseni" on pois, tulosta ei ole viestissä, osoitteessa (`?tulos=`),
+  jakokuvassa eikä esikatselussa. Kytkin palaa pois-tilaan joka avauksella. Kanavat: WhatsApp, Kopioi viesti ja linkki,
+  laitteen jakovalikko; ei Facebookia ikkunassa.
+- **Mittaus:** `onKanava(kanava, "aloitus" | "vahvistettu", tulos)`. Aloitus = napautus. Vahvistettu = kopiointi onnistui tai
+  jakovalikko palasi onnistuneena; WhatsAppin jakoa ei voi vahvistaa (selain ei saa tietoa), joten siitä kirjataan vain aloitus.
 - Kelikamera: jakolinkki on kierroksen oma `/peli/kelikamera?pvm=…` ja jakokuva `/og/kelikamera/{päivä}` (päivän kuva
   peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
   myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
+
+## Karttapelit 2.4 (17.12.2026, CD-paketti Karttapelit-2.4)
+
+Heikki hyväksyi ilmeen, pelikonseptin ja tumman sinisen pohjan (kokeilu). Tiedostot: hubi `app/(tn20)/peli/karttapelit/page.tsx`
++ `components/tn20/karttapelit/KarttapelitHub.tsx`, tyylit `karttapelit24.css` (sama tiedosto tuodaan reitti- ja Mikä maa?
+-peleihin), karttapassi `lib/karttapassi.ts`, pelilista ja päivän nosto `lib/karttapelit.ts` (`KARTTAPELIT_24`,
+`KARTTAPELIT_NOSTOT`, `paivanNosto`).
+
+**Teema.** `.kp24` pelien juureen (`PeliKehys`/`.kl`/`.mm`/`.mm-in-sivu`) vaihtaa pohjan sinikartaksi: tausta #081c2e,
+palkki #071828, pinta #102c42, viiva #315067, heikko teksti #bad0da, kulta #ffbd48, lime #c0fa46. Ohitukset spesifisyydellä
+(`.tn20 .kp24[data-iho]`, `.tn20 .kl.kp24`, `.tn20 .mm.kp24`), ei muutoksia pelien omiin tiedostoihin. Kelikamera pitää
+oman 1.6-ilmeensä ja tulosnäkymänsä (ks. Pelikehys → Kelikamera 1.6 -poikkeus); 2.4 lisää siihen vain passimerkinnän ja mittauksen.
+
+**Hubi (poikkeus HUB-RUNGOSTA, CD:n korttiruudukko).** Otsikko + päivämäärä + Karttapassi-nappi → päivän peli
+(ensimmäinen pelaamaton: nosto, sitten `KARTTAPELIT_24`-järjestys; tunnus "Päivän peli" / "Seuraavaksi" / "Kaikki
+pelattu") → suodattimet Kaikki / Tunnista paikka / Löydä reitti (`aria-pressed`) → kortit (mobiili 1 sarake kuva 33 %,
+≥ 651 px 2, ≥ 851 px 3; pelatut viimeisinä "Pelattu" + tulos) → `NainPelaat` (3 korttia) → `HubOhjeet` (Lähteet ja rajaukset).
+HubHero/HubRivit eivät ole käytössä tällä sivulla. Kuvat: reittipeleille `/og/reitti/<peli>/juliste|juliste_kortti|juliste_ruutu`
+(teemoitettu SVG, viikon reitti), Junankuljettajalle `/20/karttapelit/juna-{640,1200}.webp`, Kelikameralle päivän kuva
+storage-pienennöksenä, Mikä maa? -kortissa tutka-SVG "?" (päivän siluettia ei näytetä, koska se on tuotannossa vihje 4).
+
+**Karttapassi (x/6).** Paikallinen (`localStorage` `tn-karttapassi`, ei kantaa): päivä (Suomen aika) → peli → paras tulos +
+viimeisin. Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai paljastus), yksi per peli päivässä; ei
+klikkauksesta eikä vanhan tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja uusi Kelikameran arkistokierros käyvät.
+Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`). Jos
+Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite mukautuu (x/5) ja kortti näyttää "Uusi kamera {päivä}".
+Nimittäjä (napissa, ikkunassa ja palkissa) on päivän pelattavien määrä: 5/5 on täysi passi, kun Kelikamera odottaa. Kun kaikki
+on pelattu, nosto ja "Pelaa uudelleen" osoittavat päivän peliin tai, jos se on odottava Kelikamera, ensimmäiseen pelattavaan.
+Ohje passi-ikkunassa: "Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy." Haasteen
+ensitulos (`yhteiset`) talteen viikon/päivän reitille ja päivän maalle. Säilytys 21 päivää. Hubi kuuntelee `tn-karttapassi`-,
+`pageshow`- ja `visibilitychange`-tapahtumia. Päivänvaihto (talvi- ja kesäaika), usean päivän käyttö, karsinta ja estetty
+tallennus testattu 17.12.2026.
+
+**Valintanäkymä (reittipelit ja Mikä maa?).** Yhteinen haaste ylimpänä (juliste + merkki + h1 + lime CTA), sen alla
+"Valitse oma alue": Kuntaliitos 18 maakuntaa, Rajanaapurit maanosat, Osavaltionaapurit Länsi/Keskilänsi/Koillinen/Etelä
+(`USA_ALUEET`, `?alue=`), Mikä maa? Eurooppa/Aasia/Afrikka/Etelä-Amerikka/Pohjois-Amerikka (sis. Karibian)/Oseania
+(`MM_MAANOSAT`, `?maanosa=`). Viimeisenä kultareunainen "Arvo reitti" / "Arvo maa". Amerikka on yksi alue; Ahvenanmaa
+puuttuu Kuntaliitoksesta. Alueen valinta arpoo aina uuden reitin (`reitti=uusi`).
+
+**Aluereitit** (`arvoUusiReitti`, `lib/reittipeli/moottori.ts`): 1) koko 8 paikan reitti alueen sisällä (tiukka kävely,
+enintään 3000 yritystä), 2) jos sellaista ei ole, vanha moottori, joka alkaa alueelta ja voi kulkea naapurialueen kautta.
+Lyhyempiä reittejä (alle 8 paikkaa) ei tehty: ne muuttaisivat pisteytyksen (maksimi 70 p), tekstien luvut ("Kuusi
+välimaata") ja tilastot, joten asia on Heikillä päätettävänä (`docs/TEHTAVALISTA.md`). Kuntaliitoksessa 8 paikan reittiä ei
+löydy alueen sisältä: Etelä-Karjala, Kainuu, Kanta-Häme, Keski-Pohjanmaa, Kymenlaakso, Päijät-Häme (rajan yli). Vähän
+vaihtelua: Etelä-Savo, Pohjois-Karjala, Pohjanmaa, Satakunta. Osavaltionaapureissa Koillinen ylittää aina rajan;
+Keskilänsi ja Länsi toistuvat (4 reittiä).
+
+**Tulosnäkymä** (reittipelit ja Mikä maa?): tulos + pisteet → kartta ja oikea reitti → vertailu omaan reittiin (Junankuljettaja:
+Yrityksesi) → lime "Uusi reitti · {alue} →" / "Arvo uusi reitti →" / "Uusi maa · {maanosa} →" / "Arvo uusi vuoro →" →
+tekstilinkit Vaihda aluetta · Jaa peli · Kaikki karttapelit → Pelaa seuraavaksi. Vanha WhatsApp-jakolaatikko poistettu.
+Pisteet ja merkinnät samalla periaatteella (Heikki 17.12.2026): jokainen todellinen yhteinen raja (Junankuljettajassa
+peräkkäiset asemat) on oikein, vaikka paikka eroaisi malliratkaisusta. "Sinun reittisi" -ketjussa risti tulee palaan, jolla ei
+ole rajaa edelliseen palaan, ja otsikko kertoo väärien rajojen määrän ("6 rajaa väärin" = 1/7). Oikea reitti piirtyy kartalle
+raja kerrallaan (~3,6 s, liikettä vähentäessä heti) kaikissa lopetuksissa: alueet, nimet ja yhdistävä viiva.
+Kelikamera pitää 1.6-tulosnäkymänsä.
+
+**Haastelinkit ja pysyvyys.** Jaettu linkki avaa aina saman reitin tai maan, vaikka arvontalogiikka muuttuisi:
+- Uusi reitti tallentuu osoitteeseen tunnisteena `h1…` (`lib/reittipeli/haaste.ts`): lähtö, maali ja välipaikat
+  järjestämättöminä, peitettynä (ei salausta, mutta vastaus ei näy osoitteessa). Järjestys ratkaistaan palvelimella
+  (`jarjestaReitti`, ainoa mahdollinen järjestys). ≤ 40 merkkiä, kelpaa vanhaan `siemen`-sarakkeeseen.
+- Mikä maa?: `m1…` (maan tunnus peitettynä). Jos tunniste on vastaanottajan päivän maa, hän pelaa päivän pelin.
+  `?pvm=` näyttää "Päivän maa {pvm}" myöhemmin avattuna.
+- Viikon reitti (`?reitti=viikko-…`), päivän reitti ja vanhat siemenet käyttävät vanhaa arvontaa (`arvoReitti`)
+  muuttumattomana; Junankuljettajan siemen on jo suora (`seinajoki-jyvaskyla-a3`).
+- Kantaa ei muutettu. **Tuleva lyhytlinkki** (ei toteutettu): `tietoniekka.fi/j/Ab3kP7` → kannan taulu (tunnus → peli +
+  tunniste + tulos), kun linkkejä halutaan lyhyemmiksi tai mitata osumia palvelimella.
+
+**Jakotekstit** (`lib/karttapelijako.ts`, ohittaa `lib/korttinimi.ts`:n v4-tekstit karttapeleissä): kuva = kiinnostus
+(kartta, ei ratkaisua), otsikko = haaste taivutettuna ("Belgiasta Turkkiin – Rajanaapurit", sanasto
+`lib/reittipeli/sijamuodot.ts`, puuttuva nimi → "A → B"), kuvaus = mekaniikka ("Kuusi välimaata. Kolme yritystä. Löydätkö
+oikean reitin?"), viesti = haaste vastaanottajalle ("Pääsetkö perille? 🌍"). Tulosversiot: täydellinen, onnistunut,
+luovutus, nolla ja osittain.
+
+**Jakokuvat** (1200 × 630, JPEG, koko pinta, pieni TIETONIEKKA | PELI -merkki `app/og/karttamerkki.tsx`, ei pitkää tekstiä,
+ei ratkaisua eikä tulosta): reittipelit `/og/reitti/<peli>?…` (teemakartta, lähtö ja maali, loitonnus 1,3), Junankuljettaja
+`/og/junankuljettaja?reitti=` (hubin junakuva + lähtö–maali), Mikä maa? `/og/mika-maa` (tutka), Kelikamera ennallaan (1.6).
+Koot 19–142 kt.
+
+**Mittaus** (`karttapelit_tapahtumat`, `lib/karttamittaus.ts`, sama malli kuin `seuraavaksi_tapahtumat`: vain insert,
+testiliikenne `testi = true`, vierailu = `vierailu()`): nosto/kortti näyttö ja aloitus, suodatin, passi_avaus (määrä/tavoite),
+valinta (yhteinen/alue/satunnainen + alue), aloitus ja valmis (tapa, alue), saapuminen jaetusta linkistä, jako_avaus,
+jako_kanava, jako_vahvistettu (+ tulos mukana). Päämittari näkymässä `karttapelit_vierailut`: `osuus_2plus_pct` (vierailut,
+joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapelit_mittarit`.
+
+**Seuraava tehtävä: Mikä maa? 2.0** — ks. `docs/TEHTAVALISTA.md`.
+
+**Nimi.** USA-variantti on kaikkialla "Osavaltionaapurit" (osoite `/peli/rajanaapurit/osavaltiot` ennallaan).
+
+**KORTTISÄÄNTÖ-kalibroinnit.** `.kp-nosto-h` ja `.kv-h1`: min(CD-koko, säiliö / (pisin sana × 0,6)), pisin sana CSS-muuttujana
+(`--kp-lw`, `--kv-lw`). Korttinimet 24 px + tavuviiva (`tavut`, "Osavaltio|naapurit"), `word-break: normal`. Mitattu 0
+ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 320/375/390/430 (17.12.2026).
+

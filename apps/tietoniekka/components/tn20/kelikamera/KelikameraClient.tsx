@@ -20,6 +20,8 @@ import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { seuraavatPelit } from "@/lib/pelimuodot";
+import { merkitseKarttapassiin } from "@/lib/karttapassi";
+import { jaetusta, kirjaaKartta } from "@/lib/karttamittaus";
 import { ehdotukset } from "@/lib/vihjepeli/arvonta";
 import type { Suunta } from "@/lib/vihjepeli/tyypit";
 import { KARTTA_POHJA, KARTTA_VIEWBOX, karttaXY } from "@/lib/kelikamera/kartta";
@@ -259,6 +261,10 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
   }, [paikat, o.kunta, k]);
   const vihjeet = useMemo(() => vihjeetKierrokselle(k), [k]);
 
+  useEffect(() => {
+    if (jaetusta()) kirjaaKartta("saapuminen", { peli: "kelikamera" });
+  }, []);
+
   /* Palautus päivityksestä ja paluusta: sama kierros (päivä + kohde) ja sääntöversio. */
   useEffect(() => {
     const t = lueTila(k.iso);
@@ -291,6 +297,8 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     setTila(tallennettava);
     tallennaTila(k.iso, tallennettava);
     const tapahtumat: Tapahtuma[] = ekaToiminto ? [{ tyyppi: "aloitus" }] : [];
+    /* Karttapelien yhteinen mittaus (Karttapelit 2.4 §10): aloitus ja valmis vierailun eri pelien laskentaan. */
+    if (ekaToiminto) kirjaaKartta("aloitus", { peli: "kelikamera", tapa: k.vanha ? "arkisto" : "yhteinen" });
     const uusiVihje = tallennettava.avatut.find((id) => !vanha.avatut.includes(id));
     if (uusiVihje) tapahtumat.push({ tyyppi: "vihje", vihje: uusiVihje });
     if (tallennettava.arvaukset.length > vanha.arvaukset.length) {
@@ -300,7 +308,12 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     if (loppui && !vanha.kirjattu) {
       tapahtumat.push({ tyyppi: "lopetus", syy: tallennettava.loppu! });
       const v = tallennettava.arvaukset.filter((a) => !oikein(a)).length;
-      void kirjaaTulos(k, esikatselu, tallennettava, kkPisteet(tallennettava, v));
+      const p = kkPisteet(tallennettava, v);
+      void kirjaaTulos(k, esikatselu, tallennettava, p);
+      /* Karttapassi (Karttapelit 2.4, Heikki 17.12.2026): merkintä kierroksen päättyessä pelipäivälle, myös ilman ratkaisua
+         ja arkistokierroksesta. Tallenteesta palautettu valmis kierros ei kulje tätä kautta, joten vanhan tuloksen avaus ei merkitse. */
+      merkitseKarttapassiin("kelikamera", { pisteet: p, teksti: tallennettava.loppu === "ratkaistu" ? pistetta(p) : `${pistetta(p)} · ei ratkennut` }, k.vanha ? null : k.iso);
+      kirjaaKartta("valmis", { peli: "kelikamera", tapa: k.vanha ? "arkisto" : "yhteinen" });
     }
     if (tapahtumat.length) void kirjaa(k, esikatselu, tapahtumat);
     return tallennettava;
@@ -453,7 +466,7 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
                 </p>
               )}
               <div className="kk-toiminnot">
-                <button ref={jakoNappi} type="button" className="kk-toiminto" onClick={() => setJakoAuki(true)} aria-haspopup="dialog">
+                <button ref={jakoNappi} type="button" className="kk-toiminto" onClick={() => { kirjaaKartta("jako_avaus", { peli: "kelikamera" }); setJakoAuki(true); }} aria-haspopup="dialog">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
                   Jaa peli
                 </button>
@@ -529,6 +542,7 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
           url={url}
           tulosUrl={url}
           linkkikortti={{ otsikko: KK_SEO_OTSIKKO, kuvaus: KK_OG_KUVAUS }}
+          onKanava={(kanava, v, t) => kirjaaKartta(v === "aloitus" ? "jako_kanava" : "jako_vahvistettu", { peli: "kelikamera", tapa: kanava === "jaa" ? "jakovalikko" : kanava, tulos: t })}
         />
         {dialogi}
       </div>

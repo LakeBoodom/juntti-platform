@@ -18218,6 +18218,52 @@ export type Database = {
         }
         Relationships: []
       }
+      karttapelit_tapahtumat: {
+        Row: {
+          alue: string | null
+          created_at: string
+          id: number
+          jaettu: boolean | null
+          passi_maara: number | null
+          passi_tavoite: number | null
+          peli: string | null
+          tapa: string | null
+          tapahtuma: string
+          testi: boolean
+          tulos: boolean | null
+          vierailu_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alue?: string | null
+          created_at?: string
+          id?: never
+          jaettu?: boolean | null
+          passi_maara?: number | null
+          passi_tavoite?: number | null
+          peli?: string | null
+          tapa?: string | null
+          tapahtuma: string
+          testi?: boolean
+          tulos?: boolean | null
+          vierailu_id?: string | null
+        }
+        Update: {
+          alue?: string | null
+          created_at?: string
+          id?: never
+          jaettu?: boolean | null
+          passi_maara?: number | null
+          passi_tavoite?: number | null
+          peli?: string | null
+          tapa?: string | null
+          tapahtuma?: string
+          testi?: boolean
+          tulos?: boolean | null
+          vierailu_id?: string | null
+        }
+        Relationships: []
+      }
       kaupungit: {
         Row: {
           asukasnimitys: string | null
@@ -18402,6 +18448,92 @@ export type Database = {
             referencedColumns: ["kohde"]
           },
         ]
+      }
+      kelikamera_tapahtumat: {
+        Row: {
+          aika: string
+          arkisto: boolean
+          esikatselu: boolean
+          id: number
+          jarjestys: number | null
+          kohde: string
+          osuma: boolean | null
+          pvm: string
+          saanto: number
+          session_id: string
+          syy: string | null
+          tyyppi: string
+          vihje: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aika?: string
+          arkisto?: boolean
+          esikatselu?: boolean
+          id?: never
+          jarjestys?: number | null
+          kohde: string
+          osuma?: boolean | null
+          pvm: string
+          saanto: number
+          session_id: string
+          syy?: string | null
+          tyyppi: string
+          vihje?: string | null
+        }
+        Update: {
+          aika?: string
+          arkisto?: boolean
+          esikatselu?: boolean
+          id?: never
+          jarjestys?: number | null
+          kohde?: string
+          osuma?: boolean | null
+          pvm?: string
+          saanto?: number
+          session_id?: string
+          syy?: string | null
+          tyyppi?: string
+          vihje?: string | null
+        }
+        Relationships: []
+      }
+      kelikamera_vihjeet_varmuus_20261216: {
+        Row: {
+          aihe: string | null
+          id: string | null
+          kohde: string | null
+          lahde: string | null
+          luotu: string | null
+          otsikko: string | null
+          tarkistettu: boolean | null
+          taso: number | null
+          teksti: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aihe?: string | null
+          id?: string | null
+          kohde?: string | null
+          lahde?: string | null
+          luotu?: string | null
+          otsikko?: string | null
+          tarkistettu?: boolean | null
+          taso?: number | null
+          teksti?: string | null
+        }
+        Update: {
+          aihe?: string | null
+          id?: string | null
+          kohde?: string | null
+          lahde?: string | null
+          luotu?: string | null
+          otsikko?: string | null
+          tarkistettu?: boolean | null
+          taso?: number | null
+          teksti?: string | null
+        }
+        Relationships: []
       }
       kortti_kokeilut: {
         Row: {
@@ -20229,6 +20361,67 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_laatu: {
+        Row: {
+          arvioija: string
+          arvioitu_at: string
+          dramaturgia: number
+          kokonaisuus: number
+          oivaltavuus: number
+          paateltavyys: number
+          perustelu: string
+          pisteet: number | null
+          quiz_id: string
+          reiluus: number
+          sisalto_hash: string
+          vaihtelu: number
+        }
+        ComputedFields: never
+        Insert: {
+          arvioija: string
+          arvioitu_at?: string
+          dramaturgia: number
+          kokonaisuus: number
+          oivaltavuus: number
+          paateltavyys: number
+          perustelu: string
+          pisteet?: never
+          quiz_id: string
+          reiluus: number
+          sisalto_hash: string
+          vaihtelu: number
+        }
+        Update: {
+          arvioija?: string
+          arvioitu_at?: string
+          dramaturgia?: number
+          kokonaisuus?: number
+          oivaltavuus?: number
+          paateltavyys?: number
+          perustelu?: string
+          pisteet?: never
+          quiz_id?: string
+          reiluus?: number
+          sisalto_hash?: string
+          vaihtelu?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_laatu_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: true
+            referencedRelation: "quiz_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_laatu_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: true
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quiz_pack_esikatselu: {
         Row: {
           avain: string
@@ -21808,47 +22001,59 @@ export type Database = {
           aihe: string
           arvaukset: string[] | null
           entry: string | null
+          esikatselu: boolean
           id: string
           kohde: string
           landing_path: string | null
+          lopetus: string | null
           oikein: boolean
           paivan_kohde: boolean
           pisteet: number | null
           played_at: string
           referrer_host: string | null
+          saanto: number | null
           session_id: string | null
           siemen: string
+          vihjeet: string[] | null
         }
         ComputedFields: never
         Insert: {
           aihe: string
           arvaukset?: string[] | null
           entry?: string | null
+          esikatselu?: boolean
           id?: string
           kohde: string
           landing_path?: string | null
+          lopetus?: string | null
           oikein: boolean
           paivan_kohde?: boolean
           pisteet?: number | null
           played_at?: string
           referrer_host?: string | null
+          saanto?: number | null
           session_id?: string | null
           siemen: string
+          vihjeet?: string[] | null
         }
         Update: {
           aihe?: string
           arvaukset?: string[] | null
           entry?: string | null
+          esikatselu?: boolean
           id?: string
           kohde?: string
           landing_path?: string | null
+          lopetus?: string | null
           oikein?: boolean
           paivan_kohde?: boolean
           pisteet?: number | null
           played_at?: string
           referrer_host?: string | null
+          saanto?: number | null
           session_id?: string | null
           siemen?: string
+          vihjeet?: string[] | null
         }
         Relationships: []
       }
@@ -21859,6 +22064,8 @@ export type Database = {
           kohde: string
           lahde: string | null
           luotu: string
+          nappiotsikko: string | null
+          otsikko: string | null
           tarkistettu: boolean
           taso: number
           teksti: string
@@ -21870,6 +22077,8 @@ export type Database = {
           kohde: string
           lahde?: string | null
           luotu?: string
+          nappiotsikko?: string | null
+          otsikko?: string | null
           tarkistettu?: boolean
           taso: number
           teksti: string
@@ -21880,6 +22089,8 @@ export type Database = {
           kohde?: string
           lahde?: string | null
           luotu?: string
+          nappiotsikko?: string | null
+          otsikko?: string | null
           tarkistettu?: boolean
           taso?: number
           teksti?: string
@@ -22001,6 +22212,59 @@ export type Database = {
           maaranpaa: string | null
           reitti: string | null
           status: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      karttapelit_mittarit: {
+        Row: {
+          alue: string | null
+          maara: number | null
+          paiva: string | null
+          passi_ka: number | null
+          passi_tavoite_ka: number | null
+          peli: string | null
+          tapa: string | null
+          tapahtuma: string | null
+          tulos: boolean | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      karttapelit_vierailut: {
+        Row: {
+          eri_peleja_ka: number | null
+          jaetusta_aloittaneet: number | null
+          osuus_2plus_pct: number | null
+          paiva: string | null
+          vierailut_2plus: number | null
+          vierailut_aloitus: number | null
+          vierailut_valmis: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kelikamera_raportti: {
+        Row: {
+          aloitukset: number | null
+          arkisto: boolean | null
+          keskeytykset: number | null
+          luovutukset: number | null
+          pvm: string | null
+          ratkaistu: number | null
+          ratkaistu_ensimmaisella: number | null
+          ratkaistu_ilman_vihjeita: number | null
+          yritykset_loppu: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      kelikamera_vihjekaytto: {
+        Row: {
+          avasi: number | null
+          pvm: string | null
+          tarjolla: number | null
+          vihje: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -22501,6 +22765,7 @@ export type Database = {
         }
         Returns: string[]
       }
+      quiz_sisalto_hash: { Args: { p_quiz_id: string }; Returns: string }
       seurademo_tallenna: {
         Args: {
           p_kesto_ms: number

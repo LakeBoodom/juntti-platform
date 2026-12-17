@@ -1,19 +1,22 @@
-// JUNANKULJETTAJA — jakokuva 1200 × 630 (CD "Junankuljettaja, kierros 1", kohta 5).
+// JUNANKULJETTAJA — jakokuva 1200 × 630 (Karttapelit 2.4 §8, Heikki 17.12.2026).
 //   /og/junankuljettaja?reitti=<siemen>   jaettu vuoro
 //   /og/junankuljettaja                   päivän vuoro keskitasolla (sivun oma jakokuva)
-// Kuvassa vain lähtö, määränpää, katkoviiva ja juna: ei karttaa, ei väliasemia eikä niiden määrää. Vuoro on kaikille
-// sama, joten ratkaistu reitti jaetussa kuvassa pilaisi pelin kaverilta. Pohja toimii jokaiselle reitille nimien vaihdolla.
+// Hubin punainen junakuvitus koko alalle, alareunassa lähtö- ja määränpääasema katkoviivalla ja junamerkillä, pieni
+// Tietoniekka-merkki. Ei karttaa, väliasemia eikä niiden määrää: ratkaistu reitti pilaisi pelin kaverilta. Aiempi tumma
+// tekstikortti: git f112bf5. Kuva: public/20/karttapelit/juna-1200.webp (krediitit lib/kuvalahteet.ts).
 
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import sharp from "sharp";
 import { helsinginPaiva } from "@/lib/aika";
 import { JK_OLETUSTASO } from "@/lib/junankuljettaja";
 import { paivanValinta, valintaSiemenesta, vuoronNimet } from "@/lib/junankuljettaja/vuoro";
+import { Merkki } from "../karttamerkki";
 
 export const runtime = "nodejs";
 
-const POHJA = "#131109", KERMA = "#F5F0E6", HEIKKO = "#CFC7B6", KULTA = "#E8A320";
+const POHJA = "#131109", KERMA = "#F5F0E6", KULTA = "#E8A320";
 
 /* CD:n junamerkki: kulta pohja, tumma kuvio (sama kuin pelin kartalla). */
 const JUNA = `data:image/svg+xml;base64,${Buffer.from(
@@ -36,44 +39,46 @@ async function haeFontit() {
   return fontit;
 }
 
+let tausta: string | null = null;
+async function haeTausta() {
+  if (tausta) return tausta;
+  const b = await sharp(join(process.cwd(), "public/20/karttapelit/juna-1200.webp")).resize(1200, 630, { fit: "cover", position: "centre" }).jpeg({ quality: 88 }).toBuffer();
+  return (tausta = `data:image/jpeg;base64,${b.toString("base64")}`);
+}
+
 export async function GET(req: Request) {
   const siemen = new URL(req.url).searchParams.get("reitti");
   const v = siemen && /^[a-z0-9-]{3,40}$/.test(siemen) ? valintaSiemenesta(siemen, JK_OLETUSTASO) : paivanValinta(helsinginPaiva().iso, JK_OLETUSTASO);
   const n = vuoronNimet(v);
-  // "Seinäjoelta Ouluun" → kaksi riviä; taivutettu otsikko on aina "lähtö määränpää".
-  const vali = n.otsikko.indexOf(" ");
-  const [yla, ala] = vali > 0 ? [n.otsikko.slice(0, vali), n.otsikko.slice(vali + 1)] : [n.otsikko, ""];
-  const pisin = Math.max(yla.length, ala.length);
-  const koko = pisin > 13 ? Math.floor(120 * 13 / pisin) : 120;
+  const pisin = Math.max(n.lahto.length, n.maaranpaa.length);
+  const koko = pisin > 11 ? Math.floor(46 * 11 / pisin) : 46;
   const pilleri = (nimi: string) => (
-    <div style={{ display: "flex", alignItems: "center", gap: 18, height: 76, padding: "0 30px 0 24px", border: `3px solid ${KERMA}`, borderRadius: 999,
-      fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 44, letterSpacing: 1, color: KERMA, textTransform: "uppercase", whiteSpace: "nowrap" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 16, height: 80, padding: "0 30px 0 24px", borderRadius: 999, background: "rgba(19,17,9,0.88)",
+      border: `3px solid ${KERMA}`, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: koko, letterSpacing: 1, color: KERMA, textTransform: "uppercase", whiteSpace: "nowrap" }}>
       <div style={{ width: 22, height: 22, borderRadius: 999, background: KULTA }} />
       {nimi}
     </div>
   );
-  const katko = <div style={{ flex: 1, minWidth: 40, height: 6, backgroundImage: `linear-gradient(90deg, ${KULTA} 0 22px, transparent 22px 42px)`, backgroundSize: "42px 6px", backgroundRepeat: "repeat-x" }} />;
-  return new ImageResponse(
+  const katko = <div style={{ flex: 1, minWidth: 40, height: 7, backgroundImage: `linear-gradient(90deg, ${KULTA} 0 22px, transparent 22px 42px)`, backgroundSize: "42px 7px", backgroundRepeat: "repeat-x" }} />;
+  const img = new ImageResponse(
     (
-      <div style={{ width: 1200, height: 630, display: "flex", flexDirection: "column", padding: "56px 72px 64px", background: POHJA, color: KERMA }}>
-        <div style={{ display: "flex", fontFamily: "Barlow", fontWeight: 800, fontSize: 30, letterSpacing: 0.5 }}>
-          <span style={{ color: KULTA }}>TIETO</span><span>NIEKKA</span>
-        </div>
-        <div style={{ display: "flex", marginTop: 36, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 40, letterSpacing: 10, color: HEIKKO }}>JUNANKULJETTAJA</div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 14, fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: koko, lineHeight: 0.9, textTransform: "uppercase" }}>
-          <span>{yla}</span>
-          <span style={{ color: KULTA }}>{ala}</span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: "auto" }}>
+      <div style={{ width: 1200, height: 630, display: "flex", position: "relative", background: POHJA }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={await haeTausta()} width={1200} height={630} alt="" style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630 }} />
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 230, display: "flex", backgroundImage: "linear-gradient(180deg, rgba(19,17,9,0) 0%, rgba(19,17,9,0.78) 100%)" }} />
+        <Merkki peli="Junankuljettaja" />
+        <div style={{ position: "absolute", left: 40, right: 40, bottom: 40, display: "flex", alignItems: "center", gap: 18 }}>
           {pilleri(n.lahto)}
           {katko}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={JUNA} width={88} height={88} alt="" />
+          <img src={JUNA} width={92} height={92} alt="" />
           {katko}
           {pilleri(n.maaranpaa)}
         </div>
       </div>
     ),
-    { width: 1200, height: 630, fonts: await haeFontit(), headers: { "Cache-Control": "public, max-age=600, s-maxage=3600" } },
+    { width: 1200, height: 630, fonts: await haeFontit() },
   );
+  const jpg = await sharp(Buffer.from(await img.arrayBuffer())).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=600, s-maxage=3600" } });
 }

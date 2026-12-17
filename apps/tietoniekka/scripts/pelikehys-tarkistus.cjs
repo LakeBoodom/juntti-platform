@@ -15,7 +15,7 @@ const BASE = process.argv[2];
 const MOOTTORI = process.argv[3] || "webkit";
 // Aloitustyypit:
 //   k2    = K2-aloitus (.pk-aloitus .pk-nappi): Tupla tai kuitti -aihe, Järjestä-pakat, Megavisat.
-//   intro = reittipelien oma hero (.rh-cta "Aloita", CD intro v0.2, 1.11.2026): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
+//   intro = reittipelien valintanäkymä (.kv-cta, Karttapelit 2.4, 17.12.2026; ent. .rh-cta): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
 //   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju, Kelikamera 1.5 (16.12.2026); ei K2-aloitusta.
 // Paluu (K1) on pelimuodon hubiin, kun sellainen on (Heikki 16.12.2026): Järjestä, Karttapelit, Tupla tai kuitti, Megavisat.
 // /peli/tupla-tai-kuitti on hub-sivu (HUB-RUNKO 12.11.2026) eikä pelin aloitus → aiheen aloitus tarkistetaan SM-liigasta.
@@ -32,7 +32,7 @@ const PELIT = [
 ];
 // Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna
 // myös mobiilissa (vpk-vain-levea), mobiilin lauta on .vpk-ruudukko.
-const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".rh-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15" };
+const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".kv-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15" };
 const LEVEYDET = [320, 375, 390, 430];
 const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaihtoehto,.pk-alarivi,.pk-ohje summary,.pk-valinta legend";
 (async () => {
@@ -75,7 +75,7 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
       if (valinta && valinta.getBoundingClientRect().bottom + scrollY > 844) virheet.push("valinta ei mahdu");
       const paluu = document.querySelector(".pk-paluu");
       if (!paluu || paluu.getAttribute("href") !== koti) virheet.push(`paluu ${paluu && paluu.getAttribute("href")} ≠ ${koti}`);
-      document.querySelectorAll(".pk-palkki a,.pk-aloitus button,.pk-aloitus a.pk-nappi,.pk-vaihtoehto,.pk-ohje summary,.pk-valikko,.rh-cta").forEach((el) => {
+      document.querySelectorAll(".pk-palkki a,.pk-aloitus button,.pk-aloitus a.pk-nappi,.pk-vaihtoehto,.pk-ohje summary,.pk-valikko,.kv-cta,.kv-alueet a").forEach((el) => {
         const q = el.getBoundingClientRect(); if (!q.width) return;
         if (q.height < 43.5) virheet.push(`kohde ${Math.round(q.height)}px "${el.textContent.trim().slice(0, 20)}"`);
       });
