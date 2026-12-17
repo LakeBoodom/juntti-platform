@@ -30,7 +30,7 @@ export const REITTIPELIT: Record<ReittipeliAvain, {
   },
   osavaltiot: {
     laji: "Rajanaapurit", kartta: "Yhdysvallat", sivu: RN_USA_SIVU, tunnus: "lippu",
-    param: null, ryhma: () => null,
+    param: "alue", ryhma: (t) => USA.usaAlueTunnuksella(t)?.nimi ?? null,
     arvo: USA.arvoUsaReitti, alueista: USA.usaReittiAlueista, kuvakartta: USA.usaKuvakartta, minLeveys: 1900,
   },
   kuntaliitos: {

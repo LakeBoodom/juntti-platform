@@ -59,7 +59,16 @@ async function tunnus(polku: string | null, w: number, h: number, kilpi: boolean
   }
 }
 
-type Muoto = { w: number; h: number; viiva: number; piste: number; fontti: number; pilleri: number; lippu: [number, number]; vainTunnus?: boolean };
+type Muoto = { w: number; h: number; viiva: number; piste: number; fontti: number; pilleri: number; lippu: [number, number]; vainTunnus?: boolean; teema?: boolean };
+
+/* Karttapelit 2.4 (CD-paketti 17.12.2026, proto/choose.js weeklyPicture): tumma karttajuliste pelin omissa väreissä.
+   Rajanaapurit petrooli + kulta, Osavaltionaapurit tummansininen + punainen ja valkoinen, Kuntaliitos sinivalkoinen.
+   Vain lähtö ja maali korostettuina, kaari vihjaa matkaan; välialueet ja ratkaisu eivät näy. */
+const TEEMAT: Record<ReittipeliAvain, { meri: string; maa: string; ulko: string; viiva: string; a: string; b: string; kaari: string; nasta: string }> = {
+  rajanaapurit: { meri: "#0d3448", maa: "#25616c", ulko: "#1d4f5c", viiva: "#65929a", a: "#ffc152", b: "#ffc152", kaari: "#ffc152", nasta: "#0d3448" },
+  osavaltiot: { meri: "#111e40", maa: "#294677", ulko: "#223b66", viiva: "#6480a6", a: "#f34e48", b: "#fff7e7", kaari: "#ffffff", nasta: "#111e40" },
+  kuntaliitos: { meri: "#69b4df", maa: "#e3f3f6", ulko: "#cfe6ee", viiva: "#8bb7cf", a: "#07579e", b: "#07579e", kaari: "#07579e", nasta: "#07579e" },
+};
 const MUODOT = {
   // 7b: kuvapaneeli 640 × 630; designin mitat 1200 px:n kuvalle (pilleri 40, fontti 20, lippu 64 × 42)
   paneeli: { w: 640, h: 630, viiva: 4, piste: 11, fontti: 17, pilleri: 36, lippu: [56, 37] },
@@ -70,6 +79,11 @@ const MUODOT = {
   leve: { w: 640, h: 360, viiva: 4, piste: 10, fontti: 17, pilleri: 34, lippu: [48, 32] },
   nosto: { w: 640, h: 290, viiva: 4, piste: 10, fontti: 19, pilleri: 36, lippu: [45, 30] },
   rivi: { w: 288, h: 216, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [46, 31], vainTunnus: true },
+  /* Karttapelit 2.4: hubin nosto ja pelin valintanäkymä desktopilla (1,6:1), kortti ja mobiilin nosto (2,4:1),
+     mobiilin kapea korttikuva (~1:1). */
+  juliste: { w: 800, h: 500, viiva: 5, piste: 12, fontti: 0, pilleri: 0, lippu: [78, 52], vainTunnus: true, teema: true },
+  juliste_kortti: { w: 720, h: 300, viiva: 4, piste: 10, fontti: 0, pilleri: 0, lippu: [60, 40], vainTunnus: true, teema: true },
+  juliste_ruutu: { w: 320, h: 300, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [46, 31], vainTunnus: true, teema: true },
 } satisfies Record<string, Muoto>;
 
 /** Kartta + päätepisteiden merkit yhdeksi kuvaksi (data-URI). */
@@ -83,7 +97,14 @@ async function kartta(peli: ReittipeliAvain, ids: string[], ryhma: string | null
   const P = (p: { x: number; y: number }) => [vx + (p.x / 100) * vw, vy + (p.y / 100) * vh];
   const [ax, ay] = P(a), [bx, by] = P(b);
   const [cx, cy] = [(ax + bx) / 2 - (by - ay) * 0.16, (ay + by) / 2 + (bx - ax) * 0.16];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${m.w * 2}" height="${m.h * 2}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">`
+  const t = m.teema ? TEEMAT[peli] : null;
+  const svg = t ? `<svg xmlns="http://www.w3.org/2000/svg" width="${m.w * 2}" height="${m.h * 2}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">`
+    + `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="${t.meri}"/>`
+    + kk.alueet.map((r) => `<path d="${r.d}" fill="${r.k === a.k ? t.a : r.k === b.k ? t.b : r.t || r.u ? t.ulko : t.maa}" stroke="${t.viiva}" stroke-width="${0.9 * u}" stroke-linejoin="round"/>`).join("")
+    + `<path d="M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="${t.kaari}" stroke-width="${m.viiva * u}" stroke-dasharray="${m.viiva * 2.2 * u} ${m.viiva * 2 * u}" stroke-linecap="round"/>`
+    + [a, b].map((p) => { const [x, y] = P(p); return `<circle cx="${x}" cy="${y}" r="${m.piste * u}" fill="${t.nasta}" stroke="#fff" stroke-width="${m.piste * 0.35 * u}"/>`; }).join("")
+    + `</svg>`
+    : `<svg xmlns="http://www.w3.org/2000/svg" width="${m.w * 2}" height="${m.h * 2}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice">`
     + `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#fff"/>`
     + kk.alueet.map((r) => `<path d="${r.d}" fill="${r.t ? V.tausta : paat.has(r.k) ? V.paate : r.u ? V.ulko : V.maa}" stroke="${r.t ? V.taustaReuna : "#fff"}" stroke-width="${(r.t ? 0.6 : 1.2) * u}" stroke-linejoin="round"/>`).join("")
     + `<path d="M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="${V.navy}" stroke-width="${m.viiva * u}" stroke-dasharray="${0.1 * u} ${m.viiva * 3 * u}" stroke-linecap="round" opacity=".85"/>`

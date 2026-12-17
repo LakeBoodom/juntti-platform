@@ -39,7 +39,7 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/kuntaliitos", "Kuntaliitos", "Järjestä kahdeksan kuntaa reitiksi naapurikuntien kautta; uusi reitti joka päivä"],
   ["/peli/junankuljettaja", "Junankuljettaja", "Järjestä kuusi väliasemaa radan kulkujärjestykseen lähdöstä määränpäähän; uusi päivän vuoro joka päivä kolmella vaikeustasolla"],
   ["/peli/rajanaapurit", "Rajanaapurit", "Sama reittipeli valtioilla ja maarajoilla; uusi viikon reitti joka maanantai"],
-  ["/peli/rajanaapurit/osavaltiot", "Rajanaapurit: Yhdysvallat", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
+  ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
   ["/peli/mika-maa", "Mikä maa?", "Päivän maa vihjeistä: kuusi yritystä, jokainen väärä vastaus avaa uuden vihjeen ja kertoo etäisyyden ja suunnan oikeaan maahan; sama maa kaikille"],
   ["/peli/kelikamera", "Kelikamera", "Tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
   ["/peli/jarjesta", "Järjestä", "Järjestyspelit: presidentit, pääministerit, puolueet, tunturit, vuoret, järvet, kaupungit, maakunnat, kansallispuistot ja tunnettujen suomalaisten ikäjärjestys; uusi päivän rivi joka päivä"],

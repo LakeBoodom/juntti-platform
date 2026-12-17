@@ -34,6 +34,17 @@ export const MM_PELI: MaaPeli = {
   tilastoAihe: "maa", tallenne: "tn-mm-", seuraava: { slug: "mika-maa", koti: "matkakohteet" },
 };
 
+/** Karttapelit 2.4: vapaan pelin maanosat (CD: viisi maanosaa ja Oseania). Karibia kuuluu Pohjois-Amerikkaan.
+ *  m = maat.json-aineiston maanosat. */
+export const MM_MAANOSAT: Array<{ nimi: string; tunnus: string; m: string[] }> = [
+  { nimi: "Eurooppa", tunnus: "eurooppa", m: ["Eurooppa"] },
+  { nimi: "Aasia", tunnus: "aasia", m: ["Aasia"] },
+  { nimi: "Afrikka", tunnus: "afrikka", m: ["Afrikka"] },
+  { nimi: "Etelä-Amerikka", tunnus: "etela-amerikka", m: ["Etelä-Amerikka"] },
+  { nimi: "Pohjois-Amerikka", tunnus: "pohjois-amerikka", m: ["Pohjois-Amerikka", "Karibia"] },
+  { nimi: "Oseania", tunnus: "oseania", m: ["Oseania"] },
+];
+
 /** Kierros palvelimelta pelinäkymälle. vihjeet = tasot 1–3 (null: tarkistettuja vihjeitä ei vielä ole). */
 export type MaaKierros = {
   iso: string;
@@ -41,6 +52,8 @@ export type MaaKierros = {
   paiva: string;
   /** Harjoitusmaan siemen (?kohde=…); null = päivän maa. */
   harjoitus: string | null;
+  /** Vapaan pelin maanosa (MM_MAANOSAT.tunnus) tai null; null myös, jos maanosasta ei ollut maata (tarjottiin muu alue). */
+  maanosa: string | null;
   oikea: MaaTaysi;
   vihjeet: [string, string, string];
   kohteet: MaaKohde[];

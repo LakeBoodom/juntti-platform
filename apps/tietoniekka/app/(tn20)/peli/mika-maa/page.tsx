@@ -3,6 +3,7 @@
 // kannasta (vihjepeli_vihjeet, vain tarkistetut), siluetti, maanosa ja pääkaupunki aineistosta (maat.json).
 //   /peli/mika-maa             päivän maa
 //   /peli/mika-maa?kohde=x7k2  arvottu maa ("Arvo uusi maa", 98 muuta maata), ei vaikuta päivän tulokseen
+//   /peli/mika-maa?maanosa=oseania&kohde=x7k2&ei=AUS  vapaa peli maanosasta (Karttapelit 2.4), ei edellistä maata
 // Julkaistu 7.11.2026 (MM_JULKAISU): päivän maan historia ja toistosuoja alkavat siitä, ks. arvonta.historia().
 
 import type { Metadata } from "next";
@@ -41,7 +42,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function MikaMaaSivu({ searchParams }: Props) {
   const sp = await searchParams;
   const siemen = typeof sp.kohde === "string" && SIEMEN.test(sp.kohde) ? sp.kohde : null;
-  const k = await maaKierros(helsinginPaiva().iso, siemen);
+  /* Karttapelit 2.4: vapaa peli maanosasta (?maanosa=oseania&kohde=…), ei edellistä maata heti uudelleen (?ei=FJI). */
+  const k = await maaKierros(helsinginPaiva().iso, siemen, {
+    maanosa: typeof sp.maanosa === "string" ? sp.maanosa : null,
+    ei: typeof sp.ei === "string" && /^[A-Z]{3}$/.test(sp.ei) ? sp.ei : null,
+  });
   return (
     <>
       <JsonLd data={peliLd({ name: MM_NIMI, url: MM_SIVU, description: KUVAUS })} />

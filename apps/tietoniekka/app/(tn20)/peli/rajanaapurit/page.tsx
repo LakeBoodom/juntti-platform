@@ -18,7 +18,6 @@ import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
 import { redirect } from "next/navigation";
 import "../kuntaliitos/kuntaliitos.css";
-import "../kuntaliitos/reittihero.css";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +45,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function RajanaapuritSivu({ searchParams }: Props) {
   const sp = await searchParams;
   // Seuraava peli -kortti "Arvo uusi reitti" (7d): siemen arvotaan palvelimella.
-  if (sp.reitti === "uusi") redirect(`/peli/rajanaapurit?reitti=${uusiReittiSiemen()}`);
+  if (sp.reitti === "uusi") redirect(`/peli/rajanaapurit?${typeof sp.maanosa === "string" && /^[a-z-]{2,40}$/.test(sp.maanosa) ? `maanosa=${sp.maanosa}&` : ""}reitti=${uusiReittiSiemen()}`);
   const pyydetty = typeof sp.reitti === "string" && SIEMEN.test(sp.reitti) ? sp.reitti : null;
   const paiva = helsinginPaiva();
   const maanosa = maanosaTunnuksella(typeof sp.maanosa === "string" ? sp.maanosa : null);
