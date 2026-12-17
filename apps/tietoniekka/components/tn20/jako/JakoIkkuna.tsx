@@ -36,12 +36,19 @@ export default function JakoIkkuna(p: {
   /** Linkki tuloksen kanssa (haastelinkki tai ?tulos=). */
   tulosUrl: string | null;
   onJaettu?: (k: Jakokanava) => void | Promise<unknown>;
+  /** Ikkunan otsikko (oletus "Jaa visa"). */
+  otsikko?: string;
+  /** Pelimuodon oma saateviesti (Kelikamera 1.6): ilman tulosta perus, tuloksen kanssa tuloslause sellaisenaan.
+   *  Ilman tätä viesti on visan nimi (+ tuloslause). */
+  viesti?: { perus: string };
+  /** Linkin esikatselukortti kuten WhatsApp sen näyttää: iso jakokuva, og:title ja og:description. */
+  linkkikortti?: { otsikko: string; kuvaus: string };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [tulos, setTulos] = useState(false);
   const [valittava, setValittava] = useState(false);
   const [ilmoitus, setIlmoitus] = useState("");
-  const teksti = jakoRivit(p.nimi, tulos ? p.tuloslause : null);
+  const teksti = p.viesti ? (tulos ? p.tuloslause : p.viesti.perus) : jakoRivit(p.nimi, tulos ? p.tuloslause : null);
   const j = useJako({ teksti, url: tulos ? p.tulosUrl : p.url, onJaettu: p.onJaettu });
   const viesti = j.url ? `${teksti}\n${j.url}` : teksti;
 
@@ -83,7 +90,7 @@ export default function JakoIkkuna(p: {
     >
       <div className="tn-ji">
         <div className="tn-ji-yla">
-          <h2 id="tn-jakoikkuna-h" className="tn-ji-h">Jaa visa</h2>
+          <h2 id="tn-jakoikkuna-h" className="tn-ji-h">{p.otsikko ?? "Jaa visa"}</h2>
           <button type="button" className="tn-ji-sulje" onClick={p.sulje} aria-label="Sulje">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
           </button>
@@ -95,6 +102,16 @@ export default function JakoIkkuna(p: {
             {teksti.split("\n").map((r, i) => <span key={i} className="tn-ji-viestirivi">{r}</span>)}
             <span className="tn-ji-linkki">{j.url ?? ""}</span>
           </p>
+          {p.linkkikortti ? (
+            <div className="tn-ji-kortti" data-iso="" aria-hidden="true">
+              {p.kuva ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.kuva} alt="" width={1200} height={630} loading="lazy" decoding="async" />
+              ) : null}
+              <span className="tn-ji-kortti-nimi">{p.linkkikortti.otsikko}</span>
+              <span className="tn-ji-kortti-tulos">{p.linkkikortti.kuvaus}</span>
+            </div>
+          ) : (
           <div className="tn-ji-kortti" aria-hidden="true">
             {p.kuva ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -103,6 +120,7 @@ export default function JakoIkkuna(p: {
             <span className="tn-ji-kortti-nimi">{jakoOtsikko(p.nimi)}</span>
             {tulos ? <span className="tn-ji-kortti-tulos">{p.tuloslause}</span> : null}
           </div>
+          )}
         </div>
 
         <button type="button" role="switch" aria-checked={tulos} className="tn-ji-kytkin" onClick={() => { setTulos((t) => !t); setValittava(false); setIlmoitus(""); }}>

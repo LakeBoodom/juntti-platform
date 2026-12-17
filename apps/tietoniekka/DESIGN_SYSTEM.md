@@ -173,6 +173,20 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: pelimuodoissa jako (Jakoalue, WhatsApp), tietovisan
   tulosnäkymä 1.2:ssa seuraavan visan interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
-- **Kelikamera 1.5 -poikkeus** (Heikki 16.12.2026, paketti Kelikamera-1.5): tulos → pisteet ja määrät → "Seuraava
-  kelikamera {päivä}" → lime-jatko (uusin pelaamaton aiempi kamera, muuten kaupunkivisa, muuten Karttapelit) → paikka-
-  kortti kartalla ja arvauksilla → jako (toissijainen, oma tulos vain valinnalla) → arkisto → Pelaa seuraavaksi.
+- **Kelikamera 1.6 -poikkeus** (Heikki 17.12.2026): "Löysit kameran!" / "Oikea vastaus" → paikka ("Keilaniemi, Espoo")
+  → pisteet → "Arvauksia 1/3 · Vihjeitä 4/5" → "Seuraava kelikamera {päivä}" → hillityt ääriviivapainikkeet Jaa peli ·
+  Näytä kaikki vihjeet → kartta ja paikan tieto (maakunta, tie, kuvaus, väärät arvaukset, Näytä tarkempi sijainti ↗
+  OpenStreetMapiin) → alkuperäinen kuva → lime "Pelaa {kunta}-visa →" vain, kun kaupungilla on julkaistu kaupunkivisa →
+  Kaikki karttapelit → arkisto → Pelaa seuraavaksi. Paikka ja tulos kerran (ei "Kamera: …" -riviä, ei tulosvalintaa
+  jakoalueen ulkopuolella). Leveällä (≥ 900 px) tulos ja jatko vasemmalla, kartta ja kuva oikealla.
+
+### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6
+
+- Yksi hillitty Jaa-painike avaa ikkunan: viestin esikatselu, "Lisää oma tulokseni" (aina aluksi pois), WhatsApp,
+  laitteen jakovalikko (vain tuettu), Kopioi viesti ja linkki. Ei erillistä suurta jakolaatikkoa näkymässä.
+- Tietovisa: viesti = visan nimi (+ tuloslause). Pelimuoto voi antaa oman saateviestin (`viesti.perus`, tuloksen kanssa
+  tuloslause sellaisenaan), ikkunan otsikon (`otsikko`, esim. "Jaa peli") ja ison linkkikortin (`linkkikortti`: jakokuva
+  koko leveydeltä + og:title + og:description, kuten WhatsApp sen näyttää).
+- Kelikamera: jakolinkki on kierroksen oma `/peli/kelikamera?pvm=…` ja jakokuva `/og/kelikamera/{päivä}` (päivän kuva
+  peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
+  myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun.
