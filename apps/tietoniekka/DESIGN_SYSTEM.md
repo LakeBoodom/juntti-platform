@@ -233,6 +233,8 @@ viimeisin. Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai p
 klikkauksesta eikä vanhan tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja uusi Kelikameran arkistokierros käyvät.
 Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`). Jos
 Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite mukautuu (x/5) ja kortti näyttää "Uusi kamera {päivä}".
+Nimittäjä (napissa, ikkunassa ja palkissa) on päivän pelattavien määrä: 5/5 on täysi passi, kun Kelikamera odottaa. Kun kaikki
+on pelattu, nosto ja "Pelaa uudelleen" osoittavat päivän peliin tai, jos se on odottava Kelikamera, ensimmäiseen pelattavaan.
 Ohje passi-ikkunassa: "Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy." Haasteen
 ensitulos (`yhteiset`) talteen viikon/päivän reitille ja päivän maalle. Säilytys 21 päivää. Hubi kuuntelee `tn-karttapassi`-,
 `pageshow`- ja `visibilitychange`-tapahtumia. Päivänvaihto (talvi- ja kesäaika), usean päivän käyttö, karsinta ja estetty
@@ -255,6 +257,10 @@ Keskilänsi ja Länsi toistuvat (4 reittiä).
 **Tulosnäkymä** (reittipelit ja Mikä maa?): tulos + pisteet → kartta ja oikea reitti → vertailu omaan reittiin (Junankuljettaja:
 Yrityksesi) → lime "Uusi reitti · {alue} →" / "Arvo uusi reitti →" / "Uusi maa · {maanosa} →" / "Arvo uusi vuoro →" →
 tekstilinkit Vaihda aluetta · Jaa peli · Kaikki karttapelit → Pelaa seuraavaksi. Vanha WhatsApp-jakolaatikko poistettu.
+Pisteet ja merkinnät samalla periaatteella (Heikki 17.12.2026): jokainen todellinen yhteinen raja (Junankuljettajassa
+peräkkäiset asemat) on oikein, vaikka paikka eroaisi malliratkaisusta. "Sinun reittisi" -ketjussa risti tulee palaan, jolla ei
+ole rajaa edelliseen palaan, ja otsikko kertoo väärien rajojen määrän ("6 rajaa väärin" = 1/7). Oikea reitti piirtyy kartalle
+raja kerrallaan (~3,6 s, liikettä vähentäessä heti) kaikissa lopetuksissa: alueet, nimet ja yhdistävä viiva.
 Kelikamera pitää 1.6-tulosnäkymänsä.
 
 **Haastelinkit ja pysyvyys.** Jaettu linkki avaa aina saman reitin tai maan, vaikka arvontalogiikka muuttuisi:

@@ -408,7 +408,7 @@ function Ketju({ peli, otsikko, huomio, alueet, vaarat, oikein }: {
             <li key={k.k} data-vaara={vaara || undefined}>
               <Kilpi kunta={k} className="kl-kilpi--pieni" muoto={peli.tunnus} />
               <span>{k.n}</span>
-              {vaara && <span className="kl-ketju-x" role="img" aria-label="väärässä kohdassa"><Ikoni d={IKONI.bad} w={3.4} /></span>}
+              {vaara && <span className="kl-ketju-x" role="img" aria-label="ei yhteistä rajaa edelliseen"><Ikoni d={IKONI.bad} w={3.4} /></span>}
             </li>
           );
         })}
@@ -760,7 +760,9 @@ export default function ReittipeliClient({
   if (vaihe === "tulos" && lopetus && tarkistettu) {
     const onnistui = lopetus === "onnistui";
     const oma = tarkistettu.jarjestys.map((k) => kunnat.get(k)!);
-    const vaarat = new Set(oma.filter((k, i) => k.k !== ratkaisu[i]?.k).map((k) => k.k));
+    /* Merkintä samalla periaatteella kuin pisteet (Heikki 17.12.2026): pala on väärin, jos sillä ei ole todellista yhteistä
+       rajaa edelliseen palaan pelaajan reitissä. Paikka malliratkaisussa ei ratkaise, joten ristien määrä = väärät rajat. */
+    const vaarat = new Set(oma.filter((k, i) => i > 0 && !rajat.has(pariAvain(oma[i - 1].k, k.k))).map((k) => k.k));
     const pisteet = reittiPisteet(tarkistettu.oikein, onnistui ? yritys : KL_YRITYKSET);
     const tulos = `${tarkistettu.oikein}/${KL_YHTEYKSIA} ${peli.vali[1]}`;
     const polku = osoite(siemen);
@@ -815,7 +817,7 @@ export default function ReittipeliClient({
                   {ratkaisu.map((k, i) => <li key={k.k} data-paa={i === 0 || i === viimeinen || undefined}>{k.n}</li>)}
                 </ol>
                 {!onnistui && (
-                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={`${vaarat.size} väärässä kohdassa`} alueet={oma} vaarat={vaarat} />
+                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={vaarinTeksti(peli, vaarat.size)} alueet={oma} vaarat={vaarat} />
                 )}
               </section>
               <section className="jk-yr" aria-labelledby="jk-yr-h">
@@ -863,7 +865,7 @@ export default function ReittipeliClient({
               ) : (
                 <>
                   <Ketju peli={peli} otsikko="Oikea reitti" alueet={ratkaisu} oikein />
-                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={`${vaarat.size} väärässä kohdassa`} alueet={oma} vaarat={vaarat} />
+                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={vaarinTeksti(peli, vaarat.size)} alueet={oma} vaarat={vaarat} />
                 </>
               )}
             </div>

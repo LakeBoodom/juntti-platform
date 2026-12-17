@@ -135,7 +135,9 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
   const maara = pelit.filter((p) => tehty(p.id)).length;
   const tavoite = pelit.filter((p) => !eiUutta(p.id)).length;
   /* Nosto: päivän peli, jos pelaamatta; muuten seuraava pelaamaton listan järjestyksessä; kaikki pelattu → päivän peli. */
-  const heroId = [nosto, ...jarjestys].find((id) => per.has(id) && !tehty(id) && !eiUutta(id)) ?? nosto;
+  /* Kaikki pelattu → päivän peli, paitsi jos se on Kelikamera ilman uutta kierrosta: silloin ensimmäinen pelattava. */
+  const heroId = [nosto, ...jarjestys].find((id) => per.has(id) && !tehty(id) && !eiUutta(id))
+    ?? [nosto, ...jarjestys].find((id) => per.has(id) && !eiUutta(id)) ?? nosto;
   const hero = per.get(heroId)!;
   const kaikkiPelattu = maara >= tavoite;
   const ryhma = SUODATTIMET[suodatin].ryhma;
@@ -246,7 +248,7 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
             ))}
           </ul>
           {kaikkiPelattu && (
-            <a className="kp-cta tn-cta-lime kp-passi-uusinta" href={per.get(nosto)!.href}><Ikoni d={PELAA} taytto />Pelaa uudelleen</a>
+            <a className="kp-cta tn-cta-lime kp-passi-uusinta" href={hero.href}><Ikoni d={PELAA} taytto />Pelaa uudelleen</a>
           )}
         </div>
       </dialog>
