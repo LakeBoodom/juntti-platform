@@ -21,4 +21,32 @@ export function getSupabase() {
   return _client;
 }
 
+/* ── Yhteiset listat jaettuun välimuistiin (Supabase-egress, Heikki 12.12.2026) ──────────────────────────────────────
+   Free-paketin 5 Gt:n egress ylittyi, koska samat isot listat (kaikki henkilöt, visakorttilistat) haettiin uudelleen
+   jokaisella sivun uudelleenrakennuksella: robotit rakentavat satoja sivuja tunnissa, ja Reactin cache() on vain
+   pyyntökohtainen. Tämä asiakas tallentaa GET-vastaukset Next.js:n Data Cacheen (Vercelillä yhteinen kaikille sivuille ja
+   funktioille), joten sama lista haetaan Supabasesta enintään kerran tunnissa. Vain koko sivustolle yhteisiin listoihin:
+   sivukohtaiset haut ja kirjoitukset kulkevat edelleen getSupabase()-asiakkaalla. Jos tuore rivi puuttuu listasta
+   (esim. juuri julkaistu henkilö), kutsuja hakee sen erikseen getSupabase()-asiakkaalla. */
+export const LISTAT_REVALIDATE = 3600;
+
+let _listat: ReturnType<typeof createClient<Database>> | null = null;
+
+export function getSupabaseListat() {
+  if (_listat) return _listat;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return null;
+  _listat = createClient<Database>(url, anonKey, {
+    auth: { persistSession: false },
+    global: {
+      fetch: (input, init) =>
+        !init?.method || init.method === "GET"
+          ? fetch(input, { ...init, next: { revalidate: LISTAT_REVALIDATE, tags: ["supabase-listat"] } })
+          : fetch(input, init),
+    },
+  });
+  return _listat;
+}
+
 export const SITE_SLUG = "tietoniekka";

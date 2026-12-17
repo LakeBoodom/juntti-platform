@@ -9,6 +9,7 @@
 //
 // Kysymyspohjat ja reiluus- ja sävysäännöt: lib/aikamatkaKysymykset.ts (Coworkin brief 7.12.2026).
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@juntti/db";
 import { getSupabase } from "@/lib/supabase";
 import type { GameQuestion } from "@/app/(tn20)/peli/GameClient";
@@ -24,9 +25,19 @@ type Rivi = {
   fact_attributes: Array<{ attr_key: string; num_value: number | null }> | null;
 };
 
-/** Kaikki vuosikortit (pyyntökohtainen välimuisti). */
+/** Kaikki vuosikortit (pyyntökohtainen välimuisti; julkaistut lisäksi jaetussa välimuistissa 1 h, alla). */
 export const haeVuosikortit = cache(async (): Promise<Vuosikortti[]> => {
   const luonnokset = luonnoksetNakyvissa() && !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return luonnokset ? lataaVuosikortit(true) : julkaistutValimuistista();
+});
+
+/* Supabase-egress (Heikki 12.12.2026): koko 1 276 kortin lista (≈ 0,4 Mt) haettiin jokaisella etusivun, hubin,
+   jakokuvan ja vuosisivun renderöinnillä. Julkaistut kortit jaetaan nyt kaikille sivuille Next.js:n Data Cachesta ja
+   haetaan Supabasesta enintään kerran tunnissa. Luonnokset (vain esikatselu) haetaan aina tuoreina, jotta
+   laaduntarkastuksen korjaukset näkyvät heti. */
+const julkaistutValimuistista = unstable_cache(() => lataaVuosikortit(false), ["aikamatka-vuosikortit-v1"], { revalidate: 3600 });
+
+async function lataaVuosikortit(luonnokset: boolean): Promise<Vuosikortti[]> {
   const sb = luonnokset ? getSupabaseAdmin() : getSupabase();
   if (!sb) return [];
   const rivit: Rivi[] = [];
@@ -60,7 +71,7 @@ export const haeVuosikortit = cache(async (): Promise<Vuosikortti[]> => {
       tagit: tags.filter((t) => t !== "vuosikortti" && t !== "suomi" && t !== "maailma" && !t.startsWith("aikamatka-")),
     }];
   });
-});
+}
 
 export type AikamatkaVuosi = { vuosi: number; kysymyksia: number };
 
