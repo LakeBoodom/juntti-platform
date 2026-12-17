@@ -1146,7 +1146,8 @@ function JkArvo({ tasot, taso }: { tasot: Tasovalinta; taso: string | null }) {
     <div className="jk-arvo">
       <JkTasot tasot={tasot} taso={valittu} valitse={setValittu} />
       {/* Palvelin arpoo ja ohjaa suoraan vuorosiemeneen (?reitti=uusi, pysyvä haastelinkki). */}
-      <a className="jk-cta tn-cta-lime" href={`${JK_SIVU}?taso=${valittu}&reitti=uusi`}>
+      <a className="jk-cta tn-cta-lime" href={`${JK_SIVU}?taso=${valittu}&reitti=uusi`}
+        onClick={() => kirjaaKartta("valinta", { peli: "junankuljettaja", tapa: "satunnainen", alue: valittu })}>
         Arvo uusi vuoro <span aria-hidden="true">→</span>
       </a>
     </div>
