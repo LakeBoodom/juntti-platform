@@ -50,8 +50,10 @@ export type MaaKierros = {
   iso: string;
   /** "7.11." */
   paiva: string;
-  /** Harjoitusmaan siemen (?kohde=…); null = päivän maa. */
+  /** Harjoitusmaan siemen tai haastetunniste (?kohde=…); null = päivän maa. */
   harjoitus: string | null;
+  /** Jaetun päivän maan päivä "16.12." (?pvm=, Karttapelit 2.4 §9): vastaanottaja pelaa saman maan myöhemminkin. */
+  haasteenPaiva?: string | null;
   /** Vapaan pelin maanosa (MM_MAANOSAT.tunnus) tai null; null myös, jos maanosasta ei ollut maata (tarjottiin muu alue). */
   maanosa: string | null;
   oikea: MaaTaysi;

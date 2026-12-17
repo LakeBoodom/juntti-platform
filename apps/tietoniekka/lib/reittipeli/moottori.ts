@@ -148,13 +148,16 @@ export function luoReittimoottori(data: RpData, a: RpAsetukset) {
   /** Itseään välttävä kävely selviä maarajoja pitkin. Uusi alue ei saa rajautua aiempiin
       kuin edelliseen → reitistä muodostuu "käärme", jolla on tasan yksi oikea järjestys.
       Ryhmä valittuna: reitti alkaa ryhmästä ja suosii sen alueita, mutta saa ylittää rajan. */
-  function kavele(r: () => number, valittu: string | null): string[] | null {
-    const lahdot = valittu ? ALOITUS.filter((k) => kuuluu(k, valittu)) : ALOITUS;
+  function kavele(r: () => number, valittu: string | null, tiukka = false): string[] | null {
+    /* tiukka (Karttapelit 2.4): vain valitun ryhmän alueita, lähtö alueelta, jolla on ryhmän sisäinen naapuri. */
+    const lahdot = valittu
+      ? ALOITUS.filter((k) => kuuluu(k, valittu) && (!tiukka || (arvonta.get(k) ?? []).some((x) => kuuluu(x, valittu))))
+      : ALOITUS;
     if (!lahdot.length) return null;
     const reitti = [lahdot[Math.floor(r() * lahdot.length)]];
     while (reitti.length < KL_KUNTIA) {
       const nyk = reitti.at(-1)!;
-      const ehdokkaat = (arvonta.get(nyk) ?? []).filter((x) => !reitti.includes(x) && !reitti.slice(0, -1).some((y) => rajaa(x, y)));
+      const ehdokkaat = (arvonta.get(nyk) ?? []).filter((x) => (!tiukka || kuuluu(x, valittu)) && !reitti.includes(x) && !reitti.slice(0, -1).some((y) => rajaa(x, y)));
       if (!ehdokkaat.length) return null;
       const paino = (x: string) => (kuuluu(x, valittu) ? 6 : 1);
       let arpa = r() * ehdokkaat.reduce((s, x) => s + paino(x), 0);
@@ -224,12 +227,43 @@ export function luoReittimoottori(data: RpData, a: RpAsetukset) {
     return rakenna(reitti, siemen, valittu, r);
   }
 
-  /** Kiinteä reitti (viikon reitti, lib/reittipeli/viikonReitit.ts): alueet oikeassa järjestyksessä.
-      Hylätään, jos jokin pari ei rajaudu tai välialueille on useampi kuin yksi oikea järjestys. */
-  function reittiAlueista(ids: string[], siemen: string): KlReitti | null {
+  /** Kiinteä reitti (viikon reitti, lib/reittipeli/viikonReitit.ts; haastelinkki): alueet oikeassa järjestyksessä.
+      Hylätään, jos jokin pari ei rajaudu tai välialueille on useampi kuin yksi oikea järjestys. ryhma = valittu alue
+      (haastelinkin ?maakunta=/?maanosa=/?alue=): kartta himmentää muut kuten arvotulla aluereitillä. */
+  function reittiAlueista(ids: string[], siemen: string, ryhma: string | null = null): KlReitti | null {
     if (ids.length !== KL_KUNTIA || ids.some((k) => !PER.has(k))) return null;
     if (ids.slice(1).some((k, i) => !rajaa(ids[i], k)) || ratkaisuja(ids) !== 1) return null;
-    return rakenna(ids, siemen, null, satunnainen(`${a.nimi}:kiintea:${siemen}`));
+    return rakenna(ids, siemen, ryhma, satunnainen(`${a.nimi}:kiintea:${siemen}`));
+  }
+
+  /** Haastelinkin reitti: lähtö, maali ja välialueet ilman järjestystä (lib/reittipeli/haaste.ts). Oikea järjestys on
+      yksikäsitteinen, joten se ratkaistaan tässä; muuten null. */
+  function jarjestaReitti(alku: string, loppu: string, valit: string[]): string[] | null {
+    if (![alku, loppu, ...valit].every((k) => PER.has(k))) return null;
+    const loydetyt: string[][] = [];
+    const kay = (polku: string[], jaljella: string[]) => {
+      if (loydetyt.length > 1) return;
+      const ed = polku.at(-1)!;
+      if (!jaljella.length) { if (rajaa(ed, loppu)) loydetyt.push([...polku, loppu]); return; }
+      for (const x of jaljella) if (rajaa(ed, x)) kay([...polku, x], jaljella.filter((y) => y !== x));
+    };
+    kay([alku], valit);
+    return loydetyt.length === 1 ? loydetyt[0] : null;
+  }
+
+  /** Uusi reitti valitulta alueelta (Karttapelit 2.4, Heikki 17.12.2026): ensin kokonaan alueen sisällä kulkeva reitti;
+      jos sellaista ei löydy, kuten ennen (lähtö alueelta, alueen alueet painotettuina, raja saa ylittyä). Palauttaa
+      alueet oikeassa järjestyksessä; pelattava reitti rakennetaan haastelinkistä (reittiAlueista), joten tämä logiikka
+      saa muuttua ilman, että jaetut linkit muuttuvat. */
+  function arvoUusiReitti(siemen: string, valittu: string | null): string[] | null {
+    if (valittu) {
+      const r = satunnainen(`${a.nimi}:tiukka:${valittu}:${siemen}`);
+      for (let i = 0; i < 3000; i++) {
+        const ehdokas = kavele(r, valittu, true);
+        if (ehdokas && ratkaisuja(ehdokas) === 1) return ehdokas;
+      }
+    }
+    return arvoReitti(siemen, valittu)?.ratkaisu.map((k) => k.k) ?? null;
   }
 
   function rakenna(reitti: string[], siemen: string, valittu: string | null, r: () => number): KlReitti {
@@ -286,6 +320,8 @@ export function luoReittimoottori(data: RpData, a: RpAsetukset) {
 
   return {
     arvoReitti,
+    arvoUusiReitti,
+    jarjestaReitti,
     reittiAlueista,
     kuvakartta,
     karttaPisteista,

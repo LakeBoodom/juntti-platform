@@ -10,6 +10,7 @@ import { redirect } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
+import { reittiLinkkikortti } from "@/lib/karttapelijako";
 import { helsinginPaiva } from "@/lib/aika";
 import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
@@ -45,7 +46,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     description: KUVAUS,
     alternates: { canonical: JK_SIVU },
     ...jakoMeta({
-      ...esikatselu({ nimi: n ? `${n.lahto} → ${n.maaranpaa}` : "Junankuljettaja", muoto: "junankuljettaja", koukku: n ? `Pääsetkö ${n.otsikko} asema kerrallaan?` : null }),
+      /* Karttapelit 2.4 §7: jaettu vuoro → "Kouvolasta Kajaaniin – Junankuljettaja" + mekaniikka; muuten pelin nimi. */
+      ...(n
+        ? (({ otsikko, kuvaus }) => ({ title: otsikko, description: kuvaus }))(reittiLinkkikortti("junankuljettaja", { alku: n.lahto, loppu: n.maaranpaa, otsikko: n.otsikko }))
+        : esikatselu({ nimi: "Junankuljettaja", muoto: "junankuljettaja" })),
       url: jakoOsoite(JK_SIVU, sp, ["taso", "reitti", "tulos", "y"]),
       kuva,
     }),
@@ -55,7 +59,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function JunankuljettajaSivu({ searchParams }: { searchParams: Promise<Haku> }) {
   const sp = await searchParams;
   const taso = jkTaso(sp.taso) ?? JK_OLETUSTASO;
-  if (sp.reitti === "uusi") redirect(`${JK_SIVU}?taso=${taso}&reitti=${uusiReittiSiemen()}`);
+  /* Arvo uusi vuoro: arvottu siemen muutetaan heti suoraksi vuorosiemeneksi (reitti + asemat), jotta haastelinkki
+     pysyy samana, vaikka arvonta myöhemmin muuttuisi (Karttapelit 2.4 §9). */
+  if (sp.reitti === "uusi") redirect(`${JK_SIVU}?taso=${taso}&reitti=${vuoro(valintaSiemenesta(uusiReittiSiemen(), taso)).siemen}`);
   const v = jaettu(sp);
   const iso = helsinginPaiva().iso;
   const valinta = v ?? paivanValinta(iso, taso);

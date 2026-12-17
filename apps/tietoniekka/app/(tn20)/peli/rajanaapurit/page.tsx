@@ -13,7 +13,7 @@ import { helsinginPaiva } from "@/lib/aika";
 import { arvoReitti, reittiAlueista, RN_MAANOSAT, maanosaTunnuksella } from "@/lib/rajanaapurit/reitti";
 import { sivunReitti, viikonAikavali } from "@/lib/reittipeli/viikonReitit";
 import ReittipeliClient from "@/components/tn20/reittipeli/ReittipeliClient";
-import { reittiJakokuva, reittiKorttinimi, reittiKoukku } from "@/lib/reittipeli/kuvat";
+import { haasteenAlueet, reittiJakokuva, reittiLinkki, uusiReittihaaste } from "@/lib/reittipeli/kuvat";
 import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
 import { redirect } from "next/navigation";
@@ -30,8 +30,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
       "Järjestä kahdeksan valtiota reitiksi niin, että jokaisella vierekkäisellä parilla on yhteinen maaraja. Uusi viikon reitti joka maanantai.",
     alternates: { canonical: "/peli/rajanaapurit" },
     ...jakoMeta({
-      /* Esikatselukortti (v4 §4): "{Lähtö} → {Maali} – karttapeli" jaetulla reitillä, muuten pelin nimi. */
-      ...esikatselu({ nimi: reittiKorttinimi("rajanaapurit", sp) ?? "Rajanaapurit", muoto: "rajanaapurit", koukku: reittiKoukku("rajanaapurit", sp) }),
+      /* Jaettu reitti (Karttapelit 2.4 §7): otsikko haasteena, kuvaus mekaniikkana; muuten pelin nimi. */
+      ...(reittiLinkki("rajanaapurit", sp) ?? esikatselu({ nimi: "Rajanaapurit", muoto: "rajanaapurit" })),
       url: jakoOsoite("/peli/rajanaapurit", sp, ["maanosa", "reitti", "tulos", "y"]),
       kuva: reittiJakokuva("rajanaapurit", sp, "/og/sivu/rajanaapurit"),
     }),
@@ -44,12 +44,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function RajanaapuritSivu({ searchParams }: Props) {
   const sp = await searchParams;
-  // Seuraava peli -kortti "Arvo uusi reitti" (7d): siemen arvotaan palvelimella.
-  if (sp.reitti === "uusi") redirect(`/peli/rajanaapurit?${typeof sp.maanosa === "string" && /^[a-z-]{2,40}$/.test(sp.maanosa) ? `maanosa=${sp.maanosa}&` : ""}reitti=${uusiReittiSiemen()}`);
+  const maanosa = maanosaTunnuksella(typeof sp.maanosa === "string" ? sp.maanosa : null);
+  /* Arvo uusi reitti / oma alue (?reitti=uusi): palvelin arpoo reitin (maanosan sisällä, jos mahdollista) ja ohjaa
+     haastelinkkiin, jossa reitti on itse tunnisteessa (lib/reittipeli/haaste.ts, Karttapelit 2.4). */
+  if (sp.reitti === "uusi") redirect(`/peli/rajanaapurit?${maanosa ? `maanosa=${maanosa.tunnus}&` : ""}reitti=${uusiReittihaaste("rajanaapurit", maanosa?.tunnus ?? null) ?? uusiReittiSiemen()}`);
   const pyydetty = typeof sp.reitti === "string" && SIEMEN.test(sp.reitti) ? sp.reitti : null;
   const paiva = helsinginPaiva();
-  const maanosa = maanosaTunnuksella(typeof sp.maanosa === "string" ? sp.maanosa : null);
-  const valinta = sivunReitti("rajanaapurit", { paivaIso: paiva.iso, pyydetty, ryhma: maanosa?.nimi ?? null }, { arvo: arvoReitti, alueista: reittiAlueista });
+  const valinta = sivunReitti("rajanaapurit", { paivaIso: paiva.iso, pyydetty, ryhma: maanosa?.nimi ?? null }, { arvo: arvoReitti, alueista: reittiAlueista, haaste: (t) => haasteenAlueet("rajanaapurit", t) });
   return (
     <>
       <JsonLd data={peliLd({ name: "Rajanaapurit", url: "/peli/rajanaapurit", description: "Järjestä kahdeksan valtiota reitiksi niin, että jokaisella vierekkäisellä parilla on yhteinen maaraja. Uusi viikon reitti joka maanantai." })} />

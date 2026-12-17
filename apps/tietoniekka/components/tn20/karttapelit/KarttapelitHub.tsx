@@ -9,6 +9,8 @@
 // pelaajalla vielä pelaamaton kierros: jos ei ole, passin tavoite on yhtä pienempi (Heikki 17.12.2026, Karttapelit 2.4 §1).
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useNayttoMittaus } from "@/lib/nostoMittaus";
+import { kirjaaKartta } from "@/lib/karttamittaus";
 import { KARTTAPASSI_PELIT, passinMerkinnat, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
 import { lueTila } from "@/lib/kelikamera/kelikamera";
 import type { KarttapeliRyhma } from "@/lib/karttapelit";
@@ -80,6 +82,16 @@ function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
   );
 }
 
+/** Pelikortti, jonka näyttö (≥ 50 % näkyvissä, kerran) ja napautus kirjataan (Karttapelit 2.4 §10). */
+function MitattuKortti({ id, href, tehty, children }: { id: PassiPeli; href: string; tehty: boolean; children: ReactNode }) {
+  const ref = useNayttoMittaus<HTMLAnchorElement>(() => kirjaaKartta("kortti_naytto", { peli: id }));
+  return (
+    <a ref={ref} className="kp-kortti" href={href} data-tehty={tehty || undefined} onClick={() => kirjaaKartta("kortti_aloitus", { peli: id })}>
+      {children}
+    </a>
+  );
+}
+
 export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
   pelit: HubPeli[];
   nosto: PassiPeli;
@@ -133,6 +145,10 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
     .sort((a, b) => loppuun(a.id) - loppuun(b.id));
   const kkSeuraava = kk ? `Uusi kamera ${kk.seuraava}` : "";
   const merkki = kaikkiPelattu ? "Kaikki pelattu" : heroId === nosto ? "Päivän peli" : "Seuraavaksi";
+  /* Mittaus (§10): nosto kirjataan sillä pelillä, joka nostossa näkyy, kun se tulee näkyviin. */
+  const heroRef = useRef(heroId);
+  heroRef.current = heroId;
+  const nostoRef = useNayttoMittaus<HTMLElement>(() => kirjaaKartta("nosto_naytto", { peli: heroRef.current }));
 
   return (
     <div className="kp">
@@ -145,7 +161,7 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
         <h1 className="kp-h1">Karttapelit</h1>
         <div className="kp-yla-oikea">
           <p className="kp-paiva"><Ikoni d={KALENTERI} /><span>Tänään · {paiva}</span></p>
-          <button type="button" className="kp-passi" aria-haspopup="dialog" onClick={() => passi.current?.showModal()}>
+          <button type="button" className="kp-passi" aria-haspopup="dialog" onClick={() => { kirjaaKartta("passi_avaus", { passiMaara: maara, passiTavoite: tavoite }); passi.current?.showModal(); }}>
             <Ikoni d={PASSI} />
             <span>Karttapassi</span> <b>{maara}/{tavoite}</b>
           </button>
@@ -159,13 +175,13 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
         </a>
       )}
 
-      <section className="kp-nosto" aria-labelledby="kp-nosto-h" data-peli={hero.id}>
+      <section ref={nostoRef} className="kp-nosto" aria-labelledby="kp-nosto-h" data-peli={hero.id}>
         <div className="kp-nosto-kuva" ><Kuva k={hero.nosto} nosto /></div>
         <div className="kp-nosto-teksti">
           <p className="kp-merkki"><Ikoni d={KOMPASSI} />{merkki} · {hero.nimi}</p>
           <h2 id="kp-nosto-h" className="kp-nosto-h" style={{ "--kp-lw": Math.max(6, ...hero.tehtava.split(/[\s-]+/).map((w) => w.length)) } as CSSProperties}>{hero.tehtava}</h2>
           <p className="kp-lupaus">{hero.lupaus}</p>
-          <a className="kp-cta tn-cta-lime" href={hero.href} data-tn-entry="karttapelit:nosto">
+          <a className="kp-cta tn-cta-lime" href={hero.href} data-tn-entry="karttapelit:nosto" onClick={() => kirjaaKartta("nosto_aloitus", { peli: hero.id })}>
             <Ikoni d={PELAA} taytto />
             {tehdyt[hero.id] ? "Pelaa uudelleen" : hero.cta}
           </a>
@@ -176,14 +192,14 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
         <h2 className="kp-lisaa-h">{ryhma ? "Karttapelit" : "Lisää karttapelejä"}</h2>
         <div className="kp-suodattimet" role="group" aria-label="Näytä karttapelit">
           {SUODATTIMET.map((s, i) => (
-            <button key={s.nimi} type="button" aria-pressed={suodatin === i} onClick={() => setSuodatin(i)}>{s.nimi}</button>
+            <button key={s.nimi} type="button" aria-pressed={suodatin === i} onClick={() => { setSuodatin(i); kirjaaKartta("suodatin", { tapa: s.nimi }); }}>{s.nimi}</button>
           ))}
         </div>
       </div>
       <ul className="kp-kortit">
         {kortit.map((p) => (
           <li key={p.id}>
-            <a className="kp-kortti" href={p.href} data-tehty={tehty(p.id) || undefined}>
+            <MitattuKortti id={p.id} href={p.href} tehty={tehty(p.id)}>
               <span className="kp-kortti-kuva" >
                 <Kuva k={p.kortti} />
                 {tehty(p.id) ? (
@@ -196,7 +212,7 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
                 <b>{p.tavut ? p.tavut.replace("|", "\u00AD") : p.nimi}</b>
                 <span>{tehty(p.id) ? tehdyt[p.id]!.viimeisin.teksti : eiUutta(p.id) ? kkSeuraava : p.tehtava}</span>
               </span>
-            </a>
+            </MitattuKortti>
           </li>
         ))}
       </ul>

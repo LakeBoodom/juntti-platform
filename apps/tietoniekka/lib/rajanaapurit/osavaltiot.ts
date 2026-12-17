@@ -26,6 +26,9 @@ const moottori = luoReittimoottori(data as unknown as RpData, {
 
 export const arvoUsaReitti = moottori.arvoReitti;
 export const usaReittiAlueista = moottori.reittiAlueista;
+/** Karttapelit 2.4: uusi reitti (alueen sisällä, jos mahdollista) ja haastelinkin järjestys. */
+export const uusiUsaReitti = moottori.arvoUusiReitti;
+export const jarjestaUsaReitti = moottori.jarjestaReitti;
 export const USA_PELATTAVIA = moottori.pelattavia;
 export const USA_LAHDE = moottori.lahde;
 export const USA_ALUEET = moottori.valikko;

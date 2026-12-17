@@ -17,6 +17,10 @@ import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { MM_JAKO_PERUS, mmLinkkikortti, mmTuloslause } from "@/lib/karttapelijako";
+import { maaHaaste } from "@/lib/reittipeli/haaste";
+import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { seuraavatPelit } from "@/lib/pelimuodot";
@@ -217,6 +221,9 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
   const [auki, setAuki] = useState<Set<number>>(new Set());
   const [kaikki, setKaikki] = useState(false);
   const [paivanTulos, setPaivanTulos] = useState<MaaTallenne | null>(null);
+  /* Jaa peli -ikkuna (Karttapelit 2.4 §6, vain karttapelin Mikä maa?; Euroviisut pitää jakoalueen). */
+  const [jakoAuki, setJakoAuki] = useState(false);
+  const jakoNappi = useRef<HTMLButtonElement>(null);
   /* Päivän maa alkaa aloitussivulta (CD v0.2); arvottu maa ("Arvo uusi maa") suoraan laudalle. */
   const [aloitus, setAloitus] = useState(k.harjoitus === null);
   const kentta = useRef<HTMLInputElement>(null);
@@ -237,6 +244,14 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
     if (!harjoitus && t && t.kohde === o.id && t.arvaukset.every((id) => id === OHITA || maat.has(id))) setArvaukset(t.arvaukset);
   }, [k.iso, o.id, harjoitus, maat, peli.tallenne]);
 
+  /* Mittaus (Karttapelit 2.4 §10, vain karttapelin Mikä maa?): saapuminen jaetusta linkistä ja aloitus (lauta näkyviin). */
+  const mittausTapa = () => (harjoitus ? pelitapa({ yhteinen: false, alue: k.maanosa, satunnainen: !jaetusta() }) : "yhteinen");
+  const aloitettu = useRef(false);
+  useEffect(() => {
+    if (karttapeli && jaetusta()) kirjaaKartta("saapuminen", { peli: "mika-maa" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const rivit: Rivi[] = useMemo(
     () =>
       arvaukset.map((id): Rivi => {
@@ -249,6 +264,12 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
   );
   const ratkesi = arvaukset.includes(o.id);
   const valmis = ratkesi || arvaukset.length >= ARVAUKSIA;
+  useEffect(() => {
+    if (!karttapeli || aloitus || valmis || aloitettu.current) return;
+    aloitettu.current = true;
+    kirjaaKartta("aloitus", { peli: "mika-maa", tapa: mittausTapa(), alue: k.maanosa });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aloitus, valmis]);
   const vaarat = rivit.filter((r) => !r.oikein);
   const avattu = Math.min(1 + vaarat.length, VIHJEITA);
 
@@ -340,6 +361,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
     if (karttapeli) {
       const p = pisteet(ratkesiNyt ? uudet.length : null);
       merkitseKarttapassiin("mika-maa", { pisteet: p, teksti: ratkesiNyt ? `${uudet.length}. yrityksellä` : "Ei ratkennut" }, harjoitus ? null : k.iso);
+      kirjaaKartta("valmis", { peli: "mika-maa", tapa: mittausTapa(), alue: k.maanosa });
     }
     requestAnimationFrame(() => juuri.current?.scrollIntoView({ block: "start", behavior: liike }));
   };
@@ -366,10 +388,10 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
     }
   };
 
-  /* Karttapelit 2.4: uusi maa samalta maanosalta, eikä juuri pelattua maata heti uudelleen (?ei=). */
-  const uusiHarjoitus = () => location.assign(karttapeli
-    ? `${peli.sivu}?${k.maanosa ? `maanosa=${k.maanosa}&` : ""}kohde=${uusiSiemen()}&ei=${o.id}`
-    : `${peli.sivu}?kohde=${uusiSiemen()}`);
+  /* Karttapelit 2.4: uusi maa samalta maanosalta, eikä juuri pelattua maata heti uudelleen (?ei=). Palvelin arpoo ja
+     ohjaa haastelinkkiin (?kohde=uusi → ?kohde=m1…), joten jaettu linkki pysyy samana. */
+  const uusiOsoite = `${peli.sivu}?${k.maanosa ? `maanosa=${k.maanosa}&` : ""}kohde=uusi&ei=${o.id}`;
+  const uusiHarjoitus = () => location.assign(`${peli.sivu}?kohde=${uusiSiemen()}`);
   const maanosaNimi = MM_MAANOSAT.find((m) => m.tunnus === k.maanosa)?.nimi ?? null;
 
   // ── Vihjeet ──
@@ -424,7 +446,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
             <div className="mm-tulos-yla">
               <section className="mm-tulos-otsake" aria-live="polite">
                 <p className="mm-eyebrow">
-                  {harjoitus ? "Arvottu maa" : `Päivän maa ${k.paiva}`}
+                  {harjoitus ? (k.haasteenPaiva ? `Päivän maa ${k.haasteenPaiva}` : "Arvottu maa") : `Päivän maa ${k.paiva}`}
                   {!ratkesi && " oli"}
                 </p>
                 {ratkesi ? (
@@ -460,7 +482,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
                   </span>
                 </div>
               </section>
-              {jako && (
+              {jako && !karttapeli && (
                 <Jakoalue className="pk-tulos-jako mm-jako" id="pk-jako-h" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={peli.nimi} />
               )}
             </div>
@@ -491,16 +513,36 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
                 ))}
               </ol>
             </section>
-            <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-              {/* Heikki 8.11.: pelin jälkeen voi pelata toisen maan (98 muuta maata, ei päivän maata). CD 8c: tekstilinkkinä.
-                  Tämän pelin linkit ennen muiden pelimuotojen nostoja (Heikki 8.11. ilta). */}
-              <button type="button" onClick={uusiHarjoitus}>{maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"}</button>
-              <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
-                {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
-              </button>
-              {(harjoitus || karttapeli) && <a href={peli.sivu}>{karttapeli ? "Vaihda aluetta" : `Päivän maa ${k.paiva}`}</a>}
-              <a href={peli.koti.href}>{karttapeli ? "Takaisin karttapeleihin" : peli.koti.linkki}</a>
-            </nav>
+            {karttapeli ? (
+              /* Karttapelit 2.4 §5: ensisijainen jatko lime-pillerinä, sitten toissijaiset (vihjeet, alue, jako, hubi). */
+              <>
+                <a className="tn-cta-lime kp-jatka" href={uusiOsoite} onClick={() => kirjaaKartta("valinta", { peli: "mika-maa", tapa: k.maanosa ? "alue" : "satunnainen", alue: k.maanosa })}>
+                  {maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"} <span aria-hidden="true">→</span>
+                </a>
+                <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+                  <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
+                    {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
+                  </button>
+                  <a href={peli.sivu}>Vaihda aluetta</a>
+                  <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "mika-maa" }); setJakoAuki(true); }} aria-haspopup="dialog">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+                    Jaa peli
+                  </button>
+                  <a href={peli.koti.href}>Kaikki karttapelit</a>
+                </nav>
+              </>
+            ) : (
+              <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+                {/* Heikki 8.11.: pelin jälkeen voi pelata toisen maan (98 muuta maata, ei päivän maata). CD 8c: tekstilinkkinä.
+                    Tämän pelin linkit ennen muiden pelimuotojen nostoja (Heikki 8.11. ilta). */}
+                <button type="button" onClick={uusiHarjoitus}>{maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"}</button>
+                <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
+                  {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
+                </button>
+                {(harjoitus || karttapeli) && <a href={peli.sivu}>{karttapeli ? "Vaihda aluetta" : `Päivän maa ${k.paiva}`}</a>}
+                <a href={peli.koti.href}>{karttapeli ? "Takaisin karttapeleihin" : peli.koti.linkki}</a>
+              </nav>
+            )}
             {kaikki && (
               <section className="mm-kaikki" aria-labelledby="mm-kaikki-h">
                 <h2 className="mm-pikku" id="mm-kaikki-h">Vihjeet</h2>
@@ -516,6 +558,27 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
             <SeuraavaPeli seuraavat={seuraavatPelit(peli.seuraava.slug, peli.seuraava.koti)} />
           </div>
         </main>
+        {karttapeli && typeof location !== "undefined" && (() => {
+          /* Haastelinkki: maa tunnisteessa (?kohde=m1…), päivän maalla myös päivä (?pvm=). Tulos vain valittaessa. */
+          const t = maaHaaste(o.id);
+          const pvm = harjoitus ? new URLSearchParams(location.search).get("pvm") : k.iso;
+          const url = `${location.origin}${peli.sivu}?${k.maanosa ? `maanosa=${k.maanosa}&` : ""}${pvm && /^\d{4}-\d{2}-\d{2}$/.test(pvm) ? `pvm=${pvm}&` : ""}kohde=${t}`;
+          return (
+            <JakoIkkuna
+              auki={jakoAuki}
+              sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
+              otsikko="Jaa peli"
+              nimi={peli.nimi}
+              kuva="/og/mika-maa"
+              viesti={{ perus: MM_JAKO_PERUS }}
+              tuloslause={mmTuloslause({ ratkesi, yritys: n })}
+              url={url}
+              tulosUrl={`${url}&tulos=${ratkesi ? n : 0}-${ARVAUKSIA}`}
+              linkkikortti={mmLinkkikortti(!harjoitus || !!k.haasteenPaiva)}
+              onKanava={(kk, v, t) => kirjaaKartta(v === "aloitus" ? "jako_kanava" : "jako_vahvistettu", { peli: "mika-maa", tapa: kk === "jaa" ? "jakovalikko" : kk, tulos: t })}
+            />
+          );
+        })()}
       </div>
     );
   }

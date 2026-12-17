@@ -233,3 +233,16 @@
 }
 /* Valintanäkymässä Näin pelaat samaan linjaan haastekortin kanssa (pelinäkymässä .kl-info seuraa laudan leveyttä). */
 .tn20 .kl.kp24.kl--intro > .kl-info { width: 100%; max-width: 1190px; margin-inline: auto; padding-inline: clamp(16px, 4.5vw, 48px); }
+
+/* ── Tulosnäkymän jatko ja Jaa peli (Karttapelit 2.4 §5–6, Heikki 17.12.2026) ─────────────────────────────────
+   Ensisijainen jatko on lime-pilleri (UI-sääntö 5), Jaa peli hillitty tekstinappi toissijaisissa linkeissä. Sama
+   luokka reittipeleissä ja Mikä maa? -pelissä. */
+.tn20 .kp-jatka {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 440px; min-height: 52px; padding: 4px 18px;
+  font-family: var(--tn-font-body, "Barlow", sans-serif); font-weight: 800; font-size: 16px; letter-spacing: .04em; line-height: 1.15;
+  text-align: center; text-decoration: none;
+}
+.tn20 .kp-jatka:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tn20 .kp-jatka:active { transform: translateY(2px); }
+.tn20 [data-iho] .pk-tulos-linkit .kp-jaa { gap: 6px; }
+.tn20 [data-iho] .pk-tulos-linkit .kp-jaa svg { flex: none; }

@@ -4,14 +4,19 @@
 //   /peli/mika-maa             päivän maa
 //   /peli/mika-maa?kohde=x7k2  arvottu maa ("Arvo uusi maa", 98 muuta maata), ei vaikuta päivän tulokseen
 //   /peli/mika-maa?maanosa=oseania&kohde=x7k2&ei=AUS  vapaa peli maanosasta (Karttapelit 2.4), ei edellistä maata
+//   /peli/mika-maa?maanosa=oseania&kohde=uusi&ei=AUS  palvelin arpoo maan ja ohjaa haastelinkkiin ?kohde=m1… (pysyvä)
+//   /peli/mika-maa?pvm=2026-12-16&kohde=m1…        jaettu päivän maa: sama maa myöhemminkin (lib/reittipeli/haaste.ts)
 // Julkaistu 7.11.2026 (MM_JULKAISU): päivän maan historia ja toistosuoja alkavat siitä, ks. arvonta.historia().
 
 import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
-import { esikatselu } from "@/lib/esikatselu";
 import { helsinginPaiva } from "@/lib/aika";
 import { maaKierros } from "@/lib/vihjepeli/data";
+import { mmLinkkikortti } from "@/lib/karttapelijako";
+import { maaHaaste, onMaahaaste } from "@/lib/reittipeli/haaste";
+import { uusiSiemen } from "@/lib/vihjepeli/mikamaa";
+import { redirect } from "next/navigation";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { MM_KOTI, MM_NIMI, MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import VihjepeliClient from "@/components/tn20/vihjepeli/VihjepeliClient";
@@ -27,7 +32,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const sp = await searchParams;
   const iso = helsinginPaiva().iso;
-  const k = await maaKierros(iso, null);
+  /* Karttapelit 2.4 §7: otsikko haasteena, kuvaus mekaniikkana; ei maata eikä tulosta. */
+  const kortti = mmLinkkikortti(!(typeof sp.kohde === "string" && onMaahaaste(sp.kohde)) || typeof sp.pvm === "string");
   return {
     /* Ei hakukoneisiin ennen julkaisua (sivukartta lisää sivun samana päivänä). */
     ...(iso < MAA_JULKAISU ? { robots: { index: false, follow: false } } : {}),
@@ -35,18 +41,23 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     description: KUVAUS,
     alternates: { canonical: MM_SIVU },
     /* Esikatselukortti (v4 §4, CD §5): koukku = päivän vihje 1, ei maata eikä tulosta; kuva vaihtuu päivittäin (?p=). */
-    ...jakoMeta({ ...esikatselu({ nimi: MM_NIMI, muoto: "vihjepeli", koukku: k?.vihjeet[0] }), url: jakoOsoite(MM_SIVU, sp, ["tulos"]), kuva: `/og/sivu/mika-maa?p=${iso}` }),
+    ...jakoMeta({ title: kortti.otsikko, description: kortti.kuvaus, url: jakoOsoite(MM_SIVU, sp, ["maanosa", "pvm", "kohde", "tulos"]), kuva: "/og/mika-maa" }),
   };
 }
 
 export default async function MikaMaaSivu({ searchParams }: Props) {
   const sp = await searchParams;
+  const maanosa = typeof sp.maanosa === "string" && /^[a-z-]{2,30}$/.test(sp.maanosa) ? sp.maanosa : null;
+  const ei = typeof sp.ei === "string" && /^[A-Z]{3}$/.test(sp.ei) ? sp.ei : null;
+  /* Arvo uusi maa (Karttapelit 2.4 §9): palvelin arpoo ja ohjaa haastelinkkiin, jossa maa on tunnisteessa. */
+  if (sp.kohde === "uusi") {
+    const u = await maaKierros(helsinginPaiva().iso, uusiSiemen(), { maanosa, ei });
+    const t = u ? maaHaaste(u.oikea.id) : null;
+    redirect(`${MM_SIVU}?${u?.maanosa ? `maanosa=${u.maanosa}&` : ""}kohde=${t ?? uusiSiemen()}`);
+  }
   const siemen = typeof sp.kohde === "string" && SIEMEN.test(sp.kohde) ? sp.kohde : null;
   /* Karttapelit 2.4: vapaa peli maanosasta (?maanosa=oseania&kohde=…), ei edellistä maata heti uudelleen (?ei=FJI). */
-  const k = await maaKierros(helsinginPaiva().iso, siemen, {
-    maanosa: typeof sp.maanosa === "string" ? sp.maanosa : null,
-    ei: typeof sp.ei === "string" && /^[A-Z]{3}$/.test(sp.ei) ? sp.ei : null,
-  });
+  const k = await maaKierros(helsinginPaiva().iso, siemen, { maanosa, ei, pvm: typeof sp.pvm === "string" ? sp.pvm : null });
   return (
     <>
       <JsonLd data={peliLd({ name: MM_NIMI, url: MM_SIVU, description: KUVAUS })} />
