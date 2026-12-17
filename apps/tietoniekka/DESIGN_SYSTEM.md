@@ -189,4 +189,5 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   koko leveydeltä + og:title + og:description, kuten WhatsApp sen näyttää).
 - Kelikamera: jakolinkki on kierroksen oma `/peli/kelikamera?pvm=…` ja jakokuva `/og/kelikamera/{päivä}` (päivän kuva
   peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
-  myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun.
+  myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
+  avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.

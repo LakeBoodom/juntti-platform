@@ -71,8 +71,9 @@ async function lataa(iso: string, laaja: boolean): Promise<KkKierros | null> {
   const kk = kohde && kunta(kohde.vastaus_kunta);
   const v = [1, 2, 3].map((t) => {
     const r = (vihjeet as { taso: number; teksti: string; otsikko: string | null; nappiotsikko: string | null }[] | null)?.find((x) => x.taso === t);
-    /* Kelikamera 1.6 (Heikki 17.12.2026): napin otsikko kertoo, millaista tietoa vihje antaa (nappiotsikko, varalla otsikko). */
-    return r ? { teksti: r.teksti, aihe: t === 1 ? "Tien numero" : r.nappiotsikko ?? r.otsikko } : null;
+    /* Kelikamera 1.6 (Heikki 17.12.2026): napin otsikko kertoo, millaista tietoa vihje antaa (nappiotsikko, varalla otsikko).
+       Tievihjeen oletus on "Tien numero"; nappiotsikko korvaa sen, jos vihje ei kerro tienumeroa (Vekaransalmi: Silta). */
+    return r ? { teksti: r.teksti, aihe: t === 1 ? r.nappiotsikko ?? "Tien numero" : r.nappiotsikko ?? r.otsikko } : null;
   });
   if (!kohde || !kk || !v[0] || !v[1] || !v[2]) return null;
   const [{ data: vk }, { data: kp }, asema] = await Promise.all([
@@ -125,7 +126,7 @@ async function asemanNimi(asema: string): Promise<string | null> {
   }
 }
 
-const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v5"], { revalidate: 300 });
+const valimuisti = unstable_cache((iso: string) => lataa(iso, false), ["kelikamera-kierros-v6"], { revalidate: 300 });
 
 /** Päivän iso uusin kierros. esikatselu = ?pvm= esikatselussa (palvelinrooli, ei välimuistia). */
 export async function kelikameraKierros(iso: string, esikatselu = false): Promise<KkKierros | null> {

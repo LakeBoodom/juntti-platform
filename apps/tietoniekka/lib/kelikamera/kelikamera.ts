@@ -57,6 +57,9 @@ export const arkistossa = (pvm: string, tanaan: string) =>
  *  kamera. Arkistolista näyttää silti vain kahdeksan edellistä. Tulevat päivät eivät aukea. */
 export const jaettuKierros = (pvm: string, tanaan: string) =>
   pvm >= KK_JULKAISU && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan);
+/** Kelikamera 1.5:n jakolinkit olivat muotoa /peli/kelikamera?j=<tunnus> ilman päivää. 1.5 ehti jakaa vain avauskierroksen
+ *  (17.12.2026), ja 1.6 lisää jakoon aina ?pvm=. Siksi ?j= ilman ?pvm=:ää avaa avauskierroksen (Heikki 17.12.2026). */
+export const KK_15_KIERROS = "2026-12-17";
 /** Kierroksen pysyvä jakolinkki: päivä osoitteessa, jotta WhatsAppin välimuisti ei näytä toisen kierroksen kuvaa. */
 export const kierrosLinkki = (iso: string) => `${KK_SIVU}?pvm=${iso}`;
 export const KK_LAHDE = "Kuva: Fintraffic / digitraffic.fi, CC BY 4.0";

@@ -10,7 +10,7 @@ import { jakoMeta } from "@/lib/jakoMeta";
 import { helsinginPaiva } from "@/lib/aika";
 import { kelikameraArkisto, kelikameraKierros, kkEsikatselu } from "@/lib/kelikamera/data";
 import {
-  jaettuKierros, kierrosLinkki, seuraavaKameraTeksti, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_OG_KUVAUS, KK_SEO_KUVAUS, KK_SEO_OTSIKKO, KK_SIVU,
+  jaettuKierros, kierrosLinkki, seuraavaKameraTeksti, KK_15_KIERROS, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_OG_KUVAUS, KK_SEO_KUVAUS, KK_SEO_OTSIKKO, KK_SIVU,
 } from "@/lib/kelikamera/kelikamera";
 import KelikameraClient from "@/components/tn20/kelikamera/KelikameraClient";
 import "../mika-maa/mikamaa.css";
@@ -23,13 +23,17 @@ const PVM = /^\d{4}-\d{2}-\d{2}$/;
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const pvmArvo = (v: string | string[] | undefined) => (typeof v === "string" && PVM.test(v) ? v : null);
+const jakoTunnus = (v: string | string[] | undefined) => (typeof v === "string" && /^[a-z0-9]{4,16}$/i.test(v) ? v : null);
+/* 1.5:n päivättömät jakolinkit (?j= ilman ?pvm=) → avauskierros, ks. KK_15_KIERROS. */
+const kierrosPvm = (sp: Record<string, string | string[] | undefined>) => pvmArvo(sp.pvm) ?? (jakoTunnus(sp.j) ? KK_15_KIERROS : null);
 
 function paiva(sp: Record<string, string | string[] | undefined>): { iso: string; tanaan: string; vanha: boolean; esikatselu: boolean } {
-  const p = pvmArvo(sp.pvm);
+  const p = kierrosPvm(sp);
   const nyt = kkEsikatselu() ? pvmArvo(sp.nyt) : null;
   const tanaan = nyt ?? helsinginPaiva().iso;
   if (p && jaettuKierros(p, tanaan)) return { iso: p, tanaan, vanha: true, esikatselu: !!nyt };
-  if (kkEsikatselu() && p && !nyt) return { iso: p, tanaan: p, vanha: false, esikatselu: true };
+  const esiPvm = kkEsikatselu() && !nyt ? pvmArvo(sp.pvm) : null;
+  if (esiPvm) return { iso: esiPvm, tanaan: esiPvm, vanha: false, esikatselu: true };
   return { iso: tanaan, tanaan, vanha: false, esikatselu: !!nyt };
 }
 
@@ -38,7 +42,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { iso, esikatselu: esi } = paiva(sp);
   /* Kierroksen oma kuva ja linkki vain julkaistusta kamerasta (RLS + päivän tarkistus): tuleva kamera ei vuoda. */
   const k = helsinginPaiva().iso >= KK_JULKAISU || kkEsikatselu() ? await kelikameraKierros(iso, esi) : null;
-  const j = typeof sp.j === "string" && /^[a-z0-9]{4,16}$/i.test(sp.j) ? `&j=${sp.j}` : "";
+  const j = jakoTunnus(sp.j) ? `&j=${sp.j}` : "";
   return {
     ...(helsinginPaiva().iso < KK_JULKAISU ? { robots: { index: false, follow: false } } : {}),
     title: { absolute: `${KK_SEO_OTSIKKO} | Tietoniekka` },
