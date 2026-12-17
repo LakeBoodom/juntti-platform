@@ -33,13 +33,18 @@
 .tn20 .kp-kayrat { position: absolute; z-index: -1; top: 0; right: calc(-1 * clamp(16px, 4.5vw, 48px)); width: 100vw; max-width: 1440px; height: 820px; pointer-events: none; }
 .tn20 .kp-kayrat path { fill: none; stroke: #548ba0; stroke-opacity: .14; stroke-width: 1; }
 
-.tn20 .kp-yla { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 16px; }
+/* Mobiili: otsikko omalle rivilleen, päivä + passi sen alle (rinnakkain ne leikkautuivat 390 px:llä). */
+.tn20 .kp-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 16px; }
 .tn20 .kp-h1 {
   margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; line-height: 1;
   font-size: clamp(37px, 5vw, 66px); letter-spacing: -.01em; text-transform: uppercase;
   overflow-wrap: normal; word-break: keep-all;
 }
-.tn20 .kp-yla-oikea { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; justify-content: flex-end; }
+.tn20 .kp-yla-oikea { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; justify-content: space-between; width: 100%; }
+@media (min-width: 651px) {
+  .tn20 .kp-yla { flex-wrap: nowrap; }
+  .tn20 .kp-yla-oikea { width: auto; justify-content: flex-end; }
+}
 .tn20 .kp-paiva { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: #d4e4eb; }
 .tn20 .kp-paiva svg { flex: none; }
 .tn20 .kp-passi {
@@ -123,7 +128,9 @@
 
 /* Karttapassi */
 .tn20 .kp-passi-ikkuna {
-  width: min(94%, 520px); max-height: 92dvh; padding: 0; border: 0; border-radius: 22px; background: #0c2438; color: #fbf6e8;
+  width: min(94%, 520px); max-height: 92dvh; overflow: auto; padding: 0; border: 0; border-radius: 22px; background: #0c2438; color: #fbf6e8;
+  /* Yleinen nollaus (margin: 0) vie modaalin vasempaan yläkulmaan → keskitys takaisin. */
+  position: fixed; inset: 0; margin: auto; height: fit-content;
 }
 .tn20 .kp-passi-ikkuna::backdrop { background: #010e1bcc; }
 .tn20 .kp-passi-sisus { padding: 8px 20px 22px; }
@@ -222,3 +229,5 @@
   .tn20 .kv-oma { margin-top: 30px; }
   .tn20 .kv-oma-h { font-size: 30px; }
 }
+/* Valintanäkymässä Näin pelaat samaan linjaan haastekortin kanssa (pelinäkymässä .kl-info seuraa laudan leveyttä). */
+.tn20 .kl.kp24.kl--intro > .kl-info { width: 100%; max-width: 1190px; margin-inline: auto; padding-inline: clamp(16px, 4.5vw, 48px); }
