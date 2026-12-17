@@ -14,7 +14,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import KarttapelitHub, { type HubPeli } from "@/components/tn20/karttapelit/KarttapelitHub";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
-import { KL_KUNTIA, KL_YRITYKSET } from "@/lib/kuntaliitos";
+import { KL_KUNTIA } from "@/lib/kuntaliitos";
 import { helsinginPaiva } from "@/lib/aika";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
@@ -31,20 +31,22 @@ import { maaKierros } from "@/lib/vihjepeli/data";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
-import { kelikameraKierros } from "@/lib/kelikamera/data";
-import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { kelikameraArkisto, kelikameraKierros } from "@/lib/kelikamera/data";
+import { KK_JULKAISU, KK_SIVU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
 import { JK_LAHDE, paivanValinta } from "@/lib/junankuljettaja/vuoro";
 
 /* Viikon reitti vaihtuu maanantaina ja Mikä maa? -päivä keskiyöllä → sivu uusitaan 10 minuutin välein. */
 export const revalidate = 600;
 
-const KUVAUS = "Rakenna reitti naapurista naapuriin maailmankartalla, Suomen kunnissa ja Yhdysvaltain osavaltioissa. Uusi viikon reitti joka maanantai.";
+/* SEO (Heikki 17.12.2026, Karttapelit 2.4 §4): hub esittelee koko valikoiman, ei vain reittipelejä. */
+const OTSIKKO = "Karttapelit – Tunnista paikka ja löydä reitti";
+const KUVAUS = "Pelaa maksuttomia karttapelejä. Tunnista päivän maa, arvaa kelikameran sijainti tai rakenna reitti Suomessa ja maailmalla. Uutta pelattavaa joka päivä.";
 
 export const metadata: Metadata = {
-  title: "Karttapelit – Rajanaapurit ja Kuntaliitos | Tietoniekka",
+  title: `${OTSIKKO} | Tietoniekka`,
   description: KUVAUS,
   alternates: { canonical: KARTTAPELIT_SIVU },
-  ...jakoMeta({ title: "Karttapelit", description: KUVAUS, url: KARTTAPELIT_SIVU, kuva: "/og/sivu/karttapelit" }),
+  ...jakoMeta({ title: OTSIKKO, description: KUVAUS, url: KARTTAPELIT_SIVU, kuva: "/og/sivu/karttapelit" }),
 };
 
 const LAHTEET = { rajanaapurit: RN_LAHDE, kuntaliitos: KL_LAHDE, osavaltiot: USA_LAHDE };
@@ -69,6 +71,10 @@ export default async function KarttapelitSivu() {
   /* Kelikamera: vain julkaistu kuva (kelikameraKierros = uusin kamera, joka on julkaistu viimeistään tänään). Selaimelle
      menee vain kuvan osoite ja kierroksen päivä, ei paikkaa eikä vihjeitä. */
   const kk = iso >= KK_JULKAISU || esikatselu ? await kelikameraKierros(iso) : null;
+  /* Karttapassi: Kelikameran pelattavat kierrokset (uusin + arkisto). Jos pelaaja on pelannut ne kaikki aiemmin, passin
+     tavoite on yhtä pienempi ja Kelikameran rivi kertoo seuraavan kameran päivän. */
+  const kkArkisto = kk ? await kelikameraArkisto(iso) : [];
+  const kkPassi = kk ? { kierrokset: [...new Set([kk.iso, ...kkArkisto.map((a) => a.iso)])], seuraava: seuraavaKameraTeksti(iso) } : null;
   const jk = paivanValinta(iso, JK_OLETUSTASO).reitti;
   const valit = LUKU[KL_KUNTIA - 2];
   const reitti = (id: "rajanaapurit" | "osavaltiot" | "kuntaliitos", href: string, alueet: string): Omit<HubPeli, "nimi" | "ryhma"> => ({
@@ -107,16 +113,16 @@ export default async function KarttapelitSivu() {
           pelit={pelit}
           nosto={nosto}
           paiva={paiva}
-          kkIso={kk?.iso ?? null}
+          kk={kkPassi}
           alla={
             <>
               {/* Näin pelaat (HUB-RUNKO 6): jaettu NainPelaat auki; lähteet suljettuna osiona korttien alle. */}
               <NainPelaat
                 className="kp-nain"
                 kohdat={[
-                  { merkki: String(KL_KUNTIA - 2), otsikko: "Kuusi palaa väliin", teksti: "Reittipeleissä saat lähdön, maalin ja kuusi palaa sekaisin. Järjestä ne niin, että jokainen rajautuu seuraavaan." },
-                  { merkki: String(KL_YRITYKSET), otsikko: "Kolme tarkistusta", teksti: "Näet, montako rajaa on väärin, mutta et sitä, mitkä." },
-                  { merkki: "1", otsikko: "Uutta joka päivä", teksti: `Mikä maa? ja Junankuljettaja vaihtuvat joka päivä${kk ? ", Kelikamera tiistaisin ja torstaisin" : ""} ja viikon reitit maanantaisin.` },
+                  { merkki: { kuvake: "tahtain" }, otsikko: "Tunnista paikka", teksti: "Tunnista maa tai löydä paikka Suomesta. Käytä vihjeitä, jos tarvitset apua." },
+                  { merkki: { kuvake: "reitti" }, otsikko: "Löydä reitti", teksti: "Kulje maasta, kunnasta tai asemalta seuraavalle. Valitse viikon haaste tai oma alueesi." },
+                  { merkki: { kuvake: "passi" }, otsikko: "Kerää karttapassi", teksti: "Jokaisesta loppuun pelatusta pelimuodosta saat merkinnän. Montako keräät tänään?" },
                 ]}
               />
               <HubOhjeet

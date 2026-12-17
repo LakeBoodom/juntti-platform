@@ -137,6 +137,7 @@
 .tn20 .kp-passi-yla { display: flex; align-items: center; justify-content: space-between; }
 .tn20 .kp-passi-yla h2 { margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 28px; }
 .tn20 .kp-sulje { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: #fbf6e8; cursor: pointer; }
+.tn20 .kp-passi-ohje { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #d2e4ec; }
 .tn20 .kp-passi-maara { margin: 6px 0 10px; font-size: 16px; color: #d2e4ec; }
 .tn20 .kp-passi-maara b { color: var(--kp-lime); font-size: 20px; }
 .tn20 .kp-passi-palkki { display: flex; gap: 5px; height: 6px; margin-bottom: 10px; }
@@ -149,6 +150,7 @@
 }
 .tn20 .kp-passi-tulos { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--kp-heikko); text-align: right; }
 .tn20 .kp-passi-tulos[data-tehty] { color: var(--kp-lime); }
+.tn20 .kp-passi-tulos[data-odottaa] { font-style: italic; }
 .tn20 .kp-passi-tulos svg { width: 16px; height: 16px; flex: none; }
 .tn20 .kp-passi-uusinta { margin-top: 18px; }
 

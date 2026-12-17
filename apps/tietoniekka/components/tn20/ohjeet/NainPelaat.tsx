@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import "./nainpelaat.css";
 
-export type OhjeKuvake = "nuoli" | "vaihto" | "lukko" | "ketju" | "kello";
+export type OhjeKuvake = "nuoli" | "vaihto" | "lukko" | "ketju" | "kello" | "tahtain" | "reitti" | "passi";
 export type OhjeKortti = {
   /** Luku tai lyhyt merkki ("6", "10 s") tai kuvake, jos pelissä ei ole luontevaa lukua. */
   merkki: string | { kuvake: OhjeKuvake };
@@ -29,6 +29,28 @@ const POLUT: Record<OhjeKuvake, ReactNode> = {
     <>
       <circle cx="12" cy="13" r="8" />
       <path d="M12 9v4l2.5 2.5M9 2h6" />
+    </>
+  ),
+  /* Karttapelit 2.4 (Heikki 17.12.2026): tunnista paikka, löydä reitti, kerää karttapassi. */
+  tahtain: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+    </>
+  ),
+  reitti: (
+    <>
+      <circle cx="5" cy="18" r="2.5" />
+      <circle cx="19" cy="6" r="2.5" />
+      <path d="M7.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7.5" strokeDasharray="2.5 2.5" />
+    </>
+  ),
+  passi: (
+    <>
+      <rect x="4" y="2.5" width="16" height="19" rx="2" />
+      <circle cx="12" cy="10" r="3.5" />
+      <path d="M8.5 17h7" />
     </>
   ),
 };

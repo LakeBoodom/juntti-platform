@@ -20,6 +20,7 @@ import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { seuraavatPelit } from "@/lib/pelimuodot";
+import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import { ehdotukset } from "@/lib/vihjepeli/arvonta";
 import type { Suunta } from "@/lib/vihjepeli/tyypit";
 import { KARTTA_POHJA, KARTTA_VIEWBOX, karttaXY } from "@/lib/kelikamera/kartta";
@@ -300,7 +301,11 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     if (loppui && !vanha.kirjattu) {
       tapahtumat.push({ tyyppi: "lopetus", syy: tallennettava.loppu! });
       const v = tallennettava.arvaukset.filter((a) => !oikein(a)).length;
-      void kirjaaTulos(k, esikatselu, tallennettava, kkPisteet(tallennettava, v));
+      const p = kkPisteet(tallennettava, v);
+      void kirjaaTulos(k, esikatselu, tallennettava, p);
+      /* Karttapassi (Karttapelit 2.4, Heikki 17.12.2026): merkintä kierroksen päättyessä pelipäivälle, myös ilman ratkaisua
+         ja arkistokierroksesta. Tallenteesta palautettu valmis kierros ei kulje tätä kautta, joten vanhan tuloksen avaus ei merkitse. */
+      merkitseKarttapassiin("kelikamera", { pisteet: p, teksti: tallennettava.loppu === "ratkaistu" ? pistetta(p) : `${pistetta(p)} · ei ratkennut` }, k.vanha ? null : k.iso);
     }
     if (tapahtumat.length) void kirjaa(k, esikatselu, tapahtumat);
     return tallennettava;

@@ -31,7 +31,7 @@ const KOKOELMA_SANAT: Record<string, string> = {
   lapset: "lasten visat lapsille",
 };
 const PELI_SANAT: Record<string, string> = {
-  "/peli/karttapelit": "kartta rajanaapurit kuntaliitos yhdysvallat osavaltiot reittipeli junankuljettaja juna rautatie",
+  "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
   "/peli/jarjesta": "ikäjärjestys järjestys presidentit",
   "/peli/mika-maa": "maa liput arvaa maa",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",

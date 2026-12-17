@@ -5,11 +5,12 @@
 //   - Pelatut kortit merkitään ja siirtyvät listan loppuun. Kun kaikki on pelattu, nosto tarjoaa uusintaa.
 //   - Suodattimet Kaikki / Tunnista paikka / Löydä reitti. Kaikki näyttää muut kuin noston; suodatettu lista myös noston.
 // Ensimmäinen piirto on palvelimen (ei pelattuja), passi luetaan vasta selaimessa → ei hydraatioeroa.
-// Kelikameran tulos luetaan sen omasta tallenteesta (lib/kelikamera/kelikamera.ts lueTila), peliä ei muuteta.
+// Kelikamera merkitsee passin itse kierroksen päättyessä (KelikameraClient). Hubi lukee sen tallenteista vain sen, onko
+// pelaajalla vielä pelaamaton kierros: jos ei ole, passin tavoite on yhtä pienempi (Heikki 17.12.2026, Karttapelit 2.4 §1).
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { KARTTAPASSI_PELIT, haasteenEnsitulos, merkitseKarttapassiin, passinMerkinnat, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
-import { KK_ALKUPISTEET, kkPisteet, lueTila } from "@/lib/kelikamera/kelikamera";
+import { KARTTAPASSI_PELIT, passinMerkinnat, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
+import { lueTila } from "@/lib/kelikamera/kelikamera";
 import type { KarttapeliRyhma } from "@/lib/karttapelit";
 
 export type HubKuva = {
@@ -79,37 +80,31 @@ function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
   );
 }
 
-/** Kelikamera passiin: sen oma tallenne kertoo valmiin kierroksen. Merkintä päivälle, jolloin hubi näkee sen ensimmäisen
- *  kerran valmiina (Kelikamera ei tallenna päättymispäivää; rajapintatarve kirjattu DESIGN_SYSTEM.md:hen). */
-function kelikameraPassiin(kkIso: string | null) {
-  if (!kkIso) return;
-  const t = lueTila(kkIso);
-  if (!t?.loppu || haasteenEnsitulos("kelikamera", kkIso)) return;
-  const ratkesi = t.loppu === "ratkaistu";
-  const p = ratkesi ? kkPisteet(t, Math.max(0, t.arvaukset.length - 1)) : 0;
-  merkitseKarttapassiin("kelikamera", { pisteet: p, teksti: ratkesi ? `${p} / ${KK_ALKUPISTEET} p` : "Ei ratkennut" }, kkIso);
-}
-
-export default function KarttapelitHub({ pelit, nosto, paiva, kkIso, alla }: {
+export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
   pelit: HubPeli[];
   nosto: PassiPeli;
   /** "to 17.12." (Suomen päivä palvelimella). */
   paiva: string;
-  /** Kelikameran nykyisen kierroksen päivä (tallenteen avain) tai null. */
-  kkIso: string | null;
+  /** Kelikameran pelattavat kierrokset (uusin + arkisto, tallenteiden avaimet) ja seuraavan kameran päivä, tai null. */
+  kk: { kierrokset: string[]; seuraava: string } | null;
   /** Näin pelaat ja lähteet korttien alle. */
   alla?: ReactNode;
 }) {
   const [tehdyt, setTehdyt] = useState<Partial<Record<PassiPeli, PassiMerkinta>>>({});
+  /** Onko Kelikamerassa vielä pelaamaton kierros tässä selaimessa (oletus kyllä: palvelimen piirto). */
+  const [kkUusia, setKkUusia] = useState(true);
   const [suodatin, setSuodatin] = useState(0);
   const passi = useRef<HTMLDialogElement>(null);
+  const kkAvain = kk?.kierrokset.join() ?? "";
 
   useEffect(() => {
-    const paivita = () => setTehdyt(passinMerkinnat());
-    kelikameraPassiin(kkIso);
+    const paivita = () => {
+      setTehdyt(passinMerkinnat());
+      setKkUusia(!kkAvain || kkAvain.split(",").some((iso) => !lueTila(iso)?.loppu));
+    };
     paivita();
     /* Paluu toisesta välilehdestä tai selaimen takaisin-napilla (bfcache): passi luetaan uudelleen. */
-    const nakyy = () => { if (document.visibilityState === "visible") { kelikameraPassiin(kkIso); paivita(); } };
+    const nakyy = () => { if (document.visibilityState === "visible") paivita(); };
     window.addEventListener("tn-karttapassi", paivita);
     window.addEventListener("pageshow", nakyy);
     document.addEventListener("visibilitychange", nakyy);
@@ -118,20 +113,25 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kkIso, alla }: {
       window.removeEventListener("pageshow", nakyy);
       document.removeEventListener("visibilitychange", nakyy);
     };
-  }, [kkIso]);
+  }, [kkAvain]);
 
   const per = useMemo(() => new Map(pelit.map((p) => [p.id, p])), [pelit]);
   const jarjestys = pelit.map((p) => p.id);
   const tehty = (id: PassiPeli) => !!tehdyt[id];
+  /** Kelikamera ilman uutta kierrosta (kaikki pelattu aiempina päivinä): ei passin tavoitteessa eikä nostossa. */
+  const eiUutta = (id: PassiPeli) => id === "kelikamera" && !tehty(id) && !kkUusia;
   const maara = pelit.filter((p) => tehty(p.id)).length;
+  const tavoite = pelit.filter((p) => !eiUutta(p.id)).length;
   /* Nosto: päivän peli, jos pelaamatta; muuten seuraava pelaamaton listan järjestyksessä; kaikki pelattu → päivän peli. */
-  const heroId = [nosto, ...jarjestys].find((id) => per.has(id) && !tehty(id)) ?? nosto;
+  const heroId = [nosto, ...jarjestys].find((id) => per.has(id) && !tehty(id) && !eiUutta(id)) ?? nosto;
   const hero = per.get(heroId)!;
-  const kaikkiPelattu = maara === pelit.length;
+  const kaikkiPelattu = maara >= tavoite;
   const ryhma = SUODATTIMET[suodatin].ryhma;
+  const loppuun = (id: PassiPeli) => Number(tehty(id) || eiUutta(id));
   const kortit = pelit
     .filter((p) => (ryhma ? p.ryhma === ryhma : p.id !== heroId))
-    .sort((a, b) => Number(tehty(a.id)) - Number(tehty(b.id)));
+    .sort((a, b) => loppuun(a.id) - loppuun(b.id));
+  const kkSeuraava = kk ? `Uusi kamera ${kk.seuraava}` : "";
   const merkki = kaikkiPelattu ? "Kaikki pelattu" : heroId === nosto ? "Päivän peli" : "Seuraavaksi";
 
   return (
@@ -147,7 +147,7 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kkIso, alla }: {
           <p className="kp-paiva"><Ikoni d={KALENTERI} /><span>Tänään · {paiva}</span></p>
           <button type="button" className="kp-passi" aria-haspopup="dialog" onClick={() => passi.current?.showModal()}>
             <Ikoni d={PASSI} />
-            <span>Karttapassi</span> <b>{maara}/{pelit.length}</b>
+            <span>Karttapassi</span> <b>{maara}/{tavoite}</b>
           </button>
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kkIso, alla }: {
               </span>
               <span className="kp-kortti-t">
                 <b>{p.tavut ? p.tavut.replace("|", "\u00AD") : p.nimi}</b>
-                <span>{tehty(p.id) ? tehdyt[p.id]!.viimeisin.teksti : p.tehtava}</span>
+                <span>{tehty(p.id) ? tehdyt[p.id]!.viimeisin.teksti : eiUutta(p.id) ? kkSeuraava : p.tehtava}</span>
               </span>
             </a>
           </li>
@@ -211,17 +211,19 @@ export default function KarttapelitHub({ pelit, nosto, paiva, kkIso, alla }: {
               <Ikoni d="M6 6l12 12M18 6 6 18" />
             </button>
           </div>
-          <p className="kp-passi-maara"><b>{maara} / {pelit.length}</b> pelattu tänään</p>
+          {/* Ohje (Heikki 17.12.2026: poikkeus UI-sääntöön 9, koska passi on pelaajalle uusi toiminto). */}
+          <p className="kp-passi-ohje">Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy.</p>
+          <p className="kp-passi-maara"><b>{maara} / {tavoite}</b> pelattu tänään</p>
           <div className="kp-passi-palkki" aria-hidden="true">
-            {pelit.map((p, i) => <i key={p.id} data-tehty={i < maara || undefined} />)}
+            {Array.from({ length: tavoite }, (_, i) => <i key={i} data-tehty={i < maara || undefined} />)}
           </div>
           <ul className="kp-passi-lista">
             {KARTTAPASSI_PELIT.filter((id) => per.has(id)).map((id) => (
               <li key={id}>
                 <a href={per.get(id)!.href}>
                   <span>{per.get(id)!.nimi}</span>
-                  <span className="kp-passi-tulos" data-tehty={tehty(id) || undefined}>
-                    {tehty(id) ? <><Ikoni d={OK} />{tehdyt[id]!.teksti}</> : "Pelaa"}
+                  <span className="kp-passi-tulos" data-tehty={tehty(id) || undefined} data-odottaa={eiUutta(id) || undefined}>
+                    {tehty(id) ? <><Ikoni d={OK} />{tehdyt[id]!.teksti}</> : eiUutta(id) ? kkSeuraava : "Pelaa"}
                   </span>
                 </a>
               </li>
