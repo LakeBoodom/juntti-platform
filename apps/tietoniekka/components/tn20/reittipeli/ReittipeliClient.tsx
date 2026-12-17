@@ -9,7 +9,8 @@
 //     Yritä uudelleen tarkistaa uuden järjestyksen, eikä samaa järjestystä voi tarkistaa kahdesti. Laskuri näkyy vasta ensimmäisen
 //     virheen jälkeen napin vieressä (Heikki testasi 2.11.2026: palkissa sitä ei huomannut, ja "3 yritystä" alussa näytti neljältä).
 //   - Kartta piirtää reitin vasta lopussa (onnistui, yritykset loppuivat tai paljastus).
-//   - Tulos ilman tasonimeä: mallin näkymä ylimpänä, sen alla sama jakoalue kuin muissa peleissä ja Pelaa seuraavaksi.
+//   - Tulos (Karttapelit 2.4, 17.12.2026): tulos → kartta ja oikea reitti → oma reitti → lime "Uusi reitti" → Vaihda aluetta ·
+//     Jaa peli (JakoIkkuna) · Kaikki karttapelit → Pelaa seuraavaksi. Ei suurta jakolaatikkoa.
 //   - Oikea reitti on aina yksikäsitteinen (arvonta takaa tasan yhden ratkaisun).
 //
 // Raahaus kuten Ikäjärjestyksessä (LIVE-QA 16.9.): kortin päältä lyhyt pyyhkäisy vierittää
@@ -17,23 +18,25 @@
 // kortin ja toinen napautus vaihtaa paikat. Näppäimistö: välilyönti valitsee, nuolet siirtävät.
 
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { jarjestysluvulla, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import { reittiOma, type KaverinTulos } from "@/lib/kaveri";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type KeyboardEvent } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { KL_KUNTIA, KL_PISTEET, KL_SIVU, KL_YHTEYKSIA, KL_YRITYKSET, pariAvain, reittiPisteet, uusiReittiSiemen, type KlKartta, type KlKunta, type KlReitti } from "@/lib/kuntaliitos";
 import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
-import AlueValinta from "./AlueValinta";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { reittiJakoPerus, reittiLinkkikortti, reittiTuloslause } from "@/lib/karttapelijako";
+import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { viikonReitti, viikonSiemen } from "@/lib/reittipeli/viikonReitit";
-import { JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
+import { JK_DATALAHDE, JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
+import { merkitseKarttapassiin, passinPaiva } from "@/lib/karttapassi";
+import "@/app/(tn20)/peli/karttapelit/karttapelit24.css";
 
 export type ReittipeliNimi = "kuntaliitos" | "rajanaapurit" | "osavaltiot" | "junankuljettaja";
 type Peli = {
@@ -58,6 +61,8 @@ type Peli = {
   valitsin: "valikko" | "segmentit" | "ei";
   /** Hero (CD "Reittipelit intro v0.2", kierros 3): otsikon loppu ja aluevalinnan nappi. */
   pitkin: string; valitse: string;
+  /** Datan lähde Näin pelaat -korttien alle (Junankuljettaja: Fintrafficin lisenssi vaatii maininnan pelissä). */
+  lahde?: string;
   /** Väli palojen välillä: "raja" / "rajaa" tai "asemaväli" / "asemaväliä". */
   vali: [string, string];
   /** Määränpään merkki palassa ja kartalla. */
@@ -83,7 +88,7 @@ const PELIT: Record<ReittipeliNimi, Peli> = {
     pitkin: "rajoja pitkin", valitse: "Valitse maanosa", vali: ["raja", "rajaa"], maali: "Maali",
   },
   osavaltiot: {
-    nimi: "Rajanaapurit: Yhdysvallat", sivu: RN_USA_SIVU, param: "alue", kaikki: "Yhdysvallat",
+    nimi: "Osavaltionaapurit", sivu: RN_USA_SIVU, param: "alue", kaikki: "Yhdysvallat",
     tunnus: "lippu", taulu: "rajanaapurit_pelit", kentta: "maat", aihe: "osavaltiot",
     alueet: "osavaltiot", alueiden: "osavaltioista", ketju: "Osavaltioketju",
     rivitys: true, vihje: false, valitsin: "ei", luokka: "kl--rajanaapurit kl--osavaltiot",
@@ -102,6 +107,7 @@ const PELIT: Record<ReittipeliNimi, Peli> = {
     info: ["Lähtö ja määränpää pysyvät paikallaan.", "Järjestä väliasemat.", "Raahaa tai napauta kahta asemaa, niin ne vaihtavat paikkaa."],
     valit: "Kuusi väliasemaa", uusi: { merkki: "1", otsikko: "Uusi vuoro joka päivä", teksti: "Kaikki ajavat saman reitin. Kun päivän vuoro on ajettu, voit arpoa uuden." },
     pitkin: "asema kerrallaan", valitse: "", vali: ["asemaväli", "asemaväliä"], maali: "Määränpää",
+    lahde: JK_DATALAHDE,
   },
 };
 
@@ -402,7 +408,7 @@ function Ketju({ peli, otsikko, huomio, alueet, vaarat, oikein }: {
             <li key={k.k} data-vaara={vaara || undefined}>
               <Kilpi kunta={k} className="kl-kilpi--pieni" muoto={peli.tunnus} />
               <span>{k.n}</span>
-              {vaara && <span className="kl-ketju-x" role="img" aria-label="väärässä kohdassa"><Ikoni d={IKONI.bad} w={3.4} /></span>}
+              {vaara && <span className="kl-ketju-x" role="img" aria-label="ei yhteistä rajaa edelliseen"><Ikoni d={IKONI.bad} w={3.4} /></span>}
             </li>
           );
         })}
@@ -457,6 +463,9 @@ export default function ReittipeliClient({
   /** Oikeat välit tarkistuksittain (Junankuljettajan tuloksen Yrityksesi-lista). */
   const [historia, setHistoria] = useState<number[]>([]);
   const [lopetus, setLopetus] = useState<Lopetus | null>(null);
+  /* Jaa peli -ikkuna (Karttapelit 2.4 §6): tulosnäkymän hillitty nappi avaa yhteisen JakoIkkunan. */
+  const [jakoAuki, setJakoAuki] = useState(false);
+  const jakoNappi = useRef<HTMLButtonElement>(null);
   const [ilmoitus, setIlmoitus] = useState("");
   const kortit = useRef(new Map<string, HTMLDivElement>());
   const karttaPala = useRef<HTMLDivElement>(null);
@@ -482,6 +491,24 @@ export default function ReittipeliClient({
   useEffect(() => {
     try { if (intro && localStorage.getItem(pelattuAvain) === siemen) setPelattu(true); } catch {}
   }, [intro, pelattuAvain, siemen]);
+
+  /* Mittaus (Karttapelit 2.4 §10): saapuminen jaetusta linkistä ja pelin aloitus (lauta näkyviin) tapoineen ja alueineen.
+     Tapa: yhteinen haaste, kaupunkisivun reitti, oma alue, arvottu tai jaettu haaste (?j= / ?tulos=). */
+  const mittausAlue = maakuntaTunnus;
+  const mittausTapa = () => intro || (peli.tunnus === "asema" && paivanReitti) ? "yhteinen"
+    : siemen.startsWith("kaupunki-") ? "kaupunki"
+    : pelitapa({ yhteinen: false, alue: peli.tunnus === "asema" ? null : mittausAlue, satunnainen: !jaetusta() });
+  const aloitettu = useRef(false);
+  useEffect(() => {
+    if (jaetusta()) kirjaaKartta("saapuminen", { peli: peliNimi });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (vaihe !== "peli" || aloitettu.current) return;
+    aloitettu.current = true;
+    kirjaaKartta("aloitus", { peli: peliNimi, tapa: mittausTapa(), alue: mittausAlue });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vaihe]);
 
   /** Sama sivu valitulla maakunnalla; reitti = tietty reitti, muuten päivän reitti. */
   const osoite = (reittiSiemen?: string, tunnus: string | null = maakuntaTunnus) => {
@@ -627,6 +654,16 @@ export default function ReittipeliClient({
   const merkitsePelatuksi = () => {
     if (intro) try { localStorage.setItem(pelattuAvain, siemen); } catch {}
   };
+  /* Karttapassi (Karttapelit 2.4): valmis kierros, myös nollatulos. Yhteinen haaste = viikon reitti (intro ilman
+     parametreja) tai Junankuljettajan päivän vuoro; muut ovat vapaata peliä. */
+  const passiin = (oikein: number, kerrat: number, onnistui: boolean) => {
+    const p = reittiPisteet(oikein, kerrat);
+    const yhteinen = siemen.startsWith("kaupunki-") ? null
+      : peli.tunnus === "asema" ? (paivanReitti ? `${passinPaiva()}:${siemen}` : null)
+      : intro ? siemen : null;
+    merkitseKarttapassiin(peliNimi, { pisteet: p, teksti: onnistui ? `${p} p · ${kerrat}. yrityksellä` : `${p} p · ei ratkennut` }, yhteinen);
+    kirjaaKartta("valmis", { peli: peliNimi, tapa: mittausTapa(), alue: mittausAlue });
+  };
   /** Tuloksen paljastus: yritykset loppuivat tai pelaaja luovutti. Tuloksen kartta piirtää oikean reitin. */
   const lopeta = (syy: Lopetus) => {
     setLopetus(syy);
@@ -645,6 +682,8 @@ export default function ReittipeliClient({
     setHistoria((h) => [...h, oikeita]);
     setValittu(null);
     void tallenna(peli, { siemen, ryhma: reitti.maakunta, paivanReitti, yritys: kerta, oikein: oikeita, alueet: jarjestys });
+    if (oikeita === KL_YHTEYKSIA) passiin(KL_YHTEYKSIA, kerta, true);
+    else if (kerta >= KL_YRITYKSET) passiin(oikeita, KL_YRITYKSET, false);
     if (oikeita === KL_YHTEYKSIA && peli.tunnus === "asema") {
       // Junankuljettaja: reitti piirtyy tulosnäkymän isolle kartalle (CD kierros 1: pelin kartta on liian matala lapuille).
       lopeta("onnistui");
@@ -659,8 +698,9 @@ export default function ReittipeliClient({
       setIlmoitus(`${vaarinTeksti(peli, KL_YHTEYKSIA - oikeita)}. ${KL_YRITYKSET - kerta} ${KL_YRITYKSET - kerta === 1 ? "yritys" : "yritystä"} jäljellä.`);
     }
   };
-  // Arvotaan vasta painettaessa: renderissä arvottu siemen erottaisi palvelimen ja selaimen HTML:n.
-  const arvoUusi = () => location.assign(osoite(uusiReittiSiemen()));
+  /* Uusi reitti samalta alueelta: palvelin arpoo ja ohjaa haastelinkkiin (?reitti=uusi, Karttapelit 2.4 §9). */
+  const uusiOsoite = `${peli.sivu}?${maakuntaTunnus && peli.tunnus !== "asema" ? `${peli.param}=${maakuntaTunnus}&` : ""}reitti=uusi`;
+  const alueNimi = peli.tunnus === "asema" ? null : maakunnat.find((m) => m.tunnus === maakuntaTunnus)?.nimi ?? null;
 
   /* ── Pelikehys (vaihe 4, 20.10.2026): K1 palkki. ── */
   const pelissa = vaihe === "peli";
@@ -686,24 +726,26 @@ export default function ReittipeliClient({
       ]}
     >
       <p className="tn-ohjeet-sr">Näppäimistöllä välilyönti valitsee palan ja nuolinäppäimet siirtävät sitä.</p>
+      {peli.lahde && <p>{peli.lahde}</p>}
     </NainPelaat>
   );
 
   if (vaihe === "intro") {
     const aloita = () => {
+      kirjaaKartta("valinta", { peli: peliNimi, tapa: "yhteinen", alue: peli.tunnus === "asema" ? maakuntaTunnus : null });
       setVaihe("peli");
       window.scrollTo({ top: 0, behavior: "auto" });
       requestAnimationFrame(() => kortit.current.get(jarjestys[1])?.focus({ preventScroll: true }));
     };
     return (
-      <div className={`kl ${peli.luokka} kl--intro ${runkoCond.variable}`} data-iho="tumma">
+      <div className={`kl kp24 ${peli.luokka} kl--intro ${runkoCond.variable}`} data-iho="tumma">
         {palkki}
         <main>
           {peli.tunnus === "asema" ? (
             <JkIntro reitti={reitti} pelattu={pelattu} aloita={aloita} tasot={maakunnat} taso={maakuntaTunnus} osoite={(t) => osoite(undefined, t)} />
           ) : (
-            <Intro peli={peli} reitti={reitti} otsikko={otsikko} pelattu={pelattu} aloita={aloita}
-              alueet={maakunnat} osoite={(t) => osoite(undefined, t)} />
+            <Intro peli={peli} peliNimi={peliNimi} reitti={reitti} otsikko={otsikko} merkki={siemen.startsWith("kaupunki-") ? peli.nimi : reittiNimi.replace(/^(Viikon reitti|Päivän reitti) /, "$1 · ")} siemen={siemen} pelattu={pelattu} aloita={aloita}
+              alueet={maakunnat} />
           )}
         </main>
         {info}
@@ -711,29 +753,53 @@ export default function ReittipeliClient({
     );
   }
 
-  /* ── Tulos: mallin 2b/2c ylimpänä, sen alla sama jakoalue kuin muissa peleissä ja Pelaa seuraavaksi (Heikki 2.11.2026).
-     Ei tasonimeä: 5/7 tai 7/7 riittää. ── */
+  /* ── Tulos (Karttapelit 2.4 §5, Heikki 17.12.2026): pelaamisen jatkaminen ensisijaista, jakaminen toissijaista.
+     Järjestys: tulos ja pisteet → kartta ja oikea reitti → vertailu omaan reittiin → lime jatkonappi → toissijaiset
+     (Vaihda aluetta · Jaa peli · Kaikki karttapelit) → Pelaa seuraavaksi. Jaa peli avaa yhteisen JakoIkkunan: tulos
+     mukaan vain pelaajan valinnasta (ei osoitteessa, kuvassa eikä esikatselussa muuten). Ei tasonimeä. ── */
   if (vaihe === "tulos" && lopetus && tarkistettu) {
     const onnistui = lopetus === "onnistui";
     const oma = tarkistettu.jarjestys.map((k) => kunnat.get(k)!);
-    const vaarat = new Set(oma.filter((k, i) => k.k !== ratkaisu[i]?.k).map((k) => k.k));
+    /* Merkintä samalla periaatteella kuin pisteet (Heikki 17.12.2026): pala on väärin, jos sillä ei ole todellista yhteistä
+       rajaa edelliseen palaan pelaajan reitissä. Paikka malliratkaisussa ei ratkaise, joten ristien määrä = väärät rajat. */
+    const vaarat = new Set(oma.filter((k, i) => i > 0 && !rajat.has(pariAvain(oma[i - 1].k, k.k))).map((k) => k.k));
     const pisteet = reittiPisteet(tarkistettu.oikein, onnistui ? yritys : KL_YRITYKSET);
     const tulos = `${tarkistettu.oikein}/${KL_YHTEYKSIA} ${peli.vali[1]}`;
     const polku = osoite(siemen);
+    const url = `${location.origin}${polku}`;
     /* Löydetyllä reitillä yritys linkkiin (&y=), jotta kaverin näkymä ja vertailu kertovat sen (v4 §5). */
-    const url = `${location.origin}${polku}${polku.includes("?") ? "&" : "?"}tulos=${tarkistettu.oikein}-${KL_YHTEYKSIA}${onnistui ? `&y=${yritys}` : ""}`;
+    const tulosUrl = `${url}${polku.includes("?") ? "&" : "?"}tulos=${tarkistettu.oikein}-${KL_YHTEYKSIA}${onnistui ? `&y=${yritys}` : ""}`;
     const omaTulos = reittiOma(tarkistettu.oikein, KL_YHTEYKSIA, onnistui ? yritys : null);
-    /* Jakotekstit v4 (6.11.2026): nimi on reitti "Portugali → Viro"; löytynyt reitti kertoo yrityksen, muuten oikeat rajat. */
-    const nimi = `${ratkaisu[0]?.n ?? ""} → ${ratkaisu.at(-1)?.n ?? ""}`;
-    const teksti = kaveri
-      ? vastahaasteteksti(omaTulos.lyhyt, kaveri.lyhyt)
-      : tulosjakoteksti(nimi, onnistui ? `löysin reitin ${jarjestysluvulla(yritys)} yrityksellä` : `sain ${tulos} oikein`);
+    const jakokuva = peli.tunnus === "asema"
+      ? `/og/junankuljettaja?reitti=${encodeURIComponent(siemen)}`
+      : `/og/reitti/${peliNimi}?${maakuntaTunnus ? `${peli.param}=${maakuntaTunnus}&` : ""}reitti=${encodeURIComponent(siemen)}`;
+    const jaaNappi = (
+      <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: peliNimi }); setJakoAuki(true); }} aria-haspopup="dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+        Jaa peli
+      </button>
+    );
+    const jakoIkkuna = (
+      <JakoIkkuna
+        auki={jakoAuki}
+        sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
+        otsikko="Jaa peli"
+        nimi={peli.nimi}
+        kuva={jakokuva}
+        viesti={{ perus: reittiJakoPerus(peliNimi) }}
+        tuloslause={reittiTuloslause(peliNimi, { lopetus, oikein: tarkistettu.oikein, yritys })}
+        url={url}
+        tulosUrl={tulosUrl}
+        linkkikortti={reittiLinkkikortti(peliNimi, { alku: ratkaisu[0]?.n ?? "", loppu: ratkaisu.at(-1)?.n ?? "", otsikko })}
+        onKanava={(k, v, t) => kirjaaKartta(v === "aloitus" ? "jako_kanava" : "jako_vahvistettu", { peli: peliNimi, tapa: k === "jaa" ? "jakovalikko" : k, tulos: t })}
+      />
+    );
     if (peli.tunnus === "asema") {
-      /* Junankuljettaja (CD kierros 1, 3a/3b): tulos, kartta ja asemaketju, jako, yritykset, taso ja Arvo uusi vuoro,
-         muut karttapelit. Reitti piirtyy tällä kartalla, juna viivan kärjessä. */
+      /* Junankuljettaja: tulos ja pisteet, kartta ja asemaketju, yritykset, taso ja lime Arvo uusi vuoro, toissijaiset
+         linkit, muut karttapelit. Reitti piirtyy tällä kartalla, juna viivan kärjessä. */
       const viimeinen = ratkaisu.length - 1;
       return (
-        <div className={`kl ${peli.luokka} kl--tulos ${runkoCond.variable}`} data-iho="tumma">
+        <div className={`kl kp24 ${peli.luokka} kl--tulos ${runkoCond.variable}`} data-iho="tumma">
           {palkki}
           <main className="pk-tulos-ulko">
             <div className="pk-tulos jk-tulos">
@@ -751,18 +817,9 @@ export default function ReittipeliClient({
                   {ratkaisu.map((k, i) => <li key={k.k} data-paa={i === 0 || i === viimeinen || undefined}>{k.n}</li>)}
                 </ol>
                 {!onnistui && (
-                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={`${vaarat.size} väärässä kohdassa`} alueet={oma} vaarat={vaarat} />
+                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={vaarinTeksti(peli, vaarat.size)} alueet={oma} vaarat={vaarat} />
                 )}
               </section>
-              <Jakoalue
-                className="pk-tulos-jako"
-                id="pk-jako-h"
-                otsikko={kaveri ? "Lähetä vastahaaste" : "Haasta kaveri"}
-                waNappi="Jaa WhatsAppissa"
-                teksti={teksti}
-                url={url}
-                natiiviOtsikko={peli.nimi}
-              />
               <section className="jk-yr" aria-labelledby="jk-yr-h">
                 <h2 id="jk-yr-h" className="jk-ots">Yrityksesi</h2>
                 <ol>
@@ -776,18 +833,20 @@ export default function ReittipeliClient({
                 </ol>
               </section>
               <JkArvo tasot={maakunnat} taso={maakuntaTunnus} />
-              <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
               <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
                 {!paivanReitti && <a href={osoite()}>{reittiNimi}</a>}
+                {jaaNappi}
                 <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
               </nav>
+              <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
             </div>
           </main>
+          {jakoIkkuna}
         </div>
       );
     }
     return (
-      <div className={`kl ${peli.luokka} kl--tulos ${runkoCond.variable}`} data-iho="tumma">
+      <div className={`kl kp24 ${peli.luokka} kl--tulos ${runkoCond.variable}`} data-iho="tumma">
         {palkki}
         <main className="pk-tulos-ulko">
           <div className="pk-tulos kl-lopetus">
@@ -806,34 +865,30 @@ export default function ReittipeliClient({
               ) : (
                 <>
                   <Ketju peli={peli} otsikko="Oikea reitti" alueet={ratkaisu} oikein />
-                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={`${vaarat.size} väärässä kohdassa`} alueet={oma} vaarat={vaarat} />
+                  <Ketju peli={peli} otsikko="Sinun reittisi" huomio={vaarinTeksti(peli, vaarat.size)} alueet={oma} vaarat={vaarat} />
                 </>
               )}
             </div>
-            <Jakoalue
-              className="pk-tulos-jako"
-              id="pk-jako-h"
-              otsikko={kaveri ? "Lähetä vastahaaste" : "Haasta kaveri"}
-              waNappi="Jaa WhatsAppissa"
-              teksti={teksti}
-              url={url}
-              natiiviOtsikko={peli.nimi}
-            />
-            <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
+            {/* Ensisijainen jatko: uusi reitti samalta alueelta (yhteisen haasteen jälkeen satunnainen). */}
+            <a className="tn-cta-lime kp-jatka" href={uusiOsoite} onClick={() => kirjaaKartta("valinta", { peli: peliNimi, tapa: alueNimi ? "alue" : "satunnainen", alue: maakuntaTunnus })}>
+              {alueNimi ? `Uusi reitti · ${alueNimi}` : "Arvo uusi reitti"} <span aria-hidden="true">→</span>
+            </a>
             <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-              <button type="button" onClick={arvoUusi}>Rakenna uusi reitti</button>
-              {!paivanReitti && <a href={osoite()}>{reittiNimi}</a>}
+              {maakunnat.length > 0 && <a href={peli.sivu}>Vaihda aluetta</a>}
+              {jaaNappi}
               <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
             </nav>
+            <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
           </div>
         </main>
+        {jakoIkkuna}
       </div>
     );
   }
 
   const viim = jarjestys.length - 1;
   return (
-    <div className={`kl ${peli.luokka} ${runkoCond.variable}`} data-iho="tumma">
+    <div className={`kl kp24 ${peli.luokka} ${runkoCond.variable}`} data-iho="tumma">
       {palkki}
 
       <div className="kl-main">
@@ -911,7 +966,7 @@ export default function ReittipeliClient({
             {pelissa && (
               <div className="kl-napit">
                 <button type="button" className="kl-nappi" onClick={tarkista}>{tarkistettu ? "Yritä uudelleen" : "Tarkista reitti"}</button>
-                {tarkistettu && <button type="button" className="kl-nappi kl-nappi--2" onClick={() => lopeta("paljastus")}>Paljasta oikea reitti</button>}
+                {tarkistettu && <button type="button" className="kl-nappi kl-nappi--2" onClick={() => { passiin(tarkistettu.oikein, KL_YRITYKSET, false); lopeta("paljastus"); }}>Paljasta oikea reitti</button>}
               </div>
             )}
             {vaihe === "tarkistus" && <div className="kl-rakentuu">Reittiä rakennetaan · {piirretty}/{KL_YHTEYKSIA}</div>}
@@ -941,7 +996,7 @@ function karttapelit(peli: ReittipeliNimi, viikko: string): Pelimuoto[] {
   };
   const KARTAT: Record<Kartta, () => Pelimuoto> = {
     rajanaapurit: () => toinen("rajanaapurit", "Rajanaapurit: Maailma", "maarajoja pitkin"),
-    osavaltiot: () => toinen("osavaltiot", "Rajanaapurit: Yhdysvallat", "osavaltio kerrallaan"),
+    osavaltiot: () => toinen("osavaltiot", "Osavaltionaapurit", "osavaltio kerrallaan"),
     kuntaliitos: () => toinen("kuntaliitos", "Kuntaliitos", "kunta kerrallaan"),
   };
   /* Junankuljettaja (CD kierros 1, 3a): kolme muuta karttapeliä; Arvo uusi vuoro on tuloksessa omana nappinaan. */
@@ -952,7 +1007,7 @@ function karttapelit(peli: ReittipeliNimi, viikko: string): Pelimuoto[] {
 
 function Virhe({ peli, uusi }: { peli: Peli; uusi: () => void }) {
   return (
-    <div className={`kl ${runkoCond.variable}`} data-iho="tumma">
+    <div className={`kl kp24 ${runkoCond.variable}`} data-iho="tumma">
       <Pelipalkki iho="tumma" peli={peli.nimi} koti={KOTI} />
       <div className="kl-virhe">
         <div className="kl-virhe-laatikko">
@@ -967,86 +1022,58 @@ function Virhe({ peli, uusi }: { peli: Peli; uusi: () => void }) {
   );
 }
 
-// ── Hero (CD "Reittipelit intro v0.2", kierros 3, 1.11.2026) ──────────────
-// Viikon reitti otsikkona ("Portugalista Viroon rajoja pitkin"), lähtö ja maali paloina, välipalat
-// sekaisin (pelin lähtöjärjestys), Aloita ja aluevalinta. Desktopilla oikealla kartta lähtö- ja
-// maalimerkein; Aloita piilottaa heron, joten sama kartta ei näy kahteen kertaan. Ei ohjetekstiä (UI-sääntö 9).
-const KALLISTUS = ["-1.4deg", "1.1deg", ".6deg", "-.8deg", "1.3deg", "-1deg"];
-const MOBIILIPALOJA = 4;
+// ── Valintanäkymä (Karttapelit 2.4, CD-paketti 17.12.2026, proto/choose.js) ──────────────
+// Yhteinen haaste ensin: viikon reitin juliste (vain lähtö ja maali, /og/reitti/<peli>/juliste), viikko, otsikko ja
+// "Pelaa viikon reitti". Heti alla Valitse oma alue: kaikki alueet näkyvinä nappeina ja Arvo reitti. Aluenappi aloittaa
+// uuden satunnaisen reitin alueelta yhdellä napautuksella (?<param>=<alue>&reitti=uusi → palvelin arpoo siemenen).
+// Oma alue ei vaadi yhteisen haasteen pelaamista. Aiempi hero (otsikko + sekaiset palat + Aloita): git 17348d9.
+// Ei ohjetekstiä (UI-sääntö 9): Näin pelaat -kortit ovat näkymän alla.
 
 /** Pisimmän sanan pituus (yhdysmerkki saa rivittää): otsikon koko mitoitetaan sen mukaan (KORTTISÄÄNTÖ). */
 const pisinSana = (t: string) => Math.max(...t.split(/[\s-]+/).map((w) => w.length));
 /** WebKit ei katkaise yhdysmerkistä keep-all-otsikossa (KORTTISÄÄNTÖ 4) → leveyttä vailla oleva katko perään. */
 const katko = (t: string) => t.replace(/-/g, "-\u200B");
+/** Valinnan ensimmäinen alue (CD: Uusimaa näkyviin heti, muuten aakkosjärjestys). */
+const ENSIN: Partial<Record<ReittipeliNimi, string>> = { kuntaliitos: "Uusimaa", rajanaapurit: "Eurooppa", osavaltiot: "Länsi" };
 
-function Intro({ peli, reitti, otsikko, pelattu, aloita, alueet, osoite }: {
-  peli: Peli; reitti: KlReitti; otsikko: string | null; pelattu: boolean; aloita: () => void;
-  alueet: Array<{ nimi: string; tunnus: string }>; osoite: (tunnus: string | null) => string;
+function Intro({ peli, peliNimi, reitti, otsikko, merkki, siemen, pelattu, aloita, alueet }: {
+  peli: Peli; peliNimi: ReittipeliNimi; reitti: KlReitti; otsikko: string | null; merkki: string; siemen: string; pelattu: boolean; aloita: () => void;
+  alueet: Array<{ nimi: string; tunnus: string }>;
 }) {
   const r = reitti.ratkaisu;
-  const alku = r[0], loppu = r[r.length - 1];
-  const per = new Map(r.map((k) => [k.k, k]));
-  const valit = reitti.alku.slice(1, -1).map((k) => per.get(k)!);
-  const teksti = `${otsikko ?? `${alku.n} – ${loppu.n}`} ${peli.pitkin}`;
-  const paate = (k: KlKunta) => (
-    <div className="rh-paate">
-      <Kilpi kunta={k} muoto={peli.tunnus} />
-      <span>{k.n}</span>
-    </div>
-  );
+  const teksti = otsikko ?? `${r[0].n} – ${r[r.length - 1].n}`;
+  const jarj = [...alueet].sort((x, y) => Number(y.nimi === ENSIN[peliNimi]) - Number(x.nimi === ENSIN[peliNimi]));
+  const kuva = (m: string) => `/og/reitti/${peliNimi}/${m}?reitti=${encodeURIComponent(siemen)}`;
   return (
-    <section className="rh" aria-labelledby="rh-h">
-      <div className="rh-sisus">
-        <div className="rh-teksti">
-          <h1 id="rh-h" className="rh-h1" style={{ "--rh-lw": pisinSana(teksti) } as CSSProperties}>
-            {katko(otsikko ?? `${alku.n} – ${loppu.n}`)} <span>{peli.pitkin}</span>
-          </h1>
-          <div className="rh-palat">
-            {paate(alku)}
-            <ul className="rh-valit" aria-label={`Reitin ${peli.alueet} sekaisin`}>
-              {valit.map((k, i) => (
-                <li key={k.k} className="rh-pala" data-yli={i >= MOBIILIPALOJA || undefined} style={{ "--rh-k": KALLISTUS[i % KALLISTUS.length] } as CSSProperties}>
-                  <Kilpi kunta={k} muoto={peli.tunnus} />
-                  <span>{k.n}</span>
-                </li>
-              ))}
-              {valit.length > MOBIILIPALOJA && <li className="rh-pala rh-pala--lisa" aria-hidden="true">+{valit.length - MOBIILIPALOJA}</li>}
-            </ul>
-            {paate(loppu)}
-          </div>
-          <button type="button" className="rh-cta tn-cta-lime" onClick={aloita}>{pelattu ? "Pelaa uudelleen" : "Aloita"}</button>
-          {peli.valitsin !== "ei" && <div className="rh-alue">
-            {peli.valitsin === "segmentit" ? (
-              <nav className="rh-pillerit" aria-label={peli.valitse}>
-                {alueet.map((m) => <a key={m.tunnus} href={osoite(m.tunnus)}>{m.nimi}</a>)}
-              </nav>
-            ) : (
-              <AlueValinta kaikki={peli.kaikki} alueet={alueet} valittu={null} nappi={peli.valitse} osoite={osoite} />
-            )}
-          </div>}
+    <section className="kv" aria-labelledby="kv-h">
+      <div className="kv-haaste">
+        <div className="kv-kuva">
+          <picture>
+            <source media="(max-width: 650px)" srcSet={kuva("juliste_kortti")} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={kuva("juliste")} alt="" fetchPriority="high" />
+          </picture>
         </div>
-        <HeroKartta peli={peli} reitti={reitti} />
+        <div className="kv-teksti">
+          <p className="kv-merkki">{merkki}</p>
+          <h1 id="kv-h" className="kv-h1" style={{ "--kv-lw": pisinSana(teksti) } as CSSProperties}>{katko(teksti)}</h1>
+          <button type="button" className="kv-cta tn-cta-lime" onClick={aloita}>{pelattu ? "Pelaa uudelleen" : siemen.startsWith("viikko-") ? "Pelaa viikon reitti" : "Aloita"}</button>
+        </div>
       </div>
+      {jarj.length > 0 && (
+        <nav className="kv-oma" aria-labelledby="kv-oma-h">
+          <h2 id="kv-oma-h" className="kv-oma-h">Valitse oma alue</h2>
+          <ul className="kv-alueet">
+            {jarj.map((m) => (
+              <li key={m.tunnus}>
+                <a href={`${peli.sivu}?${peli.param}=${m.tunnus}&reitti=uusi`} onClick={() => kirjaaKartta("valinta", { peli: peliNimi, tapa: "alue", alue: m.tunnus })}>{m.nimi}</a>
+              </li>
+            ))}
+            <li><a className="kv-arvo" href={`${peli.sivu}?reitti=uusi`} onClick={() => kirjaaKartta("valinta", { peli: peliNimi, tapa: "satunnainen" })}>Arvo reitti</a></li>
+          </ul>
+        </nav>
+      )}
     </section>
-  );
-}
-
-function HeroKartta({ peli, reitti }: { peli: Peli; reitti: KlReitti }) {
-  const merkit = useMemo<Merkki[]>(() => {
-    const r = reitti.ratkaisu;
-    return [{ kunta: r[0], teksti: `Lähtö · ${r[0].n}`, tunnus: true }, { kunta: r[r.length - 1], teksti: `Maali · ${r[r.length - 1].n}`, tunnus: true }];
-  }, [reitti]);
-  const [, , w, h] = reitti.kartta.viewBox.split(" ").map(Number);
-  // Vaalea kartta myös tummassa herossa (malli 6c: kartta on se vaalea elementti).
-  return (
-    <div className="rh-kartta" style={{ aspectRatio: `${w} / ${h}` }} aria-hidden="true">
-      <svg viewBox={reitti.kartta.viewBox} preserveAspectRatio="xMidYMid slice">
-        {reitti.kartta.alueet.map((a) => (
-          <path key={a.k} d={a.d} className={`kl-alue${a.t ? " kl-alue--tausta" : ""}${merkit.some((m) => m.kunta.k === a.k) ? " kl-alue--paate" : ""}`} />
-        ))}
-      </svg>
-      <Merkit kartta={reitti.kartta} nakyma={reitti.kartta.viewBox} pisteet={reitti.ratkaisu} muoto={peli.tunnus} merkit={merkit} />
-    </div>
   );
 }
 
@@ -1054,6 +1081,8 @@ function HeroKartta({ peli, reitti }: { peli: Peli; reitti: KlReitti }) {
 // Hero esittelee pelin (sama otsikko joka päivä), päivän vuoro näkyy asemapaloina: lähtö, väliasemat sekaisin, määränpää.
 // Kuva on sama kaikille vuoroille (Suomen rataverkko + juna), joten se ei paljasta reittiä.
 type Tasovalinta = Array<{ nimi: string; tunnus: string }>;
+
+const MOBIILIPALOJA = 4;
 
 function JkTasot({ tasot, taso, osoite, valitse }: {
   tasot: Tasovalinta; taso: string | null; osoite?: (tunnus: string) => string; valitse?: (tunnus: string) => void;
@@ -1112,15 +1141,17 @@ function JkIntro({ reitti, pelattu, aloita, tasot, taso, osoite }: {
   );
 }
 
-/** Tason valinta ja Arvo uusi vuoro tuloksessa: siemen arvotaan vasta painettaessa (ei hydraatioeroa). */
+/** Tason valinta ja Arvo uusi vuoro tuloksessa (ensisijainen jatko, Karttapelit 2.4 §5). */
 function JkArvo({ tasot, taso }: { tasot: Tasovalinta; taso: string | null }) {
   const [valittu, setValittu] = useState(taso ?? JK_TASOT[1].taso);
   return (
     <div className="jk-arvo">
       <JkTasot tasot={tasot} taso={valittu} valitse={setValittu} />
-      <button type="button" className="jk-cta tn-cta-lime" onClick={() => location.assign(`${JK_SIVU}?taso=${valittu}&reitti=${uusiReittiSiemen()}`)}>
-        Arvo uusi vuoro
-      </button>
+      {/* Palvelin arpoo ja ohjaa suoraan vuorosiemeneen (?reitti=uusi, pysyvä haastelinkki). */}
+      <a className="jk-cta tn-cta-lime" href={`${JK_SIVU}?taso=${valittu}&reitti=uusi`}
+        onClick={() => kirjaaKartta("valinta", { peli: "junankuljettaja", tapa: "satunnainen", alue: valittu })}>
+        Arvo uusi vuoro <span aria-hidden="true">→</span>
+      </a>
     </div>
   );
 }

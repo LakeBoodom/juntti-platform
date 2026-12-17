@@ -71,11 +71,12 @@
 /* Mobiili: jako heti vastausten jälkeen (WhatsApp ensimmäiseen ruutuun), seuraava visa ja linkit sen alle. */
 @media (max-width: 1023px) {
   .tn20 .tn-tulos-vasen { display: contents; }
-  .tn20 .tn-tulos-tulos { order: 1; }
+  .tn20 .tn-tulos-tulos, .tn20 .tn-tulos-jatko { order: 1; }
   .tn20 .tn-tulos-vastaukset { order: 2; }
   .tn20 .tn-tulos > .tn-jako { order: 3; }
-  .tn20 .tn-tulos-seuraava { order: 4; }
-  .tn20 .tn-tulos-linkit { order: 5; }
+  .tn20 .tn-tulos-kausi { order: 4; margin-top: 4px; }
+  .tn20 .tn-tulos-seuraava { order: 5; }
+  .tn20 .tn-tulos-linkit { order: 6; }
 }
 @media (max-width: 359px) {
   .tn20 .tn-tulos-luku { font-size: 64px; }
@@ -99,7 +100,7 @@
    desktopilla koko leveydeltä molempien palstojen alla. */
 .tn20 .tn-tulos-sk { min-width: 0; }
 @media (max-width: 1023px) {
-  .tn20 .tn-tulos-sk { order: 6; margin-top: 8px; }
+  .tn20 .tn-tulos-sk { order: 7; margin-top: 8px; }
 }
 @media (min-width: 1024px) {
   .tn20 .tn-tulos-sk { grid-column: 1 / -1; }

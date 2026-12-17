@@ -10,6 +10,7 @@ const BASE = process.argv[2];
 const MOOTTORI = process.argv[3] || "webkit";
 const POLUT = process.argv.slice(4).length ? process.argv.slice(4) : ["/peli?visa=joker-2019-tietovisa"];
 // 1440 ensin: mitataan tuoreesta latauksesta (WebKit ei asettele leveää ruudukkoa täysin uudelleen 390 → 1440 -koonmuutoksessa).
+const VASTAUS = ".tg-vaihtoehto:not([disabled]):not([aria-disabled=\"true\"])";
 const LEVEYDET = [1440, 2450, 1920, 1024, 768, 390, 320];
 const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-lause,.tn-tulos-pikku,.tn-tulos-nayta,.tn-jako-wa,.tn-jako-linkki,.tn-jako-kanava,.tn-tulos-kortti-nimi,.tn-tulos-kortti-ala,.tn-tulos-kortti-cta,.tn-tulos-linkit a,.tn-tulos-linkit button,.pk-peli,.pk-paluu";
 (async () => {
@@ -26,16 +27,31 @@ const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-
     await p.goto(BASE + polku, { waitUntil: "load", timeout: 180000 }); await p.waitForTimeout(1200);
     await p.click(".tng-herobtn, .tng-start-btn, .vv-btn");
     // Kuvavisoissa vastaukset avautuvat vasta kuvan latauduttua → aikaraja eikä kierrosmäärä.
+    // Pelinäkymät 1.5 (15.12.2026, components/tn20/peli15): vaihtoehto .tg-vaihtoehto (lukittu = aria-disabled), jatko .tg-jatko.
     const loppu = Date.now() + 120000;
     while (Date.now() < loppu && !(await p.$(".tn-tulos"))) {
-      const a = await p.$(".tng-ans:not([disabled])"); if (a) { await a.click().catch(() => {}); await p.waitForTimeout(160); }
-      const n = await p.$(".tng-next"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
+      const a = await p.$(VASTAUS); if (a) { await a.click().catch(() => {}); await p.waitForTimeout(160); }
+      const n = await p.$(".tg-jatko"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
     }
     if (!(await p.$(".tn-tulos"))) { console.log(MOOTTORI, polku, "EI TULOSNÄKYMÄÄ"); virheita++; await ctx.close(); continue; }
     // Jakotekstit v4 (6.11.2026): "{nimi}: sain 7/10 oikein. Kokeile itse:" (kuvavisa "tunnistin 7/10") tai vastahaaste
     // "Minä 7/10, sinä 6/10. Uusi kierros?"; ei emojeita, huutomerkkejä eikä Tietoniekkaa, ≤ 120 merkkiä, osoite omalla rivillään.
-    const jako = await p.evaluate(() => ({ wa: document.querySelector(".tn-jako-wa")?.getAttribute("href") ?? "" }));
-    const muoto = /^[^:]+: (sain \d+\/\d+ oikein|tunnistin \d+\/\d+)\. Kokeile itse:$|^Minä \d+\/\d+, sinä \d+\/\d+\. Uusi kierros\?$/u;
+    // Tulosnäkymä 1.2 (Heikki 15.–16.12.2026): jako avautuu ikkunaan (Jaa visa → JakoIkkuna). Tarkistetaan sama teksti
+    // tuloksen kanssa (kytkin "Lisää oma tulokseni" päälle), sitten ikkuna kiinni. Vanha näkymä: inline .tn-jako-wa.
+    let ikkuna = false;
+    if (await p.$(".sks-tulos")) {
+      ikkuna = true;
+      await p.locator(".sks-toiminto", { hasText: "Jaa visa" }).click();
+      await p.waitForSelector(".tn-ji-wa", { timeout: 10000 });
+      if ((await p.getAttribute(".tn-ji-kytkin", "aria-checked")) !== "true") await p.click(".tn-ji-kytkin");
+      await p.waitForTimeout(300);
+    }
+    const jako = await p.evaluate((sel) => ({ wa: document.querySelector(sel)?.getAttribute("href") ?? "" }), ikkuna ? ".tn-ji-wa" : ".tn-jako-wa");
+    if (ikkuna) { await p.click(".tn-ji-sulje"); await p.waitForTimeout(300); }
+    // Jakoikkuna (tulosnäkymä 1.2, Heikki 15.12.2026): "{Visan nimi}\nSain 7/10 oikein." ja linkki omalla rivillään.
+    const muoto = ikkuna
+      ? /^[^\n]+\nSain \d+\/\d+ oikein\.$/u
+      : /^[^:]+: (sain \d+\/\d+ oikein|tunnistin \d+\/\d+)\. Kokeile itse:$|^Minä \d+\/\d+, sinä \d+\/\d+\. Uusi kierros\?$/u;
     const emoji = /\p{Extended_Pictographic}|!|Tietoniek/u;
     const waT = decodeURIComponent(jako.wa.replace(/^https:\/\/wa\.me\/\?text=/, ""));
     jako.t = waT.replace(/\nhttps?:\/\/\S+$/, "");

@@ -32,117 +32,19 @@
 }
 .tn20 .kp-palkki-tila { flex: none; font: 700 var(--kp-fs-palkki)/1 "Barlow Condensed", var(--tn-font-body); font-variant-numeric: tabular-nums; }
 
-.tn20 .kp-paa { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.tn20 .kp-paa.kp-sisaan { animation: kp-sisaan var(--kp-sisaantulo) var(--ease-emphasized); }
 /* Pelin aikana sivuston kevyt alatunniste pois (kuten kuvavisoissa): peli täyttää ruudun eikä sivu viery
    (testipalaute 20.11.2026: 61 px vieritys, etenemisrengas alareunan alla). Tulosnäkymässä alatunniste näkyy. */
 .tn20:has(.kp-peli:not(.kp-peli--tulos)) > .tn-es-foot { display: none; }
-.tn20 .kp-peli.ulos .kp-paa {
-  opacity: 0; transform: translateY(-8px);
-  transition: opacity var(--kp-poistuminen) var(--ease-exit), transform var(--kp-poistuminen) var(--ease-exit);
-}
-@keyframes kp-sisaan { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-/* Ylimääräinen tila kysymyksen yläpuolelle: pino tasataan alas. */
-.tn20 .kp-pino { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; }
-.tn20 .kp-taustamerkki { position: absolute; right: -30px; top: 8%; height: var(--kp-hero-merkki); width: auto; opacity: .09; overflow: visible; pointer-events: none; }
-.tn20 .kp-kys {
-  position: relative; flex: none; margin: 0; padding: 20px 20px 32px;
-  font-family: var(--tn-font-display); font-weight: 900; font-size: var(--kp-fs-kysymys); line-height: 1.04; letter-spacing: -.015em;
-  overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance;
-  transition: opacity var(--dur-base) var(--ease-standard);
-}
-.tn20 .kp-peli.auki .kp-kys { opacity: .55; }
-.tn20 .kp-avain {
-  display: inline-block; padding: 0 .12em .04em; margin: 0 .02em; border-radius: .08em;
-  background: var(--kp-kulta); color: var(--kp-muste); transform: rotate(-1.5deg);
-}
-
-/* Kortit: kuvilla vierekkäin (subgrid → nimirivit samankorkuiset), ilman kuvia päällekkäin täysleveinä. */
-.tn20 .kp-kortit {
-  flex: 1 1 auto; min-height: var(--kp-kortit-min); max-height: var(--kp-kortit-max);
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto;
-  column-gap: var(--kp-kortti-vali); padding: 0 16px;
-}
-.tn20 .kp-kortit > .kp-kortti { grid-row: span 2; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-.tn20 .kp-peli.ilman .kp-kortit { display: flex; flex-direction: column; gap: var(--kp-kortti-vali); }
-.tn20 .kp-peli.ilman .kp-kortit > .kp-kortti { flex: 1 1 0; display: flex; }
-
-.tn20 .kp-kortti {
-  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; padding: 0; margin: 0;
-  border-radius: var(--kp-kortti-r); overflow: clip; border: var(--kp-kortti-reuna-w) solid var(--kp-kortti-reuna);
-  background: var(--kp-kortti-bg); font: inherit; color: inherit; text-align: left; cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
-  -webkit-tap-highlight-color: transparent;
-}
-.tn20 .kp-peli.ilman .kp-kortti::before {
-  content: attr(data-kirjain); position: absolute; right: -8px; top: -30px;
-  font: 900 190px/1 var(--tn-font-display); color: rgba(244, 237, 224, .06); pointer-events: none;
-}
-.tn20 .kp-kortti:active:not([aria-disabled]) { transform: scale(.985); }
-@media (hover: hover) { .tn20 .kp-kortti:not([aria-disabled]):hover { border-color: rgba(244, 237, 224, .45); } }
-
-/* Duotone selaimessa (lähdekuvaa ei muuteta): kuva harmaana kertolaskulla vaaleaan sävyyn, varjot nostetaan tummaan. */
-.tn20 .kp-kuva { position: relative; display: block; width: 100%; height: 100%; min-height: 0; background: var(--kp-duotone); overflow: clip; isolation: isolate; }
-.tn20 .kp-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; }
-.tn20 .kp-kuva::after { content: ""; position: absolute; inset: 0; background: var(--kp-duotone-bg); mix-blend-mode: lighten; }
-
-.tn20 .kp-txt { position: relative; flex: none; min-width: 0; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: var(--kp-kortti-pad); }
-.tn20 .kp-nimi {
-  display: block; min-width: 0; font-family: var(--tn-font-display); font-weight: 900; font-size: var(--kp-fs-nimi); line-height: 1.04;
-  text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: manual;
-}
-.tn20 .kp-peli.ilman .kp-nimi { font-size: 36px; }
-.tn20 .kp-arvo { min-height: 34px; display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(8px); }
-.tn20 .kp-arvo b { flex: 0 1 auto; min-width: 0; font-family: var(--tn-font-display); font-weight: 900; font-size: var(--kp-fs-arvo); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tn20 .kp-arvo[data-tyyppi="lause"] b { font-size: 22px; line-height: 1.1; white-space: normal; overflow-wrap: normal; word-break: normal; }
-.tn20 .kp-badge {
-  flex: none; width: var(--kp-badge); height: var(--kp-badge); border-radius: 50%; display: none; align-items: center; justify-content: center;
-  color: var(--kp-muste); font-weight: 900; font-size: 14px;
-}
-.tn20 .kp-peli.auki .kp-arvo { opacity: 1; transform: none; transition: opacity var(--kp-paljastus) var(--ease-emphasized), transform var(--kp-paljastus) var(--ease-emphasized); }
-.tn20 .kp-kortti.ok { border-color: var(--kp-oikea); }
-.tn20 .kp-kortti.ok .kp-badge { display: flex; background: var(--kp-oikea); }
-.tn20 .kp-kortti.ng { border-color: var(--kp-vaara); }
-.tn20 .kp-kortti.ng .kp-badge { display: flex; background: var(--kp-vaara); }
-.tn20 .kp-kortti.muu { border-color: var(--kp-kortti-reuna-himmea); }
-.tn20 .kp-kortti.muu .kp-kuva { opacity: .45; }
-.tn20 .kp-kortti.muu .kp-txt { opacity: .6; }
-.tn20 .kp-kortti.pop { animation: kp-pop var(--kp-pop) var(--ease-emphasized); }
-.tn20 .kp-kortti.shake { animation: kp-shake var(--kp-shake) var(--ease-standard); }
 @keyframes kp-pop { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
 @keyframes kp-shake { 0% { transform: translateX(0); } 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-3px); } 100% { transform: translateX(0); } }
 
-/* Korttien alla vain etenemisrengas (ei tekstiä). */
-.tn20 .kp-fakta { flex: none; height: var(--kp-fakta-min-h); padding: 14px 20px 22px; display: flex; align-items: center; justify-content: center; }
-.tn20 .kp-etene {
-  position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--kp-teksti);
-  display: flex; align-items: center; justify-content: center; font: 900 18px var(--tn-font-display); opacity: 0; cursor: pointer;
-}
-.tn20 .kp-etene svg { position: absolute; inset: 2px; width: 40px; height: 40px; transform: rotate(-90deg); }
-.tn20 .kp-peli.auki .kp-etene { opacity: 1; transition: opacity var(--dur-fast) linear var(--kp-fakta-viive); }
-.tn20 .kp-rengas { stroke-dasharray: 106.8; stroke-dashoffset: 106.8; }
-.tn20 .kp-peli.auki .kp-rengas { animation: kp-rengas var(--kp-eteneminen) linear forwards; }
 @keyframes kp-rengas { to { stroke-dashoffset: 0; } }
 
-/* Matala näkymä (iPhone SE 375 × 667, Safarin palkit): tiiviimpi kysymysalue. */
-@media (max-height: 700px) {
-  .tn20 .kp-kys { padding: 12px 20px 20px; }
-  .tn20 .kp-fakta { height: 60px; padding: 8px 20px 12px; }
-  .tn20 .kp-taustamerkki { height: 200px; }
-}
-
-/* Desktop: kysymys 72 px, kortit enintään 780 px, korkeus 420 px. */
+/* Desktop: palkki ja Putken kello leveämmällä palstalla. */
 @media (min-width: 1024px) {
-  .tn20 .kp-paa { width: 100%; max-width: var(--kp-desk-max); margin: 0 auto; }
-  .tn20 .kp-kys { font-size: var(--kp-fs-kysymys-desk); padding: 32px 20px 40px; text-align: center; }
-  .tn20 .kp-kortit { width: 100%; max-width: 780px; max-height: 420px; margin: 0 auto; column-gap: 24px; }
-  .tn20 .kp-peli.ilman .kp-kortit { gap: var(--kp-kortti-vali-desk); }
-  .tn20 .kp-taustamerkki { height: 540px; right: -120px; }
   .tn20 .kp-palkki { padding: 0 24px 0 12px; }
   .tn20 .kp-kello { width: 100%; max-width: var(--kp-desk-max); margin: 0 auto; padding: 0 20px; }
-  /* Putki: kellorivi (32 px) otetaan kysymyksen väleistä, ettei sivu viery 1440 × 900:lla. */
-  .tn20 .kp-peli.putki .kp-kys { padding: 16px 20px 32px; }
 }
 
 /* ─── Putken kello (vaihe 2, CD spec): rivi 32 px, palkki 8 px, r 4; palkki scaleX 1 → 0 lineaarisesti 10 s / 7 s.
@@ -162,9 +64,6 @@
 .tn20 .kp-kello.seis { color: rgba(244, 237, 224, .4); }
 .tn20 .kp-kello.seis .kp-kello-palkki i { animation-play-state: paused; }
 @keyframes kp-kello { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-
-/* Päivän Kumpi?: peli piiloon, kunnes selain on tarkistanut, onko päivä jo pelattu (ei välähdystä ennen tulosta). */
-.tn20 .kp-peli.kp-odottaa .kp-paa { visibility: hidden; }
 
 /* ─── Tulos ─── */
 .tn20 .kp-peli--tulos { min-height: 100vh; }
@@ -242,3 +141,9 @@
     animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
   }
 }
+
+/* Pelinäkymä 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Päivän Kumpi? piilossa, kunnes selain on
+   tarkistanut, onko päivä jo pelattu; kysymyksen vaihto häivyttää vanhan (poistuminen nopeampi kuin tulo). */
+.tn20 .kp-odottaa main { visibility: hidden; }
+.tn20 .tg-grid[data-ulos] { opacity: 0; transform: translateY(-6px); transition: opacity 170ms var(--ease-exit), transform 170ms var(--ease-exit); }
+.tn20 .tg .kp-kello { padding: 0; margin: -4px 0 10px; }

@@ -9,7 +9,7 @@
 //   ensikävijä          → "Kokeile tätä" + päivän nosto (14.11.2026)
 //   palaava (pelannut)  → "Seuraavaksi tämä" + seuraava pelaamaton (sivun järjestyksessä)
 //   cta: "arvo"         → "Kokeile tätä" + satunnainen pelaamaton
-//   asetuksen ctaSelite → ensikävijän selite (Juhlat: "Lähin juhla: …" + lähimmän juhlan visa)
+//   asetuksen ctaSelite → ensikävijän selite (nyt ei käyttäjiä; Juhlilla laskuri kertoo lähimmän juhlan)
 import { useEffect, useState } from "react";
 
 type Visa = { id: string; nimi: string; href: string };

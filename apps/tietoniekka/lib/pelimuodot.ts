@@ -3,10 +3,14 @@
 // tulosnäkymän "Seuraava peli" (K4) hakevat pelit täältä — kokoelman asetuksessa ei ole pelilistaa.
 // Uusi pelimuoto tai Tupla tai kuitin aihe ilmestyy oikeille sivuille itsestään.
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
+import { KK_JULKAISU } from "./kelikamera/kelikamera";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
+import { HARRY_POTTER_JULKAISTU } from "./harryPotterJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
 import { PAKAT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
+import { kaudella, type Kausi } from "./kausi";
+import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "./jouluJulkaisu";
 import { VIIKON_REITIT, maanantai, viikonReitti, viikonSiemen } from "./reittipeli/viikonReitit";
 
 export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
@@ -31,6 +35,8 @@ export type Pelimuoto = {
   /** false = ei vielä julkaistu: näkyy vain oman kokoelmansa sivulla (joka itsekin on vielä vain esikatselussa), ei
    *  muiden pelien "Pelaa seuraavaksi" -ehdotuksissa. */
   julkaistu?: boolean;
+  /** Kausipeli (joulu): kokoelmasivuilla ja ehdotuksissa vain kauden aikana (lib/kausi.ts). */
+  kausi?: Kausi;
 };
 
 /** Tupla tai kuitin aihe → kokoelma. Kausipainokset (Halloween, joulu) palvelevat Juhlia. */
@@ -69,6 +75,10 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Viikon kuvavisa (15 kuvaa, vaihtuu maanantaisin) — entinen "Tämän viikon visa" -kaista Kuvavisat-sivulla. */
   { slug: "kuvavisa-viikko", nimi: "Viikon kuvavisa", ikoni: "kuva", kuvaus: "15 kuvaa, uusi visa joka maanantai.", href: "/kuvavisa/viikko", tila: "pelattava", serves: ["kuvavisat"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
   { slug: "kuvavisat", nimi: "Kuvavisat", ikoni: "kuva", kuvaus: "Tunnista liput, vaakunat, eläimet ja maalaukset kuvasta.", href: "/kokoelma/kuvavisat", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
+  /* Kaksi totta ja Kumpi? Luonto (Heikki 14.12.2026): Luonto-sivulla pelikortteina (lib/luontopelit.ts), täältä ehdotuksiin.
+     Ennen ääni- ja kuvavisoja, jotta luontopelien jälkeen ehdotetaan ensin eri pelimuotoa. */
+  { slug: "kaksi-totta-luonto", nimi: "Kaksi totta, yksi tarua: Luonto", ikoni: "kumpi", kuvaus: "Kolme väitettä luonnosta, yksi on tarua.", href: "/peli/kaksi-totta/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/luonto/k/naali-tunturien-salaperainen-kettu.webp" } },
+  { slug: "kumpi-luonto", nimi: "Kumpi? Luonto", ikoni: "kumpi", kuvaus: "Kumpi on suurempi, kumpi elää vanhemmaksi?", href: "/kumpi/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/kumpi/studio-800.webp" } },
   { slug: "aanivisat", nimi: "Äänivisa: Suomen linnut", ikoni: "aani", kuvaus: "Tunnista lintu laulusta.", href: "/aanivisa/suomen-linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/aanivisat.webp" } },
   /* Luonnon kuvavisat omina peleinään (runko vaihe 3, 20.10.2026: Luonto-sivun "Valitse pelimuoto" -kortit → V6). */
   { slug: "kuvavisa-linnut", nimi: "Kuvavisa: Suomen linnut", ikoni: "kuva", kuvaus: "Siivet, nokat ja höyhenpuvut lähikuvassa.", href: "/kuvavisa/linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/kuvavisa-linnut.webp" } },
@@ -79,6 +89,8 @@ export const PELIMUODOT: Pelimuoto[] = [
   { slug: "mega-suomen-kaupungit", nimi: "Megavisa: Suomen kaupungit", ikoni: "jarjestys", kuvaus: "Suomen kaupungit yhdessä pelihetkessä.", href: "/peli?mega=suomen-kaupungit-mega", tila: "pelattava", serves: ["kaupungit"], kuva: { src: "/20/pelit/k/megavisat.webp" } },
   /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
+  /* Kelikamera (CC-brief 11.12.2026): "Pelaa seuraavaksi" -ehdotuksiin julkaisupäivästä alkaen. */
+  { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Kelikamerapeli: tunnista paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Kaksi totta, yksi tarua (Heikki 5.12.2026): Euroviisut ensin, vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Kuva: Brotherhood of Man, Haag 1976 (Heikki valitsi 8.12.2026 vaihtoehdon C, CC0, lähde kuvalahteet.ts). */
@@ -97,9 +109,15 @@ export const PELIMUODOT: Pelimuoto[] = [
     /* Pakan oma korttikuva (pakat.ts korttikuva; kevyet kopiot, lähteet kuvalahteet.ts). */
     kuva: { src: p.korttikuva },
     ...(p.julkaistu ? {} : { julkaistu: false }),
+    kausi: p.kausi,
   })),
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
+  /* Kumpi? Harry Potter (Heikki 12.12.2026): Elokuvat-kokoelman pelihyllyyn; kuva sama kuin Harry Potter -visan. */
+  { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
+  /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
+  { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -121,13 +139,15 @@ export function viikonKuvat(p: Pelimuoto, paivaIso = helsinginPaiva().iso): Peli
   };
 }
 
+/** Julkaisematon peli (julkaistu: false) näkyy kokoelmasivulla vain esikatselussa (Kumpi? Harry Potter julkaistussa
+ *  Elokuvat-kokoelmassa). Kutsutaan palvelimella (lib/kokoelmat/data.ts). */
 export const kokoelmanPelimuodot = (kokoelma: string) =>
-  PELIMUODOT.filter((p) => p.serves.includes(kokoelma)).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
+  PELIMUODOT.filter((p) => p.serves.includes(kokoelma) && kaudella(p.kausi) && (p.julkaistu !== false || process.env.VERCEL_ENV !== "production")).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
 
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
 export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false);
+  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
   const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
   const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
   const valitut: Pelimuoto[] = [];
@@ -201,7 +221,7 @@ export const ETUSIVUN_PELIMUODOT: EtusivunPelimuoto[] = [
   { slug: "rajanaapurit", ryhma: "kartta", laji: "Karttapeli", nimi: "Rajanaapurit", tavut: "Raja|naapurit", etusivu_rivi: "Järjestä maat ketjuksi, jossa jokainen maa rajautuu seuraavaan", href: "/peli/rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
   { slug: "kuntaliitos", ryhma: "kartta", laji: "Karttapeli", nimi: "Kuntaliitos", tavut: "Kunta|liitos", etusivu_rivi: "Järjestä kunnat ketjuksi, jossa jokainen kunta rajautuu seuraavaan", href: "/peli/kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
   /* Yhdysvallat (CD "Rajanaapurit Yhdysvallat etusivun bannerit" 8b): kuvitus PeliKuvitus, kuva jakokuville. */
-  { slug: "rajanaapurit-yhdysvallat", ryhma: "kartta", laji: "Karttapeli", nimi: "Rajanaapurit: Yhdysvallat", tavut: "Raja|naapurit: Yhdys|vallat", etusivu_rivi: "Rakenna reitti lähdöstä maaliin osavaltio kerrallaan", href: "/peli/rajanaapurit/osavaltiot", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
+  { slug: "rajanaapurit-yhdysvallat", ryhma: "kartta", laji: "Karttapeli", nimi: "Osavaltionaapurit", tavut: "Osavaltio|naapurit", etusivu_rivi: "Rakenna reitti lähdöstä maaliin osavaltio kerrallaan", href: "/peli/rajanaapurit/osavaltiot", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
   /* Junankuljettaja (CD kierros 1, Heikki 20.11.2026): neljäs reittipeli. Etusivulla banneri koko ryhmän levyisenä
      neljän karttapelikortin alla (CD kohta 6), kuvitus PeliKuvitus "junankuljettaja". */
   { slug: "junankuljettaja", ryhma: "kartta", laji: "Karttapeli", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", etusivu_rivi: "Järjestä asemat radan varrelle lähdöstä määränpäähän", href: "/peli/junankuljettaja", kuva: null, aksentti: KARTTA, tila: "pelattava", julkaisu: null, leve: true },

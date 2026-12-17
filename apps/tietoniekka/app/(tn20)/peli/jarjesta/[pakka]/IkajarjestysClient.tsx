@@ -193,13 +193,17 @@ export default function IkajarjestysClient({
     );
   }
 
+  /* Pelinäkymä 1.5: laudan aihe ja kuva pakasta, otsikko kertoo perusteen ja suunnan. */
+  const lauta = { aihe: nimi.replace(/\u00ad/g, ""), kuva: pakka.kuva, lause: pakka.pelilause, ylin: "Vanhin", alin: "Nuorin" };
+
   if (phase === "revealing" && scoreResult) {
     return (
       <PeliKehys iho="tumma">
         <Pelipalkki iho="tumma" peli={HUB.nimi} koti={HUB} pelissa paluuNuoli />
-        <main>
+        <main id="main">
           <RevealSequencer
             items={revealItems}
+            lauta={lauta}
             jatko={
               <RiviJatko
                 seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
@@ -220,9 +224,7 @@ export default function IkajarjestysClient({
       <Pelipalkki iho="tumma" peli={HUB.nimi} koti={HUB} pelissa paluuNuoli />
       <Korjausrivi
         kaveri={kaveri}
-        lause={pakka.pelilause}
-        ylin="Vanhin"
-        alin="Nuorin"
+        lauta={lauta}
         items={order}
         onReorder={setOrder}
         huomautus={partialRoundNotice ? <p className="tk-loading" role="status">{partialRoundNotice}</p> : undefined}

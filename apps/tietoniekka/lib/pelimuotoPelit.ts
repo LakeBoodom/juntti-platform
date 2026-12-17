@@ -3,8 +3,9 @@
 // (lisaaPelirivi → entry, referrer_host, landing_path). Best-effort: epäonnistuminen ei näy pelaajalle.
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 
-export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka";
+export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "kaksi_totta";
 
 /** Sama selaimen satunnaistunniste kuin visapelin quiz_plays-tallennuksessa. */
 function istunto(): string {
@@ -30,6 +31,7 @@ export async function kirjaaPelimuotoPeli(r: {
   pisteet?: number | null;
 }) {
   if (!r.avain || r.yhteensa <= 0) return;
+  merkitsePeliPelatuksi(`${r.pelimuoto}:${r.avain}`);
   try {
     const sb = getSupabase();
     if (!sb) return;

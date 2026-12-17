@@ -9,10 +9,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
+import { kaudella } from "@/lib/kausi";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { arvoKierros, korttiFaktasta } from "@/lib/kaksitotta/arvonta";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import KaksiTottaClient from "@/components/tn20/kaksitotta/KaksiTottaClient";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!t) return {};
   const polku = `/peli/kaksi-totta/${t.slug}`;
   return {
-    ...(t.julkaistu ? {} : { robots: { index: false, follow: false } }),
+    ...(t.julkaistu && kaudella(t.kausi) ? {} : { robots: { index: false, follow: t.julkaistu } }),
     title: `${KT_NIMI}: ${t.nimi} | Tietoniekka`,
     description: kuvaus(t.nimi),
     alternates: { canonical: polku },
@@ -61,7 +63,7 @@ export default async function KaksiTottaSivu({ params, searchParams }: Props) {
       <JsonLd data={peliLd({ name: `${KT_NIMI}: ${t.nimi}`, url: polku, description: kuvaus(t.nimi) })} />
       <KaksiTottaClient
         kortit={kortit}
-        teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi } }}
+        teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi }, kuva: kokoelmaKortti(t.koti.kokoelma)?.img ?? null }}
         siemen={siemen}
         polku={polku}
         seuraavat={seuraavatPelit(t.pelimuoto, t.koti.kokoelma)}

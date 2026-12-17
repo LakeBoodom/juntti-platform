@@ -14,6 +14,9 @@ import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
+import { kirjaaHaaste } from "@/lib/korttiKokeilu";
+import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
+import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 
 const PELI = "Laita järjestykseen";
 
@@ -38,6 +41,7 @@ export default function OmaJarjestysClient({
   tilastot,
   takaisin,
   kaverinTulos = null,
+  haaste = null,
 }: {
   /** Laatuattribuutin avain (?a=) — pelikertatilaston avain. */
   attr: string;
@@ -50,6 +54,8 @@ export default function OmaJarjestysClient({
   takaisin: { href: string; nimi: string };
   /** Haastetun polku: kaverin tulos samalla rivillä (?tulos=n-total); "Yritä uudelleen" pitää saman rivin. */
   kaverinTulos?: { n: number; kaikki: number } | null;
+  /** Henkilöhaasteen pilotti (12.12.2026): tulos kirjataan henkilön haasteeseen ja tuloksesta pääsee takaisin. */
+  haaste?: HaasteJatkoTiedot | null;
 }) {
   const kaveri = kaverinTulos ? jarjestaKaveri(kaverinTulos) : null;
   const [order, setOrder] = useState<OmaKohde[]>(kohteet);
@@ -86,19 +92,24 @@ export default function OmaJarjestysClient({
       : tulosjakoteksti(otsikko, `sain ${tulos.correctCount}/${tulos.totalCount} oikeille paikoille`),
   });
 
+  /* Pelinäkymä 1.5: aiheena sivu, jolta pakka avattiin (henkilö tai kokoelma); ei omaa kuvaa. */
+  const lauta = { aihe: takaisin.nimi, lause: `${otsikko}.`, ylin, alin };
+
   // Pelikehys K1 (20.10.2026): paluu henkilösivulle, jolta pakka avattiin.
   if (paljastettu) {
     return (
       <PeliKehys iho="tumma">
         <Pelipalkki iho="tumma" peli={PELI} koti={takaisin} pelissa paluuNuoli />
-        <main>
+        <main id="main">
           <RevealSequencer
             items={revealItems}
+            lauta={lauta}
             jatko={
               <RiviJatko
                 uusi={{ teksti: "Yritä uudelleen", onClick: uudelleen }}
                 jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
                 vertailu={kaveri ? { oma: { luku: `${tulos.correctCount}/${tulos.totalCount}`, lyhyt: `${tulos.correctCount}/${tulos.totalCount}`, arvo: tulos.correctCount }, kaveri } : null}
+                alku={haaste ? <HaasteJatko {...haaste} pelattu="jarjesta" /> : null}
                 lisa={<SeuraavaPeli seuraavat={seuraavatPelit("", "tunnetut-henkilot")} />}
               />
             }
@@ -114,14 +125,13 @@ export default function OmaJarjestysClient({
       <Pelipalkki iho="tumma" peli={PELI} koti={takaisin} pelissa paluuNuoli />
       <Korjausrivi
         kaveri={kaveri}
-        lause={`${otsikko}.`}
-        ylin={ylin}
-        alin={alin}
+        lauta={lauta}
         items={order}
         onReorder={setOrder}
         onTarkista={() => {
           /* Pelikerta tilastoihin (pelimuoto_pelit); avain = laatuattribuutti (?a=). */
           void kirjaaPelimuotoPeli({ pelimuoto: "jarjesta_oma", avain: attr, oikein: tulos.correctCount, yhteensa: tulos.totalCount, pisteet: tulos.score });
+          if (haaste && tallennaPeli(haaste.slug, "jarjesta", tulos.correctCount, tulos.totalCount)) kirjaaHaaste("jarjesta", haaste.slug);
           setPaljastettu(true);
         }}
       />

@@ -1,0 +1,84 @@
+/* JAKOIKKUNA (Suositukset 1.2, 16.12.2026) — components/tn20/jako/JakoIkkuna.tsx. Natiivi <dialog> (showModal: kohdistus pysyy
+   ikkunassa, Esc sulkee). Puhelimessa alareunan arkki, ≥ 768 keskitetty ikkuna. Liike vain transform/opacity (UI-sääntö 1).
+   Kosketuskohteet ≥ 48 px. Tekstit ≥ 13 px. Värit pelikehyksen tummasta ihosta (jakoalue.css). */
+.tn20 .tn-jakoikkuna {
+  --ji-ink: #f5f0e6; --ji-soft: #cfc7b6; --ji-muted: #a79e8c; --ji-line: #2c2517; --ji-card: #1f1b14; --ji-raja: #3a3120;
+  box-sizing: border-box; width: 100%; max-width: 480px; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 0;
+  border: 1px solid var(--ji-line); border-radius: 20px 20px 0 0; background: var(--ji-card); color: var(--ji-ink); overflow: auto;
+  overscroll-behavior: contain;
+}
+.tn20 .tn-jakoikkuna::backdrop { background: rgba(8, 7, 4, .72); }
+.tn20 .tn-jakoikkuna[open] { animation: tn-ji-sisaan var(--dur-base, 240ms) var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
+@keyframes tn-ji-sisaan { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 768px) {
+  .tn20 .tn-jakoikkuna { margin: auto; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .tn20 .tn-jakoikkuna[open] { animation: none; } }
+
+.tn20 .tn-ji { display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 20px; }
+.tn20 .tn-ji-yla { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tn20 .tn-ji-h {
+  margin: 0; font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; line-height: 1;
+  text-transform: uppercase; color: var(--ji-ink);
+}
+.tn20 .tn-ji-sulje {
+  flex: none; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ji-ink); cursor: pointer;
+}
+.tn20 .tn-ji-sulje:hover { background: #2a241a; }
+.tn20 .tn-ji-sulje:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+
+/* Esikatselu: viestikupla (sellaisena kuin se lähtee) ja linkin kortti. */
+.tn20 .tn-ji-esikatselu { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: #14110b; }
+.tn20 .tn-ji-viesti { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.4; color: var(--ji-ink); overflow-wrap: anywhere; }
+.tn20 .tn-ji-viestirivi:first-child { font-weight: 700; }
+.tn20 .tn-ji-linkki { color: #7cc4ff; font-size: 14px; }
+.tn20 .tn-ji-kortti { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; align-items: center; min-height: 54px; padding: 8px; border-radius: 10px; background: #221d14; }
+.tn20 .tn-ji-kortti img { grid-row: 1 / span 2; width: 72px; height: 54px; object-fit: cover; border-radius: 6px; }
+.tn20 .tn-ji-kortti-nimi { font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--ji-ink); overflow-wrap: normal; word-break: normal; }
+.tn20 .tn-ji-kortti-tulos { font-size: 13px; color: var(--ji-soft); }
+.tn20 .tn-ji-kortti:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+/* Iso linkkikortti (Kelikamera 1.6): jakokuva koko leveydeltä kuten WhatsAppin esikatselussa, alla og:title ja -kuvaus. */
+.tn20 .tn-ji-kortti[data-iso] { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 0 10px; overflow: hidden; }
+.tn20 .tn-ji-kortti[data-iso] img { width: 100%; height: auto; aspect-ratio: 1200 / 630; border-radius: 0; margin-bottom: 4px; }
+.tn20 .tn-ji-kortti[data-iso] .tn-ji-kortti-nimi, .tn20 .tn-ji-kortti[data-iso] .tn-ji-kortti-tulos { padding: 0 10px; }
+
+/* Kytkin (role=switch): koko rivi on painike, ≥ 48 px. Nupin liike transformilla. */
+.tn20 .tn-ji-kytkin {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 4px 0 0;
+  border: 0; background: none; color: var(--ji-ink); font: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.tn20 .tn-ji-kytkin:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; border-radius: 8px; }
+.tn20 .tn-ji-kytkin-pohja { flex: none; position: relative; width: 48px; height: 28px; border-radius: 999px; background: #3a3120; }
+.tn20 .tn-ji-kytkin[aria-checked="true"] .tn-ji-kytkin-pohja { background: #e8a320; }
+.tn20 .tn-ji-kytkin-nuppi {
+  position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #f5f0e6;
+  transition: transform var(--dur-fast, 120ms) var(--ease-standard, cubic-bezier(.4, 0, .2, 1));
+}
+.tn20 .tn-ji-kytkin[aria-checked="true"] .tn-ji-kytkin-nuppi { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .tn20 .tn-ji-kytkin-nuppi { transition: none; } }
+
+.tn20 .tn-ji-kanavat { display: flex; flex-direction: column; gap: 8px; }
+/* WhatsAppin vihreä #25D366; tumma teksti #0B1F12 (kontrasti ≈ 9,6:1), kuten Jakoalueessa. */
+.tn20 .tn-jakoikkuna a.tn-ji-wa {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 999px;
+  background: #25d366; color: #0b1f12; text-decoration: none;
+  font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: .02em; text-transform: uppercase;
+}
+.tn20 .tn-jakoikkuna a.tn-ji-wa:hover { filter: brightness(1.05); color: #0b1f12; }
+.tn20 .tn-ji-wa:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 3px; }
+.tn20 .tn-ji-wa[aria-disabled] { opacity: .5; pointer-events: none; }
+.tn20 .tn-ji-kanava {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid var(--ji-raja); border-radius: 999px; background: transparent; color: var(--ji-ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.tn20 .tn-ji-kanava:hover { border-color: #8e8676; }
+.tn20 .tn-ji-kanava:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+.tn20 .tn-ji-kanava:disabled { opacity: .5; cursor: default; }
+.tn20 .tn-ji-valittava {
+  box-sizing: border-box; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--ji-raja); border-radius: 10px;
+  background: #14110b; color: var(--ji-ink); font: inherit; font-size: 15px; line-height: 1.4; resize: vertical;
+}
+.tn20 .tn-ji-valittava:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+.tn20 .tn-ji-tila { margin: 0; min-height: 1em; font-size: 14px; color: var(--ji-soft); }
+.tn20 .tn-ji-tila:empty { display: none; }

@@ -8,68 +8,40 @@
 // Ehdokkaista valitaan selaimessa kustakin paikasta ensimmäinen pelaamaton; palvelimen HTML:ssä (ja ilman JS:ää) näkyy
 // kunkin paikan ensimmäinen ehdokas.
 import { useEffect, useRef, useState } from "react";
-import { helsinginPaiva } from "@/lib/aika";
 import type { Ehdokas } from "@/lib/seuraavaksi/tyypit";
 import { useSeuraavaksiMittaus, type SkMeta } from "@/lib/seuraavaksi/mittaus";
+import { valitseSuositukset, type Valittu } from "@/lib/seuraavaksi/valinta";
+import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
 import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
 import "./seuraavaksi.css";
 
 /** Paikka 1–3 (mittaus). */
 export type SkPaikka = { paikka: number; ehdokkaat: Ehdokas[] };
 
-type Pelitieto = { kaikki: Set<string>; tanaan: Record<string, string>; iso: string; ls: Storage | null };
-
-function lueStorage(): Pelitieto {
-  const iso = helsinginPaiva().iso;
-  try {
-    const ls = window.localStorage;
-    return {
-      kaikki: new Set(JSON.parse(ls.getItem("tn_played_quizzes") ?? "[]") as string[]),
-      tanaan: JSON.parse(ls.getItem("tn_pelattu_pvm") ?? "{}") as Record<string, string>,
-      iso,
-      ls,
-    };
-  } catch {
-    return { kaikki: new Set(), tanaan: {}, iso, ls: null };
-  }
-}
-
-/** Visa: koskaan pelattu. Mikä maa: pelattu tänään. Päivän visa: pelattu tänään tai koskaan (avaimet: lib/vihjepeli/mikamaa,
- *  lib/paivanVisa, PelattuTanaan). */
-function pelattu(e: Ehdokas, t: Pelitieto): boolean {
-  try {
-    switch (e.pelattu?.tapa) {
-      case "mika-maa":
-        return !!t.ls?.getItem(`tn-mm-${t.iso}`);
-      case "paivan-visa":
-        return !!t.ls?.getItem(`tn_paivan_visa_${t.iso}`) || t.tanaan[e.id] === t.iso || t.kaikki.has(e.id);
-      default:
-        return e.tyyppi === "visa" && t.kaikki.has(e.id);
-    }
-  } catch {
-    return false;
-  }
-}
-
-/** Kustakin paikasta ensimmäinen pelaamaton; jos kaikki pelattu, ensimmäinen. Sama ehdokas ei koskaan kahdesti. */
-function valitse(paikat: SkPaikka[], t: Pelitieto | null): Array<{ paikka: number; e: Ehdokas }> {
-  const kaytetty = new Set<string>();
-  const ulos: Array<{ paikka: number; e: Ehdokas }> = [];
-  for (const p of paikat) {
-    const vapaat = p.ehdokkaat.filter((e) => !kaytetty.has(e.id));
-    const e = (t ? vapaat.find((x) => !pelattu(x, t)) : undefined) ?? vapaat[0];
-    if (!e) continue;
-    kaytetty.add(e.id);
-    ulos.push({ paikka: p.paikka, e });
-  }
-  return ulos;
-}
+/* Suositukset 1.2: valinta yhteisellä funktiolla (lib/seuraavaksi/valinta.ts). Vanha rivi pitää käytöksensä: kun paikan
+   kaikki ehdokkaat on pelattu, näytetään ensimmäinen ("kaikki-pelattu-ensimmainen"). Paluu (pageshow) ja pelattu-merkintä
+   tarkistavat valinnan uudelleen; kelvolliset kortit pysyvät paikoillaan. */
+const valitse = (paikat: SkPaikka[], historia: boolean, edelliset?: Valittu[]) =>
+  valitseSuositukset(paikat, historia ? lueHistoria() : null, {
+    kaikkiPelattu: "ensimmainen",
+    pidetyt: edelliset ? new Map(edelliset.map((v) => [v.paikka, v.e.id])) : undefined,
+  });
 
 export default function SeuraavaksiRivi({ otsikko, paikat, meta, id }: { otsikko: string; paikat: SkPaikka[]; meta: SkMeta; id: string }) {
-  const [valitut, setValitut] = useState(() => valitse(paikat, null));
+  const [valitut, setValitut] = useState(() => valitse(paikat, false));
   const avain = paikat.map((p) => `${p.paikka}:${p.ehdokkaat.map((e) => e.id).join("|")}`).join(";");
   useEffect(() => {
-    setValitut(valitse(paikat, lueStorage()));
+    setValitut(valitse(paikat, true));
+    const paivita = () => setValitut((ed) => valitse(paikat, true, ed));
+    const pageshow = (e: PageTransitionEvent) => { if (e.persisted) paivita(); };
+    window.addEventListener("pageshow", pageshow);
+    window.addEventListener(PELATTU_TAPAHTUMA, paivita);
+    window.addEventListener("storage", paivita);
+    return () => {
+      window.removeEventListener("pageshow", pageshow);
+      window.removeEventListener(PELATTU_TAPAHTUMA, paivita);
+      window.removeEventListener("storage", paivita);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [avain]);
   const ref = useRef<HTMLElement>(null);

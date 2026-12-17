@@ -159,6 +159,9 @@ export default function JarjestaClient({
     [round],
   );
 
+  /* Pelinäkymä 1.5: laudan aihe ja kuva pakasta, otsikko kertoo perusteen ja suunnan. */
+  const lauta = { aihe: pakka.kortti.otsikko, kuva: pakka.korttikuva, lause: pakka.pelilause, ylin: pakka.ylin, alin: pakka.alin };
+
   if (phase === "start" || phase === "loading") {
     return (
       <PeliKehys iho="tumma">
@@ -186,9 +189,10 @@ export default function JarjestaClient({
     return (
       <PeliKehys iho="tumma">
         <Pelipalkki iho="tumma" peli={PELI} koti={koti} pelissa paluuNuoli />
-        <main>
+        <main id="main">
           <RevealSequencer
             items={revealItems}
+            lauta={lauta}
             jatko={
               <RiviJatko
                 seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
@@ -209,9 +213,7 @@ export default function JarjestaClient({
       <Pelipalkki iho="tumma" peli={PELI} koti={koti} pelissa paluuNuoli />
       <Korjausrivi
         kaveri={kaveri}
-        lause={pakka.pelilause}
-        ylin={pakka.ylin}
-        alin={pakka.alin}
+        lauta={lauta}
         items={order}
         onReorder={setOrder}
         onTarkista={() => {

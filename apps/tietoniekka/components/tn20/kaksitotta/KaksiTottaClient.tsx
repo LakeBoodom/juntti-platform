@@ -3,16 +3,18 @@
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + Jakoalue (PELINÄKYMÄSÄÄNNÖT).
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
+import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
+import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 
 const NIMI = "Kaksi totta, yksi tarua";
 const KIRJAIMET = ["A", "B", "C"] as const;
@@ -39,7 +41,7 @@ export default function KaksiTottaClient({
   alkuValinta = null,
 }: {
   kortit: KtKortti[];
-  teema: { slug: string; nimi: string; koti: { href: string; nimi: string } };
+  teema: { slug: string; nimi: string; koti: { href: string; nimi: string }; kuva?: string | null };
   siemen: string;
   polku: string;
   seuraavat: Pelimuoto[];
@@ -81,7 +83,9 @@ export default function KaksiTottaClient({
     setIlmoitus("");
     if (i + 1 >= n) {
       setVaihe("tulos");
-      plausible("kt_finish", { teema: teema.slug, tulos: valinnat.filter((v, j) => v === kortit[j].taru).length });
+      const tulos = valinnat.filter((v, j) => v === kortit[j].taru).length;
+      plausible("kt_finish", { teema: teema.slug, tulos });
+      void kirjaaPelimuotoPeli({ pelimuoto: "kaksi_totta", avain: teema.slug, oikein: tulos, yhteensa: n });
       try { kirjaaValmis(); } catch { /* jakoseuranta ei estä peliä */ }
       window.scrollTo({ top: 0 });
       return;
@@ -90,24 +94,15 @@ export default function KaksiTottaClient({
     window.scrollTo({ top: 0 });
   }, [i, n, teema.slug, valinnat, kortit]);
 
-  // Paljastuksen jälkeen fokus etenemisnappiin (näppäimistö ja ruudunlukija); uudessa kortissa ensimmäiseen väitteeseen.
+  // Paljastuksen jälkeen fokus etenemisnappiin (näppäimistö ja ruudunlukija); uudessa kortissa otsikkoon (1.5).
   useEffect(() => {
     if (vaihe !== "peli") return;
     if (auki) seuraavaRef.current?.focus({ preventScroll: true });
-    else if (i > 0) vaitteetRef.current?.querySelector<HTMLElement>(".kt-vaite")?.focus({ preventScroll: true });
+    else if (i > 0) document.getElementById("kt-kys")?.focus({ preventScroll: true });
   }, [auki, i, vaihe]);
 
-  // Oikaisu näkyviin: alareunaan tarttuva nappirivi peittää pienellä ruudulla (375 × 667, pitkät väitteet) tarun
-  // oikean version, joten vieritetään se rivin yläpuolelle.
-  useLayoutEffect(() => {
-    if (!auki) return;
-    const oikaisu = document.querySelector<HTMLElement>(".kt-vaite.taru .kt-oikaisu");
-    const ala = document.querySelector<HTMLElement>(".kt-ala");
-    if (!oikaisu || !ala) return;
-    const raja = window.innerHeight - ala.offsetHeight;
-    const yli = oikaisu.getBoundingClientRect().bottom + 12 - raja;
-    if (yli > 0) window.scrollBy({ top: yli, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }, [auki]);
+  // 1.5: oma valinta ja taru jäävät mobiilissa tarttuvan palautteen yläpuolelle.
+  usePalauteNakyviin(auki, vaitteetRef, i);
 
   // Bannerista tultaessa peli alkoi suoraan paljastuksesta: aloitus kirjataan ja tulos kerrotaan ruudunlukijalle.
   useEffect(() => {
@@ -121,8 +116,6 @@ export default function KaksiTottaClient({
 
   const [origin, setOrigin] = useState<string | null>(null);
   useEffect(() => setOrigin(location.origin), []);
-
-  const sr = <h1 className="pk-sr">{NIMI}: {teema.nimi}</h1>;
 
   if (vaihe === "aloitus") {
     return (
@@ -187,54 +180,65 @@ export default function KaksiTottaClient({
     );
   }
 
+  /* PELINÄKYMÄ 1.5 (Heikki 15.12.2026): sama runko kuin muissa peleissä. Aihe ja kuvaus näkyvät ennen tehtävää,
+     otsikko "Mikä on tarua?". Väitteen totuusarvo ja pelaajan osuma erotetaan: valittu tosi väite "Totta · Oma valinta",
+     taru "Tarua · Oikea vastaus". Palaute kertoo, miksi väite oli tarua (oikaisu). */
   const osui = auki && valinta === k.taru;
+  const taru = k.vaitteet[k.taru];
+  const askeleet: Askel[] = kortit.map((x, j) => (j < valinnat.length && valinnat[j] !== undefined ? (valinnat[j] === x.taru ? "ok" : "bad") : j === i ? "now" : "todo"));
   return (
     <PeliKehys iho="tumma" className="kt">
-      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} tila={`${i + 1}/${n}`} pelissa paluuNuoli />
-      {sr}
-      <main id="main" className={`kt-paa${auki ? " auki" : ""}`}>
-        <section className="kt-kortti" key={i} aria-labelledby="kt-nimi">
-          <h2 id="kt-nimi" className="kt-nimi" style={{ "--kt-lw": pisinSana(k.nimi) } as CSSProperties}>{k.nimi}</h2>
-          <p className="kt-tarkenne">{k.tarkenne}</p>
-          <p className="kt-kysymys" id="kt-kys">Mikä on tarua?</p>
-          <div className="kt-vaitteet" ref={vaitteetRef} role="group" aria-labelledby="kt-kys">
-            {k.vaitteet.map((v, ix) => {
-              const tila = !auki ? "" : !v.tosi ? (osui ? "taru loydetty" : "taru") : valinta === ix ? "ohi" : "totta";
-              return (
-                <button
-                  key={ix}
-                  type="button"
-                  className={`kt-vaite ${tila}`.trim()}
-                  aria-disabled={auki || undefined}
-                  onClick={() => valitse(ix)}
+      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} pelissa paluuNuoli />
+      <main id="main">
+        <PeliAlue laji="kolme">
+          <PeliEteneminen
+            nimi="Kortti"
+            nyt={i + 1}
+            yhteensa={n}
+            askeleet={askeleet}
+            tila={<span>{oikein} oikein</span>}
+            sr={`Kortti ${i + 1}/${n}, ${oikein} oikein`}
+          />
+          <div className="tg-grid" key={i}>
+            <PeliMedia kuva={teema.kuva ?? null} otsikko={k.nimi} ala={k.tarkenne} />
+            <section className="tg-tehtava">
+              <PeliKysymys id="kt-kys" avain={i}>Mikä on <span className="tg-korostus">tarua?</span></PeliKysymys>
+              <Vaihtoehdot ref={vaitteetRef} labelledBy="kt-kys">
+                {k.vaitteet.map((v, ix) => {
+                  const oma = auki && valinta === ix;
+                  const tila: VaihtoehtoTila = !auki ? "" : !v.tosi ? "oikein" : oma ? "vaarin" : "muu";
+                  const leima = !auki ? "" : [v.tosi ? "Totta" : "Tarua", !v.tosi ? "Oikea vastaus" : "", oma ? "Oma valinta" : ""].filter(Boolean).join(" · ");
+                  return (
+                    <Vaihtoehto
+                      key={ix}
+                      tunnus={KIRJAIMET[ix]}
+                      tila={tila}
+                      leima={leima || undefined}
+                      lukittu={auki}
+                      liike={oma ? (v.tosi ? "shake" : "pop") : undefined}
+                      ariaLabel={`${KIRJAIMET[ix]}. ${v.teksti}${leima ? `, ${leima.toLowerCase()}` : ""}`}
+                      onClick={() => valitse(ix)}
+                    >
+                      {v.teksti}
+                    </Vaihtoehto>
+                  );
+                })}
+              </Vaihtoehdot>
+              {auki ? (
+                <PeliPalaute
+                  ref={seuraavaRef}
+                  tulos={osui ? "ok" : "bad"}
+                  otsikko={osui ? "Löysit tarun!" : "Väärin!"}
+                  jatkoTeksti={i + 1 < n ? "Seuraava" : "Katso tulos"}
+                  onJatko={seuraava}
                 >
-                  <span className="kt-merkki" aria-hidden="true">{auki ? (v.tosi ? "✓" : "✗") : KIRJAIMET[ix]}</span>
-                  <span className="kt-runko">
-                    {auki ? <span className="kt-leima">{v.tosi ? "Totta" : "Tarua"}</span> : null}
-                    <span className="kt-teksti">{v.teksti}</span>
-                    {auki && !v.tosi && v.oikaisu ? (
-                      <span className="kt-oikaisu"><b>Oikeasti:</b> {v.oikaisu}</span>
-                    ) : null}
-                  </span>
-                </button>
-              );
-            })}
+                  {taru.oikaisu ? <p><b>Oikeasti:</b> {taru.oikaisu}</p> : null}
+                </PeliPalaute>
+              ) : null}
+              <p className="tg-sr" aria-live="polite">{ilmoitus}</p>
+            </section>
           </div>
-        </section>
-        <div className="kt-ala">
-          {auki ? (
-            <>
-              <p className={`kt-palaute ${osui ? "ok" : "ng"}`} aria-hidden="true">
-                <span>{osui ? "✓" : "✗"}</span>
-                {osui ? "Löysit tarun" : "Ohi"}
-              </p>
-              <button type="button" ref={seuraavaRef} className="tn-cta-lime kt-cta" onClick={seuraava}>
-                {i + 1 < n ? "Seuraava" : "Katso tulos"}
-              </button>
-            </>
-          ) : null}
-        </div>
-        <p className="pk-sr" aria-live="polite">{ilmoitus}</p>
+        </PeliAlue>
       </main>
     </PeliKehys>
   );

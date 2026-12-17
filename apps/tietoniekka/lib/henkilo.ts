@@ -13,6 +13,9 @@ import { COLLECTION_LABEL } from "./visanKokoelma";
 import { henkiloSlug } from "./henkiloSlug";
 import { nimiVuotaa, rakennaVuotolista, vastaustenLuvut, type VisanKysymys } from "./vuotolista";
 import { haeLaatuArvot, haeLaatuDefit, lukuSana, valitseLaatuPakka, type LaatuArvo, type PoolHenkilo } from "./laadullinen";
+import { haeHaaste } from "./henkilohaaste/data";
+import { onPilotissa, poisMittarit } from "./henkilohaaste/vaitteet";
+import type { HaasteData } from "./henkilohaaste/tyypit";
 
 /* ── Päivämäärät (Europe/Helsinki) ─────────────────────────────────────── */
 
@@ -76,6 +79,8 @@ export type JarjestysNosto = {
   akseli: [string, string];
   /** "Tilastot: 4.10.2026" (laadulliset pakat). */
   tilastot: string | null;
+  /** Laadullisen pakan mittari ("nhl_goals"); Ikäjärjestyksessä null. */
+  mittari: string | null;
 };
 
 export type HenkiloSivu = {
@@ -109,6 +114,8 @@ export type HenkiloSivu = {
    *  Ei oikeaa vastausta: oikeellisuus ratkaistaan vasta visasivulla. null → sivu kuten ennen (visakortti hyllyssä). */
   visaNosto: VisaNosto | null;
   nosto: JarjestysNosto | null;
+  /** Henkilöhaasteen pilotti (12.12.2026, lib/henkilohaaste): vain pilotin henkilöillä, muilla null. */
+  haaste: HaasteData | null;
   /** "Liittyvät visat" (8.10.2026): celebrity_related_quizzes (score > 0, score desc, enintään 4),
    *  täydennettynä saman lajin / ryhmän henkilövisoilla. */
   aiheet: PeliLinkki[];
@@ -280,6 +287,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
   let nosto: JarjestysNosto | null = null;
 
   const defit = await haeLaatuDefit(sb);
+  for (const k of poisMittarit(henkiloSlug(c.name))) defit.delete(k);
   if (defit.size) {
     // Henkilön omat mittarit → kaikkien niiden arvot (pieni joukko: kymmeniä rivejä per mittari).
     const omat = await haeLaatuArvot(sb, [...defit.keys()], [c.id]);
@@ -309,6 +317,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
         lisaa: Math.max(0, pakka.jasenet.length - 4),
         akseli: pakka.def.akseli,
         tilastot: p ? `Tilastot: ${fiPvm(p)}` : null,
+        mittari: pakka.def.attr_key,
       };
     }
   }
@@ -349,6 +358,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
         lisaa: Math.max(0, jasenet.length - 4),
         akseli: ["Vanhin", "Nuorin"],
         tilastot: null,
+        mittari: null,
       };
     }
   }
@@ -402,6 +412,14 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     for (const id of tayttoIdt) lisaa(id, "Henkilövisa");
   }
 
+  const focal = { x: c.image_focal_x ?? 0.5, y: c.image_focal_y ?? 0.25 };
+  const haaste = onPilotissa(henkiloSlug(c.name)) && visa
+    ? await haeHaaste(sb, {
+        oma: osuma, focal: `${focal.x * 100}% ${focal.y * 100}%`, kaikki, lista, vastausLuvut: vastaustenLuvut(kysymykset),
+        jarjestaMittari: nosto?.mittari ?? null, vuosi: nyt.y, rnd: siemen(henkiloSlug(c.name)), sekoita: sekoitaSiemenella,
+      })
+    : null;
+
   return {
     id: c.id,
     slug: henkiloSlug(c.name),
@@ -413,7 +431,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     ryhma: r,
     laji: c.laji,
     image_url: c.image_url,
-    focal: { x: c.image_focal_x ?? 0.5, y: c.image_focal_y ?? 0.25 },
+    focal,
     birth: s,
     death: parsePvm(c.death_date),
     birthIso: c.birth_date,
@@ -432,6 +450,7 @@ export async function haeHenkiloSivu(slug: string): Promise<HenkiloSivu | { ohja
     korttikysymys: visa ? valitseKorttikysymys(kysymykset as unknown as KysymysRivi[]) : null,
     visaNosto: visa ? valitseNosto(kysymykset as unknown as NostoRivi[]) : null,
     nosto,
+    haaste,
     aiheet,
     muut,
     samanaPaivana,

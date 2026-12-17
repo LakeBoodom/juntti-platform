@@ -6,7 +6,7 @@
 // 'molemmat'-paketin lastenversio omassa osoitteessa (/visapaketti/<slug>/lapset): sivulla on vain oman tason
 // kierrokset, ja valitsin on tavallinen linkkipari. Arkistoituneesta sarjan painoksesta linkki uusimpaan.
 // Ei FAQ-tekstiä, ei vetäjän ohjelaatikkoa eikä selitysosioita (UI-sääntö 9, linjaus 2.10.).
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import "@/app/(tn20)/visapaketit.css";
 import Crumbs from "@/components/tn20/Crumbs";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
@@ -16,9 +16,11 @@ import { pieniKuva } from "@/lib/pienetKuvat";
 import {
   VP_LANDING, type Kierros, type PakettiKysymys, type Sivu, type Taso,
   hakuosa, julkaisuPvm, kevytKuva, sarjaNimi, kierrosmaarat, kysymysmaarat, kuvaOnKysymys, kysymysTeksti, lahdevisat, lapsetHref,
-  metarivi, muokattu, oikeaVastaus, pakettiHref, sarjaHref, sivunHakuotsikko, sivunNimi, sivunTekstit, tasonKierrokset, valitsinNakyy,
+  metarivi, muokattu, oikeaVastaus, pakettiHref, pelattuAvain, sarjaHref, sivunHakuotsikko, sivunNimi, sivunTekstit, tasonKierrokset, valitsinNakyy,
   viittaaVaihtoehtoihin,
 } from "@/lib/visapaketit";
+import { joulupelit } from "@/lib/joulupelit";
+import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
 import VpAsiakas from "./VpAsiakas";
 
 const TASOT: { taso: Taso; nimi: string }[] = [{ taso: "aikuiset", nimi: "Aikuiset" }, { taso: "lapset", nimi: "Lapset" }];
@@ -37,6 +39,8 @@ export default function PakettiSivu({ sivu, taso, esikatselu }: { sivu: Sivu; ta
   const paivitetty = muokattu(p);
   const { johdanto } = sivunTekstit(sivu);
   const haku = hakuosa(esikatselu);
+  /* Joulupelit (Heikki 13.12.2026): aikuisten joulupaketissa ensimmäisen kierroksen jälkeen, vain kauden aikana. */
+  const pelit = p.slug === "joulu" && !lapsille ? joulupelit() : null;
   const visat = lahdevisat(kierrokset);
   const aiemmat = (painokset ?? []).filter((r) => r.slug !== p.slug);
   const aikuistenHref = pakettiHref(p);
@@ -129,7 +133,12 @@ export default function PakettiSivu({ sivu, taso, esikatselu }: { sivu: Sivu; ta
           )}
         </div>
         <div className="tn-vp-kierrokset">
-          {kierrokset.map((k) => <KierrosLista key={k.nro} k={k} />)}
+          {kierrokset.map((k, i) => (
+            <Fragment key={k.nro}>
+              <KierrosLista k={k} />
+              {i === 0 && pelit && <div className="tn-vp-kausipelit"><Kausipelit pelit={pelit} paikka="visapaketti" taso={3} /></div>}
+            </Fragment>
+          ))}
         </div>
       </section>
 
@@ -175,7 +184,7 @@ export default function PakettiSivu({ sivu, taso, esikatselu }: { sivu: Sivu; ta
         </section>
       )}
 
-      <VpAsiakas packId={p.id} mittaa={!vp.esikatselu} />
+      <VpAsiakas packId={p.id} pelattuAvain={pelattuAvain(p, taso)} mittaa={!vp.esikatselu} />
     </main>
   );
 }

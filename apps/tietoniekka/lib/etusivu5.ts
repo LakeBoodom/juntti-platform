@@ -21,6 +21,8 @@ import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
 import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { COLLECTION_LABEL, resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
+import { kelikameraNosto } from "@/lib/kelikamera/data";
+import { paivanPaikka, reittiNosto } from "@/lib/paivanPaikka";
 import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
 
 const VIIKONPAIVAT = ["Sunnuntai", "Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai"];
@@ -78,6 +80,8 @@ export async function haeEtusivu(opts: {
   pvMalli?: { headline: string | null; text: string | null } | null;
   /** Esikatselu: uuden Päivän visan kentät (nro, Tänään-chip, rytmirivi) mallidatalla. */
   pvUusi?: boolean;
+  /** Esikatselu: Päivän pelien kolmas paikka annettuna päivänä (?kk=YYYY-MM-DD). */
+  kkPaiva?: string | null;
 } = {}) {
   const sb = getSupabase();
   if (!sb) return null;
@@ -132,8 +136,14 @@ export async function haeEtusivu(opts: {
   const pelimuodot = ETUSIVUN_PELIMUODOT.map((p) => pelimuotoTanaan(p, today.iso));
   const mmConf = pelimuodot.find((p) => p.slug === "mika-maa");
   const mmNakyy = mmConf && mmConf.tila === "pelattava" && nakyyEtusivulla(mmConf, today.iso) && mmConf.href ? mmConf : null;
+  /* Kolmannen paikan viikkokierto 17.12.2026 alkaen (Heikki 14.12.2026): Kelikamera tiistaisin ja torstaisin oikealla
+     kamerakuvalla, muina päivinä Mikä maa? ja reittipelit (lib/paivanPaikka.ts). Ilman sisältöä paikalla on Mikä maa?. */
+  const paikanPaiva = opts.kkPaiva ?? today.iso;
+  const paikanPeli = paivanPaikka(paikanPaiva);
+  const kelikamera = paikanPeli === "kelikamera" ? await kelikameraNosto(paikanPaiva, !!opts.kkPaiva) : null;
+  const reittipeli = reittiNosto(paikanPeli, paikanPaiva);
   /* Banneri (CD 1a, 8.11.): päivän vihje 1 otsikkona; ilman vihjettä (kanta ei vastaa) banneri ilman otsikkoa. */
-  const mikaMaa = mmNakyy ? { href: mmNakyy.href, vihje: (await maaKierros(today.iso, null))?.vihjeet[0] ?? null } : null;
+  const mikaMaa = mmNakyy && !kelikamera && !reittipeli ? { href: mmNakyy.href, vihje: (await maaKierros(today.iso, null))?.vihjeet[0] ?? null } : null;
 
   /* ── 6a Laura ja Mikko: valinta ── lasketaan ennen Tiesitkö?-poolia, jotta päivän juontajavisat eivät toistu koukkuina
      (6.12.2026). Kausinostot (lib/juontajaSuositukset.ts) päiväsiemenellä, eli pari vaihtuu päivittäin. Ilman voimassa
@@ -295,7 +305,7 @@ export async function haeEtusivu(opts: {
     const { data } = ids.length
       ? await sb.from("questions").select("quiz_id, question_text, answers, sort_order").in("quiz_id", ids).order("sort_order")
       : { data: [] };
-    for (const q of (data ?? []) as Array<{ quiz_id: string; question_text: string; answers: Array<{ text: string; is_correct?: boolean }> | null }>) {
+    for (const q of (data ?? []) as unknown as Array<{ quiz_id: string; question_text: string; answers: Array<{ text: string; is_correct?: boolean }> | null }>) {
       if (koukut.has(q.quiz_id)) continue;
       const t = q.question_text?.trim() ?? "";
       const oikea = (q.answers ?? []).find((a) => a.is_correct)?.text?.trim().toLowerCase();
@@ -332,6 +342,8 @@ export async function haeEtusivu(opts: {
       pvm: { pitka: `${VIIKONPAIVAT[vp]} ${today.pv}.${today.kk}.`, lyhyt: `${VP_LYHYT[vp]} ${today.pv}.${today.kk}.` },
       visa: visaKuvalla,
       mikaMaa,
+      kelikamera,
+      reittipeli,
       sankari,
     },
     tiesitko,

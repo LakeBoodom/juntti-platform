@@ -52,6 +52,15 @@ Aja skill `verify` (`.claude/skills/verify/`) ennen jokaista committia ja ennen 
 valmiiksi. Tarkistuksia ajetaan enintään kolme korjauskierrosta, sitten asia viedään Heikille.
 Commit-viestiin tulee leima `Verifioitu: …` (myös `Verifioitu: ei`).
 
+## DESIGN_SYSTEM.md ajan tasalla (Heikki 16.12.2026)
+
+Jokainen merkittävä käyttöliittymäuudistus päivittää `apps/tietoniekka/DESIGN_SYSTEM.md`:n **samassa haarassa**.
+Merkittävä = uusi tai muuttunut jaettu komponentti, pelimuoto tai hubi, näkymän rakenne tai järjestys, navigaatio
+(paluu, hubit) tai CD-paketin toteutus. Ei koske tekstikorjauksia, yksittäisiä bugikorjauksia eikä pelkkää dataa.
+Vanhentunut kohta korjataan tai poistetaan. Jos CLAUDE.md:n sääntö ja DESIGN_SYSTEM.md sanovat samasta asiasta eri
+asiaa, korjataan molemmat samassa commitissa; CLAUDE.md:ssä tiivistelmä, DESIGN_SYSTEM.md:ssä yksityiskohdat.
+Verify-skill tarkistaa tämän ennen committia.
+
 ## Julkaisulista uudelle kokoelmalle tai pelimuodolle (Heikki 11.12.2026)
 
 Kun Tietoniekkaan tulee **uusi kokoelma, pelimuoto, hubi, kokoelman alasivu tai pelin uusi aihe**,
@@ -237,6 +246,11 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    korttia: merkki (pelin luku datasta tai vakioista, esim. 6 yritystä, tai SVG-kuvake, ei emoji) + otsikko + 1–2 lausetta.
    Lisätiedot (pelin tausta, lähteet) suljettuina `HubOhjeet`-osiona korttien alla. Tavallinen tietovisa ilman ohjeita.
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1).
+7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
+   korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
+8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
+   `koti`), kun sellainen on: Tupla tai kuitti, Megavisat, Karttapelit, Järjestä, Kumpi?, Aikamatka. Poikkeukset
+   (kokoelman oma peli, henkilösivulta aloitettu peli, tavallinen tietovisa) ja lista: `DESIGN_SYSTEM.md` → Pelikehys.
 
 
 ## PELINÄKYMÄSÄÄNNÖT — CD-paketit, syöte ja tulos (Heikki 8.–9.11.2026)
@@ -246,9 +260,9 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
 
 1. **CD-paketin vastaanotto:** ennen toteutusta korjataan aina nämä, ja poikkeamat kerrotaan
    Heikille lauseella kustakin.
-   - CD:n oma jakolaatikko → jaettu `Jakoalue` (`components/tn20/jako/Jakoalue.tsx`, tumma iho
-     `data-iho`). Jakotekstit `lib/korttinimi.ts`:stä. Jakoalueen otsikko vain ruudunlukijalle;
-     mobiilissa "Jaa WhatsAppissa" + "Jaa linkkinä", Facebook ja Kopioi vain hiirellä.
+   - CD:n oma jakolaatikko → hillitty "Jaa peli" -painike ja jaettu `JakoIkkuna`
+     (`components/tn20/jako/JakoIkkuna.tsx`, Heikki 17.12.2026). Tulos vain, kun pelaaja valitsee
+     "Lisää oma tulokseni". Vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
    - Aputekstit, vinkit, "Tiesitkö?"-faktat ja alaotsikot pois.
    - Fonttikoot kalibroidaan mittaamalla (KORTTISÄÄNTÖ). Lime vain ensisijaiseen CTA:han.
    - "Harjoittele" → "Arvo uusi …". Karttasiluetti aina pohjoinen ylöspäin, ei kiertoa.
@@ -264,7 +278,11 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    yläpuolelle jokaisen yrityksen jälkeen. Viimeisellä yrityksellä "Voit yrittää vielä uudelleen."
 5. **Tulosnäkymän järjestys:** tulos ("Sait oikein 3. yrityksellä", aina "yrityksellä") →
    vastauskortti ja jako → pelaajan yritykset → tämän pelin omat linkit → vasta lopuksi muut
-   pelimuodot (`SeuraavaPeli`).
+   pelimuodot (`SeuraavaPeli`). Koskee kaikkia pelejä, myös Megavisaa (Heikki 16.12.2026; megan
+   läpikäynti saa olla heti tuloksen alla). Järjestys ei ole hierarkia: omat linkit ovat toissijaisia
+   tekstilinkkejä. **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026):
+   lime-nappi vie saman pelin seuraavaan kierrokseen (tietovisan 1.2:ssa seuraavan visan kysymys), jako on
+   hillitty Jaa peli -painike. Tarkemmin `DESIGN_SYSTEM.md` → Pelikehys.
 6. **Etäisyydet** maiden välillä pääkaupungista pääkaupunkiin, ei keskipisteistä.
 7. **Sudenkuopat:** `overflow: clip` eikä `hidden`, kun vain leikataan koriste (hidden puristaa
    flex/grid-lapsen). KORTTISÄÄNTÖ-mittaus tekstisolmuista (TreeWalker + Range).

@@ -49,6 +49,11 @@ export type Kuvalahde = {
 const CC = (t: string) => `https://creativecommons.org/licenses/${t}/`;
 
 export const KUVALAHTEET: Kuvalahde[] = [
+  /* Kelikamera (CC-brief 11.12.2026): päivän kuva Fintrafficin kelikamerasta, oma kopio Storagessa (ei hotlinkkiä).
+     Lisenssiehtojen vuoksi merkintä näkyy myös pelissä kuvan alla (brief). */
+  { slug: "kelikamera", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin päivittäin vaihtuvat tiekameroiden kuvat", tiedosto: "Fintraffic, kelikamerat", tekija: "Fintraffic / digitraffic.fi", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), muokkaus: "yläreunan kameranimi rajattu pois, kuvaan jääneet paikannimet pikselöity, koko muutettu", lahdeUrl: "https://www.digitraffic.fi/tieliikenne/" },
+  /* Kelikamera 1.5 (Heikki 16.12.2026): tulosnäkymän Suomen kartta, Natural Earth -aineistosta (public domain). */
+  { slug: "20/kelikamera/suomi-kartta", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin tulosnäkymän Suomen kartta", tiedosto: "Natural Earth 1:10m (valtiot ja järvet)", tekija: "Natural Earth", lisenssi: "Public domain", lisenssiUrl: "", muokkaus: "Suomi ja naapurimaat rajattu, värit muutettu", lahdeUrl: "https://www.naturalearthdata.com/" },
   /* Järjestä: Maakunnat (Heikki 2.11.2026): vaakunoiden omat kopiot public/20/jarjesta/vaakunat/. */
   { slug: "vaakunat/ahvenanmaa", kokoelma: "ikajarjestys", kuvaus: "Ahvenanmaa, maakunnan vaakuna", tiedosto: "Coat of arms of Åland 3.svg", tekija: "Ålands landskapsregering", lisenssi: "Public domain", lisenssiUrl: "" },
   { slug: "vaakunat/etela-karjala", kokoelma: "ikajarjestys", kuvaus: "Etelä-Karjala, maakunnan vaakuna", tiedosto: "Etelä-Karjala.vaakuna.svg", tekija: "Etelä-Karjalan liitto", lisenssi: "Public domain", lisenssiUrl: "" },
@@ -454,6 +459,7 @@ export const KUVALAHTEET: Kuvalahde[] = [
   // Elokuvat-kokoelma (Heikki 22.11.2026): AI-kuvat oikeiksi valokuviksi; sama tiedosto kortissa ja visan pääkuvana.
   { slug: "casablanca-elokuva", kokoelma: "elokuvat", kuvaus: "Humphrey Bogart ja Ingrid Bergman, Casablancan promokuva", tiedosto: "Humphrey Bogart Ingrid Bergman Casablanca Promo Still.jpg", tekija: "Warner Bros.", lisenssi: "Public domain", lisenssiUrl: "", vuosi: "1942" },
   { slug: "james-bond-elokuvat", kokoelma: "elokuvat", kuvaus: "Sean Connery Amstelin rannalla Amsterdamissa Timantit ovat ikuisia -elokuvan kuvauksissa", tiedosto: "Sean Connery as James Bond (1971).jpg", tekija: "Rob Mieremet / Anefo, Nationaal Archief", lisenssi: "CC BY-SA 3.0 NL", lisenssiUrl: "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en", vuosi: "1971" },
+  { slug: "harry-potter-elokuvavisa", kokoelma: "elokuvat", kuvaus: "Jacobite-höyryjuna Glenfinnanin maasillalla, Tylypahkan pikajunan kuvauspaikalla Skotlannissa", tiedosto: "Jacobite on Glenfinnan Viaduct 1 20211024.jpg", tekija: "Daniel Kraft", lisenssi: "CC BY-SA 3.0", lisenssiUrl: "https://creativecommons.org/licenses/by-sa/3.0/deed.en", vuosi: "2021" },
   { slug: "jaapallo-pakkasen-pallopeli", kokoelma: "urheilulajit", kuvaus: "IFK Motala–Lidköpings AIK, jääpallo-ottelu Ruotsissa 2011", tiedosto: "Bandy players.jpg", tekija: "Anemone Nemorosa", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2011" },
   { slug: "porvoon-akilles", kokoelma: "urheilulajit", kuvaus: "Porvoon Akilles–Lappeenrannan Pallo, jääpallo-ottelu Porvoossa 1971", tiedosto: "Bandy match Akilles-LaPa in Porvoo 1971 (JOKABBL3B B05-2).tif", tekija: "Leif Wikström", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1971" },
   { slug: "ralli-jyvaskyla", kokoelma: "urheilulajit", kuvaus: "Jari-Matti Latvala, Neste Oil Rally Finland 2010, Muurame (Jyväskylän MM-ralli -visa, Heikki 13.11.2026)", tiedosto: "Neste Oil Rally 2010 - Jari-Matti Latvala in shakedown.jpg", tekija: "kallerna", lisenssi: "CC BY-SA 3.0", lisenssiUrl: CC("by-sa/3.0"), vuosi: "2010" },

@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
+import { kaudella } from "@/lib/kausi";
 import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
 import { haeJarjestysKierros, haeJarjestysKohteet } from "@/lib/jarjesta/kierros";
 import { IKA_PAKAT, haeIkaPakka, type IkaPakka } from "@/lib/jarjesta/hub";
@@ -47,6 +48,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   if (!p) return {};
   const url = pakkaHref(p);
   return {
+    ...(p.julkaistu && kaudella(p.kausi) ? {} : { robots: { index: false, follow: true } }),
     title: `${p.seoTitle} | Tietoniekka`,
     description: `${p.kuvaus} ${p.rajaus}`,
     alternates: { canonical: url },

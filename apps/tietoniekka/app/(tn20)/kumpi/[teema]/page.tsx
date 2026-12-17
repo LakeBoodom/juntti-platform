@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
+import { kaudella } from "@/lib/kausi";
 import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
 import KierrosSivu from "@/components/tn20/kumpi/KierrosSivu";
 
@@ -17,13 +18,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!t || !teemaNakyvissa(t)) return {};
   const polku = `/kumpi/${t.slug}`;
   return {
+    ...(t.julkaistu !== false && kaudella(t.kausi) ? {} : { robots: { index: false, follow: true } }),
     title: `Kumpi? ${t.nimi}`,
     description: `Kumpi? ${t.nimi}: kaksi vaihtoehtoa, vain toinen on oikein. Kymmenen kysymyksen kierros.`,
     alternates: { canonical: polku },
     ...jakoMeta({
       title: `Kumpi? ${t.nimi}`,
       description: "Kaksi vaihtoehtoa, vain toinen on oikein.",
-      url: jakoOsoite(polku, await searchParams, ["sarja", "oikein"]),
+      url: jakoOsoite(polku, await searchParams, ["sarja", "v", "oikein"]),
       kuva: "/og/sivu/kumpi", // oma Kumpi?-kortti tulee SVG-korttijärjestelmään; siihen asti oletuskuva
     }),
   };
@@ -33,5 +35,5 @@ export default async function KumpiTeemaSivu({ params, searchParams }: Props) {
   const t = teemaSlugilla((await params).teema);
   if (!t || !teemaNakyvissa(t)) notFound();
   const sp = await searchParams;
-  return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} valinta={sp.valinta} />;
+  return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} oikein={sp.oikein} versio={sp.v} valinta={sp.valinta} />;
 }

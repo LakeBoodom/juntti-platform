@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-const LAST_UPDATED = "10.12.2026";
+const LAST_UPDATED = "12.12.2026";
 
 export default function TietosuojaPage() {
   return (
@@ -77,7 +77,7 @@ export default function TietosuojaPage() {
 
         <Section title="1. Rekisterinpitäjä">
           <p>
-            <strong>Heikki Aura</strong>
+            Tietoniekkaa ylläpitää Heikki Aura.
             <br />
             Sähköposti tietosuoja-asioissa:{" "}
             <a
@@ -96,10 +96,12 @@ export default function TietosuojaPage() {
           </p>
           <ul style={listStyle}>
             <li>
-              <strong>Plausible Analytics</strong> — kerää anonyymejä
-              käyntitilastoja: sivun osoite, viittaava sivusto, maa
-              (kaupungin tarkkuudella), selain ja laitetyyppi. Plausible ei
-              käytä evästeitä eikä tallenna IP-osoitteita.
+              <strong>Vercel Web Analytics</strong> — kerää anonyymejä
+              käyntitilastoja: sivun osoite, viittaava sivusto, maa, selain,
+              käyttöjärjestelmä ja laitetyyppi. Palvelu ei käytä evästeitä.
+              Kävijä erotetaan tilastoissa tunnisteella, joka vaihtuu joka
+              päivä, joten samaa kävijää ei voi seurata päivästä toiseen eikä
+              sivustolta toiselle.
             </li>
             <li>
               <strong>Anonyymi pelitulos</strong> — kun pelaat visan,
@@ -112,8 +114,8 @@ export default function TietosuojaPage() {
             </li>
           </ul>
           <p>
-            Emme kerää nimeä, sähköpostia, puhelinnumeroa, IP-osoitetta
-            tai muita henkilötietoja. Sivustolla ei ole evästesuostumus-
+            Emme kerää nimeä, sähköpostia, puhelinnumeroa emmekä tallenna
+            IP-osoitteita. Sivustolla ei ole evästesuostumus-
             banneria, koska sivusto ei käytä seurantakeksejä.
           </p>
         </Section>
@@ -123,18 +125,16 @@ export default function TietosuojaPage() {
           <ul style={listStyle}>
             <li>
               <strong>Vercel Inc.</strong> (Yhdysvallat) — sivuston
-              tekninen hostaus. Käsittely perustuu EU:n hyväksymiin
-              vakiosopimuslausekkeisiin (SCC). Vercel ei käsittele sisältöä
-              johon liittyy henkilötietoja.
+              tekninen hostaus ja käyntitilastot (Vercel Web Analytics).
+              Kuten kaikki verkkopalvelimet, Vercel käsittelee sivua
+              ladattaessa kävijän IP-osoitetta sivun toimittamiseksi ja
+              palvelun suojaamiseksi. Siirrot Yhdysvaltoihin perustuvat EU:n
+              hyväksymiin vakiosopimuslausekkeisiin (SCC).
             </li>
             <li>
               <strong>Supabase</strong> — anonyymien pelitulosten
               tietokanta. Tietoniekan tiedot sijaitsevat EU:ssa (Tukholma,
               eu-north-1).
-            </li>
-            <li>
-              <strong>Plausible Insights OÜ</strong> (Viro, EU) —
-              käyntitilastot. Tiedot pysyvät EU:n alueella.
             </li>
           </ul>
           <p>
@@ -154,8 +154,7 @@ export default function TietosuojaPage() {
 
         <Section title="5. Sinun oikeutesi">
           <p>
-            Vaikka emme käsittele sinun henkilötietojasi, sinulla on
-            tietosuoja-asetuksen mukaiset oikeudet pyytää tietoja,
+            Sinulla on tietosuoja-asetuksen mukaiset oikeudet pyytää tietoja,
             korjauksia tai poistoja. Ota yhteyttä yllä olevaan
             sähköpostiin.
           </p>

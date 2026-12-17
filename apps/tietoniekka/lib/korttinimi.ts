@@ -9,7 +9,10 @@ export function lyhennettyNimi(title: string): string {
 
 export const korttinimi = (q: { korttinimi?: string | null; title: string }) => q.korttinimi?.trim() || lyhennettyNimi(q.title);
 
-/* JAKOTEKSTIT v4 (6.11.2026, Heikki): koko Tietoniekassa kolme jakotekstiä, jotka kuulostavat ihmisen kirjoittamilta.
+/* Karttapelit (Rajanaapurit, Kuntaliitos, Osavaltionaapurit, Junankuljettaja, Mikä maa?) käyttävät 17.12.2026 alkaen omia
+   tekstejään lib/karttapelijako.ts:stä (haaste vastaanottajalle, taivutettu reittiotsikko); v4 koskee muita pelejä.
+
+   JAKOTEKSTIT v4 (6.11.2026, Heikki): koko Tietoniekassa kolme jakotekstiä, jotka kuulostavat ihmisen kirjoittamilta.
    Pelin esittely, pelityyppi ja koukku ovat esikatselukortin tehtävä, eivät viestin. Säännöt: korttinimi alussa
    (ei taivutusta, ei "visa"-häntää), ei emojeita, huutomerkkejä, tasonimiä, "Pystytkö parempaan?"-kehotusta eikä
    sanaa Tietoniekka; ilman osoitetta enintään 120 merkkiä. Osoite lisätään omalle rivilleen (Jakoalue / jakoviesti). */
@@ -19,6 +22,9 @@ export const jaaPeliTeksti = (nimi: string) => `${nimi} – kokeile tätä:`;
 
 /** Jaa tulokseni: "Suomen majakat: sain 7/10 oikein. Kokeile itse:". Tuloslause pienellä alkukirjaimella. */
 export const tulosjakoteksti = (nimi: string, tuloslause: string) => `${nimi}: ${tuloslause}. Kokeile itse:`;
+
+/** Henkilöhaaste (pilotti 12.12.2026): "Teemu Selänne: sain henkilöhaasteessa 14/18 oikein. Kokeile itse:" */
+export const henkilohaasteTeksti = (nimi: string, oikein: number, kaikki: number) => tulosjakoteksti(nimi, `sain henkilöhaasteessa ${oikein}/${kaikki} oikein`);
 
 /** Vastahaaste lyhyillä tuloksilla ilman verbiä: "Minä 4/5, sinä 3/5. Uusi kierros?" */
 export const vastahaasteteksti = (oma: string, kaveri: string) => `Minä ${oma}, sinä ${kaveri}. Uusi kierros?`;

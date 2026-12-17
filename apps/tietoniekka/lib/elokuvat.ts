@@ -38,6 +38,7 @@ const IMG_SLUGS = new Set([
   "star-wars-tietovisa",
   "james-bond-elokuvat",
   "aki-kaurismaki-tunnetko-mestarisi",
+  "harry-potter-elokuvavisa",
 ]);
 
 export function elokuvatImg(slug: string | null | undefined): string | null {

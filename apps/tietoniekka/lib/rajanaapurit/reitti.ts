@@ -29,5 +29,8 @@ export const RN_MAANOSAT = moottori.valikko;
 export const maanosaTunnuksella = moottori.ryhmaTunnuksella;
 export const RN_LAHDE = moottori.lahde;
 export const reittiAlueista = moottori.reittiAlueista;
+/** Karttapelit 2.4: uusi reitti (maanosan sisällä, jos mahdollista) ja haastelinkin järjestys. */
+export const uusiReitti = moottori.arvoUusiReitti;
+export const jarjestaReitti = moottori.jarjestaReitti;
 export const PELATTAVIA = moottori.pelattavia;
 export const kuvakartta = moottori.kuvakartta;

@@ -14,12 +14,11 @@ import { helsinginPaiva } from "@/lib/aika";
 import { arvoReitti, reittiAlueista, KL_MAAKUNNAT, maakuntaTunnuksella } from "@/lib/kuntaliitos/reitti";
 import { sivunReitti, viikonAikavali } from "@/lib/reittipeli/viikonReitit";
 import ReittipeliClient from "@/components/tn20/reittipeli/ReittipeliClient";
-import { reittiJakokuva, reittiKorttinimi, reittiKoukku } from "@/lib/reittipeli/kuvat";
+import { haasteenAlueet, reittiJakokuva, reittiLinkki, uusiReittihaaste } from "@/lib/reittipeli/kuvat";
 import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
 import { redirect } from "next/navigation";
 import "./kuntaliitos.css";
-import "./reittihero.css";
 
 export const dynamic = "force-dynamic";
 
@@ -33,8 +32,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     // Reittiparametrit (?reitti=) ovat saman sivun muunnelmia
     alternates: { canonical: "/peli/kuntaliitos" },
     ...jakoMeta({
-      /* Esikatselukortti (v4 §4): "{Lähtö} → {Maali} – karttapeli" jaetulla reitillä, muuten pelin nimi. */
-      ...esikatselu({ nimi: reittiKorttinimi("kuntaliitos", sp) ?? "Kuntaliitos", muoto: "kuntaliitos", koukku: reittiKoukku("kuntaliitos", sp) }),
+      /* Jaettu reitti (Karttapelit 2.4 §7): otsikko haasteena, kuvaus mekaniikkana; muuten pelin nimi. */
+      ...(reittiLinkki("kuntaliitos", sp) ?? esikatselu({ nimi: "Kuntaliitos", muoto: "kuntaliitos" })),
       url: jakoOsoite("/peli/kuntaliitos", sp, ["maakunta", "reitti", "tulos", "y"]),
       kuva: reittiJakokuva("kuntaliitos", sp, "/og/sivu/kuntaliitos"),
     }),
@@ -47,12 +46,13 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function KuntaliitosSivu({ searchParams }: Props) {
   const sp = await searchParams;
-  // Seuraava peli -kortti "Arvo uusi reitti" (7d): siemen arvotaan palvelimella.
-  if (sp.reitti === "uusi") redirect(`/peli/kuntaliitos?reitti=${uusiReittiSiemen()}`);
+  const maakunta = maakuntaTunnuksella(typeof sp.maakunta === "string" ? sp.maakunta : null);
+  /* Arvo uusi reitti / oma alue (?reitti=uusi): palvelin arpoo reitin (alueen sisällä, jos mahdollista) ja ohjaa
+     haastelinkkiin, jossa reitti on itse tunnisteessa (lib/reittipeli/haaste.ts, Karttapelit 2.4). */
+  if (sp.reitti === "uusi") redirect(`/peli/kuntaliitos?${maakunta ? `maakunta=${maakunta.tunnus}&` : ""}reitti=${uusiReittihaaste("kuntaliitos", maakunta?.tunnus ?? null) ?? uusiReittiSiemen()}`);
   const pyydetty = typeof sp.reitti === "string" && SIEMEN.test(sp.reitti) ? sp.reitti : null;
   const paiva = helsinginPaiva();
-  const maakunta = maakuntaTunnuksella(typeof sp.maakunta === "string" ? sp.maakunta : null);
-  const valinta = sivunReitti("kuntaliitos", { paivaIso: paiva.iso, pyydetty, ryhma: maakunta?.nimi ?? null }, { arvo: arvoReitti, alueista: reittiAlueista });
+  const valinta = sivunReitti("kuntaliitos", { paivaIso: paiva.iso, pyydetty, ryhma: maakunta?.nimi ?? null }, { arvo: arvoReitti, alueista: reittiAlueista, haaste: (t) => haasteenAlueet("kuntaliitos", t) });
   const kaveri = pyydetty ? reittiKaveri(sp.tulos, sp.y) : null;
   return (
     <>
