@@ -13,6 +13,9 @@ import AaniBanneri from "@/components/tn20/aanivisa/AaniBanneri";
 import { haeAaniBanneri } from "@/lib/aanivisat/data";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { LUONTO } from "@/lib/kokoelmat/luonto";
+import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
+import { helsinginPaiva } from "@/lib/aika";
+import { LUONNON_KORTTIPELIT, luontopelit } from "@/lib/luontopelit";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -27,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LuontoLanding() {
-  const [d, aani] = await Promise.all([haeRunkoData(LUONTO), haeAaniBanneri()]);
+  const [d, aani, kortit] = await Promise.all([haeRunkoData(LUONTO), haeAaniBanneri(), luontopelit(helsinginPaiva().iso)]);
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   /* Äänivisa V4-pelibannerina (Heikki 20.10.2026). 27.10.2026: sama kuvitettu banneri kuin etusivulla
      (CD "TN Aanivisat – bannerit ja hero" 2a), ei enää vanhaa sonogrammikorttia. */
@@ -36,5 +39,13 @@ export default async function LuontoLanding() {
       <AaniBanneri b={aani} />
     </PeliBanneri>
   ) : undefined;
-  return <KokoelmaRunko d={d} tunnusosa={banneri} />;
+  /* Päivän kolme pelikorttia (Heikki 14.12.2026) Eläinten jälkeen; samat pelit eivät toistu alareunan pelirivissä. */
+  const pelikortit = kortit.length ? (
+    <section id="luontopelit" className="rk-osio" aria-labelledby="luontopelit-h" data-tn-entry="kokoelma:luonto:pelikortit">
+      <h2 id="luontopelit-h" className="rk-h2">Luontopelit</h2>
+      <PelimuotoKortit kortit={kortit} nimi="Luontopelit" />
+    </section>
+  ) : undefined;
+  const runko = { ...d, pelit: d.pelit.filter((p) => !LUONNON_KORTTIPELIT.has(p.slug)) };
+  return <KokoelmaRunko d={runko} tunnusosa={banneri} pelikortit={pelikortit} />;
 }

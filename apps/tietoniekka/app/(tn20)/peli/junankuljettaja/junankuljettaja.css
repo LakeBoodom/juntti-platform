@@ -89,7 +89,7 @@
 @container (min-width: 900px) {
   .tn20 .pk-tulos.jk-tulos {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "paa reitti" "jako reitti" "yr reitti" "arvo reitti" "muut muut" "linkit linkit";
+    grid-template-areas: "paa reitti" "jako reitti" "yr reitti" "arvo reitti" "linkit linkit" "muut muut"; /* omat linkit ennen muita pelimuotoja (Heikki 16.12.2026) */
     grid-template-rows: auto auto auto 1fr auto auto; gap: 28px 56px; max-width: 1168px; padding: 48px 24px 72px;
   }
   .tn20 .pk-tulos.jk-tulos > .jk-tulos-paa { grid-area: paa; }

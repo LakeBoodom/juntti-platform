@@ -92,14 +92,18 @@ export default function OmaJarjestysClient({
       : tulosjakoteksti(otsikko, `sain ${tulos.correctCount}/${tulos.totalCount} oikeille paikoille`),
   });
 
+  /* Pelinäkymä 1.5: aiheena sivu, jolta pakka avattiin (henkilö tai kokoelma); ei omaa kuvaa. */
+  const lauta = { aihe: takaisin.nimi, lause: `${otsikko}.`, ylin, alin };
+
   // Pelikehys K1 (20.10.2026): paluu henkilösivulle, jolta pakka avattiin.
   if (paljastettu) {
     return (
       <PeliKehys iho="tumma">
         <Pelipalkki iho="tumma" peli={PELI} koti={takaisin} pelissa paluuNuoli />
-        <main>
+        <main id="main">
           <RevealSequencer
             items={revealItems}
+            lauta={lauta}
             jatko={
               <RiviJatko
                 uusi={{ teksti: "Yritä uudelleen", onClick: uudelleen }}
@@ -121,9 +125,7 @@ export default function OmaJarjestysClient({
       <Pelipalkki iho="tumma" peli={PELI} koti={takaisin} pelissa paluuNuoli />
       <Korjausrivi
         kaveri={kaveri}
-        lause={`${otsikko}.`}
-        ylin={ylin}
-        alin={alin}
+        lauta={lauta}
         items={order}
         onReorder={setOrder}
         onTarkista={() => {

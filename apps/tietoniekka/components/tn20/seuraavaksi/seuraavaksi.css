@@ -64,6 +64,8 @@
 @keyframes sk-live { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .tn20 .sk-merkki--kuva { display: none; }
 .tn20 .sk-merkki--rivi { color: var(--sk-gold); }
+/* Pisin merkki "Kaksi totta, yksi tarua" ylitti 320 px:n palstan 2 px (mitattu 14.12.2026); .06em säästää 11 px. */
+@media (max-width: 359px) { .tn20 .sk-merkki--rivi { letter-spacing: .06em; } }
 
 .tn20 .sk-teksti { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 10px 12px; min-width: 0; }
 /* KORTTISÄÄNTÖ: Archivo 900 on staattinen (ei wdth-akselia) → koot mitattu ennen julkaisua (Range, 320–2450 + WebKit).
@@ -74,6 +76,10 @@
 }
 /* Kuvausrivi (peli) / syyrivi (Tänään): yksi lause, saa rivittyä; ei katkaista. */
 .tn20 .sk-syy { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--sk-soft); overflow-wrap: normal; word-break: normal; text-wrap: pretty; }
+/* Toimituksen valinta (Suositukset 1.2, 16.12.2026): toimituksen oma lause nimen alla, saa rivittyä kokonaan (ei katkaista,
+   ei leikata). Kortti kasvaa tekstin mittaiseksi; kuva venyy rivin korkeuteen. */
+.tn20 .sk-toimitus { font-size: 14px; font-weight: 600; line-height: 1.32; color: var(--sk-ink); overflow-wrap: normal; word-break: normal; text-wrap: pretty; }
+.tn20 .sk-kortti--teksti .sk-teksti { padding-top: 12px; padding-bottom: 12px; }
 .tn20 .sk-cta {
   display: none; margin-top: auto; align-items: center; gap: 4px; min-height: 28px;
   font-family: var(--tn-font-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .04em;

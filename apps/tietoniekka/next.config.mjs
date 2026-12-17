@@ -6,6 +6,7 @@ const nextConfig = {
      Kuvat (public/) haetaan 11.10.2026 alkaen HTTP:llä, jotta ~83 Mt kuvia ei kopioidu funktiopakettiin. */
   outputFileTracingIncludes: {
     "/og/[...polku]": ["./assets/og/**/*"],
+    "/og/kelikamera/[pvm]": ["./assets/og/archivo-condensed-900.ttf", "./assets/og/barlow-800.woff"],
   },
   images: {
     remotePatterns: [

@@ -82,8 +82,8 @@ export const NAV_MODES: NavMode[] = aakkosin([
   { href: "/peli/karttapelit", label: "Karttapelit", desc: "Järjestä maat, kunnat ja osavaltiot reitiksi naapurista naapuriin", color: "#4ADE80" },
   // Mikä maa? (Heikki 7.11.2026): päivän maa vihjeistä; rivi julkaistaan pelin mukana.
   { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
-  // Kelikamera (CC-brief 11.12.2026): tiekameran kuva tiistaisin ja torstaisin; rivi julkaistaan pelin mukana.
-  { href: "/peli/kelikamera", label: "Kelikamera", desc: "Arvaa paikka tiekameran kuvasta", color: "#E8A320" },
+  // Kelikamera ei ole valikossa (16.12.2026): karttapeli löytyy Karttapelit-hubista ja etusivun päivän paikasta
+  // (julkaisulista A1). Staattinen valikko näyttäisi sen myös ennen julkaisua 17.12.
   // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin; hubissa myös Eilen Suomessa ja säävisat.
   { href: SN_HUBI, label: SN_NIMI, desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
   // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
@@ -125,5 +125,7 @@ export const isGameRoute = (pathname: string) =>
   // sivuston palkki myös vieritti sivua sivuttain WebKitissä 768 → 390 px:n koonmuutoksessa).
   // Visapaketit (28.10.2026): "/visa" ilman kauttaviivaa osui myös /visapaketit-sivuihin, joilla navigaatio kuuluu
   // näkyä. Paketin televisionäkymä, tuloste ja juontajan näkymä ovat koko ruudun näkymiä ilman sivuston palkkia ja alatunnistetta.
-  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
+  // Aikamatka (Heikki 15.12.2026): vuoden ja vuosikymmenen sivu on pelikehys omalla pelipalkillaan; hubi /aikamatka on
+  // sivuston sivu. Ilman tätä pelinäkymässä näkyi kaksi yläpalkkia päällekkäin.
+  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
     /^\/visapaketti\/.+\/(ruutu|tulosta|vetaja)\/?$/.test(pathname));

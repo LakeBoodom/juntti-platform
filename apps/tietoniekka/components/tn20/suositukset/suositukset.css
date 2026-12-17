@@ -1,0 +1,122 @@
+/* SUOSITUKSET 1.2 (16.12.2026) — tulosnäkymä 1.2 (components/tn20/tulos/TulosNakyma12.tsx) ja pääsuositus
+   (components/tn20/suositukset/Suositukset.tsx). Tulos, ✓/✕-rivi ja täsmäsuositusten rivit tulevat valmiista tyyleistä
+   (tulosnakyma.css, seuraavaksi.css); tässä asettelu, pienet toiminnot ja pääkortti.
+   Asettelu: puhelimessa allekkain (tulos → toiminnot → pääsuositus → täsmäsuositukset); ≥ 1024 tulos ja pääsuositus
+   vierekkäin, täsmäsuositukset koko leveydeltä. Liike vain transform/opacity. Kosketuskohteet ≥ 44 px, teksti ≥ 13 px. */
+
+.tn20 .sks-tulos { max-width: 1120px; }
+.tn20 .sks-tulos-vasen, .tn20 .sks-tulos-oikea, .tn20 .sks-tulos-ala { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* tulosnakyma.css järjestää mobiilissa .tn-tulos-tulos- ja -vastaukset-lohkot (order 1–2); tässä lähdejärjestys pätee. */
+.tn20 .sks-tulos :is(.tn-tulos-tulos, .tn-tulos-vastaukset) { order: 0; }
+@media (min-width: 1024px) {
+  .tn20 .sks-tulos {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "vasen oikea" "ala ala";
+    column-gap: 32px; row-gap: 32px; align-items: start; padding-top: 28px;
+  }
+  .tn20 .sks-tulos-vasen { grid-area: vasen; }
+  .tn20 .sks-tulos-oikea { grid-area: oikea; }
+  .tn20 .sks-tulos-ala { grid-area: ala; }
+}
+
+/* Pitkä visa (> 15 kysymystä): onnistumiset lukuina, ei ruuturiviä. */
+.tn20 .sks-tiivis { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tn20 .sks-tiivis-luku { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 15px; font-weight: 900; }
+.tn20 .sks-tiivis-luku[data-tila="ok"] { background: #4ade80; color: #0b2414; }
+.tn20 .sks-tiivis-luku[data-tila="bad"] { background: #f87171; color: #2a0b0b; }
+.tn20 .sks-tiivis-luku[data-tila="ohi"] { background: #3a3120; color: var(--tt-soft); }
+
+/* Pienet toiminnot (toimeksianto Näkymä 2): ≥ 44 px, eivät kilpaile pääsuosituksen kanssa. */
+.tn20 .sks-toiminnot { display: flex; flex-wrap: wrap; gap: 8px; }
+.tn20 .sks-toiminto {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box;
+  border: 1px solid #3a3120; border-radius: 999px; background: transparent; color: var(--tt-ink); font: inherit; font-size: 15px; font-weight: 700;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.tn20 a.sks-toiminto, .tn20 a.sks-toiminto:hover { color: var(--tt-ink); }
+.tn20 .sks-toiminto:hover { border-color: #8e8676; }
+.tn20 .sks-toiminto:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+@media (max-width: 359px) { .tn20 .sks-toiminto { padding: 0 12px; font-size: 14px; } }
+
+/* ── Pääsuositus ── */
+.tn20 .sks-paa {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 16px; box-sizing: border-box;
+  border: 1px solid #3a3120; border-radius: 18px; background: #1f1b14; color: var(--tt-ink, #f5f0e6);
+}
+.tn20 .sks-paa:focus-within { border-color: #5a4e36; }
+/* SEURAAVA VISA -otsake (Heikki 16.12.2026): pieni kultainen versaali, nimi ja määrä sen alla, kysymys pääelementtinä. */
+.tn20 .sks-otsake { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #e8a320; line-height: 1.2; }
+.tn20 .sks-yla { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--tt-soft, #cfc7b6); overflow-wrap: normal; word-break: normal; }
+.tn20 .sks-yla-pituus { font-weight: 600; color: var(--tt-muted, #a79e8c); white-space: nowrap; }
+/* Kortin suurin teksti: seuraavan visan 1. kysymys. KORTTISÄÄNTÖ: Barlow 700, sanat eivät katkea; koko mitattu
+   320 px:n palstalla (sisäleveys 286 px; pisin kysymyssana ≤ 21 merkkiä → 22 px mahtuu). */
+.tn20 .sks-kysymys {
+  margin: 0; font-family: var(--tn-font, "Barlow"), "Barlow", sans-serif; font-weight: 700; font-size: 24px; line-height: 1.22;
+  letter-spacing: -.005em; color: var(--tt-ink, #f5f0e6); overflow-wrap: normal; word-break: normal; text-wrap: pretty;
+}
+@media (max-width: 359px) { .tn20 .sks-kysymys { font-size: 22px; } }
+@media (min-width: 1024px) { .tn20 .sks-kysymys { font-size: 28px; } }
+.tn20 .sks-ohje { margin: 0; font-size: 14px; font-weight: 700; color: #e8a320; }
+
+.tn20 .sks-vaihtoehdot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+/* Kaksi saraketta vain, kun kaikki vaihtoehdot ovat lyhyitä (≤ 18 merkkiä) ja leveyttä on ≥ 380 px: mitattu 320 px:ssä
+   "Tunturipöllö" ylitti sarakkeen 25 px:llä, 390 px:ssä pisin 18 merkin sana ("Etelä-Afrikasta") mahtuu. */
+@media (min-width: 380px) { .tn20 .sks-vaihtoehdot[data-lyhyet] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tn20 .sks-vaihtoehto {
+  display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; box-sizing: border-box; min-width: 0;
+  border: 1px solid #3a3120; border-radius: 12px; background: #17140d; color: var(--tt-ink, #f5f0e6);
+  font: inherit; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: left; cursor: pointer;
+  transition: transform var(--dur-fast, 120ms) var(--ease-standard, cubic-bezier(.4, 0, .2, 1));
+}
+@media (hover: hover) { .tn20 .sks-vaihtoehto:not(:disabled):hover { border-color: #8e8676; } }
+.tn20 .sks-vaihtoehto:not(:disabled):active { transform: scale(.98); }
+.tn20 .sks-vaihtoehto:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+.tn20 .sks-vaihtoehto:disabled { cursor: default; opacity: .55; }
+.tn20 .sks-vaihtoehto[data-valittu] { opacity: 1; border-color: #e8a320; box-shadow: inset 0 0 0 1px #e8a320; }
+.tn20 .sks-kirjain {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px;
+  background: #2c2517; color: var(--tt-soft, #cfc7b6); font-size: 13px; font-weight: 800;
+}
+.tn20 .sks-vastaus { min-width: 0; overflow-wrap: normal; word-break: normal; }
+@media (prefers-reduced-motion: reduce) { .tn20 .sks-vaihtoehto { transition: none; } .tn20 .sks-vaihtoehto:active { transform: none; } }
+
+/* Ilman sopivaa kysymystä: kuva, nimi ja lime-aloituspainike (UI-sääntö 5). */
+.tn20 .sks-paa-kuva { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #241f15; }
+.tn20 .sks-paa-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tn20 .sks-paa-nimi {
+  margin: 0; font-family: "Archivo", sans-serif; font-weight: 900; font-size: 24px; line-height: 1.02; text-transform: uppercase;
+  color: var(--tt-ink, #f5f0e6); text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+.tn20 .sks-aloita {
+  align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px;
+  font-family: var(--tn-font-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-size: 18px; font-weight: 800; letter-spacing: .04em; text-decoration: none;
+}
+.tn20 .sks-aloita:focus-visible { outline: 2px solid #f5f0e6; outline-offset: 3px; }
+
+/* Ei pääehdokasta: aiheen tai kaupungin valinta (sääntökirja §2.4). */
+.tn20 .sks-valinta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 12px 18px; box-sizing: border-box;
+  border: 1px solid #3a3120; border-radius: 18px; background: #1f1b14; color: var(--tt-ink, #f5f0e6); text-decoration: none;
+}
+.tn20 a.sks-valinta:hover { border-color: #8e8676; color: var(--tt-ink, #f5f0e6); }
+.tn20 .sks-valinta:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+.tn20 .sks-valinta-nimi { font-size: 18px; font-weight: 800; overflow-wrap: normal; word-break: normal; }
+.tn20 .sks-valinta-nuoli { flex: none; font-size: 20px; color: #e8a320; }
+.tn20 .sks-paa--valinta { padding: 0; border: 0; background: none; }
+
+/* Täsmäsuositukset: rivit eivät veny toimituskortin korkeuteen (kortin teksti saa rivittyä, muut pysyvät ennallaan). */
+.tn20 .sks-rivi { grid-auto-rows: auto; }
+@media (min-width: 768px) { .tn20 .sks-rivi { grid-auto-rows: 1fr; } }
+
+/* Vastausten tarkistuksen virhesuodatin (GameClient tarkastelu, vain pilottien tulosnäkymä 1.2). Painike ≥ 44 px, aria-pressed. */
+.tn20 .tng-suodatin-rivi { display: flex; padding: 0 18px; }
+.tn20 .tng-suodatin {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #3a3120; border-radius: 999px;
+  background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.tn20 .tng-suodatin[aria-pressed="true"] { border-color: #f87171; background: rgba(248, 113, 113, .14); }
+.tn20 .tng-suodatin:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+
+/* "Tarkista vastaukset" (Heikki 16.12.2026): teksti ei mahdu ruutujen viereen 320–390 px:ssä, joten se on oma rivinsä
+   ruutujen alla (ruudut pysyvät yhdellä rivillä 10 kysymyksellä). */
+.tn20 .sks-tulos .tn-tulos-vastaukset { flex-direction: column; align-items: stretch; gap: 10px; }
+.tn20 .sks-tulos .tn-tulos-vastaukset-yla { order: 2; }

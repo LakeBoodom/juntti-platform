@@ -3,7 +3,8 @@
 //   - tekstin ylivuoto (Range-pohjainen, KORTTISÄÄNTÖ) pk-*-teksteille, vaakavieritys
 //   - pääpainike (.pk-aloitus .pk-nappi) ja valinta näkyvät ilman vieritystä (alareuna ≤ 844)
 //   - paluulinkki kotikokoelmaan (.pk-paluu href) ja kosketuskohteet ≥ 44 px kehyksen osissa
-//   - Megavisan tulos: läpikäynti kiinni, kohteet ≥ 44 px, K4-järjestys, ei ylivuotoa
+//   - Megavisan tulos: läpikäynti kiinni, kohteet ≥ 44 px, K4 v2 -järjestys, ei ylivuotoa
+// Päivitetty 16.12.2026 nykyiseen sovellukseen (Pelinäkymät 1.5, hubit, reittipelien intro), ks. PELIT-listan kommentti.
 //   - Aloita-napin jälkeen pelinäkymän palkki: nimi ja tila mahtuvat, palkki 56 px, paluurivi piilossa mobiilissa
 // Käyttö (playwright erillisessä kansiossa, ks. korttisaanto-webkit.cjs):
 //   NODE_PATH=/tmp/wk/node_modules node apps/tietoniekka/scripts/pelikehys-tarkistus.cjs <perus-URL> [webkit|chromium]
@@ -12,19 +13,26 @@
 const pw = require("playwright");
 const BASE = process.argv[2];
 const MOOTTORI = process.argv[3] || "webkit";
-// Lautapelit (Kuntaliitos, Rajanaapurit, Vaalipiiriketju) alkavat suoraan laudalta ilman K2-aloitusta (Heikki 21.10.2026):
-// niistä tarkistetaan palkki, paluu, ylivuoto ja että pelilauta alkaa ensimmäisessä ruudussa.
-const LAUTA = new Set(["/peli/kuntaliitos", "/peli/rajanaapurit", "/peli/vaalipiiriketju"]);
+// Aloitustyypit:
+//   k2    = K2-aloitus (.pk-aloitus .pk-nappi): Tupla tai kuitti -aihe, Järjestä-pakat, Megavisat.
+//   intro = reittipelien oma hero (.rh-cta "Aloita", CD intro v0.2, 1.11.2026): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
+//   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju, Kelikamera 1.5 (16.12.2026); ei K2-aloitusta.
+// Paluu (K1) on pelimuodon hubiin, kun sellainen on (Heikki 16.12.2026): Järjestä, Karttapelit, Tupla tai kuitti, Megavisat.
+// /peli/tupla-tai-kuitti on hub-sivu (HUB-RUNKO 12.11.2026) eikä pelin aloitus → aiheen aloitus tarkistetaan SM-liigasta.
+// /peli/ikajarjestys ohjaa Järjestä-hubiin (31.10.2026) → henkilöpakka tarkistetaan suoraan.
 const PELIT = [
-  ["/peli/tupla-tai-kuitti", "/kokoelmat"],
-  ["/peli/tupla-tai-kuitti/sm-liiga", "/kokoelmat"],
-  ["/peli/kuntaliitos", "/kokoelma/kaupungit"],
-  ["/peli/rajanaapurit", "/kokoelma/matkakohteet"],
-  ["/peli/vaalipiiriketju", "/kokoelma/vaalit"],
-  ["/peli/ikajarjestys", "/kokoelma/tunnetut-henkilot"],
-  ["/peli/jarjesta/paaministerit-kesto", "/kokoelma/vaalit"],
-  ["/peli?mega=suuri-mega-50", "/kokoelmat"],
+  ["/peli/tupla-tai-kuitti/sm-liiga", "/peli/tupla-tai-kuitti", "k2"],
+  ["/peli/kuntaliitos", "/peli/karttapelit", "intro"],
+  ["/peli/rajanaapurit", "/peli/karttapelit", "intro"],
+  ["/peli/vaalipiiriketju", "/kokoelma/vaalit", "lauta"],
+  ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "k2"],
+  ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
+  ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
+  ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
 ];
+// Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna
+// myös mobiilissa (vpk-vain-levea), mobiilin lauta on .vpk-ruudukko.
+const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".rh-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15" };
 const LEVEYDET = [320, 375, 390, 430];
 const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaihtoehto,.pk-alarivi,.pk-ohje summary,.pk-valinta legend";
 (async () => {
@@ -32,7 +40,7 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
     ? await pw.chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" })
     : await pw.webkit.launch();
   let virheita = 0;
-  for (const [polku, koti] of PELIT) for (const w of LEVEYDET) {
+  for (const [polku, koti, tyyppi] of PELIT) for (const w of LEVEYDET) {
     const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, isMobile: MOOTTORI === "webkit", hasTouch: true });
     const p = await ctx.newPage();
     let r = null;
@@ -41,8 +49,9 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
     }
     await p.waitForTimeout(700);
     await p.evaluate(() => document.fonts.ready);
-    const lauta = LAUTA.has(polku);
-    const t = await p.evaluate(([TEKSTI, koti, lauta]) => {
+    const lauta = tyyppi === "lauta";
+    const t = await p.evaluate(([TEKSTI, koti, tyyppi, aloitus]) => {
+      const lauta = tyyppi === "lauta";
       const virheet = [];
       const blokki = (el) => { let x = el; while (x && getComputedStyle(x).display.startsWith("inline")) x = x.parentElement; return x; };
       document.querySelectorAll(TEKSTI).forEach((el) => {
@@ -57,27 +66,27 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
       });
       const hs = document.documentElement.scrollWidth - document.documentElement.clientWidth;
       if (hs > 0) virheet.push(`vaakavieritys ${hs}px`);
-      const nappi = document.querySelector(lauta ? ".kl-kortti, .kl-ketju li, .vpk-pino, .vpk-ketju" : ".pk-aloitus .pk-nappi");
+      const nappi = [...document.querySelectorAll(aloitus)].find((el) => el.getClientRects().length && el.getBoundingClientRect().height > 0);
       const ala = nappi ? Math.round((lauta ? nappi.getBoundingClientRect().top : nappi.getBoundingClientRect().bottom) + scrollY) : null;
       if (!nappi) virheet.push(lauta ? "ei pelilautaa" : "ei aloitusnappia");
       else if (ala > 844) virheet.push(`${lauta ? "lauta alkaa" : "nappi alareuna"} ${ala} > 844`);
-      if (lauta && document.querySelector(".pk-aloitus")) virheet.push("K2-aloitus näkyy lautapelissä");
+      if (tyyppi !== "k2" && document.querySelector(".pk-aloitus")) virheet.push(`K2-aloitus näkyy (${tyyppi})`);
       const valinta = document.querySelector(".pk-aloitus .pk-valinta");
       if (valinta && valinta.getBoundingClientRect().bottom + scrollY > 844) virheet.push("valinta ei mahdu");
       const paluu = document.querySelector(".pk-paluu");
       if (!paluu || paluu.getAttribute("href") !== koti) virheet.push(`paluu ${paluu && paluu.getAttribute("href")} ≠ ${koti}`);
-      document.querySelectorAll(".pk-palkki a,.pk-aloitus button,.pk-aloitus a.pk-nappi,.pk-vaihtoehto,.pk-ohje summary,.pk-valikko").forEach((el) => {
+      document.querySelectorAll(".pk-palkki a,.pk-aloitus button,.pk-aloitus a.pk-nappi,.pk-vaihtoehto,.pk-ohje summary,.pk-valikko,.rh-cta").forEach((el) => {
         const q = el.getBoundingClientRect(); if (!q.width) return;
         if (q.height < 43.5) virheet.push(`kohde ${Math.round(q.height)}px "${el.textContent.trim().slice(0, 20)}"`);
       });
       const h1 = document.querySelector(".pk-h1");
       return { virheet, ala, h1: h1 ? getComputedStyle(h1).fontSize : null };
-    }, [TEKSTI, koti, lauta]);
+    }, [TEKSTI, koti, tyyppi, ALOITUS[tyyppi]]);
     if (r.status() !== 200) t.virheet.push(`HTTP ${r.status()}`);
     // Pelinäkymä: Aloita → palkin teksti ja korkeus.
     // Megavisan pelinäkymä on tavallisen visan HUD (K3, ei pelipalkkia) → vain aloitus tarkistetaan.
-    if (t.ala && !polku.includes("mega=")) {
-      if (!lauta) await Promise.all([p.waitForLoadState("load").catch(() => {}), p.click(".pk-aloitus .pk-nappi")]);
+    if (t.ala != null && !polku.includes("mega=")) {
+      if (!lauta) await Promise.all([p.waitForLoadState("load").catch(() => {}), p.click(`${ALOITUS[tyyppi]} >> visible=true`)]);
       await p.waitForTimeout(2500);
       const peli = await p.evaluate(() => {
         const v = [];
@@ -110,10 +119,11 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
     const p = await ctx.newPage();
     p.on("dialog", (d) => d.accept());
     await p.goto(`${BASE}/peli?mega=maailman-kolkat-mega&aloita=1`, { waitUntil: "load", timeout: 60000 });
+    // Pelinäkymät 1.5 (15.12.2026, components/tn20/peli15): vaihtoehto .tg-vaihtoehto (lukittu = aria-disabled), jatko .tg-jatko.
     for (let i = 0; i < 80 && !(await p.$(".pk-tulos")); i++) {
-      const ans = await p.$(".tng-ans:not([disabled])");
+      const ans = await p.$('.tg-vaihtoehto:not([disabled]):not([aria-disabled="true"])');
       if (ans) { await ans.click().catch(() => {}); await p.waitForTimeout(250); }
-      const seur = await p.$(".tng-next");
+      const seur = await p.$(".tg-jatko");
       if (seur) { await seur.click().catch(() => {}); await p.waitForTimeout(250); }
     }
     const v = await p.evaluate(async (TEKSTI) => {
@@ -130,9 +140,13 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
         d.open = true; await new Promise((r) => setTimeout(r, 100));
         d.querySelectorAll(".tng-sum,.tng-ghost").forEach((el) => { if (el.getBoundingClientRect().height < 43.5) out.push(`ruutu ${Math.round(el.getBoundingClientRect().height)} px`); });
       }
-      const jarj = [...t.querySelectorAll(".pk-tulos-iso,.pk-lapikaynti,.pk-tulos-toiminnot .pk-nappi,.pk-haasta,.pk-seuraava")].map((e) => e.className.split(" ")[0]);
-      if (jarj.join(",") !== "pk-tulos-iso,pk-lapikaynti,pk-nappi,pk-haasta,pk-seuraava") out.push(`järjestys ${jarj.join(",")}`);
-      t.querySelectorAll(".pk-tulos-iso,.pk-tulos-ala,.pk-tulos-eyebrow,.pk-pelikortti-nimi,.pk-pelikortti-kuvaus,.tng-sumtext,.tng-sumlabel,.tng-ghost,.pk-lapikaynti summary").forEach((el) => {
+      // K4 (PeliTulos): tulos → läpikäynti → jako → pelin omat linkit → Pelaa seuraavaksi (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
+      const K4 = ["pk-tulos-tulos", "pk-lapikaynti", "pk-tulos-jako", "pk-tulos-linkit", "pk-seuraava"];
+      const jarj = [...t.querySelectorAll(K4.map((k) => "." + k).join(","))].map((e) => K4.find((k) => e.classList.contains(k)));
+      if (jarj.join(",") !== K4.join(",")) out.push(`järjestys ${jarj.join(",")}`);
+      if (!t.querySelector(".pk-tulos-linkit a, .pk-tulos-linkit button")) out.push("ei omia linkkejä");
+      t.querySelectorAll(".pk-tulos-linkit a, .pk-tulos-linkit button, .pk-pelikortti").forEach((el) => { const q = el.getBoundingClientRect(); if (q.width && q.height < 43.5) out.push(`kohde ${Math.round(q.height)} px "${el.textContent.trim().slice(0, 20)}"`); });
+      t.querySelectorAll(".pk-tulos-luku,.pk-tulos-taso,.pk-tulos-ala,.pk-pelikortti-nimi,.pk-pelikortti-kuvaus,.tng-sumtext,.tng-sumlabel,.tng-ghost,.pk-lapikaynti summary,.pk-tulos-linkit a,.pk-tulos-linkit button").forEach((el) => {
         const rg = document.createRange(); rg.selectNodeContents(el);
         let bl = el; while (getComputedStyle(bl).display.startsWith("inline")) bl = bl.parentElement;
         const q = bl.getBoundingClientRect();

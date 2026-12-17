@@ -25,7 +25,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
-import { TEEMAT } from "@/lib/tuplaTaiKuitti";
+import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import TuplaAloitus from "../TuplaAloitus";
 import { TUPLA_KORTIT, TuplaTausta } from "../ohjeet";
 import { getSupabase } from "@/lib/supabase";
@@ -147,13 +147,14 @@ function Tikapuut({ oikein, tila, napsahtaa }: { oikein: number; tila: LadTila; 
   );
 }
 
-/** K1 pelipalkki (pelikehys §4, 20.10.2026): paluu kokoelmiin; pelin aikana tila "Kysymys 4/10". */
+/** K1 pelipalkki (pelikehys §4, 20.10.2026): paluu Tupla tai kuitti -hubiin (Heikki 16.12.2026: pelimuodon oma hubi on
+    ensisijainen paluukohde); pelin aikana tila "Kysymys 4/10". */
 function Ylapalkki({ t, tila }: { t: TuplaTeema; tila?: string }) {
   return (
     <Pelipalkki
       peli={t.painos ? t.painos.nimi : "Tupla tai kuitti"}
       muunnelma={t.painos ? undefined : t.nimi}
-      koti={{ href: "/kokoelmat", nimi: "Kokoelmat" }}
+      koti={{ href: TUPLA_SIVU, nimi: "Tupla tai kuitti" }}
       tila={tila}
       pelissa={!!tila}
     />

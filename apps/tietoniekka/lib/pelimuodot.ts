@@ -76,6 +76,10 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Viikon kuvavisa (15 kuvaa, vaihtuu maanantaisin) — entinen "Tämän viikon visa" -kaista Kuvavisat-sivulla. */
   { slug: "kuvavisa-viikko", nimi: "Viikon kuvavisa", ikoni: "kuva", kuvaus: "15 kuvaa, uusi visa joka maanantai.", href: "/kuvavisa/viikko", tila: "pelattava", serves: ["kuvavisat"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
   { slug: "kuvavisat", nimi: "Kuvavisat", ikoni: "kuva", kuvaus: "Tunnista liput, vaakunat, eläimet ja maalaukset kuvasta.", href: "/kokoelma/kuvavisat", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/pelit/k/kuvavisat.webp" } },
+  /* Kaksi totta ja Kumpi? Luonto (Heikki 14.12.2026): Luonto-sivulla pelikortteina (lib/luontopelit.ts), täältä ehdotuksiin.
+     Ennen ääni- ja kuvavisoja, jotta luontopelien jälkeen ehdotetaan ensin eri pelimuotoa. */
+  { slug: "kaksi-totta-luonto", nimi: "Kaksi totta, yksi tarua: Luonto", ikoni: "kumpi", kuvaus: "Kolme väitettä luonnosta, yksi on tarua.", href: "/peli/kaksi-totta/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/luonto/k/naali-tunturien-salaperainen-kettu.webp" } },
+  { slug: "kumpi-luonto", nimi: "Kumpi? Luonto", ikoni: "kumpi", kuvaus: "Kumpi on suurempi, kumpi elää vanhemmaksi?", href: "/kumpi/luonto", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/kumpi/studio-800.webp" } },
   { slug: "aanivisat", nimi: "Äänivisa: Suomen linnut", ikoni: "aani", kuvaus: "Tunnista lintu laulusta.", href: "/aanivisa/suomen-linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/aanivisat.webp" } },
   /* Luonnon kuvavisat omina peleinään (runko vaihe 3, 20.10.2026: Luonto-sivun "Valitse pelimuoto" -kortit → V6). */
   { slug: "kuvavisa-linnut", nimi: "Kuvavisa: Suomen linnut", ikoni: "kuva", kuvaus: "Siivet, nokat ja höyhenpuvut lähikuvassa.", href: "/kuvavisa/linnut", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/pelit/k/kuvavisa-linnut.webp" } },
@@ -87,7 +91,7 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
   /* Kelikamera (CC-brief 11.12.2026): "Pelaa seuraavaksi" -ehdotuksiin julkaisupäivästä alkaen. */
-  { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Arvaa paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
+  { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Kelikamerapeli: tunnista paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
   /* Sääniekka (Heikki 14.12.2026): päivän sää kartalla; pääpeli sääpelien hubissa /saaniekka. */
   { slug: "saaniekka", nimi: SN_NIMI, ikoni: "kartta", kuvaus: "Arvaa kartalta, missä Suomessa oli kylmintä, tuulisinta tai lumisinta.", href: "/peli/saaniekka", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/saaniekka/kortti.webp" } },
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },

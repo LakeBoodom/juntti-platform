@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Vercelin "Ignored Build Step" kaikille monorepon projekteille.
+#
+#   exit 0 = Vercel OHITTAA julkaisun (ei muutoksia projektin poluissa)
+#   exit 1 = Vercel RAKENTAA
+#
+# Vertailukohta on projektin ja haaran EDELLINEN ONNISTUNUT julkaisu (VERCEL_GIT_PREVIOUS_SHA),
+# ei pelkkä edellinen commit (HEAD^). Näin useamman commitin push, jonka viimeinen commit on pelkkää
+# dokumentaatiota, rakennetaan silti, jos aiemmissa commiteissa oli sovellusmuutoksia (16.12.2026:
+# 73360ef + 980bbed → kaikki neljä tuotantojulkaisua ohitettiin).
+#
+# Epäselvässä tilanteessa rakennetaan aina: ei edellistä julkaisua (haaran ensimmäinen julkaisu),
+# edellinen SHA puuttuu kloonista eikä sitä saada haettua, sama commit rakennetaan uudelleen,
+# polku puuttuu tai git-komento epäonnistuu.
+#
+# Käyttö (Vercel ajaa komennon projektin juurikansiossa); polut annetaan repon juuresta:
+#   tietoniekka   (apps/tietoniekka): bash ../../scripts/vercel-ohita.sh apps/tietoniekka packages
+#   juntti        (apps/juntti):      bash ../../scripts/vercel-ohita.sh apps/juntti packages
+#   juntti-admin  (admin):            bash ../scripts/vercel-ohita.sh admin packages
+#   synttarit     (apps/synttarit):   bash ../../scripts/vercel-ohita.sh apps/synttarit
+# Juuren package.json ja package-lock.json lisätään aina (npm workspaces asennetaan juuresta).
+# synttarit ei käytä packages/-kansiota (16.12.2026); jos se alkaa käyttää, lisää polku packages.
+#
+# Paikallinen testi: VERCEL_GIT_PREVIOUS_SHA=<sha> bash scripts/vercel-ohita.sh apps/tietoniekka packages
+
+set -u
+
+rakenna() { echo "vercel-ohita: RAKENNETAAN – $1"; exit 1; }
+ohita() { echo "vercel-ohita: OHITETAAN – $1"; exit 0; }
+
+[ "$#" -ge 1 ] || rakenna "polkuja ei annettu"
+
+juuri=$(git rev-parse --show-toplevel 2>/dev/null) || rakenna "ei git-repoa"
+cd "$juuri" || rakenna "repon juureen ei päästy"
+
+for polku in "$@"; do
+  [ -e "$polku" ] || rakenna "polkua '$polku' ei ole repossa (kirjoitusvirhe?)"
+done
+
+nyt=$(git rev-parse --verify --quiet HEAD) || rakenna "HEAD puuttuu"
+edellinen=${VERCEL_GIT_PREVIOUS_SHA:-}
+
+[ -n "$edellinen" ] || rakenna "ei edellistä onnistunutta julkaisua tällä haaralla"
+
+lyhyt() { git rev-parse --short "$1" 2>/dev/null || printf '%.7s' "$1"; }
+
+# Vercel kloonaa matalana; vanha julkaisu voi puuttua. Yritetään hakea se, muuten rakennetaan.
+if ! git cat-file -e "${edellinen}^{commit}" 2>/dev/null; then
+  aikaraja=""
+  command -v timeout >/dev/null 2>&1 && aikaraja="timeout 60"
+  GIT_TERMINAL_PROMPT=0 $aikaraja git fetch --quiet --no-tags --depth=1 origin "$edellinen" >/dev/null 2>&1
+  git cat-file -e "${edellinen}^{commit}" 2>/dev/null \
+    || rakenna "edellinen julkaisu $(lyhyt "$edellinen") puuttuu kloonista eikä hakeminen onnistunut"
+fi
+
+[ "$(git rev-parse "${edellinen}^{commit}")" != "$nyt" ] \
+  || rakenna "sama commit kuin edellinen julkaisu (uudelleenjulkaisu)"
+
+polut=("$@" package.json package-lock.json)
+vali="$(lyhyt "$edellinen")..$(lyhyt "$nyt")"
+
+git diff --quiet "$edellinen" "$nyt" -- "${polut[@]}"
+tulos=$?
+
+case $tulos in
+  0) ohita "ei muutoksia väliltä $vali poluissa: ${polut[*]}" ;;
+  1)
+    echo "vercel-ohita: muuttuneet tiedostot ($vali):"
+    git diff --name-only "$edellinen" "$nyt" -- "${polut[@]}" | head -20 | sed 's/^/  /'
+    rakenna "muutoksia väliltä $vali"
+    ;;
+  *) rakenna "git diff epäonnistui (koodi $tulos)" ;;
+esac

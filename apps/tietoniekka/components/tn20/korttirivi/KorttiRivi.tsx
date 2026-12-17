@@ -24,6 +24,10 @@ export type RiviKortti = {
   rivi?: string | null;
   /** Kultainen korostus pelimuodon omille riveille (esim. Kumpi?:n Päivän peli ja Putki, Heikki 22.11.2026). */
   korostus?: boolean;
+  /** Toimituksen valinta (Suositukset 1.2): 1–2 käsin kirjoitettua virkettä, rivittyy vapaasti. */
+  teksti?: string | null;
+  /** Kehotteen teksti; oletus "Pelaa". */
+  cta?: string;
 };
 
 function RiviKuva({ k, eager }: { k: RiviKortti; eager?: boolean }) {
@@ -41,6 +45,7 @@ function RiviKuva({ k, eager }: { k: RiviKortti; eager?: boolean }) {
 
 /** Yksi rivi/kortti. `data` = mittauksen data-attribuutit (Seuraavaksi). */
 export function RiviLinkki({ k, data, eager }: { k: RiviKortti; data?: Record<string, string | undefined>; eager?: boolean }) {
+  const cta = k.cta ?? "Pelaa";
   const merkki = k.merkki ? (
     <>
       {k.live ? <i className="sk-live" aria-hidden="true" /> : null}
@@ -48,7 +53,7 @@ export function RiviLinkki({ k, data, eager }: { k: RiviKortti; data?: Record<st
     </>
   ) : null;
   return (
-    <a className="sk-kortti" href={k.href} data-korostus={k.korostus ? "" : undefined} {...data}>
+    <a className={k.teksti ? "sk-kortti sk-kortti--teksti" : "sk-kortti"} href={k.href} data-korostus={k.korostus ? "" : undefined} {...data}>
       <span className="sk-kuva" data-sovitus={k.sovitus}>
         {k.kuva ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -63,7 +68,8 @@ export function RiviLinkki({ k, data, eager }: { k: RiviKortti; data?: Record<st
         {merkki ? <span className="sk-merkki sk-merkki--rivi">{merkki}</span> : null}
         <span className="sk-nimi">{katko(k.nimi)}</span>
         {k.rivi ? <span className="sk-syy">{k.rivi}</span> : null}
-        <span className="sk-cta">Pelaa <span aria-hidden="true">→</span></span>
+        {k.teksti ? <span className="sk-toimitus">{k.teksti}</span> : null}
+        <span className="sk-cta">{cta} <span aria-hidden="true">→</span></span>
       </span>
     </a>
   );

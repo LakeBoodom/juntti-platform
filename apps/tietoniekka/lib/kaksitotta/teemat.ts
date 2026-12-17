@@ -7,6 +7,7 @@ import type { Kausi } from "@/lib/kausi";
 import type { KtData } from "./tyypit";
 import euroviisut from "./data/euroviisut.json";
 import joulu from "./data/joulu.json";
+import luonto from "./data/luonto.json";
 
 export const KT_NIMI = "Kaksi totta, yksi tarua";
 
@@ -48,6 +49,17 @@ export const KT_TEEMAT: KtTeema[] = [
     julkaistu: JOULUPELIT_JULKAISTU,
     kausi: JOULUKAUSI,
     auki: async () => JOULUPELIT_JULKAISTU || process.env.VERCEL_ENV !== "production",
+  },
+  /* Luonto (Cowork + Heikki 14.12.2026): 25 aihetta, eläimet, marjat, järvet ja ilmiöt. Jokainen lähde tarkistettu 14.12.2026,
+     eivätkä väitteet paljasta visojen vastauksia. */
+  {
+    slug: "luonto",
+    nimi: "Luonto",
+    data: luonto as KtData,
+    koti: { href: "/kokoelma/luonto", nimi: "Luonto", kokoelma: "luonto" },
+    pelimuoto: "kaksi-totta-luonto",
+    julkaistu: true,
+    auki: async () => true,
   },
 ];
 

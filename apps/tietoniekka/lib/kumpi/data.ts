@@ -151,6 +151,8 @@ export function rakennaKumpiData(r: {
       partitiivi: x.name_partitive ?? null,
       ryhma: x.group_key ?? null,
       tags: Array.isArray(x.tags) ? x.tags : [],
+      // Henkilön ala (fact_entities.domain: musiikki, urheilu, politiikka …): syntymävuosiparit saman alan sisältä.
+      ala: x.domain ?? null,
     });
   }
 
@@ -196,7 +198,7 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
   const [entities, defs, blocks, relaatiot, faktat, julkkikset, visat, kaupungit] = await Promise.all([
     kaikki((alku, loppu) =>
       sb.from("fact_entities")
-        .select("id, name, kind, group_key, tags, image_url, celebrity_id, lat, lon, name_partitive, fact_attributes(attr_key, scope, num_value, display_value, text_value, metric, volatility, next_review_at)")
+        .select("id, name, kind, group_key, domain, tags, image_url, celebrity_id, lat, lon, name_partitive, fact_attributes(attr_key, scope, num_value, display_value, text_value, metric, volatility, next_review_at)")
         .in("kind", KINDIT).in("status", tilat).order("id").range(alku, loppu)),
     (async () => {
       let q = sb.from("fact_attribute_defs").select("*").not("kumpi_kysymys", "is", null);

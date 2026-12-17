@@ -1,7 +1,7 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
 import { kaudella } from "@/lib/kausi";
 import { haeKumpiData } from "./data";
-import { NOSTO_KAAVA, teeKierros, teemanVisat, teePutki } from "./generate";
+import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teeVanhaKierros, teemanVisat, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
 import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import type { KumpiKysymys } from "./tyypit";
@@ -16,12 +16,21 @@ export function sarjaSiemen(teema: Teema, pyydetty: unknown): { siemen: string; 
   return { siemen: `${teema.slug}-${satunnainen}`, pyydetty: false };
 }
 
-export async function arvoKierros(teema: Teema, siemen: string): Promise<KumpiKysymys[] | null> {
+/** `kierros` = pelitapa kierros (Heikki 15.12.2026): sekoitussääntö, vaikeuskäyrä ja parisäännöt. Päivän Kumpi? arpoo
+ *  ilman niitä, jotta päivän kysymykset pysyvät samoina kuin ennen. `vanha` = haastelinkki ilman kierrosversiota (&v=2):
+ *  arvotaan kuten ennen monipuolistusta, jotta kaveri saa saman kierroksen kuin lähettäjä (teeVanhaKierros). */
+export async function arvoKierros(teema: Teema, siemen: string, kierros = true, vanha = false): Promise<KumpiKysymys[] | null> {
   const data = await haeKumpiData();
   if (!data) return null;
   const visa = siemen.match(VISA_SIEMEN)?.[1];
   const alkuVisa = visa ? teemanVisat(data, teema).find((v) => v.id.startsWith(visa)) : undefined;
-  const k = teeKierros(data, teema, siemen, siemen.startsWith(NOSTO_ETULIITE) ? NOSTO_KAAVA : undefined, alkuVisa);
+  const nosto = siemen.startsWith(NOSTO_ETULIITE);
+  if (vanha) {
+    const v = teeVanhaKierros(data, teema, siemen, nosto ? NOSTO_KAAVA : undefined, alkuVisa);
+    return v.length >= 10 ? v : null;
+  }
+  const kaava = kierros ? kierroksenKaava(siemen, nosto) : nosto ? NOSTO_KAAVA : undefined;
+  const k = teeKierros(data, teema, siemen, kaava, alkuVisa, kierros);
   return k.length >= 10 ? k : null;
 }
 
@@ -42,13 +51,14 @@ function selvaVoittaja(q: KumpiKysymys): boolean {
   return q.vaihtoehdot.some((v) => Number(v.arvo.match(/\d+/)?.[0] ?? 99) <= NOSTO_PARHAAT);
 }
 
-export async function nostoKysymys(teema: Teema, iso: string): Promise<{ siemen: string; q: KumpiKysymys } | null> {
+/** `sopii` = kortin oma ehto (esim. Luonto: vain kysymykset, joihin useimmilla on arvaus); jos mikään ei täytä sitä, ensimmäinen. */
+export async function nostoKysymys(teema: Teema, iso: string, sopii?: (q: KumpiKysymys) => boolean): Promise<{ siemen: string; q: KumpiKysymys } | null> {
   let vara: { siemen: string; q: KumpiKysymys } | null = null;
-  for (let n = 0; n < 12; n++) {
+  for (let n = 0; n < (sopii ? 60 : 12); n++) {
     const siemen = nostoSiemen(teema.slug, n ? `${iso}-${n}` : iso);
     const k = await arvoKierros(teema, siemen);
     if (!k) continue;
-    if (!selvaVoittaja(k[0])) return { siemen, q: k[0] };
+    if (!selvaVoittaja(k[0]) && (sopii?.(k[0]) ?? true)) return { siemen, q: k[0] };
     vara ??= { siemen, q: k[0] };
   }
   return vara;
@@ -64,7 +74,7 @@ export const paivanSiemen = (iso: string) => `paivan-${iso}`;
 
 export async function arvoPaivan(iso: string): Promise<KumpiKysymys[] | null> {
   const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
-  return t ? arvoKierros(t, paivanSiemen(iso)) : null;
+  return t ? arvoKierros(t, paivanSiemen(iso), false) : null;
 }
 
 /** Putken erä: sivu antaa ensimmäiset 40, loput haetaan rajapinnasta (/api/kumpi/putki) samalla siemenellä. */

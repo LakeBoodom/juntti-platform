@@ -29,7 +29,14 @@
 //
 // Raahauksen tekniikka: valittu kortti saa näkymättömäksi jäävän paikkavarauksen
 // normaalissa virtauksessa (jotta muut rivit asettuvat oikeaan kohtaan), ja
-// erillinen "aave" (position: fixed) seuraa sormea/hiirtä suoraan. Muiden
+// erillinen "aave" (position: absolute listan sisällä) seuraa sormea/hiirtä suoraan.
+//
+// PELINÄKYMÄT 1.5 -KORJAUS (Heikki 15.12.2026, iPhone + desktop): (1) aave oli position: fixed, mutta .tn20:llä on
+// container-type: inline-size, joka tekee siitä fixed-lasten kehyksen: vieritetyllä sivulla aave piirtyi sivuun
+// ja ylös. Nyt aave on absolute .tk-chainlistin sisällä ja sijainti lasketaan listan reunasta joka ruudussa.
+// (2) Liike- ja päästötapahtumat kuunneltiin vain korteista: kun React siirsi raahatun rivin DOMissa, pointer
+// capture katosi, ja sormen nosto rivien välissä tai listan ulkopuolella jätti raahauksen jumiin. Nyt
+// pointermove/up/cancel kuunnellaan ikkunasta koko eleen ajan. Muiden
 // rivien siirtymä animoidaan FLIP-tekniikalla (mittaa ennen/jälkeen, animoi
 // erotus) — state-muutoksen kesto 220ms, easing cubic-bezier(.2,.8,.2,1)
 // (design-speksin liikeajat).
@@ -105,7 +112,9 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     startY: number;
     startIndex: number;
     grabOffsetY: number;
+    /** Aaveen vasen reuna ja alkusijainti listan (.tk-chainlist) koordinaateissa. */
     left: number;
+    startTop: number;
     width: number;
     height: number;
     /** Raahaus on todella käynnissä (aave näkyvissä, rAF-silmukka pyörii). */
@@ -224,6 +233,7 @@ export function ReorderableChainList<T extends RankingCardPerson>({
       }
     }
     document.removeEventListener("touchmove", blockTouchScroll);
+    removeWindowListeners();
     dragRef.current = null;
     setDragId(null);
   }
@@ -260,8 +270,8 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     if (scrollDelta !== 0) window.scrollBy(0, scrollDelta);
 
     // Aaveen sijainti (fixed, seuraa sormea/hiirtä suoraan).
-    if (ghostRef.current) {
-      const top = ds.lastClientY - ds.grabOffsetY;
+    if (ghostRef.current && listRef.current) {
+      const top = ds.lastClientY - ds.grabOffsetY - listRef.current.getBoundingClientRect().top;
       ghostRef.current.style.transform = `translate3d(0, ${top}px, 0)`;
     }
 
@@ -302,6 +312,7 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     if (!row) return;
     // Aave on pelkkä kortti: numero jää riville (CD 3b).
     const rect = (row.querySelector(".tk-rcard-kortti") ?? row).getBoundingClientRect();
+    const listRect = listRef.current?.getBoundingClientRect();
     const captureEl = e.currentTarget as HTMLElement;
     try {
       captureEl.setPointerCapture(e.pointerId);
@@ -317,7 +328,8 @@ export function ReorderableChainList<T extends RankingCardPerson>({
       startY: e.clientY,
       startIndex: itemsRef.current.findIndex((p) => p.id === id),
       grabOffsetY: e.clientY - rect.top,
-      left: rect.left,
+      left: rect.left - (listRect?.left ?? 0),
+      startTop: rect.top - (listRect?.top ?? 0),
       width: rect.width,
       height: rect.height,
       active: false,
@@ -327,6 +339,7 @@ export function ReorderableChainList<T extends RankingCardPerson>({
       longPressId: null,
       captureEl,
     };
+    addWindowListeners();
     // Kosketus kortin rungosta: pitkä painallus aktivoi raahauksen, jotta lyhyt
     // pyyhkäisy jää selaimen vieritykseksi (touch-action: pan-y).
     if (!immediate && e.pointerType === "touch") {
@@ -334,7 +347,7 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     }
   }
 
-  function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
+  function handlePointerMove(e: PointerEvent) {
     const ds = dragRef.current;
     if (!ds || ds.pointerId !== e.pointerId || disabled) return;
     ds.lastClientY = e.clientY;
@@ -350,10 +363,10 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     }
   }
 
-  function handlePointerUp(e: React.PointerEvent<HTMLElement>, id: string) {
+  function handlePointerUp(e: PointerEvent) {
     const ds = dragRef.current;
     if (!ds || ds.pointerId !== e.pointerId) return;
-    e.stopPropagation();
+    const id = ds.id;
     const wasDrag = ds.active;
     const wasMove = ds.moved;
     endDrag();
@@ -362,17 +375,39 @@ export function ReorderableChainList<T extends RankingCardPerson>({
     }
   }
 
-  function handlePointerCancel(e: React.PointerEvent<HTMLElement>) {
+  function handlePointerCancel(e: PointerEvent) {
     const ds = dragRef.current;
     if (!ds || ds.pointerId !== e.pointerId) return;
     endDrag();
+  }
+
+  // Ikkunatason kuuntelijat (ks. tiedoston alun KORJAUS 2): vakaat funktiot, jotka kutsuvat aina tuoreimman
+  // renderöinnin käsittelijää. Kiinnitetään pointerdownissa ja irrotetaan endDragissa.
+  const latestRef = useRef({ move: handlePointerMove, up: handlePointerUp, cancel: handlePointerCancel });
+  latestRef.current = { move: handlePointerMove, up: handlePointerUp, cancel: handlePointerCancel };
+  const windowHandlers = useRef({
+    move: (e: PointerEvent) => latestRef.current.move(e),
+    up: (e: PointerEvent) => latestRef.current.up(e),
+    cancel: (e: PointerEvent) => latestRef.current.cancel(e),
+  }).current;
+  function addWindowListeners() {
+    window.addEventListener("pointermove", windowHandlers.move);
+    window.addEventListener("pointerup", windowHandlers.up);
+    window.addEventListener("pointercancel", windowHandlers.cancel);
+  }
+  function removeWindowListeners() {
+    window.removeEventListener("pointermove", windowHandlers.move);
+    window.removeEventListener("pointerup", windowHandlers.up);
+    window.removeEventListener("pointercancel", windowHandlers.cancel);
   }
 
   useEffect(
     () => () => {
       stopDragLoop();
       document.removeEventListener("touchmove", blockTouchScroll);
+      removeWindowListeners();
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 
@@ -399,9 +434,7 @@ export function ReorderableChainList<T extends RankingCardPerson>({
             className={isDragging ? "tk-rcard--ghost-source" : undefined}
             dragProps={{
               onPointerDown: (e) => handlePointerDown(e, person.id),
-              onPointerMove: handlePointerMove,
-              onPointerUp: (e) => handlePointerUp(e, person.id),
-              onPointerCancel: handlePointerCancel,
+              // Liike, nosto ja peruutus kuunnellaan ikkunasta (addWindowListeners).
               // Napautus käsitellään pointerupissa (handlePointerUp) — ilman tätä
               // sama napautus laukaisisi vielä kortin onClickin ja valinta
               // kumoutuisi heti (valitse → peru samalla napautuksella).
@@ -416,12 +449,6 @@ export function ReorderableChainList<T extends RankingCardPerson>({
                 e.stopPropagation();
                 handlePointerDown(e, person.id, true);
               },
-              onPointerMove: (e) => {
-                e.stopPropagation();
-                handlePointerMove(e);
-              },
-              onPointerUp: (e) => handlePointerUp(e, person.id),
-              onPointerCancel: handlePointerCancel,
               onClick: (e) => e.stopPropagation(),
               onKeyDown: (e) => handleKeyDown(e, person.id),
               disabled,
@@ -435,15 +462,16 @@ export function ReorderableChainList<T extends RankingCardPerson>({
           ref={ghostRef}
           className="tk-rcard-ghost"
           style={{
-            position: "fixed",
+            position: "absolute",
             top: 0,
             left: dragRef.current.left,
+            transform: `translate3d(0, ${dragRef.current.startTop}px, 0)`,
             width: dragRef.current.width,
             zIndex: 60,
             pointerEvents: "none",
           }}
         >
-          <RankingCard person={draggedItem} position={null} state="dragging" readOnly />
+          <RankingCard person={draggedItem} position={null} sija={draggedIndex + 1} state="dragging" readOnly />
         </div>
       )}
     </div>

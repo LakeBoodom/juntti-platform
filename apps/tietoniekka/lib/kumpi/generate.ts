@@ -245,8 +245,24 @@ export type Jakso = {
   attrMaara: Map<string, number>;
   henkiloMaara: Map<string, number>;
   luokkaMaara: Map<KiekkoLuokka, number>;
+  /** Kierroksen sekoitussääntö (vain pelitapa kierros, Heikki 15.12.2026): tyyppi ≤ 3, perhe ≤ 2 (Euroviisut ja
+   *  Liiga-ura ≤ 3), ei samaa tyyppiä peräkkäin, parisäännöt ja käänteisten tavoitemäärä. false = Päivän Kumpi? ja Putki
+   *  ennallaan (sama siemen → samat kysymykset kuin ennen). */
+  saannot: boolean;
+  perheMaara: Map<string, number>;
+  /** Kierroksen kohteiden nimet (Teema.kohdeKerran: sama kappale ei kahdesti). */
+  nimet: Set<string>;
+  /** Järvien ja jokien suomi/ulkomaat-sekaparit kierroksessa. */
+  sekaparit: number;
+  /** Käänteisten kysymysten tavoite ja tähänastinen määrä (vain kierros); null = vanha 50 %:n arvonta. */
+  kaanto: { tavoite: number; maara: number } | null;
+  /** Montako vertailukysymystä jaksossa on jo. */
+  n: number;
 };
-export const uusiJakso = (maxPerakkain = 2): Jakso => ({ edellinen: null, perakkain: 0, maxPerakkain, attrMaara: new Map(), henkiloMaara: new Map(), luokkaMaara: new Map() });
+export const uusiJakso = (maxPerakkain = 2, saannot = false, kaanteisia = 0): Jakso => ({
+  edellinen: null, perakkain: 0, maxPerakkain, attrMaara: new Map(), henkiloMaara: new Map(), luokkaMaara: new Map(),
+  saannot, perheMaara: new Map(), nimet: new Set(), sekaparit: 0, kaanto: saannot ? { tavoite: kaanteisia, maara: 0 } : null, n: 0,
+});
 
 export type Konteksti = {
   data: KumpiData;
@@ -289,7 +305,54 @@ export function teemanSpecit(ctx: Konteksti): Spec[] {
 const MAX_SAMA_ATTR = 2;
 const MAX_SAMA_HENKILO = 2;
 
-function henkiloVapaa(j: Jakso, e: KEnt) {
+/* ─── Kierroksen sekoitussääntö (Heikki 15.12.2026, "Kumpi? – kierrosten monipuolistus") ──────────────────────────
+   Pelilokien mukaan kierros junnasi yhdessä tai kahdessa kysymystyypissä (Musiikissa Spotify 12/16). Säännöt koskevat
+   vain pelitapaa kierros (Jakso.saannot): sama tyyppi ≤ 3, sama perhe ≤ 2 (Euroviisut ja Liiga-ura ≤ 3), ei samaa
+   tyyppiä peräkkäin. Kun teeman tyypit eivät riitä, täydennetään visakysymyksillä, sitten lähiteeman tyypeillä
+   (Teema.lahiteemat) ja vasta viimeisenä rajaa rikkovalla toistolla (teeJakso). */
+
+/** Kysymysperheet: lähes samaa kysyvät tyypit. Perheettömät tyypit ovat oma perheensä. */
+export const KYSYMYSPERHE: Record<string, string> = {
+  spotify_streams_global: "spotify", spotify_streams_fi: "spotify",
+  esc_year: "euroviisut", esc_win_year: "euroviisut", esc_final_place: "euroviisut",
+  liiga_games: "liiga_ura", liiga_goals: "liiga_ura", liiga_assists: "liiga_ura", liiga_points: "liiga_ura",
+};
+const PERHEEN_MAKSIMI: Record<string, number> = { euroviisut: 3, liiga_ura: 3 };
+const PERHEEN_OLETUSMAKSIMI = 2;
+const TYYPIN_MAKSIMI = 3;
+export const perheOf = (key: string) => KYSYMYSPERHE[key] ?? key;
+
+/** Perhe ei ole täynnä. Teemassa, jonka kaikki tyypit ovat samaa perhettä (Euroviisut), perheraja ei koske. */
+function perheVapaa(j: Jakso, specit: Spec[], s: Spec): boolean {
+  const f = KYSYMYSPERHE[s.key];
+  if (!f || specit.every((x) => perheOf(x.key) === f)) return true;
+  return (j.perheMaara.get(f) ?? 0) < (PERHEEN_MAKSIMI[f] ?? PERHEEN_OLETUSMAKSIMI);
+}
+
+/** Järvien ja jokien sekapari (toinen suomalainen, toinen ulkomainen): enintään 2 kierroksessa, ja silloinkin harvoin. */
+const MAX_SEKAPARIT = 2;
+const SEKAPARI_TODENNAKOISYYS = 0.15;
+const vesi = (e: KEnt) => e.kind === "lake" || e.kind === "river";
+const vesiSekapari = (a: KEnt, b: KEnt) => vesi(a) && vesi(b) && a.tags.includes("suomi") !== b.tags.includes("suomi");
+
+/** Ikäkysymyksen parit saman alan sisältä (Heikki 15.12.2026: muusikko–muusikko, urheilija–urheilija). Ala on
+ *  fact_entities.domain. fact_attribute_defs.max_domain_distance on vanhan Kumpi?:n (lib/duel.ts) kenttä: Kumpi? 2.0 ei
+ *  lue sitä, ja arvo 1 sallisi myös lähialat (muusikko–näyttelijä), joten ehto on tässä. */
+export const henkilonAla = (e: KEnt): string | null => e.ala ?? null;
+const SAMA_ALA_ATTR = new Set(["birth"]);
+
+/** Käänteisiä kysymyksiä 2–3 kierroksessa (ei ensimmäinen kysymys). */
+const KAANTO_TODENNAKOISYYS = 0.5;
+function kaannetaanko(ctx: Konteksti, j: Jakso): boolean {
+  const k = j.kaanto!;
+  if (j.n === 0 || k.maara >= k.tavoite) return false;
+  return ctx.rng() < KAANTO_TODENNAKOISYYS;
+}
+
+const nimiAvain = (e: KEnt) => e.nimi.trim().toLowerCase();
+
+function henkiloVapaa(ctx: Konteksti, j: Jakso, e: KEnt) {
+  if (ctx.teema.kohdeKerran && (j.henkiloMaara.has(e.ihminen) || j.nimet.has(nimiAvain(e)))) return false;
   return (j.henkiloMaara.get(e.ihminen) ?? 0) < MAX_SAMA_HENKILO;
 }
 
@@ -312,7 +375,7 @@ function samaAihe(a: KEnt, b: KEnt): boolean {
 /** Yrittää muodostaa yhden kysymyksen annetulla attribuutilla ja vaikeudella. */
 function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, jakso: Jakso): KumpiKysymys | null {
   const { rng } = ctx;
-  const p = pooli(ctx, s, def).filter((e) => henkiloVapaa(jakso, e));
+  const p = pooli(ctx, s, def).filter((e) => henkiloVapaa(ctx, jakso, e));
   if (p.length < 2) return null;
 
   if (s.key === SYNTYMA) return yritaSyntyma(ctx, s, def, tavoite, p);
@@ -326,6 +389,10 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
     for (const b of vastapuolet) {
       if (b.id === a.id || b.ihminen === a.ihminen) continue;
       if (samaAihe(a, b)) continue;
+      if (jakso.saannot) {
+        if (SAMA_ALA_ATTR.has(s.key) && a.ala && b.ala && a.ala !== b.ala) continue;
+        if (vesiSekapari(a, b) && (jakso.sekaparit >= MAX_SEKAPARIT || ctx.rng() >= SEKAPARI_TODENNAKOISYYS)) continue;
+      }
       const vb = arvo(b, s)!;
       if (va === vb) continue; // ei tasapelejä
       if (!mittaritSopivat(a.m[s.key], b.m[s.key])) continue;
@@ -340,7 +407,7 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
       if (tavoite && vaikeus !== tavoite) continue;
       const pk = pariAvain(s.avain, a, b);
       if (ctx.kaytetyt.has(pk) || ctx.blocks.has(pariAvain(s.key, a, b))) continue;
-      return rakenna(ctx, s, def, a, b, vaikeus, pk, "");
+      return rakenna(ctx, s, def, a, b, vaikeus, pk, "", jakso);
     }
   }
   return null;
@@ -363,7 +430,7 @@ function yritaSeura(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null,
         const pk = `${pariAvain(s.avain, w, l)}|${x}`;
         if (ctx.kaytetyt.has(pk) || ctx.blocks.has(pariAvain(s.key, w, l))) continue;
         const [a, b] = ctx.rng() < 0.5 ? [w, l] : [l, w];
-        return rakenna(ctx, s, def, a, b, vaikeus, pk, x);
+        return rakenna(ctx, s, def, a, b, vaikeus, pk, x, jakso);
       }
     }
   }
@@ -402,7 +469,7 @@ function syntymaRivi(ctx: Konteksti, e: KEnt): string {
   return ines ? `Syntynyt ${ines}` : "Syntynyt muualla";
 }
 
-function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: Vaikeus, pk: string, x: string): KumpiKysymys {
+function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: Vaikeus, pk: string, x: string, jakso?: Jakso): KumpiKysymys {
   const ines = s.key === SYNTYMA
     ? ctx.data.kaupunkiInessiivit[x] ?? x
     : x ? ctx.data.inessiivit[x] ?? x : s.seura ? ctx.data.inessiivit[s.seura] ?? s.seura : "";
@@ -431,8 +498,10 @@ function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: 
   }
 
   // Vastakkainen suunta puolessa kysymyksistä (Heikki 20.11.2026): "Kumpi on pienempi?" → oikea on pienempi.
-  // Faktalause pysyy luonnollisessa suunnassa (w = määrittelyn voittaja), koska pohjat on kirjoitettu niin.
-  const kaanteinen = def.mode === "numeric" && !!def.kaanteinen && ctx.rng() < 0.5;
+  // Kierroksessa 2–3 käänteistä (Heikki 15.12.2026, kaannetaanko). Faktalause pysyy luonnollisessa suunnassa
+  // (w = määrittelyn voittaja), koska pohjat on kirjoitettu niin.
+  const voiKaantaa = def.mode === "numeric" && !!def.kaanteinen;
+  const kaanteinen = jakso?.kaanto ? voiKaantaa && kaannetaanko(ctx, jakso) : voiKaantaa && ctx.rng() < 0.5;
   const oikeaA = kaanteinen ? !aVoittaa : aVoittaa;
 
   // Kysymyslause: paikkamerkit ensin, sitten seurakohtaisille seuran inessiivi ("… Tapparassa?").
@@ -478,6 +547,11 @@ function kirjaa(ctx: Konteksti, jakso: Jakso, q: KumpiKysymys, a: KEnt, b: KEnt)
   jakso.edellinen = q.attr;
   jakso.attrMaara.set(q.attr, (jakso.attrMaara.get(q.attr) ?? 0) + 1);
   for (const e of [a, b]) jakso.henkiloMaara.set(e.ihminen, (jakso.henkiloMaara.get(e.ihminen) ?? 0) + 1);
+  for (const e of [a, b]) jakso.nimet.add(nimiAvain(e));
+  jakso.perheMaara.set(perheOf(q.attr), (jakso.perheMaara.get(perheOf(q.attr)) ?? 0) + 1);
+  if (vesiSekapari(a, b)) jakso.sekaparit++;
+  if (q.kaanteinen && jakso.kaanto) jakso.kaanto.maara++;
+  jakso.n++;
   const luokka = KIEKKO_LUOKKA[q.attr];
   if (luokka) jakso.luokkaMaara.set(luokka, (jakso.luokkaMaara.get(luokka) ?? 0) + 1);
 }
@@ -486,11 +560,13 @@ function kirjaa(ctx: Konteksti, jakso: Jakso, q: KumpiKysymys, a: KEnt, b: KEnt)
  * Yksi kysymys tavoitevaikeudella. Monipuolisuus: sama attribuutti ≤ 2 ja sama henkilö ≤ 2 jaksossa, ikä ≤ 1,
  * jääkiekossa jakauma 3 tilasto + 3 ura + 2 saavutus + 2 tausta (pehmeä: jos luokasta ei synny kysymystä, otetaan muu).
  */
-export function teeKysymys(ctx: Konteksti, tavoite: Vaikeus, jakso: Jakso, specit = teemanSpecit(ctx)): KumpiKysymys | null {
+export function teeKysymys(ctx: Konteksti, tavoite: Vaikeus, jakso: Jakso, specit = teemanSpecit(ctx), tiukka = jakso.saannot): KumpiKysymys | null {
   const kiekko = onKiekko(ctx.teema);
   // Sama attribuutti ≤ 2 jaksossa ja ikä ≤ 1 koskevat monen attribuutin teemoja. Teemassa, jossa on vain 1–4
-  // attribuuttia (Järvet: pinta-ala), raja venyy niin, että kymmenen kysymyksen kierros on mahdollinen.
-  const maxAttr = Math.max(MAX_SAMA_ATTR, Math.ceil(KIERROS_KAAVA.length / Math.max(1, specit.length)));
+  // attribuuttia (Järvet: pinta-ala), raja venyy niin, että kymmenen kysymyksen kierros on mahdollinen. Kierroksen
+  // säännöissä (tiukka) raja on kuitenkin enintään 3; puuttuvat täydennetään teeJaksossa.
+  const venyva = Math.max(MAX_SAMA_ATTR, Math.ceil(KIERROS_KAAVA.length / Math.max(1, specit.length)));
+  const maxAttr = tiukka ? Math.min(TYYPIN_MAKSIMI, venyva) : venyva;
   const sallittu = (s: Spec) => {
     const n = jakso.attrMaara.get(s.key) ?? 0;
     if (n >= maxAttr) return false;
@@ -508,7 +584,18 @@ export function teeKysymys(ctx: Konteksti, tavoite: Vaikeus, jakso: Jakso, speci
   const ensisijaiset = kiekko ? vaihtelevat.filter(luokkaVapaa) : vaihtelevat;
 
   // Jääkiekossa luokka arvotaan ensin, jotta luokat painottuvat tasaisesti eivätkä attribuuttien määrän mukaan.
+  const tav = jakso.saannot ? ctx.teema.perheTavoite : undefined;
   const jarjesta = (xs: Spec[]): Spec[] => {
+    if (tav) {
+      // Tavoitejakauma (Musiikki): perheet, jotka eivät vielä ole tavoitteessaan, ensin; perhe arvotaan tasaisesti
+      // (ei tyyppien määrän mukaan: Euroviisuilla on kolme tyyppiä, kappaleen iällä yksi).
+      const alle = (s: Spec) => (jakso.perheMaara.get(perheOf(s.key)) ?? 0) < (tav[perheOf(s.key)] ?? 0);
+      const perheittain = (ys: Spec[]) => {
+        const perheet = painotettuJarjestys([...new Set(ys.map((s) => perheOf(s.key)))].map((f) => ({ f, paino: 1 })), ctx.rng).map((o) => o.f);
+        return perheet.flatMap((f) => painotettuJarjestys(ys.filter((s) => perheOf(s.key) === f).map((s) => ({ s, paino: 1 })), ctx.rng).map((o) => o.s));
+      };
+      return [...perheittain(xs.filter(alle)), ...perheittain(xs.filter((s) => !alle(s)))];
+    }
     if (!kiekko) return painotettuJarjestys(xs.map((s) => ({ s, paino: 1 })), ctx.rng).map((o) => o.s);
     const luokat = [...new Set(xs.map((s) => KIEKKO_LUOKKA[s.key] ?? "tilasto"))];
     const lj = painotettuJarjestys(luokat.map((l) => ({ l, paino: 1 })), ctx.rng).map((o) => o.l);
@@ -517,13 +604,36 @@ export function teeKysymys(ctx: Konteksti, tavoite: Vaikeus, jakso: Jakso, speci
     );
   };
 
-  const vaiheet: Array<{ xs: Spec[]; t: Vaikeus | null }> = [
-    { xs: ensisijaiset, t: tavoite },
-    { xs: vaihtelevat, t: tavoite },
-    { xs: ehdokkaat, t: tavoite },
-    { xs: ehdokkaat, t: tavoite === "vaikea" ? "keski" : tavoite === "helppo" ? "keski" : "helppo" },
-    { xs: ehdokkaat, t: null },
-  ];
+  const vaihto: Vaikeus = tavoite === "vaikea" ? "keski" : tavoite === "helppo" ? "keski" : "helppo";
+  // Tiukka (kierros): vain tyypit, jotka eivät riko tyyppi-, perhe- eikä peräkkäisyysrajaa. Jos mikään ei käy,
+  // null → teeJakso täydentää.
+  // Ensin tyypit alle teeman oman rajan (monen tyypin teemoissa 2), sitten alle kierroksen rajan 3.
+  const alleRajan = (s: Spec, raja: number) => {
+    const n = jakso.attrMaara.get(s.key) ?? 0;
+    return n < raja && !(s.key === "birth" && specit.length > 4 && n >= 1);
+  };
+  const tiukat = (raja: number) => tiukka
+    ? specit.filter((s) => alleRajan(s, raja) && s.key !== jakso.edellinen && perheVapaa(jakso, specit, s))
+    : [];
+  const t1 = tiukat(maxAttr);
+  const t2 = maxAttr < TYYPIN_MAKSIMI ? tiukat(TYYPIN_MAKSIMI).filter((s) => !t1.includes(s)) : [];
+  const vaiheet: Array<{ xs: Spec[]; t: Vaikeus | null }> = tiukka
+    ? [
+      { xs: kiekko ? t1.filter(luokkaVapaa) : t1, t: tavoite },
+      { xs: t1, t: tavoite },
+      { xs: t1, t: vaihto },
+      { xs: t2, t: tavoite },
+      { xs: t2, t: vaihto },
+      { xs: t1, t: null },
+      { xs: t2, t: null },
+    ]
+    : [
+      { xs: ensisijaiset, t: tavoite },
+      { xs: vaihtelevat, t: tavoite },
+      { xs: ehdokkaat, t: tavoite },
+      { xs: ehdokkaat, t: vaihto },
+      { xs: ehdokkaat, t: null },
+    ];
   for (const v of vaiheet) {
     for (const s of jarjesta(v.xs)) {
       const def = ctx.data.defs[s.key];
@@ -545,9 +655,45 @@ export const KIERROS_KAAVA: Vaikeus[] = ["helppo", "helppo", "helppo", "helppo",
  *  keskivaikea eikä itsestään selvä (Lordi vai Käärijä). Muuten sama jakauma kuin KIERROS_KAAVA: 4 helppoa, 4 keski, 2 vaikeaa. */
 export const NOSTO_KAAVA: Vaikeus[] = ["keski", "helppo", "helppo", "helppo", "helppo", "keski", "keski", "keski", "vaikea", "vaikea"];
 
-/** `alkuVisa` = kierros alkaa tästä visakysymyksestä (Juhlat-sivun kortin kysymys, Heikki 14.12.2026). */
-export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava: Vaikeus[] = KIERROS_KAAVA, alkuVisa?: KVisa): KumpiKysymys[] {
-  return teeJakso(uusiKierrosTila(data, teema, siemen), kaava, alkuVisa);
+/**
+ * Kierroksen vaikeuskäyrä (Heikki 15.12.2026): kysymykset 1–3 helppoja, 4–8 keskitasoa (puolessa kierroksista yksi niistä
+ * vaikea), 9 keskitaso ja 10 vaikea (viimeinen pari). Kokoelman bannerin kierroksessa (nosto) ensimmäinen on
+ * keskivaikea kuten NOSTO_KAAVAssa. Sama siemen → sama käyrä.
+ */
+export function kierroksenKaava(siemen: string, nosto = false): Vaikeus[] {
+  const rng = siemenRng(`${siemen}-kaava`);
+  const k: Vaikeus[] = ["helppo", "helppo", "helppo", "keski", "keski", "keski", "keski", "keski", "keski", "vaikea"];
+  if (rng() < 0.5) k[3 + Math.floor(rng() * 5)] = "vaikea";
+  if (nosto) k[0] = "keski";
+  return k;
+}
+
+/** `alkuVisa` = kierros alkaa tästä visakysymyksestä (Juhlat-sivun kortin kysymys, Heikki 14.12.2026).
+ *  `saannot` = pelitapa kierros: sekoitussääntö, vaikeuskäyrä (kierroksenKaava, jos kaavaa ei anneta) ja parisäännöt.
+ *  Päivän Kumpi? kutsuu ilman sääntöjä, jotta sen kysymykset pysyvät ennallaan. */
+export function teeKierros(data: KumpiData, teema: Teema, siemen: string, kaava?: Vaikeus[], alkuVisa?: KVisa, saannot = false): KumpiKysymys[] {
+  return teeJakso(uusiKierrosTila(data, teema, siemen, saannot), kaava ?? (saannot ? kierroksenKaava(siemen) : KIERROS_KAAVA), alkuVisa);
+}
+
+/* ─── Vanhat haastelinkit (Heikki 15.12.2026) ──────────────────────────────────────────────────────────────────────
+   Kierrosten monipuolistus (47cbda2, 15.12.2026) muutti, mitä samasta siemenestä arvotaan. Haastelinkki (?sarja=…&oikein=…)
+   arpoo kierroksen siemenestä uudelleen, joten ennen muutosta lähetetty linkki avasi eri kierroksen kuin lähettäjä pelasi.
+   Uudet haastelinkit kantavat version (&v=2). Ilman versiota oleva haastelinkki arvotaan vanhalla tavalla: ei sääntötilaa
+   eikä vaikeuskäyrää, ja Musiikin vanha pooli (kappaleet ja yhtyeet, Spotify ja perustamisvuosi; ei euroviisuja, ei
+   kohde-kerran-sääntöä). Tarkistus: scripts/kumpi-haastelinkit.ts vertaa vanhan koodin (47cbda2^) kierroksiin. */
+export const KIERROSVERSIO = "2";
+const VANHAT_TEEMAT: Record<string, Partial<Teema>> = {
+  musiikki: {
+    pooli: { tapa: "kind", kinds: ["song", "artist"], rajaus: (e) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
+    attrs: ["spotify_streams_fi", "spotify_streams_global", "band_founded"],
+    kohdeKerran: undefined,
+    perheTavoite: undefined,
+    lahiteemat: undefined,
+  },
+};
+export const vanhaTeema = (t: Teema): Teema => (VANHAT_TEEMAT[t.slug] ? { ...t, ...VANHAT_TEEMAT[t.slug] } : t);
+export function teeVanhaKierros(data: KumpiData, teema: Teema, siemen: string, kaava?: Vaikeus[], alkuVisa?: KVisa): KumpiKysymys[] {
+  return teeKierros(data, vanhaTeema(teema), siemen, kaava, alkuVisa, false);
 }
 
 /* ─── Kierroksen tila: perus- tai yhdistelmäteema + visakysymykset ─── */
@@ -559,9 +705,17 @@ export type KierrosTila = {
   visat: KVisa[];
   visaRng: Rng;
   visaKaytetyt: Set<string>;
+  /** Kierroksen säännöt (vain pelitapa kierros ja vain, jos teemassa on vähintään kaksi kysymystyyppiä). */
+  saannot: boolean;
+  /** Rytmin arvonta (käänteisten määrä); oma siemen, ettei muu arvonta muutu. */
+  rytmiRng: Rng;
+  /** Lähiteemojen kontekstit täydennykseen (luodaan tarvittaessa). */
+  lahi: Array<{ ctx: Konteksti; specit: Spec[] }> | null;
+  data: KumpiData;
+  siemen: string;
 };
 
-export function uusiKierrosTila(data: KumpiData, teema: Teema, siemen: string): KierrosTila {
+export function uusiKierrosTila(data: KumpiData, teema: Teema, siemen: string, saannot = false): KierrosTila {
   let perus: KierrosTila["perus"] = null;
   if (!teema.osat) {
     const ctx = uusiKonteksti(data, teema, siemen);
@@ -570,29 +724,57 @@ export function uusiKierrosTila(data: KumpiData, teema: Teema, siemen: string): 
   return {
     teema, perus, sek: teema.osat ? uusiSekoitus(data, teema, siemen) : null,
     visat: teemanVisat(data, teema), visaRng: siemenRng(`${siemen}-visa`), visaKaytetyt: new Set(),
+    saannot: saannot && (!!teema.osat || (perus?.specit.length ?? 0) >= 2),
+    rytmiRng: siemenRng(`${siemen}-rytmi`), lahi: null, data, siemen,
   };
+}
+
+/** Lähiteeman kysymys (sekoitussäännön täydennys 2). Kysymyksen teema on lähiteeman slug (kirjaus näyttää lähteen). */
+function teeLahiKysymys(tila: KierrosTila, tavoite: Vaikeus, jakso: Jakso): KumpiKysymys | null {
+  tila.lahi ??= (tila.teema.lahiteemat ?? []).flatMap(({ slug, attrs }) => {
+    const t = mikaTahansaTeema(slug);
+    if (!t || t.osat) return [];
+    const ctx = uusiKonteksti(tila.data, { ...t, attrs }, `${tila.siemen}-lahi-${slug}`);
+    const specit = teemanSpecit(ctx);
+    return specit.length ? [{ ctx, specit }] : [];
+  });
+  for (const l of tila.lahi) {
+    const q = teeKysymys(l.ctx, tavoite, jakso, l.specit, true);
+    if (q) return q;
+  }
+  return null;
 }
 
 /** Yksi kymmenen kysymyksen jakso (kierros). Visakysymyksiä enintään 3 (Heikki 20.11.2026) ennalta arvotuissa
  *  paikoissa; ensimmäinen kysymys on aina vertailu. Jos visakysymystä ei löydy, paikalle tulee vertailu. */
 export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA, alkuVisa?: KVisa): KumpiKysymys[] {
-  const jakso = uusiJakso(tila.sek ? 1 : 2);
+  const jakso = tila.saannot ? uusiJakso(1, true, 2 + (tila.rytmiRng() < 0.5 ? 1 : 0)) : uusiJakso(tila.sek ? 1 : 2);
   tila.sek?.ryhmaMaara.clear();
   const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id)).length;
   const paikat = visaPaikat(vapaat, tila.visaRng);
   const out: KumpiKysymys[] = [];
+  const visoja = () => out.filter((q) => q.attr === "visa").length;
   if (alkuVisa) {
     paikat.delete(Math.min(...paikat)); // enintään VISA_MAX myös silloin, kun ensimmäinen on visakysymys
     tila.visaKaytetyt.add(alkuVisa.id);
+    if (tila.saannot) visaNimet(alkuVisa).forEach((n) => jakso.nimet.add(n));
     out.push(visaKysymys(tila, alkuVisa));
   }
+  const vertailu = (t: Vaikeus, tiukka: boolean) =>
+    tila.sek ? teeSekoitusKysymys(tila.sek, t, jakso, tiukka) : tila.perus ? teeKysymys(tila.perus.ctx, t, jakso, tila.perus.specit, tiukka) : null;
   kaava.forEach((t, i) => {
     if (alkuVisa && i === 0) return;
-    if (paikat.has(i)) {
-      const v = teeVisaKysymys(tila, t);
+    if (paikat.has(i) && (!tila.saannot || visoja() < VISA_MAX)) {
+      const v = teeVisaKysymys(tila, t, jakso);
       if (v) { out.push(v); return; }
     }
-    const q = tila.sek ? teeSekoitusKysymys(tila.sek, t, jakso) : tila.perus ? teeKysymys(tila.perus.ctx, t, jakso, tila.perus.specit) : null;
+    let q = vertailu(t, tila.saannot);
+    if (!q && tila.saannot) {
+      // Täydennys (sekoitussääntö 4): teeman visakysymys → lähiteeman tyyppi → rajaa rikkova toisto.
+      q = visoja() < VISA_MAX ? teeVisaKysymys(tila, t, jakso) : null;
+      q ??= teeLahiKysymys(tila, t, jakso);
+      q ??= vertailu(t, false);
+    }
     if (q) out.push(q);
   });
   return out;
@@ -618,13 +800,19 @@ function visaPaikat(vapaat: number, rng: Rng): Set<number> {
   return new Set(alueet.map(([a, b]) => a + Math.floor(rng() * (b - a + 1))));
 }
 
-function teeVisaKysymys(tila: KierrosTila, tavoite: Vaikeus): KumpiKysymys | null {
-  const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id));
+const visaNimet = (v: KVisa) => [v.oikea, v.vaara].map((n) => n.trim().toLowerCase());
+
+/** Sääntötilassa (kierros) sama nimi ei toistu kierroksella: visaparin vaihtoehdot eivät saa olla jo käytettyjä
+ *  (esim. Dingo vääränä vaihtoehtona useassa parissa, Heikki 15.12.2026), ja niiden nimet kirjataan jaksoon. */
+function teeVisaKysymys(tila: KierrosTila, tavoite: Vaikeus, jakso?: Jakso): KumpiKysymys | null {
+  const rajaa = tila.saannot && jakso;
+  const vapaat = tila.visat.filter((v) => !tila.visaKaytetyt.has(v.id) && !(rajaa && visaNimet(v).some((n) => jakso.nimet.has(n))));
   if (!vapaat.length) return null;
   const sopivat = vapaat.filter((v) => v.vaikeus === tavoite);
   const lista = sopivat.length ? sopivat : vapaat;
   const v = lista[Math.floor(tila.visaRng() * lista.length)];
   tila.visaKaytetyt.add(v.id);
+  if (rajaa) visaNimet(v).forEach((n) => jakso.nimet.add(n));
   return visaKysymys(tila, v);
 }
 
@@ -718,7 +906,7 @@ export function uusiSekoitus(data: KumpiData, teema: Teema, siemen: string): Sek
  * tasaisesti. Jakso on yhteinen, joten attribuutti- ja henkilörajat pätevät koko kierrokseen, eikä sama
  * kysymystyyppi tule peräkkäin.
  */
-export function teeSekoitusKysymys(sek: Sekoitus, tavoite: Vaikeus, jakso: Jakso): KumpiKysymys | null {
+export function teeSekoitusKysymys(sek: Sekoitus, tavoite: Vaikeus, jakso: Jakso, tiukka = jakso.saannot): KumpiKysymys | null {
   const ryhmat = [...new Set(sek.osat.map((o) => o.ctx.teema.ryhma))];
   const monta = ryhmat.length > 1;
   const vapaa = (r: string) => !monta || (sek.ryhmaMaara.get(r) ?? 0) < (RYHMAN_MAKSIMI[r as Teema["ryhma"]] ?? RYHMAN_OLETUSMAKSIMI);
@@ -726,7 +914,7 @@ export function teeSekoitusKysymys(sek: Sekoitus, tavoite: Vaikeus, jakso: Jakso
   for (const r of ryhmaJarj) {
     const osat = painotettuJarjestys(sek.osat.filter((o) => o.ctx.teema.ryhma === r), sek.rng);
     for (const o of osat) {
-      const q = teeKysymys(o.ctx, tavoite, jakso, o.specit);
+      const q = teeKysymys(o.ctx, tavoite, jakso, o.specit, tiukka);
       if (q) {
         sek.ryhmaMaara.set(r, (sek.ryhmaMaara.get(r) ?? 0) + 1);
         return q;

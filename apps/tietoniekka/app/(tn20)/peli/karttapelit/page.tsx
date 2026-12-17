@@ -50,7 +50,7 @@ const KOROSTUS = "Luuletko tuntevasi kartan?";
 const INTRO = "Arvaa maa pelkkien vihjeiden perusteella tai rakenna reitti naapurista naapuriin – maailmalla, Suomen kunnissa ja Yhdysvaltain osavaltioissa. Kartta näyttää selvältä, kunnes pitää muistaa, kuka rajautuu kenenkin kanssa. Löydätkö perille?";
 /** Mikä maa? -rivin tietorivi = etusivun pelikortin rivi (sama teksti kaikkialla). */
 const MM_RIVI = ETUSIVUN_PELIMUODOT.find((p) => p.slug === "mika-maa")?.etusivu_rivi ?? null;
-const KK_RIVI = "Arvaa paikka tiekameran kuvasta";
+const KK_RIVI = "Kelikamerapeli: tunnista paikka tiekameran kuvasta";
 
 export default async function KarttapelitSivu() {
   const iso = helsinginPaiva().iso;
