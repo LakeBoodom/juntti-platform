@@ -24,7 +24,7 @@ import { ehdotukset } from "@/lib/vihjepeli/arvonta";
 import type { Suunta } from "@/lib/vihjepeli/tyypit";
 import { KARTTA_POHJA, KARTTA_VIEWBOX, karttaXY } from "@/lib/kelikamera/kartta";
 import {
-  KK_ALKUPISTEET, KK_JAKO_PERUS, KK_KOTI, KK_LAHDE, KK_NIMI, KK_OG_KUVAUS, KK_SAANTO, KK_SEO_OTSIKKO, KK_VIRHE, KK_YRITYKSET, SUUNTAAN,
+  KK_ALKUPISTEET, KK_JAKO_PERUS, KK_KOTI, KK_LAHDE, KK_NIMI, KK_OG_KUVAUS, KK_SAANTO, KK_SEO_OTSIKKO, KK_SIVU, KK_VIRHE, KK_YRITYKSET, SUUNTAAN,
   kierrosLinkki, kkPisteet, kkTuloslause,
   lueTila, onOikein, palaute, tallennaTila, tunnistaPaikka, uusiTila, vihjeet as vihjeetKierrokselle,
   type KkArkistoPaiva, type KkKierros, type KkLoppu, type KkPaikka, type KkTila, type KkVihjeId,
@@ -510,6 +510,8 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
           </div>
           <div className="pk-tulos kk-tulos16-ala">
             <nav className="pk-tulos-linkit" aria-label="Muut karttapelit">
+              {/* Jaettu vanha kierros: tie uusimpaan kameraan ennen kuin arkisto aukeaa (31.12.). */}
+              {k.vanha && <a href={esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU}>Uusin kelikamera</a>}
               <a href={KK_KOTI.href}>{KK_KOTI.linkki}</a>
             </nav>
             <KelikameraArkisto paivat={arkisto} iso={k.iso} />

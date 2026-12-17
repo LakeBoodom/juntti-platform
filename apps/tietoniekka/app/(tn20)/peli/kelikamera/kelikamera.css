@@ -166,7 +166,12 @@
 .tn20 .kk-tulos-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-heikko); }
 .tn20 .kk-seuraava { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-teksti); }
 .tn20 .kk-seuraava svg { flex: none; color: #e8a320; }
-.tn20 .kk-jatko-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; text-align: center; }
+/* Tietoniekan normaali CTA-typografia kuten .pk-nappi (Heikki 17.12.2026): Barlow Condensed 800, versaali. */
+.tn20 .kk-jatko-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; text-align: center; text-decoration: none;
+  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: .02em;
+}
+.tn20 .kk-jatko-cta:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 3px; }
 /* ── 1.6-tulos (Heikki 17.12.2026): yksi palsta mobiilissa (tulos → kartta ja tieto → kuva → kaupunkivisa), leveällä tulos
    ja jatko vasemmalla, kartta ja kuva oikealla. Jaa peli ja Näytä kaikki vihjeet hillittyinä ääriviivapainikkeina;
    lime vain kaupunkivisan CTA:lla. ── */
