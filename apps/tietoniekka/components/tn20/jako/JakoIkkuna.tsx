@@ -11,10 +11,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useJako, type Jakokanava } from "./Jakoalue";
 import "./jakoikkuna.css";
 
-/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; jo visaan päättyvä tai välimerkkiin päättyvä nimi sellaisenaan. */
+/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; nimi, jossa visa jo on sanana tai sanan lopussa
+ *  ("Joulupukin visa lapsille", "Joulun kuvavisa pienille"), tai välimerkkiin päättyvä nimi sellaisenaan. */
 export function jakoOtsikko(nimi: string): string {
   const n = nimi.trim();
-  if (/visa$/i.test(n) || /[?!.…]$/.test(n)) return n;
+  if (/visa(?=$|[\s,])/i.test(n) || /[?!.…]$/.test(n)) return n;
   return /\s/.test(n) ? `${n} -visa` : `${n}-visa`;
 }
 
@@ -46,6 +47,10 @@ export default function JakoIkkuna(p: {
   viesti?: { perus: string };
   /** Linkin esikatselukortti kuten WhatsApp sen näyttää: iso jakokuva, og:title ja og:description. */
   linkkikortti?: { otsikko: string; kuvaus: string };
+  /** false = ei "Lisää oma tulokseni" -kytkintä (pelit ilman pisteitä, esim. pienten lasten visa). Oletus true. */
+  tulosValinta?: boolean;
+  /** Vaalea arkki vaalealle pohjalle (lasten visat, Heikki 18.12.2026). Oletus tumma pelikehyksen iho. */
+  iho?: "tumma" | "vaalea";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [tulos, setTulos] = useState(false);
@@ -90,6 +95,7 @@ export default function JakoIkkuna(p: {
     <dialog
       ref={ref}
       className="tn-jakoikkuna"
+      data-iho={p.iho === "vaalea" ? "vaalea" : undefined}
       aria-labelledby="tn-jakoikkuna-h"
       onClose={p.sulje}
       onCancel={(e) => { e.preventDefault(); p.sulje(); }}
@@ -130,10 +136,12 @@ export default function JakoIkkuna(p: {
           )}
         </div>
 
-        <button type="button" role="switch" aria-checked={tulos} className="tn-ji-kytkin" onClick={() => { setTulos((t) => !t); setValittava(false); setIlmoitus(""); }}>
-          <span className="tn-ji-kytkin-teksti">Lisää oma tulokseni</span>
-          <span className="tn-ji-kytkin-pohja" aria-hidden="true"><span className="tn-ji-kytkin-nuppi" /></span>
-        </button>
+        {p.tulosValinta === false ? null : (
+          <button type="button" role="switch" aria-checked={tulos} className="tn-ji-kytkin" onClick={() => { setTulos((t) => !t); setValittava(false); setIlmoitus(""); }}>
+            <span className="tn-ji-kytkin-teksti">Lisää oma tulokseni</span>
+            <span className="tn-ji-kytkin-pohja" aria-hidden="true"><span className="tn-ji-kytkin-nuppi" /></span>
+          </button>
+        )}
 
         <div className="tn-ji-kanavat">
           <a
