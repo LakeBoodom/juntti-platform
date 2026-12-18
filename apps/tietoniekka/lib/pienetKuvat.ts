@@ -18,6 +18,7 @@ const PIENET = new Set<string>([
   "/20/lapset/hero-v8.webp",
   "/20/lapset/hero-v9.webp",
   "/20/lapset/hero-v11.webp",
+  "/20/lapset/hero-v12.webp",
   "/20/lapset/nosto-lasten-jouluvisat.webp",
   "/20/lapset/tulossa-lasten-kirjat.webp",
   "/20/lapset/tulossa-maailman-elaimet.webp",
