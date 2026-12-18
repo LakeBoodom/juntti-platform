@@ -1,0 +1,288 @@
+{
+ "testiaineisto": true,
+ "kuvaus": "TESTIAINEISTO: kaikki nimet, seurat, paikat ja tapahtumat ovat keksittyjä (Testiseura, Testikaupunki, .invalid-osoitteet). Ei väitteitä oikeista ihmisistä. Epäonnistuva ajo: jokainen mallikutsu aikakatkeaa (myös uusinta). Päivän rivien pitää jäädä ennalleen.",
+ "pvm": "2026-12-19",
+ "hakuja_elavana": 6,
+ "hakuvirhe": null,
+ "ehdokkaat": [
+  {
+   "id": "testi-e1-ottelu",
+   "nro": 1,
+   "otsikko": "Testiliigan kärkiottelu ratkesi jatkoajalla",
+   "luokka": "urheilu",
+   "kuvaus": "Testiliigan kärkiottelu pelattiin eilen; voittaja ratkesi jatkoajalla.",
+   "lahteet": [
+    {
+     "url": "https://tulokset.testi.invalid/testiliiga/ottelu/123",
+     "nimi": "Testiliigan tulospalvelu",
+     "ensisijainen": true,
+     "alkupera": "testiliiga-tulospalvelu-123",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Ottelun voitti Testiseura Aamurusko 3–2 jatkoajalla.",
+     "kohta": "Lopputulos 3–2 (ja.), voittaja Testiseura Aamurusko.",
+     "arvo": "Testiseura Aamurusko",
+     "kohde": "Testiliiga",
+     "tila": "toteutunut"
+    },
+    {
+     "url": "https://uutiset.testilehti.invalid/urheilu/karkiottelu",
+     "nimi": "Testilehti",
+     "ensisijainen": false,
+     "alkupera": "testilehti-oma-juttu-881",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Testilehden toimittaja raportoi ottelusta paikan päältä.",
+     "kohta": "Aamurusko vei kärkiottelun jatkoajalla.",
+     "arvo": "Testiseura Aamurusko",
+     "kohde": "Testiliiga",
+     "tila": "toteutunut"
+    }
+   ]
+  },
+  {
+   "id": "testi-e2-joulutori",
+   "nro": 2,
+   "otsikko": "Testikaupungin joulutori avattiin",
+   "luokka": "tapahtuma",
+   "kuvaus": "Testikaupungin joulutori avattiin eilen illalla, ja avajaisissa lauloi kuoro.",
+   "lahteet": [
+    {
+     "url": "https://testikaupunki.invalid/tiedotteet/joulutori-avattu",
+     "nimi": "Testikaupungin tiedote",
+     "ensisijainen": true,
+     "alkupera": "testikaupunki-tiedote-joulutori",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T18:00:00+02:00",
+     "vaite": "Joulutorin avajaisissa esiintyi Testikuoro Kanerva.",
+     "kohta": "Avajaisissa lauloi Testikuoro Kanerva klo 18.",
+     "arvo": "Testikuoro Kanerva",
+     "kohde": "Testikaupungin joulutori",
+     "tila": "toteutunut"
+    },
+    {
+     "url": "https://paikallis.testilehti.invalid/joulutori",
+     "nimi": "Testikaupungin Sanomat",
+     "ensisijainen": false,
+     "alkupera": "testisanomat-oma-juttu-77",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T18:00:00+02:00",
+     "vaite": "Lehden kuvaaja oli paikalla avajaisissa.",
+     "kohta": "Kanerva-kuoro avasi torin joululauluilla.",
+     "arvo": "Testikuoro Kanerva",
+     "kohde": "Testikaupungin joulutori",
+     "tila": "toteutunut"
+    }
+   ]
+  },
+  {
+   "id": "testi-e3-rajattu",
+   "nro": 1,
+   "otsikko": "Testiliigan pelaaja pidätettiin",
+   "luokka": "urheilu",
+   "kuvaus": "Testiliigan pelaaja pidätettiin epäiltynä (keksitty rajausesimerkki).",
+   "lahteet": [
+    {
+     "url": "https://uutiset.testilehti.invalid/kotimaa/pidatys",
+     "nimi": "Testilehti",
+     "ensisijainen": false,
+     "alkupera": "testilehti-883",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Poliisi kertoi pidätyksestä.",
+     "kohta": "Poliisi pidätti pelaajan.",
+     "arvo": "Testiliiga",
+     "kohde": "Testiliiga",
+     "tila": "toteutunut"
+    }
+   ]
+  },
+  {
+   "id": "testi-e4-sama-tiedote",
+   "nro": 2,
+   "otsikko": "Testimuseo avasi talvinäyttelyn",
+   "luokka": "kulttuuri",
+   "kuvaus": "Testimuseon talvinäyttely avattiin; sama tiedote kahdessa osoitteessa.",
+   "lahteet": [
+    {
+     "url": "https://testimuseo.invalid/ajankohtaista/talvinayttely",
+     "nimi": "Testimuseo",
+     "ensisijainen": true,
+     "alkupera": "testimuseo-tiedote-7",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Talvinäyttelyn nimi on Pakkasen kuvat.",
+     "kohta": "Näyttely Pakkasen kuvat avautui.",
+     "arvo": "Pakkasen kuvat",
+     "kohde": "Testimuseo",
+     "tila": "toteutunut"
+    },
+    {
+     "url": "https://uutiset.testilehti.invalid/kulttuuri/talvinayttely",
+     "nimi": "Testilehti (tiedote)",
+     "ensisijainen": false,
+     "alkupera": "testimuseo-tiedote-7",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Lehti julkaisi museon tiedotteen sellaisenaan.",
+     "kohta": "Näyttely Pakkasen kuvat avautui.",
+     "arvo": "Pakkasen kuvat",
+     "kohde": "Testimuseo",
+     "tila": "toteutunut"
+    }
+   ]
+  },
+  {
+   "id": "testi-e5-ristiriita",
+   "nro": 1,
+   "otsikko": "Testihiihdon sprintin voittaja",
+   "luokka": "urheilu",
+   "kuvaus": "Testihiihdon sprintti hiihdettiin eilen; lähteet kertovat eri voittajan.",
+   "lahteet": [
+    {
+     "url": "https://tulokset.testi.invalid/testihiihto/sprintti",
+     "nimi": "Testihiihdon tulospalvelu",
+     "ensisijainen": true,
+     "alkupera": "testihiihto-tulokset-9",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Sprintin voitti Testihiihtäjä Alfa.",
+     "kohta": "1. Testihiihtäjä Alfa",
+     "arvo": "Testihiihtäjä Alfa",
+     "kohde": "Testihiihdon sprintti",
+     "tila": "toteutunut"
+    },
+    {
+     "url": "https://uutiset.testilehti.invalid/urheilu/sprintti",
+     "nimi": "Testilehti",
+     "ensisijainen": false,
+     "alkupera": "testilehti-884",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Lehden mukaan voittaja oli Testihiihtäjä Beeta.",
+     "kohta": "Beeta voitti sprintin.",
+     "arvo": "Testihiihtäjä Beeta",
+     "kohde": "Testihiihdon sprintti",
+     "tila": "toteutunut"
+    }
+   ]
+  },
+  {
+   "id": "testi-e6-ennakko",
+   "nro": 2,
+   "otsikko": "Testifilharmonikkojen joulukonsertti",
+   "luokka": "tapahtuma",
+   "kuvaus": "Testifilharmonikot kertoivat ennakkoon joulukonsertin ohjelmasta.",
+   "lahteet": [
+    {
+     "url": "https://testifilharmonia.invalid/konsertit/joulu",
+     "nimi": "Testifilharmonikot",
+     "ensisijainen": true,
+     "alkupera": "testifilharmonia-ohjelma",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Ohjelmassa on Testikuoro Kataja.",
+     "kohta": "Konsertissa esiintyy Testikuoro Kataja.",
+     "arvo": "Testikuoro Kataja",
+     "kohde": "Testifilharmonikot",
+     "tila": "ennakko"
+    },
+    {
+     "url": "https://uutiset.testilehti.invalid/kulttuuri/joulukonsertti",
+     "nimi": "Testilehti",
+     "ensisijainen": false,
+     "alkupera": "testilehti-885",
+     "julkaistu_at": "2026-12-18T21:10:00+02:00",
+     "haettu_at": "2026-12-19T05:05:00+02:00",
+     "tapahtuma_at": "2026-12-18T19:30:00+02:00",
+     "vaite": "Lehti kertoi tulevasta konsertista.",
+     "kohta": "Konsertti on tulossa.",
+     "arvo": "Testikuoro Kataja",
+     "kohde": "Testifilharmonikot",
+     "tila": "ennakko"
+    }
+   ]
+  }
+ ],
+ "mallivastaukset": {
+  "testi-e1-ottelu": {
+   "sisalto": {
+    "aihe": "Testiliiga",
+    "juonto": "Testiliigan kärkiottelu ratkesi eilen illalla jatkoajalla.",
+    "kysymys": "Mikä joukkue voitti eilisen Testiliigan kärkiottelun?",
+    "vaihtoehdot": [
+     "Testiseura Hallanvaara",
+     "Testiseura Aamurusko",
+     "Testiseura Kuurankukka",
+     "Testiseura Lumiruoho"
+    ],
+    "oikea": 1,
+    "selitys": "Testiseura Aamurusko voitti ottelun 3–2 jatkoajalla. (Keksitty testiaineisto.)",
+    "lahde_nimi": "Testiliigan tulospalvelu",
+    "lahde_url": "https://tulokset.testi.invalid/testiliiga/ottelu/123"
+   },
+   "kansi_muutos": {
+    "nauha": {
+     "a": "TESTILIIGAN KÄRKIOTTELU",
+     "b": "Kuka vei eilisen jatkoaikanäytöksen?"
+    }
+   },
+   "kaytto": {
+    "syote_tokenit": 5200,
+    "tuotos_tokenit": 600
+   },
+   "virhe": "aikakatkaisu"
+  },
+  "testi-e2-joulutori": {
+   "sisalto": {
+    "aihe": "Testikaupungin joulutori",
+    "juonto": "Testikaupungin joulutori avattiin eilen illalla kuoron lauluun.",
+    "kysymys": "Mikä kuoro lauloi Testikaupungin joulutorin avajaisissa?",
+    "vaihtoehdot": [
+     "Testikuoro Kanerva",
+     "Testikuoro Kataja",
+     "Testikuoro Kielo",
+     "Testikuoro Kaisla"
+    ],
+    "oikea": 0,
+    "selitys": "Avajaisissa lauloi Testikuoro Kanerva kello 18. (Keksitty testiaineisto.)",
+    "lahde_nimi": "Testikaupungin tiedote",
+    "lahde_url": "https://testikaupunki.invalid/tiedotteet/joulutori-avattu"
+   },
+   "kansi_muutos": null,
+   "kaytto": {
+    "syote_tokenit": 4800,
+    "tuotos_tokenit": 550
+   },
+   "virhe": "aikakatkaisu"
+  }
+ },
+ "tarkistukset": {
+  "testi-e1-ottelu": {
+   "ok": true,
+   "huomiot": [],
+   "kaytto": {
+    "syote_tokenit": 3100,
+    "tuotos_tokenit": 150
+   }
+  },
+  "testi-e2-joulutori": {
+   "ok": true,
+   "huomiot": [],
+   "kaytto": {
+    "syote_tokenit": 2900,
+    "tuotos_tokenit": 140
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ["@juntti/db"],
+  transpilePackages: ["@juntti/db", "@juntti/kahvitauko"],
   /* SEO-erä A2 (2.10.2026): jakokuvareitti lukee fontit tiedostojärjestelmästä.
      Kuvat (public/) haetaan 11.10.2026 alkaen HTTP:llä, jotta ~83 Mt kuvia ei kopioidu funktiopakettiin. */
   outputFileTracingIncludes: {

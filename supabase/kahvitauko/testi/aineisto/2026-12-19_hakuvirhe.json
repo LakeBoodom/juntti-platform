@@ -1,0 +1,9 @@
+{
+ "testiaineisto": true,
+ "kuvaus": "TESTIAINEISTO: kaikki nimet, seurat, paikat ja tapahtumat ovat keksittyjä (Testiseura, Testikaupunki, .invalid-osoitteet). Ei väitteitä oikeista ihmisistä. Epäonnistuva ajo: verkkohaku katkeaa (simuloitu). Päivän rivien pitää jäädä ennalleen.",
+ "pvm": "2026-12-19",
+ "hakuja_elavana": 6,
+ "hakuvirhe": "Verkkohaku epäonnistui: yhteys katkesi (simuloitu ECONNRESET)",
+ "ehdokkaat": [],
+ "mallivastaukset": {}
+}

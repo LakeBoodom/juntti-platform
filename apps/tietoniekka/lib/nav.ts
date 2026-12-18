@@ -131,5 +131,6 @@ export const isGameRoute = (pathname: string) =>
   // näkyä. Paketin televisionäkymä, tuloste ja juontajan näkymä ovat koko ruudun näkymiä ilman sivuston palkkia ja alatunnistetta.
   // Aikamatka (Heikki 15.12.2026): vuoden ja vuosikymmenen sivu on pelikehys omalla pelipalkillaan; hubi /aikamatka on
   // sivuston sivu. Ilman tätä pelinäkymässä näkyi kaksi yläpalkkia päällekkäin.
-  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
+  // Kahvitauko 1.1 (pilotti 18.12.2026): kansi ja peli omalla pelipalkillaan, ei sivuston palkkia eikä alatunnistetta.
+  (pathname.startsWith("/peli") || pathname === "/kahvitauko" || pathname.startsWith("/kahvitauko/") || pathname.startsWith("/kumpi/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
     /^\/visapaketti\/.+\/(ruutu|tulosta|vetaja)\/?$/.test(pathname));

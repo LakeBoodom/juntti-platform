@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ["@juntti/db", "@juntti/ai"],
+  transpilePackages: ["@juntti/db", "@juntti/ai", "@juntti/kahvitauko"],
   // Instagram-kuvien fontit luetaan levyltä (lib/ig/fontit.ts) — varmistetaan,
   // että ne tulevat mukaan Vercelin funktioon.
   outputFileTracingIncludes: {
