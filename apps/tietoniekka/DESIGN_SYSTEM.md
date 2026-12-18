@@ -299,3 +299,14 @@ joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapel
 (`--kp-lw`, `--kv-lw`). Korttinimet 24 px + tavuviiva (`tavut`, "Osavaltio|naapurit"), `word-break: normal`. Mitattu 0
 ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 320/375/390/430 (17.12.2026).
 
+
+## Älypelit 1.0 (18.12.2026, paketti Alypelit-1.0, proto 1.4)
+
+- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = hubi tai lähtökokoelma). Kuusi peliä: Sanasokkelo, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä?. Hubissa yksi vaihtuva päivän nosto (`paivanNosto`) ja viisi muuta korttia; pelatut siirtyvät loppuun ja näyttävät tuloksen.
+- **Ilme:** tummanvioletti `#110e1c`, teksti `#fff8e9`, lime vain päätoimintoon (`.aly-cta`), pelien tunnusvärit `--c` (`lib/alypelit/pelit.ts`). Tyylit rajattu `.aly`-luokkaan (`app/(tn20)/peli/alypelit/alypelit.css`); muilla sivuilla nosto `AlypelitNosto` + `alypelit-nosto.css`.
+- **Pelinostot:** kuva + oikea HTML-teksti (`AlyTeaser`, `nostoTeksti`). Ratkaisu ei saa näkyä kuvassa, alt-tekstissä, tiedostonimessä, jakokuvassa (`/og/sivu/alypelit-<peli>` = vain pelin nimi ja teemakuva) eikä jakotekstissä.
+- **Tehtävän osoite:** `?t=` vakaa tunniste (kohteiden id:t), joten pakan päivitys ei muuta lähetettyä haastetta; `?pv=` pitää hubin päivän version keskiyön yli; `?aihe=&k=` vapaa peli. Virheellinen `t` → päivän tehtävä ja ilmoitus. Parametriversiot noindex, canonical perusosoite.
+- **Ei aloitusvalikkoa:** lauta alkaa heti (`.aly-lauta`, pelikehys-tarkistus tyyppi `lauta`). Tuloksen järjestys PELINÄKYMÄSÄÄNTÖJEN mukaan: tulos → Katso ratkaisut → lime jatko samassa pelissä → Vaihda aihetta/tasoa, Jaa peli, Kaikki älypelit, Älypassi → Pelaa seuraavaksi (ensimmäinen pelaamaton älypeli).
+- **Älypassi:** `localStorage tn-alypassi`, ei kirjautumista, Suomen päivä, yksi merkintä per peli (Sanasokkelossa yksi ratkaistu taso riittää), uusinta ei kasvata lukua.
+- **Mittaus:** `alypelit_tapahtumat` (`lib/alypelit/mittaus.ts`); lähde `?l=hubi|nosto|tulos|kokoelma:<slug>`.
+- **Julkaisukytkin:** `ALYPELIT_JULKAISTU` (`lib/alypelit/pelit.ts`). Pois päältä: tuotannossa 404 + noindex, valikko ja nostot piilossa; esikatselussa ja paikallisesti auki.
