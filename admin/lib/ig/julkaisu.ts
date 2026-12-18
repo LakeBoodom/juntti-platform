@@ -94,8 +94,8 @@ function nytHelsinki(): string {
 /** Ajastimen kierros: julkaisee enintään yhden erääntyneen julkaisun per ajo
     (ajo kymmenen minuutin välein riittää, ja funktio pysyy aikarajassa). */
 export async function ajastinKierros(siteId: string): Promise<string> {
-  // Ajastin ei koske quizzes-tauluun. Fanitasojen automaattinen täyttö poistettu
-  // 18.12.2026: tasot ovat nyt tekoälyn ehdotus + ylläpitäjän hyväksyntä (lib/fanitasot.ts).
+  // Fanitasojen automaattinen täyttö poistettu 18.12.2026 (Heikki): tekoäly kirjoitti
+  // tasot suoraan julkaistuihin visoihin ilman tarkistusta. Tasot tehdään adminissa käsin.
   const a = await haeAsetukset(siteId);
   let y = await haeYhteys(siteId);
   if (!y) return "ei yhteyttä";

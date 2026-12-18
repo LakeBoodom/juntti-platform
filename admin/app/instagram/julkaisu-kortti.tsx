@@ -55,7 +55,7 @@ export type KorttiData = {
   /** Visan kysymykset kysymyskorttien valitsimeen; sopii = pohjat, joihin kysymys kelpaa */
   kysymykset: Array<{ id: string; teksti: string; sopii: Pohja[] }>;
   /** Tulosruudun fanitasot (visajulkaisut) */
-  fanitasot: { quizId: string; tasot: string[] | null; ehdotus: string[] | null } | null;
+  fanitasot: { quizId: string; tasot: string[] | null } | null;
   /** Instagram-maininnat: visan/henkilön tallennetut tilit ja kohde, jolle uusi tili muistetaan */
   tagit: Tagit;
   /** Kierroksen 2 julkaistu kortti: esikatselu julkaistusta kuvasta */
@@ -506,7 +506,7 @@ export function JulkaisuKortti({ data, otsikko, yhdistetty, mittaus }: { data: K
           </details>
         )}
 
-        {data.fanitasot && <Fanitasot quizId={data.fanitasot.quizId} alku={data.fanitasot.tasot} ehdotus={data.fanitasot.ehdotus} />}
+        {data.fanitasot && <Fanitasot quizId={data.fanitasot.quizId} alku={data.fanitasot.tasot} />}
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           {!data.vanha && (
@@ -577,9 +577,8 @@ export function JulkaisuKortti({ data, otsikko, yhdistetty, mittaus }: { data: K
   );
 }
 
-/** Visan fanitasot tulosruutuun (heikoimmasta parhaaseen, rajat 0/40/60/80/100 %).
-    Tekoäly vain ehdottaa; visaan tallentuu vasta "Hyväksy ja tallenna". */
-function Fanitasot({ quizId, alku, ehdotus }: { quizId: string; alku: string[] | null; ehdotus: string[] | null }) {
+/** Visan fanitasot tulosruutuun (heikoimmasta parhaaseen, rajat 0/40/60/80/100 %). */
+function Fanitasot({ quizId, alku }: { quizId: string; alku: string[] | null }) {
   const [tasot, setTasot] = useState<string[]>(alku ?? ["", "", "", "", ""]);
   const [viesti, setViesti] = useState<{ ok: boolean; teksti: string } | null>(null);
   const [pending, start] = useTransition();
@@ -588,17 +587,8 @@ function Fanitasot({ quizId, alku, ehdotus }: { quizId: string; alku: string[] |
     <details className="text-xs">
       <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
         Fanitasot tulosruudussa {alku ? `· ${alku[0]} → ${alku[4]}` : "· puuttuu"}
-        {ehdotus ? " · tekoälyn ehdotus odottaa" : ""}
       </summary>
       <div className="mt-1 space-y-1">
-        {ehdotus && (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-2 py-1">
-            <span>Odottava ehdotus: {ehdotus.join(" → ")}</span>
-            <Button size="sm" variant="ghost" onClick={() => { setTasot(ehdotus); setViesti({ ok: true, teksti: "Ehdotus kenttiin. Ei vielä tallennettu." }); }}>
-              Ota kenttiin
-            </Button>
-          </div>
-        )}
         {tasot.map((x, i) => (
           <label key={i} className="flex items-center gap-2">
             <span className="w-12 shrink-0 text-muted-foreground">{rajat[i]}</span>
@@ -607,10 +597,10 @@ function Fanitasot({ quizId, alku, ehdotus }: { quizId: string; alku: string[] |
         ))}
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={pending} onClick={() => start(async () => { const t = await tallennaFanitasot(quizId, tasot); setViesti(t.ok ? { ok: true, teksti: "Tallennettu." } : { ok: false, teksti: t.virhe }); })}>
-            Hyväksy ja tallenna
+            Tallenna tasot
           </Button>
-          <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(async () => { const t = await luoFanitasotNyt(quizId); if (t.ok) { setTasot(t.tasot); setViesti({ ok: true, teksti: "Tekoälyn ehdotus kenttiin. Ei vielä tallennettu: tarkista ja hyväksy." }); } else setViesti({ ok: false, teksti: t.virhe }); })}>
-            <Sparkles className="h-3.5 w-3.5" /> Tekoälyn ehdotus
+          <Button size="sm" variant="ghost" disabled={pending} onClick={() => start(async () => { const t = await luoFanitasotNyt(quizId); if (t.ok) { setTasot(t.tasot); setViesti({ ok: true, teksti: "Uudet tasot luotu ja tallennettu." }); } else setViesti({ ok: false, teksti: t.virhe }); })}>
+            <Sparkles className="h-3.5 w-3.5" /> Luo uudet
           </Button>
           {viesti && <span className={viesti.ok ? "text-green-700" : "text-red-700"}>{viesti.teksti}</span>}
         </div>

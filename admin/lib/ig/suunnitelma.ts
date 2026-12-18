@@ -308,8 +308,7 @@ async function suunnitteleSynttarit(siteId: string, s: SynttariData, rivi: Julka
 }
 
 /** Tekstit pohjalle: tekoälyltä ne kentät, jotka pohja siltä ottaa; kiinteät oletukset
-    jäävät pohjaan. Fanitasoja ei luoda täällä (18.12.2026): ne ovat tekoälyn ehdotus +
-    ylläpitäjän hyväksyntä, ks. lib/fanitasot.ts ja adminin Fanitasot-sivu. */
+    jäävät pohjaan. Fanitasoja ei luoda automaattisesti (18.12.2026). */
 async function luonnostele(rivi: Julkaisu, pohja: Pohja, o: { visa?: VisaData; synttarit?: SynttariData }): Promise<Kentat | null> {
   const eiVisaa = !!o.synttarit && !o.synttarit.quizId;
   const tarvitsee = TEKOALY_KOUKKU.includes(pohja) && !eiVisaa;

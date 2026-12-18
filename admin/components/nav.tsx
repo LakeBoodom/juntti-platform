@@ -70,12 +70,6 @@ export function Nav({ email }: { email?: string | null }) {
             Instagram
           </Link>
           <Link
-            href="/fanitasot"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            Fanitasot
-          </Link>
-          <Link
             href="/kaksintaistelut"
             className="text-sm text-muted-foreground hover:text-foreground"
           >
