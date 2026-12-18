@@ -13,13 +13,8 @@ import { lyhytId } from "./jako";
 import type { RiviAihe } from "./aiheet";
 import type { RiviKohde } from "./tyypit";
 
-/* Faktantarkistus 18.12.2026: kannan virheelliset tai kahdentuneet kohteet pois Älypeleistä (kanta korjataan erikseen,
- * vanhoihin Järjestä-peleihin ei kosketa) ja näyttönimien siistiminen. */
-const POIS = new Set([
-  "Ensimmäinen Finlandia-palkinto jaettiin", // kannassa 1985, oikein 1984
-  "Iltalehti alkoi ilmestyä", // sama tapahtuma kuin "Iltalehden ensimmäinen numero ilmestyi"
-  "Suomen markka devalvoitiin 14 prosentilla", // prosenttiluku tarkistamatta
-]);
+/* Faktantarkistuksen 18.12.2026 kolme datavirhettä (Finlandia 1984, Iltalehti kahdesti, devalvaatio 12,3 %) on korjattu
+ * kantaan 18.12.2026, joten erillistä POIS-listaa ei enää tarvita. Näyttönimien siistiminen jää. */
 const NAYTTONIMI: Record<string, string> = { "Lauri Kristian Relander": "L. K. Relander" };
 /** "Sanni (laulaja)" → "Sanni": sulkutarkenne ei kuulu kysymykseen. */
 const siisti = (n: string) => NAYTTONIMI[n] ?? n.replace(/\s*\([^)]*\)$/, "");
@@ -31,7 +26,7 @@ async function pakanKohteet(slug: string, tyyppi: RiviAihe["tyyppi"]): Promise<R
   const p = haePakka(slug) ?? PAKAT.find((x) => x.slug === slug && x.julkaistu) ?? null;
   if (!p) return [];
   const pool = await haePool(p);
-  return pool.filter((k) => !POIS.has(k.name)).map((k) => {
+  return pool.map((k) => {
     /* Päivämääräattribuutit ovat epoch-sekunteja (pres_start, pm_start), vuosiattribuutit vuosia (esc_year). */
     const vuosi = tyyppi === "vuosi" ? (Math.abs(k.value) > 4000 ? vuosiSekunneista(k.value) : Math.round(k.value)) : null;
     /* "Esittäjä: Kappale" — vain ensimmäinen ": " erottaa (kappaleen nimessä voi olla kaksoispiste). */
