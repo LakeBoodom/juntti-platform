@@ -53,8 +53,8 @@ export const LASTEN_AIHEET: Record<string, LastenAihe> = {
     nosto: { otsikko: "Lasten Suomi-visat", kuvaus: "Suomen liput, juhlat, luonto ja tarinat – isommille.", kuva: "/20/lapset/hero-v10.webp" },
   },
   kirjat: {
-    nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: null,
-    nosto: { otsikko: "Lasten kirjavisat", kuvaus: "Kirjat, sadut ja kirjasto.", kuva: null },
+    nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v13.webp", kuvaKohdistus: "48% 45%",
+    nosto: { otsikko: "Lasten kirjavisat", kuvaus: "Kirjat, sadut ja kirjasto.", kuva: "/20/lapset/hero-v13.webp" },
   },
 };
 /** /lapset-sivun aiheiden järjestys (design: Joulu, Eläimet, Linnut, Kirjat; Suomi lisätty 29.11.). */
