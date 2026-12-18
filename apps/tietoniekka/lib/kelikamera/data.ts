@@ -180,11 +180,11 @@ const muunnettu = (src: string, w: number) =>
 export type KkNosto = { href: string; src: string; srcSet: string };
 
 /** Etusivun Päivän pelit -nosto (Heikki 12.12.2026): päivän oikea kamerakuva. Vain julkaisupäivän omalla kuvalla;
- *  null = ei kuvaa → paikalla Mikä maa? (lib/paivanPaikka.ts).
- *  esikatselu = ?kk= esikatselussa (palvelinrooli, tulevat päivät). */
-export async function kelikameraNosto(iso: string, esikatselu = false): Promise<KkNosto | null> {
+ *  null = ei kuvaa → paikalla Mikä maa? (lib/paivanPaikka.ts). uusin = myös kuvattomana päivänä uusin kierros
+ *  (tilapäinen joka päivän nosto, kelikameraJokaPaiva). esikatselu = ?kk= esikatselussa (palvelinrooli, tulevat päivät). */
+export async function kelikameraNosto(iso: string, esikatselu = false, uusin = false): Promise<KkNosto | null> {
   const k = await kelikameraKierros(iso, esikatselu);
-  if (!k || k.iso !== iso) return null;
-  const href = esikatselu && kkEsikatselu() ? `/peli/kelikamera?pvm=${iso}` : "/peli/kelikamera";
+  if (!k || (k.iso !== iso && !uusin)) return null;
+  const href = esikatselu && kkEsikatselu() ? `/peli/kelikamera?pvm=${k.iso}` : "/peli/kelikamera";
   return { href, src: muunnettu(k.kuva.src, 800), srcSet: `${muunnettu(k.kuva.src, 480)} 480w, ${muunnettu(k.kuva.src, 800)} 800w, ${k.kuva.src} 1280w` };
 }

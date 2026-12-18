@@ -22,7 +22,7 @@ import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { COLLECTION_LABEL, resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
-import { paivanPaikka, reittiNosto } from "@/lib/paivanPaikka";
+import { kelikameraJokaPaiva, paivanPaikka, reittiNosto } from "@/lib/paivanPaikka";
 import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
 
 const VIIKONPAIVAT = ["Sunnuntai", "Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai"];
@@ -137,10 +137,11 @@ export async function haeEtusivu(opts: {
   const mmConf = pelimuodot.find((p) => p.slug === "mika-maa");
   const mmNakyy = mmConf && mmConf.tila === "pelattava" && nakyyEtusivulla(mmConf, today.iso) && mmConf.href ? mmConf : null;
   /* Kolmannen paikan viikkokierto 17.12.2026 alkaen (Heikki 14.12.2026): Kelikamera tiistaisin ja torstaisin oikealla
-     kamerakuvalla, muina päivinä Mikä maa? ja reittipelit (lib/paivanPaikka.ts). Ilman sisältöä paikalla on Mikä maa?. */
+     kamerakuvalla, muina päivinä Mikä maa? ja reittipelit (lib/paivanPaikka.ts). Ilman sisältöä paikalla on Mikä maa?.
+     Tilapäisesti (Heikki 18.12.2026) Kelikamera joka päivä uusimmalla kierroksella, ks. KK_JOKA_PAIVA_ASTI. */
   const paikanPaiva = opts.kkPaiva ?? today.iso;
   const paikanPeli = paivanPaikka(paikanPaiva);
-  const kelikamera = paikanPeli === "kelikamera" ? await kelikameraNosto(paikanPaiva, !!opts.kkPaiva) : null;
+  const kelikamera = paikanPeli === "kelikamera" ? await kelikameraNosto(paikanPaiva, !!opts.kkPaiva, kelikameraJokaPaiva(paikanPaiva)) : null;
   const reittipeli = reittiNosto(paikanPeli, paikanPaiva);
   /* Banneri (CD 1a, 8.11.): päivän vihje 1 otsikkona; ilman vihjettä (kanta ei vastaa) banneri ilman otsikkoa. */
   const mikaMaa = mmNakyy && !kelikamera && !reittipeli ? { href: mmNakyy.href, vihje: (await maaKierros(today.iso, null))?.vihjeet[0] ?? null } : null;
