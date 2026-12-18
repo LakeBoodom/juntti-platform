@@ -28,7 +28,6 @@ import {
 import { kokoelmaNimi } from "@/lib/kokoelmat";
 import {
   AUTO_VISA,
-  LUPAA_TASON,
   PERHE,
   TEKOALY_KOUKKU,
   TEKOALY_PALKINTO,
@@ -42,7 +41,7 @@ import {
   type Kentat,
   type Pohja,
 } from "./pohjat";
-import { luoFanitasot, luonnosteleTekstit } from "./tekstit";
+import { luonnosteleTekstit } from "./tekstit";
 import type { Tilastot } from "./instagram";
 
 export type Slotti = "paivan_visa" | "synttarit" | "oma";
@@ -309,14 +308,12 @@ async function suunnitteleSynttarit(siteId: string, s: SynttariData, rivi: Julka
 }
 
 /** Tekstit pohjalle: tekoälyltä ne kentät, jotka pohja siltä ottaa; kiinteät oletukset
-    jäävät pohjaan. Identiteettikortille varmistetaan fanitasot. */
+    jäävät pohjaan. Fanitasoja ei luoda täällä (18.12.2026): ne ovat tekoälyn ehdotus +
+    ylläpitäjän hyväksyntä, ks. lib/fanitasot.ts ja adminin Fanitasot-sivu. */
 async function luonnostele(rivi: Julkaisu, pohja: Pohja, o: { visa?: VisaData; synttarit?: SynttariData }): Promise<Kentat | null> {
   const eiVisaa = !!o.synttarit && !o.synttarit.quizId;
   const tarvitsee = TEKOALY_KOUKKU.includes(pohja) && !eiVisaa;
-  const [l] = await Promise.all([
-    luonnosteleTekstit(pohja, o),
-    o.visa && LUPAA_TASON.includes(pohja) && !o.visa.fanitasot ? luoFanitasot(o.visa.quizId) : null,
-  ]);
+  const l = await luonnosteleTekstit(pohja, o);
   if (!l) return tarvitsee ? null : { ...rivi.kentat, luonnosPohjalle: pohja };
   const k: Kentat = { ...rivi.kentat, luonnosPohjalle: pohja };
   if (l.aihe) k.aihe = l.aihe;

@@ -20,6 +20,7 @@ import { rivinSisalto } from "@/lib/ig/sisalto";
 import { haeAsetukset, varmistaSuunnitelma, type Julkaisu } from "@/lib/ig/suunnitelma";
 import { kokoelmaNimi } from "@/lib/kokoelmat";
 import { getSupabaseAdmin } from "@juntti/db";
+import { haeEhdotus } from "@/lib/fanitasot";
 import { JulkaisuKortti, type KorttiData, type Mittaus } from "./julkaisu-kortti";
 import { PaivitaLuvut, SlottiKytkin, UusiJulkaisu } from "./omat";
 import { Juontajakuvat } from "./juontajakuvat";
@@ -71,7 +72,7 @@ async function visaKortti(m: Mitat, r: Julkaisu, v0: VisaData): Promise<KorttiDa
     // Henkilökortissa kuva on henkilön oma (ellei toimitus ole vaihtanut sitä).
     kuva: kuvanTiedot(onHenkilopohja(r.pohja) && v.henkilo && !r.kentat?.kuva?.url ? v.henkilo.kuva : v.kuva, r),
     kysymykset: v.kysymykset.map((q) => ({ id: q.id, teksti: q.teksti, sopii: VISA_POHJAT.filter((p) => sopiiKysymykseksi(q, p)) })),
-    fanitasot: { quizId: v.quizId, tasot: v.fanitasot },
+    fanitasot: { quizId: v.quizId, tasot: v.fanitasot, ehdotus: (await haeEhdotus(v.quizId))?.tasot ?? null },
     tagit: v.tagit,
     vanha,
   };

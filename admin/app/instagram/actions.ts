@@ -10,7 +10,8 @@ import { getCurrentSite } from "@/lib/sites";
 import { lataaFontit } from "@/lib/ig/fontit";
 import { kelpaaKaistaleeksi, kelpaaKokoPinnaksi, kuvaOsoite, lataaKuva } from "@/lib/ig/data";
 import { onSynttaripohja, onVisapohja, tarkistaSynttarit, tarkistaVisa, type Kentat, type Pohja } from "@/lib/ig/pohjat";
-import { fanitasotKelpaavat, luoFanitasot, luonnosteleTekstit, type Luonnos } from "@/lib/ig/tekstit";
+import { luonnosteleTekstit, type Luonnos } from "@/lib/ig/tekstit";
+import { ehdotaFanitasot, hyvaksyFanitasot } from "@/lib/fanitasot";
 import { rivinSisalto } from "@/lib/ig/sisalto";
 import { jasennaTilit } from "@/lib/ig/maininnat";
 import { lisaaPaivia, luoKampanja, luoOmaJulkaisu, tanaanHelsinki } from "@/lib/ig/suunnitelma";
@@ -154,23 +155,20 @@ export async function ehdotaTekstit(id: string, pohja: Pohja): Promise<{ ok: tru
 }
 
 /* ── Fanitasot (sivuston tulosruutu) ─────────────────────────────────── */
+// Tallennus = ylläpitäjän hyväksyntä. Tekoäly tekee vain ehdotuksen, jota ei tallenneta visaan.
 
 export async function tallennaFanitasot(quizId: string, tasot: string[]): Promise<Tulos> {
-  const siistit = tasot.map((x) => x.replace(/\s+/g, " ").trim());
-  if (!fanitasotKelpaavat(siistit)) {
-    return { ok: false, virhe: "Viisi eri tasoa, kukin 3–28 merkkiä, yksikään sana yli 14 merkkiä (tulosruudun otsikko)." };
-  }
-  const { error } = await getSupabaseAdmin().from("quizzes").update({ fanitasot: siistit } as never).eq("id", quizId);
-  if (error) return { ok: false, virhe: error.message };
+  const virhe = await hyvaksyFanitasot(quizId, tasot);
+  if (virhe) return { ok: false, virhe };
   revalidatePath("/instagram");
+  revalidatePath("/fanitasot");
   return { ok: true };
 }
 
 export async function luoFanitasotNyt(quizId: string): Promise<{ ok: true; tasot: string[] } | { ok: false; virhe: string }> {
-  const tasot = await luoFanitasot(quizId);
-  if (!tasot) return { ok: false, virhe: "Tekoäly ei tuottanut kelpaavia tasoja — kirjoita ne itse." };
-  revalidatePath("/instagram");
-  return { ok: true, tasot };
+  const t = await ehdotaFanitasot(quizId);
+  if (t.ok) revalidatePath("/fanitasot");
+  return t;
 }
 
 /* ── Juontajakuvat ───────────────────────────────────────────────────── */

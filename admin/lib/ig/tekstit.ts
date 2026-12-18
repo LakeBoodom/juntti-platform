@@ -1,5 +1,6 @@
 // Tekoälyluonnokset: kierroksen 4 kortin tekstit (aihe, koukku, palkinto) motiivin
-// mukaan ja visojen fanitasot. Toimitus hyväksyy aina — tekoäly vain luonnostelee.
+// mukaan. Toimitus hyväksyy aina — tekoäly vain luonnostelee. Visojen fanitasot
+// ovat omassa moduulissaan (lib/fanitasot.ts), eikä Instagram koske niihin.
 //
 // Designin säännöt (kierros 4, 4k):
 //  - Koukku puhuu katsojalle (sinä-muoto, kysymys tai haaste), aina kortin suurin asia.
@@ -9,7 +10,6 @@
 //  - Ei faktaväitteitä, joita visassa ei ole, eikä vihjeitä vastauksiin.
 
 import { getAnthropic, MODEL } from "@juntti/ai";
-import { getSupabaseAdmin } from "@juntti/db";
 import type { SynttariData, VisaData } from "./data";
 import { AIHELAATIKKO, MOTIIVI, onHenkilopohja, type Pohja } from "./pohjat";
 
@@ -98,72 +98,4 @@ Vastaa pelkkänä JSON-oliona: {"aihe": "...", "koukku": "...", "palkinto": "...
   if (!AIHELAATIKKO.includes(pohja) || (koukku.match(/\[/g) ?? []).length !== 1 || !/\[[^\]]+\]/.test(koukku)) koukku = koukku.replace(/[[\]]/g, "");
   if (!koukku) return null;
   return { aihe: siisti(j.aihe, 24).toLocaleUpperCase("fi-FI"), koukku, palkinto: siisti(j.palkinto, 80) };
-}
-
-/* ── Fanitasot ───────────────────────────────────────────────────────── */
-
-/** Tulosruudun otsikko (.tng-restitle) on mitoitettu sanalle "Harjoiteltavaa"
-    (14 merkkiä) — sama raja jokaiselle sanalle ja tavuviivan osalle. */
-export function fanitasotKelpaavat(x: unknown): x is string[] {
-  return (
-    Array.isArray(x) &&
-    x.length === 5 &&
-    x.every((t) => typeof t === "string" && t.trim().length >= 3 && t.trim().length <= 28 && t.trim().split(/[\s-]+/).every((o) => o.length <= 14)) &&
-    new Set(x.map((t) => (t as string).trim().toLowerCase())).size === 5
-  );
-}
-
-/** Luo visalle viisi aihekohtaista tasonimeä heikoimmasta parhaaseen. */
-export async function luoFanitasot(quizId: string): Promise<string[] | null> {
-  const sb = getSupabaseAdmin();
-  const [{ data: q }, { data: kys }] = await Promise.all([
-    sb.from("quizzes").select("title, display_title, collection, category").eq("id", quizId).maybeSingle(),
-    sb.from("questions").select("question_text").eq("quiz_id", quizId).order("sort_order").limit(4),
-  ]);
-  const visa = q as unknown as { title: string; display_title: string | null; collection: string | null; category: string | null } | null;
-  if (!visa) return null;
-  const esimerkit = ((kys ?? []) as unknown as Array<{ question_text: string }>).map((r) => `- ${r.question_text}`).join("\n");
-  const ohje = `Keksi Tietoniekka.fi:n visalle viisi aihekohtaista TULOSTASOA suomeksi, heikoimmasta parhaaseen. Pelaaja näkee tasonsa visan lopussa ("Visa kertoo, mille tasolle yllät").
-
-Esimerkki Helsingin Jokerit -visalle: ["Sohvakatsoja", "Satunnainen fani", "Katsomon kanta", "Jokeri-tietäjä", "Jokeri-ekspertti"]
-
-Säännöt:
-- Jokainen taso 1–3 sanaa, leikkisä mutta ei koskaan loukkaava — heikoinkin taso on myönteinen.
-- Tasot liittyvät visan aiheeseen (laji, sarja, paikka, ilmiö…). Nousujohteinen järjestys.
-- Yksikään sana (tai yhdysmerkin osa) ei saa olla yli 14 merkkiä pitkä.
-- Ei emojeja.
-
-Visa: ${visa.display_title ?? visa.title} (kokoelma: ${visa.collection ?? visa.category ?? "-"})
-${esimerkit ? `Kysymyksiä visasta:\n${esimerkit}` : ""}
-
-Vastaa pelkkänä JSON-oliona: {"tasot": ["…", "…", "…", "…", "…"]}`;
-  for (let yritys = 0; yritys < 2; yritys++) {
-    const vastaus = await kysy(ohje, 200);
-    const j = vastaus ? lueJson(vastaus) : null;
-    const tasot = Array.isArray(j?.tasot) ? (j!.tasot as unknown[]).map((x) => (typeof x === "string" ? x.trim() : x)) : null;
-    if (fanitasotKelpaavat(tasot)) {
-      await sb.from("quizzes").update({ fanitasot: tasot } as never).eq("id", quizId);
-      return tasot;
-    }
-  }
-  return null;
-}
-
-/** Täyttää puuttuvia fanitasoja vähitellen (ajastin): julkaistut visat, uusin ensin. */
-export async function taytaFanitasoja(siteId: string, enintaan: number): Promise<number> {
-  const { data } = await getSupabaseAdmin()
-    .from("quizzes")
-    .select("id")
-    .eq("site_id", siteId)
-    .eq("status", "published")
-    .is("fanitasot" as never, null)
-    .order("published_at", { ascending: false })
-    .limit(60);
-  // Satunnainen otos, jottei tekoälyn toistuvasti hylkäämä visa tuki jonoa.
-  const ehdokkaat = ((data ?? []) as unknown as Array<{ id: string }>).sort(() => Math.random() - 0.5).slice(0, enintaan);
-  let n = 0;
-  for (const r of ehdokkaat) {
-    if (await luoFanitasot(r.id)) n++;
-  }
-  return n;
 }

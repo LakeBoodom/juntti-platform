@@ -12,7 +12,6 @@ import { jpegit, piirraRivi, type PiirrettavaRivi } from "./piirto";
 import { synttariKuvateksti, visaKuvateksti } from "./kuvateksti";
 import { julkaisunMaininnat, lisaaMaininnat } from "./maininnat";
 import { haeAsetukset, tanaanHelsinki } from "./suunnitelma";
-import { taytaFanitasoja } from "./tekstit";
 
 type Rivi = PiirrettavaRivi & { id: string; tila: string; kuvateksti: string | null };
 
@@ -95,23 +94,16 @@ function nytHelsinki(): string {
 /** Ajastimen kierros: julkaisee enintään yhden erääntyneen julkaisun per ajo
     (ajo kymmenen minuutin välein riittää, ja funktio pysyy aikarajassa). */
 export async function ajastinKierros(siteId: string): Promise<string> {
-  // Fanitasot sivuston tulosruutuun: täytetään puuttuvia vähitellen (3 visaa per ajo).
-  let tasot = "";
-  try {
-    const n = await taytaFanitasoja(siteId, 3);
-    if (n) tasot = ` · fanitasot ${n}`;
-  } catch (e) {
-    console.error("Fanitasot", e);
-  }
+  // Ajastin ei koske quizzes-tauluun. Fanitasojen automaattinen täyttö poistettu
+  // 18.12.2026: tasot ovat nyt tekoälyn ehdotus + ylläpitäjän hyväksyntä (lib/fanitasot.ts).
   const a = await haeAsetukset(siteId);
   let y = await haeYhteys(siteId);
-  if (!y) return `ei yhteyttä${tasot}`;
+  if (!y) return "ei yhteyttä";
   try { y = await uusiTokenTarvittaessa(y); } catch (e) { console.error("IG-tokenin uusiminen", e); }
   let luvut = "";
   try {
     const n = await paivitaTilastot(siteId, { maxIka: 3 * 3600 * 1000, enintaan: 5 });
     if (n) luvut = ` · luvut päivitetty ${n}`;
-    luvut += tasot;
   } catch (e) {
     console.error("IG-lukujen päivitys", e);
   }
