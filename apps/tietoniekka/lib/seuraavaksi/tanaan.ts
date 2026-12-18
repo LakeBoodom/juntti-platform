@@ -14,7 +14,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { visaHref } from "@/lib/visaHref";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { henkiloKuva } from "@/lib/henkilokuvat";
-import { SITE_SLUG } from "@/lib/supabase";
+import { getSupabaseListat, SITE_SLUG } from "@/lib/supabase";
 import { muotoileSankari, type SankariRivi } from "@/lib/paivanSankari";
 import { MM_JULKAISU, MM_NIMI, MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MIKA_MAA_RIVI } from "./pelirivit";
@@ -108,18 +108,20 @@ export type TanaanLahde = {
 
 /** Paikan 3 ehdokkaat portaittain a–e. `kaytetty` = paikkojen 1–2 ja lähteen visat (ei kahdesti). */
 export async function tanaanEhdokkaat(sb: Sb, p: Paiva, l: TanaanLahde, kaytetty: Set<string>, n = 5): Promise<Ehdokas[]> {
+  // Supabase-egress, kierros 2 (Heikki 18.12.2026): visakortit ja henkilökuvat jaetusta välimuistista (1 h).
+  const lista = (getSupabaseListat() ?? sb) as Sb;
   const hv = await haeHenkiloVisat();
   const idt = [...new Set([p.paivanVisa?.id, ...(p.suositut7 ?? [])].filter((x): x is string => !!x))];
   const [{ data: rivit }, { data: varalla }] = await Promise.all([
-    idt.length ? sb.from("quiz_cards" as never).select(KORTTI).in("id", idt) : Promise.resolve({ data: [] }),
-    p.suositut7 ? Promise.resolve({ data: [] }) : sb.from("quiz_cards" as never).select(KORTTI).order("suosio_90pv", { ascending: false }).limit(20),
+    idt.length ? lista.from("quiz_cards" as never).select(KORTTI).in("id", idt) : Promise.resolve({ data: [] }),
+    p.suositut7 ? Promise.resolve({ data: [] }) : lista.from("quiz_cards" as never).select(KORTTI).order("suosio_90pv", { ascending: false }).limit(20),
   ]);
   const kortit = new Map(((rivit ?? []) as KorttiRivi[]).map((r) => [r.id, r]));
   /* Henkilövisan kuva tulee celebrities-riviltä (kuten etusivun Päivän visa -kortissa), visalla itsellään ei ole kuvaa. */
   const kaikkiRivit = [...kortit.values(), ...((varalla ?? []) as KorttiRivi[])];
   const ilmanKuvaa = kaikkiRivit.filter((r) => !visanKorttikuva(r).kuva).map((r) => r.id);
   const { data: hk } = ilmanKuvaa.length
-    ? await sb.from("celebrities").select("trivia_quiz_id, image_url").in("trivia_quiz_id", ilmanKuvaa)
+    ? await lista.from("celebrities").select("trivia_quiz_id, image_url").in("trivia_quiz_id", ilmanKuvaa)
     : { data: [] };
   const hKuvat = new Map(((hk ?? []) as Array<{ trivia_quiz_id: string; image_url: string | null }>).map((h) => [h.trivia_quiz_id, henkiloKuva(h.image_url)]));
   const kuvaa = (r: KorttiRivi) => {
