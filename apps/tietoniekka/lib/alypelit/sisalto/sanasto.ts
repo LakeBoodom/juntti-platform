@@ -374,8 +374,266 @@ yö: juna kerho vuoro lamppu paita pakkanen uni perhonen elämä bussi lento
 öljy: väri lamppu
 `;
 
+// Lisäys 18.12.2026 (90 päivän varanto, ruudukot s-121–): samat säännöt kuin yllä. Lisäyksestä on poistettu
+// parit, joiden osat ovat vierekkäin jossain aiemmassa ruudukossa (s-001–s-120), joten aiempien ruudukoiden
+// kelvolliset reitit eivät muutu.
+const RAAKA_LISAYS = `
+aamu: kaste hämärä rusko tunti vuoro puuro
+ilta: kahvi sauna uinti hämärä vuoro kurssi lukio
+yö: taivas sija maja
+päivä: raha määrä lepo
+talvi: aamu maisema sää tie myrsky
+kesä: sää aamu maisema mekko hattu asunto kahvila keitto juhla
+kevät: aamu sää tulva takki ilta
+lumi: hanki sade leopardi tykki peite vyöry
+jää: lautta lohkare tanssi lyhty veistos hile kuutio
+vesi: lasku jumppa liukumäki pyörä hana johto meloni
+meri: kartta kotka tähti hevonen sairaus suola näköala leijona lohi taimen
+järvi: ruoko luonto
+joki: suu rapu
+metsä: kana lintu maisema jänis puro aukea tähti
+mäki: tupa
+tunturi: maisema kylä koivu
+kallio: pohja
+ranta: kahvila pallo loma kivi tuoli pyyhe
+leipä: kori viipale taikina pala
+juusto: tarjotin piirakka
+kahvi: kakku lusikka hetki kannu kassa
+tee: leipä
+maito: rahka purkki kannu lehmä tuote
+sokeri: pala kakku leipuri herne ruoko pussi maissi vesi
+suola: kala
+peruna: laatikko rieska kuoppa
+porkkana: kakku raaste laatikko sose mehu
+lanttu: laatikko
+riisi: piirakka jauho
+ruis: leipä puuro jauho pelto sämpylä
+vehnä: jauho pulla leipä pelto taikina
+jauho: peukalo pussi
+pulla: kahvi
+piirakka: pala taikina
+kakku: pohja
+keitto: lautanen kauha ruoka
+salaatti: annos
+liha: kauppa mylly
+kana: pata
+kala: sääski tiski laji retki satama lokki
+lohi: salaatti joki
+muna: salaatti
+voi: silmä kukka rasia
+jäätelö: baari
+mehu: tölkki kannu jää maija
+mustikka: metsä soppa kiisseli
+puolukka: puuro hillo survos
+herne: keitto rokka maa
+sipuli: keitto rengas pihvi
+pizza: pala taikina pohja uuni
+pasta: kastike salaatti
+koti: eläin kissa ovi piha
+huone: lämpö
+sauna: kiulu kauha pyyhe makkara
+kylpy: tynnyri
+pöytä: kone laatikko puhelin kirja
+tuoli: tyyny rivi
+matto: piiska
+ikkuna: luukku
+ovi: summeri
+katto: tuuletin
+seinä: maalaus kaappi lehti
+piha: koivu
+puutarha: tonttu
+kukka: sipuli mekko lähetys seppele
+puu: veistos lelu hella
+kivi: kasa laji hiili
+auto: korjaamo pesula kyyti lasi tehdas museo kuume
+laiva: väylä
+poliisi: auto asema koira hevonen partio
+tori: päivä
+sairaala: sänky ruoka käytävä
+kirjasto: kirja
+museo: kauppa kortti esine
+teatteri: ryhmä
+elokuva: sarja
+musiikki: opisto video luokka tyyli
+kitara: soolo tunti sankari
+rumpu: soolo
+tanssi: sali askel ryhmä tunti
+ooppera: talo laulaja
+taide: teos kokoelma
+kuva: kehys
+kirja: piiri
+tieto: kirja
+lehti: kirjoitus
+työ: kokemus tehtävä kenkä takki ura elämä väline nimi
+palo: varoitin kärki
+pallo: tyttö salama
+hiihto: kilpailu rinne koulu
+luistelu: kenttä koulu reitti
+uinti: matka taito
+juoksu: kilpailu
+golf: kerho seura
+pesä: muna
+maali: vahti viiva suora purkki alue
+lintu: laji kanta järvi
+kissa: kala eläin
+koira: rotu eläin näyttely
+karhu: kanta
+sammakko: mies
+hiiri: haukka matto
+susi: lauma koira kanta
+koivu: metsä halko vihta mahla
+mänty: metsä kangas öljy
+tammi: metsä kuu
+helmi: kuu nauha pöllö simpukka kana
+heinä: kuu sirkka pelto seiväs nuha kuorma lato
+loka: kuu
+elo: kuu kuva
+joulu: kuu
+aurinko: rasva varjo
+tähti: kuvio sade
+pilvi: palvelu
+tuuli: puisto kaappi sähkö
+myrsky: lintu
+kaste: mato pisara juhla malja
+sieni: kastike salaatti
+suo: maisema
+ilma: kitara rako kuoppa
+tuli: kivi kaste pesä lintu
+savu: sauna kala pilvi lohi piippu merkki makkara
+kulta: kala mitali kaivos sormus koru seppä kuume hippu
+hopea: mitali koru seppä lusikka kettu paju
+pronssi: mitali kausi patsas
+rauta: tie kauppa kausi kanki lanka pata ruukki
+lasi: helmi kuula taide tehdas
+paperi: nukke liitin pino lappu
+kangas: kenkä pussi
+nahka: takki laukku sohva kenkä vyö tuoli
+puuvilla: paita kangas pelto
+silkki: paperi huivi tie paita
+hattu: nauha
+kenkä: kaappi pari
+käsi: ala nukke raha
+suu: pala harppu
+kylmä: kaappi laukku savu
+lämpö: mittari pumppu aalto kamera lamppu
+valo: sarja
+varjo: puoli
+ääni: rauta aalto maisema
+melu: este aita
+kartta: palvelu pallo
+posti: osoite lähetys
+lahja: kauppa nauha
+juhla: väki kenkä tunnelma
+vappu: pallo aatto munkki
+juhannus: kokko aatto sauna yö koivu ruusu taika
+pyhä: päivä koulu aamu
+syntymä: päivä aika paikka vuosi koti
+perhe: koti loma
+puhelin: soitto vaihde
+kynä: piirros
+liima: puikko
+jää: kahvi
+sähkö: sauna juna bussi
+puu: sauna
+kota: sauna
+tynnyri: sauna
+urheilu: kauppa
+koru: kauppa
+lemmikki: kauppa
+sisustus: kauppa
+hirsi: talo
+nuoriso: talo
+vieras: kirja huone
+vuosi: kirja
+ilta: koulu lento työ
+musiikki: koulu
+kansa: koulu
+kieli: koulu
+lento: koulu
+sirkus: koulu
+noppa: peli
+video: peli
+mobiili: peli
+luotto: kortti
+muisti: kortti
+joulu: aamu puu pallo posti
+juhannus: aamu
+talvi: yö
+meri: kala jää
+joki: kala vesi
+grilli: lohi
+tavara: juna
+luoti: juna
+höyry: juna
+turisti: bussi
+aamu: lento tähti
+loma: lento
+maasto: pyörä
+luumu: puu
+päärynä: puu
+hedelmä: puu
+kiipeily: puu
+raja: kivi
+hauta: kivi
+kristalli: lasi
+kirjoitus: paperi pöytä
+kesä: kukka
+lähde: vesi
+kraana: vesi
+hana: vesi
+havu: metsä
+lehti: metsä
+talous: metsä
+herkku: sieni
+katu: tanssi
+sade: tanssi
+kehto: laulu
+joutsen: laulu
+muoto: kuva
+tausta: kuva
+kansi: kuva
+sanoma: lehti
+leiri: tuli
+nuoska: lumi
+puuteri: lumi
+teko: jää
+järvi: jää
+sivu: tuuli
+pyrstö: tähti
+neon: valo
+hälytys: ääni
+paahto: leipä
+kookos: maito
+kerros: kakku
+yrtti: tee
+yö: työ pöytä
+olo: huone
+hotelli: huone
+lepo: tuoli
+kiikku: tuoli
+syöttö: tuoli
+liuku: ovi
+pelti: katto
+olki: katto
+tiili: katto
+lasi: seinä
+tammi: lattia
+talo: kauppa
+kone: öljy pelti
+kenttä: puhelin
+sarja: peli
+kirja: lista
+pussi: leipä
+lippu: kauppa
+koulu: retki
+koti: kauppa talo
+tie: merkki
+kirkko: mäki
+maa: kartta
+`;
+
 /** Kaikki hyväksytyt parit [alkuosa, loppuosa]. */
-export const YHDYSSANAT: ReadonlyArray<readonly [string, string]> = RAAKA.trim()
+export const YHDYSSANAT: ReadonlyArray<readonly [string, string]> = `${RAAKA.trim()}\n${RAAKA_LISAYS.trim()}`
   .split("\n")
   .flatMap((rivi) => {
     const [alku, loput] = rivi.split(":");

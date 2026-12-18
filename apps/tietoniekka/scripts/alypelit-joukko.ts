@@ -1,7 +1,7 @@
 // ÄLYPELIT 1.0 — Kuka kuuluu joukkoon? -aineiston tarkistin (18.12.2026).
 // Ajo: node scripts/run-ts.cjs scripts/alypelit-joukko.ts
 // Kaatuu (exit 1), jos rakenne rikkoutuu. Lisäksi koneellinen ehtotarkistus niille tehtäville, joille alla on
-// viitejoukko (VIITE): lähtö + oikeat ∈ joukko ja harhauttimet ∉ joukko. Maanosat luetaan lib/rajanaapurit/maat.json:sta.
+// viitejoukko (VIITE): lähtö + oikeat ∈ joukko ja harhauttimet ∉ joukko. Maanosat luetaan lib/rajanaapurit/maat.json:sta, maakunnat lib/kuntaliitos/kunnat.json:sta.
 // Viitejoukot ovat täydellisiä listoja (tila 18.12.2026); EU/Nato samat kuin fact_attributes eu_join_year / nato_join_year.
 
 import { readFileSync } from "node:fs";
@@ -158,6 +158,18 @@ const maat = JSON.parse(readFileSync(join(__dirname, "..", "lib", "rajanaapurit"
 };
 const maanosaOf = new Map(maat.alueet.map((a) => [a.n, a.m]));
 
+/** Maakuntaehdot luetaan lib/kuntaliitos/kunnat.json:sta (Tilastokeskus 2026, "m"-kenttä). */
+const MAAKUNTA: Record<string, string> = {
+  "j-035/1": "Pirkanmaa", "j-042/1": "Varsinais-Suomi", "j-050/1": "Keski-Suomi", "j-059/1": "Satakunta",
+  "j-066/1": "Kainuu", "j-066/3": "Etelä-Pohjanmaa", "j-073/1": "Pohjois-Pohjanmaa", "j-073/2": "Etelä-Savo",
+  "j-073/3": "Kymenlaakso", "j-079/1": "Päijät-Häme", "j-079/2": "Kanta-Häme", "j-079/3": "Etelä-Karjala",
+  "j-089/1": "Pohjanmaa", "j-089/2": "Keski-Pohjanmaa",
+};
+const kunnat = JSON.parse(readFileSync(join(__dirname, "..", "lib", "kuntaliitos", "kunnat.json"), "utf8")) as {
+  kunnat: { n: string; m: string }[];
+};
+const maakuntaOf = new Map(kunnat.kunnat.map((k) => [k.n, k.m]));
+
 /* ───────── Rakennetarkistus ───────── */
 const ids = new Set<string>();
 const perustelut = new Map<string, string>();
@@ -217,11 +229,23 @@ JOUKKOSARJAT.forEach((s, i) => {
       }
       for (const n of t.vaarat) if (maanosaOf.get(n) === mo) virheet.push(`${avain}: harhautin "${n}" on maanosassa ${mo}`);
     }
+    const mk = MAAKUNTA[avain];
+    if (mk) {
+      koneelliset++;
+      for (const n of [...t.lahto, ...t.oikeat]) {
+        const m = maakuntaOf.get(n);
+        if (m !== mk) virheet.push(`${avain}: "${n}" maakunta kunnat.json:ssa ${m ?? "puuttuu"}, odotettu ${mk}`);
+      }
+      for (const n of t.vaarat) {
+        if (!maakuntaOf.has(n)) virheet.push(`${avain}: harhautin "${n}" puuttuu kunnat.json:sta`);
+        else if (maakuntaOf.get(n) === mk) virheet.push(`${avain}: harhautin "${n}" kuuluu maakuntaan ${mk}`);
+      }
+    }
   });
   for (const [n, c] of sarjanNimet) if (c > 1) virheet.push(`${s.id}: nimi "${n}" toistuu sarjan sisällä`);
 });
 
-for (const k of Object.keys({ ...VIITE, ...MAANOSA })) {
+for (const k of Object.keys({ ...VIITE, ...MAANOSA, ...MAAKUNTA })) {
   const [id, n] = k.split("/");
   if (!JOUKKOSARJAT.find((s) => s.id === id)?.tehtavat[Number(n) - 1]) virheet.push(`viite ${k}: tehtävää ei ole`);
 }

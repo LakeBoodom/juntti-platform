@@ -757,4 +757,1069 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
         "Neljän vuoden välein koko maailma katsoo.", "Kaikki viisi ovat isännöineet jalkapallon miesten MM-kisat."),
     ],
   },
+  // ───────── Lisäys 18.12.2026: j-034–j-090 (90 päivän varanto). Samat toimitussäännöt kuin yllä. ─────────
+  // Koneellisesti tarkistetut ehdot: ks. VIITE ja MAAKUNTA tarkistimessa (scripts/alypelit-joukko.ts).
+  // Vuosien 2025–2026 tulokset (Wimbledon, Ballon d'Or, Tour, F1, sarjamestaruudet) on kierretty: harhauttimet ovat
+  // uransa päättäneitä tai seuroja, jotka eivät voi olla voittaneet, joten ehto ei vanhene.
+  {
+    id: "j-034",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), Wikipedia: Andit, Afrikan valtioiden pääkaupungit.",
+    tehtavat: [
+      // Kiina rajautuu 14 valtioon. Thaimaa, Bangladesh, Kambodža ja Japani eivät. Vaihtoehdot: "Aasian maa" sopii kaikkiin.
+      t(["Intia", "Mongolia", "Vietnam"], ["Nepal", "Laos"], ["Thaimaa", "Bangladesh", "Kambodža", "Japani"],
+        "Maailman väkirikkain naapurusto.", "Kaikki viisi rajautuvat Kiinaan."),
+      // Andit: Venezuela, Kolumbia, Ecuador, Peru, Bolivia, Chile, Argentiina. Vaihtoehdot: "Tyynenmeren rannikko"
+      // sopii lähtöön ja oikeisiin, mutta ei Boliviaan (lähtö) → ei kilpailevaa paria.
+      t(["Chile", "Peru", "Bolivia"], ["Ecuador", "Kolumbia"], ["Uruguay", "Paraguay", "Brasilia", "Guyana"],
+        "Laamat ja korkeat huiput.", "Kaikkien viiden alueelle ulottuu Andien vuoristo."),
+      // Lagos (entinen), Johannesburg, Casablanca ja Mombasa ovat suurkaupunkeja, mutta eivät pääkaupunkeja.
+      t(["Nairobi", "Accra", "Kairo"], ["Addis Abeba", "Dakar"], ["Lagos", "Johannesburg", "Casablanca", "Mombasa"],
+        "Missä hallitus istuu?", "Kaikki viisi ovat Afrikan valtioiden pääkaupunkeja."),
+    ],
+  },
+  {
+    id: "j-035",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json), Helsingin kaupunki (kaupunginosat), Maanmittauslaitos (rajajoet).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Vaihtoehdot: "yli 30 000 asukasta" ei sovi Valkeakoskeen ja Kangasalaan yhtä aikaa harhauttimia vastaan.
+      t(["Tampere", "Nokia", "Ylöjärvi"], ["Kangasala", "Valkeakoski"], ["Hämeenlinna", "Jyväskylä", "Pori", "Lahti"],
+        "Näsijärven ja Pyhäjärven ympärillä.", "Kaikki viisi kuntaa kuuluvat Pirkanmaahan."),
+      // Tapiola ja Leppävaara ovat Espoota, Tikkurila ja Myyrmäki Vantaata.
+      t(["Kallio", "Töölö", "Punavuori"], ["Kruununhaka", "Vallila"], ["Tapiola", "Tikkurila", "Leppävaara", "Myyrmäki"],
+        "Raitiovaunun kolinaa.", "Kaikki viisi ovat Helsingin kaupunginosia."),
+      // Tornionjoki, Muonionjoki ja Könkämäeno: Ruotsin raja; Tenojoki ja Inarijoki: Norjan raja. Harhauttimet virtaavat
+      // kokonaan Suomessa (Kemijoki, Iijoki, Oulujoki) tai Suomesta mereen (Kymijoki).
+      t(["Tornionjoki", "Tenojoki", "Muonionjoki"], ["Könkämäeno", "Inarijoki"], ["Kemijoki", "Oulujoki", "Kymijoki", "Iijoki"],
+        "Toisella rannalla on toinen valtio.", "Kaikki viisi jokea virtaavat Suomen valtakunnanrajalla."),
+    ],
+  },
+  {
+    id: "j-036",
+    aihe: "Urheilu",
+    otsikko: HENKILOT,
+    kuva: "urheilu",
+    lahde: "Wimbledon (wimbledon.com, miesten kaksinpelin voittajat), NBA (basketball-reference), Wikipedia: mailapelit.",
+    tehtavat: [
+      // Lendl, Vilas ja Rosewall eivät koskaan voittaneet Wimbledonia (Lendl ja Rosewall finaalissa). Kaikki ovat
+      // lopettaneet uransa, joten ehto ei muutu.
+      t(["Roger Federer", "Björn Borg", "Pete Sampras"], ["Novak Djokovic", "Andy Murray"], ["Ivan Lendl", "Guillermo Vilas", "Ken Rosewall", "Jarkko Nieminen"],
+        "Nurmikenttä ja mansikat.", "Kaikki viisi ovat voittaneet Wimbledonin miesten kaksinpelin."),
+      // Möttölä pelasi Atlanta Hawksissa 2000–2002. Koponen varattiin 2007, mutta ei pelannut NBA:ssa; Salin, Huff ja
+      // Rannikko eivät ole pelanneet NBA:ssa.
+      t(["Michael Jordan", "LeBron James", "Dirk Nowitzki"], ["Lauri Markkanen", "Hanno Möttölä"], ["Petteri Koponen", "Sasu Salin", "Shawn Huff", "Teemu Rannikko"],
+        "Pohjois-Amerikan kovin koripalloliiga.", "Kaikki viisi ovat pelanneet NBA:ssa."),
+      // Vaihtoehdot: kaikki kahdeksan ovat pallopelejä; "maali" sopii jääkiekkoon ja harhauttimiin → ei paria.
+      t(["Tennis", "Golf", "Jääkiekko"], ["Sulkapallo", "Squash"], ["Lentopallo", "Koripallo", "Käsipallo", "Vesipallo"],
+        "Mitä pelaajalla on kädessä?", "Kaikki viisi ovat mailapelejä."),
+    ],
+  },
+  {
+    id: "j-037",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Suomen lajitietokeskus (laji.fi), Luonnontieteellinen keskusmuseo, IAU (tähdet).",
+    tehtavat: [
+      // Sisilisko, kameleontti, gekko ja kilpikonna ovat matelijoita. Aksolotli ja salamanteri ovat sammakkoeläimiä.
+      t(["Rupikonna", "Viitasammakko", "Vesilisko"], ["Salamanteri", "Aksolotli"], ["Sisilisko", "Kameleontti", "Gekko", "Kilpikonna"],
+        "Elämä alkaa vedessä nuijapäänä tai toukkana.", "Kaikki viisi ovat sammakkoeläimiä."),
+      // Lehtikuusi on havupuu, vaikka pudottaa neulasensa (ansa). Kataja on havupuu tai -pensas.
+      t(["Koivu", "Tammi", "Vaahtera"], ["Haapa", "Lehmus"], ["Kuusi", "Mänty", "Kataja", "Lehtikuusi"],
+        "Syksyllä ne ovat keltaisia ja punaisia.", "Kaikki viisi ovat lehtipuita."),
+      // Kuu on kuu, Jupiter planeetta, Halleyn komeetta komeetta ja Andromeda galaksi.
+      t(["Aurinko", "Sirius", "Betelgeuse"], ["Vega", "Pohjantähti"], ["Kuu", "Jupiter", "Halleyn komeetta", "Andromeda"],
+        "Ne loistavat omaa valoaan.", "Kaikki viisi ovat tähtiä."),
+    ],
+  },
+  {
+    id: "j-038",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (rannikot), Yhdysvaltain osavaltiot, YK:n peruskirja (turvallisuusneuvosto).",
+    tehtavat: [
+      // Mustanmeren rantavaltiot: Bulgaria, Romania, Ukraina, Venäjä, Georgia, Turkki. Moldovalla ei ole rannikkoa.
+      t(["Bulgaria", "Romania", "Georgia"], ["Ukraina", "Turkki"], ["Kreikka", "Armenia", "Moldova", "Unkari"],
+        "Rannalla Varna, Odessa ja Batumi.", "Kaikki viisi ovat Mustanmeren rantavaltioita."),
+      // Ontario ja Quebec ovat Kanadan provinsseja, Queensland Australian osavaltio, Baijeri Saksan osavaltio.
+      t(["Texas", "Florida", "Ohio"], ["Alaska", "Montana"], ["Ontario", "Quebec", "Queensland", "Baijeri"],
+        "Tähtiä on lipussa viisikymmentä.", "Kaikki viisi ovat Yhdysvaltojen osavaltioita."),
+      // Pysyviä jäseniä on täsmälleen viisi. Saksa, Japani, Intia ja Brasilia tavoittelevat paikkaa (G4).
+      t(["Kiina", "Venäjä", "Ranska"], ["Yhdysvallat", "Iso-Britannia"], ["Saksa", "Japani", "Intia", "Brasilia"],
+        "Niillä on veto-oikeus.", "Kaikki viisi ovat YK:n turvallisuusneuvoston pysyviä jäseniä."),
+    ],
+  },
+  {
+    id: "j-039",
+    aihe: "Musiikki",
+    otsikko: HENKILOT,
+    kuva: "cd",
+    lahde: "en.wikipedia: The Beatles (jäsenet), Giuseppe Verdi (oopperat), Michael Jackson discography (studioalbumit).",
+    tehtavat: [
+      // Pete Best oli rumpali 1960–62 ennen Ringoa. Jagger, May, Mercury ja Clapton eivät olleet jäseniä (Clapton soitti
+      // levyllä vierailijana, ei jäsenenä).
+      t(["John Lennon", "Paul McCartney", "George Harrison"], ["Ringo Starr", "Pete Best"], ["Mick Jagger", "Brian May", "Freddie Mercury", "Eric Clapton"],
+        "Liverpoolin poikia.", "Kaikki viisi ovat olleet The Beatlesin jäseniä."),
+      // Carmen (Bizet), Tosca ja La Bohème (Puccini), Taikahuilu (Mozart). Rossinikin sävelsi Otellon, mutta Verdin
+      // Otello on yhtä lailla Verdin.
+      t(["Aida", "La traviata", "Rigoletto"], ["Otello", "Nabucco"], ["Carmen", "Tosca", "Taikahuilu", "La Bohème"],
+        "Italialainen mestari, 1800-luku.", "Kaikki viisi ovat Giuseppe Verdin oopperoita."),
+      // Purple Rain (Prince), Like a Virgin (Madonna), Born in the U.S.A. (Springsteen), Rumours (Fleetwood Mac).
+      t(["Thriller", "Bad", "Dangerous"], ["Off the Wall", "HIStory"], ["Purple Rain", "Like a Virgin", "Born in the U.S.A.", "Rumours"],
+        "Kuunkävelyn kuningas.", "Kaikki viisi ovat Michael Jacksonin albumeita."),
+    ],
+  },
+  {
+    id: "j-040",
+    aihe: "Ruoka ja juoma",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Toimituksen yleistieto; Wikipedia: pastalaadut, juustot, ristikukkaiskasvit (Brassicaceae).",
+    tehtavat: [
+      // Risotto on riisiruoka, polenta maissipuuro, bruschetta ja focaccia leipää. Gnocchi jätetty pois (rajatapaus).
+      t(["Spagetti", "Penne", "Fusilli"], ["Tagliatelle", "Farfalle"], ["Risotto", "Polenta", "Bruschetta", "Focaccia"],
+        "Durumvehnää ja kiehuvaa vettä.", "Kaikki viisi ovat pastalaatuja."),
+      // Tofu on soijaa, hummus kikhernettä, tzatziki jogurttia, pesto basilikaa. Rahka jätetty pois (rajatapaus).
+      t(["Brie", "Gouda", "Emmental"], ["Feta", "Halloumi"], ["Tofu", "Hummus", "Tzatziki", "Pesto"],
+        "Maidosta juoksetettu.", "Kaikki viisi ovat juustoja."),
+      // Lanttu ja retiisi ovat ristikukkaisia kaalikasveja (Brassicaceae). Porkkana, peruna, tomaatti ja kurkku eivät.
+      t(["Parsakaali", "Kukkakaali", "Lanttu"], ["Retiisi", "Lehtikaali"], ["Porkkana", "Peruna", "Tomaatti", "Kurkku"],
+        "Samaa kasviheimoa kuin sinappi.", "Kaikki viisi ovat kaalikasveja."),
+    ],
+  },
+  {
+    id: "j-041",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat ja hallintomuoto), Wikipedia: Volga.",
+    tehtavat: [
+      // Ranskan naapurit Euroopassa: Belgia, Luxemburg, Saksa, Sveitsi, Italia, Monaco, Espanja, Andorra; lisäksi
+      // Brasilia, Suriname ja Alankomaat merentakaisten alueiden kautta. Alankomaat jätetty pois harhauttimista.
+      t(["Espanja", "Belgia", "Sveitsi"], ["Andorra", "Luxemburg"], ["Portugali", "Itävalta", "Tanska", "Puola"],
+        "Pariisista pääsee junalla ilman välimaata.", "Kaikki viisi rajautuvat Ranskaan."),
+      // Moskova on Moskvajoen, Pietari Nevan, Kiova Dneprin ja Minsk Svislatšin varrella.
+      t(["Kazan", "Samara", "Volgograd"], ["Nižni Novgorod", "Astrahan"], ["Moskova", "Pietari", "Kiova", "Minsk"],
+        "Euroopan pisin joki.", "Kaikki viisi kaupunkia sijaitsevat Volgan varrella."),
+      // Liittovaltioita: Saksa, Yhdysvallat, Australia, Brasilia, Kanada (myös Sveitsi, Itävalta, Intia …). Ranska,
+      // Japani, Kiina ja Italia ovat yhtenäisvaltioita.
+      t(["Saksa", "Yhdysvallat", "Australia"], ["Brasilia", "Kanada"], ["Ranska", "Japani", "Kiina", "Italia"],
+        "Osavaltiot tai provinssit omine parlamentteineen.", "Kaikki viisi ovat liittovaltioita."),
+    ],
+  },
+  {
+    id: "j-042",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json) ja väestö 31.12.2025, hiihtokeskusten sijaintikunnat.",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Rauma ja Kokemäki ovat Satakuntaa, Hanko Uuttamaata, Forssa Kanta-Hämettä.
+      t(["Turku", "Salo", "Naantali"], ["Raisio", "Uusikaupunki"], ["Rauma", "Hanko", "Forssa", "Kokemäki"],
+        "Aurajoen maakunta.", "Kaikki viisi kuntaa kuuluvat Varsinais-Suomeen."),
+      // Levi (Kittilä), Ylläs (Kolari), Pyhä (Pelkosenniemi), Saariselkä (Inari), Olos (Muonio) ovat Lapissa. Ruka on
+      // Kuusamossa (Pohjois-Pohjanmaa), Vuokatti Sotkamossa (Kainuu), Tahko Kuopiossa, Himos Jämsässä.
+      t(["Levi", "Ylläs", "Pyhä"], ["Saariselkä", "Olos"], ["Ruka", "Vuokatti", "Tahko", "Himos"],
+        "Napapiirin pohjoispuolella vai ei?", "Kaikki viisi hiihtokeskusta sijaitsevat Lapin maakunnassa."),
+      // Kuusi suurinta 31.12.2025: Helsinki, Espoo, Tampere, Vantaa, Oulu, Turku. Seitsemäs Jyväskylä.
+      t(["Helsinki", "Espoo", "Tampere"], ["Oulu", "Vantaa"], ["Jyväskylä", "Lahti", "Kuopio", "Pori"],
+        "Mieti asukaslukua.", "Kaikki viisi kuuluvat Suomen kuuden suurimman kaupungin joukkoon."),
+    ],
+  },
+  {
+    id: "j-043",
+    aihe: "Tunnetut suomalaiset",
+    otsikko: HENKILOT,
+    kuva: null,
+    lahde: "SDP (puheenjohtajat 1963–), Kansallisbiografia, Suomen Hiihtoliitto (mäkihyppy).",
+    tehtavat: [
+      // Halonen, Tuomioja ja Ahtisaari eivät ole olleet SDP:n puheenjohtajia; Koivisto ei myöskään.
+      // Vaihtoehdot: "pääministeri" sopii lähtöön ja Koivistoon, mutta ei kumpaankaan oikeaan → ei paria.
+      t(["Kalevi Sorsa", "Paavo Lipponen", "Sanna Marin"], ["Jutta Urpilainen", "Antti Lindtman"], ["Tarja Halonen", "Erkki Tuomioja", "Martti Ahtisaari", "Mauno Koivisto"],
+        "Punainen ruusu rinnassa puoluekokouksessa.", "Kaikki viisi ovat olleet SDP:n puheenjohtajia."),
+      // Harhauttimet ovat hiihtäjiä ja alppihiihtäjä; yhdistetyn urheilijat jätetty pois (hyppäävät myös mäkeä).
+      t(["Matti Nykänen", "Janne Ahonen", "Toni Nieminen"], ["Jari Puikkonen", "Janne Happonen"], ["Mika Myllylä", "Eero Mäntyranta", "Juha Mieto", "Kalle Palander"],
+        "Lentoa ja telemark-alastulo.", "Kaikki viisi ovat mäkihyppääjiä."),
+      // Wäinö Aaltonen oli kuvanveistäjä, Aalto arkkitehti, Sibelius säveltäjä, Leino runoilija.
+      t(["Akseli Gallen-Kallela", "Albert Edelfelt", "Helene Schjerfbeck"], ["Hugo Simberg", "Pekka Halonen"], ["Wäinö Aaltonen", "Alvar Aalto", "Jean Sibelius", "Eino Leino"],
+        "Sivellin ja öljyvärit.", "Kaikki viisi ovat taidemaalareita."),
+    ],
+  },
+  {
+    id: "j-044",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: "animal",
+    lahde: "Suomen lajitietokeskus (laji.fi), Wikipedia: valaat (Cetacea).",
+    tehtavat: [
+      // Muurahainen ja sudenkorento ovat hyönteisiä, tuhatjalkainen tuhatjalkaisia, rapu äyriäinen.
+      t(["Puutiainen", "Skorpioni", "Lukki"], ["Tarantella", "Ristihämähäkki"], ["Muurahainen", "Tuhatjalkainen", "Rapu", "Sudenkorento"],
+        "Laske jalat: niitä on kahdeksan.", "Kaikki viisi ovat hämähäkkieläimiä."),
+      // Sammal, saniainen, kanerva ja suopursu ovat kasveja. Jäkälä jätetty pois (sienen ja levän yhteiselämä).
+      t(["Kantarelli", "Herkkutatti", "Kärpässieni"], ["Mustatorvisieni", "Korvasieni"], ["Sammal", "Saniainen", "Kanerva", "Suopursu"],
+        "Itiöemä metsän pohjalla.", "Kaikki viisi ovat sieniä."),
+      // Miekkavalas ja pullokuonodelfiini ovat hammasvalaita. Valashai on hai, mursu ja merileijona hylkeiden
+      // sukulaisia, manaatti sireeni.
+      t(["Sinivalas", "Kaskelotti", "Ryhävalas"], ["Miekkavalas", "Pullokuonodelfiini"], ["Valashai", "Mursu", "Merileijona", "Manaatti"],
+        "Nisäkkäitä, jotka eivät koskaan nouse maihin.", "Kaikki viisi ovat valaita."),
+    ],
+  },
+  {
+    id: "j-045",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Valtioiden liput (CIA World Factbook), Kaspianmeren rantavaltiot, Japanin kaupungit.",
+    tehtavat: [
+      // Puolikuu: Turkki, Pakistan, Algeria, Tunisia, Malesia (myös Azerbaidžan, Turkmenistan ym.). Saudi-Arabian,
+      // Egyptin, Indonesian ja Libanonin (setri) lipuissa ei ole puolikuuta eikä tähteä, joten
+      // vaihtoehtoinen ehto "tähti lipussa" ei tuota kilpailevaa paria. Jordania jätetty pois (tähti).
+      t(["Turkki", "Pakistan", "Algeria"], ["Tunisia", "Malesia"], ["Saudi-Arabia", "Egypti", "Indonesia", "Libanon"],
+        "Katso lippua: taivaankappale.", "Kaikkien viiden lipussa on puolikuu."),
+      // Kaspianmeren rantavaltiot: Venäjä, Kazakstan, Turkmenistan, Iran, Azerbaidžan.
+      t(["Iran", "Kazakstan", "Turkmenistan"], ["Azerbaidžan", "Venäjä"], ["Georgia", "Armenia", "Uzbekistan", "Irak"],
+        "Maailman suurin järvi.", "Kaikki viisi rajautuvat Kaspianmereen."),
+      // Soul ja Busan ovat Etelä-Koreassa, Shanghai Kiinassa, Taipei Taiwanissa.
+      t(["Osaka", "Kioto", "Nagoya"], ["Sapporo", "Hiroshima"], ["Soul", "Busan", "Shanghai", "Taipei"],
+        "Nousevan auringon maa.", "Kaikki viisi ovat Japanin kaupunkeja."),
+    ],
+  },
+  {
+    id: "j-046",
+    aihe: "Kirjat ja elokuvat",
+    otsikko: HENKILOT,
+    kuva: "nostalgia",
+    lahde: "Aleksis Kivi: Seitsemän veljestä; J. K. Rowling: Harry Potter; Shakespearen näytelmät (fi.wikipedia).",
+    tehtavat: [
+      // Veljekset: Juhani, Tuomas, Aapo, Simeoni, Timo, Lauri, Eero. Antti, Matti, Jussi ja Pentti eivät ole veljeksiä.
+      t(["Juhani", "Tuomas", "Aapo"], ["Simeoni", "Lauri"], ["Antti", "Matti", "Jussi", "Pentti"],
+        "Jukolan talo, eteläisessä Hämeessä.", "Kaikki viisi ovat Seitsemän veljeksen veljeksiä."),
+      // Gandalf, Frodo, Aragorn ja Legolas ovat Taru sormusten herrasta -hahmoja.
+      t(["Hermione", "Ron", "Dumbledore"], ["Hagrid", "Snape"], ["Gandalf", "Frodo", "Aragorn", "Legolas"],
+        "Tylypahkan käytävillä.", "Kaikki viisi ovat Harry Potter -kirjojen hahmoja."),
+      // Faust (Goethe), Nukkekoti (Ibsen), Kirsikkapuisto (Tšehov), Tartuffe (Molière). Myrsky = The Tempest.
+      t(["Hamlet", "Macbeth", "Othello"], ["Kuningas Lear", "Myrsky"], ["Faust", "Nukkekoti", "Kirsikkapuisto", "Tartuffe"],
+        "Lontoon Globe-teatteri.", "Kaikki viisi ovat William Shakespearen näytelmiä."),
+    ],
+  },
+  {
+    id: "j-047",
+    aihe: "Historia",
+    otsikko: HENKILOT,
+    kuva: null,
+    lahde: "Wikipedia: antiikin Kreikan filosofit, Rooman keisarit, Yhdysvaltain presidentit.",
+    tehtavat: [
+      // Cicero, Seneca, Marcus Aurelius ja Augustinus olivat roomalaisia (Augustinus Pohjois-Afrikasta).
+      t(["Sokrates", "Platon", "Aristoteles"], ["Diogenes", "Pythagoras"], ["Cicero", "Seneca", "Marcus Aurelius", "Augustinus"],
+        "Ateenan torilla väiteltiin.", "Kaikki viisi ovat antiikin Kreikan filosofeja."),
+      // Julius Caesar oli diktaattori, ei keisari (ansa). Hannibal, Kleopatra ja Spartacus eivät hallinneet Roomaa.
+      t(["Augustus", "Nero", "Caligula"], ["Hadrianus", "Trajanus"], ["Julius Caesar", "Hannibal", "Kleopatra", "Spartacus"],
+        "Purppuraviitta Roomassa.", "Kaikki viisi ovat olleet Rooman keisareita."),
+      // Franklin oli perustajaisä, ei presidentti. Gore, Hillary Clinton ja Harris hävisivät presidentinvaalinsa.
+      t(["Abraham Lincoln", "John F. Kennedy", "Barack Obama"], ["Dwight Eisenhower", "Harry S. Truman"], ["Benjamin Franklin", "Al Gore", "Hillary Clinton", "Kamala Harris"],
+        "Valkoisen talon asukkaita.", "Kaikki viisi ovat olleet Yhdysvaltojen presidenttejä."),
+    ],
+  },
+  {
+    id: "j-048",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat ja rannikot), Intian kaupungit.",
+    tehtavat: [
+      // Italian naapurit: Ranska, Sveitsi, Itävalta, Slovenia, San Marino, Vatikaani. Monaco rajautuu vain Ranskaan.
+      t(["Ranska", "Sveitsi", "Itävalta"], ["Slovenia", "San Marino"], ["Kroatia", "Unkari", "Malta", "Monaco"],
+        "Saappaan naapurit.", "Kaikki viisi rajautuvat Italiaan."),
+      // Punaisenmeren rantavaltiot: Egypti, Sudan, Eritrea, Djibouti, Jemen, Saudi-Arabia (Jordania ja Israel Akaban
+      // lahdella). Oman on Arabianmeren, Somalia Adeninlahden rannalla; Etiopia on sisämaavaltio.
+      t(["Egypti", "Sudan", "Eritrea"], ["Saudi-Arabia", "Jemen"], ["Oman", "Etiopia", "Libya", "Somalia"],
+        "Mooseksen ylittämä meri.", "Kaikki viisi ovat Punaisenmeren rantavaltioita."),
+      // Karachi ja Lahore ovat Pakistanissa, Dhaka Bangladeshissa, Kathmandu Nepalissa.
+      t(["Mumbai", "Delhi", "Kolkata"], ["Chennai", "Bangalore"], ["Karachi", "Lahore", "Dhaka", "Kathmandu"],
+        "Maailman väkirikkain demokratia.", "Kaikki viisi ovat Intian kaupunkeja."),
+    ],
+  },
+  {
+    id: "j-049",
+    aihe: "Musiikki",
+    otsikko: HENKILOT,
+    kuva: "cd",
+    lahde: "en.wikipedia: The Rolling Stones (jäsenet), Mozartin oopperat, The Beatles discography.",
+    tehtavat: [
+      // Brian Jones oli perustajajäsen, Ronnie Wood mukana vuodesta 1975. Page ja Plant (Led Zeppelin), Daltrey ja
+      // Townshend (The Who) eivät ole olleet jäseniä.
+      t(["Mick Jagger", "Keith Richards", "Charlie Watts"], ["Ronnie Wood", "Brian Jones"], ["Jimmy Page", "Robert Plant", "Roger Daltrey", "Pete Townshend"],
+        "Kieli ja huulet logossa.", "Kaikki viisi ovat olleet The Rolling Stonesin jäseniä."),
+      // Carmen (Bizet), Aida (Verdi), Tosca (Puccini), Fidelio (Beethoven).
+      t(["Taikahuilu", "Don Giovanni", "Figaron häät"], ["Così fan tutte", "Idomeneo"], ["Carmen", "Aida", "Tosca", "Fidelio"],
+        "Salzburgin ihmelapsi.", "Kaikki viisi ovat Wolfgang Amadeus Mozartin oopperoita."),
+      // Pet Sounds (Beach Boys), Tommy (The Who), Aftermath ja Exile on Main St. (Rolling Stones).
+      t(["Abbey Road", "Revolver", "Help!"], ["Let It Be", "Rubber Soul"], ["Pet Sounds", "Tommy", "Aftermath", "Exile on Main St."],
+        "Neljä liverpoolilaista studiossa.", "Kaikki viisi ovat The Beatlesin albumeita."),
+    ],
+  },
+  {
+    id: "j-050",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json), Tampereen kaupunki (kaupunginosat), evl.fi (hiippakunnat).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Mikkeli on Etelä-Savoa, Kuopio ja Varkaus Pohjois-Savoa, Seinäjoki Etelä-Pohjanmaata.
+      t(["Jyväskylä", "Jämsä", "Äänekoski"], ["Laukaa", "Keuruu"], ["Mikkeli", "Kuopio", "Seinäjoki", "Varkaus"],
+        "Päijänteen pohjoispää.", "Kaikki viisi kuntaa kuuluvat Keski-Suomeen."),
+      // Kupittaa ja Varissuo ovat Turkua, Linnanmaa Oulua, Kuokkala Jyväskylää.
+      t(["Hervanta", "Pyynikki", "Kaleva"], ["Tesoma", "Härmälä"], ["Kupittaa", "Varissuo", "Linnanmaa", "Kuokkala"],
+        "Kahden järven välissä.", "Kaikki viisi ovat Tampereen kaupunginosia."),
+      // Ev.-lut. hiippakuntien tuomiokirkot: Turku, Tampere, Oulu, Mikkeli, Kuopio, Lapua, Helsinki, Espoo, Porvoo.
+      t(["Turku", "Tampere", "Helsinki"], ["Oulu", "Lapua"], ["Lahti", "Pori", "Vaasa", "Rovaniemi"],
+        "Piispan kirkko.", "Kaikissa viidessä kaupungissa on evankelis-luterilainen tuomiokirkko."),
+    ],
+  },
+  {
+    id: "j-051",
+    aihe: "Urheilu",
+    otsikko: HENKILOT,
+    kuva: "urheilu",
+    lahde: "France Football (Ballon d'Or), FIA (F1-maailmanmestarit), Premier League ja Football League (mestarit).",
+    tehtavat: [
+      // Litmanen, Henry, Maldini ja Xavi eivät voittaneet Ballon d'Oria; kaikki ovat lopettaneet uransa.
+      t(["Lionel Messi", "Cristiano Ronaldo", "Zinédine Zidane"], ["Luka Modrić", "Karim Benzema"], ["Jari Litmanen", "Thierry Henry", "Paolo Maldini", "Xavi"],
+        "Kultainen pallo.", "Kaikki viisi ovat voittaneet Ballon d'Or -palkinnon."),
+      // Moss, Barrichello, Webber ja Coulthard eivät koskaan voittaneet mestaruutta; kaikki ovat lopettaneet.
+      t(["Michael Schumacher", "Ayrton Senna", "Lewis Hamilton"], ["Max Verstappen", "Fernando Alonso"], ["Stirling Moss", "Rubens Barrichello", "Mark Webber", "David Coulthard"],
+        "Kauden paras kuski.", "Kaikki viisi ovat voittaneet Formula 1 -maailmanmestaruuden."),
+      // Leicester 2016, Blackburn 1995. West Ham, Southampton, Fulham ja Crystal Palace eivät ole voittaneet
+      // Englannin mestaruutta (Palace voitti FA Cupin 2025, ei liigaa).
+      t(["Arsenal", "Chelsea", "Liverpool"], ["Leicester City", "Blackburn Rovers"], ["West Ham", "Southampton", "Fulham", "Crystal Palace"],
+        "Kauden lopussa pokaali ja mestaruusmitalit.", "Kaikki viisi seuraa ovat voittaneet Englannin mestaruuden."),
+    ],
+  },
+  {
+    id: "j-052",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: "animal",
+    lahde: "Suomen lajitietokeskus (laji.fi), BirdLife Suomi (muuttolinnut), Wikipedia: kissaeläimet (Felidae).",
+    tehtavat: [
+      // Kani on jäniseläin (ansa), siili ja päästäinen hyönteissyöjiä, lepakko lepakko.
+      t(["Orava", "Majava", "Hamsteri"], ["Marsu", "Piikkisika"], ["Kani", "Siili", "Päästäinen", "Lepakko"],
+        "Etuhampaat kasvavat koko elämän.", "Kaikki viisi ovat jyrsijöitä."),
+      // Talitiainen, harakka, pyy ja kuukkeli ovat paikkalintuja. Kottaraisista ja kiuruista valtaosa muuttaa.
+      t(["Kurki", "Kottarainen", "Kiuru"], ["Haarapääsky", "Käki"], ["Talitiainen", "Harakka", "Pyy", "Kuukkeli"],
+        "Syksyllä etelään.", "Kaikki viisi ovat Suomen muuttolintuja."),
+      // Hyeena (hyeenat), mangusti (mangustit), näätä (näätäeläimet) ja sivettikissa (sivettieläimet) eivät ole kissaeläimiä.
+      t(["Ilves", "Leijona", "Gepardi"], ["Puuma", "Jaguaari"], ["Hyeena", "Mangusti", "Näätä", "Sivettikissa"],
+        "Sisäänvedettävät kynnet ja kehräys.", "Kaikki viisi ovat kissaeläimiä."),
+    ],
+  },
+  {
+    id: "j-053",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (rannikot), Kanadan provinssit, Brasilian kaupungit.",
+    tehtavat: [
+      // Adrianmeren rantavaltiot: Italia, Slovenia, Kroatia, Bosnia ja Hertsegovina, Montenegro, Albania. Kreikan
+      // rannikko on Joonianmerta.
+      t(["Italia", "Kroatia", "Albania"], ["Slovenia", "Montenegro"], ["Kreikka", "Serbia", "Unkari", "Itävalta"],
+        "Venetsia ja Dubrovnik samalla merellä.", "Kaikki viisi ovat Adrianmeren rantavaltioita."),
+      // Maine ja Vermont ovat Yhdysvaltain osavaltioita, Victoria ja Tasmania Australian.
+      t(["Ontario", "Quebec", "Alberta"], ["Manitoba", "Nova Scotia"], ["Maine", "Victoria", "Tasmania", "Vermont"],
+        "Vaahteranlehti lipussa.", "Kaikki viisi ovat Kanadan provinsseja."),
+      // Buenos Aires (Argentiina), Montevideo (Uruguay), Lima (Peru), Asunción (Paraguay).
+      t(["Rio de Janeiro", "São Paulo", "Salvador"], ["Recife", "Manaus"], ["Buenos Aires", "Montevideo", "Lima", "Asunción"],
+        "Sambaa ja portugalia.", "Kaikki viisi ovat Brasilian kaupunkeja."),
+    ],
+  },
+  {
+    id: "j-054",
+    aihe: "Ruoka ja juoma",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Toimituksen yleistieto; Wikipedia: sitrushedelmät (Citrus), palkokasvit (Fabaceae), kahvijuomat.",
+    tehtavat: [
+      // Ananas, kiivi, mango ja persimoni eivät ole sitrushedelmiä.
+      t(["Appelsiini", "Sitruuna", "Greippi"], ["Lime", "Mandariini"], ["Ananas", "Kiivi", "Mango", "Persimoni"],
+        "C-vitamiinia ja hapanta mehua.", "Kaikki viisi ovat sitrushedelmiä."),
+      // Maapähkinä on palkokasvi (ansa); hasselpähkinä ja manteli eivät. Maissi ja vehnä ovat heiniä.
+      t(["Herne", "Papu", "Linssi"], ["Kikherne", "Maapähkinä"], ["Hasselpähkinä", "Manteli", "Maissi", "Vehnä"],
+        "Siemenet kasvavat palossa.", "Kaikki viisi ovat palkokasveja."),
+      // Chai ja rooibos ovat teetä, matcha vihreää teetä, kaakao kaakaota.
+      t(["Espresso", "Cappuccino", "Latte"], ["Macchiato", "Americano"], ["Chai", "Matcha", "Kaakao", "Rooibos"],
+        "Paahdettuja papuja.", "Kaikki viisi ovat kahvijuomia."),
+    ],
+  },
+  {
+    id: "j-055",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Saksan osavaltiot (bundesrat.de), valtioiden pinta-alat (CIA World Factbook), Afrikan järvet.",
+    tehtavat: [
+      // Tiroli ja Salzburg ovat Itävallan osavaltioita, Elsass Ranskaa, Böömi Tšekkiä.
+      t(["Baijeri", "Saksi", "Hessen"], ["Brandenburg", "Thüringen"], ["Tiroli", "Elsass", "Böömi", "Salzburg"],
+        "Kuusitoista Land-aluetta.", "Kaikki viisi ovat Saksan osavaltioita."),
+      // Malta 316 km², Andorra 468 km². Luxemburg 2 586 km², Kypros, Viro ja Slovenia paljon suurempia.
+      t(["Monaco", "San Marino", "Liechtenstein"], ["Malta", "Andorra"], ["Luxemburg", "Kypros", "Viro", "Slovenia"],
+        "Mittaa pinta-ala.", "Kaikkien viiden valtion pinta-ala on alle 1 000 neliökilometriä."),
+      // Baikal (Venäjä), Titicaca (Peru/Bolivia), Laatokka (Venäjä), Balaton (Unkari).
+      t(["Victoriajärvi", "Tanganjikajärvi", "Malawijärvi"], ["Tšadjärvi", "Turkanajärvi"], ["Baikal", "Titicaca", "Laatokka", "Balaton"],
+        "Savannin vesistöjä.", "Kaikki viisi järveä ovat Afrikassa."),
+    ],
+  },
+  {
+    id: "j-056",
+    aihe: "Suomalainen kulttuuri",
+    otsikko: HENKILOT,
+    kuva: null,
+    lahde: "Kansallisbiografia, Suomen Kansallisooppera, Alvar Aalto -säätiö (teosluettelo).",
+    tehtavat: [
+      // Linna, Paasilinna, Päätalo ja Oksanen ovat proosakirjailijoita (ei runokokoelmia).
+      t(["Eino Leino", "Edith Södergran", "J. L. Runeberg"], ["Uuno Kailas", "Aaro Hellaakoski"], ["Väinö Linna", "Arto Paasilinna", "Kalle Päätalo", "Sofi Oksanen"],
+        "Säkeitä ja runomittaa.", "Kaikki viisi ovat runoilijoita."),
+      // Saijonmaa, Katri Helena, Loiri ja Virta ovat iskelmä- ja viihdelaulajia.
+      t(["Karita Mattila", "Soile Isokoski", "Jorma Hynninen"], ["Matti Salminen", "Martti Talvela"], ["Arja Saijonmaa", "Katri Helena", "Vesa-Matti Loiri", "Olavi Virta"],
+        "Aariat maailman suurilla näyttämöillä.", "Kaikki viisi ovat oopperalaulajia."),
+      // Temppeliaukion kirkko (Timo ja Tuomo Suomalainen), Kansallismuseo (Gesellius, Lindgren, Saarinen),
+      // Kiasma (Steven Holl), Musiikkitalo (LPR-arkkitehdit).
+      t(["Finlandia-talo", "Paimion parantola", "Villa Mairea"], ["Savoy-maljakko", "Kulttuuritalo"], ["Temppeliaukion kirkko", "Kansallismuseo", "Kiasma", "Musiikkitalo"],
+        "Sama suunnittelija, myös maljakko.", "Kaikki viisi ovat Alvar Aallon suunnittelemia."),
+    ],
+  },
+  {
+    id: "j-057",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), Wikipedia: Niili, Kravun kääntöpiiri.",
+    tehtavat: [
+      // Brasilian naapurit: Uruguay, Argentiina, Paraguay, Bolivia, Peru, Kolumbia, Venezuela, Guyana, Suriname, Ranska
+      // (Ranskan Guayana). Chile ja Ecuador ovat Etelä-Amerikan ainoat, jotka eivät rajaudu Brasiliaan.
+      t(["Uruguay", "Guyana", "Peru"], ["Venezuela", "Bolivia"], ["Chile", "Ecuador", "Panama", "Meksiko"],
+        "Etelä-Amerikan suurin naapuri.", "Kaikki viisi rajautuvat Brasiliaan."),
+      // Assuan (Egypti) ja Juba (Etelä-Sudan, Valkoinen Niili). Addis Abeba, Nairobi, Tripoli ja Mogadishu eivät ole Niilin varrella.
+      t(["Kairo", "Khartum", "Luxor"], ["Assuan", "Juba"], ["Addis Abeba", "Nairobi", "Tripoli", "Mogadishu"],
+        "Faaraoiden joki.", "Kaikki viisi kaupunkia sijaitsevat Niilin varrella."),
+      // Kravun kääntöpiiri (23,4° P): Meksiko, Egypti, Intia, Saudi-Arabia, Kiina, Algeria ym. Australia on Kauriin
+      // kääntöpiirillä; Thaimaa, Turkki ja Indonesia eivät ole kummallakaan.
+      t(["Egypti", "Intia", "Saudi-Arabia"], ["Kiina", "Algeria"], ["Australia", "Thaimaa", "Turkki", "Indonesia"],
+        "Pohjoisen pallonpuoliskon tropiikin raja.", "Kravun kääntöpiiri kulkee kaikkien viiden maan kautta."),
+    ],
+  },
+  {
+    id: "j-058",
+    aihe: "Urheilu",
+    otsikko: HENKILOT,
+    kuva: "urheilu",
+    lahde: "Tour de France (letour.fr), World Marathon Majors (worldmarathonmajors.com), NHL.com.",
+    tehtavat: [
+      // Sagan, Cavendish, Zabel ja Cipollini voittivat etappeja ja pistekisoja, eivät kokonaiskilpailua; kaikki ovat lopettaneet.
+      t(["Eddy Merckx", "Miguel Induráin", "Bernard Hinault"], ["Tadej Pogačar", "Chris Froome"], ["Peter Sagan", "Mark Cavendish", "Erik Zabel", "Mario Cipollini"],
+        "Keltainen paita Pariisissa.", "Kaikki viisi ovat voittaneet Tour de Francen."),
+      // World Marathon Majors: Tokio, Boston, Lontoo, Berliini, Chicago, New York, Sydney (2025–) ja Kapkaupunki (2027–).
+      t(["New York", "Berliini", "Lontoo"], ["Tokio", "Boston"], ["Pariisi", "Rooma", "Helsinki", "Tukholma"],
+        "42 195 metriä suurimpien joukossa.", "Kaikissa viidessä kaupungissa juostaan World Marathon Majors -maraton."),
+      // Chicago Bulls ja LA Lakers (NBA), New York Yankees (MLB), Dallas Cowboys (NFL).
+      t(["Detroit Red Wings", "Chicago Blackhawks", "Montreal Canadiens"], ["Anaheim Ducks", "Florida Panthers"], ["Chicago Bulls", "New York Yankees", "Dallas Cowboys", "LA Lakers"],
+        "Kiekko ja kaukalo.", "Kaikki viisi ovat NHL-joukkueita."),
+    ],
+  },
+  {
+    id: "j-059",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json), Saimaa (Järviwiki), Helsingin kaupunki (saaret).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Uusikaupunki ja Loimaa ovat Varsinais-Suomea, Vaasa Pohjanmaata, Parkano Pirkanmaata.
+      t(["Pori", "Rauma", "Ulvila"], ["Kankaanpää", "Harjavalta"], ["Uusikaupunki", "Vaasa", "Parkano", "Loimaa"],
+        "Kokemäenjoen suulla.", "Kaikki viisi kuntaa kuuluvat Satakuntaan."),
+      // Lahti (Vesijärvi), Jyväskylä (Päijänne), Hämeenlinna (Vanajavesi), Tampere (Näsi- ja Pyhäjärvi). Joensuu jätetty
+      // pois (Pyhäselkä luetaan joskus Suur-Saimaaseen).
+      t(["Lappeenranta", "Savonlinna", "Imatra"], ["Mikkeli", "Puumala"], ["Lahti", "Jyväskylä", "Hämeenlinna", "Tampere"],
+        "Norppa naapurina.", "Kaikki viisi sijaitsevat Saimaan rannalla."),
+      // Ruissalo (Turku), Hailuoto (oma kunta), Seili (Parainen), Örö (Kemiönsaari).
+      t(["Seurasaari", "Korkeasaari", "Pihlajasaari"], ["Vallisaari", "Lauttasaari"], ["Ruissalo", "Hailuoto", "Seili", "Örö"],
+        "Lautalla tai sillalla pääkaupungista.", "Kaikki viisi ovat Helsingin saaria."),
+    ],
+  },
+  {
+    id: "j-060",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: "animal",
+    lahde: "Suomen lajitietokeskus (laji.fi), Suomen Kennelliitto (kotimaiset rodut), Wikipedia: jalokivet.",
+    tehtavat: [
+      // Gibboni ja paviaani ovat kädellisiä. Laiskiainen, koala, pesukarhu ja surikaatti eivät.
+      t(["Gorilla", "Simpanssi", "Oranki"], ["Gibboni", "Paviaani"], ["Laiskiainen", "Koala", "Pesukarhu", "Surikaatti"],
+        "Ihmisen lähisukulaisia.", "Kaikki viisi ovat kädellisiä."),
+      // Kennelliiton kotimaiset rodut: suomenpystykorva, suomenlapinkoira, lapinporokoira, suomenajokoira, karjalankarhukoira.
+      t(["Suomenpystykorva", "Lapinkoira", "Suomenajokoira"], ["Karjalankarhukoira", "Lapinporokoira"], ["Kultainennoutaja", "Saksanpaimenkoira", "Islanninlammaskoira", "Norjanharmaahirvikoira"],
+        "Kotimaisia rotuja.", "Kaikki viisi ovat suomalaisia koirarotuja."),
+      // Meripihka on fossiilihartsia, helmi ja koralli eliöperäisiä, graniitti kivilaji.
+      t(["Timantti", "Rubiini", "Safiiri"], ["Smaragdi", "Topaasi"], ["Meripihka", "Helmi", "Koralli", "Graniitti"],
+        "Hiottu kide sormuksessa.", "Kaikki viisi ovat jalokiviä."),
+    ],
+  },
+  {
+    id: "j-061",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "YK:n kaupunkitilastot, Etelä-Amerikan pääkaupungit, Skotlannin kaupungit (Wikipedia).",
+    tehtavat: [
+      // Bern/Zürich, Canberra/Sydney, Ottawa/Toronto, Ankara/Istanbul, Brasília/São Paulo. Ranskan, Japanin, Ruotsin
+      // ja Suomen pääkaupunki on maan suurin.
+      t(["Sveitsi", "Australia", "Kanada"], ["Turkki", "Brasilia"], ["Ranska", "Japani", "Ruotsi", "Suomi"],
+        "Onko pääkaupunki myös suurin kaupunki?", "Kaikissa viidessä maassa pääkaupunki on jokin muu kuin suurin kaupunki."),
+      // Rio ja São Paulo eivät ole pääkaupunkeja (Brasília), Medellín ja Guayaquil eivät myöskään.
+      t(["Lima", "Quito", "Bogotá"], ["Caracas", "Montevideo"], ["Rio de Janeiro", "São Paulo", "Medellín", "Guayaquil"],
+        "Hallitus asuu täällä.", "Kaikki viisi ovat Etelä-Amerikan valtioiden pääkaupunkeja."),
+      // Cardiff (Wales), Belfast (Pohjois-Irlanti), York ja Newcastle (Englanti).
+      t(["Edinburgh", "Glasgow", "Aberdeen"], ["Dundee", "Inverness"], ["Cardiff", "Belfast", "York", "Newcastle"],
+        "Säkkipilli ja kilttihame.", "Kaikki viisi ovat Skotlannin kaupunkeja."),
+    ],
+  },
+  {
+    id: "j-062",
+    aihe: "Kirjat ja elokuvat",
+    otsikko: HENKILOT,
+    kuva: "nostalgia",
+    lahde: "Disney Princess -kokoelma, Tähtien sota (starwars.com), H. C. Andersenin sadut (fi.wikipedia).",
+    tehtavat: [
+      // Peppi ja Ronja (Lindgren), Liisa (Disney, mutta ei prinsessa), Dorothy (Oz).
+      t(["Lumikki", "Tuhkimo", "Ariel"], ["Belle", "Jasmine"], ["Peppi Pitkätossu", "Ronja", "Liisa", "Dorothy"],
+        "Disneyn kruunupäät.", "Kaikki viisi ovat Disneyn prinsessoja."),
+      // Spock ja James T. Kirk (Star Trek), Gandalf (Tolkien), Neo (Matrix).
+      t(["Luke Skywalker", "Han Solo", "Chewbacca"], ["Yoda", "Leia"], ["Spock", "James T. Kirk", "Gandalf", "Neo"],
+        "Kauan sitten kaukaisessa galaksissa.", "Kaikki viisi ovat Tähtien sodan hahmoja."),
+      // Punahilkka, Hannu ja Kerttu, Ruusunen (Grimm), Saapasjalkakissa (Perrault).
+      t(["Pieni merenneito", "Ruma ankanpoikanen", "Lumikuningatar"], ["Peukaloliisa", "Tulitikkutyttö"], ["Punahilkka", "Hannu ja Kerttu", "Ruusunen", "Saapasjalkakissa"],
+        "Tanskalainen sadusetä.", "Kaikki viisi ovat H. C. Andersenin satuja."),
+    ],
+  },
+  {
+    id: "j-063",
+    aihe: "Historia",
+    otsikko: HENKILOT,
+    kuva: null,
+    lahde: "gov.uk (pääministerit), bundesregierung.de (liittokanslerit), elysee.fr (presidentit).",
+    tehtavat: [
+      // Corbyn ja Miliband johtivat työväenpuoluetta, Farage brexit-liikettä, Clegg oli varapääministeri.
+      t(["Winston Churchill", "Margaret Thatcher", "Tony Blair"], ["Boris Johnson", "Theresa May"], ["Jeremy Corbyn", "Nigel Farage", "Ed Miliband", "Nick Clegg"],
+        "Downing Street 10.", "Kaikki viisi ovat olleet Ison-Britannian pääministereitä."),
+      // Schäuble, Baerbock, Fischer ja Schulz olivat ministereitä tai kansleriehdokkaita, eivät liittokanslereita.
+      t(["Angela Merkel", "Helmut Kohl", "Willy Brandt"], ["Olaf Scholz", "Gerhard Schröder"], ["Wolfgang Schäuble", "Annalena Baerbock", "Joschka Fischer", "Martin Schulz"],
+        "Berliinin kanslerinvirasto.", "Kaikki viisi ovat olleet Saksan liittokanslereita."),
+      // Napoleon oli keisari (ja konsuli), ei tasavallan presidentti. Le Penit ja Royal hävisivät vaalinsa.
+      t(["Charles de Gaulle", "François Mitterrand", "Jacques Chirac"], ["Nicolas Sarkozy", "Emmanuel Macron"], ["Marine Le Pen", "Napoleon", "Ségolène Royal", "Jean-Marie Le Pen"],
+        "Élysée-palatsi.", "Kaikki viisi ovat olleet Ranskan presidenttejä."),
+    ],
+  },
+  {
+    id: "j-064",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), YK:n jäsenvaltiot (Oseania).",
+    tehtavat: [
+      // Intian naapurit: Pakistan, Kiina, Nepal, Bhutan, Bangladesh, Myanmar (ja Afganistan Kashmirin kautta, kiistanalainen).
+      t(["Pakistan", "Nepal", "Kiina"], ["Bangladesh", "Myanmar"], ["Sri Lanka", "Thaimaa", "Iran", "Malediivit"],
+        "Ganges ja Himalaja.", "Kaikki viisi rajautuvat Intiaan."),
+      // Itävallan naapurit: Saksa, Tšekki, Slovakia, Unkari, Slovenia, Italia, Sveitsi, Liechtenstein.
+      t(["Saksa", "Sveitsi", "Italia"], ["Unkari", "Liechtenstein"], ["Puola", "Ranska", "Kroatia", "Serbia"],
+        "Wieniläisvalssin naapurit.", "Kaikki viisi rajautuvat Itävaltaan."),
+      // Mauritius ja Seychellit ovat Intian valtameressä, Jamaika ja Barbados Karibialla.
+      t(["Fidži", "Samoa", "Tonga"], ["Vanuatu", "Palau"], ["Mauritius", "Seychellit", "Jamaika", "Barbados"],
+        "Maailman suurin valtameri.", "Kaikki viisi ovat Tyynenmeren saarivaltioita."),
+    ],
+  },
+  {
+    id: "j-065",
+    aihe: "Musiikki",
+    otsikko: HENKILOT,
+    kuva: "rock",
+    lahde: "fi.wikipedia: HIM ja The Rasmus (jäsenet); sinfoniaorkesterin soittimet.",
+    tehtavat: [
+      // HIM: Ville Valo, Mige (Mikko Paananen), Linde (Mikko Lindström), Burton (Janne Puurtinen), Gas Lipstick
+      // (Mika Karppinen). Harhauttimet: Turunen (Nightwish), Monroe ja McCoy (Hanoi Rocks), Saaresto (Poets of the Fall).
+      t(["Ville Valo", "Mige", "Linde"], ["Burton", "Gas Lipstick"], ["Tarja Turunen", "Michael Monroe", "Andy McCoy", "Marko Saaresto"],
+        "Heartagrammi logona.", "Kaikki viisi ovat soittaneet tai laulaneet HIMissä."),
+      // The Rasmus: Ylönen, Heinonen, Hakala, Rantasalmi (1994–2022) ja Suhonen (2022–).
+      t(["Lauri Ylönen", "Eero Heinonen", "Aki Hakala"], ["Pauli Rantasalmi", "Emilia Suhonen"], ["Samu Haber", "Mr. Lordi", "Jesse Kaikuranta", "Ismo Alanko"],
+        "In the Shadows.", "Kaikki viisi ovat soittaneet tai laulaneet The Rasmuksessa."),
+      // Saksofoni on puupuhallin (lehdykkä), vaikka runko on metallia (ansa). Trumpetti, käyrätorvi, pasuuna ja tuuba ovat vaskia.
+      t(["Huilu", "Oboe", "Klarinetti"], ["Fagotti", "Saksofoni"], ["Trumpetti", "Käyrätorvi", "Pasuuna", "Tuuba"],
+        "Orkesterin puupuhallinryhmä.", "Kaikki viisi ovat puupuhaltimia."),
+    ],
+  },
+  {
+    id: "j-066",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json), Finavia (lentoasemat 2026).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Kuusamo ja Pudasjärvi ovat Pohjois-Pohjanmaata, Nurmes Pohjois-Karjalaa, Iisalmi Pohjois-Savoa.
+      t(["Kajaani", "Kuhmo", "Sotkamo"], ["Suomussalmi", "Paltamo"], ["Kuusamo", "Nurmes", "Iisalmi", "Pudasjärvi"],
+        "Vuokatin vaarat ja Oulujärvi.", "Kaikki viisi kuntaa kuuluvat Kainuuseen."),
+      // Finavian lentoasemat: mm. Kittilä, Rovaniemi, Ivalo, Joensuu, Kemi-Tornio (Kemissä). Lahdessa, Hämeenlinnassa,
+      // Porvoossa ja Salossa ei ole Finavian lentoasemaa (Kouvola jätetty pois: Utti on Finavian). finavia.fi 12/2026.
+      t(["Kittilä", "Rovaniemi", "Ivalo"], ["Joensuu", "Kemi"], ["Lahti", "Hämeenlinna", "Porvoo", "Salo"],
+        "Kiitotie ja lähtöselvitys.", "Kaikilla viidellä paikkakunnalla on Finavian lentoasema."),
+      // Koneellisesti: kunnat.json. Vaasa, Kristiinankaupunki ja Pietarsaari ovat Pohjanmaata, Kokkola Keski-Pohjanmaata.
+      t(["Seinäjoki", "Lapua", "Kauhajoki"], ["Alavus", "Kurikka"], ["Vaasa", "Kokkola", "Kristiinankaupunki", "Pietarsaari"],
+        "Lakeus ja härmäläiset.", "Kaikki viisi kuntaa kuuluvat Etelä-Pohjanmaahan."),
+    ],
+  },
+  {
+    id: "j-067",
+    aihe: "Pelit ja vapaa-aika",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Wikipedia: lautapelit, Nintendo (pelisarjat), suomalaiset pelistudiot (Neogames).",
+    tehtavat: [
+      // Pasianssi ja pokeri ovat korttipelejä, sudoku numeropulma, mölkky pihapeli.
+      t(["Shakki", "Monopoli", "Afrikan tähti"], ["Kimble", "Scrabble"], ["Pasianssi", "Pokeri", "Sudoku", "Mölkky"],
+        "Pöydällä pelilauta ja nappulat.", "Kaikki viisi ovat lautapelejä."),
+      // Sonic (Sega), Tetris (Aleksei Pažitnov), Minecraft (Mojang/Microsoft), Pac-Man (Namco).
+      t(["Super Mario", "Zelda", "Donkey Kong"], ["Metroid", "Kirby"], ["Sonic", "Tetris", "Minecraft", "Pac-Man"],
+        "Japanilainen pelijätti Kiotosta.", "Kaikki viisi ovat Nintendon pelisarjoja."),
+      // Rovio, Supercell, Remedy (Max Payne, Alan Wake), Fingersoft. Candy Crush (King), Fortnite (Epic),
+      // The Sims (Maxis), Counter-Strike (Valve).
+      t(["Angry Birds", "Clash of Clans", "Max Payne"], ["Alan Wake", "Hill Climb Racing"], ["Candy Crush", "Fortnite", "The Sims", "Counter-Strike"],
+        "Tehty Suomessa.", "Kaikki viisi ovat suomalaisten pelistudioiden pelejä."),
+    ],
+  },
+  {
+    id: "j-068",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat ja rannikot), Jugoslavian hajoaminen (Wikipedia).",
+    tehtavat: [
+      // Puolan naapurit: Saksa, Tšekki, Slovakia, Ukraina, Valko-Venäjä, Liettua, Venäjä (Kaliningrad).
+      t(["Saksa", "Tšekki", "Ukraina"], ["Liettua", "Valko-Venäjä"], ["Latvia", "Unkari", "Itävalta", "Romania"],
+        "Varsovan naapurit.", "Kaikki viisi rajautuvat Puolaan."),
+      // Kolumbia (Karibianmeri = Atlantti) ja Panama. Perulla ja Ecuadorilla vain Tyynimeri, Brasilialla ja Argentiinalla
+      // vain Atlantti. Chile jätetty pois (rannikkoa molemmilla puolin Tulimaata).
+      t(["Yhdysvallat", "Kanada", "Meksiko"], ["Kolumbia", "Panama"], ["Peru", "Ecuador", "Brasilia", "Argentiina"],
+        "Kaksi valtamerta, yksi maa.", "Kaikilla viidellä on rannikkoa sekä Atlantilla että Tyynellämerellä."),
+      // Entiset Jugoslavian tasavallat: Slovenia, Kroatia, Bosnia ja Hertsegovina, Serbia, Montenegro, Pohjois-Makedonia.
+      t(["Slovenia", "Kroatia", "Serbia"], ["Montenegro", "Pohjois-Makedonia"], ["Albania", "Bulgaria", "Kreikka", "Moldova"],
+        "Titon valtio.", "Kaikki viisi kuuluivat Jugoslaviaan."),
+    ],
+  },
+  {
+    id: "j-069",
+    aihe: "Urheilu",
+    otsikko: PAIKAT,
+    kuva: "urheilu",
+    lahde: "LaLiga ja Serie A (mestaruushistoria), olympics.com ja lajiliitot (kamppailulajit).",
+    tehtavat: [
+      // Mestarit: Real, Barcelona, Atlético, Athletic, Valencia, Real Sociedad, Deportivo, Sevilla, Betis. Mallorca,
+      // Celta, Espanyol ja Getafe eivät ole koskaan voittaneet Espanjan mestaruutta (tilanne 12/2026).
+      t(["Real Madrid", "FC Barcelona", "Atlético Madrid"], ["Valencia", "Athletic Bilbao"], ["Mallorca", "Celta Vigo", "Espanyol", "Getafe"],
+        "La Liga -pokaali vitriinissä.", "Kaikki viisi seuraa ovat voittaneet Espanjan mestaruuden."),
+      // Roma 1942, 1983, 2001; Napoli 1987, 1990, 2023, 2025. Udinese, Parma, Empoli ja Sassuolo eivät ole voittaneet.
+      t(["Juventus", "AC Milan", "Inter"], ["Napoli", "Roma"], ["Udinese", "Parma", "Empoli", "Sassuolo"],
+        "Scudetto rinnassa.", "Kaikki viisi seuraa ovat voittaneet Italian mestaruuden."),
+      // Jooga ja pilates ovat kehonhuoltoa, curling ja parkour eivät ole kamppailua. Tai chi ja capoeira jätetty pois.
+      t(["Karate", "Judo", "Taekwondo"], ["Kendo", "Aikido"], ["Jooga", "Pilates", "Curling", "Parkour"],
+        "Vyöarvot ja kumarrus.", "Kaikki viisi ovat kamppailulajeja."),
+    ],
+  },
+  {
+    id: "j-070",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "IUPAC (jaksollinen järjestelmä), Ilmatieteen laitos ja WMO (pilvilajit).",
+    tehtavat: [
+      // Happi, rikki, hiili ja fosfori ovat epämetalleja.
+      t(["Rauta", "Kupari", "Sinkki"], ["Alumiini", "Titaani"], ["Happi", "Rikki", "Hiili", "Fosfori"],
+        "Johtaa sähköä ja kiiltää.", "Kaikki viisi ovat metalleja."),
+      // Jalokaasut: helium, neon, argon, krypton, ksenon, radon. Vety, typpi, kloori ja fluori reagoivat herkästi.
+      t(["Helium", "Neon", "Argon"], ["Krypton", "Ksenon"], ["Vety", "Typpi", "Kloori", "Fluori"],
+        "Jaksollisen järjestelmän oikea reuna.", "Kaikki viisi ovat jalokaasuja."),
+      // Tornado on pyörremyrsky, monsuuni, sirokko ja föhn ovat tuulia.
+      t(["Cumulus", "Stratus", "Cirrus"], ["Nimbostratus", "Cumulonimbus"], ["Tornado", "Monsuuni", "Sirokko", "Föhn"],
+        "Katso taivaalle: latinankielisiä nimiä.", "Kaikki viisi ovat pilvilajeja."),
+    ],
+  },
+  {
+    id: "j-071",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), Wikipedia: Mississippi, Aasian pääkaupungit.",
+    tehtavat: [
+      // Turkin naapurit: Kreikka, Bulgaria, Georgia, Armenia, Azerbaidžan (Nahitšivan), Iran, Irak, Syyria.
+      t(["Kreikka", "Bulgaria", "Georgia"], ["Iran", "Syyria"], ["Libanon", "Romania", "Jordania", "Ukraina"],
+        "Kahden maanosan valtion naapurit.", "Kaikki viisi rajautuvat Turkkiin."),
+      // Chicago (Michiganjärvi), Houston, Dallas ja Kansas City (Missourijoki) eivät ole Mississippin varrella.
+      t(["New Orleans", "Memphis", "St. Louis"], ["Minneapolis", "Baton Rouge"], ["Chicago", "Houston", "Dallas", "Kansas City"],
+        "Huckleberry Finnin joki.", "Kaikki viisi kaupunkia sijaitsevat Mississippijoen varrella."),
+      // Kuala Lumpur on Malesian virallinen pääkaupunki (hallinto Putrajayassa). Shanghai, Mumbai, Osaka ja Karachi
+      // ovat suurkaupunkeja, eivät pääkaupunkeja. Jakarta jätetty pois (pääkaupungin siirto Nusantaraan kesken).
+      t(["Bangkok", "Hanoi", "Manila"], ["Kuala Lumpur", "Phnom Penh"], ["Shanghai", "Mumbai", "Osaka", "Karachi"],
+        "Hallituksen kaupunki.", "Kaikki viisi ovat Aasian valtioiden pääkaupunkeja."),
+    ],
+  },
+  {
+    id: "j-072",
+    aihe: "Matkailu",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "NYC.gov (boroughs), Paris je t'aime (nähtävyydet), New7Wonders (2007).",
+    tehtavat: [
+      // New Yorkin viisi kaupunginosaa (borough): Manhattan, Brooklyn, Queens, Bronx, Staten Island.
+      t(["Manhattan", "Brooklyn", "Queens"], ["Bronx", "Staten Island"], ["Hollywood", "Notting Hill", "Kreuzberg", "Trastevere"],
+        "Iso Omena.", "Kaikki viisi ovat New Yorkin kaupunginosia."),
+      // Colosseum (Rooma), Big Ben (Lontoo), Brandenburgin portti (Berliini), Sagrada Família (Barcelona).
+      t(["Louvre", "Eiffel-torni", "Notre-Dame"], ["Riemukaari", "Sacré-Cœur"], ["Colosseum", "Big Ben", "Brandenburgin portti", "Sagrada Família"],
+        "Seinen rannoilla.", "Kaikki viisi ovat Pariisin nähtävyyksiä."),
+      // Uudet seitsemän ihmettä: Kiinan muuri, Petra, Kristus-patsas, Machu Picchu, Chichén Itzá, Colosseum, Taj Mahal.
+      // Stonehenge, Akropolis, Angkor Wat ja Alhambra olivat finalisteja.
+      t(["Machu Picchu", "Taj Mahal", "Petra"], ["Kiinan muuri", "Chichén Itzá"], ["Stonehenge", "Akropolis", "Angkor Wat", "Alhambra"],
+        "Valittiin maailmanlaajuisella äänestyksellä 2007.", "Kaikki viisi ovat maailman seitsemän uuden ihmeen joukossa."),
+    ],
+  },
+  {
+    id: "j-073",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (lib/kuntaliitos/kunnat.json).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Kemi ja Tornio ovat Lappia, Kokkola Keski-Pohjanmaata, Kajaani Kainuuta.
+      t(["Oulu", "Raahe", "Kuusamo"], ["Ylivieska", "Kempele"], ["Kemi", "Tornio", "Kokkola", "Kajaani"],
+        "Perämeren rannalta Rukalle.", "Kaikki viisi kuntaa kuuluvat Pohjois-Pohjanmaahan."),
+      // Koneellisesti: kunnat.json. Varkaus on Pohjois-Savoa, Lappeenranta Etelä-Karjalaa, Heinola Päijät-Hämettä.
+      t(["Mikkeli", "Savonlinna", "Pieksämäki"], ["Juva", "Mäntyharju"], ["Varkaus", "Lappeenranta", "Heinola", "Jyväskylä"],
+        "Oopperajuhlat ja Olavinlinna.", "Kaikki viisi kuntaa kuuluvat Etelä-Savoon."),
+      // Koneellisesti: kunnat.json. Lahti on Päijät-Hämettä, Porvoo ja Loviisa Uuttamaata, Imatra Etelä-Karjalaa.
+      t(["Kotka", "Kouvola", "Hamina"], ["Pyhtää", "Miehikkälä"], ["Lahti", "Porvoo", "Loviisa", "Imatra"],
+        "Kymijoen laakso.", "Kaikki viisi kuntaa kuuluvat Kymenlaaksoon."),
+    ],
+  },
+  {
+    id: "j-074",
+    aihe: "Ruoka ja juoma",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Toimituksen yleistieto; Wikipedia: ranskalaiset leivonnaiset, japanilainen keittiö, Ruokatieto (perinneruoat).",
+    tehtavat: [
+      // Baklava (Turkki/Lähi-itä), strudel (Itävalta), tiramisu (Italia), churro (Espanja).
+      t(["Croissant", "Éclair", "Macaron"], ["Madeleine", "Mille-feuille"], ["Baklava", "Strudel", "Tiramisu", "Churro"],
+        "Pariisilaisen konditorian vitriini.", "Kaikki viisi ovat ranskalaisia leivonnaisia."),
+      // Kimchi (Korea), pad thai (Thaimaa), dim sum (Kiina), pho (Vietnam).
+      t(["Sushi", "Ramen", "Tempura"], ["Sashimi", "Yakitori"], ["Kimchi", "Pad thai", "Dim sum", "Pho"],
+        "Puikoilla Tokiossa.", "Kaikki viisi ovat japanilaisia ruokia."),
+      // Surströmming ja köttbullar (Ruotsi), smørrebrød (Tanska), pierogi (Puola). Lipeäkala jätetty pois (myös suomalainen).
+      t(["Kalakukko", "Karjalanpiirakka", "Mämmi"], ["Rössypottu", "Leipäjuusto"], ["Surströmming", "Smørrebrød", "Köttbullar", "Pierogi"],
+        "Kotimaan perinnepöytä.", "Kaikki viisi ovat suomalaisia perinneruokia."),
+    ],
+  },
+  {
+    id: "j-075",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat ja historia), Wikipedia: Sahara.",
+    tehtavat: [
+      // Etelä-Afrikan naapurit: Namibia, Botswana, Zimbabwe, Mosambik, Eswatini, Lesotho (enklaavi).
+      t(["Namibia", "Botswana", "Zimbabwe"], ["Mosambik", "Lesotho"], ["Sambia", "Angola", "Malawi", "Tansania"],
+        "Kapkaupungin maan naapurit.", "Kaikki viisi rajautuvat Etelä-Afrikkaan."),
+      // Sahara ulottuu mm. Algeriaan, Libyaan, Egyptiin, Maliin, Nigeriin, Tšadiin, Sudaniin, Mauritaniaan.
+      t(["Algeria", "Libya", "Egypti"], ["Mali", "Niger"], ["Kamerun", "Kenia", "Etiopia", "Ghana"],
+        "Maailman suurin kuuma aavikko.", "Saharan aavikko ulottuu kaikkien viiden valtion alueelle."),
+      // Vietnam (Ranska), Indonesia (Alankomaat), Filippiinit (Espanja, Yhdysvallat), Brasilia (Portugali).
+      t(["Intia", "Australia", "Nigeria"], ["Malesia", "Uganda"], ["Vietnam", "Indonesia", "Filippiinit", "Brasilia"],
+        "Imperiumi, jossa aurinko ei laskenut.", "Kaikki viisi ovat olleet Britannian siirtomaita."),
+    ],
+  },
+  {
+    id: "j-076",
+    aihe: "Kirjat ja elokuvat",
+    otsikko: HENKILOT,
+    kuva: "nostalgia",
+    lahde: "Aku Ankka (akuankka.fi, Ankkojen sukupuu), Tolkien: Taru sormusten herrasta, eon.co.uk (Bond-elokuvat).",
+    tehtavat: [
+      // Hansu Ankka on Akun serkku. Iines on Akun tyttöystävä (ansa), Mikki, Hessu ja Pelle eivät ole sukua.
+      t(["Roope Ankka", "Tupu", "Hupu"], ["Lupu", "Hansu Ankka"], ["Iines Ankka", "Mikki Hiiri", "Hessu Hopo", "Pelle Peloton"],
+        "Ankkojen sukupuu.", "Kaikki viisi ovat Aku Ankan sukulaisia."),
+      // Klonkku = Gollum. Dumbledore (Potter), Aslan (Narnia), Merlin (Arthur-tarut), Conan (Robert E. Howard).
+      t(["Frodo", "Gandalf", "Aragorn"], ["Legolas", "Klonkku"], ["Dumbledore", "Aslan", "Merlin", "Conan"],
+        "Yksi sormus hallitsee kaikkia.", "Kaikki viisi ovat Taru sormusten herrasta -hahmoja."),
+      // Top Gun, Die Hard, Speed ja Rambo ovat toimintaelokuvia, mutta eivät Bond-elokuvia.
+      t(["Goldfinger", "Skyfall", "Moonraker"], ["Spectre", "GoldenEye"], ["Top Gun", "Die Hard", "Speed", "Rambo"],
+        "Ravistettu, ei sekoitettu.", "Kaikki viisi ovat James Bond -elokuvia."),
+    ],
+  },
+  {
+    id: "j-077",
+    aihe: "Luonto",
+    otsikko: PAIKAT,
+    kuva: "animal",
+    lahde: "Suomen lajitietokeskus (laji.fi), Kasvimuseo (petokasvit), Luke (viljakasvit).",
+    tehtavat: [
+      // Saukko (näätäeläin), manaatti (sireeni), majava (jyrsijä), delfiini (valas).
+      t(["Norppa", "Harmaahylje", "Kirjohylje"], ["Grönlanninhylje", "Leopardihylje"], ["Saukko", "Manaatti", "Majava", "Delfiini"],
+        "Rannalla makoilevat räpylät.", "Kaikki viisi ovat hylkeitä."),
+      // Kihokki, kärpäsloukku, vesiherne, kannukasvi ja yökönlehti pyydystävät hyönteisiä.
+      t(["Kihokki", "Kärpäsloukku", "Vesiherne"], ["Kannukasvi", "Yökönlehti"], ["Voikukka", "Nokkonen", "Kaktus", "Kielo"],
+        "Kasvi, joka syö hyönteisiä.", "Kaikki viisi ovat lihansyöjäkasveja."),
+      // Tattari, kvinoa, amarantti ja chia ovat näennäisviljoja (eivät heinäkasveja).
+      t(["Vehnä", "Ohra", "Ruis"], ["Kaura", "Hirssi"], ["Tattari", "Kvinoa", "Amarantti", "Chia"],
+        "Heinäkasvien jyviä.", "Kaikki viisi ovat viljakasveja."),
+    ],
+  },
+  {
+    id: "j-078",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Wikipedia: Kauriin kääntöpiiri; CIA World Factbook (siirtomaahistoria, rannikot).",
+    tehtavat: [
+      // Kauriin kääntöpiiri (23,4° E): Brasilia, Australia, Chile, Argentiina, Madagaskar ym. Uruguay, Uusi-Seelanti,
+      // Peru ja Indonesia eivät ole kääntöpiirillä.
+      t(["Brasilia", "Australia", "Chile"], ["Argentiina", "Madagaskar"], ["Uruguay", "Uusi-Seelanti", "Peru", "Indonesia"],
+        "Eteläisen tropiikin raja.", "Kauriin kääntöpiiri kulkee kaikkien viiden maan kautta."),
+      // Kambodža (protektoraatti) ja Mali (Ranskan Sudan). Kenia ja Ghana (Britannia), Filippiinit (Espanja), Mosambik (Portugali).
+      t(["Vietnam", "Senegal", "Algeria"], ["Kambodža", "Mali"], ["Kenia", "Ghana", "Filippiinit", "Mosambik"],
+        "Virallinen kieli oli ranska.", "Kaikki viisi ovat olleet Ranskan siirtomaita."),
+      // Portugalilla vain Atlantti, Bulgarialla Mustameri, Jordanialla Akabanlahti, Serbia on sisämaavaltio.
+      t(["Espanja", "Italia", "Kreikka"], ["Libanon", "Tunisia"], ["Portugali", "Bulgaria", "Jordania", "Serbia"],
+        "Mare Nostrum.", "Kaikki viisi ovat Välimeren rantavaltioita."),
+    ],
+  },
+  {
+    id: "j-079",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (lib/kuntaliitos/kunnat.json).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Kouvola on Kymenlaaksoa, Mikkeli Etelä-Savoa, Kerava Uuttamaata.
+      t(["Lahti", "Heinola", "Orimattila"], ["Hollola", "Asikkala"], ["Kouvola", "Jyväskylä", "Mikkeli", "Kerava"],
+        "Salpausselän hyppyrimäet.", "Kaikki viisi kuntaa kuuluvat Päijät-Hämeeseen."),
+      // Koneellisesti: kunnat.json. Hyvinkää on Uuttamaata, Akaa ja Valkeakoski Pirkanmaata, Loimaa Varsinais-Suomea.
+      t(["Hämeenlinna", "Riihimäki", "Forssa"], ["Janakkala", "Hattula"], ["Hyvinkää", "Akaa", "Valkeakoski", "Loimaa"],
+        "Hämeen linnan maakunta.", "Kaikki viisi kuntaa kuuluvat Kanta-Hämeeseen."),
+      // Koneellisesti: kunnat.json. Savonlinna on Etelä-Savoa, Hamina ja Kotka Kymenlaaksoa, Joensuu Pohjois-Karjalaa.
+      t(["Lappeenranta", "Imatra", "Parikkala"], ["Ruokolahti", "Taipalsaari"], ["Savonlinna", "Hamina", "Joensuu", "Kotka"],
+        "Saimaan eteläranta ja Imatrankoski.", "Kaikki viisi kuntaa kuuluvat Etelä-Karjalaan."),
+    ],
+  },
+  {
+    id: "j-080",
+    aihe: "Tiede",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "BIPM (SI-järjestelmä), Wikipedia: ohjelmointikielet, nobelprize.org.",
+    tehtavat: [
+      // SI-perusyksiköt: metri, kilogramma, sekunti, ampeeri, kelvin, mooli, kandela. Litra, newton, watti ja joule
+      // ovat johdannaisyksiköitä tai SI:n ulkopuolisia.
+      t(["Metri", "Kilogramma", "Sekunti"], ["Ampeeri", "Kelvin"], ["Litra", "Newton", "Watti", "Joule"],
+        "Seitsemän peruspalikkaa.", "Kaikki viisi ovat SI-järjestelmän perusyksiköitä."),
+      // HTML on merkintäkieli, Linux käyttöjärjestelmä, Excel ja Photoshop ohjelmistoja.
+      t(["Python", "Java", "Rust"], ["Kotlin", "Haskell"], ["HTML", "Linux", "Excel", "Photoshop"],
+        "Koodia kirjoitetaan näillä.", "Kaikki viisi ovat ohjelmointikieliä."),
+      // Tesla, Hawking, Newton ja Darwin eivät saaneet Nobel-palkintoa (Newton ja Darwin elivät ennen palkintoa).
+      t(["Albert Einstein", "Marie Curie", "Niels Bohr"], ["Max Planck", "Richard Feynman"], ["Nikola Tesla", "Stephen Hawking", "Isaac Newton", "Charles Darwin"],
+        "Kunniaa Tukholmassa joulukuussa.", "Kaikki viisi ovat saaneet Nobelin fysiikan tai kemian palkinnon."),
+    ],
+  },
+  {
+    id: "j-081",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), Wikipedia: aavikot, kanavat.",
+    tehtavat: [
+      // Saudi-Arabian naapurit: Jordania, Irak, Kuwait, Qatar, Arabiemiirikunnat, Oman, Jemen.
+      t(["Jemen", "Oman", "Irak"], ["Jordania", "Kuwait"], ["Syyria", "Iran", "Egypti", "Libanon"],
+        "Arabian niemimaan suurin maa.", "Kaikki viisi rajautuvat Saudi-Arabiaan."),
+      // Serengeti on savanni, pampa ruohotasanko, Siperia ja Lappi metsää ja tunturia.
+      t(["Sahara", "Gobi", "Kalahari"], ["Atacama", "Namib"], ["Serengeti", "Pampa", "Siperia", "Lappi"],
+        "Kuivaa ja hiekkaa.", "Kaikki viisi ovat aavikoita."),
+      // Salmet ovat luonnon muovaamia, kanavat kaivettuja.
+      t(["Suezin kanava", "Panaman kanava", "Kielin kanava"], ["Korintin kanava", "Saimaan kanava"], ["Bosporinsalmi", "Gibraltarinsalmi", "Juutinrauma", "Beringinsalmi"],
+        "Ihminen kaivoi väylän.", "Kaikki viisi ovat kaivettuja kanavia."),
+    ],
+  },
+  {
+    id: "j-082",
+    aihe: "Elokuvat ja tv",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "pixar.com (elokuvat), oscars.org (paras elokuva), Yle Areena ja MTV (kotimaiset sarjat).",
+    tehtavat: [
+      // Shrek ja Madagascar (DreamWorks), Frozen ja Leijonakuningas (Walt Disney Animation, ei Pixar).
+      t(["Toy Story", "Autot", "Up"], ["Coco", "WALL-E"], ["Shrek", "Frozen", "Madagascar", "Leijonakuningas"],
+        "Pöytälamppu hyppii logossa.", "Kaikki viisi ovat Pixarin elokuvia."),
+      // Gladiaattori (2000) ja Oppenheimer (2023). Tähtien sota, Avatar, Tappajahai ja Psyko eivät voittaneet parhaan
+      // elokuvan Oscaria.
+      t(["Titanic", "Casablanca", "Kummisetä"], ["Gladiaattori", "Oppenheimer"], ["Tähtien sota", "Avatar", "Tappajahai", "Psyko"],
+        "Kultainen patsas, pääpalkinto.", "Kaikki viisi ovat voittaneet parhaan elokuvan Oscarin."),
+      // Frendit, Dallas, Emmerdale ja Kauniit ja rohkeat ovat ulkomaisia.
+      t(["Kummeli", "Salatut elämät", "Kotikatu"], ["Hovimäki", "Pasila"], ["Frendit", "Dallas", "Emmerdale", "Kauniit ja rohkeat"],
+        "Tehty kotimaassa.", "Kaikki viisi ovat kotimaisia tv-sarjoja."),
+    ],
+  },
+  {
+    id: "j-083",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (maarajat), Amazonin valuma-alue (Wikipedia), Tanskan kuningaskunta.",
+    tehtavat: [
+      // Unkarin naapurit: Itävalta, Slovakia, Ukraina, Romania, Serbia, Kroatia, Slovenia.
+      t(["Itävalta", "Slovakia", "Romania"], ["Serbia", "Kroatia"], ["Tšekki", "Puola", "Bulgaria", "Albania"],
+        "Budapestin naapurit.", "Kaikki viisi rajautuvat Unkariin."),
+      // Amazonin sademetsää: Brasilia, Peru, Kolumbia, Bolivia, Ecuador, Venezuela, Guyana, Suriname, Ranskan Guayana.
+      t(["Brasilia", "Peru", "Kolumbia"], ["Ecuador", "Bolivia"], ["Chile", "Argentiina", "Uruguay", "Paraguay"],
+        "Maailman suurin sademetsä.", "Amazonin sademetsä ulottuu kaikkien viiden maan alueelle."),
+      // Fyn ja Seelanti ovat Tanskan saaria. Gotlanti (Ruotsi), Ahvenanmaa (Suomi), Islanti (itsenäinen),
+      // Huippuvuoret (Norja).
+      t(["Grönlanti", "Färsaaret", "Bornholm"], ["Fyn", "Seelanti"], ["Gotlanti", "Ahvenanmaa", "Islanti", "Huippuvuoret"],
+        "Legoja ja smørrebrødia.", "Kaikki viisi kuuluvat Tanskan kuningaskuntaan."),
+    ],
+  },
+  {
+    id: "j-084",
+    aihe: "Pelit ja vapaa-aika",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Wikipedia: korttipelit, paritanssit, lentoyhtiöt ja lentokonevalmistajat.",
+    tehtavat: [
+      // Shakki, kimble, tammi ja go ovat lautapelejä.
+      t(["Pokeri", "Ristiseiska", "Kasino"], ["Bridge", "Musta Maija"], ["Shakki", "Kimble", "Tammi", "Go"],
+        "Pakka sekaisin ja jako.", "Kaikki viisi ovat korttipelejä."),
+      // Sumo, kendo ja karate ovat kamppailulajeja, jooga kehonhuoltoa.
+      t(["Valssi", "Tango", "Salsa"], ["Rumba", "Foksi"], ["Sumo", "Kendo", "Jooga", "Karate"],
+        "Saanko luvan?", "Kaikki viisi ovat paritansseja."),
+      // Airbus, Boeing, Embraer ja Bombardier valmistavat lentokoneita, eivät lennä matkustajia.
+      t(["Finnair", "Lufthansa", "KLM"], ["Ryanair", "Emirates"], ["Airbus", "Boeing", "Embraer", "Bombardier"],
+        "Lennä meillä.", "Kaikki viisi ovat lentoyhtiöitä."),
+    ],
+  },
+  {
+    id: "j-085",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Italian ja Espanjan alueet sekä Australian osavaltiot (Wikipedia).",
+    tehtavat: [
+      // Bretagne ja Provence ovat Ranskaa, Algarve Portugalia, Baijeri Saksaa.
+      t(["Toscana", "Lombardia", "Sisilia"], ["Piemonte", "Umbria"], ["Bretagne", "Algarve", "Provence", "Baijeri"],
+        "Saappaan maakunnat.", "Kaikki viisi ovat Italian alueita."),
+      // Normandia (Ranska), Flanderi ja Valloonia (Belgia), Tiroli (Itävalta).
+      t(["Katalonia", "Andalusia", "Galicia"], ["Baskimaa", "Navarra"], ["Normandia", "Flanderi", "Valloonia", "Tiroli"],
+        "Pyreneiden eteläpuolella.", "Kaikki viisi ovat Espanjan itsehallintoalueita."),
+      // Ontario ja Yukon (Kanada), Florida ja Texas (Yhdysvallat).
+      t(["Queensland", "Victoria", "Tasmania"], ["Uusi Etelä-Wales", "Länsi-Australia"], ["Ontario", "Florida", "Texas", "Yukon"],
+        "Kenguru vaakunassa.", "Kaikki viisi ovat Australian osavaltioita."),
+    ],
+  },
+  {
+    id: "j-086",
+    aihe: "Matkailu",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Visit London, Turismo Roma, Tourism Ireland.",
+    tehtavat: [
+      // Montmartre (Pariisi), Kreuzberg (Berliini), Brooklyn (New York), Trastevere (Rooma).
+      t(["Soho", "Camden", "Chelsea"], ["Notting Hill", "Greenwich"], ["Montmartre", "Kreuzberg", "Brooklyn", "Trastevere"],
+        "Thamesin varrella.", "Kaikki viisi ovat Lontoon kaupunginosia."),
+      // Akropolis (Ateena), Louvre (Pariisi), Big Ben (Lontoo), Alhambra (Granada). Pietarinkirkko jätetty pois (Vatikaani).
+      t(["Colosseum", "Pantheon", "Trevin suihkulähde"], ["Forum Romanum", "Espanjalaiset portaat"], ["Akropolis", "Louvre", "Big Ben", "Alhambra"],
+        "Kaikki tiet vievät sinne.", "Kaikki viisi ovat Rooman nähtävyyksiä."),
+      // Belfast on Pohjois-Irlannissa, mutta Irlannin saarella. Glasgow, Liverpool, Cardiff ja Reykjavik eivät ole.
+      t(["Dublin", "Cork", "Belfast"], ["Galway", "Limerick"], ["Glasgow", "Liverpool", "Cardiff", "Reykjavik"],
+        "Smaragdisaari.", "Kaikki viisi kaupunkia sijaitsevat Irlannin saarella."),
+    ],
+  },
+  {
+    id: "j-087",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "Wikipedia: Aasian joet, Itämeren valuma-alue, Karibian valtiot.",
+    tehtavat: [
+      // Niili (Afrikka), Volga (Eurooppa), Amazon (Etelä-Amerikka), Mississippi (Pohjois-Amerikka).
+      t(["Jangtse", "Mekong", "Ganges"], ["Indus", "Huanghe"], ["Niili", "Volga", "Amazon", "Mississippi"],
+        "Maailman suurimman maanosan vesiä.", "Kaikki viisi jokea virtaavat Aasiassa."),
+      // Neva, Väinäjoki (Daugava), Veiksel, Oder ja Kemijoki laskevat Itämereen. Elbe ja Rein Pohjanmereen, Dnepr
+      // Mustaanmereen, Seine Englannin kanaaliin.
+      t(["Neva", "Väinäjoki", "Veiksel"], ["Oder", "Kemijoki"], ["Elbe", "Rein", "Dnepr", "Seine"],
+        "Kotimeri on lähellä.", "Kaikki viisi jokea laskevat Itämereen."),
+      // Malediivit ja Mauritius (Intian valtameri), Fidži (Tyynimeri), Sri Lanka (Intian valtameri).
+      t(["Jamaika", "Kuuba", "Barbados"], ["Grenada", "Saint Lucia"], ["Malediivit", "Fidži", "Mauritius", "Sri Lanka"],
+        "Rommia ja reggaeta.", "Kaikki viisi ovat Karibian saarivaltioita."),
+    ],
+  },
+  {
+    id: "j-088",
+    aihe: "Maailman paikat",
+    otsikko: PAIKAT,
+    kuva: "world",
+    lahde: "CIA World Factbook (siirtomaahistoria), YK:n jäsenvaltiot, Ison-Britannian kaupungit.",
+    tehtavat: [
+      // Brasilia (Portugali), Intia, Kanada ja Australia (Britannia; Kanadassa myös Ranska).
+      t(["Meksiko", "Peru", "Filippiinit"], ["Kuuba", "Kolumbia"], ["Brasilia", "Intia", "Kanada", "Australia"],
+        "Konkistadorien jäljet.", "Kaikki viisi ovat olleet Espanjan siirtomaita."),
+      // Fidži (Tyynimeri), Jamaika (Karibia), Kypros ja Malta (Välimeri).
+      t(["Malediivit", "Mauritius", "Seychellit"], ["Sri Lanka", "Madagaskar"], ["Fidži", "Jamaika", "Kypros", "Malta"],
+        "Afrikan ja Aasian välinen meri.", "Kaikki viisi ovat Intian valtameren saarivaltioita."),
+      // Dublin ja Cork (Irlanti), Calais (Ranska), Bergen (Norja).
+      t(["Manchester", "Leeds", "Bristol"], ["Cardiff", "Belfast"], ["Dublin", "Cork", "Calais", "Bergen"],
+        "Kuningas Kaarle III:n valtakunta.", "Kaikki viisi ovat Yhdistyneen kuningaskunnan kaupunkeja."),
+    ],
+  },
+  {
+    id: "j-089",
+    aihe: "Suomen paikat",
+    otsikko: PAIKAT,
+    kuva: "kaupunki",
+    lahde: "Tilastokeskus kunta1000k_2026 (kunnat.json), HSL (metroasemat 2026).",
+    tehtavat: [
+      // Koneellisesti: kunnat.json. Seinäjoki, Kauhava, Lapua ja Kauhajoki ovat Etelä-Pohjanmaata.
+      t(["Vaasa", "Pietarsaari", "Närpiö"], ["Mustasaari", "Kristiinankaupunki"], ["Seinäjoki", "Kauhava", "Lapua", "Kauhajoki"],
+        "Merenkurkun rannikko.", "Kaikki viisi kuntaa kuuluvat Pohjanmaan maakuntaan."),
+      // Koneellisesti: kunnat.json. Raahe, Kalajoki ja Haapajärvi ovat Pohjois-Pohjanmaata, Alajärvi Etelä-Pohjanmaata.
+      t(["Kokkola", "Kannus", "Kaustinen"], ["Veteli", "Toholampi"], ["Raahe", "Kalajoki", "Haapajärvi", "Alajärvi"],
+        "Kansanmusiikkijuhlien maakunta.", "Kaikki viisi kuntaa kuuluvat Keski-Pohjanmaahan."),
+      // Tapiola on Espoossa, mutta metroasema (Länsimetro, ansa). Pasilassa, Tikkurilassa, Leppävaarassa ja Malmilla on
+      // vain juna-asema.
+      t(["Kamppi", "Sörnäinen", "Itäkeskus"], ["Ruoholahti", "Tapiola"], ["Pasila", "Tikkurila", "Leppävaara", "Malmi"],
+        "Oranssi juna maan alla.", "Kaikki viisi ovat pääkaupunkiseudun metroasemia."),
+    ],
+  },
+  {
+    id: "j-090",
+    aihe: "Suomalainen kulttuuri",
+    otsikko: PAIKAT,
+    kuva: null,
+    lahde: "Sibelius-seura (teosluettelo), Museovirasto (museot), Elonet (Kaurismäen filmografia).",
+    tehtavat: [
+      // Maamme (Pacius), Porilaisten marssi (kansansävelmä), Kesäpäivä Kangasalla (Linsén), Hoosianna (Vogler).
+      t(["Finlandia", "Valse triste", "Karelia-sarja"], ["Tapiola", "Kullervo"], ["Maamme", "Porilaisten marssi", "Kesäpäivä Kangasalla", "Hoosianna"],
+        "Ainolan säveltäjä.", "Kaikki viisi ovat Jean Sibeliuksen teoksia."),
+      // Serlachius (Mänttä), Sara Hildén (Tampere), EMMA (Espoo), Aboa Vetus (Turku).
+      t(["Ateneum", "Kiasma", "Amos Rex"], ["Kansallismuseo", "HAM"], ["Serlachius", "Sara Hildén", "EMMA", "Aboa Vetus"],
+        "Pääkaupungin taide ja historia.", "Kaikki viisi ovat Helsingin museoita."),
+      // Tuntematon sotilas (Laine, Mollberg, Louhimies), Paha maa (Louhimies), Leijonasydän ja Napapiirin sankarit (Karukoski).
+      t(["Kuolleet lehdet", "Le Havre", "Varjoja paratiisissa"], ["Kauas pilvet karkaavat", "Toivon tuolla puolen"], ["Tuntematon sotilas", "Paha maa", "Leijonasydän", "Napapiirin sankarit"],
+        "Niukkaa puhetta ja koiria.", "Kaikki viisi ovat Aki Kaurismäen elokuvia."),
+    ],
+  },
 ];

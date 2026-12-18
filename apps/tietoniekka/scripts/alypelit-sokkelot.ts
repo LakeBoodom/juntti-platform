@@ -6,7 +6,7 @@
 //   node scripts/run-ts.cjs scripts/alypelit-sokkelot.ts --alusta    generoi kaiken alusta (muuttaa id:iden sisällön!)
 //   node scripts/run-ts.cjs scripts/alypelit-sokkelot.ts --korvaa    generoi uudelleen vain tarkistuksesta hylätyt ruudukot
 //                                                                    samoille paikoille (id ja taso säilyvät; käytä sanastomuutoksen jälkeen)
-//   lisäksi --maara=40 (per taso, oletus 40)
+//   lisäksi --maara=90 (per taso, oletus 90; 40 → 90 18.12.2026)
 //
 // Sanasto (lib/alypelit/sisalto/sanasto.ts) määrää kelpoisuuden, ei tallennettu reitti. Kaatuu (exit 1) jos jokin
 // tarkistus ei mene läpi. Generointi on siemenellä toistettava: sama sanasto + samat vanhat sokkelot → sama tulos.
@@ -371,7 +371,7 @@ function main() {
   const args = process.argv.slice(2);
   const vainTarkista = args.includes("--tarkista");
   const alusta = args.includes("--alusta");
-  const maara = Number(args.find((a) => a.startsWith("--maara="))?.split("=")[1] ?? 40);
+  const maara = Number(args.find((a) => a.startsWith("--maara="))?.split("=")[1] ?? 90);
 
   const sanastoVirheet = tarkistaSanasto();
   if (sanastoVirheet.length) {
@@ -448,7 +448,7 @@ function main() {
         const nro = lista.length + 1;
         let s: Sokkelo | null = null;
         // Ensin tiukka parikatto; jos ei onnistu, löysennetään vähitellen (raportoidaan).
-        for (let k = 0; k < 40 && !s; k++) {
+        for (let k = 0; k < 80 && !s; k++) {
           const katto = PARIKATTO + Math.floor(k / 10);
           s = generoi(taso, hajautus(`sokkelo-${nro}-${taso}-${k}`), kaytto, parikaytto, varatut, katto);
           if (s && katto > PARIKATTO) console.log(`  (${taso} ${nro}: parikatto löysennetty ${katto}:ään)`);
