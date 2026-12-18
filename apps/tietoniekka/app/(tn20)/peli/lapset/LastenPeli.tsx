@@ -751,7 +751,9 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
         {kaistale(
           !vastattu ? (
             <div className="lp-vihjenapit">
-              {(["laura", "mikko"] as Juontaja[]).map((kuka) => {
+              {/* Pienet eivät osaa lukea: juontaja ilman vihjeklippiä (nyt Mikko) piilotetaan, jolloin jäljelle jää
+                  vain Lauran nappi. Nappi palaa itsestään, kun audio.vihje_mikko täytetään (Heikki 18.12.2026). */}
+              {(["laura", "mikko"] as Juontaja[]).filter((kuka) => kuka !== "mikko" || !!k.audio.vihje_mikko).map((kuka) => {
                 const kuplaVihje = !puhe && kupla?.laji === "vihje" ? kupla.kuka : null;
                 const kertoo = (puhe?.laji === "vihje" && puhe.kuka === kuka) || kuplaVihje === kuka;
                 const muuKertoo = (puhe?.laji === "vihje" && puhe.kuka !== kuka) || (kuplaVihje != null && kuplaVihje !== kuka);
