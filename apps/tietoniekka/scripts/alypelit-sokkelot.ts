@@ -4,6 +4,8 @@
 //                                                                    (vanhat säilyvät, uudet loppuun)
 //   node scripts/run-ts.cjs scripts/alypelit-sokkelot.ts --tarkista  vain validoi olemassa olevan sokkelot.ts:n
 //   node scripts/run-ts.cjs scripts/alypelit-sokkelot.ts --alusta    generoi kaiken alusta (muuttaa id:iden sisällön!)
+//   node scripts/run-ts.cjs scripts/alypelit-sokkelot.ts --korvaa    generoi uudelleen vain tarkistuksesta hylätyt ruudukot
+//                                                                    samoille paikoille (id ja taso säilyvät; käytä sanastomuutoksen jälkeen)
 //   lisäksi --maara=40 (per taso, oletus 40)
 //
 // Sanasto (lib/alypelit/sisalto/sanasto.ts) määrää kelpoisuuden, ei tallennettu reitti. Kaatuu (exit 1) jos jokin
@@ -378,7 +380,48 @@ function main() {
   }
 
   let lista = alusta ? [] : lataaVanhat();
-  if (!vainTarkista) {
+  if (args.includes("--korvaa")) {
+    // Hylätyt ruudukot (sanastomuutos tms.) generoidaan uudelleen samalle paikalle; muut säilyvät ennallaan.
+    const hylatyt = new Set(
+      tarkistaKokoelma(lista)
+        .map((e) => e.split(":")[0])
+        .filter((id) => /^s-\d{3}$/.test(id)),
+    );
+    const kaytto = new Map<string, number>();
+    const parikaytto = new Map<string, number>();
+    const varatut = new Set<string>();
+    for (const s of lista) {
+      if (hylatyt.has(s.id)) continue;
+      s.sanat.forEach((w) => kaytto.set(w, (kaytto.get(w) ?? 0) + 1));
+      for (let i = 1; i < s.ratkaisu.length; i++) {
+        const k = `${s.sanat[s.ratkaisu[i - 1]]}|${s.sanat[s.ratkaisu[i]]}`;
+        parikaytto.set(k, (parikaytto.get(k) ?? 0) + 1);
+      }
+      varatut.add(`${s.sanat[0]}→${s.sanat[s.maali]}`);
+    }
+    lista = lista.map((vanha, i) => {
+      if (!hylatyt.has(vanha.id)) return vanha;
+      let s: Sokkelo | null = null;
+      for (let k = 0; k < 40 && !s; k++) {
+        const katto = PARIKATTO + Math.floor(k / 10);
+        s = generoi(vanha.taso, hajautus(`sokkelo-${i + 1}-${vanha.taso}-korvaus-${k}`), kaytto, parikaytto, varatut, katto);
+      }
+      if (!s) {
+        console.error(`✗ ${vanha.id}: korvaavaa ruudukkoa ei saatu generoitua`);
+        process.exit(1);
+      }
+      s.id = vanha.id;
+      s.sanat.forEach((w) => kaytto.set(w, (kaytto.get(w) ?? 0) + 1));
+      for (let j = 1; j < s.ratkaisu.length; j++) {
+        const k = `${s.sanat[s.ratkaisu[j - 1]]}|${s.sanat[s.ratkaisu[j]]}`;
+        parikaytto.set(k, (parikaytto.get(k) ?? 0) + 1);
+      }
+      varatut.add(`${s.sanat[0]}→${s.sanat[s.maali]}`);
+      return s;
+    });
+    console.log(`Korvattu ${hylatyt.size} ruudukkoa: ${[...hylatyt].join(", ") || "–"}`);
+    kirjoita(lista);
+  } else if (!vainTarkista) {
     const vanhaVirhe = tarkistaKokoelma(lista);
     if (vanhaVirhe.length) {
       vanhaVirhe.forEach((e) => console.error("✗ " + e));

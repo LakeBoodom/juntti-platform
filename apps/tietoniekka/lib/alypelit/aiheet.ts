@@ -61,9 +61,9 @@ export const RIVI_AIHEET: RiviAihe[] = [
     kuva: "euro", kokoelma: EV,
   },
   {
-    avain: "paaministerit", nimi: "Pääministerit", lahde: { pakka: "paaministerit" }, mitta: "Ensimmäinen pääministerikausi", tyyppi: "vuosi", kohde: "nimi",
-    riviKysymys: "Milloin {n} aloitti pääministerinä?", riviNosto: "Muistatko, missä järjestyksessä pääministerit johtivat hallitusta?",
-    virhe: { kysymys: "Kuka pääministereistä on väärässä kohdassa?", ohje: "Ensimmäiseksi kuuluu se, joka aloitti pääministerinä varhaisimmin.", nosto: "Muistatko, missä järjestyksessä he johtivat Suomen hallitusta? Yksi nimi on väärässä kohdassa." },
+    avain: "paaministerit", nimi: "Pääministerit", lahde: { pakka: "paaministerit" }, mitta: "Ensimmäisen pääministerikauden alku", tyyppi: "vuosi", kohde: "nimi",
+    riviKysymys: "Milloin {n} aloitti ensimmäisen kerran pääministerinä?", riviNosto: "Muistatko, missä järjestyksessä pääministerit johtivat hallitusta?",
+    virhe: { kysymys: "Kuka pääministereistä on väärässä kohdassa?", ohje: "Ensimmäiseksi kuuluu se, jonka ensimmäinen pääministerikausi alkoi varhaisimmin.", nosto: "Muistatko, missä järjestyksessä he johtivat Suomen hallitusta? Yksi nimi on väärässä kohdassa." },
     kuva: "kasvot", kokoelma: VAALIT,
   },
   {
@@ -80,7 +80,7 @@ export const RIVI_AIHEET: RiviAihe[] = [
   },
   {
     avain: "nayttelijat", nimi: "Näyttelijät", lahde: { henkilot: "suomalaiset:nayttelijat" }, mitta: "Syntymävuosi", tyyppi: "vuosi", kohde: "nimi",
-    riviKysymys: SYNTYI, riviNosto: "Kenen syntymäpäiväkakussa olisi eniten kynttilöitä?",
+    riviKysymys: SYNTYI, riviNosto: "Kuka näyttelijöistä on syntynyt ensimmäisenä? Ikäerot voivat yllättää.",
     virhe: { kysymys: "Kuka näyttelijöistä on väärässä kohdassa?", ohje: VANHIN, nosto: "Viisi näyttelijää ikäjärjestyksessä. Löydätkö sen, joka on väärässä kohdassa?" },
     kuva: "kasvot", kokoelma: HENK,
   },
@@ -96,19 +96,19 @@ export const RIVI_AIHEET: RiviAihe[] = [
     kuva: "kasvot", kokoelma: HENK,
   },
   {
-    avain: "tv-sarjat", nimi: "Kotimaiset tv-sarjat", lahde: { pakka: "nostalgia-tv-sarjat" }, mitta: "Ensiesitys Suomessa", tyyppi: "vuosi", kohde: "sarja",
-    riviKysymys: "Milloin tämä sarja nähtiin ensimmäisen kerran?", riviNosto: "Muistatko, milloin suosikkisarjasi alkoivat? Rakenna televisiohistorian rivi.",
-    virhe: { kysymys: "Mikä sarja on väärässä kohdassa?", ohje: "Sarjat ensiesityksen mukaan, varhaisin ensin.", nosto: "Viisi kotimaista tv-sarjaa aikajärjestyksessä. Yksi ei ole oikeassa kohdassa." },
+    avain: "tv-sarjat", nimi: "Kotimaiset tv-sarjat", lahde: { pakka: "nostalgia-tv-sarjat" }, mitta: "Alkamisvuosi", tyyppi: "vuosi", kohde: "sarja",
+    riviKysymys: "Minä vuonna tämä ohjelma alkoi televisiossa?", riviNosto: "Muistatko, milloin suosikkisarjasi alkoivat? Rakenna televisiohistorian rivi.",
+    virhe: { kysymys: "Mikä ohjelma on väärässä kohdassa?", ohje: "Ohjelmat alkamisvuoden mukaan, varhaisin ensin.", nosto: "Viisi kotimaista tv-ohjelmaa aikajärjestyksessä. Yksi ei ole oikeassa kohdassa." },
     kuva: "nostalgia", kokoelma: NOST,
   },
   {
-    avain: "kaupungit", nimi: "Suomen kaupungit", lahde: { pakka: "kaupungit-asukasluku" }, mitta: "Asukasluku", tyyppi: "luku", kohde: "kaupunki",
-    riviKysymys: "Kuinka paljon asukkaita kaupungissa on?", riviNosto: "Mikä kaupungeista on suurin? Rakenna rivi pienimmästä suurimpaan.",
+    avain: "kaupungit", nimi: "Kaupungit ja kunnat", lahde: { pakka: "kaupungit-asukasluku" }, mitta: "Asukasluku 31.12.2025", tyyppi: "luku", kohde: "kaupunki",
+    riviKysymys: "Kuinka monta asukasta paikkakunnalla oli vuoden 2025 lopussa?", riviNosto: "Kuinka suuria Suomen kaupungit ja kunnat ovat? Rakenna rivi pienimmästä suurimpaan.",
     kuva: "kaupunki",
   },
   // Jouluelokuvat: paketin 03-taulukossa Arkisto (ensi-illat epävarmoja) → ei Älypeleissä.
   {
-    avain: "joululaulut", nimi: "Joululaulut", lahde: { pakka: "joululaulut" }, mitta: "Julkaisuvuosi", tyyppi: "vuosi", kohde: "kappale",
+    avain: "joululaulut", nimi: "Joululaulut", lahde: { pakka: "joululaulut" }, mitta: "Syntyvuosi", tyyppi: "vuosi", kohde: "kappale",
     riviKysymys: "Milloin tämä joululaulu syntyi?", riviNosto: "Mikä joululauluista on vanhin? Rakenna rivi kahden vuosisadan ajalta.",
     kuva: "nostalgia", kausi: JOULU,
   },

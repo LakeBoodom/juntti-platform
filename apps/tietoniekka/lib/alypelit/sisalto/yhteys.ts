@@ -308,7 +308,7 @@ export const YHTEYDET: YhteysRuudukko[] = [
     id: "y-019",
     aihe: "Suomen metsä",
     kysymys: "Lakka, kantarelli vai haapa? Mitä metsästä löytyy?",
-    ohje: "Etsi neljä marjaa, neljä sientä ja neljä puuta.",
+    ohje: "Ryhmittele metsän lajit kolmeen ryhmään.",
     ryhmat: [
       { nimi: "Marjat", kohteet: ["Mustikka", "Puolukka", "Lakka", "Variksenmarja"] },
       { nimi: "Sienet", kohteet: ["Kantarelli", "Herkkutatti", "Suppilovahvero", "Karvarousku"] },
@@ -326,7 +326,7 @@ export const YHTEYDET: YhteysRuudukko[] = [
     kysymys: "Popeda, Yö vai J. Karjalainen? Kenen hitistä on kyse?",
     ohje: "Etsi saman artistin neljä kappaletta.",
     ryhmat: [
-      { nimi: "Popeda", kohteet: ["Mörri Möykky", "Matkalla Alabamaan", "Kuuma kesä", "Kersantti Karoliina"] },
+      { nimi: "Popeda", kohteet: ["Mörri-Möykky", "Matkalla Alabamaan", "Kuuma kesä", "Kersantti Karoliina"] },
       { nimi: "Yö", kohteet: ["Joutsenlaulu", "Tia-Maria", "Ihmisen poika", "Vie mut minne vaan"] },
       { nimi: "J. Karjalainen", kohteet: ["Doris", "Telepatiaa", "Sankarit", "Missä se Väinö on?"] },
     ],
@@ -367,12 +367,13 @@ export const YHTEYDET: YhteysRuudukko[] = [
     laji: "muu",
   },
   // Vaihtoehtoiset tulkinnat: leijona (myös Intiassa) ja tapiiri (myös Aasiassa) jätetty pois. Jaguaari ja laiskiainen
-  // elävät myös Väli-Amerikassa, mutta eivät Afrikassa tai Australiassa.
+  // elävät myös Väli-Amerikassa, mutta eivät Afrikassa tai Australiassa. Laama on kesyeläin (villinä ei elä), siksi
+  // kysymys on "kotoisin", ei "elää luonnossa".
   {
     id: "y-023",
     aihe: "Eläimet maailmalla",
-    kysymys: "Kenguru, kirahvi vai laama? Missä maanosassa eläin elää luonnossa?",
-    ohje: "Etsi neljä samassa maanosassa luonnonvaraisena elävää eläintä.",
+    kysymys: "Kenguru, kirahvi vai laama? Mistä maanosasta eläin on kotoisin?",
+    ohje: "Etsi neljä samasta maanosasta kotoisin olevaa eläintä.",
     ryhmat: [
       { nimi: "Afrikan eläimet", kohteet: ["Kirahvi", "Seepra", "Virtahepo", "Gnuu"] },
       { nimi: "Australian eläimet", kohteet: ["Kenguru", "Koala", "Vompatti", "Nokkaeläin"] },
@@ -455,7 +456,7 @@ export const YHTEYDET: YhteysRuudukko[] = [
     kysymys: "Mäyräkoira, beagle vai lapinkoira? Mistä maasta rotu on lähtöisin?",
     ohje: "Etsi saman maan neljä koirarotua.",
     ryhmat: [
-      { nimi: "Suomalaiset rodut", kohteet: ["Suomenpystykorva", "Lapinkoira", "Karjalankarhukoira", "Suomen ajokoira"] },
+      { nimi: "Suomalaiset rodut", kohteet: ["Suomenpystykorva", "Lapinkoira", "Karjalankarhukoira", "Suomenajokoira"] },
       { nimi: "Saksalaiset rodut", kohteet: ["Saksanpaimenkoira", "Dobermanni", "Rottweiler", "Mäyräkoira"] },
       { nimi: "Brittiläiset rodut", kohteet: ["Beagle", "Bordercollie", "Cockerspanieli", "Yorkshirenterrieri"] },
     ],

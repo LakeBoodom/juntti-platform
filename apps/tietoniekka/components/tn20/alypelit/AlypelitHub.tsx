@@ -45,8 +45,11 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     window.addEventListener("storage", lue);
     document.addEventListener("visibilitychange", tarkista);
     window.addEventListener("pageshow", sivu);
+    /* Näkyvissä pidetty sivu keskiyön yli: tarkistus kerran minuutissa (piilossa olleen tarkistaa visibilitychange). */
+    const ajastin = window.setInterval(tarkista, 60_000);
     kirjaaAly("nosto_naytto", { peli: nosto.peli, lahde: "hubi" });
     return () => {
+      window.clearInterval(ajastin);
       window.removeEventListener(ALYPASSI_TAPAHTUMA, lue);
       window.removeEventListener("storage", lue);
       document.removeEventListener("visibilitychange", tarkista);

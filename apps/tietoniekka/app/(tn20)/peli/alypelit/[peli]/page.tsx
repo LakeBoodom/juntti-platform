@@ -8,7 +8,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import AlyPeliClient from "@/components/tn20/alypelit/AlyPeliClient";
 import { helsinginPaiva } from "@/lib/aika";
 import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, onAlyPeli, onSokkeloTaso } from "@/lib/alypelit/pelit";
-import { paivaIndeksi, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
+import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
 
@@ -39,7 +39,7 @@ async function valitse(peli: Parameters<typeof alyPeli>[0], q: Haku): Promise<{ 
     if (t) return { t, linkkiVirhe: false };
   }
   const pv = yksi(q.pv);
-  const paiva = pv && /^\d{4}-\d{2}-\d{2}$/.test(pv) && [0, 1].includes(paivaIndeksi(tanaan) - paivaIndeksi(pv)) ? pv : tanaan;
+  const paiva = pv && /^\d{4}-\d{2}-\d{2}$/.test(pv) && [0, 1].includes(paivaEro(tanaan, pv)) ? pv : tanaan;
   return { t: await paivanTehtava(peli, paiva, taso), linkkiVirhe: false };
 }
 

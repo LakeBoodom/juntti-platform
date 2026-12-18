@@ -63,7 +63,8 @@ export function kirjaaAly(tapahtuma: AlyTapahtuma, t: {
   peli?: AlyPeli | null; yritys?: AlyYritys | null; aihe?: string | null; taso?: string | null; lahde?: string | null;
   pisteet?: number | null; max?: number | null; kanava?: string | null; tulosMukana?: boolean | null; passi?: number | null;
 } = {}) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  // NEXT_PUBLIC_ALYPELIT_MITTAUS_URL: erillinen testikanta mittauksen testaukseen (ei asetettu Vercelissä → Supabase).
+  const url = process.env.NEXT_PUBLIC_ALYPELIT_MITTAUS_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return;
   try {

@@ -5,7 +5,7 @@
 // sisällön päivitys ei muuta jo lähetettyä haastetta. Kun valmis sisältö loppuu, päivä toistaa vanhan tehtävän ja
 // tehtävä merkitään uusinnaksi (uusinta = true) — ei koskaan hiljaista sekoitusta uutena sisältönä.
 import { kaudella } from "../kausi";
-import { ALYPELIT, ALYPELIT_ALKU } from "./pelit";
+import { ALYPELIT, ALYPELIT_ALKU, ALYPELIT_JULKAISTU } from "./pelit";
 import { RIVI_AIHEET, riviAihe, virheAiheet, type RiviAihe } from "./aiheet";
 import { aiheenKohteet } from "./rivit";
 import { kelvollinenVirheRivi, rakennaRivi, rakennaVirheet, sekoitettu, arpoja } from "./jako";
@@ -17,7 +17,18 @@ import type { AlyPeli, JoukkoSarja, LeffaPulma, RiviKohde, Sokkelo, SokkeloTaso,
 
 export const SISALTOVERSIO = 1;
 
-export const paivaIndeksi = (iso: string) => Math.round((Date.parse(`${iso}T12:00:00Z`) - Date.parse(`${ALYPELIT_ALKU}T12:00:00Z`)) / 86400000);
+if (ALYPELIT_JULKAISTU && !ALYPELIT_ALKU) throw new Error("Älypelit: aseta ALYPELIT_ALKU julkaisupäivään ennen julkaisua (lib/alypelit/pelit.ts).");
+
+/** Kalenteripäivien ero a − b (YYYY-MM-DD). */
+export const paivaEro = (a: string, b: string) => Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86400000);
+/** Päivän indeksi kierrossa: julkaisupäivä = 0. Ennen julkaisua (tai alun puuttuessa) aina 0 = päivän 0 kokonaisuus. */
+export const paivaIndeksi = (iso: string) => (ALYPELIT_ALKU ? Math.max(0, paivaEro(iso, ALYPELIT_ALKU)) : 0);
+
+/** Päivän 0 suunniteltu kokonaisuus (paketin vertailunäkymä 18.12.2026). Kierto ankkuroidaan näihin avaimiin eikä
+ *  kalenteripäivään, joten julkaisupäivän siirto ei muuta ensimmäistä päivää: nosto Etsi virhe, Rakenna rivi Muistojen
+ *  Suomi, Etsi virhe Pääministerit, Löydä yhteys y-001, Joukko j-001, Leffailta pulmat 1–3, Sanasokkelo kunkin tason
+ *  ensimmäinen. Järjestyspelien rivit arvotaan päivän indeksistä, joten päivän 0 rivit ovat samat päivämäärästä riippumatta. */
+export const PAIVA_0 = { nosto: "etsi-virhe", rivi: "muistojen-suomi", virhe: "paaministerit" } as const;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 type Yhteinen = {
@@ -51,22 +62,23 @@ const aiheTiedot = (a: RiviAihe): RiviAiheTiedot => ({
 
 /* ───────── Päivän nosto ja aiheet ───────── */
 
-/** Päivän nosto kiertää kuutta peliä. 18.12.2026 = Etsi virhe (paketin vertailupäivä). */
+/** Kierto, jonka päivä 0 on ankkuri (tai listan alku, jos ankkuri puuttuu kaudelta). */
+function ankkuroitu<T>(l: T[], onAnkkuri: (x: T) => boolean, d: number): T {
+  const i = Math.max(0, l.findIndex(onAnkkuri));
+  return l[mod(i + d, l.length)];
+}
+
+/** Päivän nosto kiertää kuutta peliä; päivä 0 = Etsi virhe. */
 export function paivanNosto(iso: string): AlyPeli {
-  return ALYPELIT[mod(paivaIndeksi(iso) + 2, ALYPELIT.length)].id;
+  return ankkuroitu(ALYPELIT, (p) => p.id === PAIVA_0.nosto, paivaIndeksi(iso)).id;
 }
 
 const riviKierto = (iso: string) => RIVI_AIHEET.filter((a) => kaudella(a.kausi, iso));
-/** Rakenna rivin päivän aihe (18.12.2026 Muistojen Suomi). */
-export const paivanRiviAihe = (iso: string) => {
-  const l = riviKierto(iso);
-  return l[mod(paivaIndeksi(iso) + 1, l.length)];
-};
-/** Etsi virheen päivän aihe (18.12.2026 Pääministerit). */
-export const paivanVirheAihe = (iso: string) => {
-  const l = virheAiheet().filter((a) => kaudella(a.kausi, iso));
-  return l[mod(paivaIndeksi(iso) + 3, l.length)];
-};
+/** Rakenna rivin päivän aihe (päivä 0 Muistojen Suomi). */
+export const paivanRiviAihe = (iso: string) => ankkuroitu(riviKierto(iso), (a) => a.avain === PAIVA_0.rivi, paivaIndeksi(iso));
+/** Etsi virheen päivän aihe (päivä 0 Pääministerit). */
+export const paivanVirheAihe = (iso: string) =>
+  ankkuroitu(virheAiheet().filter((a) => kaudella(a.kausi, iso)), (a) => a.avain === PAIVA_0.virhe, paivaIndeksi(iso));
 
 /** Kiinteän sisällön päivän kohta: indeksi d, kunnes sisältö loppuu; sen jälkeen uusinta. */
 function kohta<T>(lista: T[], d: number, perPaiva = 1): { i: number; uusinta: boolean } {
@@ -80,7 +92,7 @@ export const sokkelotTasolla = (taso: SokkeloTaso) => SOKKELOT.filter((s) => s.t
 
 export async function riviTehtava(a: RiviAihe, siemen: string, paiva: string | null): Promise<Tehtava | null> {
   const kohteet = await aiheenKohteet(a);
-  const v = rakennaRivi(kohteet, siemen);
+  const v = rakennaRivi(kohteet, siemen, a.tyyppi === "luku" ? 0.05 : 0);
   if (!v) return null;
   return { peli: "rakenna-rivi", aihe: aiheTiedot(a), kohteet: v, paiva, tunniste: `${a.avain}~${v.map((k) => k.id).join(".")}`, versio: SISALTOVERSIO, uusinta: false };
 }
@@ -102,11 +114,11 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
   switch (peli) {
     case "rakenna-rivi": {
       const a = paivanRiviAihe(iso);
-      return riviTehtava(a, `${iso}:rivi:${a.avain}`, iso);
+      return riviTehtava(a, `paiva-${d}:rivi:${a.avain}`, iso);
     }
     case "etsi-virhe": {
       const a = paivanVirheAihe(iso);
-      return virheTehtava(a, `${iso}:virhe:${a.avain}`, iso);
+      return virheTehtava(a, `paiva-${d}:virhe:${a.avain}`, iso);
     }
     case "loyda-yhteys": {
       const k = kohta(YHTEYDET, d);

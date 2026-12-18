@@ -9,8 +9,10 @@ export const ALYPELIT_SIVU = "/peli/alypelit";
 export const ALYPELIT_JULKAISTU = false;
 export const alypelitNakyvissa = () => ALYPELIT_JULKAISTU || process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
 
-/** Vertailupäivä (paketin 18.12.2026 näkymä) = päivä 0 päivän sisältöjen kierrossa. */
-export const ALYPELIT_ALKU = "2026-12-18";
+/** Päivälaskennan alku = todellinen julkaisupäivä (YYYY-MM-DD), päivä 0 (Heikki 18.12.2026). null = ei vielä julkaistu:
+ *  esikatselu näyttää joka päivä päivän 0 kokonaisuuden, joten julkaisupäivänä pelaajat saavat juuri sen, mikä hyväksyttiin.
+ *  Aseta päivä samassa muutoksessa, jossa ALYPELIT_JULKAISTU = true (paiva.ts kaataa buildin, jos alku puuttuu). */
+export const ALYPELIT_ALKU: string | null = null;
 
 export type AlyPeliMaarittely = {
   id: AlyPeli;

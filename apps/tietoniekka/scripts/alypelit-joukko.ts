@@ -49,7 +49,7 @@ const F1_VOITTAJAT = ["Keke Rosberg", "Mika Häkkinen", "Kimi Räikkönen", "Hei
 const KEIHAS_MM = ["Tiina Lillak", "Seppo Räty", "Kimmo Kinnunen", "Aki Parviainen", "Tero Pitkämäki"];
 const EV_VOITTAJAMAAT = ["Sveitsi", "Alankomaat", "Ranska", "Luxemburg", "Iso-Britannia", "Italia", "Espanja", "Itävalta", "Monaco",
   "Irlanti", "Israel", "Norja", "Saksa", "Belgia", "Ruotsi", "Jugoslavia", "Tanska", "Viro", "Latvia", "Turkki", "Kreikka", "Suomi",
-  "Venäjä", "Serbia", "Ukraina", "Azerbaidžan", "Portugali"]; // 1956–2025; 2026 tarkistettava
+  "Venäjä", "Serbia", "Ukraina", "Azerbaidžan", "Portugali", "Bulgaria"]; // 1956–2026 (2026 Bulgaria, Wien; tarkistettu 18.12.2026)
 const EV_ISANNAT = ["Lugano", "Frankfurt", "Hilversum", "Cannes", "Lontoo", "Napoli", "Kööpenhamina", "Luxemburg", "Wien", "Madrid",
   "Amsterdam", "Dublin", "Edinburgh", "Brighton", "Tukholma", "Haag", "Pariisi", "Jerusalem", "Harrogate", "München", "Göteborg", "Bergen",
   "Bryssel", "Lausanne", "Zagreb", "Rooma", "Malmö", "Millstreet", "Oslo", "Birmingham", "Riika", "Tallinna", "Istanbul", "Kiova",
@@ -121,7 +121,7 @@ const VIITE: Record<string, Viite> = {
   "j-012/2": { joukko: SUOMEN_5_JARVEA, nimi: "Suomen 5 suurinta järveä" },
   "j-012/3": { joukko: UNESCO_SUOMI, nimi: "Suomen maailmanperintö" },
   "j-014/1": { joukko: EV_ISANNAT, nimi: "Euroviisujen isäntäkaupungit 1956–2026" },
-  "j-014/2": { joukko: EV_VOITTAJAMAAT, nimi: "Euroviisujen voittajamaat 1956–2025" },
+  "j-014/2": { joukko: EV_VOITTAJAMAAT, nimi: "Euroviisujen voittajamaat 1956–2026" },
   "j-014/3": { joukko: EV_VOITTOKAPPALEET, nimi: "voittokappaleet (ote)" },
   "j-015/1": { joukko: ULKOMINISTERIT_1991, nimi: "ulkoministerit 1991–" },
   "j-015/2": { joukko: KOKOOMUS_PJ, nimi: "Kokoomuksen puheenjohtajat" },

@@ -33,7 +33,8 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
     lahde: "Proto 1.4. Euroviisuedustajat Yle/eurovision.tv, presidentit tpk.fi, F1-voitot (fact_attributes f1_wins).",
     tehtavat: [
       // Vaihtoehdot: lähtönimet ovat eri vuosikymmeniltä ja sekä yhtyeitä että soolo-artisteja → ei aikakausi- eikä
-      // yhtyepareja. Huom. tarkista ennen julkaisua, ettei UMK 2026 -voittaja ole harhauttimissa.
+      // yhtyepareja. Tarkistettu 18.12.: UMK 2026 voittivat Linda Lampenius ja Pete Parkkonen ("Liekinheitin")
+      // → ei harhauttimissa. Juice Leskinen, Eppu Normaali, Haloo Helsinki! ja Vesala eivät ole olleet Euroviisuissa.
       t(["Lordi", "Käärijä", "Katri Helena"], ["Laila Kinnunen", "Blind Channel"],
         ["Haloo Helsinki!", "Juice Leskinen", "Eppu Normaali", "Vesala"],
         "Mieti kansainvälistä laulukilpailua.", "Kaikki viisi ovat edustaneet Suomea Euroviisuissa."),
@@ -57,8 +58,9 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
     tehtavat: [
       // Vaihtoehdot: kaikki kuusi ovat Euroopassa. "Yli miljoona asukasta" sopisi Milanoon ja Müncheniin, mutta
       // Oslo jää alle → heikko kilpaileva tulkinta, hyväksytty protossa.
+      // Faktantarkistus 18.12.: München on Baijerin osavaltion pääkaupunki → perustelu "itsenäisten valtioiden".
       t(["Berliini", "Pariisi", "Wien"], ["Rooma", "Oslo"], ["Milano", "Bergen", "Lyon", "München"],
-        "Mieti kaupunkien hallinnollista asemaa.", "Kaikki viisi ovat valtioiden pääkaupunkeja."),
+        "Mieti kaupunkien hallinnollista asemaa.", "Kaikki viisi ovat itsenäisten valtioiden pääkaupunkeja."),
       // Korjaus protoon: Tanska → Liettua (napapiiri kulkee Grönlannin, eli Tanskan kuningaskunnan, kautta).
       // Vaihtoehdot: Nato sopii viiteen vaihtoehtoon → ei paria. Yhdysvallat (Alaska) ei ole vaihtoehdoissa.
       t(["Kanada", "Norja", "Ruotsi"], ["Suomi", "Venäjä"], ["Viro", "Liettua", "Puola", "Saksa"],
@@ -85,7 +87,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Vaihtoehdot: "hyökkääjät" sopii Tikkaseen, Koivuihin ja Peltoseen (4) → ei paria. "Hall of Fame" vain Kurri/Selänne.
       t(["Jari Kurri", "Teemu Selänne", "Aleksander Barkov"], ["Esa Tikkanen", "Kimmo Timonen"],
         ["Saku Koivu", "Mikko Koivu", "Pekka Rinne", "Ville Peltonen"],
-        "Pokaali, jonka nimi kaiverretaan kannen kylkeen.", "Kaikki viisi ovat voittaneet Stanley Cupin."),
+        "Pokaali, johon voittajien nimet kaiverretaan.", "Kaikki viisi ovat voittaneet Stanley Cupin."),
       // Korjus keihäs 1988, Mäkelä-Nummela trap 2008. Pitkämäellä olympiapronssi, ei kultaa.
       // Vaihtoehdot: "olympiamitali" sopii myös Pitkämäkeen → kolme vaihtoehtoa, ei paria. "Miehet" sopii neljään.
       t(["Paavo Nurmi", "Lasse Virén", "Pertti Karppinen"], ["Tapio Korjus", "Satu Mäkelä-Nummela"],
@@ -128,15 +130,19 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       t(["Sanna Marin", "Juha Sipilä", "Paavo Lipponen"], ["Esko Aho", "Matti Vanhanen"],
         ["Tarja Halonen", "Erkki Tuomioja", "Elisabeth Rehn", "Ilkka Kanerva"],
         "He ovat johtaneet hallitusta.", "Kaikki viisi ovat toimineet Suomen pääministereinä."),
-      // Sillanpää 1939, Virtanen 1945, Ahtisaari 2008, Granit 1967, Holmström 2016.
+      // Sillanpää 1939, Virtanen 1945, Ahtisaari 2008, Granit 1967, Holmström 2016 (taloustieteen muistopalkinto,
+      // ei varsinainen Nobel → perustelu täsmennetty 18.12.). Vihje pitää: rauhanpalkinto Oslossa, muut Tukholmassa 10.12.
       // Vaihtoehdot: "kirjailija" ei sovi Virtaseen. "Kuollut" sopii Granitiin ja kolmeen harhauttimeen → ei paria.
       t(["F. E. Sillanpää", "A. I. Virtanen", "Martti Ahtisaari"], ["Ragnar Granit", "Bengt Holmström"],
         ["Väinö Linna", "Mika Waltari", "Linus Torvalds", "Jean Sibelius"],
-        "Tukholman ja Oslon joulukuinen juhla.", "Kaikki viisi ovat saaneet Nobel-palkinnon."),
+        "Tukholman ja Oslon joulukuinen juhla.",
+        "Kaikki viisi ovat saaneet Nobel-palkinnon tai taloustieteen Nobel-muistopalkinnon."),
       // Uosukainen 1994–2003, Niinistö 2007–11, Halla-aho 2023–, Heinäluoma 2011–15, Risikko 2018–19.
       // Vaihtoehdot: "Kokoomus" (Uosukainen, Niinistö) ei sovi Halla-ahoon. Harhauttimet eivät ole olleet puhemiehiä.
+      // Korjaus 18.12.: Li Andersson → Annika Saarikko. Lähtönimet ovat kaikki olleet presidenttiehdokkaita
+      // (2000, 2006–2024, 2024), ja Soini (2006, 2012) + Andersson (2024) olisivat antaneet kilpailevan parin.
       t(["Riitta Uosukainen", "Sauli Niinistö", "Jussi Halla-aho"], ["Eero Heinäluoma", "Paula Risikko"],
-        ["Timo Soini", "Päivi Räsänen", "Li Andersson", "Antti Kaikkonen"],
+        ["Timo Soini", "Päivi Räsänen", "Annika Saarikko", "Antti Kaikkonen"],
         "Mieti, kuka johtaa täysistuntoa.", "Kaikki viisi ovat toimineet eduskunnan puhemiehinä."),
     ],
   },
@@ -243,8 +249,9 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
         "Kuka istuu valtaistuimella?", "Kaikki viisi ovat monarkioita."),
       // Kypros ja Malta ovat valtioita, Sisilia kuuluu Italiaan, Mallorca Espanjaan.
       // Vaihtoehdot: "Välimeren saari" sopii kaikkiin kuuteen → ei paria.
+      // Korjaus 18.12.: vihje "joilla puhutaan samaa kieltä" osoitti myös Kyprokseen (kreikka virallinen kieli).
       t(["Kreeta", "Rodos", "Korfu"], ["Santorini", "Kos"], ["Kypros", "Malta", "Sisilia", "Mallorca"],
-        "Saaret, joilla puhutaan samaa kieltä.", "Kaikki viisi ovat Kreikan saaria."),
+        "Mieti, minkä valtion lippu saarella liehuu.", "Kaikki viisi ovat Kreikan saaria."),
       // Lillehammer 1994, Calgary 1988, Nagano 1998, Sarajevo 1984, Torino 2006. Lahti, Åre, Kitzbühel, Zakopane eivät ole isännöineet.
       // Vaihtoehdot: "pääkaupunki" sopii vain Sarajevoon. "Hiihtokeskus" ei erottele.
       t(["Lillehammer", "Calgary", "Nagano"], ["Sarajevo", "Torino"], ["Lahti", "Åre", "Kitzbühel", "Zakopane"],
@@ -289,7 +296,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Pinta-alat: Saimaa 4 400, Päijänne 1 080, Inarijärvi 1 040, Pielinen ~890, Oulujärvi ~930 km²; seuraavaksi Keitele ~490.
       // Vaihtoehdot: "Itä-Suomi" ei sovi Päijänteeseen/Inarijärveen.
       t(["Saimaa", "Päijänne", "Inarijärvi"], ["Pielinen", "Oulujärvi"], ["Näsijärvi", "Kallavesi", "Pyhäjärvi", "Keitele"],
-        "Katso karttaa kauempaa.", "Kaikki viisi ovat Suomen viisi suurinta järveä."),
+        "Katso karttaa kauempaa.", "Kaikki viisi kuuluvat Suomen viiden suurimman järven joukkoon."),
       // UNESCO: Suomenlinna, Vanha Rauma, Petäjäveden vanha kirkko, Verla, Sammallahdenmäki, Struven ketju, Merenkurkku.
       // Vaihtoehdot: "linna" sopii Olavinlinnaan ja Turun linnaan, mutta ei Vanhaan Raumaan eikä Verlaan → ei sovi lähtöön.
       t(["Suomenlinna", "Vanha Rauma", "Verla"], ["Petäjäveden kirkko", "Merenkurkku"],
@@ -331,7 +338,8 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       t(["Helsinki", "Malmö", "Liverpool"], ["Basel", "Torino"], ["Tampere", "Manchester", "Zürich", "Milano"],
         "Mihin kaupunkiin Euroopan katseet kääntyvät toukokuussa?", "Kaikki viisi kaupunkia ovat isännöineet Euroviisut."),
       // Portugali 2017, Itävalta 1966/2014/2025. Islanti, Unkari, Slovakia ja Andorra eivät ole voittaneet (eivät osallistuneet 2026).
-      // Vaihtoehdot: "EU" ei sovi Ukrainaan. Kypros ja Malta jätetty pois, koska 2026 voittaja on vielä varmistettava.
+      // Vaihtoehdot: "EU" ei sovi Ukrainaan. Tarkistettu 18.12.: 2026 voitti Bulgaria (Dara, "Bangaranga", Wien) →
+      // harhauttimet eivät ole voittaneet. Kypros ja Malta pidetty silti poissa.
       t(["Ruotsi", "Irlanti", "Ukraina"], ["Portugali", "Itävalta"], ["Islanti", "Unkari", "Slovakia", "Andorra"],
         "Joku vie pokaalin ja ensi vuoden kisat kotiin.", "Kaikki viisi maata ovat voittaneet Euroviisut."),
       // Arcade (Alankomaat 2019), Toy (Israel 2018). Cha Cha Cha 2., Volare 3. (1958), Space Man 2., Dark Side 6.
@@ -361,7 +369,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Vaihtoehdot: "kuollut" sopii myös Waltariin, Gallen-Kallelaan ja Kiveen (3) → ei paria.
       t(["Jean Sibelius", "Paavo Nurmi", "Alvar Aalto"], ["Väinö Linna", "Elias Lönnrot"],
         ["Mika Waltari", "Akseli Gallen-Kallela", "Aleksis Kivi", "Lasse Virén"],
-        "Lompakon muistoja ennen euroa.", "Kaikki viisi ovat olleet markan seteleissä."),
+        "Lompakon muistoja ennen euroa.", "Kaikkien viiden kuva on ollut markan seteleissä."),
     ],
   },
   {
@@ -382,7 +390,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Hongkong ja Taipei jätetty pois (tulkinnanvaraisia).
       // Vaihtoehdot: "Aasian suurkaupunki" sopii kaikkiin kuuteen → ei paria.
       t(["Shanghai", "Peking", "Guangzhou"], ["Wuhan", "Shenzhen"], ["Osaka", "Soul", "Bangkok", "Hanoi"],
-        "Maailman väkirikkain maa pitkään.", "Kaikki viisi ovat Kiinan kaupunkeja."),
+        "Pitkään maailman väkirikkain maa.", "Kaikki viisi ovat Kiinan kaupunkeja."),
     ],
   },
   {
@@ -423,10 +431,11 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       t(["Muurahainen", "Mehiläinen", "Perhonen"], ["Sudenkorento", "Heinäsirkka"],
         ["Hämähäkki", "Punkki", "Skorpioni", "Tuhatjalkainen"],
         "Laske jalat.", "Kaikki viisi ovat hyönteisiä."),
-      // Karhu (kansalliseläin), laulujoutsen (lintu), ahven (kala 2008), kielo (kukka), rauduskoivu (puu).
+      // Karhu (kansalliseläin), laulujoutsen (lintu), ahven (kala), kielo (kukka), rauduskoivu (puu). Muut luontosymbolit:
+      // seitsenpistepirkko ja graniitti; harhauttimet eivät ole luontosymboleja. "Kansallissymboli" → "kansallinen luontosymboli" (tarkkuus).
       // Vaihtoehdot: "kasvi" sopii Mäntyyn ja Sinivuokkoon, mutta ei lähtöön.
       t(["Karhu", "Laulujoutsen", "Ahven"], ["Kielo", "Rauduskoivu"], ["Hirvi", "Lohi", "Mänty", "Sinivuokko"],
-        "Valittu edustamaan koko maata.", "Kaikki viisi ovat Suomen kansallissymboleja."),
+        "Valittu edustamaan koko maata.", "Kaikki viisi ovat Suomen kansallisia luontosymboleja."),
     ],
   },
   {
@@ -447,7 +456,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
         ["Arto Paasilinna", "Tove Jansson", "Mika Waltari", "Väinö Linna"],
         "Kirja-alan arvostetuin vuosittainen palkinto.", "Kaikki viisi ovat voittaneet kaunokirjallisuuden Finlandia-palkinnon."),
       // Harhauttimet näyttelijöitä, jotka eivät ole ohjanneet pitkää elokuvaa.
-      // Vaihtoehdot: "miehet" sopii Louhimiehen, Laineen, Edelmannin ja Loirin (4) → ei paria. "Elossa" sopii neljään.
+      // Vaihtoehdot: "miehet" sopii Louhimieheen, Laineen, Edelmannin ja Loirin (4) → ei paria. "Elossa" sopii neljään.
       t(["Aki Kaurismäki", "Renny Harlin", "Klaus Härö"], ["Aku Louhimies", "Edvin Laine"],
         ["Krista Kosonen", "Laura Birn", "Samuli Edelmann", "Vesa-Matti Loiri"],
         "Kameran takana, ei edessä.", "Kaikki viisi ovat elokuvaohjaajia."),
@@ -490,11 +499,12 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       t(["Jarkko Nieminen", "Emil Ruusuvuori", "Henri Kontinen"], ["Harri Heliövaara", "Otto Virtanen"],
         ["Mikko Ilonen", "Kalle Samooja", "Sami Välimäki", "Matilda Castrén"],
         "Verkko keskellä kenttää.", "Kaikki viisi ovat tennispelaajia."),
-      // Kamara ja Lod pelasivat EM-kisoissa 2021. Litmanen, Hyypiä, Forssell lopettivat ennen, Eremenko oli pelikiellossa.
+      // Kamara ja Lod pelasivat EM-kisoissa 2021. Litmanen, Hyypiä, Forssell lopettivat ennen, Eremenko ei kuulunut kisajoukkueeseen.
+      // Korjattu: naisten maajoukkue pelasi EM-kisoissa jo 2005 → vihje ja perustelu koskevat miesten maajoukkuetta.
       // Vaihtoehdot: "Valioliiga" sopii Hyypiään ja Forsselliin, mutta ei Hrádeckýyn → ei sovi lähtöön.
       t(["Teemu Pukki", "Lukáš Hrádecký", "Joel Pohjanpalo"], ["Glen Kamara", "Robin Lod"],
         ["Jari Litmanen", "Sami Hyypiä", "Mikael Forssell", "Roman Eremenko"],
-        "Suomen ensimmäinen arvokisaturnaus jalkapallossa.", "Kaikki viisi pelasivat Suomen joukkueessa jalkapallon EM-kisoissa 2021."),
+        "Miesten maajoukkueen ensimmäinen arvokisaturnaus.", "Kaikki viisi pelasivat Suomen miesten maajoukkueessa jalkapallon EM-kisoissa 2021."),
     ],
   },
   {
@@ -508,9 +518,10 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Vaihtoehdot: "Kainuu" ei sovi Sallaan. "Lappi" ei sovi Kuhmoon.
       t(["Salla", "Kuusamo", "Kuhmo"], ["Imatra", "Virolahti"], ["Kajaani", "Rovaniemi", "Sotkamo", "Pudasjärvi"],
         "Mieti itärajaa.", "Kaikki viisi kuntaa rajautuvat Venäjään."),
-      // Föglö ja Kökar ovat Ahvenanmaan kuntia. Parainen, Nauvo, Kemiönsaari ja Hanko ovat Manner-Suomea.
-      // Vaihtoehdot: "ruotsinkielinen enemmistö" sopii Paraiseen, Nauvoon ja Kemiönsaareen (3) → ei paria.
-      t(["Maarianhamina", "Eckerö", "Jomala"], ["Föglö", "Kökar"], ["Parainen", "Nauvo", "Kemiönsaari", "Hanko"],
+      // Föglö ja Kökar ovat Ahvenanmaan kuntia. Parainen, Kustavi, Kemiönsaari ja Hanko ovat Manner-Suomea.
+      // Korjattu: Nauvo → Kustavi (Nauvo on osa Paraisia vuodesta 2009, ei oma kunta → Parainen/Nauvo-päällekkäisyys).
+      // Vaihtoehdot: "ruotsinkielinen enemmistö" sopii Föglöön, Kökariin, Paraiseen ja Kemiönsaareen (4) → ei paria.
+      t(["Maarianhamina", "Eckerö", "Jomala"], ["Föglö", "Kökar"], ["Parainen", "Kustavi", "Kemiönsaari", "Hanko"],
         "Itsehallinto ja oma lippu.", "Kaikki viisi ovat Ahvenanmaan kuntia."),
       // Repovesi ja Lemmenjoki ovat kansallispuistoja; harhauttimet ovat matkailu- ja laskettelukeskuksia.
       // Vaihtoehdot: "Itä-Suomi" ei sovi Nuuksioon.
@@ -634,7 +645,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Harhauttimet olivat Varsovan liiton maita, mutta eivät Neuvostoliiton osia.
       // Vaihtoehdot: "EU" ja "Nato" sopivat kaikkiin neljään harhauttimeen mutta eivät Ukrainaan/Georgiaan.
       t(["Viro", "Ukraina", "Georgia"], ["Moldova", "Kazakstan"], ["Puola", "Unkari", "Romania", "Bulgaria"],
-        "Mieti vuotta 1991.", "Kaikki viisi olivat Neuvostoliiton osia."),
+        "Mieti vuotta 1991.", "Kaikki viisi olivat Neuvostoliiton osatasavaltoja."),
       // Vaihtoehdot: "espanjankielinen nimi" antaa saman parin (Las Vegas jätetty pois). "Tyynenmeren rannikko" sopisi vain Seattleen.
       t(["Los Angeles", "San Diego", "San Francisco"], ["Sacramento", "San Jose"], ["Phoenix", "Seattle", "Houston", "Denver"],
         "Mieti Yhdysvaltain länsirannikon osavaltiota.", "Kaikki viisi ovat Kalifornian kaupunkeja."),
@@ -701,7 +712,7 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Vaihtoehdot: "maailman viiden suurimman joukossa" sopii vain Victoriajärveen → ei paria; ei sovi Eriejärveen.
       t(["Michiganjärvi", "Huronjärvi", "Eriejärvi"], ["Ontariojärvi", "Superiorjärvi"],
         ["Baikaljärvi", "Laatokka", "Victoriajärvi", "Titicacajärvi"],
-        "Kanadan ja Yhdysvaltain välissä.", "Kaikki viisi ovat Pohjois-Amerikan Suuria järviä."),
+        "Kanadan ja Yhdysvaltain rajaseudulla.", "Kaikki viisi ovat Pohjois-Amerikan Suuria järviä."),
     ],
   },
   {
@@ -738,10 +749,11 @@ export const JOUKKOSARJAT: JoukkoSarja[] = [
       // Pääkaupungit: Luxemburg, Singapore, Monaco, San Marino, Kuwait. Vaduz, Valletta, Manama, Doha.
       // Vaihtoehdot: "pieni valtio" sopii kaikkiin kuuteen → ei paria.
       t(["Luxemburg", "Singapore", "Monaco"], ["San Marino", "Kuwait"], ["Liechtenstein", "Malta", "Bahrain", "Qatar"],
-        "Mikä on pääkaupungin nimi?", "Kaikilla viidellä valtiolla on pääkaupunki, jolla on sama nimi kuin maalla."),
-      // Ruotsi 1958, Chile 1962. Portugali (2030 tuleva), Alankomaat, Belgia ja Kroatia eivät ole isännöineet miesten MM-kisoja.
+        "Mikä on pääkaupungin nimi?", "Kaikkien viiden valtion pääkaupungilla on sama nimi kuin maalla."),
+      // Ruotsi 1958, Chile 1962. Alankomaat, Belgia, Kroatia ja Kolumbia eivät ole isännöineet miesten MM-kisoja
+      // (Kolumbia luopui vuoden 1986 kisoista). Korjattu: Portugali → Kolumbia, koska Portugali isännöi 2030 (ehto vanhenisi).
       // Vaihtoehdot: "maailmanmestari" ei sovi Etelä-Afrikkaan.
-      t(["Etelä-Afrikka", "Venäjä", "Uruguay"], ["Ruotsi", "Chile"], ["Portugali", "Alankomaat", "Belgia", "Kroatia"],
+      t(["Etelä-Afrikka", "Venäjä", "Uruguay"], ["Ruotsi", "Chile"], ["Kolumbia", "Alankomaat", "Belgia", "Kroatia"],
         "Neljän vuoden välein koko maailma katsoo.", "Kaikki viisi ovat isännöineet jalkapallon miesten MM-kisat."),
     ],
   },

@@ -15,36 +15,35 @@ ajo: kortti neuvo reitti valo aika
 alku: kesä talvi kevät pala ruoka vuosi
 apu: väline opettaja
 asema: kaava
-astia: kaappi pyyhe harja
+astia: kaappi pyyhe
 asunto: auto laina kauppa alue näyttö
 aurinko: voide kello paneeli tuoli energia sähkö
-auto: koulu kauppa tie talli pesu paikka radio lautta huolto matka
+auto: koulu kauppa talli pesu paikka radio lautta huolto matka matto
 avain: nippu reikä kaappi sana kortti henkilö
-bussi: pysäkki lippu matka kaista asema yhteys kortti
+bussi: pysäkki lippu matka kaista asema yhteys kortti reitti
 elokuva: teatteri ilta lippu tähti musiikki ohjaaja
 eläin: lääkäri tarha kauppa kunta suojelu puisto laji satu
 energia: juoma
 golf: kenttä maila pallo
 grilli: makkara kausi ruoka kioski
 halla: yö
-halli: kausi
 hammas: harja lääkäri tahna lanka pyörä hoito kivi särky keiju
 harja: katto
 hattu: hylly
 hiekka: laatikko ranta kakku tie kuoppa paperi
 hiihto: latu lenkki loma keskus kausi
 hillo: munkki purkki
-hinta: lappu taso luokka
+hinta: lappu taso luokka lista
 hirvi: kärpänen kanta aita
-hius: harja lakka väri pinni
+hius: harja lakka väri
 hoito: paikka työ
-huolto: asema mies kirja
+huolto: asema mies kirja auto
 huone: kalu kasvi
 hymy: kuoppa
-hyppy: naru
+hyppy: naru mäki
 ikkuna: lauta lasi paikka verho
 ilma: laiva pallo kuva tila kehä patja
-ilta: päivä lehti ruoka satu kävely pala juna rusko tähti
+ilta: päivä lehti ruoka satu kävely pala juna rusko tähti puuro
 jalka: pallo käytävä hoito jarru kylpy
 jarru: valo pala
 jauhe: liha
@@ -55,7 +54,7 @@ joulu: kuusi lahja kortti pukki kinkku ruoka juhla laulu loma aatto kalenteri t�
 juhla: puku päivä sali pöytä mekko ruoka kausi tila puhe vuosi
 jumppa: sali pallo kassi tunti matto
 juna: rata lippu matka vaunu yhteys liikenne
-juoksu: kenkä rata lenkki matto tossu
+juoksu: kenkä rata lenkki matto tossu polku
 juoma: vesi pullo lasi raha pilli
 juusto: kakku höylä leipä raaste sämpylä
 järvi: maisema vesi lohi kala alue
@@ -64,7 +63,7 @@ jää: kiekko karhu kaappi tee halli puikko pala meri vuori tie kenttä pallo ka
 jäätelö: tötterö kioski pallo puikko annos auto tuutti
 kaali: kääryle laatikko keitto
 kaappi: kello pakastin
-kahvi: kuppi tauko pöytä kone paketti maito pannu leipä mylly papu kerma suodatin
+kahvi: kuppi tauko pöytä kone paketti maito pannu leipä mylly papu kerma suodatin jauhe
 kaivo: vesi
 kakku: lapio vuoka pala
 kala: keitto vene puikko kukko verkko mies ruoka parvi kauppa
@@ -73,7 +72,7 @@ kana: keitto salaatti kastike filee tarha
 kangas: kassi kauppa
 karkki: pussi päivä kauppa hylly paperi
 kartta: kirja
-kasvi: maa öljy ruoka
+kasvi: maa öljy ruoka huone
 katto: lamppu ikkuna tiili terassi kruunu
 katu: valo kivi lamppu soittaja kahvila ruoka taide kyltti osoite pöly
 kauppa: kassi keskus hinta halli tori laiva reissu lista
@@ -85,7 +84,7 @@ keittiö: pöytä kaappi tuoli veitsi ikkuna remontti puutarha
 keitto: kirja levy lusikka
 kelkka: mäki reitti ura
 kellari: kerros
-kello: taulu seppä radio torni peli
+kello: taulu seppä radio torni peli kaappi
 kenkä: lusikka kauppa koko teline
 kenttä: työ keittiö
 kerho: talo huone ilta
@@ -127,7 +126,7 @@ kurkku: salaatti kipu
 kurssi: kirja kaveri
 kuu: kausi
 kuusi: metsä aita
-kuva: kirja kulma ruutu taide teksti kaappaus
+kuva: kirja kulma ruutu taide teksti kaappaus lehti sarja
 kylpy: huone amme takki pyyhe vaahto suola
 kylä: kauppa koulu tie juhla raitti talo
 kynä: kotelo ystävä
@@ -143,14 +142,14 @@ lapsi: lisä perhe
 lasi: kuisti pullo purkki ovi kuitu katto pöytä maalaus
 lasku: kone tehtävä varjo mäki oppi
 lastu: levy
-lattia: lämmitys lamppu kaivo matto lista pinta
+lattia: lämmitys lamppu kaivo matto lista pinta lauta
 latu: verkko
 lauantai: aamu sauna päivä
-laulu: kirja kuoro lintu ilta kilpailu tunti ääni
+laulu: kirja lintu ilta kilpailu tunti ääni
 lauta: peli lattia
 lautta: matka yhteys
 lava: tanssi
-lehti: kioski puu kuva mies juttu
+lehti: kioski puu kuva mies juttu kuvaaja
 leikki: kalu puisto kenttä mökki kaveri auto raha koulu
 leipä: kone veitsi jono työ juusto
 lelu: kauppa auto
@@ -162,7 +161,7 @@ liha: pulla keitto kastike piirakka mureke tiski pata liemi
 liikenne: valo merkki ympyrä
 liitu: taulu
 lintu: lauta torni kirja
-lippu: luukku tanko
+lippu: luukku tanko laiva
 lista: hinta
 lohi: keitto kiusaus piirakka filee
 loma: matka kausi päivä kohde mökki raha viikko kylä
@@ -178,7 +177,7 @@ maa: pallo talo tila kunta pähkinä joukkue perä
 mainos: katko tauko
 maisema: kuva tie
 maito: tölkki lasi parta tila suklaa kahvi hammas pullo laituri
-makkara: kastike
+makkara: kastike lenkki
 maksu: kortti aika tapa
 mansikka: kakku maa hillo kiisseli pelto jäätelö
 marja: puuro piirakka mehu metsä pensas kiisseli retki sato ämpäri
@@ -186,12 +185,12 @@ matka: laukku lippu kortti toimisto opas puhelin seura kohde muisto
 matto: laituri
 mehu: lasi keitto tiiviste pullo
 meri: tuuli vesi kortti mies rosvo hätä lintu maisema pelastus
-merkki: päivä kieli
+merkki: päivä kieli valo ääni
 metsä: polku retki kone palo tie maa eläin lampi marja kauris työ mansikka
 mies: kuoro
 moottori: tie pyörä vene kelkka saha öljy urheilu
 muisti: kirja tikku lista peli
-muisto: merkki
+muisto: merkki kirjoitus
 muna: kokkeli kello voi kenno
 museo: juna laiva
 musiikki: tunti
@@ -251,12 +250,12 @@ pulla: pitko taikina
 pullo: posti
 pussi: lakana
 putki: mies remontti
-puu: talo tarha lusikka vene raja laji hiili kenkä pino liiteri seppä lattia
+puu: talo tarha lusikka vene raja laji hiili kenkä pino liiteri seppä lattia työ
 puuro: lautanen kattila
 puutarha: tuoli letku juhla
 pyyhe: teline
 pyörä: tie matka retki lenkki teline tuoli kypärä kellari huolto
-pähkinä: puu suklaa
+pähkinä: puu suklaa voi
 päivä: kirja koti lehti uni kahvi peite työ retki vuoro hoito
 pää: kaupunki ovi rooli ruoka katu voitto asema sääntö tie juhla lava avain
 pöytä: tennis liina lamppu kalenteri seurue varaus
@@ -276,7 +275,7 @@ rivi: talo väli
 rooli: peli hahmo
 roska: pussi posti ruoka kori
 rumpu: kapula setti
-ruoka: lista kauppa pöytä resepti ohje tunti sali öljy lusikka halu tauko
+ruoka: lista kauppa pöytä ohje tunti sali öljy lusikka halu tauko
 ruutu: paperi
 ryhmä: kuva työ matka
 sade: takki pilvi kuuro vesi päivä metsä sää viitta kausi mittari
@@ -304,10 +303,11 @@ suku: nimi juhla kokous puu seura
 sulka: pallo
 sumu: valo verho
 sunnuntai: aamu päivä kävely
+suodatin: kahvi
 suola: kurkku vesi pähkinä järvi
 suu: vesi
 sydän: talvi yö kesä ääni
-sähkö: auto posti lasku katko kitara pyörä johto liesi kiuas vika verkko kirja lukko
+sähkö: auto posti lasku katko kitara pyörä johto liesi kiuas vika verkko lukko
 sää: tiedote kartta ennuste asema ilmiö
 sääntö: kirja
 taide: museo näyttely koulu
@@ -364,7 +364,7 @@ voi: leipä paperi
 voima: laji
 vuori: kiipeily maisema
 vuoro: kausi työ
-vuosi: päivä
+vuosi: päivä juhla
 väli: aika tunti päivä pala matka seinä ovi lasku vaihe
 väri: kynä liitu sävy
 yhtiö: kokous

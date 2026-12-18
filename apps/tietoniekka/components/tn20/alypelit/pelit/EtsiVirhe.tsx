@@ -9,7 +9,7 @@ import { KohdeNimi, Muotokuva, Palaute, Tila, type LautaProps } from "./yhteiset
 
 type T = Extract<Tehtava, { peli: "etsi-virhe" }>;
 
-const SANA: Record<string, string> = { nimi: "nimeä", tapahtuma: "tapahtumaa", kappale: "esitystä", elokuva: "elokuvaa", kaupunki: "kaupunkia", sarja: "sarjaa" };
+const SANA: Record<string, string> = { nimi: "nimeä", tapahtuma: "tapahtumaa", kappale: "esitystä", elokuva: "elokuvaa", kaupunki: "paikkakuntaa", sarja: "ohjelmaa" };
 
 export default function EtsiVirhe({ t, onAloitus, onValmis }: LautaProps<T>) {
   const [askel, setAskel] = useState(0);

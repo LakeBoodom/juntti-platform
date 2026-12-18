@@ -39,12 +39,15 @@ const jarjestetty = (a: RiviKohde[]) => a.slice().sort((x, y) => x.arvo - y.arvo
 const nousevat = (a: RiviKohde[]) => a.every((k, i) => i === 0 || a[i - 1].arvo < k.arvo);
 
 /** Poimii n kohdetta, joiden näytettävät arvot (teksti) ja lajitteluarvot ovat kaikki eri. */
-function poimiEri(kohteet: RiviKohde[], n: number, r: () => number, kielletyt = new Set<string>()): RiviKohde[] | null {
+/** minEro: lukuaiheissa suhteellinen vähimmäisero (0.05 = 5 %, kuten Järjestä-pakoissa), jotta tilastovuoden tai
+ *  ennakkoluvun vaihtelu ei voi kääntää järjestystä. Vuosiaiheissa riittää eri vuosi. */
+function poimiEri(kohteet: RiviKohde[], n: number, r: () => number, kielletyt = new Set<string>(), minEro = 0): RiviKohde[] | null {
   const out: RiviKohde[] = [];
   const tekstit = new Set<string>();
   const arvot = new Set<number>();
+  const liianLahella = (a: number) => minEro > 0 && out.some((k) => Math.abs(k.arvo - a) < minEro * Math.max(Math.abs(k.arvo), Math.abs(a)));
   for (const k of sekoitettu(kohteet, r)) {
-    if (kielletyt.has(k.id) || tekstit.has(k.teksti) || arvot.has(k.arvo)) continue;
+    if (kielletyt.has(k.id) || tekstit.has(k.teksti) || arvot.has(k.arvo) || liianLahella(k.arvo)) continue;
     out.push(k);
     tekstit.add(k.teksti);
     arvot.add(k.arvo);
@@ -58,18 +61,18 @@ export const RIVI_KOHTEITA = 6;
 export const RIVI_LISAYKSIA = 4;
 
 /** Kuusi kohdetta esitysjärjestyksessä: kaksi ensimmäistä ovat aloitusrivi, loput neljä lisätään yksi kerrallaan. */
-export function rakennaRivi(kohteet: RiviKohde[], siemen: string): RiviKohde[] | null {
+export function rakennaRivi(kohteet: RiviKohde[], siemen: string, minEro = 0): RiviKohde[] | null {
   const r = arpoja(siemen);
   /* Aloituspari ei saa olla koko joukon ääripäät, jotta jokainen kolmesta paikasta voi olla oikea. */
   for (let yritys = 0; yritys < 40; yritys++) {
-    const v = poimiEri(kohteet, RIVI_KOHTEITA, r);
+    const v = poimiEri(kohteet, RIVI_KOHTEITA, r, undefined, minEro);
     if (!v) return null;
     const s = jarjestetty(v);
     const pari = [v[0], v[1]];
     if (pari.includes(s[0]) && pari.includes(s[5])) continue;
     return v;
   }
-  return poimiEri(kohteet, RIVI_KOHTEITA, r);
+  return poimiEri(kohteet, RIVI_KOHTEITA, r, undefined, minEro);
 }
 
 /** Oikea lisäyskohta (0 = ennen ensimmäistä) nykyiseen järjestettyyn riviin. */

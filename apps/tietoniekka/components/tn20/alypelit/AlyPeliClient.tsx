@@ -102,7 +102,9 @@ export default function AlyPeliClient(p: {
     requestAnimationFrame(() => { ylos.current?.focus(); window.scrollTo(0, 0); });
   }
 
-  const lahde = (h: string) => `${h}${h.includes("?") ? "&" : "?"}l=tulos`;
+  /* Jatko samassa pelissä: lähde "tulos"; kokoelmasta tultaessa paluu säilyy, jotta Takaisin-linkki pysyy. */
+  const paluu = p.kokoelma?.href.startsWith("/kokoelma/") ? p.kokoelma.href.slice("/kokoelma/".length) : null;
+  const lahde = (h: string) => `${h}${h.includes("?") ? "&" : "?"}l=tulos${paluu ? `&paluu=${encodeURIComponent(paluu)}` : ""}`;
   const jatko = (): { teksti: string; href: string } => {
     switch (t.peli) {
       case "rakenna-rivi": case "etsi-virhe":
