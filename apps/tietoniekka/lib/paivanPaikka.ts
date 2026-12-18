@@ -23,8 +23,13 @@ const KIERTO: Record<number, PaikanPeli> = {
   0: "mika-maa",
 };
 
+/** TILAPÄINEN (Heikki 18.12.2026): Kelikamera on lanseerauksen ajan kolmannessa paikassa joka päivä, myös kuvattomina
+ *  päivinä uusimmalla kierroksella. Tämän päivän jälkeen palataan viikkokiertoon itsestään. */
+export const KK_JOKA_PAIVA_ASTI = "2027-01-06";
+export const kelikameraJokaPaiva = (iso: string) => iso >= KK_JULKAISU && iso <= KK_JOKA_PAIVA_ASTI;
+
 export const paivanPaikka = (iso: string): PaikanPeli =>
-  iso < KK_JULKAISU ? "mika-maa" : KIERTO[new Date(`${iso}T12:00:00Z`).getUTCDay()];
+  iso < KK_JULKAISU ? "mika-maa" : kelikameraJokaPaiva(iso) ? "kelikamera" : KIERTO[new Date(`${iso}T12:00:00Z`).getUTCDay()];
 
 /** Reittipelin nosto: pelin nimi, päivän tai viikon reitti otsikkona ja kuva (kartta, tai junalla lähtö, määränpää ja kaksi asemaa). */
 export type ReittiNosto = {
