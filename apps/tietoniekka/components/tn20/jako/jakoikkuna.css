@@ -95,6 +95,7 @@
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-linkki { color: #1d5fa8; }
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kortti { background: #f4ede0; }
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kytkin-pohja { background: #d8ccb4; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kytkin[aria-checked="true"] .tn-ji-kytkin-pohja { background: #e8a320; }
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kanava { background: #fffdf8; }
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kanava:hover { border-color: #0f1520; }
 .tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-valittava { background: #fffdf8; }
