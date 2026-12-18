@@ -3,7 +3,7 @@
 // sisältö näkyy jo kuvassa; suora napautus avaa juuri sen tehtävän (?pv= pitää version samana keskiyön yli). Oma aihe ja
 // taso ovat erillisiä painikkeita. Älypassi, pelattujen siirto loppuun ja päivän vaihtuminen: AlypelitHub (selain).
 // Tummanvioletti ilme vain Älypeleissä (alypelit.css). Sivuston ylänavigaatio ja murupolku (lib/nav.ts PELIMUOTOHUBIT).
-// Julkaisukytkin lib/alypelit/pelit.ts ALYPELIT_JULKAISTU: tuotannossa 404 ja noindex, kunnes Heikki päättää julkaisusta.
+// Julkaisu lib/alypelit/pelit.ts alypelitNakyvissa: tuotannossa 404 ja noindex 19.12.2026 klo 00.00 asti (Suomen aika).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";

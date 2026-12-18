@@ -1,6 +1,7 @@
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
 import { helsinginPaiva } from "@/lib/aika";
 import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 
 /**
@@ -42,6 +43,7 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
   ["/peli/mika-maa", "Mikä maa?", "Päivän maa vihjeistä: kuusi yritystä, jokainen väärä vastaus avaa uuden vihjeen ja kertoo etäisyyden ja suunnan oikeaan maahan; sama maa kaikille"],
   ["/peli/kelikamera", "Kelikamera", "Kelikamerapeli: tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
+  ["/peli/alypelit", "Älypelit", "Kuusi päivän pulmaa: Sanasokkelo, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon? ja Kuka istuu missä?; uudet tehtävät joka päivä ja vapaata pelattavaa"],
   ["/peli/jarjesta", "Järjestä", "Järjestyspelit: presidentit, pääministerit, puolueet, tunturit, vuoret, järvet, kaupungit, maakunnat, kansallispuistot ja tunnettujen suomalaisten ikäjärjestys; uusi päivän rivi joka päivä"],
   ["/kuvavisa/viikko", "Viikkovisa", "Viikoittain vaihtuva kuvavisa, sama kaikille koko viikon"],
   ["/megavisat", "Megavisat", "Pitkät visat yhteen istuntoon"],
@@ -76,7 +78,9 @@ export async function GET() {
   lines.push("");
   /* Kelikamera näkyy vasta julkaisupäivästä (KK_JULKAISU). Tunnin välimuisti → viive enintään tunti. */
   const kkJulki = helsinginPaiva().iso >= KK_JULKAISU;
-  for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => kkJulki || p !== KK_SIVU)) {
+  /* Älypelit julkaisuhetkestä 19.12.2026 klo 00.00 (alypelitNakyvissa). */
+  const alyJulki = alypelitNakyvissa();
+  for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => (kkJulki || p !== KK_SIVU) && (alyJulki || p !== ALYPELIT_SIVU))) {
     lines.push(`- [${title}](${SITE_URL}${polku}): ${desc}.`);
   }
   lines.push("");

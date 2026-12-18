@@ -1,4 +1,4 @@
--- ÄLYPELIEN MITTAUS (Älypelit 1.0 / 04-MITTAUS, Heikki 18.12.2026). EI AJETTU: odottaa Heikin tarkistusta.
+-- ÄLYPELIEN MITTAUS (Älypelit 1.0 / 04-MITTAUS, Heikki 18.12.2026). Ajettu tuotantoon 18.12.2026 (Heikin lupa, julkaisu 19.12.).
 -- Selain kirjoittaa (lib/alypelit/mittaus.ts), ei lue. Ei henkilötietoja: vierailu = satunnainen tunniste (30 min tauko
 -- vaihtaa), yritys_id = selaimen luoma kierroksen tunniste. testi = testiliikenne (muu kuin tietoniekka.fi, automaatio,
 -- ?testi=1, testi-istunto). Kertaluonteiset tapahtumat (aloitus, valmis, luovutus, keskeytys) yksilöivä indeksi estää

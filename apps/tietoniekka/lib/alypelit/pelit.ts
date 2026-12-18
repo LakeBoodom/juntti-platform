@@ -1,18 +1,24 @@
 // ÄLYPELIT 1.0 — pelimuodot, osoitteet ja julkaisukytkin (Heikki 18.12.2026, proto 1.4).
 // Hubi /peli/alypelit, pelit /peli/alypelit/<peli>. Tavallinen moduuli: kelpaa selaimeen.
+import { helsinginPaiva } from "../aika";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
 
 export const ALYPELIT_SIVU = "/peli/alypelit";
 
-/** Julkaisukytkin: tuotannossa hubi, pelit ja navigaatio vasta kun Heikki päättää julkaisusta (ei vielä 18.12.2026).
- *  Esikatselussa ja paikallisesti aina päällä. */
-export const ALYPELIT_JULKAISTU = false;
-export const alypelitNakyvissa = () => ALYPELIT_JULKAISTU || process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
+/** Julkaisu (Heikki 18.12.2026): Älypelit avautuvat tuotannossa automaattisesti julkaisupäivänä 19.12.2026 klo 00.00
+ *  Suomen aikaa. Ehto luetaan pyynnön hetkellä (ei moduulin latauksessa), joten jo käynnissä oleva palvelin ja selain
+ *  avaavat pelit keskiyöllä ilman uutta julkaisua. Välimuistissa olevat sivut päivittää kertaluonteinen ajastus
+ *  /api/alypelit/avaa (vercel.json, 18.12. klo 22.01 UTC = 19.12. klo 00.01 Suomen aikaa).
+ *  Esikatselussa ja paikallisesti aina päällä. Hätäpiilotus: ALYPELIT_JULKAISTU = false. */
+export const ALYPELIT_JULKAISTU = true;
 
-/** Päivälaskennan alku = todellinen julkaisupäivä (YYYY-MM-DD), päivä 0 (Heikki 18.12.2026). null = ei vielä julkaistu:
- *  esikatselu näyttää joka päivä päivän 0 kokonaisuuden, joten julkaisupäivänä pelaajat saavat juuri sen, mikä hyväksyttiin.
- *  Aseta päivä samassa muutoksessa, jossa ALYPELIT_JULKAISTU = true (paiva.ts kaataa buildin, jos alku puuttuu). */
-export const ALYPELIT_ALKU: string | null = null;
+/** Päivälaskennan alku = todellinen julkaisupäivä (YYYY-MM-DD), päivä 0 (Heikki 18.12.2026). Ennen tätä päivää
+ *  esikatselu näyttää päivän 0 kokonaisuuden, joten julkaisupäivänä pelaajat saavat juuri sen, mikä hyväksyttiin. */
+export const ALYPELIT_ALKU: string | null = "2026-12-19";
+
+export const alypelitNakyvissa = (nyt: Date = new Date()) =>
+  process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ||
+  (ALYPELIT_JULKAISTU && ALYPELIT_ALKU !== null && helsinginPaiva(nyt).iso >= ALYPELIT_ALKU);
 
 export type AlyPeliMaarittely = {
   id: AlyPeli;

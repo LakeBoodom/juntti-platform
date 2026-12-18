@@ -8,7 +8,7 @@
 // 960 px, hero 1600 px, juontajat 300 px neliö). `pos` = designin
 // background-position per kuva (README: "kuvien rajaukset — älä arvaa").
 
-import { NAV_COLLECTIONS, NAV_MODES } from "./nav";
+import { NAV_COLLECTIONS, navModes } from "./nav";
 import { brand } from "@/config/brand";
 
 /** Ylätunnisteen tagline (design: "500+ visaa" = enemmän kuin 500, Heikki 28.8.:
@@ -129,7 +129,7 @@ export const FOOTER_COLLECTIONS = [
 /* Pelimuodot = navigaation pelimuodot (Visapaketit mukana 31.10.), aakkosjärjestyksessä kuten valikoissa. Päivän visa
    poistettu (Heikki 31.10.2026): ei oma pelimuoto, ja ankkuri /#paivan-visa ei toiminut. Henkilövisat poistettu
    (Heikki 1.11.2026): sama kuin Tunnetut henkilöt Kokoelmat-sarakkeessa. */
-export const FOOTER_MODES = NAV_MODES.map((m) => ({ label: m.label, href: m.href }));
+export const footerModes = () => navModes().map((m) => ({ label: m.label, href: m.href }));
 
 /* Tietoniekka-sarake: samat linkit kuin nykyisellä tietoniekka.fi:llä (Heikki
    28.8.2026 — Tietoa/Yhteystiedot/Käyttöehdot/Saavutettavuus/Evästeet lisätään

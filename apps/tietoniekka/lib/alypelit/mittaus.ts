@@ -1,6 +1,6 @@
 "use client";
 // ÄLYPELIEN MITTAUS (Älypelit 1.0 / 04-MITTAUS, Heikki 18.12.2026). Taulu alypelit_tapahtumat (vain kirjoitus,
-// migraatio supabase/migrations/20261221_alypelit_tapahtumat.sql — EI vielä ajettu kantaan, odottaa tarkistusta).
+// migraatio supabase/migrations/20261221_alypelit_tapahtumat.sql, ajettu tuotantoon 18.12.2026).
 // Sama vierailu ja testiliikenteen tunnistus kuin Karttapelien ja suositusten mittauksessa (lib/seuraavaksi/siirto.ts).
 // Yritys = yksi kierros yhdellä tehtävällä (yritys_id, selaimen luoma). Tuplakirjauksen esto: kannan yksilöivä indeksi
 // (yritys_id, tapahtuma) kertaluonteisille tapahtumille + istuntomuisti, joten sivun päivitys tai paluu ei kirjaa uudelleen.
