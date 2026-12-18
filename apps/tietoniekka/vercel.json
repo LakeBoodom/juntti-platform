@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["arn1"],
-  "crons": [{ "path": "/api/kelikamera/kuvaa", "schedule": "30 10 * * *" }]
+  "crons": [
+    { "path": "/api/kelikamera/kuvaa", "schedule": "30 10 * * *" },
+    { "path": "/api/alypelit/avaa", "schedule": "1 22 18 12 *" }
+  ]
 }

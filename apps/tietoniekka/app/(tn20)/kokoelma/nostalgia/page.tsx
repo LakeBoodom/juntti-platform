@@ -18,6 +18,7 @@ import { nostoKysymys } from "@/lib/kumpi/sivu";
 import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
 import { NAKYVAT } from "@/lib/jarjesta/pakat";
 import { aloitaHref, hubPakka } from "@/lib/jarjesta/hub";
+import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
 
 export const revalidate = 300;
 
@@ -49,6 +50,7 @@ export default async function NostalgiaSivu() {
   const pakat = NAKYVAT.filter((p) => p.collection.slug === "nostalgia").map(hubPakka);
 
   const bannerit = (
+    <>
     <Pelibannerit>
       {kumpi && (
         <KumpiBanneri
@@ -68,6 +70,9 @@ export default async function NostalgiaSivu() {
         />
       )}
     </Pelibannerit>
+    {/* Älypelit 1.0 -pilotti (18.12.2026): vanha Järjestä-banneri jää rinnalle varalle. */}
+    <AlypelitNosto peli="rakenna-rivi" aihe="muistojen-suomi" kokoelma="nostalgia" entry="kokoelma:nostalgia:alypelit" />
+    </>
   );
 
   return (

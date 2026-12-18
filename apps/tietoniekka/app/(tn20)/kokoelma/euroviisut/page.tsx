@@ -21,6 +21,7 @@ import { NAKYVAT } from "@/lib/jarjesta/pakat";
 import { aloitaHref, hubPakka } from "@/lib/jarjesta/hub";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { ARVAUKSIA } from "@/lib/vihjepeli/tyypit";
+import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
 
 export const revalidate = 300;
 
@@ -55,6 +56,7 @@ export default async function EuroviisutSivu() {
   const pakat = NAKYVAT.filter((p) => p.collection.slug === "euroviisut").map(hubPakka);
 
   const bannerit = (
+    <>
     <Pelibannerit>
       {kt && ktKortti && (
         <KaksiTottaBanneri
@@ -84,6 +86,9 @@ export default async function EuroviisutSivu() {
         />
       )}
     </Pelibannerit>
+    {/* Älypelit 1.0 -pilotti (18.12.2026): vanha Järjestä-banneri jää rinnalle varalle. */}
+    <AlypelitNosto peli="etsi-virhe" aihe="suomen-euroviisut" kokoelma="euroviisut" entry="kokoelma:euroviisut:alypelit" />
+    </>
   );
 
   return (

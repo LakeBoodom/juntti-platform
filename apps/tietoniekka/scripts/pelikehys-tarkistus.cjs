@@ -29,10 +29,17 @@ const PELIT = [
   ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
+  // Älypelit 1.0 (18.12.2026): kaikki kuusi alkavat suoraan laudalta.
+  ["/peli/alypelit/sanasokkelo", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/rakenna-rivi", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/etsi-virhe", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/loyda-yhteys", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/joukko", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/leffailta", "/peli/alypelit", "lauta"],
 ];
 // Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna
 // myös mobiilissa (vpk-vain-levea), mobiilin lauta on .vpk-ruudukko.
-const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".kv-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15" };
+const ALOITUS = { k2: ".pk-aloitus .pk-nappi", intro: ".kv-cta", lauta: ".vpk-ruudukko, .vpk-pino, .vpk-ketju, .kk-lauta15, .aly-lauta" };
 const LEVEYDET = [320, 375, 390, 430];
 const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaihtoehto,.pk-alarivi,.pk-ohje summary,.pk-valinta legend";
 (async () => {

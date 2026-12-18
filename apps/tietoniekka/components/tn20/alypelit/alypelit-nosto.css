@@ -1,0 +1,29 @@
+/* ÄLYPELIT — nosto muille sivuille (AlypelitNosto). Tumma kortti, joka erottuu kokoelman vaaleasta pohjasta.
+   Kapeana kuva ylhäällä, leveänä vierekkäin (container query paikan leveydestä). Liike vain transform/opacity. */
+.tn20 .aly-nostopaikka {
+  --aly-teksti: #fff8e9; --aly-heikko: #d9d1ea; --aly-cond: var(--rk-cond-font), "Barlow Condensed", "Arial Narrow", sans-serif;
+  container-type: inline-size; margin: 32px 0; display: grid; gap: 10px;
+}
+.tn20 .aly-ulkonosto {
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: 18px; text-decoration: none;
+  background: #110e1c; color: var(--aly-teksti); box-shadow: inset 0 0 0 1px #ffffff1f;
+  transition: transform .18s ease-out;
+}
+.tn20 .aly-ulkonosto:hover { transform: translateY(-2px); }
+.tn20 .aly-ulkonosto:focus-visible { outline: 3px solid var(--c, #c0ff49); outline-offset: 3px; }
+.tn20 .aly-ulkonosto-kuva { position: relative; display: block; aspect-ratio: 16 / 9; }
+.tn20 .aly-ulkonosto-teksti { display: grid; gap: 6px; padding: 16px 18px 18px; align-content: start; }
+.tn20 .aly-ulkonosto-merkki { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c, #c6a9ff); }
+.tn20 .aly-ulkonosto-otsikko { font: 800 clamp(26px, 6cqi, 36px)/1.02 var(--aly-cond); text-wrap: balance; overflow-wrap: normal; word-break: keep-all; }
+.tn20 .aly-ulkonosto-kysymys { font-size: 16px; line-height: 1.4; color: var(--aly-heikko); }
+.tn20 .aly-ulkonosto-cta {
+  justify-self: start; margin-top: 6px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px;
+  border-radius: 999px; background: #c0ff49; color: #14101f; font-weight: 800; font-size: 16px;
+}
+.tn20 .aly-ulkonosto-kaikki { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: inherit; }
+@container (min-width: 640px) {
+  .tn20 .aly-ulkonosto { grid-template-rows: none; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .tn20 .aly-ulkonosto-kuva { aspect-ratio: auto; min-height: 240px; }
+  .tn20 .aly-ulkonosto-teksti { padding: 24px; align-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .tn20 .aly-ulkonosto { transition: none; } }

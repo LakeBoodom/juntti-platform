@@ -30,7 +30,7 @@
 import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_COLLECTIONS, NAV_MODES, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
+import { NAV_COLLECTIONS, navModes, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
 import { HEADER_PROMOS, SITE_TAGLINE } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
@@ -261,7 +261,7 @@ export default function TopBar() {
               </button>
               {open === "pelimuodot" && (
                 <div ref={menuRef} className="tn-menu tn-menu-pelimuodot" onKeyDown={onMenuKeyDown}>
-                  {NAV_MODES.map((m) => (
+                  {navModes().map((m) => (
                     <a
                       key={m.href}
                       className="tn-menu-row tn-menu-mode"
@@ -338,7 +338,7 @@ export default function TopBar() {
               </button>
             </div>
             <p className="tn-sheet-group">Pelimuodot</p>
-            {NAV_MODES.map((m) => (
+            {navModes().map((m) => (
               <a
                 key={m.href}
                 className="tn-sheet-row tn-sheet-mode"

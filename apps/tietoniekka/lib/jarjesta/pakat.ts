@@ -115,7 +115,7 @@ const NOSTALGIA_TAPAHTUMAT_POIS = [
   "Presidentti Mauno Koivisto täytti 60 vuotta", "Ensimmäiset yleisurheilun MM-kisat järjestettiin Helsingissä",
   "Suomen ensimmäinen koeputkilapsi syntyi", "Suomen ensimmäinen kaupallinen paikallisradio aloitti lähetykset",
   "Karhu valittiin Suomen kansalliseläimeksi", "Suomi liittyi EFTAn täysjäseneksi", "Urho Kekkosen museo avattiin Tamminiemessä",
-  "Harri Holkerin hallitus aloitti", "Suomessa otettiin käyttöön uudet 10 ja 50 pennin kolikot", "Suomen markka devalvoitiin 14 prosentilla",
+  "Harri Holkerin hallitus aloitti", "Suomessa otettiin käyttöön uudet 10 ja 50 pennin kolikot", "Suomen markka devalvoitiin 12,3 prosentilla",
   "Esko Ahon hallitus aloitti", "Linux julkaistiin", "Suomen markka päästettiin kellumaan ja sen arvo romahti",
   "Presidentti Mauno Koivisto muutti uuteen Mäntyniemen virka-asuntoon", "Suomen Pankki laski liikkeelle uuden 20 markan setelin",
   "Carl Barks vieraili Suomessa Aku Ankan 60-vuotisjuhlien kunniaksi", "Euro otettiin Suomessa käyttöön tilivaluuttana",

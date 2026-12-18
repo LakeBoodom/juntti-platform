@@ -16,6 +16,7 @@ import { LUONTO } from "@/lib/kokoelmat/luonto";
 import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { helsinginPaiva } from "@/lib/aika";
 import { LUONNON_KORTTIPELIT, luontopelit } from "@/lib/luontopelit";
+import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -44,6 +45,8 @@ export default async function LuontoLanding() {
     <section id="luontopelit" className="rk-osio" aria-labelledby="luontopelit-h" data-tn-entry="kokoelma:luonto:pelikortit">
       <h2 id="luontopelit-h" className="rk-h2">Luontopelit</h2>
       <PelimuotoKortit kortit={kortit} nimi="Luontopelit" />
+      {/* Älypelit 1.0 -pilotti (18.12.2026): Löydä yhteys eläimillä; Luontopelit-kortit pysyvät. */}
+      <AlypelitNosto peli="loyda-yhteys" laji="elaimet" kokoelma="luonto" entry="kokoelma:luonto:alypelit" />
     </section>
   ) : undefined;
   const runko = { ...d, pelit: d.pelit.filter((p) => !LUONNON_KORTTIPELIT.has(p.slug)) };

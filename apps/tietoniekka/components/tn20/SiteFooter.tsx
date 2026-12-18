@@ -9,7 +9,7 @@
 // alatunnisteesta. Ota yhteyttä vain etusivun alatunnisteessa.
 import { usePathname } from "next/navigation";
 import { isGameRoute, sivunPolku } from "@/lib/nav";
-import { FOOTER_COLLECTIONS, FOOTER_MODES, FOOTER_SITE, FOOTER_INSTAGRAM } from "@/lib/etusivu";
+import { FOOTER_COLLECTIONS, footerModes, FOOTER_SITE, FOOTER_INSTAGRAM } from "@/lib/etusivu";
 import "./footer.css";
 
 export default function SiteFooter() {
@@ -44,7 +44,7 @@ export default function SiteFooter() {
               </details>
               <details className="tn-es-foot-det">
                 <summary>Pelimuodot<span aria-hidden="true">+</span></summary>
-                <nav aria-label="Pelimuodot">{FOOTER_MODES.map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}</nav>
+                <nav aria-label="Pelimuodot">{footerModes().map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}</nav>
               </details>
             </div>
             <nav className="tn-es-foot-col tn-es-foot-col--desk" aria-label="Kokoelmat">
@@ -53,7 +53,7 @@ export default function SiteFooter() {
             </nav>
             <nav className="tn-es-foot-col tn-es-foot-col--desk" aria-label="Pelimuodot">
               <div className="tn-es-foot-h">Pelimuodot</div>
-              {FOOTER_MODES.map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}
+              {footerModes().map((m) => <a key={m.href} href={m.href}>{m.label}</a>)}
             </nav>
             <nav className="tn-es-foot-col tn-es-foot-col--site" aria-label="Tietoniekka">
               <div className="tn-es-foot-h">Tietoniekka</div>
