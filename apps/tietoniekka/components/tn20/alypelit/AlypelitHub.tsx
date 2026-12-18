@@ -8,6 +8,7 @@ import { helsinginPaiva } from "@/lib/aika";
 import { ALYPELIT, alyHref } from "@/lib/alypelit/pelit";
 import { ALYPASSI_TAPAHTUMA, alypassinMerkinnat, type AlyMerkinta } from "@/lib/alypelit/passi";
 import { kirjaaAly } from "@/lib/alypelit/mittaus";
+import { nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
 import type { AlyPeli, SokkeloTaso } from "@/lib/alypelit/tyypit";
 import AlyDialogi from "./AlyDialogi";
 
@@ -22,7 +23,7 @@ export type HubKortti = {
   cta: string;
   teaser: ReactNode;
   /** Vaihda aihetta (järjestyspelit) tai tasot (Sanasokkelo). */
-  vaihda?: { href: string; teksti: string } | null;
+  vaihda?: { href: string; teksti: string; vapaat?: string[]; nykyinen?: string } | null;
   tasot?: { id: SokkeloTaso; nimi: string; href: string }[];
 };
 
@@ -30,6 +31,14 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
   const router = useRouter();
   const [m, setM] = useState<Partial<Record<AlyPeli, AlyMerkinta>>>({});
   const [passi, setPassi] = useState(false);
+  /* Toinen tehtävä: selain valitsee pelaamattoman vapaan (vasta mountin jälkeen → ei hydraatioeroa). */
+  const [selain, setSelain] = useState(false);
+  useEffect(() => setSelain(true), []);
+  const vaihdaHref = (v: NonNullable<HubKortti["vaihda"]>, peli: AlyPeli) => {
+    if (!selain || !v.vapaat?.length) return v.href;
+    const x = valitseVapaa(v.vapaat, nahdyt(peli), v.nykyinen ?? "", Math.random());
+    return x ? `${v.href}&v=${encodeURIComponent(x)}` : v.href;
+  };
 
   useEffect(() => {
     const lue = () => setM(alypassinMerkinnat());
@@ -92,7 +101,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       {(nosto.vaihda || nosto.tasot) && (
         <div className="aly-napit">
           {nosto.tasot?.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m.sanasokkelo?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
-          {nosto.vaihda && <a className="aly-linkki" href={nosto.vaihda.href}>{nosto.vaihda.teksti} ›</a>}
+          {nosto.vaihda && <a className="aly-linkki" href={vaihdaHref(nosto.vaihda, nosto.peli)}>{nosto.vaihda.teksti} ›</a>}
         </div>
       )}
 
@@ -118,7 +127,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
                     {k.tasot.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m.sanasokkelo?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
                   </div>
                 ) : (
-                  <a className="aly-linkki" href={k.vaihda!.href}>{k.vaihda!.teksti} ›</a>
+                  <a className="aly-linkki" href={vaihdaHref(k.vaihda!, k.peli)}>{k.vaihda!.teksti} ›</a>
                 )}
               </div>
             )}

@@ -179,35 +179,89 @@ export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Teh
   return s ? { ...yhteinen, peli, sokkelo: s } : null;
 }
 
-/** Vapaa peli: valittu aihe (järjestyspelit) tai satunnainen sisältö. siemen tekee arvonnasta toistettavan. */
-export async function vapaaTehtava(peli: AlyPeli, o: { aihe?: string | null; siemen: string; taso?: SokkeloTaso; ohita?: string | null; laji?: string }): Promise<Tehtava | null> {
+/* ───────── Vapaa peli: päivän tehtävien varaus (Heikki 18.12.2026) ─────────
+ * Kiinteän sisällön peleissä (Löydä yhteys, Joukko, Leffailta, Sanasokkelo) tämän päivän ja seuraavien VARAUS_PAIVAT
+ * päivän tehtävät on varattu päivän peleille: vapaa peli ja kokoelmanostot eivät arvo niitä, joten tuleva päivän tehtävä
+ * ei ole pelaajalle jo tuttu. Kaikki muu on vapaasti pelattavissa, myös myöhemmin päivän tehtäviksi tulevat. Jos sisältöä
+ * on niin vähän, että kaikki olisi varattu, varaus lyhenee kaukaisimmasta päästä (päivä +7 vapautuu ensin), ja viimeisenä
+ * keinona koko sisältö kelpaa. Rakenna rivi ja Etsi virhe kootaan aina uudelleen, joten niissä ei varausta. Haastelinkit
+ * (?t=) avaavat aina juuri jaetun tehtävän varauksesta riippumatta. */
+export const VARAUS_PAIVAT = 7;
+export type KiinteaPeli = "loyda-yhteys" | "joukko" | "leffailta" | "sanasokkelo";
+export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe";
+
+/** Pelin vapaan pelin pooli tunnisteina (Leffailta: kolmen pulman setit, Sanasokkelo: valittu taso). */
+function pooli(peli: KiinteaPeli, taso: SokkeloTaso): string[] {
+  if (peli === "loyda-yhteys") return YHTEYDET.map((x) => x.id);
+  if (peli === "joukko") return JOUKKOSARJAT.map((x) => x.id);
+  if (peli === "sanasokkelo") return sokkelotTasolla(taso).map((x) => x.id);
+  const l: string[] = [];
+  for (let i = 0; i + 3 <= LEFFAPULMAT.length; i += 3) l.push(LEFFAPULMAT.slice(i, i + 3).map((x) => x.id).join("_"));
+  return l;
+}
+
+/** Päivän d tehtävän tunniste (sama kuin paivanTehtava antaa). */
+export function paivanTunniste(peli: KiinteaPeli, d: number, taso: SokkeloTaso): string {
+  const l = pooli(peli, taso);
+  return l[kohta(l, d).i];
+}
+
+/** Varauksen ydin (puhdas, testattava): lista − päivien d … d + n tehtävät, n = VARAUS_PAIVAT … 0 kunnes jotain jää.
+ *  Jos mitään ei jää edes pelkällä tämän päivän varauksella → koko lista. viimeisenaKaikki = false (kokoelmanosto):
+ *  ei lyhennystä eikä koko listaa, vaan tyhjä → nostoa ei näytetä. */
+export function vapaatVarauksella(lista: string[], paivan: (d: number) => string, d: number, viimeisenaKaikki = true): string[] {
+  for (let n = VARAUS_PAIVAT; n >= (viimeisenaKaikki ? 0 : VARAUS_PAIVAT); n--) {
+    const v = new Set<string>();
+    for (let i = 0; i <= n; i++) v.add(paivan(d + i));
+    const vapaat = lista.filter((x) => !v.has(x));
+    if (vapaat.length) return vapaat;
+  }
+  return viimeisenaKaikki ? lista : [];
+}
+
+function vapaatListasta(peli: KiinteaPeli, iso: string, taso: SokkeloTaso, lista: string[], viimeisenaKaikki = true): string[] {
+  return vapaatVarauksella(lista, (d) => paivanTunniste(peli, d, taso), paivaIndeksi(iso), viimeisenaKaikki);
+}
+
+/** Päivälle d varatut tunnisteet (tarkistusskriptille). */
+export const varatutPaivalle = (peli: KiinteaPeli, d: number, taso: SokkeloTaso = "helppo") =>
+  new Set(Array.from({ length: VARAUS_PAIVAT + 1 }, (_, i) => paivanTunniste(peli, d + i, taso)));
+/** Vapaat päivälle d (tarkistusskriptille; sama kuin vapaatTunnisteet päivän indeksillä d). */
+export const vapaatPaivalle = (peli: KiinteaPeli, d: number, taso: SokkeloTaso = "helppo", lista = pooli(peli, taso), viimeisenaKaikki = true) =>
+  vapaatVarauksella(lista, (x) => paivanTunniste(peli, x, taso), d, viimeisenaKaikki);
+
+/** Vapaan pelin tunnisteet pelille (selain valitsee näistä pelaamattoman). Järjestyspeleissä tyhjä = rajoittamaton. */
+export function vapaatTunnisteet(peli: AlyPeli, iso: string, taso: SokkeloTaso = "helppo"): string[] {
+  return onKiinteaPeli(peli) ? vapaatListasta(peli, iso, taso, pooli(peli, taso)) : [];
+}
+
+/** Vapaa peli: valittu aihe (järjestyspelit) tai sisältö vapaasta poolista. Selaimen valinta (valinta) hyväksytään vain,
+ *  jos se on vapaa; muuten arvonta siemenellä (toistettava), ohita-tunnisteet pois jos muuta on jäljellä. laji rajaa
+ *  kokoelmanoston (Löydä yhteys); jos lajin kaikki tehtävät ovat varattuja, nostoa ei näytetä (null). */
+export async function vapaaTehtava(peli: AlyPeli, o: {
+  aihe?: string | null; siemen: string; taso?: SokkeloTaso; ohita?: string | null; laji?: string; valinta?: string | null; iso: string;
+}): Promise<Tehtava | null> {
   const r = arpoja(o.siemen);
-  const eri = <X extends { id: string }>(l: X[]) => (l.length > 1 ? l.filter((x) => !(o.ohita ?? "").split("_").includes(x.id)) : l);
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false };
-  if (peli === "rakenna-rivi" || peli === "etsi-virhe") {
+  if (!onKiinteaPeli(peli)) {
     const a = riviAihe(o.aihe ?? "") ?? (peli === "rakenna-rivi" ? RIVI_AIHEET[0] : virheAiheet()[0]);
     if (peli === "etsi-virhe" && !a.virhe) return null;
     return peli === "rakenna-rivi" ? riviTehtava(a, o.siemen, null) : virheTehtava(a, o.siemen, null);
   }
-  if (peli === "loyda-yhteys") {
-    const lajin = o.laji ? YHTEYDET.filter((y) => y.laji === o.laji) : [];
-    const x = sekoitettu(eri(lajin.length ? lajin : YHTEYDET), r)[0];
-    return { ...yhteinen, peli, ruudukko: x, tunniste: x.id };
+  const taso = o.taso ?? "helppo";
+  let vapaat: string[];
+  if (peli === "loyda-yhteys" && o.laji) {
+    vapaat = vapaatListasta(peli, o.iso, taso, YHTEYDET.filter((y) => y.laji === o.laji).map((y) => y.id), false);
+    if (!vapaat.length) return null;
+  } else vapaat = vapaatTunnisteet(peli, o.iso, taso);
+  let id: string | undefined = o.valinta && vapaat.includes(o.valinta) ? o.valinta : undefined;
+  if (!id) {
+    const ohita = new Set((o.ohita ?? "").split("."));
+    const muut = vapaat.filter((x) => !ohita.has(x) && !ohita.has(x.split("_")[0]));
+    id = sekoitettu(muut.length ? muut : vapaat, r)[0];
   }
-  if (peli === "joukko") {
-    const x = sekoitettu(eri(JOUKKOSARJAT), r)[0];
-    return { ...yhteinen, peli, sarja: x, tunniste: x.id };
-  }
-  if (peli === "leffailta") {
-    const paivia = Math.floor(LEFFAPULMAT.length / 3);
-    let i = Math.floor(r() * paivia) * 3;
-    if (paivia > 1 && (o.ohita ?? "").startsWith(LEFFAPULMAT[i].id)) i = ((i / 3 + 1) % paivia) * 3;
-    const p = LEFFAPULMAT.slice(i, i + 3);
-    return { ...yhteinen, peli, pulmat: p, tunniste: p.map((x) => x.id).join("_") };
-  }
-  const l = eri(sokkelotTasolla(o.taso ?? "helppo"));
-  const x = l[Math.floor(r() * l.length)];
-  return { ...yhteinen, peli, sokkelo: x, tunniste: x.id };
+  const t = await tehtavaTunnisteesta(peli, id);
+  return t ? { ...t, ...yhteinen } : null;
 }
 
 /** Aiheet, jotka pelaaja voi valita (Vaihda aihetta). Kausiaiheet vain kaudella. */

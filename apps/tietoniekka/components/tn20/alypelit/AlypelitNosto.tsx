@@ -1,6 +1,7 @@
 // ÄLYPELIT — nosto toisille sivuille (Järjestä-hub, kokoelmapilotit Luonto, Euroviisut ja Nostalgia; Älypelit 1.0).
 // Palvelinkomponentti: näyttää yhden tehtävän pelinoston (kuva + kysymys) ja avaa juuri sen tehtävän (?t=). Kokoelmasta
 // tultaessa lähde ?l=kokoelma:<slug> ja paluu ?paluu=<slug>. Tehtävä vaihtuu päivittäin (siemen = päivä + paikka).
+// Kiinteän sisällön peleissä nosto ei koskaan näytä tämän päivän tai seuraavan 7 päivän päivän tehtävää (vapaaTehtava).
 // Ei näy, kun Älypelit on piilossa (julkaisukytkin) tai sisältöä ei saada: vanhat nostot jäävät paikalleen varalle.
 import { helsinginPaiva } from "@/lib/aika";
 import { alyHref, alyPeli, alypelitNakyvissa, ALYPELIT_SIVU } from "@/lib/alypelit/pelit";
@@ -16,7 +17,7 @@ export default async function AlypelitNosto({ peli, aihe, laji, kokoelma, entry 
 }) {
   if (!alypelitNakyvissa()) return null;
   const iso = helsinginPaiva().iso;
-  const t = await vapaaTehtava(peli, { aihe, laji, siemen: `${iso}:${entry}` }).catch(() => null);
+  const t = await vapaaTehtava(peli, { aihe, laji, siemen: `${iso}:${entry}`, iso }).catch(() => null);
   if (!t) return null;
   const p = alyPeli(peli);
   const n = nostoTeksti(t);

@@ -14,6 +14,7 @@ import { nostoTeksti } from "@/lib/alypelit/nosto";
 import type { AlyPeli, SokkeloTaso } from "@/lib/alypelit/tyypit";
 import type { Valmis } from "./pelit/yhteiset";
 import { tiiviste } from "@/lib/alypelit/jako";
+import { merkitseNahdyksi, nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
 import RakennaRivi from "./pelit/RakennaRivi";
 import EtsiVirhe from "./pelit/EtsiVirhe";
 import LoydaYhteys from "./pelit/LoydaYhteys";
@@ -43,6 +44,8 @@ export default function AlyPeliClient(p: {
   kokoelma: { href: string; nimi: string } | null;
   /** Linkin tehtävää ei löytynyt → päivän tehtävä ja ilmoitus. */
   linkkiVirhe: boolean;
+  /** Vapaan pelin tunnisteet (päivän pelien varaus pois); järjestyspeleissä tyhjä. */
+  vapaat: string[];
 }) {
   const { t } = p;
   const peli = alyPeli(t.peli);
@@ -58,6 +61,7 @@ export default function AlyPeliClient(p: {
   const [vaihto, setVaihto] = useState(false);
   const [seuraava, setSeuraava] = useState<AlyPeli | null>(null);
   const [solved, setSolved] = useState<Partial<Record<SokkeloTaso, true>>>({});
+  const [nahty, setNahty] = useState<Set<string>>(new Set());
   const yritys = useRef<AlyYritys | null>(null);
   const aloitettu = useRef(false);
   const ylos = useRef<HTMLDivElement>(null);
@@ -85,6 +89,8 @@ export default function AlyPeliClient(p: {
 
   function onValmis(v: Valmis) {
     valmisRef.current = true;
+    merkitseNahdyksi(t.peli, t.tunniste);
+    setNahty(nahdyt(t.peli));
     const tulos = `${v.pisteet}/${v.max}`;
     const merkitaan = !v.luovutus && (t.peli !== "sanasokkelo" || v.pisteet > 0);
     if (merkitaan) {
@@ -105,6 +111,9 @@ export default function AlyPeliClient(p: {
   /* Jatko samassa pelissä: lähde "tulos"; kokoelmasta tultaessa paluu säilyy, jotta Takaisin-linkki pysyy. */
   const paluu = p.kokoelma?.href.startsWith("/kokoelma/") ? p.kokoelma.href.slice("/kokoelma/".length) : null;
   const lahde = (h: string) => `${h}${h.includes("?") ? "&" : "?"}l=tulos${paluu ? `&paluu=${encodeURIComponent(paluu)}` : ""}`;
+  /* Vapaa peli: pelaamaton tehtävä palvelimen vapaista (varatut päivän tehtävät eivät ole listalla). */
+  const vapaa = (lisa: Record<string, string> = {}) =>
+    lahde(alyHref(t.peli, { ...lisa, k: satunnainen(), v: valitseVapaa(p.vapaat, nahty, t.tunniste, tiiviste(`${t.tunniste}:v`) / 4294967296), ohita: t.tunniste.split("_")[0] }));
   const jatko = (): { teksti: string; href: string } => {
     switch (t.peli) {
       case "rakenna-rivi": case "etsi-virhe":
@@ -113,12 +122,12 @@ export default function AlyPeliClient(p: {
         const seur = SOKKELO_TASOT.find((x) => !solved[x.id] && x.id !== t.sokkelo.taso);
         return seur
           ? { teksti: `Seuraava taso · ${seur.nimi}`, href: lahde(alyHref("sanasokkelo", { taso: seur.id })) }
-          : { teksti: "Uusi sokkelo", href: lahde(alyHref("sanasokkelo", { taso: t.sokkelo.taso, k: satunnainen(), ohita: t.tunniste })) };
+          : { teksti: "Uusi sokkelo", href: vapaa({ taso: t.sokkelo.taso }) };
       }
       case "leffailta":
-        return { teksti: "Uudet pulmat", href: lahde(alyHref(t.peli, { k: satunnainen(), ohita: t.tunniste })) };
+        return { teksti: "Uudet pulmat", href: vapaa() };
       default:
-        return { teksti: "Uusi tehtävä", href: lahde(alyHref(t.peli, { k: satunnainen(), ohita: t.tunniste })) };
+        return { teksti: "Uusi tehtävä", href: vapaa() };
     }
   };
 

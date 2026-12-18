@@ -14,7 +14,7 @@ import AlypelitHub, { type HubKortti } from "@/components/tn20/alypelit/Alypelit
 import AlyTeaser from "@/components/tn20/alypelit/AlyTeaser";
 import { helsinginPaiva } from "@/lib/aika";
 import { ALYPELIT, ALYPELIT_SIVU, alyHref, alypelitNakyvissa, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
-import { paivanNosto, paivanTehtava, type Tehtava } from "@/lib/alypelit/paiva";
+import { paivanNosto, paivanTehtava, vapaatTunnisteet, type Tehtava } from "@/lib/alypelit/paiva";
 import { nostoTeksti } from "@/lib/alypelit/nosto";
 import { jakoMeta } from "@/lib/jakoMeta";
 import "./alypelit.css";
@@ -52,7 +52,7 @@ export default async function AlypelitSivu() {
       teaser: <AlyTeaser t={t} sizes={paa ? "(min-width: 820px) 520px, 100vw" : "(min-width: 1000px) 340px, (min-width: 700px) 50vw, 100vw"} />,
       vaihda: t.peli === "rakenna-rivi" || t.peli === "etsi-virhe"
         ? { href: `${alyHref(t.peli, { l })}#aihe`, teksti: "Vaihda aihetta" }
-        : t.peli === "sanasokkelo" ? null : { href: alyHref(t.peli, { k: `${iso}-${t.peli}`, ohita: t.tunniste, l }), teksti: "Toinen tehtävä" },
+        : t.peli === "sanasokkelo" ? null : { href: alyHref(t.peli, { k: `${iso}-${t.peli}`, ohita: t.tunniste, l }), teksti: "Toinen tehtävä", vapaat: vapaatTunnisteet(t.peli, iso), nykyinen: t.tunniste },
       tasot: t.peli === "sanasokkelo" ? SOKKELO_TASOT.map((x) => ({ ...x, href: alyHref("sanasokkelo", { taso: x.id, pv: iso, l }) })) : undefined,
     };
   };

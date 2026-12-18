@@ -1,5 +1,6 @@
 // ÄLYPELIT — pelisivu /peli/alypelit/<peli> (Älypelit 1.0, Heikki 18.12.2026). Ei aloitusvalikkoa: tehtävä alkaa heti.
-// Tehtävän valinta: ?t= jaettu tai kokoelman tehtävä (tunniste) → ?aihe=/?k= vapaa peli → ?pv= hubin päivä (eilinen ja
+// Tehtävän valinta: ?t= jaettu tai kokoelman tehtävä (tunniste) → ?aihe=/?k= vapaa peli (?v= selaimen valitsema
+// pelaamaton tehtävä, hyväksytään vain jos se ei ole varattu päivän peleille) → ?pv= hubin päivä (eilinen ja
 // tämä päivä kelpaavat, jotta keskiyön yli avattu nosto ja eilen saatu haaste pysyvät samoina) → päivän tehtävä.
 // Päivä-, jako- ja vapaat versiot ovat noindex; canonical on pelin perusosoite.
 import type { Metadata } from "next";
@@ -8,7 +9,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import AlyPeliClient from "@/components/tn20/alypelit/AlyPeliClient";
 import { helsinginPaiva } from "@/lib/aika";
 import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, onAlyPeli, onSokkeloTaso } from "@/lib/alypelit/pelit";
-import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
+import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, vapaatTunnisteet, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
 
@@ -35,7 +36,7 @@ async function valitse(peli: Parameters<typeof alyPeli>[0], q: Haku): Promise<{ 
   const k = yksi(q.k);
   const aihe = yksi(q.aihe);
   if (k || aihe) {
-    const t = await vapaaTehtava(peli, { aihe, siemen: `${k ?? Math.random()}:${peli}:${aihe ?? ""}`.slice(0, 80), taso, ohita: yksi(q.ohita) });
+    const t = await vapaaTehtava(peli, { aihe, siemen: `${k ?? Math.random()}:${peli}:${aihe ?? ""}`.slice(0, 80), taso, ohita: yksi(q.ohita), valinta: yksi(q.v), iso: tanaan });
     if (t) return { t, linkkiVirhe: false };
   }
   const pv = yksi(q.pv);
@@ -48,7 +49,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const q = await searchParams;
   if (!onAlyPeli(peli)) return {};
   const nimi = alyPeli(peli).nimi;
-  const versio = ["t", "k", "aihe", "pv", "taso", "l", "j", "tulos", "paluu"].some((x) => q[x] !== undefined);
+  const versio = ["t", "k", "v", "aihe", "pv", "taso", "l", "j", "tulos", "paluu"].some((x) => q[x] !== undefined);
   return {
     title: `${nimi} – Älypelit | Tietoniekka`,
     description: `Pelaa päivän ${nimi}-pulma Tietoniekan Älypeleissä. Uusi tehtävä joka päivä, ei kirjautumista.`,
@@ -69,7 +70,8 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
   const kokoelma = paluu && KOKOELMAT[paluu] ? { href: `/kokoelma/${paluu}`, nimi: KOKOELMAT[paluu] } : null;
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} />
+      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe}
+        vapaat={vapaatTunnisteet(peli, helsinginPaiva().iso, t.peli === "sanasokkelo" ? t.sokkelo.taso : "helppo")} />
     </PeliKehys>
   );
 }
