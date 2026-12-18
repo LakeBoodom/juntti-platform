@@ -30,6 +30,7 @@ import { pelimuodonEhdokas } from "./hae";
 import { jatkoLahteelle, viikonValinnat } from "./toimitus";
 import { visaHref } from "@/lib/visaHref";
 import { visanKoti } from "@/lib/visanKokoelma";
+import { getSupabaseListat } from "@/lib/supabase";
 import { NAKYMAN_VERSIO, type Ehdokas, type PaaKysymys, type Pilotti12, type Ryhma12, type Seuraavat, type Suositukset } from "./tyypit";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -174,19 +175,24 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   const viikko = viikonValinnat(iso);
 
   const kokoelma = pilotti === "kaupungit" ? null : pilotti === "yleinen" ? l.collection : pilotti;
+  /* Supabase-egress, kierros 2 (Heikki 18.12.2026): kokoelmien visalistat, viikon valinnat, suosittujen kortit,
+     henkilövisojen kuvat ja pääkortin kysymykset ovat samoja kaikille saman kokoelman visoille (12 h:ssa 4 598 hakua,
+     32 eri osoitetta). Ne tulevat jaetusta välimuistista (1 h, lib/supabase.ts getSupabaseListat). Pelimäärät
+     (suositut_nyt) haetaan edelleen tuoreina. */
+  const lista = (getSupabaseListat() ?? sb) as Sb;
   const [{ data: omat }, { data: nost }, { data: kaupunki }, { data: toim }, suosio] = await Promise.all([
-    kokoelma ? sb.from("quiz_cards" as never).select(SEL).eq("collection", kokoelma).limit(800) : Promise.resolve({ data: [] }),
+    kokoelma ? lista.from("quiz_cards" as never).select(SEL).eq("collection", kokoelma).limit(800) : Promise.resolve({ data: [] }),
     /* Nostalgia on tagikokoelma (useasta kannan kokoelmasta). */
-    pilotti === "yleinen" && l.koti === "nostalgia" ? sb.from("quiz_cards" as never).select(SEL).contains("section_tags", ["nostalgia"]).limit(400) : Promise.resolve({ data: [] }),
-    pilotti === "kaupungit" ? sb.from("quiz_cards" as never).select(SEL).not("paikkakunnat", "is", null).limit(800) : Promise.resolve({ data: [] }),
-    viikko.length ? sb.from("quiz_cards" as never).select(SEL).in("slug", viikko.map((v) => v.slug)) : Promise.resolve({ data: [] }),
+    pilotti === "yleinen" && l.koti === "nostalgia" ? lista.from("quiz_cards" as never).select(SEL).contains("section_tags", ["nostalgia"]).limit(400) : Promise.resolve({ data: [] }),
+    pilotti === "kaupungit" ? lista.from("quiz_cards" as never).select(SEL).not("paikkakunnat", "is", null).limit(800) : Promise.resolve({ data: [] }),
+    viikko.length ? lista.from("quiz_cards" as never).select(SEL).in("slug", viikko.map((v) => v.slug)) : Promise.resolve({ data: [] }),
     sb.rpc("suositut_nyt" as never, { p_n: 20 } as never),
   ]);
   type S = { quiz_id: string; pelit: number; pelaajat: number; jakso_alku: string; jakso_loppu: string };
   const suositut = (suosio.error ? [] : (suosio.data ?? [])) as S[];
   const [{ data: sRivit }, { data: jRivit }] = await Promise.all([
-    suositut.length ? sb.from("quiz_cards" as never).select(SEL).in("id", suositut.map((s) => s.quiz_id)) : Promise.resolve({ data: [] }),
-    jatko ? sb.from("quiz_cards" as never).select(SEL).in("slug", [...jatko.paa, ...(jatko.lisaa ?? [])].filter((s) => !s.startsWith("/"))) : Promise.resolve({ data: [] }),
+    suositut.length ? lista.from("quiz_cards" as never).select(SEL).in("id", suositut.map((s) => s.quiz_id)) : Promise.resolve({ data: [] }),
+    jatko ? lista.from("quiz_cards" as never).select(SEL).in("slug", [...jatko.paa, ...(jatko.lisaa ?? [])].filter((s) => !s.startsWith("/"))) : Promise.resolve({ data: [] }),
   ]);
 
   const kaikki = new Map<string, Rivi>();
@@ -196,7 +202,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
 
   /* Henkilövisojen kuvat celebrities-riviltä (suosittu-paikassa henkilövisa ilman omaa kuvaa). */
   const ilmanKuvaa = [...kaikki.values()].filter((r) => r.collection === "tunnetut-henkilot" && !visanKorttikuva(r).kuva).map((r) => r.id);
-  const { data: hk } = ilmanKuvaa.length ? await sb.from("celebrities").select("trivia_quiz_id, image_url").in("trivia_quiz_id", ilmanKuvaa) : { data: [] };
+  const { data: hk } = ilmanKuvaa.length ? await lista.from("celebrities").select("trivia_quiz_id, image_url").in("trivia_quiz_id", ilmanKuvaa) : { data: [] };
   const hKuvat = new Map<string, string>();
   for (const h of (hk ?? []) as Array<{ trivia_quiz_id: string; image_url: string | null }>) {
     const k = henkiloKuva(h.image_url);
@@ -230,7 +236,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   /* Pääkortin ensimmäinen kysymys: enintään 10 ensimmäiselle visaehdokkaalle. */
   const paaVisat = paa.filter((e) => e.tyyppi === "visa").slice(0, 10).map((e) => e.id);
   if (paaVisat.length) {
-    const { data: qs } = await sb.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000);
+    const { data: qs } = await lista.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000);
     const visoittain = new Map<string, Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>>();
     for (const q of (qs ?? []) as Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>) {
       visoittain.set(q.quiz_id, [...(visoittain.get(q.quiz_id) ?? []), q]);
