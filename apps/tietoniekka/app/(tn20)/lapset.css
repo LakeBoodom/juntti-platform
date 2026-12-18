@@ -638,3 +638,6 @@
 
 /* Vercelin esikatselu-Toolbar (vain previewssä) peittäisi pelin napit */
 body:has(.lp) vercel-live-feedback { display: none !important; }
+
+/* Haastetun polku (Heikki 18.12.2026): "Kaverisi sai 8/10" isompien aloituksessa ennen kuvausta. Navy kermalla ≈ 16:1. */
+.tn20 .lp-i-intro p.lp-i-kaveri { font-family: var(--lp-cond); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--lp-navy); }

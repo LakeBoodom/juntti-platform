@@ -82,3 +82,20 @@
 .tn20 .tn-ji-valittava:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
 .tn20 .tn-ji-tila { margin: 0; min-height: 1em; font-size: 14px; color: var(--ji-soft); }
 .tn20 .tn-ji-tila:empty { display: none; }
+
+/* Vaalea iho (lasten visat, Heikki 18.12.2026): sama ikkuna lasten tulosnäkymän kermaiselle pohjalle. Ei punaista.
+   Lasten paletti (lapset.css): kerma #f4ede0, navy #0f1520, raja #E2D6BF, kulta #E8A320. Kontrastit: navy kermalla ≈ 16:1,
+   harmaa #5B6475 valkoisella ≈ 6:1, linkki #1d5fa8 valkoisella ≈ 6,6:1. */
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] {
+  --ji-ink: #0f1520; --ji-soft: #5b6475; --ji-muted: #5b6475; --ji-line: #e2d6bf; --ji-card: #f4ede0; --ji-raja: #c9bb9f;
+}
+.tn20 .tn-jakoikkuna[data-iho="vaalea"]::backdrop { background: rgba(15, 21, 32, .55); }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-sulje:hover { background: #e9dfcc; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-esikatselu { background: #fffdf8; border: 1px solid #e2d6bf; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-linkki { color: #1d5fa8; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kortti { background: #f4ede0; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kytkin-pohja { background: #d8ccb4; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kanava { background: #fffdf8; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-kanava:hover { border-color: #0f1520; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] .tn-ji-valittava { background: #fffdf8; }
+.tn20 .tn-jakoikkuna[data-iho="vaalea"] :is(.tn-ji-sulje, .tn-ji-kytkin, .tn-ji-wa, .tn-ji-kanava, .tn-ji-valittava):focus-visible { outline-color: #0f1520; }
