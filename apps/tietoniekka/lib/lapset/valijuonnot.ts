@@ -10,6 +10,9 @@ export const VALIJUONNOT: Record<string, string> = {
   "yl-intro-isommat-laura": "Moi! Minä olen Laura. Kymmenen kysymystä on tulossa. Jos jokin mietityttää, kysy vinkkiä!",
   "yl-intro-isommat-mikko": "Moi, Mikko täällä! Nyt katsotaan, kuinka paljon tiedät. Vinkkejä saa kysyä, mutta niitä on vain kolme!",
   "yl-intro-pienet-laura": "Moi! Minä olen Laura. Pelataanko yhdessä? Jos tarvitset apua, kysy minulta tai Mikolta vinkkiä!",
+  // Pienten visa ilman Mikon ääniä (Mikko-nappi piilossa): intro ei mainitse Mikkoa (Heikki 19.12.2026).
+  // Ei kuulu arvontaan (klipit() poimii vain avaimet yl-<tyyppi>-<juontaja>[-NN]); valitaan LastenPelissä erikseen.
+  "yl-intro-pienet-laura-ilman-mikkoa": "Moi! Minä olen Laura. Pelataanko yhdessä? Jos tarvitset apua, kysy minulta vinkkiä!",
   "yl-intro-pienet-mikko": "Moi, minä olen Mikko! Tänään pelataan yhdessä. Kysy minulta vinkkiä, niin keksin jotain hassua!",
   "yl-melkein-laura-01": "Melkein! Katsotaanpa yhdessä.",
   "yl-melkein-laura-02": "Ei ihan, mutta hyvä yritys! Katso, tässä se on.",
@@ -62,7 +65,7 @@ export const valijuontoUrl = (avain: string) => `/aanet/lapset/yleiset/${avain}.
 /** Kaikki tietyn tyypin klipit juontajalle, esim. tyyppi "oikein" → yl-oikein-laura-01, -02 … */
 export function klipit(tyyppi: string, juontaja: Juontaja): string[] {
   const alku = `yl-${tyyppi}-${juontaja}`;
-  return Object.keys(VALIJUONNOT).filter((k) => k === alku || k.startsWith(alku + "-"));
+  return Object.keys(VALIJUONNOT).filter((k) => k === alku || /^-\d+$/.test(k.slice(alku.length)) && k.startsWith(alku));
 }
 
 /** Arvottu klippi, ei sama kuin edellinen (brief §5: "arvottu versio, ei samaa kahdesti peräkkäin"). */
