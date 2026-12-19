@@ -220,7 +220,12 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
     setReaktio(null);
     tallennettu.current = false;
     setVaihe("peli");
-    const intro = valijuonto(`intro-${pienet ? "pienet" : "isommat"}`, "intro");
+    // Pienten visa, jossa Mikolla ei ole yhtään ääntä (sama ehto piilottaa Kysy Mikolta -napin):
+    // Lauran intro ilman "tai Mikolta" -mainintaa (Heikki 19.12.2026).
+    const ilmanMikkoa = pienet && lukija === "laura" && kysymykset.every((q) => !q.audio.vihje_mikko);
+    const intro: Klippi | null = ilmanMikkoa
+      ? { url: valijuontoUrl("yl-intro-pienet-laura-ilman-mikkoa"), kuka: "laura", laji: "intro", teksti: VALIJUONNOT["yl-intro-pienet-laura-ilman-mikkoa"] }
+      : valijuonto(`intro-${pienet ? "pienet" : "isommat"}`, "intro");
     soita([...(intro ? [intro] : []), ...kysymyksenKlipit(0)]);
     ennakoi(kysymykset[1]?.audio.kysymys ?? null);
     window.scrollTo({ top: 0 });
