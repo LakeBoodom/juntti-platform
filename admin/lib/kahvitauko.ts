@@ -28,6 +28,10 @@ export function kahvitaukoAvain(pvm: string): string | null {
 /** Tietoniekan osoite: haaraesikatselussa saman haaran tietoniekka (kuten 2.0:n kansiUrl), muuten tietoniekan osoite.
  *  Adminin NEXT_PUBLIC_SITE_URL on tuotannossa juntti.com, joten sitä käytetään vain, kun brändi on tietoniekka. */
 function tietoniekkaPohja(): string {
+  // Vercel lyhentää yli 63 merkin haaraosoitteet tiivisteellä, jota ei voi laskea itse. Silloin osoite annetaan
+  // haarakohtaisena ympäristömuuttujana (Vercel → juntti-admin → Preview, haara rajattu).
+  const pohja = process.env.KAHVITAUKO_ESIKATSELU_POHJA;
+  if (pohja) return pohja.replace(/\/$/, "");
   const haara = process.env.VERCEL_GIT_COMMIT_REF;
   if (process.env.VERCEL_ENV === "preview" && haara && haara !== "main") {
     return `https://tietoniekka-git-${haara.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-lakeboodoms-projects.vercel.app`;
