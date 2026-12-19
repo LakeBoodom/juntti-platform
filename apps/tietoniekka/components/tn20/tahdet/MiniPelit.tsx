@@ -52,7 +52,11 @@ function Minipeli({ laji }: { laji: "kumpi" | "tarua" }) {
   const valitse = (id: string) => {
     if (!q || k.valinta !== null) return;
     setK({ ...k, valinta: id, pisteet: k.pisteet + (id === q.oikea ? 1 : 0) });
-    requestAnimationFrame(() => laatikko.current?.querySelector(".tl-after")?.scrollIntoView({ block: "nearest" }));
+    requestAnimationFrame(() => {
+      const nappi = laatikko.current?.querySelector<HTMLElement>(".tl-after .tl-cta");
+      nappi?.scrollIntoView({ block: "nearest" });
+      nappi?.focus({ preventScroll: true });
+    });
   };
   const seuraava = () => {
     const nro = k.nro + 1;

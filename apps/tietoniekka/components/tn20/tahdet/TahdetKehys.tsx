@@ -8,6 +8,7 @@ import { Konteksti, useHelsinkiIso, type TahdetAineisto } from "./yhteiset";
 import KukaOlen from "./KukaOlen";
 import KukaKuvassa from "./KukaKuvassa";
 import Kysymyssarja from "./Kysymyssarja";
+import { nollaaHeti } from "./Jatko";
 
 const PELIT = new Set(["kuka-olen", "kuka-kuvassa", "kaikki-kasvot", ...TEEMAVISAT.map((t) => `teema-${t.slug}`)]);
 const lueHash = () => {
@@ -19,6 +20,10 @@ const lueHash = () => {
 export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAineisto; children: ReactNode }) {
   const iso = useHelsinkiIso(aineisto.paiva);
   const [peli, setPeli] = useState<string | null>(null);
+  /* Jatkonoston "aloita heti" koskee vain seuraavaa nopeuspeliä: muualle siirryttäessä se nollataan. */
+  useEffect(() => {
+    if (peli !== "kuka-kuvassa") nollaaHeti();
+  }, [peli]);
   const paluuY = useRef(0);
   /** Tällä sivulla avatut pelit järjestyksessä (silloin "Kaikki pelit" = history.go(-pino)). */
   const pino = useRef<string[]>([]);

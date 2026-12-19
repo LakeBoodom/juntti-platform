@@ -337,4 +337,17 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Päivän vastaus ei vuoda:** Kuka olen? -päivän henkilö (Helsingin päivä, `arvoitusPaivalle`) on pois sprintistä, kiireettömästä tilasta, minipeleistä ja synttärinostoista.
 - **SEO:** Selaa henkilöitä listaa jokaisen julkaistun henkilön tavallisena `<a href>`-linkkinä suljettavissa `<details id="osio-henkilot-<ryhmä>">`-ryhmissä; vanhat ankkurit avaavat ryhmän. Henkilösivulla kevyt paluu teemaan (`.hs-teemapaluu`, `teemaHenkilolle`: teeman kysymysten henkilöt, jääkiekkoilijat → Leijonalegendat).
 - **Kirjaus:** `lib/tahdet/kirjaus.ts` vain tuotannossa; uudet pelimuodot vaativat migraatioehdotuksen `supabase/tahdet/20261219_tahdet_ehdotus.sql` (ei ajettu).
+- **Pelaamisen jatkuvuus (Heikki 19.12.2026, koko Tietoniekan periaate):** jokaisen pelin tuloksen alla yksi pääsuositus
+  `Jatko` (`components/tn20/tahdet/Jatko.tsx`): kuvat (seuraavan sprintin kolme ensimmäistä kasvoa tai teeman kuvat),
+  merkki, otsikkona seuraavan pelin kiinnostavin sisältö (sprintti: "Tunnistatko seuraavat 10 tähteä?", visa: sen
+  ensimmäinen kysymys, Kuka olen?: ensimmäinen vihje) ja lime-nappi. Nopeuspeli alkaa napista suoraan lähtölaskentaan.
+  Kohde: pelaamaton ensin (sessionStorage `tl-pelatut`, Kuka olen? päivän ratkaisusta). Ketju: Kuka olen? → Kuka
+  kuvassa? → teemat järjestyksessä → Kuka olen? (jos ratkaisematta) → kaikki kasvot. Pääsuosituksen jälkeen
+  toissijaiset rivit (Uusi sprintti, Pelaa uudelleen, muut teemat ilman suositeltua), henkilölinkit ja Kaikki pelit.
+- **Seuraava kysymys:** vastauksen jälkeen lime-nappi "Seuraava kysymys"; mobiilissa (< 900 px) kiinteä alapalkki
+  `env(safe-area-inset-bottom)`-varalla Safarin alapalkin yläpuolella (sama malli kuin Äänivisassa), desktopilla heti
+  palautteen alla. Fokus siirtyy nappiin. Sama oikean ja väärän vastauksen jälkeen; nopeuspeli etenee itse. Minipeleissä
+  nappi vieritetään näkyviin (`scroll-margin-bottom`).
+- **Lime-napit:** aina tumma teksti `#161510`. Tyylien perusnollaukset (`a`, `button`, otsikot) ovat `:where()`-muodossa,
+  jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).

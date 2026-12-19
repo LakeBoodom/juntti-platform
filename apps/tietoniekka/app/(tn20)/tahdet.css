@@ -21,8 +21,8 @@
 .tn20 .tl [hidden] { display: none !important; }
 .tn20 .tl :where(h1, h2, h3, p) { margin: 0; }
 .tn20 .tl small { color: var(--tl-gold); font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
-.tn20 .tl a { color: inherit; }
-.tn20 .tl button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; font-weight: 700; }
+.tn20 .tl :where(a) { color: inherit; }
+.tn20 .tl :where(button) { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; font-weight: 700; }
 .tn20 .tl a:focus-visible, .tn20 .tl button:focus-visible, .tn20 .tl input:focus-visible, .tn20 .tl summary:focus-visible {
   outline: 3px solid #fff; outline-offset: 3px;
 }
@@ -316,4 +316,40 @@
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .tn20 .tl-quick .tl-pic { float: left; width: 33%; height: 53svh; margin: 0 12px 0 0; }
+}
+
+/* ── Pelaamisen jatkuvuus (Heikki 19.12.2026): yksi pääsuositus tuloksen alla ───────────────── */
+.tn20 .tl-jatko {
+  margin: 22px 0 8px; border: 2px solid var(--tl-lime); border-radius: 18px; overflow: hidden;
+  background: linear-gradient(160deg, #2b2a1a, #221b24 60%);
+}
+.tn20 .tl-jatko--tyhja { min-height: 260px; border-color: transparent; background: none; }
+.tn20 .tl-jatko-kuvat { display: flex; gap: 3px; height: 118px; background: #1a1418; }
+.tn20 .tl-game .tl-jatko .tl-pic { height: 100%; max-width: none; margin: 0; border-radius: 0; }
+.tn20 .tl-jatko-teksti { padding: 16px 18px 18px; }
+@media (max-width: 740px) { .tn20 .tl-jatko-teksti { padding: 14px 14px 16px; } }
+.tn20 .tl-jatko-teksti small { color: var(--tl-lime); }
+/* KORTTISÄÄNTÖ 19.12.2026: pisin sana "jääkiekkomaajoukkueen?" (22 merkkiä) ylitti 320 px:ssä 19 px koossa 18 px
+   (kortin sisäleveys ~224 px). Mitattu tarve ≤ 16,6 px @320; nyt 16,1 px + kapeampi sisennys (marginaali ~8 %). */
+.tn20 .tl-jatko h3 {
+  margin: 6px 0 0; font: 800 clamp(16px, calc(1.6vw + 11px), 24px)/1.2 var(--tn-font-display); letter-spacing: -0.3px;
+  text-wrap: balance; overflow-wrap: normal; word-break: keep-all; color: #fff8ec;
+}
+.tn20 .tl-jatko p { margin: 6px 0 0; color: #eaded6; }
+.tn20 .tl-jatko q { font-style: italic; }
+.tn20 .tl-jatko-cta { width: 100%; margin-top: 16px; font-size: 17px; }
+
+/* Seuraava kysymys: mobiilissa kiinteä alapalkki Safarin alapalkin yläpuolella (sama malli kuin Äänivisassa),
+   desktopilla heti palautteen alla. Sama oikean ja väärän vastauksen jälkeen. */
+.tn20 .tl-seuraava-palkki { margin-top: 16px; }
+.tn20 .tl-seuraava { margin-top: 0; }
+.tn20 .tl-after .tl-cta { scroll-margin-bottom: calc(96px + env(safe-area-inset-bottom)); }
+@media (max-width: 899.98px) {
+  .tn20 .tl-game[data-vastattu] { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .tn20 .tl-seuraava-palkki {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, rgba(22, 8, 17, 0), rgba(22, 8, 17, 0.94) 30%, #160811);
+  }
+  .tn20 .tl-seuraava { width: 100%; max-width: 430px; margin: 0 auto; display: flex; }
 }

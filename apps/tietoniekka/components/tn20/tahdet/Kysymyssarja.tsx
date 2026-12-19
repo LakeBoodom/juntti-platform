@@ -7,6 +7,7 @@ import { TAHDET, TEEMAVISAT } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
+import Jatko, { merkitsePelatuksi, useJatkoKohde } from "./Jatko";
 
 type Kysymys = { slug: string; kysymys: string; vaihtoehdot: string[]; oikea: string; selitys: string; piilota?: boolean };
 
@@ -29,7 +30,10 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
   const [valmis, setValmis] = useState(false);
   const lukko = useRef(false);
   const viesti = useRef<HTMLDivElement>(null);
+  const seuraavaNappi = useRef<HTMLButtonElement>(null);
   const q = kysymykset[n];
+  const nakyma = teema ? `teema-${teema}` : "kaikki-kasvot";
+  const jatko = useJatkoKohde(nakyma);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const vaihtoehdot = useMemo(() => (q ? sekoita(q.vaihtoehdot) : []), [q, kierros]);
 
@@ -38,7 +42,11 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
     lukko.current = true;
     setValinta(x);
     if (x === q.oikea) setPisteet((p) => p + 1);
-    requestAnimationFrame(() => viesti.current?.scrollIntoView({ block: "nearest" }));
+    /* Palaute näkyviin; Seuraava on mobiilissa kiinteä alapalkki, desktopilla heti palautteen alla. */
+    requestAnimationFrame(() => {
+      viesti.current?.scrollIntoView({ block: "nearest" });
+      seuraavaNappi.current?.focus({ preventScroll: true });
+    });
   };
   const seuraava = () => {
     if (n + 1 < kysymykset.length) {
@@ -48,6 +56,7 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
       window.scrollTo({ top: document.getElementById("tl-peli")?.offsetTop ?? 0 });
       return;
     }
+    merkitsePelatuksi(nakyma);
     setValmis(true);
     kirjaaTahtipeli({ peli: "tahtivisa", avain: teema ?? "kaikki-kasvot", oikein: pisteet, yhteensa: kysymykset.length });
   };
@@ -67,8 +76,9 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
         <small>{nimi}</small>
         <div className="tl-stars">{pisteet} / {kysymykset.length}</div>
         <h2>{pisteet === kysymykset.length ? "Täydet pisteet!" : "Vielä yksi kierros?"}</h2>
-        <button type="button" className="tl-cta" onClick={uudelleen}>Pelaa uudelleen ↻</button>
-        {TEEMAVISAT.filter((x) => x.slug !== teema).map((x) => (
+        <Jatko nyt={nakyma} />
+        <button type="button" className="tl-row" onClick={uudelleen}>Pelaa uudelleen <span aria-hidden="true">↻</span></button>
+        {TEEMAVISAT.filter((x) => x.slug !== teema && `teema-${x.slug}` !== jatko).map((x) => (
           <a key={x.slug} className="tl-row" href={`#peli-teema-${x.slug}`} onClick={(e) => { e.preventDefault(); avaa(`teema-${x.slug}`); }}>
             {x.nimi} <span aria-hidden="true">→</span>
           </a>
@@ -89,7 +99,7 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
   const vastattu = valinta !== null;
   const ok = valinta === q.oikea;
   return (
-    <div className="tl-game">
+    <div className="tl-game" data-vastattu={vastattu || undefined}>
       <PeliRivi nimi={nimi}>
         <strong>{n + 1} / {kysymykset.length}</strong>
       </PeliRivi>
@@ -108,7 +118,11 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
           <>
             <Tuomio ok={ok} otsikko={ok ? "Oikein!" : "Oikea vastaus"} arvo={ok ? "" : q.oikea} />
             <p>{q.selitys || q.oikea}</p>
-            <button type="button" className="tl-cta" onClick={seuraava}>{n === kysymykset.length - 1 ? "Näytä tulos" : "Seuraava"} →</button>
+            <div className="tl-seuraava-palkki">
+              <button type="button" className="tl-cta tl-seuraava" onClick={seuraava} ref={seuraavaNappi}>
+                {n === kysymykset.length - 1 ? "Näytä tulos" : "Seuraava kysymys"} <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </>
         )}
       </div>

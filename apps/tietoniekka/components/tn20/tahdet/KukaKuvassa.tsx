@@ -9,6 +9,7 @@ import { TAHDET } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { PeliRivi, Tuomio, useTahdet } from "./yhteiset";
+import Jatko, { merkitsePelatuksi, nollaaHeti, onkoHeti } from "./Jatko";
 
 const KESTO = 4000;
 export const pisteetJaljella = (jaljella: number) => (jaljella > 0 ? 100 + 20 * Math.min(3, Math.floor(jaljella / 1000)) : 0);
@@ -24,6 +25,13 @@ function nosta(n: number, pois: Set<string>): string[] {
     if (!pakka.length && out.length < n && TAHDET.length - pois.size <= out.length) break;
   }
   return out;
+}
+
+/** Jatkonosto näyttää seuraavan kierroksen kolme ensimmäistä kasvoa: pakka täytetään, mutta mitään ei nosteta. */
+export function kurkista(n: number, pois: Set<string>): string[] {
+  if (pakka.length < 10) pakka = [...pakka, ...sekoita(TAHDET.map((t) => t.slug).filter((s) => !pois.has(s) && !pakka.includes(s)))];
+  pakka = pakka.filter((s) => !pois.has(s));
+  return pakka.slice(0, n);
 }
 
 type Vaihe = "valmis" | "laskenta" | "peli" | "tulos";
@@ -59,6 +67,11 @@ export default function KukaKuvassa() {
     lukittu.current = true;
   }, []);
   useEffect(() => pysayta, [pysayta]);
+  /* Jatkonostosta tultaessa suoraan lähtölaskentaan. */
+  useEffect(() => {
+    if (onkoHeti()) aloita();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pois = new Set([arvoitusPaivalle(iso).slug, ...TAHDET.filter((t) => !tahdet[t.slug]?.kuva).map((t) => t.slug)]);
 
@@ -79,7 +92,10 @@ export default function KukaKuvassa() {
     const askel = () => {
       if (id !== lippu.current) return;
       c--;
-      if (c <= 0) return setVaihe("peli");
+      if (c <= 0) {
+        nollaaHeti();
+        return setVaihe("peli");
+      }
       setLaskuri(c);
       ajastin.current = setTimeout(askel, 700);
     };
@@ -131,6 +147,14 @@ export default function KukaKuvassa() {
     (im.decode ? im.decode() : Promise.resolve()).then(kaynnista, kaynnista);
   };
 
+  /* Välimuistista tullut kuva voi olla valmis ennen kuin onLoad ehtii kiinnittyä (esiladattu jatkonostossa). */
+  useEffect(() => {
+    if (vaihe !== "peli") return;
+    const im = kuva.current;
+    if (im?.complete && im.naturalWidth > 0) kuvaValmis();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vaihe, n, nykyinen]);
+
   /* Viallinen kuva: tilalle uusi kasvo, ei menetettyä yritystä. */
   const kuvaVirhe = () => {
     const korvaava = TAHDET.map((t) => t.slug).find((s) => !kaytetyt.current.has(s) && !pois.has(s));
@@ -162,6 +186,7 @@ export default function KukaKuvassa() {
         setAuki(false);
         return setN(n + 1);
       }
+      merkitsePelatuksi("kuka-kuvassa");
       setVaihe("tulos");
       const oikein = uudet.filter((t) => t.ok).length;
       kirjaaTahtipeli({ peli: "kuka_kuvassa", avain: "sprintti", oikein, yhteensa: uudet.length, pisteet: uudet.reduce((s, t) => s + t.pts, 0) });
@@ -201,14 +226,15 @@ export default function KukaKuvassa() {
         <div className="tl-stars">{pisteet} p</div>
         <h2>{oikein}/10 oikein</h2>
         <p>Oikeista vastauksista {oikein * 100} p ja nopeudesta {pisteet - oikein * 100} p. Täydet pisteet 1 600.</p>
-        <button type="button" className="tl-cta" onClick={aloita}>Uusi sprintti →</button>
+        <Jatko nyt="kuka-kuvassa" />
+        <button type="button" className="tl-row" onClick={aloita}>Uusi sprintti <span aria-hidden="true">↻</span></button>
         <h3 className="tl-pieni-h">Kierroksen tähdet</h3>
         <ul className="tl-henkilolinkit">
           {tulokset.map((t) => (
             <li key={t.slug}><a href={tahdet[t.slug]?.href}>{t.ok ? "✓ " : "× "}{tahdet[t.slug]?.nimi}</a></li>
           ))}
         </ul>
-        <button type="button" className="tl-row" onClick={sulje}>Kaikki pelit</button>
+        <button type="button" className="tl-long" onClick={sulje}>Kaikki pelit <span aria-hidden="true">→</span></button>
       </div>
     );
   }

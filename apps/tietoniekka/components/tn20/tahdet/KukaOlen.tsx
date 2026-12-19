@@ -9,6 +9,7 @@ import { arvoitusPaivalle, normNimi, sukunimiAvain } from "@/lib/tahdet/yhteiset
 import { TAHDET } from "@/lib/tahdet/sisalto";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
+import Jatko from "./Jatko";
 
 type Tila = { taso: number; yrityksia: number; arvaukset: string[]; ratkaistu: boolean; oikein: boolean };
 const ALKU: Tila = { taso: 0, yrityksia: 3, arvaukset: [], ratkaistu: false, oikein: false };
@@ -34,7 +35,7 @@ export function osuu(arvaus: string, nimi: string, aliakset: string[], sukunimet
 }
 
 export default function KukaOlen() {
-  const { iso, tahdet, sukunimet, sulje, avaa } = useTahdet();
+  const { iso, tahdet, sukunimet, sulje } = useTahdet();
   const a = arvoitusPaivalle(iso);
   const henkilo = tahdet[a.slug] ?? { nimi: TAHDET.find((t) => t.slug === a.slug)?.nimi ?? "", href: "/henkilot" };
   const bio = TAHDET.find((t) => t.slug === a.slug)?.bio ?? "";
@@ -91,7 +92,7 @@ export default function KukaOlen() {
           {tila.arvaukset.length > 0 ? ` · ${tila.arvaukset.length} väärä${tila.arvaukset.length === 1 ? "" : "ä"} arvaus${tila.arvaukset.length === 1 ? "" : "ta"}` : ""}
         </p>
         <p className="tl-muted">Uusi arvoitus huomenna.</p>
-        <a className="tl-cta" href="#peli-kuka-kuvassa" onClick={(e) => { e.preventDefault(); avaa("kuka-kuvassa"); }}>Pelaa Kuka kuvassa? →</a>
+        <Jatko nyt="kuka-olen" />
         <a className="tl-row" href={henkilo.href}>{henkilo.nimi}: henkilösivu <span aria-hidden="true">→</span></a>
         <button type="button" className="tl-long" onClick={sulje}>Kaikki pelit <span aria-hidden="true">→</span></button>
       </div>
