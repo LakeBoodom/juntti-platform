@@ -1,0 +1,443 @@
+{
+ "kuvaus": "Tietoniekan julkaistuja kysymyksiä (tuotantokanta, vain luku 19.12.2026) esimerkkipainoksia varten.",
+ "rivit": [
+  {
+   "question_id": "38cef740-aae8-4990-aa1d-0dd6ae3c3474",
+   "quiz_id": "ef95189a-ec03-4c64-9500-50cfb1bb26ac",
+   "quiz_slug": "renny-harlin-hollywood-ohjaaja",
+   "quiz_nimi": "Renny Harlin",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mikä oli Renny Harlinin alkuperäinen sukunimi ennen nimenmuutosta?",
+   "selitys": "Renny Harlin syntyi Riihimäellä nimellä Renny Lauri Mauritz Harjola. Hän on kertonut vaihtaneensa nimen muun muassa siksi, että Harjolaa luultiin meksikolaiseksi nimeksi.",
+   "vastaukset": [
+    {
+     "text": "Harju",
+     "is_correct": false
+    },
+    {
+     "text": "Hartola",
+     "is_correct": false
+    },
+    {
+     "text": "Haapala",
+     "is_correct": false
+    },
+    {
+     "text": "Harjola",
+     "is_correct": true
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "4b12e0c0-aa2f-4485-a9eb-e9ab89302e96",
+   "quiz_id": "84cdb5df-6531-49f9-9140-2444929faeb6",
+   "quiz_slug": "ulkomaiset-tv-sarjat-joita-suomi-katsoi",
+   "quiz_nimi": "Ulkomaiset tv-sarjat, joita Suomi katsoi",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Millainen lemmikki Miami Vicen Sonny Crockettilla oli?",
+   "selitys": "Alligaattorin nimi oli Elvis, ja se asui Crockettin kanssa purjeveneessä Miamin satamassa.",
+   "vastaukset": [
+    {
+     "text": "Papukaija",
+     "is_correct": false
+    },
+    {
+     "text": "Iguaani",
+     "is_correct": false
+    },
+    {
+     "text": "Kilpikonna",
+     "is_correct": false
+    },
+    {
+     "text": "Alligaattori",
+     "is_correct": true
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "8b28d681-ee11-4788-9af2-4a050fbaf67a",
+   "quiz_id": "4938f44a-d430-490a-b0d0-bcd766c50129",
+   "quiz_slug": "aktialiiga-kasipallon-paasarja",
+   "quiz_nimi": "Käsipallon pääsarja – mestarit ja seurat",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Minkä kaupungin käsipalloseura Cocks on?",
+   "selitys": "Cocks perustettiin Riihimäellä vuonna 1973, kun käsipalloilijat erosivat Riihimäen Palloseurasta. Seura pelaa vuonna 2019 valmistuneessa Cocks Areenassa.",
+   "vastaukset": [
+    {
+     "text": "Hyvinkään",
+     "is_correct": false
+    },
+    {
+     "text": "Riihimäen",
+     "is_correct": true
+    },
+    {
+     "text": "Hämeenlinnan",
+     "is_correct": false
+    },
+    {
+     "text": "Lahden",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "95b8a5f3-e40b-4098-b542-4e053375cb4a",
+   "quiz_id": "19c95174-8832-47c7-9614-906002c3fa56",
+   "quiz_slug": "joulun-historia-ja-perinteet-visa",
+   "quiz_nimi": "Joulun historia – mistä perinteet tulevat",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mistä maasta joulukuusiperinne on lähtöisin?",
+   "selitys": "Koristeltuja kuusia tuotiin sisälle jo 1500-luvulla nykyisen Saksan ja Elsassin alueella. Sieltä tapa levisi Ruotsin kautta Suomeen.",
+   "vastaukset": [
+    {
+     "text": "Ruotsista",
+     "is_correct": false
+    },
+    {
+     "text": "Italiasta",
+     "is_correct": false
+    },
+    {
+     "text": "Saksasta",
+     "is_correct": true
+    },
+    {
+     "text": "Englannista",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "97177aa1-221b-47b9-af3a-6162106f1930",
+   "quiz_id": "af1e93e9-efe0-47fd-b559-6de14cfccea8",
+   "quiz_slug": "sami-hedberg-stand-up-tahti",
+   "quiz_nimi": "Sami Hedberg",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Minkä brittiläisen komediasarjan suomiversiossa Sami Hedberg näytteli pomoa?",
+   "selitys": "Hedberg esitti Pentti ”Pena” Markkasta Konttori-sarjassa, joka oli The Officen virallinen suomalainen versio. Riihimäelle sijoittuvaa sarjaa tehtiin kolme kautta vuosina 2017–2019.",
+   "vastaukset": [
+    {
+     "text": "Fawlty Towers",
+     "is_correct": false
+    },
+    {
+     "text": "Little Britain",
+     "is_correct": false
+    },
+    {
+     "text": "The Office",
+     "is_correct": true
+    },
+    {
+     "text": "Absolutely Fabulous",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "a4e3eb5c-2f33-4f2e-a73e-5f6354c5f02b",
+   "quiz_id": "4938f44a-d430-490a-b0d0-bcd766c50129",
+   "quiz_slug": "aktialiiga-kasipallon-paasarja",
+   "quiz_nimi": "Käsipallon pääsarja – mestarit ja seurat",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mikä seura oli voittanut eniten miesten käsipallon Suomen mestaruuksia kevääseen 2026 mennessä?",
+   "selitys": "BK-46 voitti ensimmäisen mestaruutensa vuonna 1968 ja keväällä 2026 jo 24. mestaruutensa. Toisena on Riihimäen Cocks 13 mestaruudella.",
+   "vastaukset": [
+    {
+     "text": "Cocks",
+     "is_correct": false
+    },
+    {
+     "text": "Dicken",
+     "is_correct": false
+    },
+    {
+     "text": "BK-46",
+     "is_correct": true
+    },
+    {
+     "text": "HIFK",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "b4d2c079-2ae8-4b91-b418-04e68f525cf5",
+   "quiz_id": "235f8f96-7175-4946-a71c-040263a76276",
+   "quiz_slug": "kasipallon-tahdet-ja-legendat",
+   "quiz_nimi": "Käsipallon tähdet ja legendat",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Minkä seuran riveissä Teemu Tamminen on pelannut koko pääsarjauransa?",
+   "selitys": "Tamminen on pelannut Riihimäen Cocksissa vuodesta 2006 ja ollut sen kapteeni. Maajoukkueessa hän on tehnyt yli 300 maalia.",
+   "vastaukset": [
+    {
+     "text": "Cocks",
+     "is_correct": true
+    },
+    {
+     "text": "Dicken",
+     "is_correct": false
+    },
+    {
+     "text": "BK-46",
+     "is_correct": false
+    },
+    {
+     "text": "HIFK",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "b674b29b-44d3-4438-a518-997567910f01",
+   "quiz_id": "a74ca7f7-d1f9-43d5-8ac6-d680ae7cce4f",
+   "quiz_slug": "suomen-presidentit-visa",
+   "quiz_nimi": "Suomen presidentit – linnasta rautatieasemalle",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mikä rakennus toimii presidentin virka-asuntona Helsingissä?",
+   "selitys": "Mäntyniemi Meilahdessa valmistui 1990-luvulla presidentin varsinaiseksi virka-asunnoksi. Presidentinlinna Kauppatorin laidalla on puolestaan edustustila, jossa järjestetään muun muassa itsenäisyyspäivän vastaanotto. Kesäisin käytössä on lisäksi Kultaranta Naantalissa.",
+   "vastaukset": [
+    {
+     "text": "Presidentinlinna",
+     "is_correct": false
+    },
+    {
+     "text": "Mäntyniemi",
+     "is_correct": true
+    },
+    {
+     "text": "Kultaranta",
+     "is_correct": false
+    },
+    {
+     "text": "Smolna",
+     "is_correct": false
+    }
+   ],
+   "taso": 4,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "bf1f50b3-66b5-4e38-9c00-e2c357280f70",
+   "quiz_id": "ef15b18b-9e22-4ac6-8484-1cc9dc022020",
+   "quiz_slug": "hurjimmat-myrskyt-suomessa",
+   "quiz_nimi": "Suomen myrskyt",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mistä Suomeen saapuvat myrskyt ovat yleensä peräisin?",
+   "selitys": "Myrskymatalapaineet syntyvät Pohjois-Atlantilla, jossa kylmän ja lämpimän ilman lämpötilaero voimistaa niitä. Myrskyisin kuukausi on keskimäärin joulukuu.",
+   "vastaukset": [
+    {
+     "text": "Jäämereltä",
+     "is_correct": false
+    },
+    {
+     "text": "Välimereltä",
+     "is_correct": false
+    },
+    {
+     "text": "Siperiasta",
+     "is_correct": false
+    },
+    {
+     "text": "Pohjois-Atlantilta",
+     "is_correct": true
+    }
+   ],
+   "taso": 2,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "c7c262ab-de3d-476a-8435-8474ca253729",
+   "quiz_id": "2237b1da-f00c-4a2d-a692-03e245686ad1",
+   "quiz_slug": "suomalaiset-atp-wta-kiertueilla-visa",
+   "quiz_nimi": "Suomalaiset ATP- ja WTA-kiertueilla",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Kuinka monessa minuutissa Jarkko Nieminen voitti Bernard Tomicin Miamin Masters-turnauksessa 2014?",
+   "selitys": "Nieminen voitti ottelun 6–0, 6–1 ajassa 28 minuuttia ja 20 sekuntia. Se on lyhin ATP-ottelu, jonka kesto on tilastoitu.",
+   "vastaukset": [
+    {
+     "text": "28",
+     "is_correct": true
+    },
+    {
+     "text": "35",
+     "is_correct": false
+    },
+    {
+     "text": "42",
+     "is_correct": false
+    },
+    {
+     "text": "49",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "cff946f5-a0b6-4d41-b067-87f7aafb6ad5",
+   "quiz_id": "f54077bc-713c-4673-8a1e-fd11c9a280a9",
+   "quiz_slug": "kouvola-visa-raiteiden-risteyksessa",
+   "quiz_nimi": "Kouvola – rautateiden risteyskaupunki",
+   "quiz_paikkakunnat": [
+    "kouvola"
+   ],
+   "quiz_tagit": [],
+   "kysymys": "Mikä rata lähtee Kouvolan risteysasemalta pohjoiseen?",
+   "selitys": "Kouvolan asema syntyi 1870-luvulla Riihimäeltä Pietariin kulkevan radan varrelle. Kun pohjoiseen oli rakennettu Savon rata ja etelään valmistui Kotkan rata 1890, junia kulki kaikkiin neljään ilmansuuntaan.",
+   "vastaukset": [
+    {
+     "text": "Keski-Suomen rata",
+     "is_correct": false
+    },
+    {
+     "text": "Karjalan rata",
+     "is_correct": false
+    },
+    {
+     "text": "Pohjanmaan rata",
+     "is_correct": false
+    },
+    {
+     "text": "Savon rata",
+     "is_correct": true
+    }
+   ],
+   "taso": 3,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "d244fd4d-f1b8-4613-b1f0-1138b94b99a5",
+   "quiz_id": "9d4a102d-2084-44e0-8293-ac099595b759",
+   "quiz_slug": "teknologian-ensimmaiset-hetket-visa",
+   "quiz_nimi": "Teknologian ensiaskeleet – ensimmäinen sana, kuva ja soitto",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mitä maailman ensimmäisessä tekstiviestissä luki joulukuussa 1992?",
+   "selitys": "Sema Groupin insinööri Neil Papworth lähetti viestin tietokoneelta 3.12.1992 Vodafonen verkossa Richard Jarvisin Orbitel 901 -puhelimeen.",
+   "vastaukset": [
+    {
+     "text": "Hello World",
+     "is_correct": false
+    },
+    {
+     "text": "Testing 123",
+     "is_correct": false
+    },
+    {
+     "text": "Merry Christmas",
+     "is_correct": true
+    },
+    {
+     "text": "Happy New Year",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "df888bd3-f3b4-4148-90f0-422bae13353d",
+   "quiz_id": "c4e68bf8-4ba6-4531-a58e-a8eb31c11309",
+   "quiz_slug": "helsingin-eriskummallisuudet",
+   "quiz_nimi": "Helsingin eriskummallisuudet – oudot tarinat talojen ja patsaiden takana",
+   "quiz_paikkakunnat": [
+    "helsinki"
+   ],
+   "quiz_tagit": [],
+   "kysymys": "Miksi Helsingin Lasipalatsia ei alun perin aiottu säilyttää?",
+   "selitys": "Viljo Revellin, Heimo Riihimäen ja Niilo Kokon funkistalo valmistui 1936 väliaikaiseksi liikerakennukseksi, jonka tilalle oli määrä tulla isompi toimistotalo. Purkua lykättiin vuosikymmen toisensa jälkeen, ja nyt aukion alla on Amos Rex -taidemuseo.",
+   "vastaukset": [
+    {
+     "text": "Se suunniteltiin väliaikaiseksi",
+     "is_correct": true
+    },
+    {
+     "text": "Se rakennettiin ilman lupaa",
+     "is_correct": false
+    },
+    {
+     "text": "Sen paikalle kaavailtiin puistoa",
+     "is_correct": false
+    },
+    {
+     "text": "Sen pohjamaa oli liian pehmeää",
+     "is_correct": false
+    }
+   ],
+   "taso": null,
+   "tyyppi": "teksti",
+   "kuva": null
+  },
+  {
+   "question_id": "ee2a588d-aa3c-42ce-ac5a-fe60d9a080e0",
+   "quiz_id": "a320a6ab-d44d-4a6f-8eda-e1ceed099006",
+   "quiz_slug": "kekkosen-suomi-kylma-sota-idansuhteet",
+   "quiz_nimi": "Kekkosen Suomi – palmuja, poikkeuslakeja ja kylmää sotaa",
+   "quiz_paikkakunnat": null,
+   "quiz_tagit": [],
+   "kysymys": "Mikä Urho Kekkosen koti Helsingissä avattiin museoksi vuonna 1987?",
+   "selitys": "Kekkonen asui Meilahden Tamminiemessä vuodesta 1956 kuolemaansa 1986 saakka. Huvila avattiin Urho Kekkosen museona joulukuussa 1987.",
+   "vastaukset": [
+    {
+     "text": "Tamminiemi",
+     "is_correct": true
+    },
+    {
+     "text": "Königstedt",
+     "is_correct": false
+    },
+    {
+     "text": "Kesäranta",
+     "is_correct": false
+    },
+    {
+     "text": "Mäntyniemi",
+     "is_correct": false
+    }
+   ],
+   "taso": 2,
+   "tyyppi": "teksti",
+   "kuva": null
+  }
+ ]
+}

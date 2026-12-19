@@ -1,0 +1,1609 @@
+{
+ "k": [
+  {
+   "nro": 1,
+   "pvm": "2026-12-06",
+   "aihe": "Linnan juhlat",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": {
+    "teksti": "Suomen presidentit",
+    "quiz_id": "a74ca7f7-d1f9-43d5-8ac6-d680ae7cce4f"
+   },
+   "oikea": 1,
+   "juonto": "Linnan juhlat ovat tänään, ja lähetys alkaa kello 19.",
+   "paikka": "ajankohtaista",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kuka presidentti isännöi Linnan juhlat ensimmäistä kertaa vuonna 2024?",
+   "selitys": "Stubb aloitti presidenttinä maaliskuussa 2024. Saman vuoden itsenäisyyspäivänä hän isännöi ensimmäiset Linnan juhlansa yhdessä puolisonsa Suzanne Innes-Stubbin kanssa.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": "Yle",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Sauli Niinistö",
+    "Alexander Stubb",
+    "Tarja Halonen",
+    "Martti Ahtisaari"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 2,
+   "pvm": "2026-12-06",
+   "aihe": "Itsenäisyyspäivä",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": {
+    "teksti": "Kynttilät ikkunalla",
+    "quiz_id": "534a37ad-7c3a-4361-8f7b-42d5861dea57"
+   },
+   "oikea": 1,
+   "juonto": "Suomi täyttää 109 vuotta, ja illalla ikkunoille syttyvät kynttilät.",
+   "paikka": "ajankohtaista",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mihin aikaan itsenäisyyspäivän kynttilät perinteisesti sytytetään?",
+   "selitys": "Kaksi sinivalkoista kynttilää sytytetään ikkunalle kello 18, ja ne palavat illan ajan.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": "Valtioneuvosto",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Klo 17",
+    "Klo 18",
+    "Klo 19",
+    "Klo 20"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 3,
+   "pvm": "2026-12-06",
+   "aihe": "Tuomaan markkinat",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": null,
+   "oikea": 0,
+   "juonto": "Tuomaan markkinat avautuivat Helsingin Senaatintorille.",
+   "paikka": "ajankohtaista",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kenen mukaan Tuomaan markkinat on nimetty?",
+   "selitys": "Markkinat on nimetty Tuomaan päivän mukaan. Apostoli Tuomaan päivä 21.12. aloitti vanhastaan joulun vieton: Tuomas joulun tuo.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": null,
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Apostoli Tuomaan",
+    "Tuomas Akvinolaisen",
+    "Tuomas Beckettin",
+    "Tuomas Kempiläisen"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 4,
+   "pvm": "2026-12-06",
+   "aihe": "Tappara",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": {
+    "teksti": "Tapparan seuravisa",
+    "quiz_id": "fe667cb3-fd4e-4192-8c7a-1cd73d3c5f33"
+   },
+   "oikea": 3,
+   "juonto": "Tappara ja Ilves kohtaavat tänään Nokia Arenalla kello 17.",
+   "paikka": "paivan_visa",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Seuran nimi tappara tarkoittaa taistelukirvestä. Mistä kielestä sana on lainattu suomeen?",
+   "selitys": "Tappara on vanha laina muinaisvenäjästä: sen taustalla on sana toporŭ, nykyvenäjäksi topor eli kirves.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": null,
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Saksasta",
+    "Ruotsista",
+    "Latinasta",
+    "Venäjästä"
+   ],
+   "lahde_tyyppi": "kalenteri",
+   "quiz_id": "fe667cb3-fd4e-4192-8c7a-1cd73d3c5f33",
+   "question_id": "f959bba3-d069-44a7-ab9a-bf342da26ab9"
+  },
+  {
+   "nro": 5,
+   "pvm": "2026-12-06",
+   "aihe": "Keke Rosberg",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Keke Rosberg täyttää tänään 78 vuotta.",
+   "paikka": "synttarit",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Minkä tallin kuljettajana Keke Rosberg voitti F1:n maailmanmestaruuden?",
+   "selitys": "Rosberg voitti maailmanmestaruuden Williamsilla vuonna 1982. Hän oli ensimmäinen suomalainen F1-maailmanmestari.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": null,
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "McLaren",
+    "Lotus",
+    "Williams",
+    "Brabham"
+   ],
+   "lahde_tyyppi": "synttarit"
+  },
+  {
+   "nro": 6,
+   "pvm": "2026-12-06",
+   "aihe": "Itsenäisyysjulistus",
+   "kuva": null,
+   "peli": null,
+   "tila": "tarkistettu",
+   "jatko": null,
+   "oikea": 3,
+   "juonto": "Tänään 109 vuotta sitten eduskunta hyväksyi itsenäisyysjulistuksen.",
+   "paikka": "tana_paivana",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kuka oli senaatin puheenjohtaja, joka antoi itsenäisyysjulistuksen?",
+   "selitys": "Svinhufvudin senaatti antoi itsenäisyysjulistuksen eduskunnalle 4. joulukuuta 1917. Eduskunta hyväksyi sen kaksi päivää myöhemmin.",
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": null,
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Oskari Tokoi",
+    "K. J. Ståhlberg",
+    "Kyösti Kallio",
+    "P. E. Svinhufvud"
+   ],
+   "lahde_tyyppi": "wikipedia"
+  },
+  {
+   "nro": 7,
+   "pvm": "2026-12-06",
+   "aihe": "Suomen presidentit",
+   "kuva": null,
+   "peli": {
+    "muoto": "jarjesta",
+    "kohteet": [
+     {
+      "arvo": "2012",
+      "sija": 3,
+      "teksti": "Sauli Niinistö"
+     },
+     {
+      "arvo": "1994",
+      "sija": 1,
+      "teksti": "Martti Ahtisaari"
+     },
+     {
+      "arvo": "2024",
+      "sija": 4,
+      "teksti": "Alexander Stubb"
+     },
+     {
+      "arvo": "2000",
+      "sija": 2,
+      "teksti": "Tarja Halonen"
+     }
+    ]
+   },
+   "tila": "tarkistettu",
+   "jatko": null,
+   "oikea": null,
+   "juonto": "Itsenäinen Suomi on saanut kolmetoista presidenttiä.",
+   "paikka": "pelimuoto",
+   "tekija": "siemen",
+   "teksti": null,
+   "versio": 2,
+   "kysymys": "Neljä viimeisintä presidenttiä vanhimmasta uusimpaan",
+   "selitys": null,
+   "kuva_alt": null,
+   "lahde_url": null,
+   "lahde_nimi": null,
+   "kuva_oikeus": null,
+   "vaihtoehdot": null,
+   "lahde_tyyppi": "kuukausiajo"
+  },
+  {
+   "nro": 1,
+   "pvm": "2026-12-19",
+   "aihe": "Mäkihyppy",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Mäkihypyn maailmancup jatkuu tänään Sveitsin Engelbergissä.",
+   "paikka": "ajankohtaista",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kuka suomalainen mäkihyppääjä voitti kolme olympiakultaa Calgaryssa 1988?",
+   "selitys": "Nykänen voitti Calgaryssa sekä normaali- että suurmäen henkilökohtaisen kilpailun ja lisäksi joukkuekilpailun.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Matti_Nyk%C3%A4nen",
+   "lahde_nimi": "Wikipedia: Matti Nykänen",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Janne Ahonen",
+    "Toni Nieminen",
+    "Matti Nykänen",
+    "Jari Puikkonen"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 2,
+   "pvm": "2026-12-19",
+   "aihe": "Tappara",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 1,
+   "juonto": "KalPa ja Tappara kohtaavat tänään jääkiekon Liigassa.",
+   "paikka": "ajankohtaista",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mikä ase on antanut nimensä jääkiekkoseura Tapparalle?",
+   "selitys": "Sana tappara on lainattu venäjän kirvestä tarkoittavasta sanasta topor. Kaksiteräinen kirves näkyy myös tamperelaisseuran logossa.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Tappara_(ase)",
+   "lahde_nimi": "Wikipedia: Tappara (ase)",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Keihäs",
+    "Sotakirves",
+    "Miekka",
+    "Jousipyssy"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 3,
+   "pvm": "2026-12-19",
+   "aihe": "Taru sormusten herrasta",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": {
+    "teksti": "Taru sormusten herrasta -visa",
+    "quiz_id": "e6301da5-3299-4723-884e-2832e51266dc"
+   },
+   "oikea": 3,
+   "juonto": "Tänään 25 vuotta sitten Sormuksen ritarit tuli elokuvateattereihin.",
+   "paikka": "paivan_visa",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kuka ohjasi Taru sormusten herrasta -elokuvatrilogian?",
+   "selitys": "Uusiseelantilainen Peter Jackson ohjasi koko trilogian, ja se kuvattiin Uudessa-Seelannissa.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Taru_sormusten_herrasta:_Sormuksen_ritarit_(elokuva)",
+   "lahde_nimi": "Wikipedia: Sormuksen ritarit",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Guillermo del Toro",
+    "Ridley Scott",
+    "Steven Spielberg",
+    "Peter Jackson"
+   ],
+   "lahde_tyyppi": "kalenteri",
+   "quiz_id": "e6301da5-3299-4723-884e-2832e51266dc",
+   "question_id": "61bdcfc0-234a-4a91-84f8-84a13378285c"
+  },
+  {
+   "nro": 4,
+   "pvm": "2026-12-19",
+   "aihe": "Tero Pitkämäki",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": {
+    "teksti": "Pitkämäki-visa",
+    "quiz_id": "3152bfd4-d6d4-4ae0-98e8-c3dc6dca36b2"
+   },
+   "oikea": 3,
+   "juonto": "Keihäänheittäjä Tero Pitkämäki täyttää tänään 44 vuotta.",
+   "paikka": "synttarit",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Missä maassa Tero Pitkämäki voitti keihäänheiton maailmanmestaruuden?",
+   "selitys": "Pitkämäki voitti MM-kultaa Osakassa 2007 tuloksella 90,33. Vuotta myöhemmin hän heitti olympiapronssia Pekingissä.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Tero_Pitk%C3%A4m%C3%A4ki",
+   "lahde_nimi": "Wikipedia: Tero Pitkämäki",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Saksa",
+    "Etelä-Korea",
+    "Yhdysvallat",
+    "Japani"
+   ],
+   "lahde_tyyppi": "synttarit",
+   "quiz_id": "3152bfd4-d6d4-4ae0-98e8-c3dc6dca36b2",
+   "question_id": "227d552b-d38d-4871-b739-f0a1bbc0a8ff"
+  },
+  {
+   "nro": 5,
+   "pvm": "2026-12-19",
+   "aihe": "Joulukertomus",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 0,
+   "juonto": "Tänään 183 vuotta sitten Charles Dickensin Joulukertomus ilmestyi.",
+   "paikka": "tana_paivana",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mikä on Joulukertomuksen rahaa rakastavan päähenkilön nimi?",
+   "selitys": "Jouluaattona häntä käyvät tapaamassa entisen liikekumppanin Jacob Marleyn haamu ja kolme joulun henkeä. Lopulta hän päättää korjata vääryytensä.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Joulukertomus",
+   "lahde_nimi": "Wikipedia: Joulukertomus",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Ebenezer Scrooge",
+    "Oliver Twist",
+    "David Copperfield",
+    "Nicholas Nickleby"
+   ],
+   "lahde_tyyppi": "wikipedia"
+  },
+  {
+   "nro": 6,
+   "pvm": "2026-12-19",
+   "aihe": "Apollo 17",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Tänään 54 vuotta sitten Apollo 17 palasi Maahan viimeiseltä kuulennolta.",
+   "paikka": "tana_paivana",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Minä vuonna ihminen astui ensimmäisen kerran Kuun pinnalle?",
+   "selitys": "Apollo 11 laskeutui Kuuhun heinäkuussa 1969, ja Neil Armstrong astui pinnalle ensimmäisenä. Apollo 17 on yhä viimeisin Kuuhun laskeutunut miehitetty lento.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Apollo_11",
+   "lahde_nimi": "Wikipedia: Apollo 11",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "1965",
+    "1972",
+    "1969",
+    "1975"
+   ],
+   "lahde_tyyppi": "wikipedia"
+  },
+  {
+   "nro": 7,
+   "pvm": "2026-12-19",
+   "aihe": "19. joulukuuta syntyneet",
+   "kuva": null,
+   "peli": {
+    "a": {
+     "arvo": "s. 1915",
+     "teksti": "Edith Piaf"
+    },
+    "b": {
+     "arvo": "s. 1913",
+     "teksti": "Ansa Ikonen"
+    },
+    "muoto": "kumpi",
+    "oikea": 1
+   },
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": null,
+   "juonto": "Kaksi tähteä, sama syntymäpäivä: 19. joulukuuta.",
+   "paikka": "pelimuoto",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kumpi on syntynyt aiemmin?",
+   "selitys": null,
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/19._joulukuuta",
+   "lahde_nimi": "Wikipedia: 19. joulukuuta",
+   "kuva_oikeus": null,
+   "vaihtoehdot": null,
+   "lahde_tyyppi": "kuukausiajo"
+  },
+  {
+   "nro": 2,
+   "pvm": "2026-12-20",
+   "aihe": "SaiPa",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Jokerit ja SaiPa kohtaavat tänään jääkiekon Liigassa.",
+   "paikka": "ajankohtaista",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mistä nimestä lappeenrantalaisen SaiPan nimi on lyhennetty?",
+   "selitys": "Seura perustettiin Lauritsalan kauppalassa vuonna 1948 jalkapallo- ja jääpalloseuraksi. Sen paras saavutus on SM-hopea kaudelta 2024–2025.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/SaiPa",
+   "lahde_nimi": "Wikipedia: SaiPa",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Savon Pallo",
+    "Saimaan Palloilijat",
+    "Saimaan Pallo",
+    "Saimaan Pelaajat"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  },
+  {
+   "nro": 3,
+   "pvm": "2026-12-20",
+   "aihe": "Carola",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": {
+    "teksti": "Carola-visa",
+    "quiz_id": "80176b8b-4406-4540-98e9-80bb7b604e57"
+   },
+   "oikea": 2,
+   "juonto": "Carola kiersi syksyn Pohjoismaita Jag är Carola -konserteilla.",
+   "paikka": "paivan_visa",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Carola sijoittui Euroviisuissa vuonna 2006 viidenneksi. Kuka voitti kilpailun?",
+   "selitys": "Lordi voitti Ateenan Euroviisut 2006 kappaleella Hard Rock Hallelujah. Carolan Invincible oli Melodifestivalenin voittaneen Evighetin englanninkielinen versio.",
+   "kuva_alt": null,
+   "lahde_url": "https://www.svenskakyrkan.se/hedvigeleonoraoscars/nyheter/jag-ar-carola--en-musikalisk-unik-livsberattelse",
+   "lahde_nimi": "Svenska kyrkan: Jag är Carola",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Mihai Trăistariu",
+    "Hari Mata Hari",
+    "Lordi",
+    "Dima Bilan"
+   ],
+   "lahde_tyyppi": "kalenteri",
+   "quiz_id": "80176b8b-4406-4540-98e9-80bb7b604e57",
+   "question_id": "0c0bc4d9-ab86-4885-b6f8-967542c0407a"
+  },
+  {
+   "nro": 4,
+   "pvm": "2026-12-20",
+   "aihe": "Kylian Mbappé",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": {
+    "teksti": "Mbappé-visa",
+    "quiz_id": "368c2fb3-3c33-4e47-8cfc-454c052c766a"
+   },
+   "oikea": 0,
+   "juonto": "Jalkapallotähti Kylian Mbappé täyttää tänään 28 vuotta.",
+   "paikka": "synttarit",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mitä Mbappé teki vuoden 2022 MM-finaalissa ensimmäisenä sitten vuoden 1966?",
+   "selitys": "Edellinen MM-finaalin hattutemppu oli Geoff Hurstin vuonna 1966. Argentiina voitti silti mestaruuden rangaistuspotkukilpailussa.",
+   "kuva_alt": null,
+   "lahde_url": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+   "lahde_nimi": "Wikipedia: 2022 FIFA World Cup final",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Hattutempun",
+    "Torjunnan maalivahtina",
+    "Maalin kulmapotkusta",
+    "Punaisen kortin"
+   ],
+   "lahde_tyyppi": "synttarit",
+   "quiz_id": "368c2fb3-3c33-4e47-8cfc-454c052c766a",
+   "question_id": "6f6526f7-da50-41fd-8d98-0a614d60adfc"
+  },
+  {
+   "nro": 5,
+   "pvm": "2026-12-20",
+   "aihe": "Ihmeellinen on elämä",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 3,
+   "juonto": "Tänään 80 vuotta sitten jouluklassikko Ihmeellinen on elämä sai ensi-iltansa.",
+   "paikka": "tana_paivana",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Kuka näytteli pääosaa elokuvassa Ihmeellinen on elämä?",
+   "selitys": "Elokuvan ohjasi Frank Capra. Se tuotti ensi-iltavuonnaan tappiota ja nousi klassikoksi vasta, kun siitä tuli Yhdysvalloissa jouluajan televisioperinne.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Ihmeellinen_on_el%C3%A4m%C3%A4",
+   "lahde_nimi": "Wikipedia: Ihmeellinen on elämä",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Cary Grant",
+    "Gregory Peck",
+    "Clark Gable",
+    "James Stewart"
+   ],
+   "lahde_tyyppi": "wikipedia"
+  },
+  {
+   "nro": 6,
+   "pvm": "2026-12-20",
+   "aihe": "Grimmin veljekset",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Tänään 214 vuotta sitten Grimmin veljesten satukokoelma julkaistiin.",
+   "paikka": "tana_paivana",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Mistä maasta satuja keränneet Grimmin veljekset olivat kotoisin?",
+   "selitys": "Jacob ja Wilhelm Grimm olivat kielitieteilijöitä. Heidän ensimmäinen satukokoelmansa Kinder- und Hausmärchen ilmestyi vuonna 1812.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Grimmin_veljekset",
+   "lahde_nimi": "Wikipedia: Grimmin veljekset",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Tanska",
+    "Itävalta",
+    "Saksa",
+    "Alankomaat"
+   ],
+   "lahde_tyyppi": "wikipedia"
+  },
+  {
+   "nro": 7,
+   "pvm": "2026-12-20",
+   "aihe": "20. joulukuuta syntyneet",
+   "kuva": null,
+   "peli": {
+    "muoto": "jarjesta",
+    "kohteet": [
+     {
+      "arvo": "s. 1920",
+      "sija": 2,
+      "teksti": "Väinö Linna"
+     },
+     {
+      "arvo": "s. 1973",
+      "sija": 4,
+      "teksti": "Antti Kasvio"
+     },
+     {
+      "arvo": "s. 1946",
+      "sija": 3,
+      "teksti": "Uri Geller"
+     },
+     {
+      "arvo": "s. 1537",
+      "sija": 1,
+      "teksti": "Ruotsin kuningas Juhana III"
+     }
+    ]
+   },
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": null,
+   "juonto": "Kaikki neljä ovat syntyneet 20. joulukuuta.",
+   "paikka": "pelimuoto",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 1,
+   "kysymys": "Järjestä henkilöt vanhimmasta nuorimpaan",
+   "selitys": null,
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/20._joulukuuta",
+   "lahde_nimi": "Wikipedia: 20. joulukuuta",
+   "kuva_oikeus": null,
+   "vaihtoehdot": null,
+   "lahde_tyyppi": "kuukausiajo"
+  },
+  {
+   "nro": 1,
+   "pvm": "2026-12-20",
+   "aihe": "Alppihiihto",
+   "kuva": null,
+   "peli": null,
+   "tila": "luonnos",
+   "jatko": null,
+   "oikea": 2,
+   "juonto": "Alppihiihdon maailmancupissa ajetaan tänään suurpujottelu Italian Alta Badiassa.",
+   "paikka": "ajankohtaista",
+   "tekija": "claude",
+   "teksti": null,
+   "versio": 2,
+   "kysymys": "Kuka suomalainen voitti pujottelun maailmanmestaruuden vuonna 1999?",
+   "selitys": "Palander on Suomen menestynein miesalppihiihtäjä. Kaudella 2002–2003 hän voitti myös pujottelun maailmancupin.",
+   "kuva_alt": null,
+   "lahde_url": "https://fi.wikipedia.org/wiki/Kalle_Palander",
+   "lahde_nimi": "Wikipedia: Kalle Palander",
+   "kuva_oikeus": null,
+   "vaihtoehdot": [
+    "Tanja Poutiainen",
+    "Marcus Sandell",
+    "Kalle Palander",
+    "Andreas Romar"
+   ],
+   "lahde_tyyppi": "viikkoajo"
+  }
+ ],
+ "p": [
+  {
+   "pvm": "2026-12-06",
+   "tila": "luonnos",
+   "juhla": "Itsenäisyyspäivä",
+   "kansi": {
+    "myos": [
+     "Kuuma paikallispeli Tampereella",
+     "Keke täyttää 78",
+     "Senaatintori täyttyy",
+     "Suomi 109 vuotta"
+    ],
+    "malli": "taysi",
+    "nauha": {
+     "a": "KUUMA PAIKALLISPELI TAMPEREELLA",
+     "b": "Kiehuvatko tunteet yli? Tappara–Ilves klo 17"
+    },
+    "laatat": [
+     {
+      "kuva": null,
+      "koukku": "Muistatko tallin?",
+      "alarivi": "Mestari, joka avasi suomalaisille tien",
+      "otsikko": "KEKE TÄYTTÄÄ 78"
+     },
+     {
+      "kuva": null,
+      "koukku": null,
+      "alarivi": "Tuomaan markkinat vetää – kenen mukaan ne on nimetty?",
+      "otsikko": "SENAATINTORI TÄYTTYY"
+     }
+    ],
+    "paajuttu": {
+     "kuva": null,
+     "karki": "Linnan juhlat alkavat klo 19",
+     "rivit": [
+      "KOKO SUOMI",
+      "TUIJOTTAA",
+      "LINNAA"
+     ],
+     "tarra": "Tunnetko isännät?",
+     "kuva_alt": null
+    }
+   },
+   "loppi": [
+    "Linnan juhlat tänään klo 19",
+    "Suomi 109 vuotta",
+    "Tappara–Ilves Nokia Arenalla",
+    "Tuomaan markkinat auki",
+    "Keke Rosberg 78 vuotta",
+    "Itsenäisyysjulistus 109 vuotta"
+   ],
+   "hyvaksyja": null,
+   "created_at": "2026-12-09T15:45:21.831123+00:00",
+   "updated_at": "2026-12-09T15:45:21.831123+00:00",
+   "julkaistu_at": null
+  },
+  {
+   "pvm": "2026-12-19",
+   "tila": "luonnos",
+   "juhla": null,
+   "kansi": {
+    "myos": [
+     "KalPa kohtaa Tapparan",
+     "Apollo 17 palasi 54 v sitten",
+     "Kumpi on vanhempi?"
+    ],
+    "malli": "taysi",
+    "nauha": {
+     "a": "MÄKIVIIKONLOPPU ENGELBERGISSÄ",
+     "b": "Maailmancup jatkuu tänään Sveitsin Alpeilla"
+    },
+    "laatat": [
+     {
+      "koukku": "Muistatko kisat?",
+      "alarivi": "Keihään maailmanmestari juhlii tänään",
+      "otsikko": "PITKÄMÄKI 44"
+     },
+     {
+      "koukku": "Tunnetko saiturin?",
+      "alarivi": "Joulukertomus ilmestyi tänään vuonna 1843",
+      "otsikko": "DICKENS 183 V"
+     }
+    ],
+    "paajuttu": {
+     "karki": "Sormuksen ritarit tuli teattereihin 2001",
+     "rivit": [
+      "SORMUS",
+      "25 VUOTTA"
+     ],
+     "tarra": "Muistatko ohjaajan?"
+    }
+   },
+   "loppi": [
+    "Sormuksen ritarit 25 vuotta",
+    "Mäkihyppy Engelbergissä",
+    "KalPa–Tappara tänään",
+    "Tero Pitkämäki 44 vuotta",
+    "Joulukertomus 183 vuotta",
+    "Apollo 17 palasi 54 vuotta sitten"
+   ],
+   "hyvaksyja": null,
+   "created_at": "2026-12-09T17:23:48.014887+00:00",
+   "updated_at": "2026-12-09T17:23:48.014887+00:00",
+   "julkaistu_at": null
+  },
+  {
+   "pvm": "2026-12-20",
+   "tila": "luonnos",
+   "juhla": "4. adventtisunnuntai",
+   "kansi": {
+    "myos": [
+     "Neljäs adventtisunnuntai",
+     "Jokerit kohtaa SaiPan",
+     "Grimmin sadut 214 vuotta"
+    ],
+    "malli": "taysi",
+    "nauha": {
+     "a": "MAAILMANCUP ALTA BADIASSA",
+     "b": "Miesten suurpujottelu ajetaan tänään Italiassa"
+    },
+    "laatat": [
+     {
+      "koukku": "Muistatko 2006?",
+      "alarivi": "Ruotsin euroviisutähti kiersi syksyn Pohjoismaita",
+      "otsikko": "CAROLA"
+     },
+     {
+      "koukku": "Tunnetko tähden?",
+      "alarivi": "Ihmeellinen on elämä sai ensi-iltansa 1946",
+      "otsikko": "KLASSIKKO 80 V"
+     }
+    ],
+    "paajuttu": {
+     "karki": "Ranskan supertähti juhlii tänään",
+     "rivit": [
+      "MBAPPÉ",
+      "28 VUOTTA"
+     ],
+     "tarra": "Muistatko finaalin?"
+    }
+   },
+   "loppi": [
+    "Kylian Mbappé 28 vuotta",
+    "Suurpujottelu Alta Badiassa",
+    "Jokerit–SaiPa tänään",
+    "Carola kiersi Pohjoismaita",
+    "Ihmeellinen on elämä 80 vuotta",
+    "Grimmin sadut 214 vuotta"
+   ],
+   "hyvaksyja": null,
+   "created_at": "2026-12-09T17:27:40.657601+00:00",
+   "updated_at": "2026-12-09T17:31:01.838536+00:00",
+   "julkaistu_at": null
+  }
+ ],
+ "q": [
+  {
+   "id": "74135a28-6b43-4535-8317-e4776963958b",
+   "slug": "kummeli-visa",
+   "title": "Kummeli-visa – Lähteekö? Kyllä!",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "tv-sarjat",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tv",
+   "difficulty": "keski",
+   "hero_image": "/20/tv/kummeli-visa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "1c66201f-b8ca-46ea-81e4-06d1c317d02d",
+   "slug": "pasi-nurminen-liipolan-hasek",
+   "title": "Pasi Nurminen – tolppien välistä lajin huipulle",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "5f665e5d-271b-4b58-a915-ad3495cfbc1c",
+   "slug": "suomen-ateena-jyvaskyla-tietovisa",
+   "title": "Jyväskylä – koulutuksen ja Aallon kaupunki",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "kaupungit",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "yleistieto",
+   "difficulty": "vaikea",
+   "hero_image": "/20/kaupungit/jyvaskyla.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "93aa8b59-9b8a-439c-90d8-c206c285b3b3",
+   "slug": "isac-elliot-teini-idolista-poptahdeksi",
+   "title": "Isac Elliot – teini-idolista kansainväliseksi poptähdeksi",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "d2d0a909-5bcb-4c63-ad45-933f0a16bee5",
+   "slug": "makihypyn-suomalaislegendat-visa",
+   "title": "Suomen mäkilegendat – olympiakullista ennätyslentoihin",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "urheilu",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "keski",
+   "hero_image": "/20/urheilulajit/makihypyn-suomalaislegendat-visa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "2e420089-2c40-42e4-8ef9-cf3de6372431",
+   "slug": "pirkko-mannola-seitseman-vuosikymmenen-tahti",
+   "title": "Pirkko Mannola – seitsemän vuosikymmenen tähti",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "b5623222-a9ae-4a3d-ac7f-92dcd3537d3b",
+   "slug": "michael-owen-nopea-maalintekija",
+   "title": "Michael Owen – teininä huipulle noussut maalintekijä",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "a74ca7f7-d1f9-43d5-8ac6-d680ae7cce4f",
+   "slug": "suomen-presidentit-visa",
+   "title": "Suomen presidentit – linnasta rautatieasemalle",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "historia",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "historia",
+   "difficulty": "keski",
+   "hero_image": "/20/historia/suomen-presidentit-visa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "5023a568-46e9-4bfc-8a23-bd57f9ce4a6c",
+   "slug": "nikki-sixx-motley-cruen-basson-takana",
+   "title": "Mötley Crüen Nikki Sixx – basson takana",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "a622c2d8-7502-4536-89e0-80a915c6b8a5",
+   "slug": "suomalaisen-joulun-hiljaiset-tavat",
+   "title": "Suomalaisen joulun vanhat tavat ja uskomukset",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/hiljaiset-tavat.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "fe667cb3-fd4e-4192-8c7a-1cd73d3c5f33",
+   "slug": "tappara-tampere-kirvesrinnat-tietovisa",
+   "title": "Tampereen Tappara",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "jaakiekko",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "vaikea",
+   "hero_image": "/20/jaakiekko/jk-tappara-kuva.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "2846b41a-60c5-4975-b652-670c3bfd764c",
+   "slug": "karpat-tietovisa-legendat",
+   "title": "Oulun Kärpät",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "jaakiekko",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "keski",
+   "hero_image": "/20/jaakiekko/jk-karpat-kuva.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "9ce07d54-854b-4288-95a2-8a913a096166",
+   "slug": "p-e-svinhufvud",
+   "title": "P. E. Svinhufvud – itsenäisyysjulistuksen antaja",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "4f42e64c-36d2-4f0c-8e10-480e20f63fef",
+   "slug": "nuoret-leijonat-mm-2019-kulta",
+   "title": "Nuorten Leijonien MM-kulta 2019",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "jaakiekko",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "keski",
+   "hero_image": "/20/jaakiekko/jk-leijonat-nuoret2019-kuva.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "2688afcf-d55d-4bd7-8793-159835df99c4",
+   "slug": "mikko-ilonen-suomalaisen-golfin-tienraivaaja",
+   "title": "Mikko Ilonen – suomalaisen golfin edelläkävijä",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "8062d166-d031-471d-a7a0-2d942723fd59",
+   "slug": "mika-vayrynen-lahdesta-maailman-kentille",
+   "title": "Mika Väyrynen – Lahdesta maailman kentille",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "3fa23687-f583-4f0c-9a13-e47e53bd859f",
+   "slug": "dome-karukoski-tarinankertoja-maailmalle",
+   "title": "Dome Karukoski – tarinankertoja maailmalle",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "ad3d66bb-e24a-4268-b710-c7fe7e6002c5",
+   "slug": "emmanuel-macron-nopea-nousu-huipulle",
+   "title": "Emmanuel Macron – nopea nousu huipulle",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "c55ad03d-934c-4274-8c4d-23679777d829",
+   "slug": "euroopan-suurseurat-real-madrid",
+   "title": "Real Madrid",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "urheilu",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "keski",
+   "hero_image": "/20/jalkapallo/realmadrid.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "be9e4ee1-ab67-42cf-a696-6d70117d0728",
+   "slug": "krista-parmakoski-latujen-mitalitahti",
+   "title": "Latujen tähti Krista Pärmäkoski",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "368c2fb3-3c33-4e47-8cfc-454c052c766a",
+   "slug": "kylian-mbappe-jalkapallon-supertahti",
+   "title": "Kylian Mbappé – vauhtia ja maaleja",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "7f7db557-5028-4fef-8feb-99d86c77e5b7",
+   "slug": "kuningatar-silvia-ruotsin-rakastettu",
+   "title": "Kuningatar Silvia – olympiaemännästä kuningattareksi",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "e6301da5-3299-4723-884e-2832e51266dc",
+   "slug": "taru-sormusten-herrasta-keski-maa",
+   "title": "Taru sormusten herrasta -elokuvasarja – oletko Keski-Maan tuntija?",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "elokuvat",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "elokuvat",
+   "difficulty": "keski",
+   "hero_image": "/20/elokuvat/taru-sormusten-herrasta-keski-maa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "fee40891-3781-4b23-9082-ef09877efe00",
+   "slug": "joulun-kulttuuri-ikonit-visa",
+   "title": "Joulun klassikot – laulut, elokuvat ja kirjat",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/joulun-klassikot.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "fcf23387-bf42-4d69-b3e2-30942c65fed5",
+   "slug": "lucian-paiva-visa",
+   "title": "Valoa pimeimpään aikaan",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/lucia.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "a1cac60f-349f-475d-90c8-2cab7bee4268",
+   "slug": "lebron-james-parketin-suuruus",
+   "title": "LeBron James – parketin suuruus",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "45b29fe4-5a6b-4c91-a155-f43ebb49f1ec",
+   "slug": "napapiirin-pintaa-syvemmalta-tentti",
+   "title": "Rovaniemi – Lapin pääkaupunki",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "kaupungit",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "yleistieto",
+   "difficulty": "vaikea",
+   "hero_image": "/20/kaupungit/rovaniemi.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "959246fd-764f-415d-952f-ea613d30af66",
+   "slug": "hannu-jortikka-tps-mestaruusluotsi",
+   "title": "Hannu Jortikka – kuuden mestaruuden valmentaja",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "3a9923dc-86c7-4a7e-957e-71ff02ae6185",
+   "slug": "joulu-maailmalla-visa",
+   "title": "Joulu ympäri maailman",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/joulu-maailmalla.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "6319aafc-52ac-4927-8649-08c9686fc547",
+   "slug": "helsinki-stadin-kovat-pahkinat",
+   "title": "Helsinki – maamerkit ja historia",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "kaupungit",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "yleistieto",
+   "difficulty": "vaikea",
+   "hero_image": "/20/kaupungit/helsinki.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "51cb76cb-3433-4e49-ab80-d2447f375cc7",
+   "slug": "vain-elamaa-tietovisa",
+   "title": "Vain elämää – onko tänään sinun päiväsi?",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "tv-sarjat",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "tv",
+   "difficulty": "keski",
+   "hero_image": "/20/tv/vain-elamaa-tietovisa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "34858ef9-ecf0-4af3-a892-d86470f72902",
+   "slug": "tuomas-holopainen-saveltaja-ja-tarinankertoja",
+   "title": "Tuomas Holopainen – Nightwishin tarinankertoja",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "32f4fb0a-47f3-4ff5-821a-f0bd24bf7b2d",
+   "slug": "dune-osa-kaksi-2024-tietovisa",
+   "title": "Dyyni: Osa kaksi",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "elokuvat",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "elokuvat",
+   "difficulty": "vaikea",
+   "hero_image": "/20/elokuvat/dune-osa-kaksi-2024-tietovisa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "2f2bb490-a30d-48f3-b15e-5369c9c99731",
+   "slug": "erikoisjoukot-visa",
+   "title": "Kuulutko sinäkin Erikoisjoukkoihin?",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "tv-sarjat",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "tv",
+   "difficulty": "keski",
+   "hero_image": "/20/tv/erikoisjoukot-visa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "794e8e7f-25ab-4782-9041-ab5967b24b41",
+   "slug": "taylor-swift-popin-maailmanvalloittaja",
+   "title": "Taylor Swift – popin maailmanvalloittaja",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "5cbed8cf-c3c4-4845-a148-980379013a9c",
+   "slug": "dartsin-tahdet-visa",
+   "title": "Dartsin tähdet – legendoista nykypelaajiin",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "urheilu",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "urheilu",
+   "difficulty": "keski",
+   "hero_image": "/20/urheilulajit/dartsin-tahdet-visa.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "80176b8b-4406-4540-98e9-80bb7b604e57",
+   "slug": "carola-ruotsin-euroviisupriima",
+   "title": "Carola Häggkvist – Ruotsin euroviisutähti",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": "/20/henkilot/hero/carola-haggkvist.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "b47d6fb9-2a65-4648-849c-58e08fec2f91",
+   "slug": "cheek-suomirapin-ilmio",
+   "title": "Cheek – suomiräpin ilmiö",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "eddc9fcb-5c48-4da0-b7c5-a2c51ee8e81e",
+   "slug": "neroja-omenoita-ja-yllattavia-kaanteita",
+   "title": "Tiedehistorian nerot – omenoita ja yllättäviä käänteitä",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "tiede-teknologia",
+   "platform": "tietoniekka",
+   "image_url": "/20/tiede/neroja-omenoita-ja-yllattavia-kaanteita.webp",
+   "collection": "yleistieto",
+   "difficulty": "keski",
+   "hero_image": "/20/tiede/neroja-omenoita-ja-yllattavia-kaanteita.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "7d0866fa-437d-4eaf-9ad3-364b67d42825",
+   "slug": "tarja-halonen",
+   "title": "Tarja Halonen – Suomen ensimmäinen naispresidentti",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "534a37ad-7c3a-4361-8f7b-42d5861dea57",
+   "slug": "itsenaisyyspaivan-vietto-visa",
+   "title": "Kynttilät ikkunalla",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/itsenaisyyspaiva.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "a1eb70f2-ac8e-427e-948e-e1c638632fc8",
+   "slug": "uudenvuoden-taiat-ja-lupaukset-visa",
+   "title": "Uusi vuosi – tinat, raketit ja lupaukset",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/uusivuosi.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "a812efb4-d15d-4ca7-81a9-42171d31463e",
+   "slug": "joulupoydan-antimet-visa",
+   "title": "Joulupöydän herkut – kinkusta piparkakkuihin",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/joulupoyta.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "3152bfd4-d6d4-4ae0-98e8-c3dc6dca36b2",
+   "slug": "tero-pitkamaki-arvokisojen-mitalimies",
+   "title": "Tero Pitkämäki – arvokisojen suomalaissankari",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  },
+  {
+   "id": "ac7505df-3e42-4dff-b1cc-6313ed5b5231",
+   "slug": "joulupukki-visa",
+   "title": "Joulupukki – punanuttu Korvatunturilta",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/joulupukki.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "025c708c-8eb9-4c8b-97af-bc6b803a4b07",
+   "slug": "joulun-oudoimmat-tarinat-visa",
+   "title": "Joulun yllättävimmät tarinat",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "juhlat-ja-perinteet",
+   "platform": "tietoniekka",
+   "image_url": null,
+   "collection": "juhlat",
+   "difficulty": "keski",
+   "hero_image": "/20/juhlat/joulun-tarinat.webp",
+   "custom_slug": null
+  },
+  {
+   "id": "2746a162-88b1-4948-bf2d-e914f3c78534",
+   "slug": "paula-vesala-laulaja-sanoittaja-ilmio",
+   "title": "Paula Vesala – laulaja-lauluntekijä ja näyttelijä",
+   "status": "published",
+   "site_id": "62d75f45-a857-4fdd-9a45-b70ceeee98a8",
+   "category": "henkilö",
+   "platform": "juntti",
+   "image_url": null,
+   "collection": "tunnetut-henkilot",
+   "difficulty": "keski",
+   "hero_image": null,
+   "custom_slug": null
+  }
+ ],
+ "kys": [
+  {
+   "id": "f959bba3-d069-44a7-ab9a-bf342da26ab9",
+   "answers": [
+    {
+     "text": "Saksasta",
+     "is_correct": false
+    },
+    {
+     "text": "Ruotsista",
+     "is_correct": false
+    },
+    {
+     "text": "Latinasta",
+     "is_correct": false
+    },
+    {
+     "text": "Venäjästä",
+     "is_correct": true
+    }
+   ],
+   "quiz_id": "fe667cb3-fd4e-4192-8c7a-1cd73d3c5f33",
+   "sort_order": 0,
+   "explanation": "Tappara on vanha laina muinaisvenäjästä: sen taustalla on sana toporŭ, nykyvenäjäksi topor eli kirves.",
+   "question_text": "Seuran nimi tappara tarkoittaa taistelukirvestä. Mistä kielestä sana on lainattu suomeen?"
+  },
+  {
+   "id": "61bdcfc0-234a-4a91-84f8-84a13378285c",
+   "answers": [
+    {
+     "text": "Peter Jackson",
+     "is_correct": true
+    },
+    {
+     "text": "Guillermo del Toro",
+     "is_correct": false
+    },
+    {
+     "text": "Ridley Scott",
+     "is_correct": false
+    },
+    {
+     "text": "Steven Spielberg",
+     "is_correct": false
+    }
+   ],
+   "quiz_id": "e6301da5-3299-4723-884e-2832e51266dc",
+   "sort_order": 1,
+   "explanation": "Uusiseelantilainen Peter Jackson ohjasi koko trilogian, ja se kuvattiin Uudessa-Seelannissa.",
+   "question_text": "Kuka ohjasi Taru sormusten herrasta -elokuvatrilogian?"
+  },
+  {
+   "id": "227d552b-d38d-4871-b739-f0a1bbc0a8ff",
+   "answers": [
+    {
+     "text": "Saksa",
+     "is_correct": false
+    },
+    {
+     "text": "Japani",
+     "is_correct": true
+    },
+    {
+     "text": "Etelä-Korea",
+     "is_correct": false
+    },
+    {
+     "text": "Yhdysvallat",
+     "is_correct": false
+    }
+   ],
+   "quiz_id": "3152bfd4-d6d4-4ae0-98e8-c3dc6dca36b2",
+   "sort_order": 0,
+   "explanation": "Pitkämäki voitti MM-kultaa Osakassa 2007. Myöhemmin hän voitti vielä MM-hopeaa Moskovassa 2013 ja MM-pronssia 2015.",
+   "question_text": "Missä maassa Tero Pitkämäki voitti keihäänheiton maailmanmestaruuden?"
+  },
+  {
+   "id": "0c0bc4d9-ab86-4885-b6f8-967542c0407a",
+   "answers": [
+    {
+     "text": "Mihai Trăistariu",
+     "is_correct": false
+    },
+    {
+     "text": "Lordi",
+     "is_correct": true
+    },
+    {
+     "text": "Hari Mata Hari",
+     "is_correct": false
+    },
+    {
+     "text": "Dima Bilan",
+     "is_correct": false
+    }
+   ],
+   "quiz_id": "80176b8b-4406-4540-98e9-80bb7b604e57",
+   "sort_order": 0,
+   "explanation": "Lordi voitti Ateenan Euroviisut 2006 kappaleella Hard Rock Hallelujah. Carolan Invincible oli Melodifestivalenin voittaneen Evighetin englanninkielinen versio.",
+   "question_text": "Carola sijoittui Euroviisuissa vuonna 2006 viidenneksi. Kuka voitti kilpailun?"
+  },
+  {
+   "id": "6f6526f7-da50-41fd-8d98-0a614d60adfc",
+   "answers": [
+    {
+     "text": "Maalin suoraan vapaapotkusta",
+     "is_correct": false
+    },
+    {
+     "text": "Maalin avausminuutilla",
+     "is_correct": false
+    },
+    {
+     "text": "Hattutempun",
+     "is_correct": true
+    },
+    {
+     "text": "Maalin kulmapotkusta",
+     "is_correct": false
+    }
+   ],
+   "quiz_id": "368c2fb3-3c33-4e47-8cfc-454c052c766a",
+   "sort_order": 2,
+   "explanation": "Mbappé teki finaalissa hattutempun – ensimmäisen MM-finaalissa sitten Geoff Hurstin vuonna 1966. Silti Argentiina vei tittelin rangaistuspotkukilpailussa Lionel Messin johdolla.",
+   "question_text": "Mitä Mbappé teki vuoden 2022 MM-finaalissa ensimmäisenä sitten vuoden 1966?"
+  }
+ ]
+}

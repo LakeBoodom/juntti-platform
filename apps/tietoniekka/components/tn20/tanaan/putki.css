@@ -1,0 +1,42 @@
+/* PÄIVÄN VISA 2.0 — Putki-palkki (CD Putki.dc.html): kannessa nimiön alla ja etusivun kortissa. Värit omina muuttujina,
+   jotta palkki toimii myös .tv-rungon ulkopuolella (etusivu). Kontrastit (mitattu 9.12.): #B5AB96 pinnalla #1F1C15 7,5:1, kulta 7,8:1, pallon ✓ kullalla 8,7:1. */
+.tn20 .tv-pt {
+  --tv-tumma: #131109; --tv-tumma2: #1F1C15; --tv-tumma-ink: #F3ECDD; --tv-tumma-ink2: #B5AB96; --tv-tumma-line: #7A6F5A; --tv-kulta: #E8A320;
+  --tv-display: "Archivo Variable", "Archivo", sans-serif; --tv-cond: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif;
+  display: flex; align-items: center; gap: 14px; padding: 11px 14px; background: var(--tv-tumma2); border: 1px solid #3A3429; color: var(--tv-tumma-ink); min-width: 0; }
+.tn20 .tv-pt-tx { flex: 1; min-width: 0; }
+.tn20 .tv-pt-h {
+  display: flex; align-items: center; gap: 7px; margin: 0; font-family: var(--tv-display); font-weight: 800;
+  font-variation-settings: "wdth" 88; font-stretch: 88%; font-size: 19px; line-height: 1.1; text-wrap: balance; overflow-wrap: normal; word-break: keep-all;
+}
+.tn20 .tv-pt-h svg { color: var(--tv-kulta); flex: none; }
+.tn20 .tv-pt.on .tv-pt-h { color: var(--tv-kulta); font-weight: 900; font-size: 22px; }
+.tn20 .tv-pt-s { margin: 3px 0 0; font-size: 15px; line-height: 1.3; color: var(--tv-tumma-ink2); }
+.tn20 .tv-pt-wk { display: flex; gap: 5px; flex: none; }
+.tn20 .tv-pt-d { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tn20 .tv-pt-c { width: 22px; height: 22px; border-radius: 999px; border: 2px solid var(--tv-tumma-line); display: grid; place-items: center; color: var(--tv-tumma); font-weight: 900; font-size: 12px; line-height: 1; }
+.tn20 .tv-pt-c.f { background: var(--tv-kulta); border-color: var(--tv-kulta); }
+.tn20 .tv-pt-c.t { border-color: var(--tv-kulta); border-width: 3px; }
+.tn20 .tv-pt-c.f.t { animation: tv-ptpop 600ms var(--ease-emphasized) both; }
+@keyframes tv-ptpop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.tn20 .tv-pt-l { font-family: var(--tv-cond); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--tv-tumma-ink2); }
+.tn20 .tv-pt-l.t { color: var(--tv-tumma-ink); font-weight: 700; }
+/* Mobiili: tiiviimpi (CD 19/15 px ja 22 px:n pallot veivät 390 px:n kannessa 129 px → 96 px, mitattu 9.12.). */
+@media (max-width: 599px) {
+  .tn20 .tv-pt { padding: 9px 12px; gap: 10px; }
+  .tn20 .tv-pt-h { font-size: 17px; }
+  .tn20 .tv-pt.on .tv-pt-h { font-size: 19px; }
+  .tn20 .tv-pt-s { font-size: 14px; margin-top: 2px; }
+  .tn20 .tv-pt-wk { gap: 4px; }
+  .tn20 .tv-pt-c { width: 20px; height: 20px; }
+}
+/* Alle 360 px: viikkorivi tekstin alle, ettei otsikko puristu alle 150 px:n. */
+@media (max-width: 359px) { .tn20 .tv-pt { flex-wrap: wrap; } .tn20 .tv-pt-wk { width: 100%; justify-content: space-between; } }
+@media (min-width: 1024px) {
+  .tn20 .tv-pt { padding: 16px 22px; gap: 28px; }
+  .tn20 .tv-pt-h { font-size: 26px; }
+  .tn20 .tv-pt.on .tv-pt-h { font-size: 30px; }
+  .tn20 .tv-pt-s { font-size: 17px; }
+  .tn20 .tv-pt-wk { gap: 8px; }
+  .tn20 .tv-pt-c { width: 30px; height: 30px; font-size: 15px; }
+}

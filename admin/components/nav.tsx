@@ -16,6 +16,12 @@ export function Nav({ email }: { email?: string | null }) {
             Päivän visa
           </Link>
           <Link
+            href="/kahvitauko"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            Kahvitauko
+          </Link>
+          <Link
             href="/quizzes"
             className="text-sm text-muted-foreground hover:text-foreground"
           >
