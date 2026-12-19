@@ -486,6 +486,21 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /* Kahvitauon jatkovisa (?ohita=<id.id>, 19.12.2026): painokseen lainattu kysymys jätetään pois ennen ensimmäistä
+     vastausta, ettei pelaaja saa samaa kysymystä kahdesti. Sivu on staattinen, joten parametri luetaan selaimessa.
+     Vain tavallinen visa: ei kuvavisaa, viikkovisaa, Päivän visaa eikä kehyspelejä (tallennetut tulokset ovat
+     alkuperäisessä järjestyksessä). Ainakin yksi kysymys jää aina. */
+  useEffect(() => {
+    if (isKuva || vk || quiz.isSankari || quiz.kehys) return;
+    try {
+      const ohita = new Set((new URLSearchParams(window.location.search).get("ohita") ?? "").split(".").filter(Boolean));
+      if (!ohita.size) return;
+      const jaljella = quiz.questions.filter((qq) => !(qq.id && ohita.has(qq.id)));
+      if (jaljella.length && jaljella.length < quiz.questions.length) setQuestions(jaljella);
+    } catch { /* no-op */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /* Viikkovisa, yksi yritys: jos tämän viikon tulos on jo selaimessa,
      palautetaan vastaukset tarkastelua varten ja Aloita vaihtuu omaan
      tulokseen. Avain tulee palvelimelta (vk.avain), joten maanantaina

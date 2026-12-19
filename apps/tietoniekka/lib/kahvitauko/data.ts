@@ -16,6 +16,7 @@ import { KK_JULKAISU, KK_NIMI, KK_SIVU, onJulkaisupaiva } from "@/lib/kelikamera
 import type { Jatkolinkki, Lisapeli, Painos } from "./tyypit";
 
 export const KAHVITAUKO_POLKU = "/kahvitauko";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const painosPolku = (pvm: string) => `${KAHVITAUKO_POLKU}/${pvm}`;
 
 function asiakas(palvelu: boolean): SupabaseClient | null {
@@ -42,13 +43,14 @@ type Rivi = {
   nro: number; paikka: string; juonto: string | null; kysymys: string | null; vaihtoehdot: string[] | null; oikea: number | null;
   selitys: string | null; lahde_nimi: string | null; jatko: { teksti?: string; quiz_id?: string | null; url?: string | null } | null;
   teksti: unknown; kuva: string | null; kuva_alt: string | null; versio: number; peli: PeliJson;
+  quiz_id: string | null; question_id: string | null;
 };
 type PeliJson = {
   muoto?: string; a?: { teksti: string; arvo: string }; b?: { teksti: string; arvo: string }; oikea?: number;
   kohteet?: Array<{ teksti: string; arvo: string; sija: number }>;
 } | null;
 
-const KYSYMYSKENTAT = "nro, paikka, juonto, kysymys, vaihtoehdot, oikea, selitys, lahde_nimi, jatko, teksti, kuva, kuva_alt, versio, peli";
+const KYSYMYSKENTAT = "nro, paikka, juonto, kysymys, vaihtoehdot, oikea, selitys, lahde_nimi, jatko, teksti, kuva, kuva_alt, versio, peli, quiz_id, question_id";
 
 function uutisteksti(t: unknown): Kysymys["teksti"] {
   const o = t as { ingressi?: unknown; kappaleet?: unknown } | null;
@@ -98,8 +100,21 @@ export async function haePainos(pvm: string, esikatselu = false): Promise<Painos
       if (v.status === "published" && (v.slug || v.custom_slug)) visat.set(v.id, visaHref(v));
     }
   }
-  const jatkoHref = (j: Rivi["jatko"]) =>
-    j?.quiz_id ? visat.get(j.quiz_id) ?? null : j?.url && /^\/[^/]/.test(j.url) && !j.url.startsWith(KAHVITAUKO_POLKU) ? j.url : null;
+  /* Lainatut kysymykset (paivan_visa_kysymykset.quiz_id + question_id): jatkovisa saa ?ohita=<id.id>, jolloin
+     GameClient jättää ne pois ennen ensimmäistä kysymystä, eikä pelaaja saa samaa kysymystä kahdesti. */
+  const lainatut = new Map<string, string[]>();
+  for (const x of rivit) {
+    if (!x.quiz_id || !x.question_id || !UUID.test(x.question_id)) continue;
+    lainatut.set(x.quiz_id, [...(lainatut.get(x.quiz_id) ?? []), x.question_id]);
+  }
+  const visaanOhitus = (quizId: string, href: string) => {
+    const ohita = lainatut.get(quizId);
+    return ohita?.length ? `${href}${href.includes("?") ? "&" : "?"}ohita=${ohita.join(".")}` : href;
+  };
+  const jatkoHref = (j: Rivi["jatko"]) => {
+    if (j?.quiz_id) { const h = visat.get(j.quiz_id); return h ? visaanOhitus(j.quiz_id, h) : null; }
+    return j?.url && /^\/[^/]/.test(j.url) && !j.url.startsWith(KAHVITAUKO_POLKU) ? j.url : null;
+  };
 
   const kysymykset: Kysymys[] = [];
   let seitsemas: Seitsemas | null = null;
@@ -201,7 +216,7 @@ export async function lisapelit(tanaan: string): Promise<Lisapeli[]> {
       const p = alyPeli("sanasokkelo");
       out.push({
         id: "alypeli", merkki: `Älypelit · ${n.merkki}`, otsikko: n.otsikko, teksti: n.kysymys,
-        href: alyHref("sanasokkelo", { pv: tanaan, l: "kokoelma:kahvitauko" }), cta: p.cta, kuva: null,
+        href: alyHref("sanasokkelo", { pv: tanaan, l: "kokoelma:kahvitauko", paluu: `kahvitauko-${tanaan}` }), cta: p.cta, kuva: null,
         tila: { tyyppi: "alypassi", peli: "sanasokkelo", paiva: tanaan },
       });
     }

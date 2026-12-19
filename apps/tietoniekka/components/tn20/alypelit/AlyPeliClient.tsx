@@ -41,7 +41,7 @@ export default function AlyPeliClient(p: {
   /** Vaihda aihetta -valinnat (järjestyspelit). */
   aiheet: { avain: string; nimi: string }[];
   /** Lähtökokoelma (kokoelman nosto): paluu ja linkki. */
-  kokoelma: { href: string; nimi: string } | null;
+  kokoelma: { href: string; nimi: string; paluu?: string } | null;
   /** Linkin tehtävää ei löytynyt → päivän tehtävä ja ilmoitus. */
   linkkiVirhe: boolean;
   /** Vapaan pelin tunnisteet (päivän pelien varaus pois); järjestyspeleissä tyhjä. */
@@ -109,7 +109,7 @@ export default function AlyPeliClient(p: {
   }
 
   /* Jatko samassa pelissä: lähde "tulos"; kokoelmasta tultaessa paluu säilyy, jotta Takaisin-linkki pysyy. */
-  const paluu = p.kokoelma?.href.startsWith("/kokoelma/") ? p.kokoelma.href.slice("/kokoelma/".length) : null;
+  const paluu = p.kokoelma?.paluu ?? (p.kokoelma?.href.startsWith("/kokoelma/") ? p.kokoelma.href.slice("/kokoelma/".length) : null);
   const lahde = (h: string) => `${h}${h.includes("?") ? "&" : "?"}l=tulos${paluu ? `&paluu=${encodeURIComponent(paluu)}` : ""}`;
   /* Vapaa peli: pelaamaton tehtävä palvelimen vapaista (varatut päivän tehtävät eivät ole listalla). */
   const vapaa = (lisa: Record<string, string> = {}) =>

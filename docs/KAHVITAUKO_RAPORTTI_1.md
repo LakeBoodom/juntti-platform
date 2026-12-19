@@ -73,9 +73,9 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 
 ## 8. Avoimet asiat
 
-1. **Päivän lainakysymyksen piilotus jatkovisasta** puuttuu. Ilman sitä pelaaja voi saada saman kysymyksen jatkovisassa uudelleen. Korjaus vaatii pienen muutoksen nykyiseen visapelaajaan, ja vanhassa 2.0-haarassa sellainen oli jo tehty.
+1. ~~**Päivän lainakysymyksen piilotus jatkovisasta**~~ tehty 19.12.2026: jatkovisan linkki saa `?ohita=`, ja visapelaaja jättää lainatun kysymyksen pois ennen ensimmäistä vastausta. Kokeiltava esikatselussa oikealla painoksella.
 2. **WebKit-mittaus (Safari)** puuttuu, koska WebKitiä ei voitu ladata tähän ympäristöön. Mittaus tehdään ennen pilottia.
-3. **Älypelien paluulinkki** vie Älypelit-sivulle mutta ei takaisin samaan painokseen.
+3. ~~**Älypelien paluulinkki**~~ tehty 19.12.2026: Sanasokkelo palaa samaan painokseen (`?paluu=kahvitauko-<pvm>`).
 4. **Sääniekka** on vain haarassa `feat/saaniekka-1`, joten sen paikalla on Kelikamera, ja vain kierroksen päivänä.
 5. **Vastausvuodon tarkistus** tunnistaa monisanaisen vastauksen vuodon vain, jos kaikki sen merkitsevät sanat esiintyvät tekstissä. Esimerkiksi "Aamurusko" ei paljasta vastausta "Testiseura Aamurusko". Tämä on herkistettävä ennen automaattivalintaa.
 6. **Oikeat uutislähteet:** käyttöehdot on tarkistettava ennen kuin oikeita lähteitä otetaan käyttöön. Ehdokkaat ovat virallisia kalentereita, STT Infoa ja tulospalveluja; RSS-syötteitä käytetään vain aiheiden löytämiseen.

@@ -122,7 +122,7 @@ Johtopäätös:
 
 Tulosnäkymän "Pelaa seuraavaksi" -kohta ehdottaa aiheen visoja (`jatkovisat()`). Ensin tulevat visat, joissa painokseen lainattua kysymystä ei ole. Visa, josta kysymys on lainattu, tulee viimeiseksi. Pelkkä järjestys ei kuitenkaan riitä, jos aiheesta on vain yksi visa.
 
-**Avoin muutos:** visasivu `/visa/[slug]` on staattisesti esirenderöity eikä lue osoiteparametreja. Jotta lainattu kysymys voidaan ohittaa (`?ohita=<kysymys>`), pelaajakomponenttiin tarvitaan pieni selainpuolen muutos. Sitä ei tehty tässä haarassa, koska se muuttaa tuotannon pelinäkymää.
+**Tehty 19.12.2026** (alla alkuperäinen kuvaus): visasivu `/visa/[slug]` on staattisesti esirenderöity eikä lue osoiteparametreja. Jotta lainattu kysymys voidaan ohittaa (`?ohita=<kysymys>`), pelaajakomponenttiin tarvitaan pieni selainpuolen muutos. Sitä ei tehty tässä haarassa, koska se muuttaa tuotannon pelinäkymää.
 
 ## 5. Faktantarkistus
 

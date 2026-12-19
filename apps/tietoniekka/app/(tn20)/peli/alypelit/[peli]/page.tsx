@@ -67,7 +67,10 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
   const { t, linkkiVirhe } = await valitse(peli, q);
   if (!t) notFound();
   const paluu = yksi(q.paluu);
-  const kokoelma = paluu && KOKOELMAT[paluu] ? { href: `/kokoelma/${paluu}`, nimi: KOKOELMAT[paluu] } : null;
+  /* Kahvitauko (19.12.2026): ?paluu=kahvitauko-<pvm> vie takaisin samaan painokseen. */
+  const kt = paluu?.match(/^kahvitauko(?:-(\d{4}-\d{2}-\d{2}))?$/);
+  const kokoelma = kt ? { href: kt[1] ? `/kahvitauko/${kt[1]}` : "/kahvitauko", nimi: "Kahvitauko", paluu: kt[0] }
+    : paluu && KOKOELMAT[paluu] ? { href: `/kokoelma/${paluu}`, nimi: KOKOELMAT[paluu], paluu } : null;
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
       <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe}
