@@ -16,6 +16,39 @@ export type AineistonLahde = Lahde & {
   tila?: LahteenTila;
 };
 
+/** Yleistietofakta, johon uutiskoukku johtaa (Heikki 19.12.2026: "uutinen on kysymyksen ajankohtainen koukku").
+ *  Esim. uutinen "presidentti vierailee Riihimäellä" → fakta Riihimäestä. Arvo tarkistetaan koodilla (oikea vaihtoehto
+ *  = arvo), ja lähde on Wikipedia/Wikidata tai muu yleistietolähde. Ei uutislähteen tekstiä. */
+export type TaustaFakta = {
+  id: string;
+  /** Mihin kohteeseen fakta liittyy (esim. "Riihimäki"). */
+  aihe: string;
+  /** Väite omin sanoin. */
+  vaite: string;
+  /** Kysymyksen oikea vastaus (lyhyt, esim. "Lasimuseo"). */
+  arvo: string;
+  lahteet: Array<{ nimi: string; url: string }>;
+  /** Lyhyt vahvistava kohta (≤ 300 merkkiä) tarkistajalle. */
+  kohta: string;
+};
+
+/** Oman kysymyspankin julkaistu kysymys, joka liittyy uutisaiheeseen (jo tarkistettu julkaistaessa). */
+export type PankkiKysymys = {
+  question_id: string;
+  quiz_id: string;
+  quiz_nimi: string;
+  kysymys: string;
+  vaihtoehdot: string[];
+  oikea: number;
+  selitys: string | null;
+  /** Haun osuma: miksi kysymys valittiin (aihesana). */
+  osuma: string;
+};
+
+/** Ajankohtaisen kysymyksen tyyppi: koukku (uutinen + yleistietokysymys), uutinen (kysymys itse tapahtumasta) tai
+ *  pankki (uutinen + valmis kysymys omasta pankista). */
+export type KysymysTyyppi = "koukku" | "uutinen" | "pankki";
+
 /** Löydetty uutisaihe. Luokka tulee aineistosta (esim. lähdeadapterin luokittelu); rajaus ei luota pelkkään luokkaan. */
 export type Ehdokas = {
   id: string;
@@ -26,6 +59,12 @@ export type Ehdokas = {
   /** Lyhyt kuvaus omin sanoin (ei artikkelin kopio). */
   kuvaus: string;
   lahteet: AineistonLahde[];
+  /** Yleistietofaktat, joihin uutinen voi johtaa (koukku). */
+  tausta?: TaustaFakta[];
+  /** Aiheeseen liittyvät valmiit kysymykset omasta pankista. */
+  pankki?: PankkiKysymys[];
+  /** Mistä aihe löydettiin (esim. Ylen otsikkosyöte). Vain aiheen tunnistus: tekstiä ei tallenneta eikä anneta mallille. */
+  loydetty?: { lahde: string; url: string } | null;
 };
 
 export type LahdeHaku = { ehdokkaat: Ehdokas[]; hakuja: number };
@@ -39,22 +78,36 @@ export interface LahdeAdapteri {
 
 // ── Malli ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type Kaytto = { syote_tokenit: number; tuotos_tokenit: number; hakuja: number };
+/** Kutsun käyttö. malli = kutsussa käytetty malli (null/puuttuu = Malli.nimi). Kulut raportoidaan mallikohtaisesti. */
+export type Kaytto = { syote_tokenit: number; tuotos_tokenit: number; hakuja: number; malli?: string | null };
 
 export type Generointi = {
   sisalto: Partial<KysymysSisalto>;
+  /** Mallin valinta: tyyppi ja käytetty fakta tai pankkikysymys (deterministinen tarkistus käyttää näitä). */
+  valinta?: { tyyppi: KysymysTyyppi; fakta_id?: string | null; pankki_id?: string | null } | null;
   kansi_muutos: Partial<Kansi> | null;
   kaytto: Kaytto;
 };
 
-export type MallinTarkistus = { ok: boolean; huomiot: string[]; kaytto: Kaytto };
+/** Mallitarkistus antaa kaksi erillistä arviota: ajankohtainen väite (juonto uutislähteitä vasten) ja itse
+ *  tietovisakysymys (faktaa, pankkikysymystä tai uutislähdettä vasten). ok = molemmat kunnossa. */
+export type MallinTarkistus = {
+  ok: boolean;
+  huomiot: string[];
+  kaytto: Kaytto;
+  ajankohtainen?: { ok: boolean; huomiot: string[] };
+  kysymys?: { ok: boolean; huomiot: string[] };
+};
 
 /** Malli tuottaa ehdotuksen (generointi) ja arvioi sen erikseen (mallitarkistus). Kumpikin on oma kutsunsa. */
 export interface Malli {
   /** Kantaan kirjattava mallin nimi; null = ei maksullisia kutsuja (tallennettu vastaus). */
   nimi: string | null;
+  /** Generoinnin ja tarkistuksen mallit, jos eri (oletus: nimi). Käytetään kulukaton ennakkoarvioon. */
+  generointiMalli?: string | null;
+  tarkistusMalli?: string | null;
   generoi(e: Ehdokas, konteksti: GenerointiKonteksti, signal: AbortSignal): Promise<Generointi>;
-  tarkista(e: Ehdokas, sisalto: Partial<KysymysSisalto>, signal: AbortSignal): Promise<MallinTarkistus>;
+  tarkista(e: Ehdokas, sisalto: Partial<KysymysSisalto>, signal: AbortSignal, valinta?: Generointi["valinta"]): Promise<MallinTarkistus>;
 }
 
 export type GenerointiKonteksti = { pvm: string; kansi: Kansi | null; alkuperainen: KysymysSisalto | null };

@@ -5,10 +5,12 @@
 //  * verkkohaku, mallivirhe, kulukatto tai kuvan puute ei koskaan koske päivän riveihin, joten varapainos (ennakkoon
 //    hyväksytty päivä) ilmestyy aina; ajo päättyy siististi ja virhe kirjataan ajoriville.
 import { helsinginKello, helsinginPvm, siirraPvm } from "../aika";
-import { HINNASTO, KATTO, hinta } from "../kulut";
+import { HINNASTO, KATTO, hinta, kokonaishinta } from "../kulut";
 import type { AjonTila, KysymysSisalto, Yhdistelma } from "../tyypit";
 import { rajauksenSyy } from "./rajaus";
-import { pisteet, taydennaSisalto, tarkistaEhdotus } from "./tarkistus";
+import { kannenViittausVirhe, pisteet, sovellaValinta, taydennaSisalto, tarkistaEhdotus } from "./tarkistus";
+import { ARVIO_GENEROINTI, ARVIO_TARKISTUS } from "./malli";
+import { muodostaKysymys, tarkistaOhjelmallinen, type OhjelmaData } from "./ohjelmalliset";
 import {
   JARJESTELMAKELLO, MalliVirhe, SamanaikainenAjo,
   type AineistonLahde, type Ehdokas, type Kaytto, type Kello, type LahdeAdapteri, type Malli, type Varasto,
@@ -24,7 +26,12 @@ export type Katto = { -readonly [K in keyof typeof KATTO]: (typeof KATTO)[K] ext
 /** Yläraja-arvio yhdestä mallikutsusta ennen sen tekemistä (kulukatto tarkistetaan ennen kutsua, ei vasta jälkeen).
  *  Tuotos = mallikutsun max_tokens (malli.ts), syöte = ohje + yksi ehdokas reilulla varalla. Yläraja pitää katon
  *  todellisena: toteutunut kulu ei voi ylittää kattoa yhden yllättävän kalliin kutsun verran. */
-export const ARVIO_KUTSU: Kaytto = { syote_tokenit: 8_000, tuotos_tokenit: 2_000, hakuja: 0 };
+export const ARVIO_KUTSU: Kaytto = ARVIO_TARKISTUS;
+void ARVIO_GENEROINTI;
+
+/** Ohjelmallisen kysymyksen pisteet (deterministinen, ilman tekoälyä). Sama kuin parannuskynnys: kilpailee
+ *  tasavahvana alkuperäisen kanssa, mutta tuore ja kahdesti vahvistettu uutiskoukku menee edelle. */
+export const OHJELMALLISEN_PISTEET = 70;
 
 export type UutisajonAsetukset = {
   pvm: string;
@@ -36,6 +43,8 @@ export type UutisajonAsetukset = {
   pilotinAlku?: string;
   /** Tallennetun aineiston osalta: kuinka monta hakua elävä ajo olisi tehnyt (kustannusarvio ajoriville). */
   hakujaElavana?: number;
+  /** Ohjelmalliset kysymykset (sää, tulos) paikoille 1–2: ei mallikutsuja, oma deterministinen tarkistus. */
+  ohjelmalliset?: Array<{ nro: 1 | 2; data: OhjelmaData; haettu: string }>;
 };
 
 export type AjonTulos = {
@@ -48,7 +57,8 @@ export type AjonTulos = {
   hinta_usd: number | null;
 };
 
-type Mittari = { kutsuja: number; syote_tokenit: number; tuotos_tokenit: number; hakuja: number };
+type MallinMittari = { kutsuja: number; syote_tokenit: number; tuotos_tokenit: number };
+type Mittari = { kutsuja: number; syote_tokenit: number; tuotos_tokenit: number; hakuja: number; mallit: Record<string, MallinMittari> };
 
 const virheteksti = (e: unknown) => (e instanceof Error ? e.message : String(e)).slice(0, 500);
 
@@ -57,16 +67,26 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
   const kello = a.kello ?? JARJESTELMAKELLO;
   const katto: Katto = { ...KATTO, ...a.katto };
   const alku = kello.nyt();
-  const m: Mittari = { kutsuja: 0, syote_tokenit: 0, tuotos_tokenit: 0, hakuja: 0 };
+  const m: Mittari = { kutsuja: 0, syote_tokenit: 0, tuotos_tokenit: 0, hakuja: 0, mallit: {} };
   const tiedot: Record<string, unknown> = { lahde: lahde.nimi, ohitetut: [] as unknown[] };
   let ehdotuksia = 0, kelvollisia = 0, valittu: Yhdistelma | null = null;
 
-  const hintaNyt = (lisa?: Kaytto) => hinta({
-    malli: malli.nimi,
-    syote_tokenit: m.syote_tokenit + (lisa?.syote_tokenit ?? 0),
-    tuotos_tokenit: m.tuotos_tokenit + (lisa?.tuotos_tokenit ?? 0),
-    hakuja: m.hakuja + (lisa?.hakuja ?? 0),
-  });
+  // Kulut mallikohtaisesti: kutsun Kaytto.malli (puuttuu = malli.nimi). Malliton (null) tallennettu vastaus = 0 $.
+  const mallinNimi = (k?: Kaytto) => (k?.malli !== undefined ? k.malli : malli.nimi) ?? null;
+  const hintaNyt = (lisa?: Kaytto): number | null => {
+    const kaikki: Record<string, MallinMittari> = JSON.parse(JSON.stringify(m.mallit));
+    const n = lisa ? mallinNimi(lisa) : null;
+    if (lisa && n && (lisa.syote_tokenit || lisa.tuotos_tokenit)) {
+      const x = (kaikki[n] ??= { kutsuja: 0, syote_tokenit: 0, tuotos_tokenit: 0 });
+      x.syote_tokenit += lisa.syote_tokenit; x.tuotos_tokenit += lisa.tuotos_tokenit;
+    }
+    const tokenit = kokonaishinta(kaikki);
+    const haut = hinta({ malli: HINNASTO.malli, syote_tokenit: 0, tuotos_tokenit: 0, hakuja: m.hakuja + (lisa?.hakuja ?? 0) });
+    return tokenit == null || haut == null ? null : Math.round((tokenit + haut) * 10000) / 10000;
+  };
+  const mallikulut = () => Object.fromEntries(Object.entries(m.mallit).map(([n, k]) => [n, {
+    ...k, hinta_usd: hinta({ malli: n, syote_tokenit: k.syote_tokenit, tuotos_tokenit: k.tuotos_tokenit, hakuja: 0 }),
+  }]));
 
   // ── 1. Ajorivi. Kannan uniikki indeksi estää kaksi samanaikaista ajoa samalle päivälle. ───────────────────────────
   let ajoId: string;
@@ -87,8 +107,10 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
     if (lahde.aineisto === "tallennettu") {
       // Tallennettu ajo ei maksa mitään; arvio kertoo, mitä sama ajo olisi maksanut elävänä.
       tiedot.arvio_elavana_usd = hinta({ malli: HINNASTO.malli, syote_tokenit: m.syote_tokenit, tuotos_tokenit: m.tuotos_tokenit, hakuja: a.hakujaElavana ?? 0 });
+      if (!m.syote_tokenit && !m.tuotos_tokenit && !(a.hakujaElavana ?? 0)) tiedot.arvio_elavana_usd = 0;
       tiedot.arvio_hintatieto_pvm = HINNASTO.pvm;
     }
+    tiedot.mallit = mallikulut();
     const loppu = kello.nyt();
     await varasto.paataAjo(ajoId, {
       tila, paattyi: loppu.toISOString(), kesto_ms: Math.max(0, loppu.getTime() - alku.getTime()),
@@ -152,7 +174,7 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
 
     // ── 4. Mallikutsu: kytkin ja kulukatto ennen jokaista kutsua, aikakatkaisu ja rajatut uusinnat ───────────────────
     type Kutsu<T> = { ok: true; arvo: T } | { ok: false; virhe: string } | { ok: false; keskeyta: Exclude<AjonTila, "kaynnissa">; virhe: string };
-    const mallikutsu = async <T extends { kaytto: Kaytto }>(f: (s: AbortSignal) => Promise<T>): Promise<Kutsu<T>> => {
+    const mallikutsu = async <T extends { kaytto: Kaytto }>(f: (s: AbortSignal) => Promise<T>, arvio: Kaytto): Promise<Kutsu<T>> => {
       let viimeisin = "";
       for (let yritys = 0; yritys <= katto.uusintoja; yritys++) {
         if (!(await varasto.kytkin("uutisajo"))) {
@@ -163,7 +185,7 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
           await varasto.lisaaTapahtuma(pvm, "pysaytys", "Uutisajo pysähtyi mallikutsujen enimmäismäärään");
           return { ok: false, keskeyta: "kulukatto", virhe: `Mallikutsuja ${m.kutsuja}, enintään ${katto.kutsujaAjossa}` };
         }
-        const ylitys = malli.nimi ? kattoYlittyy(ARVIO_KUTSU) : null;
+        const ylitys = arvio.malli ? kattoYlittyy(arvio) : null;
         if (ylitys) {
           await varasto.lisaaTapahtuma(pvm, "pysaytys", `Uutisajo pysähtyi kulukattoon: ${ylitys}`);
           return { ok: false, keskeyta: "kulukatto", virhe: ylitys };
@@ -179,6 +201,11 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
           m.syote_tokenit += arvo.kaytto.syote_tokenit;
           m.tuotos_tokenit += arvo.kaytto.tuotos_tokenit;
           m.hakuja += arvo.kaytto.hakuja;
+          const n = mallinNimi(arvo.kaytto);
+          if (n) {
+            const x = (m.mallit[n] ??= { kutsuja: 0, syote_tokenit: 0, tuotos_tokenit: 0 });
+            x.kutsuja++; x.syote_tokenit += arvo.kaytto.syote_tokenit; x.tuotos_tokenit += arvo.kaytto.tuotos_tokenit;
+          }
           return { ok: true, arvo };
         } catch (e) {
           viimeisin = virheteksti(e);
@@ -221,7 +248,10 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
       }
       generoitu[e.nro] = (generoitu[e.nro] ?? 0) + 1;
 
-      const gen = await mallikutsu((s) => malli.generoi(e, { pvm, kansi: paiva.kansi, alkuperainen: alkuperaiset.get(e.nro) ?? null }, s));
+      const gen = await mallikutsu(
+        (s) => malli.generoi(e, { pvm, kansi: paiva.kansi, alkuperainen: alkuperaiset.get(e.nro) ?? null }, s),
+        { ...ARVIO_GENEROINTI, malli: malli.generointiMalli ?? malli.nimi },
+      );
       if (!gen.ok) {
         if ("keskeyta" in gen) return await lopeta(gen.keskeyta, gen.virhe);
         mallivirheita++;
@@ -229,19 +259,26 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
         continue;
       }
       generointeja++;
-      const sisalto = taydennaSisalto(e.nro, gen.arvo.sisalto);
-      const t = tarkistaEhdotus({ pvm, ehdokas: e, sisalto, kansi_muutos: gen.arvo.kansi_muutos, edelliset });
-      const tarkistukset: Record<string, unknown> = { ...t.tiedot, otsikko: e.otsikko, luokka: e.luokka };
-      let hylkays = t.virheet.length ? t.virheet.map((x) => x.teksti).join("; ") : null;
+      const valinta = gen.arvo.valinta ?? null;
+      const sov = sovellaValinta(e, taydennaSisalto(e.nro, gen.arvo.sisalto), valinta);
+      const sisalto = sov.sisalto;
+      const t = tarkistaEhdotus({ pvm, ehdokas: e, sisalto, kansi_muutos: gen.arvo.kansi_muutos, edelliset, valinta, ennakkoTanaan: v.ennakkoTanaan });
+      if (v.ennakkoTanaan) t.tiedot.ennakko_tanaan = true;
+      const tarkistukset: Record<string, unknown> = { ...t.tiedot, otsikko: e.otsikko, luokka: e.luokka, loydetty: e.loydetty ?? null };
+      const kansiVirhe = kannenViittausVirhe(paiva.kansi, e.nro, gen.arvo.kansi_muutos);
+      const virheet = [...sov.virheet, ...t.virheet, ...(kansiVirhe ? [{ taso: "virhe" as const, koodi: "kansi", teksti: kansiVirhe }] : [])];
+      let hylkays = virheet.length ? virheet.map((x) => x.teksti).join("; ") : null;
       if (!hylkays) {
         // Mallitarkistus on oma kutsunsa, eri ohjeella kuin generointi.
-        const mt = await mallikutsu((s) => malli.tarkista(e, sisalto, s));
+        const mt = await mallikutsu((s) => malli.tarkista(e, sisalto, s, valinta), { ...ARVIO_TARKISTUS, malli: malli.tarkistusMalli ?? malli.nimi });
         if (!mt.ok) {
           if ("keskeyta" in mt) return await lopeta(mt.keskeyta, mt.virhe);
           mallivirheita++;
           hylkays = `Mallitarkistus epäonnistui: ${mt.virhe}`;
         } else {
           tarkistukset.malli = mt.arvo.huomiot;
+          if (mt.arvo.ajankohtainen) tarkistukset.malli_ajankohtainen = mt.arvo.ajankohtainen;
+          if (mt.arvo.kysymys) tarkistukset.malli_kysymys = mt.arvo.kysymys;
           if (!mt.arvo.ok) hylkays = `Mallitarkistus: ${mt.arvo.huomiot.join("; ") || "hylätty"}`;
         }
       }
@@ -252,6 +289,25 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
         lahteet: e.lahteet, riippumattomia: v.riippumattomia, tarkistukset, hylkays, yhdistelma: null, pisteet: p,
       });
       if (!hylkays) { kelvollisia++; tarkistusMap.set(id, tarkistukset); kandidaatit[e.nro].push({ id, sisalto, kansi_muutos: gen.arvo.kansi_muutos, pisteet: p }); }
+    }
+
+    // ── 5b. Ohjelmalliset kysymykset (sää, tulos): ei mallikutsuja, deterministinen tarkistus samasta datasta ─────────
+    for (const o of a.ohjelmalliset ?? []) {
+      if (lukitut.includes(o.nro)) { (tiedot.ohitetut as unknown[]).push({ ohjelmallinen: o.data.tyyppi, nro: o.nro, syy: "Kohta on lukittu" }); continue; }
+      const r = muodostaKysymys(o.data, pvm, o.nro, o.haettu);
+      if (!r.ok) { (tiedot.ohitetut as unknown[]).push({ ohjelmallinen: o.data.tyyppi, nro: o.nro, syy: r.virhe }); continue; }
+      const h = tarkistaOhjelmallinen(o.data, pvm, r.sisalto, o.haettu).filter((x) => x.taso === "virhe");
+      const kansiVirhe = kannenViittausVirhe(paiva.kansi, o.nro, null);
+      if (kansiVirhe) h.push({ taso: "virhe", koodi: "kansi", teksti: kansiVirhe });
+      const hylkays = h.length ? h.map((x) => x.teksti).join("; ") : null;
+      const lahteet = r.lahteet as AineistonLahde[];
+      ehdotuksia++;
+      const id = await varasto.lisaaEhdotus({
+        ajo_id: ajoId, pvm, nro: o.nro, tila: hylkays ? "hylatty" : "ehdotus", sisalto: r.sisalto, kansi_muutos: null,
+        lahteet, riippumattomia: riippumattomat(lahteet), tarkistukset: { tyyppi: "ohjelmallinen", data: o.data.tyyppi, virheet: h.map((x) => x.teksti) },
+        hylkays, yhdistelma: null, pisteet: OHJELMALLISEN_PISTEET,
+      });
+      if (!hylkays) { kelvollisia++; tarkistusMap.set(id, { tyyppi: "ohjelmallinen", data: o.data.tyyppi }); kandidaatit[o.nro].push({ id, sisalto: r.sisalto, kansi_muutos: null, pisteet: OHJELMALLISEN_PISTEET }); }
     }
 
     // ── 6. Yhdistelmävalinta (alkuperäinen, vaihto 1, vaihto 2, molemmat) ────────────────────────────────────────────

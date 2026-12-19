@@ -22,7 +22,12 @@ export function sulkuhetki(pvm: string): Date {
   return new Date(arvaus.getTime() - siirtyma * 3600_000);
 }
 
-export type Vahvistus = { riippumattomia: number; syy: string | null };
+/** ennakkoTanaan = väite koskee tämän päivän ennalta ilmoitettua tapahtumaa ("presidentti vierailee tänään …"). Juonnon
+ *  pitää silloin puhua suunnitelmasta (preesens/futuuri), ei toteutuneesta; mallitarkistus saa tämän tiedon. */
+export type Vahvistus = { riippumattomia: number; syy: string | null; ennakkoTanaan?: boolean };
+
+/** Helsingin kalenteripäivä ISO-ajasta. */
+const helsinginPaiva = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Helsinki" }).format(new Date(iso));
 
 /** Vahvistuksen tulos: syy = null, jos ehdokas kelpaa generointiin. */
 export function vahvista(e: Ehdokas, pvm: string): Vahvistus {
@@ -43,15 +48,19 @@ export function vahvista(e: Ehdokas, pvm: string): Vahvistus {
   if (!ajat.length) return hylkaa("Tapahtuma-aika puuttuu");
   const paivat = new Set(ajat.map((x) => new Date(x).toISOString().slice(0, 10)));
   if (paivat.size > 1) return hylkaa("Lähteet ovat ristiriidassa tapahtuman ajasta");
-  // Ennakko ei todista toteutumista (esim. tiedote ohjelmasta ei yksin todista esiintymistä).
-  if (!l.some((x) => x.tila !== "ennakko")) return hylkaa("Vain ennakkotieto: tapahtuman toteutumista ei ole vahvistettu");
+  // Ennakko ei todista toteutumista (esim. tiedote ohjelmasta ei yksin todista esiintymistä). Poikkeus: tämän päivän
+  // ennalta ilmoitettu tapahtuma kahdesta riippumattomasta virallisesta ennakkotiedotteesta (Heikki 19.12.2026:
+  // "jos presidentti vierailee tänään Riihimäellä"). Silloin väite on suunnitelma, ei toteutunut tapahtuma.
+  const vainEnnakko = !l.some((x) => x.tila !== "ennakko");
+  const ennakkoTanaan = vainEnnakko && ajat.every((x) => helsinginPaiva(x) === pvm);
+  if (vainEnnakko && !ennakkoTanaan) return hylkaa("Vain ennakkotieto: tapahtuman toteutumista ei ole vahvistettu");
   const sulku = sulkuhetki(pvm).getTime();
-  if (ajat.some((x) => new Date(x).getTime() > sulku)) return hylkaa("Tapahtuma ei ole toteutunut ennen aineiston sulkua");
+  if (!ennakkoTanaan && ajat.some((x) => new Date(x).getTime() > sulku)) return hylkaa("Tapahtuma ei ole toteutunut ennen aineiston sulkua");
   if (n < 2) return hylkaa(l.length > 1 ? "Vain yksi riippumaton lähde (sama tiedote useassa osoitteessa)" : "Vain yksi lähde");
-  const ensisijaiset = l.filter((x) => x.ensisijainen && x.tila !== "ennakko");
+  const ensisijaiset = l.filter((x) => x.ensisijainen && (ennakkoTanaan || x.tila !== "ennakko"));
   if (!ensisijaiset.length) return hylkaa("Ensisijainen lähde puuttuu (virallinen kalenteri, järjestäjä tai tulospalvelu)");
   // Vahvistava kohta pitää olla tallennettuna, mutta lyhyenä (ei artikkelin kopio).
   if (l.some((x) => !x.kohta?.trim())) return hylkaa("Lähteeltä puuttuu vahvistava kohta");
   if (l.some((x) => x.kohta.length > 300)) return hylkaa("Vahvistava kohta on liian pitkä (enintään 300 merkkiä, ei artikkelin kopiota)");
-  return { riippumattomia: n, syy: null };
+  return { riippumattomia: n, syy: null, ...(ennakkoTanaan ? { ennakkoTanaan: true } : {}) };
 }

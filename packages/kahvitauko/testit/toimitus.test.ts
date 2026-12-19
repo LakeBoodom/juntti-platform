@@ -179,8 +179,10 @@ test("vastausvuoto eri aloitusjärjestyksessä: vaihto hylätään vain, kun koh
   a.mallivastaukset["testi-e2-joulutori"].sisalto!.selitys = "Avajaisissa lauloi Testikuoro Kanerva, ja juontaja muisteli Matti Nykästä.";
   // Ilman kohdistusta kysymys 1 pelataan aina ensin: kysymyksen 2 selitys ei vuoda.
   assert.equal((await aja(varasto(), a)).valittu, "vaihto2");
-  // Kohdistus nauha → 2 sallii aloituksen kysymyksestä 2: selitys näkyy ennen kysymystä 1.
-  const kansi = { ...paiva(PVM).kansi!, kohdistus: { versio: 1 as const, paajuttu: 3 as const, nauha: 2 as const, laatat: [4, 5] as [4, 5] } };
+  // Kohdistus pääjuttu → 2 sallii aloituksen kysymyksestä 2: selitys näkyy ennen kysymystä 1. (Kansi nostaa paikan 2,
+  // joten vaihdon pitää päivittää pääjuttu: kannenViittausVirhe.)
+  const kansi = { ...paiva(PVM).kansi!, kohdistus: { versio: 1 as const, paajuttu: 2 as const, nauha: 3 as const, laatat: [4, 5] as [4, 5] } };
+  a.mallivastaukset["testi-e2-joulutori"].kansi_muutos = { paajuttu: { ...kansi.paajuttu, karki: "Testikaupungin joulutori on auki" } };
   const v = varasto({ kansi });
   const r = await aja(v, a);
   assert.equal(r.valittu, "alkuperainen");
@@ -333,7 +335,10 @@ test("epäonnistunut uutisajo (verkkohaku katkeaa): ajo epaonnistui, päivän pe
 
 test("AnthropicMalli on lukittu: ilman maksullisen ajon hyväksyntää mallia ei kutsuta", async () => {
   const m = new AnthropicMalli({ apiKey: "ei-oikea", maksullinenAjoHyvaksytty: false });
-  assert.equal(m.nimi, "claude-sonnet-4-6");
+  // Heikki 19.12.2026 (3b): Haiku generoi, Sonnet tarkistaa erikseen.
+  assert.equal(m.generointiMalli, "claude-haiku-5-5");
+  assert.equal(m.tarkistusMalli, "claude-sonnet-4-6");
+  assert.equal(m.nimi, "claude-haiku-5-5+claude-sonnet-4-6");
   const e = perus().ehdokkaat[0] as Ehdokas;
   await assert.rejects(m.generoi(e, { pvm: PVM, kansi: null, alkuperainen: null }, new AbortController().signal),
     (x: unknown) => x instanceof MalliVirhe && x.koodi === "lukittu");

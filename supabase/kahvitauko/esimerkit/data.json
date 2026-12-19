@@ -1,0 +1,3319 @@
+{
+"kuvaus": "Esimerkkipainosten rakenteinen data. Sää: Ilmatieteen laitoksen avoin data (CC BY 4.0), vuorokauden alin lämpötila asemittain. Syntyneet: Wikidata (CC0) ja suomenkielisen Wikipedian päiväsivu; tunnettuus = Wikidatan kieliversioiden määrä. Haettu 19.12.2026.",
+"saa": {
+"2026-12-08": [
+{
+"asema": "Porvoo Kilpilahti satama",
+"paikkakunta": "Porvoo",
+"arvo": 0.2
+},
+{
+"asema": "Maarianhamina lentoasema",
+"paikkakunta": "Jomala",
+"arvo": 2.4
+},
+{
+"asema": "Parainen Utö",
+"paikkakunta": "Parainen",
+"arvo": 1.0
+},
+{
+"asema": "Lemland Nyhamn",
+"paikkakunta": "Lemland",
+"arvo": 3.1
+},
+{
+"asema": "Jomala Jomalaby",
+"paikkakunta": "Jomala",
+"arvo": 2.2
+},
+{
+"asema": "Hammarland Märket",
+"paikkakunta": "Eckerö",
+"arvo": 3.0
+},
+{
+"asema": "Parainen Fagerholm",
+"paikkakunta": "Parainen",
+"arvo": 1.1
+},
+{
+"asema": "Kumlinge kirkonkylä",
+"paikkakunta": "Kumlinge",
+"arvo": 2.2
+},
+{
+"asema": "Hanko Russarö",
+"paikkakunta": "Hanko",
+"arvo": 2.3
+},
+{
+"asema": "Kaarina Yltöinen",
+"paikkakunta": "Kaarina",
+"arvo": -0.5
+},
+{
+"asema": "Kemiönsaari Vänö",
+"paikkakunta": "Kemiönsaari",
+"arvo": 1.5
+},
+{
+"asema": "Hanko Tulliniemi",
+"paikkakunta": "Hanko",
+"arvo": 2.2
+},
+{
+"asema": "Turku Rajakari",
+"paikkakunta": "Turku",
+"arvo": 2.1
+},
+{
+"asema": "Turku Artukainen",
+"paikkakunta": "Turku",
+"arvo": 1.0
+},
+{
+"asema": "Hanko Tvärminne",
+"paikkakunta": "Hanko",
+"arvo": 1.2
+},
+{
+"asema": "Salo Kärkkä",
+"paikkakunta": "Salo",
+"arvo": -0.9
+},
+{
+"asema": "Salo Kiikala lentokenttä",
+"paikkakunta": "Salo",
+"arvo": -1.3
+},
+{
+"asema": "Helsinki-Vantaa lentoasema",
+"paikkakunta": "Vantaa",
+"arvo": -0.9
+},
+{
+"asema": "Inkoo Bågaskär",
+"paikkakunta": "Inkoo",
+"arvo": 0.5
+},
+{
+"asema": "Helsinki Kaisaniemi",
+"paikkakunta": "Helsinki",
+"arvo": 0.0
+},
+{
+"asema": "Lohja Porla",
+"paikkakunta": "Lohja",
+"arvo": 0.3
+},
+{
+"asema": "Vihti Maasoja",
+"paikkakunta": "Vihti",
+"arvo": -1.0
+},
+{
+"asema": "Helsinki Harmaja",
+"paikkakunta": "Helsinki",
+"arvo": 0.8
+},
+{
+"asema": "Kirkkonummi Mäkiluoto",
+"paikkakunta": "Kirkkonummi",
+"arvo": 1.4
+},
+{
+"asema": "Helsinki Kumpula",
+"paikkakunta": "Helsinki",
+"arvo": -0.6
+},
+{
+"asema": "Porvoo Kalbådagrund",
+"paikkakunta": "Porvoo",
+"arvo": 0.7
+},
+{
+"asema": "Porvoo Emäsalo",
+"paikkakunta": "Porvoo",
+"arvo": 0.1
+},
+{
+"asema": "Porvoo Harabacka",
+"paikkakunta": "Porvoo",
+"arvo": -0.5
+},
+{
+"asema": "Kotka Rankki",
+"paikkakunta": "Kotka",
+"arvo": 0.1
+},
+{
+"asema": "Loviisa Orrengrund",
+"paikkakunta": "Loviisa",
+"arvo": 1.0
+},
+{
+"asema": "Kotka Haapasaari",
+"paikkakunta": "Kotka",
+"arvo": 1.0
+},
+{
+"asema": "Pori lentoasema",
+"paikkakunta": "Pori",
+"arvo": 0.8
+},
+{
+"asema": "Kustavi Isokari",
+"paikkakunta": "Kustavi",
+"arvo": 2.3
+},
+{
+"asema": "Rauma Kylmäpihlaja",
+"paikkakunta": "Rauma",
+"arvo": 2.6
+},
+{
+"asema": "Turku lentoasema",
+"paikkakunta": "Turku",
+"arvo": -0.1
+},
+{
+"asema": "Kokemäki Tulkkila",
+"paikkakunta": "Kokemäki",
+"arvo": 0.0
+},
+{
+"asema": "Jokioinen Ilmala",
+"paikkakunta": "Jokioinen",
+"arvo": -1.3
+},
+{
+"asema": "Tampere-Pirkkala lentoasema",
+"paikkakunta": "Pirkkala",
+"arvo": -1.9
+},
+{
+"asema": "Tampere Härmälä",
+"paikkakunta": "Tampere",
+"arvo": -1.3
+},
+{
+"asema": "Hyvinkää Hyvinkäänkylä",
+"paikkakunta": "Hyvinkää",
+"arvo": -1.1
+},
+{
+"asema": "Nurmijärvi Röykkä",
+"paikkakunta": "Nurmijärvi",
+"arvo": -1.5
+},
+{
+"asema": "Hämeenlinna Katinen",
+"paikkakunta": "Hämeenlinna",
+"arvo": -1.3
+},
+{
+"asema": "Hattula Lepaa",
+"paikkakunta": "Hattula",
+"arvo": -1.0
+},
+{
+"asema": "Hämeenlinna Lammi Pappila",
+"paikkakunta": "Hämeenlinna",
+"arvo": -1.4
+},
+{
+"asema": "Utti lentoasema",
+"paikkakunta": "Kouvola",
+"arvo": -0.6
+},
+{
+"asema": "Kouvola Anjala",
+"paikkakunta": "Kouvola",
+"arvo": -1.0
+},
+{
+"asema": "Heinola Asemantaus",
+"paikkakunta": "Heinola",
+"arvo": -0.6
+},
+{
+"asema": "Virolahti Koivuniemi",
+"paikkakunta": "Virolahti",
+"arvo": -0.9
+},
+{
+"asema": "Lappeenranta lentoasema",
+"paikkakunta": "Lappeenranta",
+"arvo": -0.7
+},
+{
+"asema": "Lappeenranta Konnunsuo",
+"paikkakunta": "Lappeenranta",
+"arvo": -0.5
+},
+{
+"asema": "Lappeenranta Hiekkapakka",
+"paikkakunta": "Lappeenranta",
+"arvo": 0.0
+},
+{
+"asema": "Parikkala Koitsanlahti",
+"paikkakunta": "Parikkala",
+"arvo": -1.2
+},
+{
+"asema": "Kaskinen Sälgrund",
+"paikkakunta": "Kaskinen",
+"arvo": 1.4
+},
+{
+"asema": "Pori Tahkoluoto satama",
+"paikkakunta": "Pori",
+"arvo": 2.3
+},
+{
+"asema": "Karvia Alkkia",
+"paikkakunta": "Karvia",
+"arvo": -2.8
+},
+{
+"asema": "Kauhajoki Kuja-Kokko",
+"paikkakunta": "Kauhajoki",
+"arvo": -1.9
+},
+{
+"asema": "Kankaanpää Niinisalo lentokenttä",
+"paikkakunta": "Kankaanpää",
+"arvo": -2.1
+},
+{
+"asema": "Virrat Äijänneva",
+"paikkakunta": "Virrat",
+"arvo": -2.3
+},
+{
+"asema": "Tampere Siilinkari",
+"paikkakunta": "Tampere",
+"arvo": -0.8
+},
+{
+"asema": "Halli lentoasema",
+"paikkakunta": "Jämsä",
+"arvo": -2.4
+},
+{
+"asema": "Juupajoki Hyytiälä",
+"paikkakunta": "Juupajoki",
+"arvo": -1.9
+},
+{
+"asema": "Luhanka Judinsalo",
+"paikkakunta": "Luhanka",
+"arvo": -0.4
+},
+{
+"asema": "Joutsa Savenaho",
+"paikkakunta": "Joutsa",
+"arvo": -1.3
+},
+{
+"asema": "Juva Partala",
+"paikkakunta": "Juva",
+"arvo": -0.8
+},
+{
+"asema": "Varkaus Kosulanniemi",
+"paikkakunta": "Varkaus",
+"arvo": -0.6
+},
+{
+"asema": "Savonlinna lentoasema",
+"paikkakunta": "Savonlinna",
+"arvo": -0.7
+},
+{
+"asema": "Rantasalmi Rukkasluoto",
+"paikkakunta": "Rantasalmi",
+"arvo": -0.3
+},
+{
+"asema": "Savonlinna Punkaharju Laukansaari",
+"paikkakunta": "Savonlinna",
+"arvo": -0.9
+},
+{
+"asema": "Tohmajärvi Kemie",
+"paikkakunta": "Tohmajärvi",
+"arvo": -1.8
+},
+{
+"asema": "Vaasa lentoasema",
+"paikkakunta": "Vaasa",
+"arvo": 0.0
+},
+{
+"asema": "Mustasaari Valassaaret",
+"paikkakunta": "Mustasaari",
+"arvo": 1.3
+},
+{
+"asema": "Korsnäs Bredskäret",
+"paikkakunta": "Korsnäs",
+"arvo": 1.4
+},
+{
+"asema": "Maalahti Strömmingsbådan",
+"paikkakunta": "Maalahti",
+"arvo": 2.1
+},
+{
+"asema": "Vaasa Klemettilä",
+"paikkakunta": "Vaasa",
+"arvo": 0.5
+},
+{
+"asema": "Seinäjoki Pelmaa",
+"paikkakunta": "Seinäjoki",
+"arvo": -1.7
+},
+{
+"asema": "Kauhava lentokenttä",
+"paikkakunta": "Kauhava",
+"arvo": -1.5
+},
+{
+"asema": "Ähtäri Inha",
+"paikkakunta": "Ähtäri",
+"arvo": -2.3
+},
+{
+"asema": "Halsua Purola",
+"paikkakunta": "Halsua",
+"arvo": -3.1
+},
+{
+"asema": "Alajärvi Möksy",
+"paikkakunta": "Alajärvi",
+"arvo": -2.8
+},
+{
+"asema": "Multia Karhila",
+"paikkakunta": "Multia",
+"arvo": -2.4
+},
+{
+"asema": "Viitasaari Haapaniemi",
+"paikkakunta": "Viitasaari",
+"arvo": -1.4
+},
+{
+"asema": "Vesanto kirkonkylä",
+"paikkakunta": "Vesanto",
+"arvo": -1.6
+},
+{
+"asema": "Kuopio lentoasema",
+"paikkakunta": "Siilinjärvi",
+"arvo": -1.1
+},
+{
+"asema": "Kuopio Maaninka",
+"paikkakunta": "Kuopio",
+"arvo": -1.1
+},
+{
+"asema": "Kuopio Ritoniemi",
+"paikkakunta": "Kuopio",
+"arvo": -0.7
+},
+{
+"asema": "Kuopio Savilahti",
+"paikkakunta": "Kuopio",
+"arvo": -0.9
+},
+{
+"asema": "Rautavaara Ylä-Luosta",
+"paikkakunta": "Rautavaara",
+"arvo": -2.3
+},
+{
+"asema": "Joensuu lentoasema",
+"paikkakunta": "Liperi",
+"arvo": -1.2
+},
+{
+"asema": "Juuka Niemelä",
+"paikkakunta": "Juuka",
+"arvo": -1.4
+},
+{
+"asema": "Liperi Tuiskavanluoto",
+"paikkakunta": "Liperi",
+"arvo": -0.5
+},
+{
+"asema": "Joensuu Linnunlahti",
+"paikkakunta": "Joensuu",
+"arvo": -0.8
+},
+{
+"asema": "Lieksa Lampela",
+"paikkakunta": "Lieksa",
+"arvo": -1.4
+},
+{
+"asema": "Ilomantsi Mekrijärvi",
+"paikkakunta": "Ilomantsi",
+"arvo": -1.3
+},
+{
+"asema": "Pietarsaari Kallan",
+"paikkakunta": "Luoto",
+"arvo": 0.9
+},
+{
+"asema": "Kokkola Tankar",
+"paikkakunta": "Kokkola",
+"arvo": 0.6
+},
+{
+"asema": "Kokkola-Pietarsaari lentoasema",
+"paikkakunta": "Kruunupyy",
+"arvo": -1.4
+},
+{
+"asema": "Kalajoki Ulkokalla",
+"paikkakunta": "Kalajoki",
+"arvo": 0.1
+},
+{
+"asema": "Kokkola Santahaka",
+"paikkakunta": "Kokkola",
+"arvo": -0.2
+},
+{
+"asema": "Toholampi Laitala",
+"paikkakunta": "Toholampi",
+"arvo": -4.0
+},
+{
+"asema": "Ylivieska lentokenttä",
+"paikkakunta": "Ylivieska",
+"arvo": -5.2
+},
+{
+"asema": "Haapavesi Mustikkamäki",
+"paikkakunta": "Haapavesi",
+"arvo": -4.9
+},
+{
+"asema": "Pyhäjärvi Ojakylä",
+"paikkakunta": "Pyhäjärvi",
+"arvo": -3.5
+},
+{
+"asema": "Kajaani lentoasema",
+"paikkakunta": "Kajaani",
+"arvo": -2.9
+},
+{
+"asema": "Vieremä Kaarakkala",
+"paikkakunta": "Vieremä",
+"arvo": -2.7
+},
+{
+"asema": "Nurmes Valtimo",
+"paikkakunta": "Nurmes",
+"arvo": -2.2
+},
+{
+"asema": "Sotkamo Kuolaniemi",
+"paikkakunta": "Sotkamo",
+"arvo": -2.7
+},
+{
+"asema": "Kuhmo Kalliojoki",
+"paikkakunta": "Kuhmo",
+"arvo": -3.5
+},
+{
+"asema": "Raahe Nahkiainen",
+"paikkakunta": "Raahe",
+"arvo": -1.1
+},
+{
+"asema": "Hailuoto Keskikylä",
+"paikkakunta": "Hailuoto",
+"arvo": -2.9
+},
+{
+"asema": "Kemi I majakka",
+"paikkakunta": "Kemi",
+"arvo": -2.2
+},
+{
+"asema": "Hailuoto Marjaniemi",
+"paikkakunta": "Hailuoto",
+"arvo": -2.2
+},
+{
+"asema": "Raahe Lapaluoto satama",
+"paikkakunta": "Raahe",
+"arvo": -2.1
+},
+{
+"asema": "Oulu lentoasema",
+"paikkakunta": "Oulu",
+"arvo": -4.2
+},
+{
+"asema": "Siikajoki Ruukki",
+"paikkakunta": "Siikajoki",
+"arvo": -5.0
+},
+{
+"asema": "Oulu Vihreäsaari satama",
+"paikkakunta": "Oulu",
+"arvo": -3.8
+},
+{
+"asema": "Vaala Pelso",
+"paikkakunta": "Vaala",
+"arvo": -6.4
+},
+{
+"asema": "Pudasjärvi lentokenttä",
+"paikkakunta": "Pudasjärvi",
+"arvo": -5.7
+},
+{
+"asema": "Suomussalmi Pesiö",
+"paikkakunta": "Suomussalmi",
+"arvo": -4.3
+},
+{
+"asema": "Puolanka Paljakka",
+"paikkakunta": "Puolanka",
+"arvo": -5.7
+},
+{
+"asema": "Kemi-Tornio lentoasema",
+"paikkakunta": "Keminmaa",
+"arvo": -4.4
+},
+{
+"asema": "Kemi Ajos",
+"paikkakunta": "Kemi",
+"arvo": -4.1
+},
+{
+"asema": "Tornio Kaakkuri",
+"paikkakunta": "Tornio",
+"arvo": -5.0
+},
+{
+"asema": "Ranua lentokenttä",
+"paikkakunta": "Ranua",
+"arvo": -5.9
+},
+{
+"asema": "Taivalkoski kirkonkylä",
+"paikkakunta": "Taivalkoski",
+"arvo": -5.2
+},
+{
+"asema": "Kuusamo lentoasema",
+"paikkakunta": "Kuusamo",
+"arvo": -6.4
+},
+{
+"asema": "Kuusamo Kiutaköngäs",
+"paikkakunta": "Kuusamo",
+"arvo": -8.5
+},
+{
+"asema": "Kuusamo Rukatunturi",
+"paikkakunta": "Kuusamo",
+"arvo": -8.2
+},
+{
+"asema": "Kuusamo Juuma",
+"paikkakunta": "Kuusamo",
+"arvo": -8.2
+},
+{
+"asema": "Ylitornio Meltosjärvi",
+"paikkakunta": "Ylitornio",
+"arvo": -4.9
+},
+{
+"asema": "Pello kirkonkylä",
+"paikkakunta": "Pello",
+"arvo": -6.6
+},
+{
+"asema": "Rovaniemi rautatieasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -6.9
+},
+{
+"asema": "Sodankylä Tähtelä",
+"paikkakunta": "Sodankylä",
+"arvo": -5.6
+},
+{
+"asema": "Rovaniemi Apukka",
+"paikkakunta": "Rovaniemi",
+"arvo": -5.5
+},
+{
+"asema": "Sodankylä Luosto",
+"paikkakunta": "Sodankylä",
+"arvo": -7.7
+},
+{
+"asema": "Kemijärvi lentokenttä",
+"paikkakunta": "Kemijärvi",
+"arvo": -5.9
+},
+{
+"asema": "Savukoski kirkonkylä",
+"paikkakunta": "Savukoski",
+"arvo": -10.6
+},
+{
+"asema": "Salla kirkonkylä",
+"paikkakunta": "Salla",
+"arvo": -9.8
+},
+{
+"asema": "Salla Naruska",
+"paikkakunta": "Salla",
+"arvo": -8.4
+},
+{
+"asema": "Enontekiö lentoasema",
+"paikkakunta": "Enontekiö",
+"arvo": -15.2
+},
+{
+"asema": "Muonio Laukukero",
+"paikkakunta": "Muonio",
+"arvo": -6.5
+},
+{
+"asema": "Muonio Sammaltunturi",
+"paikkakunta": "Muonio",
+"arvo": -5.7
+},
+{
+"asema": "Kittilä Matorova",
+"paikkakunta": "Kittilä",
+"arvo": -4.7
+},
+{
+"asema": "Kittilä lentoasema",
+"paikkakunta": "Kittilä",
+"arvo": -7.4
+},
+{
+"asema": "Kittilä Kenttärova",
+"paikkakunta": "Kittilä",
+"arvo": -5.6
+},
+{
+"asema": "Kittilä Pakatti",
+"paikkakunta": "Kittilä",
+"arvo": -7.6
+},
+{
+"asema": "Kittilä Pokka",
+"paikkakunta": "Kittilä",
+"arvo": -10.3
+},
+{
+"asema": "Sodankylä Lokka",
+"paikkakunta": "Sodankylä",
+"arvo": -11.6
+},
+{
+"asema": "Sodankylä Vuotso",
+"paikkakunta": "Sodankylä",
+"arvo": -9.3
+},
+{
+"asema": "Inari Saariselkä matkailukeskus",
+"paikkakunta": "Inari",
+"arvo": -6.3
+},
+{
+"asema": "Inari Saariselkä Kaunispää",
+"paikkakunta": "Inari",
+"arvo": -7.2
+},
+{
+"asema": "Inari Raja-Jooseppi Kontiojärvi",
+"paikkakunta": "Inari",
+"arvo": -6.9
+},
+{
+"asema": "Salla Värriötunturi",
+"paikkakunta": "Salla",
+"arvo": -9.2
+},
+{
+"asema": "Enontekiö Kilpisjärvi kyläkeskus",
+"paikkakunta": "Enontekiö",
+"arvo": -8.8
+},
+{
+"asema": "Enontekiö Kilpisjärvi Saana",
+"paikkakunta": "Enontekiö",
+"arvo": -7.1
+},
+{
+"asema": "Enontekiö Näkkälä",
+"paikkakunta": "Enontekiö",
+"arvo": -10.7
+},
+{
+"asema": "Inari Angeli Lintupuoliselkä",
+"paikkakunta": "Inari",
+"arvo": -6.4
+},
+{
+"asema": "Ivalo lentoasema",
+"paikkakunta": "Inari",
+"arvo": -5.8
+},
+{
+"asema": "Utsjoki Kevo",
+"paikkakunta": "Utsjoki",
+"arvo": -11.6
+},
+{
+"asema": "Utsjoki Nuorgam",
+"paikkakunta": "Utsjoki",
+"arvo": -9.7
+},
+{
+"asema": "Inari Kaamanen",
+"paikkakunta": "Inari",
+"arvo": -8.7
+},
+{
+"asema": "Inari Nellim",
+"paikkakunta": "Inari",
+"arvo": -11.0
+},
+{
+"asema": "Inari Kirakkajärvi",
+"paikkakunta": "Inari",
+"arvo": -13.1
+},
+{
+"asema": "Mäntsälä Hirvihaara",
+"paikkakunta": "Mäntsälä",
+"arvo": -0.9
+},
+{
+"asema": "Oripää lentokenttä",
+"paikkakunta": "Oripää",
+"arvo": -0.6
+},
+{
+"asema": "Lahti Sopenkorpi",
+"paikkakunta": "Lahti",
+"arvo": -1.3
+},
+{
+"asema": "Sipoo Itätoukki",
+"paikkakunta": "Sipoo",
+"arvo": 0.7
+},
+{
+"asema": "Rauma Pyynpää",
+"paikkakunta": "Rauma",
+"arvo": 0.9
+},
+{
+"asema": "Muonio Oustajärvi",
+"paikkakunta": "Muonio",
+"arvo": -16.1
+},
+{
+"asema": "Pyhtää lentokenttä",
+"paikkakunta": "Pyhtää",
+"arvo": -0.3
+},
+{
+"asema": "Sotkamo Tuhkakylä",
+"paikkakunta": "Sotkamo",
+"arvo": -3.2
+},
+{
+"asema": "Tervola Loue",
+"paikkakunta": "Tervola",
+"arvo": -7.8
+},
+{
+"asema": "Savukoski Tulppio",
+"paikkakunta": "Savukoski",
+"arvo": -17.6
+},
+{
+"asema": "Inkoo Jakobramsjö",
+"paikkakunta": "Inkoo",
+"arvo": 0.5
+},
+{
+"asema": "Oulu Kaukovainio",
+"paikkakunta": "Oulu",
+"arvo": -5.0
+},
+{
+"asema": "Enontekiö Goddejávri",
+"paikkakunta": "Enontekiö",
+"arvo": -8.1
+},
+{
+"asema": "Utsjoki Kevo Kevojärvi",
+"paikkakunta": "Utsjoki",
+"arvo": -13.6
+},
+{
+"asema": "Inari Seitalaassa",
+"paikkakunta": "Inari",
+"arvo": -5.5
+},
+{
+"asema": "Seinäjoki lentoasema",
+"paikkakunta": "Ilmajoki",
+"arvo": -2.1
+},
+{
+"asema": "Rovaniemi lentoasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -5.9
+},
+{
+"asema": "Jyväskylä lentoasema",
+"paikkakunta": "Jyväskylä",
+"arvo": -1.5
+},
+{
+"asema": "Puumala kirkonkylä",
+"paikkakunta": "Puumala",
+"arvo": -0.9
+},
+{
+"asema": "Maarianhamina Länsisatama",
+"paikkakunta": "Maarianhamina",
+"arvo": 2.6
+},
+{
+"asema": "Lumparland Långnäs satama",
+"paikkakunta": "Lumparland",
+"arvo": 2.4
+},
+{
+"asema": "Kittilä Lompolonvuoma",
+"paikkakunta": "Kittilä",
+"arvo": -14.6
+},
+{
+"asema": "Espoo Nuuksio",
+"paikkakunta": "Espoo",
+"arvo": -1.1
+},
+{
+"asema": "Mikkeli lentoasema",
+"paikkakunta": "Mikkeli",
+"arvo": -0.7
+},
+{
+"asema": "Espoo Tapiola",
+"paikkakunta": "Espoo",
+"arvo": 0.0
+}
+],
+"2026-12-15": [
+{
+"asema": "Porvoo Kilpilahti satama",
+"paikkakunta": "Porvoo",
+"arvo": -7.8
+},
+{
+"asema": "Maarianhamina lentoasema",
+"paikkakunta": "Jomala",
+"arvo": -4.7
+},
+{
+"asema": "Parainen Utö",
+"paikkakunta": "Parainen",
+"arvo": -6.3
+},
+{
+"asema": "Lemland Nyhamn",
+"paikkakunta": "Lemland",
+"arvo": -4.1
+},
+{
+"asema": "Jomala Jomalaby",
+"paikkakunta": "Jomala",
+"arvo": -5.0
+},
+{
+"asema": "Hammarland Märket",
+"paikkakunta": "Eckerö",
+"arvo": -3.0
+},
+{
+"asema": "Parainen Fagerholm",
+"paikkakunta": "Parainen",
+"arvo": -8.8
+},
+{
+"asema": "Kumlinge kirkonkylä",
+"paikkakunta": "Kumlinge",
+"arvo": -8.4
+},
+{
+"asema": "Hanko Russarö",
+"paikkakunta": "Hanko",
+"arvo": -8.5
+},
+{
+"asema": "Kaarina Yltöinen",
+"paikkakunta": "Kaarina",
+"arvo": -16.7
+},
+{
+"asema": "Kemiönsaari Vänö",
+"paikkakunta": "Kemiönsaari",
+"arvo": -8.4
+},
+{
+"asema": "Hanko Tulliniemi",
+"paikkakunta": "Hanko",
+"arvo": -9.1
+},
+{
+"asema": "Turku Rajakari",
+"paikkakunta": "Turku",
+"arvo": -9.4
+},
+{
+"asema": "Turku Artukainen",
+"paikkakunta": "Turku",
+"arvo": -12.1
+},
+{
+"asema": "Hanko Tvärminne",
+"paikkakunta": "Hanko",
+"arvo": -10.9
+},
+{
+"asema": "Salo Kärkkä",
+"paikkakunta": "Salo",
+"arvo": -17.1
+},
+{
+"asema": "Salo Kiikala lentokenttä",
+"paikkakunta": "Salo",
+"arvo": -13.3
+},
+{
+"asema": "Helsinki-Vantaa lentoasema",
+"paikkakunta": "Vantaa",
+"arvo": -9.5
+},
+{
+"asema": "Inkoo Bågaskär",
+"paikkakunta": "Inkoo",
+"arvo": -7.5
+},
+{
+"asema": "Helsinki Kaisaniemi",
+"paikkakunta": "Helsinki",
+"arvo": -8.3
+},
+{
+"asema": "Lohja Porla",
+"paikkakunta": "Lohja",
+"arvo": -10.0
+},
+{
+"asema": "Vihti Maasoja",
+"paikkakunta": "Vihti",
+"arvo": -10.6
+},
+{
+"asema": "Helsinki Harmaja",
+"paikkakunta": "Helsinki",
+"arvo": -6.9
+},
+{
+"asema": "Kirkkonummi Mäkiluoto",
+"paikkakunta": "Kirkkonummi",
+"arvo": -7.7
+},
+{
+"asema": "Helsinki Kumpula",
+"paikkakunta": "Helsinki",
+"arvo": -8.6
+},
+{
+"asema": "Porvoo Kalbådagrund",
+"paikkakunta": "Porvoo",
+"arvo": -5.0
+},
+{
+"asema": "Porvoo Emäsalo",
+"paikkakunta": "Porvoo",
+"arvo": -7.7
+},
+{
+"asema": "Porvoo Harabacka",
+"paikkakunta": "Porvoo",
+"arvo": -8.5
+},
+{
+"asema": "Kotka Rankki",
+"paikkakunta": "Kotka",
+"arvo": -4.9
+},
+{
+"asema": "Loviisa Orrengrund",
+"paikkakunta": "Loviisa",
+"arvo": -4.5
+},
+{
+"asema": "Kotka Haapasaari",
+"paikkakunta": "Kotka",
+"arvo": -1.8
+},
+{
+"asema": "Pori lentoasema",
+"paikkakunta": "Pori",
+"arvo": -14.3
+},
+{
+"asema": "Kustavi Isokari",
+"paikkakunta": "Kustavi",
+"arvo": -8.8
+},
+{
+"asema": "Rauma Kylmäpihlaja",
+"paikkakunta": "Rauma",
+"arvo": -10.7
+},
+{
+"asema": "Turku lentoasema",
+"paikkakunta": "Turku",
+"arvo": -11.9
+},
+{
+"asema": "Kokemäki Tulkkila",
+"paikkakunta": "Kokemäki",
+"arvo": -11.7
+},
+{
+"asema": "Jokioinen Ilmala",
+"paikkakunta": "Jokioinen",
+"arvo": -10.8
+},
+{
+"asema": "Tampere-Pirkkala lentoasema",
+"paikkakunta": "Pirkkala",
+"arvo": -11.1
+},
+{
+"asema": "Tampere Härmälä",
+"paikkakunta": "Tampere",
+"arvo": -10.7
+},
+{
+"asema": "Hyvinkää Hyvinkäänkylä",
+"paikkakunta": "Hyvinkää",
+"arvo": -10.6
+},
+{
+"asema": "Nurmijärvi Röykkä",
+"paikkakunta": "Nurmijärvi",
+"arvo": -10.5
+},
+{
+"asema": "Hämeenlinna Katinen",
+"paikkakunta": "Hämeenlinna",
+"arvo": -9.9
+},
+{
+"asema": "Hattula Lepaa",
+"paikkakunta": "Hattula",
+"arvo": -10.2
+},
+{
+"asema": "Hämeenlinna Lammi Pappila",
+"paikkakunta": "Hämeenlinna",
+"arvo": -10.0
+},
+{
+"asema": "Utti lentoasema",
+"paikkakunta": "Kouvola",
+"arvo": -8.8
+},
+{
+"asema": "Kouvola Anjala",
+"paikkakunta": "Kouvola",
+"arvo": -7.2
+},
+{
+"asema": "Heinola Asemantaus",
+"paikkakunta": "Heinola",
+"arvo": -10.9
+},
+{
+"asema": "Virolahti Koivuniemi",
+"paikkakunta": "Virolahti",
+"arvo": -7.5
+},
+{
+"asema": "Lappeenranta lentoasema",
+"paikkakunta": "Lappeenranta",
+"arvo": -9.5
+},
+{
+"asema": "Lappeenranta Konnunsuo",
+"paikkakunta": "Lappeenranta",
+"arvo": -13.2
+},
+{
+"asema": "Lappeenranta Hiekkapakka",
+"paikkakunta": "Lappeenranta",
+"arvo": -8.2
+},
+{
+"asema": "Parikkala Koitsanlahti",
+"paikkakunta": "Parikkala",
+"arvo": -8.6
+},
+{
+"asema": "Kaskinen Sälgrund",
+"paikkakunta": "Kaskinen",
+"arvo": -10.0
+},
+{
+"asema": "Pori Tahkoluoto satama",
+"paikkakunta": "Pori",
+"arvo": -11.3
+},
+{
+"asema": "Karvia Alkkia",
+"paikkakunta": "Karvia",
+"arvo": -16.8
+},
+{
+"asema": "Kauhajoki Kuja-Kokko",
+"paikkakunta": "Kauhajoki",
+"arvo": -19.8
+},
+{
+"asema": "Kankaanpää Niinisalo lentokenttä",
+"paikkakunta": "Kankaanpää",
+"arvo": -15.6
+},
+{
+"asema": "Virrat Äijänneva",
+"paikkakunta": "Virrat",
+"arvo": -17.7
+},
+{
+"asema": "Tampere Siilinkari",
+"paikkakunta": "Tampere",
+"arvo": -10.6
+},
+{
+"asema": "Halli lentoasema",
+"paikkakunta": "Jämsä",
+"arvo": -15.0
+},
+{
+"asema": "Juupajoki Hyytiälä",
+"paikkakunta": "Juupajoki",
+"arvo": -12.5
+},
+{
+"asema": "Luhanka Judinsalo",
+"paikkakunta": "Luhanka",
+"arvo": -12.5
+},
+{
+"asema": "Joutsa Savenaho",
+"paikkakunta": "Joutsa",
+"arvo": -13.4
+},
+{
+"asema": "Juva Partala",
+"paikkakunta": "Juva",
+"arvo": -11.6
+},
+{
+"asema": "Varkaus Kosulanniemi",
+"paikkakunta": "Varkaus",
+"arvo": -10.9
+},
+{
+"asema": "Savonlinna lentoasema",
+"paikkakunta": "Savonlinna",
+"arvo": -11.6
+},
+{
+"asema": "Rantasalmi Rukkasluoto",
+"paikkakunta": "Rantasalmi",
+"arvo": -9.7
+},
+{
+"asema": "Savonlinna Punkaharju Laukansaari",
+"paikkakunta": "Savonlinna",
+"arvo": -10.2
+},
+{
+"asema": "Tohmajärvi Kemie",
+"paikkakunta": "Tohmajärvi",
+"arvo": -13.1
+},
+{
+"asema": "Vaasa lentoasema",
+"paikkakunta": "Vaasa",
+"arvo": -15.8
+},
+{
+"asema": "Mustasaari Valassaaret",
+"paikkakunta": "Mustasaari",
+"arvo": -7.3
+},
+{
+"asema": "Korsnäs Bredskäret",
+"paikkakunta": "Korsnäs",
+"arvo": -11.5
+},
+{
+"asema": "Maalahti Strömmingsbådan",
+"paikkakunta": "Maalahti",
+"arvo": -6.6
+},
+{
+"asema": "Vaasa Klemettilä",
+"paikkakunta": "Vaasa",
+"arvo": -13.5
+},
+{
+"asema": "Seinäjoki Pelmaa",
+"paikkakunta": "Seinäjoki",
+"arvo": -17.7
+},
+{
+"asema": "Kauhava lentokenttä",
+"paikkakunta": "Kauhava",
+"arvo": -18.3
+},
+{
+"asema": "Ähtäri Inha",
+"paikkakunta": "Ähtäri",
+"arvo": -14.4
+},
+{
+"asema": "Halsua Purola",
+"paikkakunta": "Halsua",
+"arvo": -17.4
+},
+{
+"asema": "Alajärvi Möksy",
+"paikkakunta": "Alajärvi",
+"arvo": -18.9
+},
+{
+"asema": "Multia Karhila",
+"paikkakunta": "Multia",
+"arvo": -14.6
+},
+{
+"asema": "Viitasaari Haapaniemi",
+"paikkakunta": "Viitasaari",
+"arvo": -14.7
+},
+{
+"asema": "Vesanto kirkonkylä",
+"paikkakunta": "Vesanto",
+"arvo": -13.1
+},
+{
+"asema": "Kuopio lentoasema",
+"paikkakunta": "Siilinjärvi",
+"arvo": -12.7
+},
+{
+"asema": "Kuopio Maaninka",
+"paikkakunta": "Kuopio",
+"arvo": -17.1
+},
+{
+"asema": "Kuopio Ritoniemi",
+"paikkakunta": "Kuopio",
+"arvo": -12.0
+},
+{
+"asema": "Kuopio Savilahti",
+"paikkakunta": "Kuopio",
+"arvo": -13.3
+},
+{
+"asema": "Rautavaara Ylä-Luosta",
+"paikkakunta": "Rautavaara",
+"arvo": -13.4
+},
+{
+"asema": "Joensuu lentoasema",
+"paikkakunta": "Liperi",
+"arvo": -18.6
+},
+{
+"asema": "Juuka Niemelä",
+"paikkakunta": "Juuka",
+"arvo": -12.7
+},
+{
+"asema": "Liperi Tuiskavanluoto",
+"paikkakunta": "Liperi",
+"arvo": -12.8
+},
+{
+"asema": "Joensuu Linnunlahti",
+"paikkakunta": "Joensuu",
+"arvo": -17.6
+},
+{
+"asema": "Lieksa Lampela",
+"paikkakunta": "Lieksa",
+"arvo": -11.4
+},
+{
+"asema": "Ilomantsi Mekrijärvi",
+"paikkakunta": "Ilomantsi",
+"arvo": -11.9
+},
+{
+"asema": "Pietarsaari Kallan",
+"paikkakunta": "Luoto",
+"arvo": -11.6
+},
+{
+"asema": "Kokkola Tankar",
+"paikkakunta": "Kokkola",
+"arvo": -12.4
+},
+{
+"asema": "Kokkola-Pietarsaari lentoasema",
+"paikkakunta": "Kruunupyy",
+"arvo": -14.8
+},
+{
+"asema": "Kalajoki Ulkokalla",
+"paikkakunta": "Kalajoki",
+"arvo": -9.1
+},
+{
+"asema": "Kokkola Santahaka",
+"paikkakunta": "Kokkola",
+"arvo": -13.7
+},
+{
+"asema": "Toholampi Laitala",
+"paikkakunta": "Toholampi",
+"arvo": -15.1
+},
+{
+"asema": "Ylivieska lentokenttä",
+"paikkakunta": "Ylivieska",
+"arvo": -14.3
+},
+{
+"asema": "Haapavesi Mustikkamäki",
+"paikkakunta": "Haapavesi",
+"arvo": -14.0
+},
+{
+"asema": "Pyhäjärvi Ojakylä",
+"paikkakunta": "Pyhäjärvi",
+"arvo": -15.2
+},
+{
+"asema": "Kajaani lentoasema",
+"paikkakunta": "Kajaani",
+"arvo": -13.5
+},
+{
+"asema": "Vieremä Kaarakkala",
+"paikkakunta": "Vieremä",
+"arvo": -14.5
+},
+{
+"asema": "Nurmes Valtimo",
+"paikkakunta": "Nurmes",
+"arvo": -13.6
+},
+{
+"asema": "Sotkamo Kuolaniemi",
+"paikkakunta": "Sotkamo",
+"arvo": -14.3
+},
+{
+"asema": "Kuhmo Kalliojoki",
+"paikkakunta": "Kuhmo",
+"arvo": -15.7
+},
+{
+"asema": "Raahe Nahkiainen",
+"paikkakunta": "Raahe",
+"arvo": -9.3
+},
+{
+"asema": "Hailuoto Keskikylä",
+"paikkakunta": "Hailuoto",
+"arvo": -10.5
+},
+{
+"asema": "Kemi I majakka",
+"paikkakunta": "Kemi",
+"arvo": -7.3
+},
+{
+"asema": "Hailuoto Marjaniemi",
+"paikkakunta": "Hailuoto",
+"arvo": -10.3
+},
+{
+"asema": "Raahe Lapaluoto satama",
+"paikkakunta": "Raahe",
+"arvo": -10.5
+},
+{
+"asema": "Oulu lentoasema",
+"paikkakunta": "Oulu",
+"arvo": -11.5
+},
+{
+"asema": "Siikajoki Ruukki",
+"paikkakunta": "Siikajoki",
+"arvo": -11.7
+},
+{
+"asema": "Oulu Vihreäsaari satama",
+"paikkakunta": "Oulu",
+"arvo": -10.8
+},
+{
+"asema": "Vaala Pelso",
+"paikkakunta": "Vaala",
+"arvo": -13.1
+},
+{
+"asema": "Pudasjärvi lentokenttä",
+"paikkakunta": "Pudasjärvi",
+"arvo": -11.2
+},
+{
+"asema": "Suomussalmi Pesiö",
+"paikkakunta": "Suomussalmi",
+"arvo": -15.3
+},
+{
+"asema": "Puolanka Paljakka",
+"paikkakunta": "Puolanka",
+"arvo": -14.8
+},
+{
+"asema": "Kemi-Tornio lentoasema",
+"paikkakunta": "Keminmaa",
+"arvo": -15.0
+},
+{
+"asema": "Kemi Ajos",
+"paikkakunta": "Kemi",
+"arvo": -13.3
+},
+{
+"asema": "Tornio Kaakkuri",
+"paikkakunta": "Tornio",
+"arvo": -15.6
+},
+{
+"asema": "Ranua lentokenttä",
+"paikkakunta": "Ranua",
+"arvo": -10.8
+},
+{
+"asema": "Taivalkoski kirkonkylä",
+"paikkakunta": "Taivalkoski",
+"arvo": -12.7
+},
+{
+"asema": "Kuusamo lentoasema",
+"paikkakunta": "Kuusamo",
+"arvo": -13.0
+},
+{
+"asema": "Kuusamo Kiutaköngäs",
+"paikkakunta": "Kuusamo",
+"arvo": -11.2
+},
+{
+"asema": "Kuusamo Rukatunturi",
+"paikkakunta": "Kuusamo",
+"arvo": -14.1
+},
+{
+"asema": "Kuusamo Juuma",
+"paikkakunta": "Kuusamo",
+"arvo": -12.6
+},
+{
+"asema": "Ylitornio Meltosjärvi",
+"paikkakunta": "Ylitornio",
+"arvo": -18.6
+},
+{
+"asema": "Pello kirkonkylä",
+"paikkakunta": "Pello",
+"arvo": -21.5
+},
+{
+"asema": "Rovaniemi rautatieasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -14.8
+},
+{
+"asema": "Sodankylä Tähtelä",
+"paikkakunta": "Sodankylä",
+"arvo": -26.4
+},
+{
+"asema": "Rovaniemi Apukka",
+"paikkakunta": "Rovaniemi",
+"arvo": -14.6
+},
+{
+"asema": "Sodankylä Luosto",
+"paikkakunta": "Sodankylä",
+"arvo": -13.5
+},
+{
+"asema": "Kemijärvi lentokenttä",
+"paikkakunta": "Kemijärvi",
+"arvo": -13.2
+},
+{
+"asema": "Savukoski kirkonkylä",
+"paikkakunta": "Savukoski",
+"arvo": -23.5
+},
+{
+"asema": "Salla kirkonkylä",
+"paikkakunta": "Salla",
+"arvo": -13.7
+},
+{
+"asema": "Salla Naruska",
+"paikkakunta": "Salla",
+"arvo": -18.0
+},
+{
+"asema": "Enontekiö lentoasema",
+"paikkakunta": "Enontekiö",
+"arvo": -26.4
+},
+{
+"asema": "Muonio Laukukero",
+"paikkakunta": "Muonio",
+"arvo": -16.3
+},
+{
+"asema": "Muonio Sammaltunturi",
+"paikkakunta": "Muonio",
+"arvo": -16.8
+},
+{
+"asema": "Kittilä lentoasema",
+"paikkakunta": "Kittilä",
+"arvo": -26.2
+},
+{
+"asema": "Kittilä Kenttärova",
+"paikkakunta": "Kittilä",
+"arvo": -19.1
+},
+{
+"asema": "Kittilä Pakatti",
+"paikkakunta": "Kittilä",
+"arvo": -24.5
+},
+{
+"asema": "Kittilä Pokka",
+"paikkakunta": "Kittilä",
+"arvo": -30.3
+},
+{
+"asema": "Sodankylä Lokka",
+"paikkakunta": "Sodankylä",
+"arvo": -29.0
+},
+{
+"asema": "Sodankylä Vuotso",
+"paikkakunta": "Sodankylä",
+"arvo": -29.5
+},
+{
+"asema": "Inari Saariselkä matkailukeskus",
+"paikkakunta": "Inari",
+"arvo": -26.6
+},
+{
+"asema": "Inari Saariselkä Kaunispää",
+"paikkakunta": "Inari",
+"arvo": -17.5
+},
+{
+"asema": "Inari Raja-Jooseppi Kontiojärvi",
+"paikkakunta": "Inari",
+"arvo": -31.8
+},
+{
+"asema": "Salla Värriötunturi",
+"paikkakunta": "Salla",
+"arvo": -18.0
+},
+{
+"asema": "Enontekiö Kilpisjärvi kyläkeskus",
+"paikkakunta": "Enontekiö",
+"arvo": -21.5
+},
+{
+"asema": "Enontekiö Kilpisjärvi Saana",
+"paikkakunta": "Enontekiö",
+"arvo": -18.7
+},
+{
+"asema": "Enontekiö Näkkälä",
+"paikkakunta": "Enontekiö",
+"arvo": -22.6
+},
+{
+"asema": "Inari Angeli Lintupuoliselkä",
+"paikkakunta": "Inari",
+"arvo": -23.2
+},
+{
+"asema": "Ivalo lentoasema",
+"paikkakunta": "Inari",
+"arvo": -31.6
+},
+{
+"asema": "Utsjoki Kevo",
+"paikkakunta": "Utsjoki",
+"arvo": -28.1
+},
+{
+"asema": "Utsjoki Nuorgam",
+"paikkakunta": "Utsjoki",
+"arvo": -25.7
+},
+{
+"asema": "Inari Kaamanen",
+"paikkakunta": "Inari",
+"arvo": -30.4
+},
+{
+"asema": "Inari Nellim",
+"paikkakunta": "Inari",
+"arvo": -30.7
+},
+{
+"asema": "Inari Kirakkajärvi",
+"paikkakunta": "Inari",
+"arvo": -28.7
+},
+{
+"asema": "Mäntsälä Hirvihaara",
+"paikkakunta": "Mäntsälä",
+"arvo": -10.1
+},
+{
+"asema": "Oripää lentokenttä",
+"paikkakunta": "Oripää",
+"arvo": -11.2
+},
+{
+"asema": "Lahti Sopenkorpi",
+"paikkakunta": "Lahti",
+"arvo": -10.0
+},
+{
+"asema": "Sipoo Itätoukki",
+"paikkakunta": "Sipoo",
+"arvo": -6.2
+},
+{
+"asema": "Rauma Pyynpää",
+"paikkakunta": "Rauma",
+"arvo": -15.2
+},
+{
+"asema": "Muonio Oustajärvi",
+"paikkakunta": "Muonio",
+"arvo": -26.3
+},
+{
+"asema": "Pyhtää lentokenttä",
+"paikkakunta": "Pyhtää",
+"arvo": -9.3
+},
+{
+"asema": "Sotkamo Tuhkakylä",
+"paikkakunta": "Sotkamo",
+"arvo": -14.0
+},
+{
+"asema": "Tervola Loue",
+"paikkakunta": "Tervola",
+"arvo": -15.8
+},
+{
+"asema": "Savukoski Tulppio",
+"paikkakunta": "Savukoski",
+"arvo": -33.3
+},
+{
+"asema": "Inkoo Jakobramsjö",
+"paikkakunta": "Inkoo",
+"arvo": -8.4
+},
+{
+"asema": "Oulu Kaukovainio",
+"paikkakunta": "Oulu",
+"arvo": -11.1
+},
+{
+"asema": "Enontekiö Goddejávri",
+"paikkakunta": "Enontekiö",
+"arvo": -16.2
+},
+{
+"asema": "Utsjoki Kevo Kevojärvi",
+"paikkakunta": "Utsjoki",
+"arvo": -29.6
+},
+{
+"asema": "Inari Seitalaassa",
+"paikkakunta": "Inari",
+"arvo": -24.5
+},
+{
+"asema": "Seinäjoki lentoasema",
+"paikkakunta": "Ilmajoki",
+"arvo": -19.3
+},
+{
+"asema": "Rovaniemi lentoasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -12.4
+},
+{
+"asema": "Jyväskylä lentoasema",
+"paikkakunta": "Jyväskylä",
+"arvo": -14.7
+},
+{
+"asema": "Puumala kirkonkylä",
+"paikkakunta": "Puumala",
+"arvo": -9.0
+},
+{
+"asema": "Maarianhamina Länsisatama",
+"paikkakunta": "Maarianhamina",
+"arvo": -4.6
+},
+{
+"asema": "Lumparland Långnäs satama",
+"paikkakunta": "Lumparland",
+"arvo": -6.7
+},
+{
+"asema": "Kittilä Lompolonvuoma",
+"paikkakunta": "Kittilä",
+"arvo": -26.7
+},
+{
+"asema": "Espoo Nuuksio",
+"paikkakunta": "Espoo",
+"arvo": -9.8
+},
+{
+"asema": "Mikkeli lentoasema",
+"paikkakunta": "Mikkeli",
+"arvo": -10.4
+},
+{
+"asema": "Espoo Tapiola",
+"paikkakunta": "Espoo",
+"arvo": -8.7
+}
+],
+"2026-12-18": [
+{
+"asema": "Porvoo Kilpilahti satama",
+"paikkakunta": "Porvoo",
+"arvo": -1.3
+},
+{
+"asema": "Maarianhamina lentoasema",
+"paikkakunta": "Jomala",
+"arvo": 0.3
+},
+{
+"asema": "Parainen Utö",
+"paikkakunta": "Parainen",
+"arvo": 2.2
+},
+{
+"asema": "Lemland Nyhamn",
+"paikkakunta": "Lemland",
+"arvo": 1.0
+},
+{
+"asema": "Jomala Jomalaby",
+"paikkakunta": "Jomala",
+"arvo": 0.3
+},
+{
+"asema": "Hammarland Märket",
+"paikkakunta": "Eckerö",
+"arvo": -0.2
+},
+{
+"asema": "Parainen Fagerholm",
+"paikkakunta": "Parainen",
+"arvo": 0.8
+},
+{
+"asema": "Kumlinge kirkonkylä",
+"paikkakunta": "Kumlinge",
+"arvo": 0.2
+},
+{
+"asema": "Hanko Russarö",
+"paikkakunta": "Hanko",
+"arvo": 1.8
+},
+{
+"asema": "Kaarina Yltöinen",
+"paikkakunta": "Kaarina",
+"arvo": -0.2
+},
+{
+"asema": "Kemiönsaari Vänö",
+"paikkakunta": "Kemiönsaari",
+"arvo": 1.5
+},
+{
+"asema": "Hanko Tulliniemi",
+"paikkakunta": "Hanko",
+"arvo": 1.4
+},
+{
+"asema": "Turku Rajakari",
+"paikkakunta": "Turku",
+"arvo": -0.1
+},
+{
+"asema": "Turku Artukainen",
+"paikkakunta": "Turku",
+"arvo": -0.3
+},
+{
+"asema": "Hanko Tvärminne",
+"paikkakunta": "Hanko",
+"arvo": 0.6
+},
+{
+"asema": "Salo Kärkkä",
+"paikkakunta": "Salo",
+"arvo": -0.7
+},
+{
+"asema": "Salo Kiikala lentokenttä",
+"paikkakunta": "Salo",
+"arvo": -1.3
+},
+{
+"asema": "Helsinki-Vantaa lentoasema",
+"paikkakunta": "Vantaa",
+"arvo": -1.2
+},
+{
+"asema": "Inkoo Bågaskär",
+"paikkakunta": "Inkoo",
+"arvo": 0.2
+},
+{
+"asema": "Helsinki Kaisaniemi",
+"paikkakunta": "Helsinki",
+"arvo": -0.6
+},
+{
+"asema": "Lohja Porla",
+"paikkakunta": "Lohja",
+"arvo": -0.8
+},
+{
+"asema": "Vihti Maasoja",
+"paikkakunta": "Vihti",
+"arvo": -0.9
+},
+{
+"asema": "Helsinki Harmaja",
+"paikkakunta": "Helsinki",
+"arvo": -0.2
+},
+{
+"asema": "Kirkkonummi Mäkiluoto",
+"paikkakunta": "Kirkkonummi",
+"arvo": 0.6
+},
+{
+"asema": "Helsinki Kumpula",
+"paikkakunta": "Helsinki",
+"arvo": -0.9
+},
+{
+"asema": "Porvoo Kalbådagrund",
+"paikkakunta": "Porvoo",
+"arvo": 0.2
+},
+{
+"asema": "Porvoo Emäsalo",
+"paikkakunta": "Porvoo",
+"arvo": -0.8
+},
+{
+"asema": "Porvoo Harabacka",
+"paikkakunta": "Porvoo",
+"arvo": -1.7
+},
+{
+"asema": "Kotka Rankki",
+"paikkakunta": "Kotka",
+"arvo": -1.2
+},
+{
+"asema": "Loviisa Orrengrund",
+"paikkakunta": "Loviisa",
+"arvo": -0.9
+},
+{
+"asema": "Kotka Haapasaari",
+"paikkakunta": "Kotka",
+"arvo": -0.5
+},
+{
+"asema": "Pori lentoasema",
+"paikkakunta": "Pori",
+"arvo": -0.4
+},
+{
+"asema": "Kustavi Isokari",
+"paikkakunta": "Kustavi",
+"arvo": -0.2
+},
+{
+"asema": "Rauma Kylmäpihlaja",
+"paikkakunta": "Rauma",
+"arvo": 0.0
+},
+{
+"asema": "Turku lentoasema",
+"paikkakunta": "Turku",
+"arvo": -0.9
+},
+{
+"asema": "Kokemäki Tulkkila",
+"paikkakunta": "Kokemäki",
+"arvo": -0.8
+},
+{
+"asema": "Jokioinen Ilmala",
+"paikkakunta": "Jokioinen",
+"arvo": -1.5
+},
+{
+"asema": "Tampere-Pirkkala lentoasema",
+"paikkakunta": "Pirkkala",
+"arvo": -2.0
+},
+{
+"asema": "Tampere Härmälä",
+"paikkakunta": "Tampere",
+"arvo": -1.6
+},
+{
+"asema": "Hyvinkää Hyvinkäänkylä",
+"paikkakunta": "Hyvinkää",
+"arvo": -1.6
+},
+{
+"asema": "Nurmijärvi Röykkä",
+"paikkakunta": "Nurmijärvi",
+"arvo": -1.5
+},
+{
+"asema": "Hämeenlinna Katinen",
+"paikkakunta": "Hämeenlinna",
+"arvo": -2.0
+},
+{
+"asema": "Hattula Lepaa",
+"paikkakunta": "Hattula",
+"arvo": -2.0
+},
+{
+"asema": "Hämeenlinna Lammi Pappila",
+"paikkakunta": "Hämeenlinna",
+"arvo": -2.6
+},
+{
+"asema": "Utti lentoasema",
+"paikkakunta": "Kouvola",
+"arvo": -3.3
+},
+{
+"asema": "Kouvola Anjala",
+"paikkakunta": "Kouvola",
+"arvo": -2.7
+},
+{
+"asema": "Heinola Asemantaus",
+"paikkakunta": "Heinola",
+"arvo": -2.4
+},
+{
+"asema": "Virolahti Koivuniemi",
+"paikkakunta": "Virolahti",
+"arvo": -1.9
+},
+{
+"asema": "Lappeenranta lentoasema",
+"paikkakunta": "Lappeenranta",
+"arvo": -3.3
+},
+{
+"asema": "Lappeenranta Konnunsuo",
+"paikkakunta": "Lappeenranta",
+"arvo": -3.1
+},
+{
+"asema": "Lappeenranta Hiekkapakka",
+"paikkakunta": "Lappeenranta",
+"arvo": -2.7
+},
+{
+"asema": "Parikkala Koitsanlahti",
+"paikkakunta": "Parikkala",
+"arvo": -2.4
+},
+{
+"asema": "Kaskinen Sälgrund",
+"paikkakunta": "Kaskinen",
+"arvo": -0.5
+},
+{
+"asema": "Pori Tahkoluoto satama",
+"paikkakunta": "Pori",
+"arvo": 0.6
+},
+{
+"asema": "Karvia Alkkia",
+"paikkakunta": "Karvia",
+"arvo": -1.8
+},
+{
+"asema": "Kauhajoki Kuja-Kokko",
+"paikkakunta": "Kauhajoki",
+"arvo": -0.2
+},
+{
+"asema": "Kankaanpää Niinisalo lentokenttä",
+"paikkakunta": "Kankaanpää",
+"arvo": -1.4
+},
+{
+"asema": "Virrat Äijänneva",
+"paikkakunta": "Virrat",
+"arvo": -2.2
+},
+{
+"asema": "Tampere Siilinkari",
+"paikkakunta": "Tampere",
+"arvo": -1.9
+},
+{
+"asema": "Halli lentoasema",
+"paikkakunta": "Jämsä",
+"arvo": -2.3
+},
+{
+"asema": "Juupajoki Hyytiälä",
+"paikkakunta": "Juupajoki",
+"arvo": -2.1
+},
+{
+"asema": "Luhanka Judinsalo",
+"paikkakunta": "Luhanka",
+"arvo": -1.8
+},
+{
+"asema": "Joutsa Savenaho",
+"paikkakunta": "Joutsa",
+"arvo": -2.6
+},
+{
+"asema": "Juva Partala",
+"paikkakunta": "Juva",
+"arvo": -2.5
+},
+{
+"asema": "Varkaus Kosulanniemi",
+"paikkakunta": "Varkaus",
+"arvo": -1.8
+},
+{
+"asema": "Savonlinna lentoasema",
+"paikkakunta": "Savonlinna",
+"arvo": -2.3
+},
+{
+"asema": "Rantasalmi Rukkasluoto",
+"paikkakunta": "Rantasalmi",
+"arvo": -2.0
+},
+{
+"asema": "Savonlinna Punkaharju Laukansaari",
+"paikkakunta": "Savonlinna",
+"arvo": -2.5
+},
+{
+"asema": "Tohmajärvi Kemie",
+"paikkakunta": "Tohmajärvi",
+"arvo": -3.3
+},
+{
+"asema": "Vaasa lentoasema",
+"paikkakunta": "Vaasa",
+"arvo": -6.1
+},
+{
+"asema": "Mustasaari Valassaaret",
+"paikkakunta": "Mustasaari",
+"arvo": 0.2
+},
+{
+"asema": "Korsnäs Bredskäret",
+"paikkakunta": "Korsnäs",
+"arvo": -0.5
+},
+{
+"asema": "Maalahti Strömmingsbådan",
+"paikkakunta": "Maalahti",
+"arvo": 1.3
+},
+{
+"asema": "Vaasa Klemettilä",
+"paikkakunta": "Vaasa",
+"arvo": -5.9
+},
+{
+"asema": "Seinäjoki Pelmaa",
+"paikkakunta": "Seinäjoki",
+"arvo": -1.6
+},
+{
+"asema": "Kauhava lentokenttä",
+"paikkakunta": "Kauhava",
+"arvo": -1.2
+},
+{
+"asema": "Ähtäri Inha",
+"paikkakunta": "Ähtäri",
+"arvo": -2.3
+},
+{
+"asema": "Halsua Purola",
+"paikkakunta": "Halsua",
+"arvo": -1.7
+},
+{
+"asema": "Alajärvi Möksy",
+"paikkakunta": "Alajärvi",
+"arvo": -1.9
+},
+{
+"asema": "Multia Karhila",
+"paikkakunta": "Multia",
+"arvo": -2.8
+},
+{
+"asema": "Viitasaari Haapaniemi",
+"paikkakunta": "Viitasaari",
+"arvo": -2.1
+},
+{
+"asema": "Vesanto kirkonkylä",
+"paikkakunta": "Vesanto",
+"arvo": -2.1
+},
+{
+"asema": "Kuopio lentoasema",
+"paikkakunta": "Siilinjärvi",
+"arvo": -2.6
+},
+{
+"asema": "Kuopio Maaninka",
+"paikkakunta": "Kuopio",
+"arvo": -2.3
+},
+{
+"asema": "Kuopio Ritoniemi",
+"paikkakunta": "Kuopio",
+"arvo": -2.3
+},
+{
+"asema": "Kuopio Savilahti",
+"paikkakunta": "Kuopio",
+"arvo": -1.8
+},
+{
+"asema": "Rautavaara Ylä-Luosta",
+"paikkakunta": "Rautavaara",
+"arvo": -3.8
+},
+{
+"asema": "Joensuu lentoasema",
+"paikkakunta": "Liperi",
+"arvo": -3.3
+},
+{
+"asema": "Juuka Niemelä",
+"paikkakunta": "Juuka",
+"arvo": -4.2
+},
+{
+"asema": "Liperi Tuiskavanluoto",
+"paikkakunta": "Liperi",
+"arvo": -5.0
+},
+{
+"asema": "Joensuu Linnunlahti",
+"paikkakunta": "Joensuu",
+"arvo": -3.4
+},
+{
+"asema": "Lieksa Lampela",
+"paikkakunta": "Lieksa",
+"arvo": -3.7
+},
+{
+"asema": "Ilomantsi Mekrijärvi",
+"paikkakunta": "Ilomantsi",
+"arvo": -3.9
+},
+{
+"asema": "Pietarsaari Kallan",
+"paikkakunta": "Luoto",
+"arvo": -1.4
+},
+{
+"asema": "Kokkola Tankar",
+"paikkakunta": "Kokkola",
+"arvo": -2.0
+},
+{
+"asema": "Kokkola-Pietarsaari lentoasema",
+"paikkakunta": "Kruunupyy",
+"arvo": -2.1
+},
+{
+"asema": "Kalajoki Ulkokalla",
+"paikkakunta": "Kalajoki",
+"arvo": -1.0
+},
+{
+"asema": "Kokkola Santahaka",
+"paikkakunta": "Kokkola",
+"arvo": -2.1
+},
+{
+"asema": "Toholampi Laitala",
+"paikkakunta": "Toholampi",
+"arvo": -1.7
+},
+{
+"asema": "Ylivieska lentokenttä",
+"paikkakunta": "Ylivieska",
+"arvo": -1.8
+},
+{
+"asema": "Haapavesi Mustikkamäki",
+"paikkakunta": "Haapavesi",
+"arvo": -2.1
+},
+{
+"asema": "Pyhäjärvi Ojakylä",
+"paikkakunta": "Pyhäjärvi",
+"arvo": -2.2
+},
+{
+"asema": "Kajaani lentoasema",
+"paikkakunta": "Kajaani",
+"arvo": -5.0
+},
+{
+"asema": "Vieremä Kaarakkala",
+"paikkakunta": "Vieremä",
+"arvo": -3.2
+},
+{
+"asema": "Nurmes Valtimo",
+"paikkakunta": "Nurmes",
+"arvo": -4.7
+},
+{
+"asema": "Sotkamo Kuolaniemi",
+"paikkakunta": "Sotkamo",
+"arvo": -3.6
+},
+{
+"asema": "Kuhmo Kalliojoki",
+"paikkakunta": "Kuhmo",
+"arvo": -6.6
+},
+{
+"asema": "Raahe Nahkiainen",
+"paikkakunta": "Raahe",
+"arvo": -1.3
+},
+{
+"asema": "Hailuoto Keskikylä",
+"paikkakunta": "Hailuoto",
+"arvo": -1.4
+},
+{
+"asema": "Kemi I majakka",
+"paikkakunta": "Kemi",
+"arvo": -2.4
+},
+{
+"asema": "Hailuoto Marjaniemi",
+"paikkakunta": "Hailuoto",
+"arvo": -1.4
+},
+{
+"asema": "Raahe Lapaluoto satama",
+"paikkakunta": "Raahe",
+"arvo": -1.5
+},
+{
+"asema": "Oulu lentoasema",
+"paikkakunta": "Oulu",
+"arvo": -2.1
+},
+{
+"asema": "Siikajoki Ruukki",
+"paikkakunta": "Siikajoki",
+"arvo": -1.9
+},
+{
+"asema": "Oulu Vihreäsaari satama",
+"paikkakunta": "Oulu",
+"arvo": -1.7
+},
+{
+"asema": "Vaala Pelso",
+"paikkakunta": "Vaala",
+"arvo": -4.3
+},
+{
+"asema": "Pudasjärvi lentokenttä",
+"paikkakunta": "Pudasjärvi",
+"arvo": -4.9
+},
+{
+"asema": "Suomussalmi Pesiö",
+"paikkakunta": "Suomussalmi",
+"arvo": -6.7
+},
+{
+"asema": "Puolanka Paljakka",
+"paikkakunta": "Puolanka",
+"arvo": -5.4
+},
+{
+"asema": "Kemi-Tornio lentoasema",
+"paikkakunta": "Keminmaa",
+"arvo": -3.4
+},
+{
+"asema": "Kemi Ajos",
+"paikkakunta": "Kemi",
+"arvo": -2.9
+},
+{
+"asema": "Tornio Kaakkuri",
+"paikkakunta": "Tornio",
+"arvo": -5.2
+},
+{
+"asema": "Ranua lentokenttä",
+"paikkakunta": "Ranua",
+"arvo": -5.0
+},
+{
+"asema": "Taivalkoski kirkonkylä",
+"paikkakunta": "Taivalkoski",
+"arvo": -6.5
+},
+{
+"asema": "Kuusamo lentoasema",
+"paikkakunta": "Kuusamo",
+"arvo": -7.4
+},
+{
+"asema": "Kuusamo Kiutaköngäs",
+"paikkakunta": "Kuusamo",
+"arvo": -7.2
+},
+{
+"asema": "Kuusamo Rukatunturi",
+"paikkakunta": "Kuusamo",
+"arvo": -6.6
+},
+{
+"asema": "Kuusamo Juuma",
+"paikkakunta": "Kuusamo",
+"arvo": -7.3
+},
+{
+"asema": "Ylitornio Meltosjärvi",
+"paikkakunta": "Ylitornio",
+"arvo": -5.0
+},
+{
+"asema": "Pello kirkonkylä",
+"paikkakunta": "Pello",
+"arvo": -8.2
+},
+{
+"asema": "Rovaniemi rautatieasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -4.1
+},
+{
+"asema": "Sodankylä Tähtelä",
+"paikkakunta": "Sodankylä",
+"arvo": -5.5
+},
+{
+"asema": "Rovaniemi Apukka",
+"paikkakunta": "Rovaniemi",
+"arvo": -4.8
+},
+{
+"asema": "Sodankylä Luosto",
+"paikkakunta": "Sodankylä",
+"arvo": -7.3
+},
+{
+"asema": "Kemijärvi lentokenttä",
+"paikkakunta": "Kemijärvi",
+"arvo": -7.7
+},
+{
+"asema": "Savukoski kirkonkylä",
+"paikkakunta": "Savukoski",
+"arvo": -5.5
+},
+{
+"asema": "Salla kirkonkylä",
+"paikkakunta": "Salla",
+"arvo": -5.7
+},
+{
+"asema": "Salla Naruska",
+"paikkakunta": "Salla",
+"arvo": -6.5
+},
+{
+"asema": "Enontekiö lentoasema",
+"paikkakunta": "Enontekiö",
+"arvo": -19.2
+},
+{
+"asema": "Muonio Laukukero",
+"paikkakunta": "Muonio",
+"arvo": -8.0
+},
+{
+"asema": "Muonio Sammaltunturi",
+"paikkakunta": "Muonio",
+"arvo": -11.0
+},
+{
+"asema": "Kittilä lentoasema",
+"paikkakunta": "Kittilä",
+"arvo": -14.6
+},
+{
+"asema": "Kittilä Kenttärova",
+"paikkakunta": "Kittilä",
+"arvo": -15.3
+},
+{
+"asema": "Kittilä Pakatti",
+"paikkakunta": "Kittilä",
+"arvo": -12.4
+},
+{
+"asema": "Kittilä Pokka",
+"paikkakunta": "Kittilä",
+"arvo": -9.2
+},
+{
+"asema": "Sodankylä Lokka",
+"paikkakunta": "Sodankylä",
+"arvo": -6.7
+},
+{
+"asema": "Sodankylä Vuotso",
+"paikkakunta": "Sodankylä",
+"arvo": -6.2
+},
+{
+"asema": "Inari Saariselkä matkailukeskus",
+"paikkakunta": "Inari",
+"arvo": -6.9
+},
+{
+"asema": "Inari Saariselkä Kaunispää",
+"paikkakunta": "Inari",
+"arvo": -7.9
+},
+{
+"asema": "Inari Raja-Jooseppi Kontiojärvi",
+"paikkakunta": "Inari",
+"arvo": -11.1
+},
+{
+"asema": "Salla Värriötunturi",
+"paikkakunta": "Salla",
+"arvo": -8.3
+},
+{
+"asema": "Enontekiö Kilpisjärvi kyläkeskus",
+"paikkakunta": "Enontekiö",
+"arvo": -18.6
+},
+{
+"asema": "Enontekiö Kilpisjärvi Saana",
+"paikkakunta": "Enontekiö",
+"arvo": -5.9
+},
+{
+"asema": "Enontekiö Näkkälä",
+"paikkakunta": "Enontekiö",
+"arvo": -20.0
+},
+{
+"asema": "Inari Angeli Lintupuoliselkä",
+"paikkakunta": "Inari",
+"arvo": -10.0
+},
+{
+"asema": "Ivalo lentoasema",
+"paikkakunta": "Inari",
+"arvo": -5.8
+},
+{
+"asema": "Utsjoki Kevo",
+"paikkakunta": "Utsjoki",
+"arvo": -7.2
+},
+{
+"asema": "Utsjoki Nuorgam",
+"paikkakunta": "Utsjoki",
+"arvo": -6.4
+},
+{
+"asema": "Inari Kaamanen",
+"paikkakunta": "Inari",
+"arvo": -6.5
+},
+{
+"asema": "Inari Nellim",
+"paikkakunta": "Inari",
+"arvo": -5.9
+},
+{
+"asema": "Inari Kirakkajärvi",
+"paikkakunta": "Inari",
+"arvo": -7.2
+},
+{
+"asema": "Mäntsälä Hirvihaara",
+"paikkakunta": "Mäntsälä",
+"arvo": -1.6
+},
+{
+"asema": "Oripää lentokenttä",
+"paikkakunta": "Oripää",
+"arvo": -1.7
+},
+{
+"asema": "Lahti Sopenkorpi",
+"paikkakunta": "Lahti",
+"arvo": -2.6
+},
+{
+"asema": "Sipoo Itätoukki",
+"paikkakunta": "Sipoo",
+"arvo": -0.2
+},
+{
+"asema": "Rauma Pyynpää",
+"paikkakunta": "Rauma",
+"arvo": -0.6
+},
+{
+"asema": "Muonio Oustajärvi",
+"paikkakunta": "Muonio",
+"arvo": -17.2
+},
+{
+"asema": "Pyhtää lentokenttä",
+"paikkakunta": "Pyhtää",
+"arvo": -2.5
+},
+{
+"asema": "Sotkamo Tuhkakylä",
+"paikkakunta": "Sotkamo",
+"arvo": -7.4
+},
+{
+"asema": "Savukoski Tulppio",
+"paikkakunta": "Savukoski",
+"arvo": -7.7
+},
+{
+"asema": "Inkoo Jakobramsjö",
+"paikkakunta": "Inkoo",
+"arvo": 0.0
+},
+{
+"asema": "Oulu Kaukovainio",
+"paikkakunta": "Oulu",
+"arvo": -3.0
+},
+{
+"asema": "Enontekiö Goddejávri",
+"paikkakunta": "Enontekiö",
+"arvo": -7.6
+},
+{
+"asema": "Utsjoki Kevo Kevojärvi",
+"paikkakunta": "Utsjoki",
+"arvo": -6.9
+},
+{
+"asema": "Inari Seitalaassa",
+"paikkakunta": "Inari",
+"arvo": -5.7
+},
+{
+"asema": "Seinäjoki lentoasema",
+"paikkakunta": "Ilmajoki",
+"arvo": -0.5
+},
+{
+"asema": "Rovaniemi lentoasema",
+"paikkakunta": "Rovaniemi",
+"arvo": -5.0
+},
+{
+"asema": "Jyväskylä lentoasema",
+"paikkakunta": "Jyväskylä",
+"arvo": -2.1
+},
+{
+"asema": "Puumala kirkonkylä",
+"paikkakunta": "Puumala",
+"arvo": -2.5
+},
+{
+"asema": "Maarianhamina Länsisatama",
+"paikkakunta": "Maarianhamina",
+"arvo": 0.6
+},
+{
+"asema": "Lumparland Långnäs satama",
+"paikkakunta": "Lumparland",
+"arvo": 0.5
+},
+{
+"asema": "Kittilä Lompolonvuoma",
+"paikkakunta": "Kittilä",
+"arvo": -20.9
+},
+{
+"asema": "Espoo Nuuksio",
+"paikkakunta": "Espoo",
+"arvo": -0.6
+},
+{
+"asema": "Mikkeli lentoasema",
+"paikkakunta": "Mikkeli",
+"arvo": -2.6
+},
+{
+"asema": "Espoo Tapiola",
+"paikkakunta": "Espoo",
+"arvo": -0.6
+}
+]
+},
+"syntyneet": {
+"12-09": [
+{
+"nimi": "Judi Dench",
+"syntynyt": "1934-12-09",
+"kuvaus": "englantilainen näyttelijä",
+"tunnettuus": 98,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q28054"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Jean-Claude Juncker",
+"syntynyt": "1954-12-09",
+"kuvaus": "luxemburgilainen poliitikko",
+"tunnettuus": 98,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q57661"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Sonia Gandhi",
+"syntynyt": "1946-12-09",
+"kuvaus": "intialainen poliitikko",
+"tunnettuus": 90,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q163225"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "John Malkovich",
+"syntynyt": "1953-12-09",
+"kuvaus": "yhdysvaltalainen näyttelijä",
+"tunnettuus": 77,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q172261"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Hikaru Nakamura",
+"syntynyt": "1987-12-09",
+"kuvaus": "yhdysvaltalainen shakin suurmestari",
+"tunnettuus": 66,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q337223"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Felicity Huffman",
+"syntynyt": "1962-12-09",
+"kuvaus": "yhdysvaltalainen näyttelijä",
+"tunnettuus": 62,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q190519"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Jarno Koskiranta",
+"syntynyt": "1986-12-09",
+"kuvaus": "suomalainen jääkiekkoilija",
+"tunnettuus": 12,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q6160409"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Teuvo Länsivuori",
+"syntynyt": "1945-12-09",
+"kuvaus": "suomalainen ratamoottoripyöräilijä",
+"tunnettuus": 11,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q3278267"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Jarkko Tontti",
+"syntynyt": "1971-12-09",
+"kuvaus": "suomalainen kirjailija ja oikeustieteilijä",
+"tunnettuus": 11,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q5480897"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Heikki Turunen",
+"syntynyt": "1945-12-09",
+"kuvaus": "suomalainen kirjailija",
+"tunnettuus": 7,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q3440556"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Teemu Ramstedt",
+"syntynyt": "1987-12-09",
+"kuvaus": "suomalainen jääkiekkoilija",
+"tunnettuus": 7,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q1146873"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Alexander Ruuttu",
+"syntynyt": "1992-12-09",
+"kuvaus": "yhdysvaltalainen jääkiekkoilija",
+"tunnettuus": 6,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q1650720"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+},
+{
+"nimi": "Pekka Lundmark",
+"syntynyt": "1963-12-09",
+"kuvaus": "suomalainen yritysjohtaja",
+"tunnettuus": 5,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q14090205"
+},
+{
+"nimi": "Wikipedia: 9. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/9._joulukuuta"
+}
+]
+}
+],
+"12-16": [
+{
+"nimi": "Liv Ullmann",
+"syntynyt": "1938-12-16",
+"kuvaus": "norjalainen näyttelijä, kirjailija ja elokuvaohjaaja",
+"tunnettuus": 71,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q191064"
+},
+{
+"nimi": "Wikipedia: 16. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/16._joulukuuta"
+}
+]
+},
+{
+"nimi": "Adam Riess",
+"syntynyt": "1969-12-16",
+"kuvaus": "",
+"tunnettuus": 70,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q106454"
+},
+{
+"nimi": "Wikipedia: 16. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/16._joulukuuta"
+}
+]
+},
+{
+"nimi": "Benny Andersson",
+"syntynyt": "1946-12-16",
+"kuvaus": "ruotsalainen muusikko ja yksi ABBA-yhtyeen jäsen",
+"tunnettuus": 62,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q214582"
+},
+{
+"nimi": "Wikipedia: 16. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/16._joulukuuta"
+}
+]
+},
+{
+"nimi": "Silja Kosonen",
+"syntynyt": "2002-12-16",
+"kuvaus": "suomalainen moukarinheittäjä",
+"tunnettuus": 16,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q98353476"
+},
+{
+"nimi": "Wikipedia: 16. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/16._joulukuuta"
+}
+]
+},
+{
+"nimi": "Hannu Jortikka",
+"syntynyt": "1956-12-16",
+"kuvaus": "suomalainen jääkiekkoilija ja jääkiekkovalmentaja",
+"tunnettuus": 10,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q1388094"
+},
+{
+"nimi": "Wikipedia: 16. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/16._joulukuuta"
+}
+]
+}
+],
+"12-19": [
+{
+"nimi": "Karim Benzema",
+"syntynyt": "1987-12-19",
+"kuvaus": "ranskalainen jalkapalloilija",
+"tunnettuus": 108,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q1912"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Pratibha Patil",
+"syntynyt": "1934-12-19",
+"kuvaus": "intialainen poliitikko",
+"tunnettuus": 95,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q47854"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Jake Gyllenhaal",
+"syntynyt": "1980-12-19",
+"kuvaus": "yhdysvaltalainen näyttelijä",
+"tunnettuus": 86,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q133313"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Lee Myung-bak",
+"syntynyt": "1941-12-19",
+"kuvaus": "Etelä-Korean 10. presidentti",
+"tunnettuus": 78,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q14342"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Alexis Sánchez",
+"syntynyt": "1988-12-19",
+"kuvaus": "chileläinen jalkapalloilija",
+"tunnettuus": 75,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q180553"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Alyssa Milano",
+"syntynyt": "1972-12-19",
+"kuvaus": "yhdysvaltalainen näyttelijä ja laulaja",
+"tunnettuus": 68,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q189067"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Eric Cornell",
+"syntynyt": "1961-12-19",
+"kuvaus": "yhdysvaltalainen fyysikko",
+"tunnettuus": 65,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q205954"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Gary Cahill",
+"syntynyt": "1985-12-19",
+"kuvaus": "brittiläinen jalkapalloilija",
+"tunnettuus": 60,
+"suomalainen": false,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q223827"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Tero Pitkämäki",
+"syntynyt": "1982-12-19",
+"kuvaus": "suomalainen keihäänheittäjä",
+"tunnettuus": 39,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q213700"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Päivi Räsänen",
+"syntynyt": "1959-12-19",
+"kuvaus": "suomalainen poliitikko ja lääkäri (s. 1959)",
+"tunnettuus": 21,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q438819"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Matti Heikkinen",
+"syntynyt": "1983-12-19",
+"kuvaus": "suomalainen maastohiihtäjä ja urheilujohtaja",
+"tunnettuus": 19,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q176156"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+},
+{
+"nimi": "Migé Amour",
+"syntynyt": "1974-12-19",
+"kuvaus": "",
+"tunnettuus": 14,
+"suomalainen": true,
+"lahteet": [
+{
+"nimi": "Wikidata",
+"url": "https://www.wikidata.org/entity/Q25971"
+},
+{
+"nimi": "Wikipedia: 19. joulukuuta",
+"url": "https://fi.wikipedia.org/wiki/19._joulukuuta"
+}
+]
+}
+]
+}
+}

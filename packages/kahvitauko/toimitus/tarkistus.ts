@@ -2,10 +2,10 @@
 // Oikea vastaus vs. lähteiden arvo, väärien vaihtoehtojen yksiselitteisyys, aika, aihetoistot 7 päivältä, lähde ja kansi.
 // Koko painoksen vuodot (kaikki aloitusjärjestykset) tarkistetaan yhdistelmävalinnassa (valinta.ts).
 import { siirraPvm } from "../aika";
-import { aihetoistot, kysymyksenVirheet, RAJAT, type Havainto } from "../tarkistukset";
+import { aihetoistot, kysymyksenVirheet, lyhennaNimi, RAJAT, type Havainto } from "../tarkistukset";
 import type { Kansi, KysymysSisalto } from "../tyypit";
 import { sulkuhetki } from "./vahvistus";
-import type { Ehdokas } from "./tyypit";
+import type { Ehdokas, Generointi, TaustaFakta } from "./tyypit";
 
 const norm = (s: string | null | undefined) => (s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
@@ -33,12 +33,12 @@ const vastaa = (a: string, b: string) => {
 };
 
 /** Vaihtoehtojen yksiselitteisyys lähteiden arvoa vasten. */
-export function vaihtoehtojenVirheet(k: KysymysSisalto, e: Ehdokas): Havainto[] {
+export function vaihtoehtojenVirheet(k: KysymysSisalto, e: Ehdokas, arvoOhitus?: string | null): Havainto[] {
   const h: Havainto[] = [];
   const virhe = (teksti: string) => h.push({ taso: "virhe", koodi: "yksiselitteisyys", teksti: `Kysymys ${k.nro}: ${teksti}` });
   const vv = k.vaihtoehdot ?? [];
   if (vv.length !== 4 || k.oikea == null) return h; // rakenne raportoidaan kysymyksenVirheet-tarkistuksessa
-  const arvo = e.lahteet.map((l) => l.arvo).find((x) => x && x.trim());
+  const arvo = arvoOhitus !== undefined ? arvoOhitus : e.lahteet.map((l) => l.arvo).find((x) => x && x.trim());
   if (!arvo) virhe("lähteissä ei ole tarkistettavaa arvoa, joten oikeaa vastausta ei voi varmistaa");
   else {
     if (!vastaa(vv[k.oikea] ?? "", arvo)) virhe(`merkitty oikea vastaus "${vv[k.oikea]}" ei vastaa lähteiden arvoa "${arvo}"`);
@@ -53,7 +53,8 @@ export function vaihtoehtojenVirheet(k: KysymysSisalto, e: Ehdokas): Havainto[] 
 }
 
 /** Tapahtuman tuoreus ja järjestys aineiston sulkuun nähden. */
-export function ajanVirheet(e: Ehdokas, pvm: string): Havainto[] {
+export function ajanVirheet(e: Ehdokas, pvm: string, ennakkoTanaan = false): Havainto[] {
+  if (ennakkoTanaan) return []; // tämän päivän ennalta ilmoitettu tapahtuma (vahvista())
   const ajat = e.lahteet.map((l) => l.tapahtuma_at).filter((x): x is string => !!x).map((x) => new Date(x).getTime());
   if (!ajat.length) return [{ taso: "virhe", koodi: "aika", teksti: "Tapahtuma-aika puuttuu" }];
   const sulku = sulkuhetki(pvm).getTime();
@@ -85,6 +86,40 @@ export function kansimuutoksenVirheet(m: Partial<Kansi> | null): Havainto[] {
   return h;
 }
 
+/** Ajankohtaisen väitteen (juonnon) ensisijainen uutislähde. */
+const uutislahde = (e: Ehdokas) => e.lahteet.find((l) => l.ensisijainen && l.tila !== "ennakko") ?? e.lahteet.find((l) => l.ensisijainen) ?? e.lahteet[0];
+
+export type MallinValinta = NonNullable<Generointi["valinta"]>;
+
+/** Mallin valinnan soveltaminen koodilla: pankkikysymys kopioidaan pankista sellaisenaan, ja pelaajalle näytettävän
+ *  lähteen valitsee koodi (fakta → faktan lähde, uutinen ja pankki → ensisijainen uutislähde), ei malli. */
+export function sovellaValinta(e: Ehdokas, k: KysymysSisalto, valinta: MallinValinta | null | undefined): { sisalto: KysymysSisalto; virheet: Havainto[]; fakta: TaustaFakta | null } {
+  const v = valinta ?? { tyyppi: "uutinen" as const };
+  const virheet: Havainto[] = [];
+  const virhe = (teksti: string) => virheet.push({ taso: "virhe", koodi: "valinta", teksti: `Kysymys ${k.nro}: ${teksti}` });
+  const ulahde = uutislahde(e);
+  if (v.tyyppi === "pankki") {
+    const p = (e.pankki ?? []).find((x) => x.question_id === v.pankki_id);
+    if (!p) { virhe(`pankkikysymystä ${v.pankki_id ?? "(puuttuu)"} ei ole annetussa aineistossa`); return { sisalto: k, virheet, fakta: null }; }
+    return {
+      sisalto: {
+        ...k, kysymys: p.kysymys, vaihtoehdot: [...p.vaihtoehdot], oikea: p.oikea, selitys: p.selitys ?? k.selitys,
+        question_id: p.question_id, quiz_id: p.quiz_id,
+        lahde_nimi: ulahde ? lyhennaNimi(ulahde.nimi) : null, lahde_url: ulahde?.url ?? null,
+      },
+      virheet, fakta: null,
+    };
+  }
+  if (v.tyyppi === "koukku") {
+    const f = (e.tausta ?? []).find((x) => x.id === v.fakta_id);
+    if (!f) { virhe(`faktaa ${v.fakta_id ?? "(puuttuu)"} ei ole annetussa aineistossa`); return { sisalto: k, virheet, fakta: null }; }
+    if (!f.lahteet.length) virhe(`faktalta ${f.id} puuttuu lähde`);
+    const l = f.lahteet[0];
+    return { sisalto: { ...k, lahde_nimi: l ? lyhennaNimi(l.nimi) : null, lahde_url: l?.url ?? null }, virheet, fakta: f };
+  }
+  return { sisalto: { ...k, lahde_nimi: ulahde ? lyhennaNimi(ulahde.nimi) : null, lahde_url: ulahde?.url ?? null }, virheet, fakta: null };
+}
+
 export type EhdotuksenTarkistus = { virheet: Havainto[]; tiedot: Record<string, unknown> };
 
 /** Ehdotuksen tarkistus ennen yhdistelmävalintaa. Tyhjä virhelista = kelpaa yhdistelmiin. */
@@ -94,21 +129,45 @@ export function tarkistaEhdotus(a: {
   sisalto: KysymysSisalto;
   kansi_muutos: Partial<Kansi> | null;
   edelliset: Array<{ pvm: string; aiheet: Array<string | null> }>;
+  /** Mallin valinta (koukku/uutinen/pankki). Puuttuu = uutinen (vanha malli). */
+  valinta?: MallinValinta | null;
+  /** Tämän päivän ennalta ilmoitettu tapahtuma (vahvista().ennakkoTanaan). */
+  ennakkoTanaan?: boolean;
 }): EhdotuksenTarkistus {
   const { sisalto: k, ehdokas: e } = a;
+  const tyyppi = a.valinta?.tyyppi ?? "uutinen";
+  const fakta = tyyppi === "koukku" ? (e.tausta ?? []).find((f) => f.id === a.valinta?.fakta_id) ?? null : null;
+  const pankki = tyyppi === "pankki" ? (e.pankki ?? []).find((p) => p.question_id === a.valinta?.pankki_id) ?? null : null;
   const rakenne = kysymyksenVirheet(k);
-  const vaihtoehdot = vaihtoehtojenVirheet(k, e);
-  const aika = ajanVirheet(e, a.pvm);
+  // Oikea vastaus tarkistetaan sitä aineistoa vasten, josta kysymys on tehty: fakta, pankkikysymys tai uutislähde.
+  // Faktalla ilman valmista arvoa (esim. Wikipedian johdantovirke) oikean vastauksen pitää löytyä faktan kohdasta.
+  const oikeaTeksti = k.oikea != null ? (k.vaihtoehdot?.[k.oikea] ?? "") : "";
+  const faktanArvo = !fakta ? null
+    : fakta.arvo?.trim() ? fakta.arvo
+    : oikeaTeksti && norm(fakta.kohta).includes(norm(oikeaTeksti)) ? oikeaTeksti : null;
+  const vaihtoehdot = tyyppi === "koukku" ? vaihtoehtojenVirheet(k, e, faktanArvo)
+    : tyyppi === "pankki" ? vaihtoehtojenVirheet(k, e, pankki ? pankki.vaihtoehdot[pankki.oikea] ?? null : null)
+    : vaihtoehtojenVirheet(k, e);
+  if (pankki && (k.kysymys !== pankki.kysymys || JSON.stringify(k.vaihtoehdot) !== JSON.stringify(pankki.vaihtoehdot) || k.oikea !== pankki.oikea)) {
+    vaihtoehdot.push({ taso: "virhe", koodi: "pankki", teksti: `Kysymys ${k.nro}: pankkikysymystä on muutettu` });
+  }
+  // Juonnossa on ajankohtainen väite: se vaatii aina vahvistetun uutislähteen (tarkistettu vahvista()-vaiheessa).
+  if (!k.juonto?.trim()) vaihtoehdot.push({ taso: "virhe", koodi: "juonto", teksti: `Kysymys ${k.nro}: uutiskoukku (juonto) puuttuu` });
+  const aika = ajanVirheet(e, a.pvm, a.ennakkoTanaan);
   const toistot = aihetoistot(k, a.edelliset.filter((p) => p.pvm >= siirraPvm(a.pvm, -7) && p.pvm < a.pvm));
   const lahde: Havainto[] = [];
   if (!k.lahde_nimi?.trim() || !k.lahde_url?.trim()) lahde.push({ taso: "virhe", koodi: "lahde", teksti: "Lähteen nimi tai osoite puuttuu" });
-  else if (!e.lahteet.some((l) => l.url === k.lahde_url)) lahde.push({ taso: "virhe", koodi: "lahde", teksti: "Pelaajalle näytettävä lähde ei ole vahvistettujen lähteiden joukossa" });
+  else if (fakta) {
+    if (!fakta.lahteet.some((l) => l.url === k.lahde_url)) lahde.push({ taso: "virhe", koodi: "lahde", teksti: "Pelaajalle näytettävä lähde ei ole faktan lähde" });
+  } else if (!e.lahteet.some((l) => l.url === k.lahde_url)) lahde.push({ taso: "virhe", koodi: "lahde", teksti: "Pelaajalle näytettävä lähde ei ole vahvistettujen lähteiden joukossa" });
   else if (!e.lahteet.find((l) => l.url === k.lahde_url)?.ensisijainen) lahde.push({ taso: "varoitus", koodi: "lahde", teksti: "Pelaajalle näytettävä lähde ei ole ensisijainen" });
   const kansi = kansimuutoksenVirheet(a.kansi_muutos);
   const kaikki = [...rakenne, ...vaihtoehdot, ...aika, ...toistot, ...lahde, ...kansi];
   return {
     virheet: kaikki.filter((x) => x.taso === "virhe"),
     tiedot: {
+      tyyppi, fakta: fakta ? { id: fakta.id, aihe: fakta.aihe, vaite: fakta.vaite, lahteet: fakta.lahteet } : null,
+      pankki: pankki ? { question_id: pankki.question_id, quiz_id: pankki.quiz_id, visa: pankki.quiz_nimi } : null,
       rakenne: rakenne.map((x) => x.teksti), vaihtoehdot: vaihtoehdot.map((x) => x.teksti), aika: aika.map((x) => x.teksti),
       toistot: toistot.map((x) => x.teksti), lahde: lahde.map((x) => x.teksti), kansi: kansi.map((x) => x.teksti),
     },
@@ -128,3 +187,16 @@ export function pisteet(e: Ehdokas, riippumattomia: number, pvm: string): number
   }
   return Math.min(100, p);
 }
+
+/** Kansi, joka nostaa paikan (kohdistus), puhuu paikan vanhasta kysymyksestä. Vaihto kelpaa vain, jos kannen nosto
+ *  päivitetään samalla: pääjutun malli kirjoittaa (kansi_muutos.paajuttu), nauhaa ja laattoja automaatti ei päivitä.
+ *  null = kunnossa. */
+export function kannenViittausVirhe(kansi: Kansi | null, nro: number, kansi_muutos: Partial<Kansi> | null): string | null {
+  const k = kansi?.kohdistus;
+  if (!k) return null;
+  if (k.nauha === nro) return `Kannen nauha nostaa kysymyksen ${nro}, eikä automaatti päivitä nauhaa`;
+  if ((k.laatat ?? []).includes(nro as never)) return `Kannen laatta nostaa kysymyksen ${nro}, eikä automaatti päivitä laattoja`;
+  if (k.paajuttu === nro && !kansi_muutos?.paajuttu) return `Kannen pääjuttu nostaa kysymyksen ${nro}, mutta pääjuttua ei päivitetty`;
+  return null;
+}
+

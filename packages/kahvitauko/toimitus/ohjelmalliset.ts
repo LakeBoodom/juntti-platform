@@ -6,7 +6,7 @@
 // Lähteet (käyttöehdot: docs/KAHVITAUKO_KUSTANNUKSET.md): sää = Ilmatieteen laitoksen avoin data (CC BY 4.0),
 // syntymäpäivät = Wikidata (CC0) + suomenkielinen Wikipedia, tulokset = sarjan virallinen tulospalvelu + toinen lähde,
 // vuosipäivät = Wikidata/Wikipedia. Hakuadapterit lisätään, kun lähteet on hyväksytty; tämä moduuli ei hae verkosta.
-import { kysymyksenVirheet, RAJAT, type Havainto } from "../tarkistukset";
+import { kysymyksenVirheet, lyhennaNimi, RAJAT, type Havainto } from "../tarkistukset";
 import type { KysymysSisalto, Lahde, Nro } from "../tyypit";
 
 export type LahdeViite = { nimi: string; url: string; ensisijainen?: boolean };
@@ -24,7 +24,12 @@ export type SaaData = {
 
 export type SyntymapaivaData = {
   tyyppi: "syntymapaiva";
-  henkilot: Array<{ nimi: string; syntynyt: string; kuvaus: string; lahteet: LahdeViite[] }>;
+  henkilot: Array<{
+    nimi: string; syntynyt: string; kuvaus: string; lahteet: LahdeViite[];
+    /** Tunnettuus (esim. Wikidatan kieliversioiden määrä). Suosii tunnettua päivänsankaria ja harhautuksia. */
+    tunnettuus?: number;
+    suomalainen?: boolean;
+  }>;
 };
 
 export type TulosData = {
@@ -85,7 +90,7 @@ function lahteiksi(viitteet: LahdeViite[], haettu: string, tapahtuma: string | n
 function kysymys(nro: Nro, osat: { aihe: string; juonto: string; kysymys: string; vaihtoehdot: string[]; oikea: number; selitys: string; lahde: LahdeViite }): KysymysSisalto {
   return {
     nro, paikka: "ajankohtaista", aihe: osat.aihe, juonto: osat.juonto, kysymys: osat.kysymys, vaihtoehdot: osat.vaihtoehdot,
-    oikea: osat.oikea, selitys: osat.selitys, lahde_nimi: osat.lahde.nimi.slice(0, RAJAT.lahde), lahde_url: osat.lahde.url,
+    oikea: osat.oikea, selitys: osat.selitys, lahde_nimi: lyhennaNimi(osat.lahde.nimi), lahde_url: osat.lahde.url,
     jatko: null, kuva: null, kuva_alt: null, kuva_oikeus: null, peli: null, quiz_id: null, question_id: null,
   };
 }
@@ -134,14 +139,28 @@ function saa(d: SaaData, pvm: string, nro: Nro, haettu: string): Ohjelmallinen {
 function syntymapaiva(d: SyntymapaivaData, pvm: string, nro: Nro, haettu: string): Ohjelmallinen {
   const ika = (s: string) => vuosi(pvm) - vuosi(s);
   const tanaan = d.henkilot.filter((h) => kkpv(h.syntynyt) === kkpv(pvm) && h.lahteet.length >= 2 && ika(h.syntynyt) > 0);
-  const tasa = tanaan.filter((h) => ika(h.syntynyt) % 10 === 0).concat(tanaan.filter((h) => ika(h.syntynyt) % 10 === 5));
+  // Päivänsankari: suomalainen ja tunnettu ensin, tasavuodet lisäpisteinä (ei pakollisia: tunnettu 44-vuotias on
+  // kiinnostavampi kuin tuntematon 50-vuotias). Ilman tunnettuustietoa vanha sääntö: vain tasavuodet.
+  const pisteet = (h: (typeof tanaan)[number]) => {
+    const n = ika(h.syntynyt);
+    return (h.suomalainen ? 30 : 0) + Math.min(h.tunnettuus ?? 0, 100) / 2 + (n % 10 === 0 ? 25 : n % 5 === 0 ? 15 : 0);
+  };
+  const tunnettuusTiedossa = tanaan.some((h) => h.tunnettuus != null);
+  const ehdolla = tunnettuusTiedossa ? [...tanaan].sort((a, b) => pisteet(b) - pisteet(a) || a.nimi.localeCompare(b.nimi))
+    : tanaan.filter((h) => ika(h.syntynyt) % 10 === 0).concat(tanaan.filter((h) => ika(h.syntynyt) % 10 === 5));
+  const tasa = ehdolla;
   if (!tasa.length) return { ok: false, virhe: "Ei tasavuosia täyttävää, kahdesta lähteestä vahvistettua henkilöä" };
   const r = siemen(`syntymapaiva:${pvm}`);
   const sankari = tasa[0];
   const n = ika(sankari.syntynyt);
   const muut = tanaan.filter((h) => h !== sankari && Math.abs(ika(h.syntynyt) - n) >= 3);
   if (muut.length < 3) return { ok: false, virhe: "Harhautuksiksi ei ole kolmea muuta saman päivän henkilöä selvästi eri iässä" };
-  const vaarat = sekoita(muut, r).slice(0, 3).map((h) => h.nimi);
+  // Harhautukset: samaa ryhmää kuin päivänsankari (suomalainen ↔ suomalaiset), jotta ainoa suomalainen ei paljasta
+  // vastausta; ryhmän sisällä tunnetuimmat (jos tiedossa), muuten satunnaiset.
+  const sama = (h: (typeof muut)[number]) => (!!h.suomalainen === !!sankari.suomalainen ? 1 : 0);
+  const vaarat = (tunnettuusTiedossa
+    ? [...muut].sort((a, b) => sama(b) - sama(a) || (b.tunnettuus ?? 0) - (a.tunnettuus ?? 0) || a.nimi.localeCompare(b.nimi))
+    : sekoita(muut, r)).slice(0, 3).map((h) => h.nimi);
   const { vaihtoehdot, oikea } = asettele(sankari.nimi, vaarat, r);
   const [y, m, dd] = sankari.syntynyt.split("-").map(Number);
   const vaite = `${sankari.nimi} (${sankari.kuvaus}) syntyi ${dd}.${m}.${y} ja täyttää ${n} vuotta`;

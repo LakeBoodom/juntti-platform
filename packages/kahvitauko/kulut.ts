@@ -21,6 +21,23 @@ export const HINNASTOT: Record<string, Hinnasto> = {
 /** Oletus: Tietoniekan malli on lukittu (CLAUDE.md). */
 export const HINNASTO: Hinnasto = HINNASTOT["claude-sonnet-4-6"];
 
+/** Kahvitauon uutiskysymysten mallit (Heikki 19.12.2026, vaihtoehto 3b): Haiku generoi, Sonnet tarkistaa erikseen.
+ *  Poikkeus CLAUDE.md:n mallilukitukseen koskee vain tätä käyttötarkoitusta. */
+export const MALLIT = { generointi: "claude-haiku-5-5", tarkistus: "claude-sonnet-4-6" } as const;
+
+export type MallinKulu = { kutsuja: number; syote_tokenit: number; tuotos_tokenit: number; hinta_usd: number | null };
+
+/** Mallikohtaiset kulut yhteensä (null, jos jonkin mallin hintaa ei tunneta). */
+export function kokonaishinta(mallit: Record<string, Omit<MallinKulu, "hinta_usd">>): number | null {
+  let summa = 0;
+  for (const [malli, k] of Object.entries(mallit)) {
+    const h = hinta({ malli, syote_tokenit: k.syote_tokenit, tuotos_tokenit: k.tuotos_tokenit, hakuja: 0 });
+    if (h == null) return null;
+    summa += h;
+  }
+  return Math.round(summa * 10000) / 10000;
+}
+
 /** Eräajo (Message Batches API): 50 % alennus, tulos tavallisesti alle tunnissa, enintään 24 h. */
 export const ERAAJON_KERROIN = 0.5;
 

@@ -124,3 +124,12 @@ export function painoksenVirheet(kansi: Kansi | null | undefined, kysymykset: Ky
   if (new Set(aiheet).size !== aiheet.length) h.push({ taso: "virhe", koodi: "toisto", teksti: "Sama aihe kahdesti samassa painoksessa" });
   return h;
 }
+
+/** Lyhentää nimen enintään `max` merkkiin sanarajasta, ilman roikkuvaa viivaa tai pilkkua lopussa. */
+export function lyhennaNimi(nimi: string, max: number = RAJAT.lahde): string {
+  if (nimi.length <= max) return nimi;
+  const ennen = nimi.slice(0, max + 1);
+  const raja = ennen.lastIndexOf(" ");
+  const pala = raja > max / 2 ? ennen.slice(0, raja) : nimi.slice(0, max);
+  return pala.replace(/[\s,;:–—-]+$/u, "");
+}
