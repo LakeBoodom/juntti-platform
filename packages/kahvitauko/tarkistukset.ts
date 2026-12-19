@@ -29,6 +29,35 @@ function loytyy(v: string[], teksti: string | null | undefined): boolean {
   return v.every((x) => sanat.some((w) => (x.length <= 4 ? w === x || (x.length === 4 && w.startsWith(x)) : w.startsWith(x))));
 }
 
+/* Osittainen vuoto (19.12.2026): monisanaisen vastauksen yksikin erisnimi riittää, jos se erottaa oikean vaihtoehdon
+   vääristä ("Aamurusko" paljastaa "Testiseura Aamurusko", kun harhauttimissa ei ole Aamuruskoa). Vain isolla alkukirjaimella
+   kirjoitetut sanat sekä vastauksessa että osumatekstissä, jotta tavalliset sanat ("suomeksi", "maailmaa", "parhaan") eivät
+   hälytä. Ei loppupeliä (Kumpi?/Järjestä: kohteet näkyvät pelaajalle joka tapauksessa). Mitattu tuotannon 24 luonnospäivällä:
+   karkea sanavertailu antoi 10 väärää hälytystä, tämä sääntö 0. */
+const YLEISET = new Set(["suomi", "suomen", "suomalainen", "suomalaiset", "miss", "the", "and", "san", "saint", "sankt", "von", "van", "der", "del", "los", "las"]);
+const isoAlku = (w: string) => /^\p{Lu}/u.test(w);
+const sanatAlkuperaisina = (s: string) => s.normalize("NFKC").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const vartalo = (w: string) => (w.length <= 4 ? w : w.slice(0, Math.max(4, w.length - 3)));
+
+/** Oikean vastauksen erottavat erisnimet (vartaloina): iso alkukirjain, ≥ 4 merkkiä, ei yleinen, ei missään väärässä vaihtoehdossa. */
+export function erottavatNimet(k: KysymysSisalto): string[] {
+  if (k.nro === 7 || !k.vaihtoehdot || k.oikea == null) return [];
+  const vastaus = k.vaihtoehdot[k.oikea];
+  if (!vastaus) return [];
+  const sanat = sanatAlkuperaisina(vastaus);
+  if (sanat.length < 2) return [];
+  const vaarat = k.vaihtoehdot.filter((_, i) => i !== k.oikea).map(normalisoi).join(" ").split(" ");
+  return sanat
+    .filter((w) => isoAlku(w) && w.length >= 4 && !/\d/.test(w) && !YLEISET.has(w.toLowerCase()))
+    .map((w) => vartalo(w.toLowerCase()))
+    .filter((v) => !vaarat.some((x) => x.startsWith(v)));
+}
+
+function nimiLoytyy(v: string, teksti: string | null | undefined): boolean {
+  if (!teksti) return false;
+  return sanatAlkuperaisina(teksti).some((w) => (isoAlku(w) || w === w.toUpperCase()) && w.toLowerCase().startsWith(v));
+}
+
 export function oikeaVastaus(k: KysymysSisalto): string | null {
   if (k.nro === 7) return k.peli?.muoto === "kumpi" ? (k.peli.oikea === 0 ? k.peli.a.teksti : k.peli.b.teksti) : null;
   return k.vaihtoehdot && k.oikea != null ? k.vaihtoehdot[k.oikea] ?? null : null;
@@ -71,7 +100,30 @@ export function vastausvuodot(kansi: Kansi | null | undefined, kysymykset: Kysym
         osumat.add(`kysymyksen ${m.nro} selityksessä (aloitus ${ennen.map((j) => j[0]).join("/")})`);
       }
     }
-    if (osumat.size) tulos.push({ taso: "virhe", koodi: "vuoto", teksti: `Kysymyksen ${k.nro} vastaus "${vastaus}" näkyy ${[...osumat].join(", ")}` });
+    if (osumat.size) { tulos.push({ taso: "virhe", koodi: "vuoto", teksti: `Kysymyksen ${k.nro} vastaus "${vastaus}" näkyy ${[...osumat].join(", ")}` }); continue; }
+    // Osittainen vuoto: erottava erisnimi näkyy ennen vastaamista (kansi, lööppi, juonnot, kysymykset, muiden vaihtoehdot,
+    // ennen pelattavien selitykset). Oman kysymyksen vaihtoehdot ja selitys eivät ole vuotoja.
+    for (const v of erottavatNimet(k)) {
+      const missa = new Set<string>();
+      for (const c of kohteet) if (nimiLoytyy(v, c.teksti)) missa.add(c.missa);
+      for (const m of kysymykset) {
+        const oma = m.nro === k.nro;
+        if (nimiLoytyy(v, m.juonto)) missa.add(oma ? "omassa juonnossa" : `kysymyksen ${m.nro} juonnossa`);
+        if (nimiLoytyy(v, m.kysymys)) missa.add(oma ? "omassa kysymystekstissä" : `kysymyksen ${m.nro} tekstissä`);
+        if (nimiLoytyy(v, m.kuva_alt)) missa.add(oma ? "oman kuvan alt-tekstissä" : `kysymyksen ${m.nro} kuvan alt-tekstissä`);
+        if (oma) continue;
+        const muut = m.nro === 7 && m.peli
+          ? (m.peli.muoto === "kumpi" ? `${m.peli.a.teksti} ${m.peli.b.teksti}` : m.peli.kohteet.map((x) => x.teksti).join(" "))
+          : (m.vaihtoehdot ?? []).join(" ");
+        if (nimiLoytyy(v, muut)) missa.add(`kysymyksen ${m.nro} vaihtoehdoissa`);
+        const ennen = jarjestykset.filter((j) => j.indexOf(m.nro) < j.indexOf(k.nro));
+        if (ennen.length && nimiLoytyy(v, m.selitys)) missa.add(`kysymyksen ${m.nro} selityksessä (aloitus ${ennen.map((j) => j[0]).join("/")})`);
+      }
+      if (missa.size) {
+        tulos.push({ taso: "virhe", koodi: "vuoto", teksti: `Kysymyksen ${k.nro} vastauksen "${vastaus}" erottava nimi näkyy ${[...missa].join(", ")}` });
+        break;
+      }
+    }
   }
   return tulos;
 }

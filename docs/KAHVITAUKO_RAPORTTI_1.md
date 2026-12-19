@@ -77,7 +77,7 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 2. **WebKit-mittaus (Safari)** puuttuu, koska WebKitiä ei voitu ladata tähän ympäristöön. Mittaus tehdään ennen pilottia.
 3. ~~**Älypelien paluulinkki**~~ tehty 19.12.2026: Sanasokkelo palaa samaan painokseen (`?paluu=kahvitauko-<pvm>`).
 4. **Sääniekka** on vain haarassa `feat/saaniekka-1`, joten sen paikalla on Kelikamera, ja vain kierroksen päivänä.
-5. **Vastausvuodon tarkistus** tunnistaa monisanaisen vastauksen vuodon vain, jos kaikki sen merkitsevät sanat esiintyvät tekstissä. Esimerkiksi "Aamurusko" ei paljasta vastausta "Testiseura Aamurusko". Tämä on herkistettävä ennen automaattivalintaa.
+5. **Vastausvuodon tarkistus** tunnistaa monisanaisen vastauksen vuodon vain, jos kaikki sen merkitsevät sanat esiintyvät tekstissä. Esimerkiksi "Aamurusko" ei paljasta vastausta "Testiseura Aamurusko". Tämä on herkistettävä ennen automaattivalintaa. **Tehty 19.12.2026, ks. §13.**
 6. **Oikeat uutislähteet:** käyttöehdot on tarkistettava ennen kuin oikeita lähteitä otetaan käyttöön. Ehdokkaat ovat virallisia kalentereita, STT Infoa ja tulospalveluja; RSS-syötteitä käytetään vain aiheiden löytämiseen.
 7. **Adminin esikatselulinkki** tarvitsee tuotannossa muuttujan Tietoniekan osoitteelle. Admin-projektin `NEXT_PUBLIC_SITE_URL` osoittaa toiselle brändille.
 8. **Instagram-ajastimen kirjoitukset julkaistuihin visoihin** on kirjattu erilliseksi kiireelliseksi korjaustehtäväksi.
@@ -113,3 +113,17 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 - **Mittaus:** KORTTISÄÄNTÖ-tapa (TreeWalker + Range vs. lähimmän block-esivanhemman sisäreuna), leveydet 320 / 375 / 390 / 430, mobiiliemulointi. Näkymät: kansi, ensimmäinen kysymys, vastauksen palaute ja tulos (peli pelattu loppuun, 6/7).
 - **Tulos:** 4 012 tekstisolmua, **0 ylivuotoa**, vaakavieritystä 0. Kuvakaappauksissa (320 px) MÄKIVIIKONLOPPU ENGELBERGISSÄ ja LIIGA- / MAANANTAI rivittyvät siististi.
 - Ei vielä: oikea iPhone (Heikki).
+
+## 13. Vastausvuodot 19.12.2026
+
+- Tarkistin kaikki 24 luonnospäivää tuotannon kannasta. Kysymyksiä, joiden monisanaisesta vastauksesta osa näkyisi
+  kannessa, lööpissä, juonnoissa tai muissa kysymyksissä, ei löytynyt.
+- Karkea sanavertailu antoi 10 väärää hälytystä (esim. "maailmaa" / "maailmalle", "suomeksi" / "Miss Suomi",
+  Kumpi?-pelin nimet), eli se ei kelpaa sellaisenaan.
+- `tarkistukset.ts` tunnistaa nyt osittaisen vuodon: virhe syntyy, jos oikean vastauksen *erottava erisnimi*
+  (iso alkukirjain, väh. 4 merkkiä, ei esiinny väärissä vaihtoehdoissa) näkyy tekstissä ennen vastaamista.
+  Tavalliset sanat, vaihtoehtojen yhteiset nimet ja kysymyksen oma selitys eivät hälytä. Järjestä-peli (nro 7) ohitetaan.
+- Sama sääntö ajettiin SQL-vastineena 24 luonnokseen: 0 osumaa (paitsi nro 7, jonka tarkistus ohittaa).
+- Testi `sopimus.test.ts` → "osittainen vuoto". Adminin 2.0-kopio vuotolaskennasta (`admin/lib/paivan-visa-2-yhteiset.ts`)
+  jäi ennalleen; se koskee vanhaa Päivän visaa, ei pilottia.
+

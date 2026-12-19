@@ -68,6 +68,32 @@ test("vuoto: kansi, alt-teksti ja toisen kysymyksen vaihtoehdot", () => {
   const kk = { ...kansi(), laatat: [{ otsikko: "KEKE ROSBERG 78", alarivi: "Mestari", koukku: null }] };
   assert.match(vastausvuodot(kk, pp).map((x) => x.teksti).join(), /Keke Rosberg/);
 });
+test("osittainen vuoto: erottava erisnimi riittää, tavalliset sanat ja yhteiset nimet eivät", () => {
+  const p = paiva();
+  p[1] = k(2, { vaihtoehdot: ["Testiseura Aamurusko", "Testiseura Iltarusko", "Testiseura Keskipäivä", "Testiseura Yö"], oikea: 0 });
+  p[3] = k(4, { juonto: "Aamurusko pelaa tänään kotonaan." });
+  assert.match(vastausvuodot(kansi(), p).map((x) => x.teksti).join(), /erottava nimi näkyy kysymyksen 4 juonnossa/);
+  // Kannen isoilla kirjaimilla kirjoitettu nimi lasketaan erisnimeksi.
+  const p2 = paiva();
+  p2[1] = p[1];
+  assert.match(vastausvuodot({ ...kansi(), nauha: { a: "AAMURUSKO JUHLII", b: "Kotiottelu illalla" } }, p2).map((x) => x.teksti).join(), /nauhassa/);
+  // Yhteinen sana kaikissa vaihtoehdoissa (Testiseura) ei vuoda.
+  const p3 = paiva();
+  p3[1] = p[1];
+  p3[3] = k(4, { juonto: "Testiseura pelaa tänään." });
+  assert.equal(vastausvuodot(kansi(), p3).length, 0);
+  // Tavallinen sana pienellä alkukirjaimella ei vuoda (tuotannon väärät hälytykset 19.12.2026).
+  const p4 = paiva();
+  p4[0] = k(1, { vaihtoehdot: ["Kaupungille ja maailmalle", "Kirkolle ja kansalle", "Rauhalle ja rakkaudelle", "Isälle ja pojalle"], oikea: 0 });
+  p4[2] = k(3, { juonto: "Joulua juhlitaan eri puolilla maailmaa." });
+  p4[3] = k(4, { vaihtoehdot: ["Miss Suomi", "Miss Maailma", "Miss Eurooppa", "Miss Universum"], oikea: 0 });
+  p4[4] = k(5, { kysymys: "Mikä on keijun nimi suomeksi?" });
+  assert.equal(vastausvuodot(kansi(), p4).length, 0);
+  // Oma selitys ei ole vuoto.
+  const p5 = paiva();
+  p5[1] = k(2, { vaihtoehdot: p[1].vaihtoehdot, oikea: 0, selitys: "Aamurusko voitti." });
+  assert.equal(vastausvuodot(kansi(), p5).length, 0);
+});
 test("rakenne: kaksi samaa vaihtoehtoa ja kuvan lisenssi", () => {
   assert.match(kysymyksenVirheet(k(1, { vaihtoehdot: ["A1", "a1", "B1", "C1"] })).map((x) => x.teksti).join(), /kaksi samaa/);
   assert.match(kysymyksenVirheet(k(1, { kuva: "/x.webp", kuva_alt: "x" })).map((x) => x.teksti).join(), /lisenssi/);
