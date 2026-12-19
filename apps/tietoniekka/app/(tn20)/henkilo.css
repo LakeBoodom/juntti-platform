@@ -473,3 +473,8 @@
   .tn20 .hs-visanosto { padding: 26px; gap: 16px; }
   .tn20 .hs-visanosto-kysymys { font-size: 24px; }
 }
+
+/* Tähdet ja legendat (esiversio 19.12.2026): kevyt paluulinkki aiheeseen (Barkovilta Leijonalegendoihin). */
+.tn20 .hs-teemapaluu { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+.tn20 .hs-teemapaluu a { display: inline-flex; align-items: center; min-height: 44px; color: var(--hs-gold-2); font-weight: 700; font-size: 15px; text-decoration: none; }
+.tn20 .hs-teemapaluu a:hover { text-decoration: underline; }
