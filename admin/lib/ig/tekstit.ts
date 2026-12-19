@@ -148,22 +148,3 @@ Vastaa pelkkänä JSON-oliona: {"tasot": ["…", "…", "…", "…", "…"]}`;
   }
   return null;
 }
-
-/** Täyttää puuttuvia fanitasoja vähitellen (ajastin): julkaistut visat, uusin ensin. */
-export async function taytaFanitasoja(siteId: string, enintaan: number): Promise<number> {
-  const { data } = await getSupabaseAdmin()
-    .from("quizzes")
-    .select("id")
-    .eq("site_id", siteId)
-    .eq("status", "published")
-    .is("fanitasot" as never, null)
-    .order("published_at", { ascending: false })
-    .limit(60);
-  // Satunnainen otos, jottei tekoälyn toistuvasti hylkäämä visa tuki jonoa.
-  const ehdokkaat = ((data ?? []) as unknown as Array<{ id: string }>).sort(() => Math.random() - 0.5).slice(0, enintaan);
-  let n = 0;
-  for (const r of ehdokkaat) {
-    if (await luoFanitasot(r.id)) n++;
-  }
-  return n;
-}
