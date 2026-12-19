@@ -29,7 +29,7 @@ export const ETUSIVU_JAKO = {
   description: "Tietovisoja ja -pelejä Leijonista Lordiin.",
 } as const;
 
-export type HeaderPromo = { key: "yhdessa" | "suosittu"; kicker: string; label: string; href: string };
+export type HeaderPromo = { key: "yhdessa" | "suosittu" | "joulu"; kicker: string; label: string; href: string };
 
 /* Ylätunnisteen nostot: "Pelaa yhdessä" (Visapaketit, Heikki 31.10.2026 — korvasi "Uusin kokoelma: Vaalit ja
    politiikka") ja "Suosittu nyt" ≥ 700 px. Näkyvyysrajat mitattu, ks. topbar.css. */
@@ -37,6 +37,24 @@ export const HEADER_PROMOS: HeaderPromo[] = [
   { key: "yhdessa", kicker: "Pelaa yhdessä", label: "Visapaketit", href: "/visapaketit" },
   { key: "suosittu", kicker: "Suosittu nyt", label: "Suomen kaupungit", href: "/kokoelma/kaupungit" },
 ];
+
+/* Joulukausi (Heikki 19.12.2026, etusivun jouluehdotus B ilman laskuria): 1.12.–6.1. Suosittu nyt -nosto vaihtuu
+   Jouluvisoihin (Juhlat-kokoelma) ja logon T:llä on tonttulakki. Kausi päättyy itsestään loppiaisen jälkeen, joten
+   mitään ei tarvitse muistaa purkaa käsin. Päivä luetaan Suomen ajassa. */
+export function onkoJoulukausi(nyt: Date = new Date()): boolean {
+  const osat = new Intl.DateTimeFormat("fi-FI", { timeZone: "Europe/Helsinki", day: "numeric", month: "numeric" })
+    .formatToParts(nyt);
+  const kk = Number(osat.find((o) => o.type === "month")?.value);
+  const pv = Number(osat.find((o) => o.type === "day")?.value);
+  return kk === 12 || (kk === 1 && pv <= 6);
+}
+
+const JOULU_NOSTO: HeaderPromo = { key: "joulu", kicker: "Joulun aika", label: "Jouluvisat", href: "/kokoelma/juhlat" };
+
+/** Ylätunnisteen nostot tälle päivälle: joulukaudella Suosittu nyt -paikalla Jouluvisat. */
+export function ylapalkinNostot(nyt: Date = new Date()): HeaderPromo[] {
+  return onkoJoulukausi(nyt) ? HEADER_PROMOS.map((p) => (p.key === "suosittu" ? JOULU_NOSTO : p)) : HEADER_PROMOS;
+}
 
 /* Kategoriarivi (designin lopullisen HTML:n mukaan — README:n 9:n lista hävisi
    HTML:lle, CD:n sääntö). Tiede lisätty 20.9.2026 uuden kokoelman myötä;

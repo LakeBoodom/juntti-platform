@@ -42,6 +42,13 @@
   /* UI-laatu 14.10.2026: osuma-alue ≥ 44 px; negatiivinen marginaali pitää asettelun ennallaan */
   align-items: center; min-height: 44px; margin-block: calc((1em - 44px) / 2);
 }
+/* Tonttulakki (joulukausi): vino lakki TIETO-sanan T:n päällä, ulottuu logon yläpuolelle. Ei vaikuta asetteluun
+   (absolute), pointer-events pois. Palkissa on tilaa: logon yläreuna ~0.6 em palkin yläreunasta kaikissa koissa. */
+.tn20 .tn-logo-joulu { position: relative; }
+.tn20 .tn-tonttulakki {
+  position: absolute; left: -0.5em; top: -0.62em; width: 1.05em; height: auto;
+  transform: rotate(-18deg); pointer-events: none;
+}
 .tn20 .tn-tagline {
   font-size: clamp(11px, calc(8.7px + 0.34vw), 12px); /* UI-laatu 14.10.2026: min 10 → 11 px */
   font-weight: 400; /* UI-laatu 14.10.2026: 500 → 400, ainoa Barlow 500 etusivulla (yksi fonttitiedosto vähemmän) */
@@ -103,6 +110,12 @@
 .tn20 .tn-promo[data-promo="suosittu"] .tn-promo-dot { background: var(--tn-lime); }
 .tn20 .tn-promo[data-promo="suosittu"] .tn-promo-kicker { color: var(--tn-lime); }
 @media (min-width: 700px) { .tn20 .tn-promo[data-promo="suosittu"] { display: flex; } }
+/* Joulukauden nosto (1.12.–6.1., lib/etusivu.ts ylapalkinNostot) korvaa Suosittu nyt -noston samalla paikalla ja
+   samoilla näkyvyysrajoilla. "Joulun aika · Jouluvisat" on lyhyempi kuin "Suosittu nyt · Suomen kaupungit", joten
+   rivin mitoitus ei muutu. Punainen #FF8A7A tummalla pohjalla (kontrasti > 7:1). */
+.tn20 .tn-promo[data-promo="joulu"] .tn-promo-dot { background: #D8433A; }
+.tn20 .tn-promo[data-promo="joulu"] .tn-promo-kicker { color: #FF8A7A; }
+@media (min-width: 700px) { .tn20 .tn-promo[data-promo="joulu"] { display: flex; } }
 /* "Pelaa yhdessä · Visapaketit" (31.10.2026) on 216 px (vanha nosto 267 px). Mitattu pahin tapaus (putki
    "123 päivän putki · Tänään pelattu ✓", Chromium + WebKit): rivi mahtuu ≥ 1422 px → raja 1440 px (3-numeroisella
    putkella 9 px marginaali, tavallisella 1–2-numeroisella ≥ 17 px). */
