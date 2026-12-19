@@ -249,10 +249,11 @@ function KulutKortti({ k }: { k: Data["kulut"] }) {
       <div className="space-y-2">
         <Mittari nimi="Viimeisin ajo" arvo={k.viimeisinAjo} katto={k.katto.ajoUsd} />
         <Mittari nimi={`Päivä ${pvmT(k.paiva.pvm)}`} arvo={k.paiva.usd} katto={k.katto.paivaUsd} />
+        <Mittari nimi={`Kuukausi ${Number(k.kuukausi.kk.slice(5))}/${k.kuukausi.kk.slice(0, 4)}`} arvo={k.kuukausi.usd} katto={k.katto.kuukausiUsd} />
         <Mittari nimi="Pilotti 24.12.–6.1." arvo={k.pilotti} katto={k.katto.pilottiUsd} />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Hinnasto {new Date(`${k.hintatietoPvm}T12:00:00Z`).toLocaleDateString("fi-FI")} · enintään {k.katto.kutsujaAjossa} kutsua ja {k.katto.hakujaAjossa} hakua ajossa
+        Hinnasto {new Date(`${k.hintatietoPvm}T12:00:00Z`).toLocaleDateString("fi-FI")} · enintään {k.katto.kutsujaAjossa} kutsua ajossa, {k.katto.ehdokkaitaPaikalle} ehdokas paikkaa kohden
         {k.tuntemattomia > 0 && <> · <b>{k.tuntemattomia} ajoa tuntemattomalla kululla</b></>}
       </p>
     </Kortti>

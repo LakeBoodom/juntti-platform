@@ -132,8 +132,8 @@ export interface Varasto {
   haePaiva(pvm: string): Promise<VarastonPaiva | null>;
   /** Edellisten päivien aiheet (aihetoistot). */
   haeAiheet(alku: string, loppu: string): Promise<Array<{ pvm: string; aiheet: Array<string | null> }>>;
-  /** Toteutuneet kulut (hinta_usd summa) päivältä ja pilotin ajalta. Tuntematon (null) lasketaan erikseen. */
-  kulut(pvm: string, pilotinAlku: string): Promise<{ paiva: number; pilotti: number; tuntemattomia: number }>;
+  /** Toteutuneet kulut (hinta_usd summa) päivältä, kalenterikuukaudelta ja pilotin ajalta. Tuntematon (null) lasketaan erikseen. */
+  kulut(pvm: string, pilotinAlku: string): Promise<{ paiva: number; kuukausi: number; pilotti: number; tuntemattomia: number }>;
   /** Lisää käynnissä olevan ajon. Heittää SamanaikainenAjo, jos samalle päivälle ja tyypille on jo käynnissä oleva ajo. */
   aloitaAjo(r: AjoRivi): Promise<string>;
   /** Lisää valmiiksi päättyneen ajon (esim. ohitettu samanaikainen ajo). */

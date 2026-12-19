@@ -8,3 +8,4 @@ export * from "./malli";
 export * from "./lahteet";
 export * from "./varasto";
 export * from "./ajo";
+export * from "./ohjelmalliset";

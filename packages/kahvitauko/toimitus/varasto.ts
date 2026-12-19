@@ -40,6 +40,7 @@ export class MuistiVarasto implements Varasto {
     return {
       paiva: summa(this.ajot.filter((a) => a.pvm === pvm)),
       pilotti: summa(this.ajot.filter((a) => a.pvm >= pilotinAlku)),
+      kuukausi: summa(this.ajot.filter((a) => a.pvm.slice(0, 7) === pvm.slice(0, 7))),
       tuntemattomia: this.ajot.filter((a) => a.tila !== "kaynnissa" && a.hinta_usd === null).length,
     };
   }
@@ -116,11 +117,12 @@ export class SupabaseVarasto implements Varasto {
   }
 
   async kulut(pvm: string, pilotinAlku: string) {
-    const r = SupabaseVarasto.tarkista(await this.sb.from("kahvitauko_ajot").select("pvm, tila, hinta_usd").gte("pvm", pilotinAlku < pvm ? pilotinAlku : pvm), "Kulut") as Array<{ pvm: string; tila: string; hinta_usd: number | string | null }>;
+    const r = SupabaseVarasto.tarkista(await this.sb.from("kahvitauko_ajot").select("pvm, tila, hinta_usd").gte("pvm", [pilotinAlku, `${pvm.slice(0, 7)}-01`].sort()[0]), "Kulut") as Array<{ pvm: string; tila: string; hinta_usd: number | string | null }>;
     const n = (x: number | string | null) => (x == null ? 0 : Number(x));
     return {
       paiva: (r ?? []).filter((a) => a.pvm === pvm).reduce((s, a) => s + n(a.hinta_usd), 0),
       pilotti: (r ?? []).filter((a) => a.pvm >= pilotinAlku).reduce((s, a) => s + n(a.hinta_usd), 0),
+      kuukausi: (r ?? []).filter((a) => a.pvm.slice(0, 7) === pvm.slice(0, 7)).reduce((s, a) => s + n(a.hinta_usd), 0),
       tuntemattomia: (r ?? []).filter((a) => a.tila !== "kaynnissa" && a.hinta_usd == null).length,
     };
   }

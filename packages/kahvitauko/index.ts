@@ -4,3 +4,4 @@ export * from "./kohdistus";
 export * from "./tarkistukset";
 export * from "./aika";
 export * from "./kulut";
+export * from "./kustannukset";

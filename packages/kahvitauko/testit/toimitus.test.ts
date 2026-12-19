@@ -254,14 +254,15 @@ test("aikakatkaisu: jumittuva malli katkaistaan ajon omalla aikarajalla", async 
 
 test("kulukatto: ajo pysähtyy ennen kattoa ylittävää kutsua", async () => {
   const a = perus();
-  for (const k of Object.values(a.mallivastaukset)) k.kaytto = { syote_tokenit: 150_000, tuotos_tokenit: 2_000 }; // ~0,48 $ / kutsu
+  for (const k of Object.values(a.mallivastaukset)) k.kaytto = { syote_tokenit: 7_000, tuotos_tokenit: 1_500 }; // 0,0435 $ / kutsu, alle ARVIO_KUTSU-ylärajan
   const maksullinen = new FixtureMalli(a.mallivastaukset, a.tarkistukset, { nimi: "claude-sonnet-4-6" });
   const v = varasto();
-  const r = await aja(v, a, { malli: maksullinen });
+  const ajoUsd = 0.1;
+  const r = await aja(v, a, { malli: maksullinen, katto: { ajoUsd } });
   assert.equal(r.tila, "kulukatto");
-  assert.equal(v.ajot[0].kutsuja, 1, "toinen kutsu ylittäisi ajon katon");
-  assert.ok(v.ajot[0].hinta_usd! <= KATTO.ajoUsd);
-  assert.equal(v.ajot[0].hintatieto_pvm, "2026-12-18");
+  assert.ok((v.ajot[0].kutsuja ?? 0) >= 1 && (v.ajot[0].kutsuja ?? 0) < KATTO.kutsujaAjossa, `kutsuja ${v.ajot[0].kutsuja}`);
+  assert.ok(v.ajot[0].hinta_usd! <= ajoUsd, `toteutunut ${v.ajot[0].hinta_usd} $ ei saa ylittää kattoa`);
+  assert.equal(v.ajot[0].hintatieto_pvm, "2026-12-19");
   assert.ok(v.tapahtumat.some((t) => t.tyyppi === "pysaytys"));
   paivaEnnallaan(v);
 });
@@ -376,4 +377,33 @@ test("uusi onnistunut ajo vanhentaa aiemman ajon avoimet ehdotukset; epäonnistu
   assert.equal(v.ehdotukset.filter((e) => e.ajo_id === ensimmainen && e.tila === "valittu").length, 2);
   await aja(v);
   assert.equal(v.ehdotukset.filter((e) => e.ajo_id === ensimmainen && e.tila === "vanhentunut").length, 2);
+});
+
+test("kuukausikatto: kuukauden kulut täynnä → ajo ei ala eikä kutsu mallia", async () => {
+  const v = varasto();
+  v.ajot.push({ id: "k", pvm: "2026-12-02", tyyppi: "uutisajo", tila: "valmis", aineisto: "elava", alkoi: "", hinta_usd: KATTO.kuukausiUsd });
+  const a = perus();
+  const maksullinen = new FixtureMalli(a.mallivastaukset, a.tarkistukset, { nimi: "claude-sonnet-4-6" });
+  const r = await aja(v, a, { malli: maksullinen });
+  assert.equal(r.tila, "kulukatto");
+  assert.equal(maksullinen.kutsut.size, 0);
+  // Edellisen kuukauden kulut eivät estä ajoa.
+  const v2 = varasto();
+  v2.ajot.push({ id: "m", pvm: "2026-11-30", tyyppi: "uutisajo", tila: "valmis", aineisto: "elava", alkoi: "", hinta_usd: KATTO.kuukausiUsd });
+  const r2 = await aja(v2, a, { malli: new FixtureMalli(a.mallivastaukset, a.tarkistukset), katto: { pilottiUsd: 99 } });
+  assert.notEqual(r2.tila, "kulukatto");
+});
+
+test("ehdokasraja: enintään yksi generointi paikkaa kohden, ylimääräiset kirjataan ohitetuiksi", async () => {
+  const a = perus();
+  const kaksois = { ...ehdokas(a, "testi-e1"), id: "testi-e1b-kaksois" };
+  a.ehdokkaat.push(kaksois);
+  a.mallivastaukset[kaksois.id] = a.mallivastaukset[ehdokas(a, "testi-e1").id];
+  const malli = new FixtureMalli(a.mallivastaukset, a.tarkistukset);
+  const v = varasto();
+  await aja(v, a, { malli });
+  const generoidut = [...malli.kutsut.keys()];
+  assert.equal(generoidut.filter((id) => id.startsWith("testi-e1")).length, 1, `generoitu: ${generoidut.join(", ")}`);
+  const ohitetut = (v.ajot[0].tiedot as { ohitetut: Array<{ syy: string }> }).ohitetut;
+  assert.ok(ohitetut.some((o) => /generoitu jo/.test(o.syy)));
 });

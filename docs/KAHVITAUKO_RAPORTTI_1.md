@@ -45,7 +45,7 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 
 - Laskelma on tehty tallennetulla aineistolla: 4 mallikutsua ja 6 hakua per ajo, mikä on noin 0,13 $. Varovainen arvio on 0,21 $ per ajo.
 - **Päivä:** 0,13–0,42 $. **14 päivän pilotti:** noin 2–6 $.
-- **Ehdotettu katto:** 0,50 $ per ajo, 1 $ per päivä ja 15 $ koko pilotille. Lisäksi ajossa saa olla enintään 10 mallikutsua ja 12 hakua, ja kukin kutsu uusitaan enintään kerran. Ajo ei ala klo 05.45 jälkeen.
+- **Ehdotettu katto (päivitetty 19.12.2026, ks. KAHVITAUKO_KUSTANNUKSET.md):** 0,25 $ per ajo, 0,25 $ per päivä, 1 $ per kalenterikuukausi ja 1 $ koko pilotille. Ajossa saa olla enintään 4 mallikutsua, ei mallin verkkohakuja, ja yksi generoitava ehdokas paikkaa kohden; kukin kutsu uusitaan enintään kerran. Ajo ei ala klo 05.45 jälkeen. (Alkuperäinen 18.12.: 0,50 $ / 1 $ / 15 $, 10 kutsua ja 12 hakua.)
 - Kun katto ylittyy, ajo kieltäytyy ja kirjaa tapahtuman. Automaatio ei koskaan muuta kytkimiä.
 - Hinnasto on päivätty 18.12.2026. Jos hintaa ei tunneta, se merkitään tuntemattomaksi eikä sitä arvata.
 

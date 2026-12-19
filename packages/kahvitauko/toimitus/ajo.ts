@@ -13,7 +13,7 @@ import {
   JARJESTELMAKELLO, MalliVirhe, SamanaikainenAjo,
   type AineistonLahde, type Ehdokas, type Kaytto, type Kello, type LahdeAdapteri, type Malli, type Varasto,
 } from "./tyypit";
-import { vahvista } from "./vahvistus";
+import { riippumattomat, vahvista } from "./vahvistus";
 import { painoksenKaikkiVirheet, valitseYhdistelma, type Vaihto } from "./valinta";
 
 /** Pilotin ensimmäinen päivä (kulukaton pilottisumma lasketaan tästä). */
@@ -21,8 +21,10 @@ export const PILOTIN_ALKU = "2026-12-24";
 
 export type Katto = { -readonly [K in keyof typeof KATTO]: (typeof KATTO)[K] extends number ? number : string };
 
-/** Arvio yhdestä mallikutsusta ennen sen tekemistä (kulukatto tarkistetaan ennen kutsua, ei vasta jälkeen). */
-export const ARVIO_KUTSU: Kaytto = { syote_tokenit: 4_000, tuotos_tokenit: 800, hakuja: 0 };
+/** Yläraja-arvio yhdestä mallikutsusta ennen sen tekemistä (kulukatto tarkistetaan ennen kutsua, ei vasta jälkeen).
+ *  Tuotos = mallikutsun max_tokens (malli.ts), syöte = ohje + yksi ehdokas reilulla varalla. Yläraja pitää katon
+ *  todellisena: toteutunut kulu ei voi ylittää kattoa yhden yllättävän kalliin kutsun verran. */
+export const ARVIO_KUTSU: Kaytto = { syote_tokenit: 8_000, tuotos_tokenit: 2_000, hakuja: 0 };
 
 export type UutisajonAsetukset = {
   pvm: string;
@@ -121,11 +123,12 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
       if (ajo == null) return "Kulua ei voi arvioida (tuntematon malli tai hinta): ajoa ei jatketa";
       if (ajo > katto.ajoUsd) return `Ajon kulukatto ${katto.ajoUsd} $ ylittyisi (${ajo.toFixed(4)} $)`;
       if (kulut.paiva + ajo > katto.paivaUsd) return `Päivän kulukatto ${katto.paivaUsd} $ ylittyisi`;
+      if (kulut.kuukausi + ajo > katto.kuukausiUsd) return `Kuukauden kulukatto ${katto.kuukausiUsd} $ ylittyisi`;
       if (kulut.pilotti + ajo > katto.pilottiUsd) return `Pilotin kulukatto ${katto.pilottiUsd} $ ylittyisi`;
       return null;
     };
     const ylitysHeti = kattoYlittyy({ syote_tokenit: 0, tuotos_tokenit: 0, hakuja: 0 });
-    if (ylitysHeti || kulut.paiva >= katto.paivaUsd || kulut.pilotti >= katto.pilottiUsd) {
+    if (ylitysHeti || kulut.paiva >= katto.paivaUsd || kulut.kuukausi >= katto.kuukausiUsd || kulut.pilotti >= katto.pilottiUsd) {
       const syy = ylitysHeti ?? "Kulukatto on jo täynnä";
       await varasto.lisaaTapahtuma(pvm, "pysaytys", `Uutisajo pysähtyi kulukattoon: ${syy}`);
       return await lopeta("kulukatto", syy);
@@ -201,13 +204,22 @@ export async function ajaUutisajo(a: UutisajonAsetukset): Promise<AjonTulos> {
       });
     };
 
-    for (const e of ehdokkaat) {
+    const generoitu: Partial<Record<1 | 2, number>> = {};
+    // Vahvimmin vahvistettu ja tuorein ensin, jotta ehdokasraja ei hukkaa parasta ehdokasta.
+    const jarjestys = [...ehdokkaat].sort((x, y) => (pisteet(y, riippumattomat(y.lahteet), pvm) ?? 0) - (pisteet(x, riippumattomat(x.lahteet), pvm) ?? 0));
+    for (const e of jarjestys) {
       if (e.nro !== 1 && e.nro !== 2) continue;
       if (lukitut.includes(e.nro)) { (tiedot.ohitetut as unknown[]).push({ ehdokas: e.id, nro: e.nro, syy: "Kohta on lukittu" }); continue; }
       const rajaus = rajauksenSyy(e);
       if (rajaus) { await hylkaa(e, rajaus, 0); continue; }
       const v = vahvista(e, pvm);
       if (v.syy) { await hylkaa(e, v.syy, v.riippumattomia); continue; }
+      // Kulukatto: enintään katto.ehdokkaitaPaikalle generointia per paikka (parhaiten pisteytetty ensin, ks. järjestys yllä).
+      if ((generoitu[e.nro] ?? 0) >= katto.ehdokkaitaPaikalle) {
+        (tiedot.ohitetut as unknown[]).push({ ehdokas: e.id, nro: e.nro, syy: `Paikalle generoitu jo ${katto.ehdokkaitaPaikalle} ehdokas` });
+        continue;
+      }
+      generoitu[e.nro] = (generoitu[e.nro] ?? 0) + 1;
 
       const gen = await mallikutsu((s) => malli.generoi(e, { pvm, kansi: paiva.kansi, alkuperainen: alkuperaiset.get(e.nro) ?? null }, s));
       if (!gen.ok) {

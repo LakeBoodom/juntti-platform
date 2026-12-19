@@ -87,6 +87,8 @@ export type Tapahtuma = { id: number; at: string; pvm: string; tyyppi: Tapahtuma
 export type Kulut = {
   viimeisinAjo: number | null;
   paiva: { pvm: string; usd: number };
+  /** Kuluva kalenterikuukausi (Helsinki), katto KATTO.kuukausiUsd. */
+  kuukausi: { kk: string; usd: number };
   pilotti: number;
   tuntemattomia: number;
   katto: typeof KATTO;
@@ -204,13 +206,15 @@ export async function haeKahvitauko(a: { alku?: string; ehdotusPvm?: string } = 
     });
   }
 
-  // Kulut: viimeisin ajo, ehdotuspäivä ja pilotti (24.12. alkaen) vs. KATTO. Tuntematon kulu lasketaan erikseen.
-  const { data: kuluR } = await db.from("kahvitauko_ajot").select("pvm, tila, hinta_usd").gte("pvm", ehdotusPvm < PILOTIN_ALKU ? ehdotusPvm : PILOTIN_ALKU);
+  // Kulut: viimeisin ajo, ehdotuspäivä, kuluva kuukausi ja pilotti (24.12. alkaen) vs. KATTO. Tuntematon kulu lasketaan erikseen.
+  const kk = tanaan.slice(0, 7);
+  const { data: kuluR } = await db.from("kahvitauko_ajot").select("pvm, tila, hinta_usd").gte("pvm", [ehdotusPvm, PILOTIN_ALKU, `${kk}-01`].sort()[0]);
   const kr = (kuluR ?? []) as Array<{ pvm: string; tila: string; hinta_usd: string | number | null }>;
   const n = (x: string | number | null) => (x == null ? 0 : Number(x));
   const kulut: Kulut = {
     viimeisinAjo: viimeisinAjo ? (viimeisinAjo.hinta_usd == null ? null : Number(viimeisinAjo.hinta_usd)) : 0,
     paiva: { pvm: ehdotusPvm, usd: kr.filter((x) => x.pvm === ehdotusPvm).reduce((s, x) => s + n(x.hinta_usd), 0) },
+    kuukausi: { kk, usd: kr.filter((x) => x.pvm.slice(0, 7) === kk).reduce((s, x) => s + n(x.hinta_usd), 0) },
     pilotti: kr.filter((x) => x.pvm >= PILOTIN_ALKU && x.pvm <= PILOTIN_LOPPU).reduce((s, x) => s + n(x.hinta_usd), 0),
     tuntemattomia: kr.filter((x) => x.tila !== "kaynnissa" && x.hinta_usd == null).length,
     katto: KATTO,
