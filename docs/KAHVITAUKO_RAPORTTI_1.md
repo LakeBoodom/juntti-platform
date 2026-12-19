@@ -105,3 +105,11 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 - Tuotannon luonnoksissa 44 lainattua kysymystä; kaikki löytyvät siitä visasta, johon jatkolinkki vie, joten `?ohita` toimii oikealla datalla.
 - `packages/db/types.ts` generoitu uudelleen; tsc ok (tietoniekka, admin, juntti, packages/kahvitauko).
 - Palautus tarvittaessa: `supabase/kahvitauko/20261219_kahvitauko_pilotti_palautus.sql`.
+
+## 12. WebKit-mittaus (Safari) 19.12.2026
+
+- **Moottori:** Playwrightin WebKit 26.6 (sama versio kuin Playwright 1.63 odottaa), haettu Microsoftin virallisesta Playwright-kontista (mcr.microsoft.com), koska Playwrightin oma latauspalvelin on estetty pilviympäristössä.
+- **Aineisto:** tuotannon kahdeksan vaikeinta kantta (09., 11., 15., 19., 24., 28., 29. ja 31.12.: pisimmät sanat, tavuviiva LIIGA-, ajatusviivat), pitkä kysymys ja pitkät vaihtoehdot. Paikallinen palvelin testiaineistolla.
+- **Mittaus:** KORTTISÄÄNTÖ-tapa (TreeWalker + Range vs. lähimmän block-esivanhemman sisäreuna), leveydet 320 / 375 / 390 / 430, mobiiliemulointi. Näkymät: kansi, ensimmäinen kysymys, vastauksen palaute ja tulos (peli pelattu loppuun, 6/7).
+- **Tulos:** 4 012 tekstisolmua, **0 ylivuotoa**, vaakavieritystä 0. Kuvakaappauksissa (320 px) MÄKIVIIKONLOPPU ENGELBERGISSÄ ja LIIGA- / MAANANTAI rivittyvät siististi.
+- Ei vielä: oikea iPhone (Heikki).
