@@ -456,7 +456,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
           <div className="lp-i-hero">
             {visa.kuva && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={visa.kuva} alt="" />
+              <img src={visa.kuva} alt="" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
             )}
             <span className="lp-i-hero-varjo" aria-hidden="true" />
             <div className="lp-i-hero-yla">{ylapalkki}</div>
@@ -492,7 +492,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
           <div className="lp-intro-kuva">
             {visa.kuva && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={visa.kuva} alt="" />
+              <img src={visa.kuva} alt="" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
             )}
           </div>
           <div className="lp-intro-teksti">
@@ -735,6 +735,8 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
           </div>
         )}
 
+        {/* Vastausalue: desktopilla Tiesitkö-kortti oikean vastauksen viereen, jotta pelitila mahtuu näkymään ilman vieritystä. */}
+        <div className="lp-vastausalue" data-tiesitko={(tiesitko && !!k.tiesitko) || undefined}>
         <div className="lp-vastaukset" role="group" aria-label="Vaihtoehdot" data-ruudukko={(k.tyyppi === "aani_kuvavastaukset" && !tiesitko && k.vastaukset.every((v) => v.kuva)) || undefined}>
           {k.vastaukset.map((v, i) => {
             const tila = !vastattu ? undefined : i === oikeaIndeksi ? "oikea" : i === valittu ? "valittu" : "muu";
@@ -773,6 +775,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
             <p>{k.tiesitko}</p>
           </section>
         )}
+        </div>
 
         <div className="lp-venyke" />
         {kaistale(

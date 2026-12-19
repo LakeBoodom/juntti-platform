@@ -358,16 +358,42 @@
   .tn20 .lp[data-vaihe="intro"] .lp-kehys, .tn20 .lp[data-vaihe="tulos"] .lp-kehys { max-width: 520px; }
 }
 
-/* Desktop alle 960 px korkea: kahden rivin kysymys ei saa työntää alapalkkia näkymän alle (mitattu 1440 × 900: +46 px). */
+/* Desktop: Tiesitkö-kortti oikean vastauskortin viereen (ei alle), jotta kysymys, kortti, Tiesitkö ja Seuraava
+   mahtuvat näkymään ilman vieritystä (Heikki 19.12.2026). Kortin leveys --lp-kortti (≤ 959 px korkeissa vh-rajattu). */
+@media (min-width: 900px) and (min-height: 701px) {
+  .tn20 .lp-vastaukset { width: fit-content; max-width: 100%; }
+  .tn20 .lp-vastausalue[data-tiesitko] { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 18px auto 0; padding: 0 24px; max-width: 1040px; box-sizing: border-box; }
+  .tn20 .lp-vastausalue[data-tiesitko] .lp-vastaukset { margin: 0; flex: none; grid-template-columns: var(--lp-kortti, 250px); }
+  .tn20 .lp-vastausalue[data-tiesitko] .lp-tiesitko { margin: 0; flex: 0 1 560px; width: auto; max-width: 560px; }
+}
+
+/* Desktop 701–959 px korkea (1280 × 800, 1440 × 900): koot näkymän korkeuden mukaan. Mitattu tarve 1280 × 800:
+   kahden rivin kysymys + kuuntele + kortit + kaista ≤ 730 px (aiemmin Tiesitkö-tilassa Seuraava 69 px näkymän alla).
+   Kaista 31vh (800: 248 px, 900: 279 px), alapalkki 100 px, duo täyttää kaistan alapalkin yläpuolelta (30 px limitys). */
 @media (min-width: 900px) and (min-height: 701px) and (max-height: 959.98px) {
-  .tn20 .lp-kysymys { margin-top: 14px; font-size: 50px; }
-  .tn20 .lp-vastaus-n { font-size: 28px; }
-  .tn20 .lp-kuuntele { margin-top: 12px; min-height: 54px; }
-  .tn20 .lp-vastaukset { margin-top: 18px; grid-template-columns: repeat(3, 230px); }
-  .tn20 .lp-kaista { height: 320px; }
-  .tn20 .lp-duo { height: 220px; background-size: 470px auto; background-position: center -112px; }
-  .tn20 .lp-hehku { height: 220px; }
-  .tn20 .lp-kupla { bottom: 170px; }
+  .tn20 .lp { --lp-kortti: min(230px, 25vh); --lp-kaista: 31vh; --lp-alapalkki: 100px; --lp-duo: calc(var(--lp-kaista) - var(--lp-alapalkki) + 30px); }
+  .tn20 .lp-edistysrivi { margin-top: 12px; }
+  .tn20 .lp-kysymys { margin-top: 10px; font-size: min(50px, 5.6vh); }
+  .tn20 .lp-vastaus-n { font-size: min(28px, 3.2vh); }
+  .tn20 .lp-kuuntele { margin-top: 10px; min-height: 50px; font-size: 20px; }
+  .tn20 .lp-elain { margin-top: 10px; }
+  .tn20 .lp-elain-nappi { width: 84px; height: 84px; font-size: 30px; }
+  .tn20 .lp-vastaukset { margin-top: 14px; grid-template-columns: repeat(3, var(--lp-kortti)); }
+  .tn20 .lp-tiesitko { padding: 14px 18px; }
+  .tn20 .lp-tiesitko p { font-size: 20px; }
+  .tn20 .lp-kaista { height: var(--lp-kaista); }
+  .tn20 .lp-ala { height: var(--lp-alapalkki); border-top-width: 5px; }
+  .tn20 .lp-duo { bottom: calc(var(--lp-alapalkki) - 30px); height: var(--lp-duo); background-size: calc(var(--lp-duo) * 2.14) auto; background-position: center calc(var(--lp-duo) * -0.51); }
+  .tn20 .lp-hehku { bottom: calc(var(--lp-alapalkki) - 20px); height: var(--lp-duo); }
+  .tn20 .lp-nimilappu { top: 16px; left: calc(50% - 176px); }
+  .tn20 .lp-nimilappu[data-kuka="mikko"] { left: auto; right: calc(50% - 176px); }
+  .tn20 .lp-kupla { bottom: calc(var(--lp-alapalkki) + 16px); width: 360px; padding: 14px 18px; }
+  .tn20 .lp-kupla p { font-size: 20px; line-height: 1.3; }
+  .tn20 .lp-kupla[data-laji="reaktio"] p { font-size: 28px; }
+  .tn20 .lp-kupla[data-pitka] { width: 380px; }
+  .tn20 .lp-kupla[data-pitka] p { font-size: 18px; line-height: 1.28; }
+  .tn20 .lp-vihje { min-height: 60px; font-size: 22px; }
+  .tn20 .lp-cta { min-height: 60px; }
 }
 
 /* Reduced motion: siirtymät 120 ms crossfadeiksi, renkaat staattisina, ei heilahdusta eikä palkkien liikettä */
@@ -631,6 +657,13 @@
   .tn20 .lp-aanikortti { width: 100%; max-width: 640px; margin-left: auto; margin-right: auto; }
   .tn20 .lp[data-ika="8-12"] .lp-aanikortti { margin: 20px 0 0; max-width: none; }
   .tn20 .lp-vastaukset[data-ruudukko] { grid-template-columns: repeat(3, 220px); }
+}
+/* Matala desktop: äänikortti ja kuvaruudukko näkymän korkeuden mukaan, jotta alapalkki mahtuu (1280×800: 0 skrollia). */
+@media (min-width: 900px) and (min-height: 701px) and (max-height: 959.98px) {
+  .tn20 .lp:not([data-ika="8-12"]) .lp-aanikortti { margin-top: 10px; padding: 10px 14px; grid-template-columns: 76px minmax(0, 1fr); }
+  .tn20 .lp:not([data-ika="8-12"]) .lp-aanikortti-nappi { width: 76px; height: 76px; }
+  .tn20 .lp:not([data-ika="8-12"]) .lp-aalto { height: 40px; }
+  .tn20 .lp-vastaukset[data-ruudukko] { margin-top: 10px; grid-template-columns: repeat(3, min(220px, 20vh)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tn20 .lp-aanikortti[data-soi] .lp-aanikortti-nappi { animation: none !important; box-shadow: 0 0 0 8px rgba(47, 107, 69, .2); }

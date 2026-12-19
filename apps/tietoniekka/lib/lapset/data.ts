@@ -41,6 +41,8 @@ export type LastenVisa = {
   aihe: string | null;
   kokoelma: string | null;
   kuva: string | null;
+  /** Kansikuvan rajaus (object-position) quizzes.hero_focal_x/y:stä, esim. "78% 50%". null = keskeltä. */
+  kuvaKohdistus: string | null;
   julkaistu: boolean;
   kysymykset: LastenKysymys[];
 };
@@ -49,6 +51,7 @@ export type LastenKortti = { slug: string; otsikko: string; ika: LastenIka; aihe
 type VisaRivi = {
   id: string; slug: string; title: string; display_title: string | null; description: string | null; status: string;
   target_age: string; lukija: string | null; lasten_aihe: string | null; collection: string | null; image_url: string | null;
+  hero_focal_x: number | null; hero_focal_y: number | null;
 };
 type KysymysRivi = {
   sort_order: number; question_text: string; question_type: string; explanation: string | null; answers: unknown;
@@ -65,7 +68,7 @@ export async function haeLastenVisa(opts: { slug?: string | null; quizId?: strin
   if (!sb || (!opts.slug && !opts.quizId)) return null;
   let q = sb
     .from("quizzes")
-    .select("id, slug, title, display_title, description, status, target_age, lukija, lasten_aihe, collection, image_url")
+    .select("id, slug, title, display_title, description, status, target_age, lukija, lasten_aihe, collection, image_url, hero_focal_x, hero_focal_y")
     .in("target_age", [...LASTEN_IAT]);
   q = opts.quizId ? q.eq("id", opts.quizId) : q.eq("slug", opts.slug!);
   if (!esikatselu()) q = q.eq("status", "published");
@@ -116,6 +119,8 @@ export async function haeLastenVisa(opts: { slug?: string | null; quizId?: strin
     aihe: visa.lasten_aihe,
     kokoelma: visa.collection,
     kuva: visa.image_url,
+    kuvaKohdistus: visa.hero_focal_x == null && visa.hero_focal_y == null ? null
+      : `${Math.round(Number(visa.hero_focal_x ?? 0.5) * 100)}% ${Math.round(Number(visa.hero_focal_y ?? 0.5) * 100)}%`,
     julkaistu: visa.status === "published",
     kysymykset,
   };
