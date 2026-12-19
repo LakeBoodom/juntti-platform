@@ -1,6 +1,6 @@
 -- KAHVITAUKO 1.1 — pilotin tietomalli (18.12.2026).
--- EI AJETA TUOTANTOON tämän tilauksen perusteella. Kansio supabase/kahvitauko/ on tarkoituksella supabase/migrations/:n
--- ulkopuolella. Testattu paikallisessa testikannassa (supabase/kahvitauko/testi/). Palautus: 20261219_kahvitauko_pilotti_palautus.sql.
+-- AJETTU TUOTANTOON 19.12.2026 Heikin luvalla (Supabase-migraatio kahvitauko_pilotti_20261219). Kansio supabase/kahvitauko/
+-- on supabase/migrations/:n ulkopuolella, koska pilotti ja sen palautus pidetään yhdessä. Testattu paikallisessa testikannassa (supabase/kahvitauko/testi/). Palautus: 20261219_kahvitauko_pilotti_palautus.sql.
 -- Sopimus: docs/KAHVITAUKO_TIETOMALLI.md.
 --
 -- Periaatteet:

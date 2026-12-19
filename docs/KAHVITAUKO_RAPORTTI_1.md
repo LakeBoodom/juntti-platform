@@ -96,3 +96,12 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
   - Kahvitauko-painos 7 kysymystä: 1 napautus ensimmäiseen kysymykseen, tulos 6/7, jatkolinkki `/visa/testivisa?ohita=<lainattu>`; jatkovisassa 4 kysymystä, lainattu puuttuu; selaimen Takaisin palauttaa painoksen tuloksen. Vaakaylivuoto 0 leveyksillä 320, 375 ja 390.
   - Älypelit: mobiilissa pelin aikana ei ollut paluupainiketta lainkaan (`paluuNuoli` puuttui, koskee kaikkia Älypelejä). Korjattu: nuoli 44 × 44 px vie samaan painokseen; desktopissa paluurivi. Pelipalkin tekstit 0 ylivuotoa 320/375/390/768.
 - **Ajamatta:** WebKit (Safari), oikea painos tuotantodatalla (vaatii migraation), iPhone-testi.
+
+## 11. Pilotin taulut tuotantoon 19.12.2026 (Heikin lupa)
+
+- Migraatio `kahvitauko_pilotti_20261219` ajettu tuotantokantaan. Ennen ajoa tarkistettu, että Päivän visa 2.0:n sarakkeet, triggerit ja `helsinki_tanaan()` ovat kannassa. Olemassa olevaa dataa ei muutettu: 24 luonnospäivää, 0 julkaistua, painostunnisteita 0.
+- Kaikki neljä kytkintä pois (`nakyvyys`, `uutisajo`, `automaattivalinta`, `etusivun_nosto`). Julkinen kytkin palauttaa `false`, joten `/kahvitauko` antaa yhä 404:n kaikille.
+- Tietoturvaneuvoja: uusista osista vain suunnitellut huomautukset (taulut ilman politiikkoja = vain service role; `kahvitauko_julkinen_kytkin` ja `kahvitauko_kirjaa_varapainos` anonille avoinna tarkoituksella).
+- Tuotannon luonnoksissa 44 lainattua kysymystä; kaikki löytyvät siitä visasta, johon jatkolinkki vie, joten `?ohita` toimii oikealla datalla.
+- `packages/db/types.ts` generoitu uudelleen; tsc ok (tietoniekka, admin, juntti, packages/kahvitauko).
+- Palautus tarvittaessa: `supabase/kahvitauko/20261219_kahvitauko_pilotti_palautus.sql`.
