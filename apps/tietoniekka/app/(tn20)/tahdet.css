@@ -199,7 +199,7 @@
 .tn20 .tl-ryhma[open] summary::after { content: "−"; }
 .tn20 .tl-ryhma-n { margin-left: auto; color: #cbbcb6; font-size: 14px; font-weight: 600; }
 .tn20 .tl-ryhma ul { list-style: none; margin: 0 0 14px; padding: 0; columns: 2; column-gap: 18px; }
-.tn20 .tl-ryhma li a { display: flex; align-items: center; min-height: 40px; text-decoration: none; color: #ffe9cd; font-size: 15px; }
+.tn20 .tl-ryhma li a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #ffe9cd; font-size: 15px; }
 .tn20 .tl-ryhma li a:hover { color: var(--tl-gold); }
 .tn20 .tl-muut-pelit { list-style: none; margin: 14px 0 0; padding: 0; }
 
@@ -352,4 +352,15 @@
     background: linear-gradient(to bottom, rgba(22, 8, 17, 0), rgba(22, 8, 17, 0.94) 30%, #160811);
   }
   .tn20 .tl-seuraava { width: 100%; max-width: 430px; margin: 0 auto; display: flex; }
+}
+
+/* Esikatselutesti 19.12.2026: palaute ei jää kiinteän Seuraava-palkin alle (vieritys "nearest" huomioi marginaalin). */
+.tn20 .tl-msg { scroll-margin-bottom: calc(104px + env(safe-area-inset-bottom)); }
+/* Vaakapuhelin: tähtivisan kuva vasemmalle kuten nopeuspelissä, jotta kysymys ja vastausnapit mahtuvat. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tn20 .tl-game:not(.tl-quick) > .tl-pic { float: left; width: 30%; max-width: none; height: 62svh; margin: 0 16px 8px 0; }
+  .tn20 .tl-game:not(.tl-quick) > h2 { margin-top: 0; font-size: 18px; }
+  .tn20 .tl-game:not(.tl-quick) .tl-options { overflow: hidden; }
+  .tn20 .tl-game:not(.tl-quick) .tl-options button { min-height: 48px; padding: 8px 10px; }
+  .tn20 .tl-game:not(.tl-quick) .tl-msg { clear: both; }
 }
