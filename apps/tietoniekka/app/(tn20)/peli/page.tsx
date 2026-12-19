@@ -956,9 +956,8 @@ export default async function Peli20({
       Array.isArray(quiz.fanitasot) && quiz.fanitasot.length === 5 && quiz.fanitasot.every((t) => typeof t === "string" && t.trim())
         ? (quiz.fanitasot as string[]).map((t) => t.trim())
         : null,
-    /* Oljenkorret kysymysmäärän mukaan (lib/oljenkorret.ts, Heikki 19.12.2026). Päivän visa (?paivan_visa=1) pitää
-       toistaiseksi vanhan säännön kuten muut pelimuodot. */
-    oljenkorret: isSankari ? undefined : oljenkorsiMaara((qs ?? []).length),
+    /* Oljenkorret kysymysmäärän mukaan (lib/oljenkorret.ts, Heikki 19.12.2026), myös Päivän visassa. */
+    oljenkorret: oljenkorsiMaara((qs ?? []).length),
     questions: (qs ?? []).map((row) => {
       const answers = (row.answers as Array<{ text: string; is_correct: boolean }>) ?? [];
       const correct = answers.find((a) => a.is_correct)?.text ?? answers[0]?.text ?? "";
