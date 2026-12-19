@@ -13,7 +13,7 @@ export const TULOSSA: TulossaKortti[] = [
     avain: "maailman-elaimet", otsikko: "Maailman eläimet", kuvaus: "Aavikolta, viidakosta ja mereltä.", iat: ["4-7", "8-12"],
     aihe: "elaimet", kuva: "/20/kuvavisat/elaimet/leijona.webp", kuvaKohdistus: "30% 30%", slugAlku: "maailman-elaimet-",
   },
-  { avain: "lasten-kirjat", otsikko: "Lasten kirjat", kuvaus: "Kirjat, sadut ja kirjasto.", iat: ["8-12"], aihe: "kirjat", kuva: null },
+  { avain: "lasten-kirjat", otsikko: "Lasten kirjat", kuvaus: "Kirjat, sadut ja kirjasto.", iat: ["8-12"], aihe: "kirjat", kuva: null, slugAlku: "kirjat-ja-sadut-" },
 ];
 
 export const TULOSSA_AIHEET = ["kirjat"];
