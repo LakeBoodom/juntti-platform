@@ -213,6 +213,16 @@ jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jak
   Pienet 4–7: `tulosValinta={false}`, vain pelin jako, ei tulosta eikä haastetta. Jakokuva `/og/visa/{slug}` käyttää
   lasten visan kansikuvaa (`quizzes.image_url`) ja koukkua, jossa lukuääni ei estä kysymystä (`visanKoukku(id, { lapset: true })`).
 
+## Lasten pelinäkymä desktopilla (Heikki 19.12.2026)
+
+- **Koko pelitila mahtuu ilman skrollia** (kysymys, vastauskuvat, Tiesitkö, Seuraava) desktopilla ≥ 1280×800; mitattu
+  Chromella ja WebKitillä 1280×800 ja 1440×900. Mobiili (390×844) ennallaan.
+- Pienet 4–7: vastausten jälkeen Tiesitkö-kortti oikean vastauskortin **vieressä** (`.lp-vastausalue[data-tiesitko]`, flex), ei alla.
+- Matala desktop (`min-height 701px` – `max-height 959.98px`): mitat näkymän korkeudesta muuttujilla `--lp-kortti`
+  (min(230px, 25vh)), `--lp-kaista` (31vh), `--lp-alapalkki` (100px) ja `--lp-duo`; kysymys `min(50px, 5.6vh)`.
+  Laura & Mikko -kuva pienenee kaistan mukana. Äänikuvaruudukko `min(220px, 20vh)`, äänikortin nappi 76 px.
+- Herokuvan rajaus tulee kannasta (`hero_focal_x/y` → `kuvaKohdistus` → `object-position`), kuten aikuisten visoissa.
+
 ## Karttapelit 2.4 (17.12.2026, CD-paketti Karttapelit-2.4)
 
 Heikki hyväksyi ilmeen, pelikonseptin ja tumman sinisen pohjan (kokeilu). Tiedostot: hubi `app/(tn20)/peli/karttapelit/page.tsx`
