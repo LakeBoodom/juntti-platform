@@ -87,3 +87,12 @@ Uutisajo ei koskaan kirjoita päivän sisältöön. Ehdotus siirtyy päivään v
 - Pilotin taulut ja migraatio tuotantoon sekä mainiin yhdistäminen: erillinen lupa.
 - Luonnosten 24.–31.12. tarkistus ja päivien 1.–6.1. kirjoittaminen tuotantoon luonnoksiksi: erillinen lupa.
 - Ensimmäinen maksullinen uutisajo varjossa ehdotetulla katolla: erillinen lupa.
+
+## 10. Esikatselutesti 19.12.2026 (haara `claude/vibrant-hypatia-j2u762`)
+
+- **Esikatselu** (Vercel, haaran build READY): `/kahvitauko` antaa 404, koska pilotin migraatio ei ole tuotantokannassa (odotettu, vaatii luvan). Sanasokkelo `?paluu=kahvitauko-2026-12-19` renderöi paluulinkin `/kahvitauko/2026-12-19` ("Kahvitauko").
+- **Paikallinen selaintesti** (Chromium, tuotantokoodi + testiaineisto paikallisessa REST-mallissa, koska kontista ei ole yhteyttä Supabaseen):
+  - Visa 5 kysymystä: ilman parametria 5/5; `ohita` 1+3 → kysymykset 2, 4, 5 ja aloitusnäkymä "3 kysymystä"; `ohita` 5 → 1–4; kaikki viisi tai roskaparametri → kaikki 5 (ainakin yksi jää aina).
+  - Kahvitauko-painos 7 kysymystä: 1 napautus ensimmäiseen kysymykseen, tulos 6/7, jatkolinkki `/visa/testivisa?ohita=<lainattu>`; jatkovisassa 4 kysymystä, lainattu puuttuu; selaimen Takaisin palauttaa painoksen tuloksen. Vaakaylivuoto 0 leveyksillä 320, 375 ja 390.
+  - Älypelit: mobiilissa pelin aikana ei ollut paluupainiketta lainkaan (`paluuNuoli` puuttui, koskee kaikkia Älypelejä). Korjattu: nuoli 44 × 44 px vie samaan painokseen; desktopissa paluurivi. Pelipalkin tekstit 0 ylivuotoa 320/375/390/768.
+- **Ajamatta:** WebKit (Safari), oikea painos tuotantodatalla (vaatii migraation), iPhone-testi.

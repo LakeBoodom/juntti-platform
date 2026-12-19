@@ -157,7 +157,7 @@ export default function AlyPeliClient(p: {
 
   return (
     <>
-      <Pelipalkki peli={nimi} muunnelma={t.peli === "sanasokkelo" ? undefined : aihe} koti={koti} pelissa={!valmis} />
+      <Pelipalkki peli={nimi} muunnelma={t.peli === "sanasokkelo" ? undefined : aihe} koti={koti} pelissa={!valmis} paluuNuoli />
       <main id="main" className="aly-peli" style={{ ["--c" as string]: peli.vari }}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {p.linkkiVirhe && <p className="aly-uusinta">Linkin tehtävää ei löytynyt. Tässä tämän päivän tehtävä.</p>}
