@@ -15,6 +15,7 @@ import type { Pelimuoto } from "@/lib/pelimuodot";
 import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const NIMI = "Kaksi totta, yksi tarua";
 const KIRJAIMET = ["A", "B", "C"] as const;
@@ -72,6 +73,7 @@ export default function KaksiTottaClient({
 
   const valitse = (ix: number) => {
     if (auki) return;
+    kirjaaAloitus("kaksi_totta", teema.slug);
     const uudet = [...valinnat];
     uudet[i] = ix;
     setValinnat(uudet);

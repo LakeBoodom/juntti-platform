@@ -94,3 +94,14 @@ Nämä eivät vaadi uutta konseptia, ja ne voi tehdä yhteisen loppunäkymän ri
    ensimmäiseksi vaalien takia?
 2. Urheilu ja Jääkiekko: yksi uudistettu kokoelma vai kaksi?
 3. Kumpi?-teemojen kytkentä kokoelmiin (nopea voitto 1): tehdäänkö heti yhteisen loppunäkymän rinnalla?
+
+## Päätökset 20.12.2026 (Heikki)
+
+1. **Luonto** on seuraava Kokoelmat 2.0 -uudistus. Konsepti suunnitellaan erikseen ennen toteutusta.
+2. **Vaalit ja politiikka** tulee sen jälkeen. Sisältötarpeiden suunnittelu voi alkaa rinnalla (cowork-sessio).
+3. **Urheilu, Jääkiekko ja Jalkapallo** säilyvät erillisinä kokoelmina, ja Urheilu yhdistää ne. Näistä uudistetaan ensin Jääkiekko.
+4. **Valmiit Kumpi?-teemat on kytketty kokoelmiin** (`KUMPI_KOKOELMIIN`, `lib/pelimuodot.ts`). Teemoja on 13 kymmenessä kokoelmassa.
+   Laatuportti on ajettu, ja kaikki teemat ovat ok. Tyhjä fakta (esim. Pesonen ilmaveivikysymyksessä) jättää arvorivin pois tarkoituksella.
+5. **Sisäänkäyntiperiaate:** jokainen visa toimii sisäänkäyntinä koko pelitarjontaan. Kokoelmat 2.0:n sisällöt (Kumpi?-kierrokset,
+   Tähtien pelit, promokuvat) rakennetaan rekistereiksi, joita kokoelmasivu, visan loppunäkymä ja myöhemmin etusivu lukevat
+   samasta lähteestä. Kokoelmasivulle ei rakenneta sisältöä, jota vain se voi käyttää.

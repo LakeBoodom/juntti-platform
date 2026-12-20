@@ -10,6 +10,7 @@ import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { PeliRivi, Tuomio, useTahdet } from "./yhteiset";
 import Jatko, { merkitsePelatuksi, nollaaHeti, onkoHeti } from "./Jatko";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const KESTO = 4000;
 export const pisteetJaljella = (jaljella: number) => (jaljella > 0 ? 100 + 20 * Math.min(3, Math.floor(jaljella / 1000)) : 0);
@@ -166,6 +167,7 @@ export default function KukaKuvassa() {
   function osuma(valinta: string | null) {
     if (lukittu.current) return;
     lukittu.current = true;
+    kirjaaAloitus("kuka_kuvassa", null);
     cancelAnimationFrame(kehys.current);
     const jaljella = Math.max(0, asti.current - performance.now());
     const nimi = TAHDET.find((t) => t.slug === nykyinen)!.nimi;

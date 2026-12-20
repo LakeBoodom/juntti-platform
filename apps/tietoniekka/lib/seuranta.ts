@@ -8,6 +8,7 @@
 // estetty storage tai yksityinen selaus → kentät null, peli tallentuu silti.
 
 import { kirjaaValmis } from "@/lib/jakoseuranta";
+import { kirjaaValmis as kirjaaPeliValmis, pelimuotoRivista } from "@/lib/pelimittaus";
 
 const SESSIO = "tn_session_entry";
 const VIIMEISIN = "tn_last_entry";
@@ -94,6 +95,9 @@ export async function lisaaPelirivi(
 ): Promise<unknown> {
   const kentat = seurantaKentat();
   kirjaaValmis(); // jaetun linkin kierros (lib/jakoseuranta.ts)
+  // Yhtenäinen pelimittaus (lib/pelimittaus.ts): jokainen lisaaPelirivillä tallentava peli kirjaa valmiin.
+  const pm = pelimuotoRivista(taulu, rivi);
+  if (pm) kirjaaPeliValmis(pm.pelimuoto, pm.kohde, { oikein: pm.oikein, yhteensa: pm.yhteensa, ...kentat });
   const { error } = await sb.from(taulu).insert({ ...rivi, ...kentat });
   if (!error) return null;
   const { error: e2 } = await sb.from(taulu).insert(rivi);

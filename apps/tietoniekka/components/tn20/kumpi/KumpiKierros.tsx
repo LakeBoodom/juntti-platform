@@ -14,6 +14,7 @@ import SeuraavaksiRivi, { type SkPaikka } from "@/components/tn20/seuraavaksi/Se
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
+import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
@@ -169,6 +170,8 @@ export default function KumpiKierros({
     }
     plausible("kumpi_finish", { pelitapa, teema: teema.slug, tulos: oikein });
     kirjaaKierrosValmis();
+    // Yhtenäinen mittaus: Kumpi?-kierros on valmis vasta tässä (ei ensimmäisestä vastauksesta, Heikki 20.12.2026).
+    kirjaaPeliValmis("kumpi", `${pelitapa}:${teema.slug}`, { oikein, yhteensa: onPutki ? null : viimeiset.length });
     merkitsePeliPelatuksi(`kumpi:${teema.slug}`);
     window.scrollTo({ top: 0 });
   }, [lista, onPutki, pelitapa, pvm, teema.slug, pysaytaKello]);
@@ -205,6 +208,7 @@ export default function KumpiKierros({
     const putkiLause = onPutki ? (osui ? ` Putki ${putkessa + 1}.` : " Putki katkesi.") : "";
     setIlmoitus(`${tilanne} ${q.fakta}${putkiLause}`);
     if (!esivalinta) kirjaaVastaus(q, pelitapa, ix, performance.now() - alku.current, i + 1);
+    if (i === 0) kirjaaAloitus("kumpi", `${pelitapa}:${teema.slug}`);
   };
   const valitseRef = useRef(valitse);
   valitseRef.current = valitse;

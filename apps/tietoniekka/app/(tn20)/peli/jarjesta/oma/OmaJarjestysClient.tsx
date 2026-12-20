@@ -17,6 +17,7 @@ import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
 import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const PELI = "Laita järjestykseen";
 
@@ -127,8 +128,9 @@ export default function OmaJarjestysClient({
         kaveri={kaveri}
         lauta={lauta}
         items={order}
-        onReorder={setOrder}
+        onReorder={(o) => { kirjaaAloitus("jarjesta_oma", attr); setOrder(o); }}
         onTarkista={() => {
+          kirjaaAloitus("jarjesta_oma", attr);
           /* Pelikerta tilastoihin (pelimuoto_pelit); avain = laatuattribuutti (?a=). */
           void kirjaaPelimuotoPeli({ pelimuoto: "jarjesta_oma", avain: attr, oikein: tulos.correctCount, yhteensa: tulos.totalCount, pisteet: tulos.score });
           if (haaste && tallennaPeli(haaste.slug, "jarjesta", tulos.correctCount, tulos.totalCount)) kirjaaHaaste("jarjesta", haaste.slug);

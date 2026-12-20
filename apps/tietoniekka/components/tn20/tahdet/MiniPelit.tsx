@@ -7,6 +7,7 @@ import { KUMPI_PARIT, TARINAT } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, paivaIndeksi, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { Kuva, Tuomio, useTahdet } from "./yhteiset";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Tehtava = { id: string; valinnat: string[]; oikea: string; info: string; rivit?: Record<string, string> };
 type Kierros = { alku: number; tehtavat: Tehtava[]; nro: number; pisteet: number; valinta: string | null };
@@ -51,6 +52,7 @@ function Minipeli({ laji }: { laji: "kumpi" | "tarua" }) {
   const nimi = laji === "kumpi" ? "Kumpi?" : "Kaksi totta, yksi tarua";
   const valitse = (id: string) => {
     if (!q || k.valinta !== null) return;
+    kirjaaAloitus(laji === "kumpi" ? "kumpi_syntyi" : "kaksi_totta", null);
     setK({ ...k, valinta: id, pisteet: k.pisteet + (id === q.oikea ? 1 : 0) });
     requestAnimationFrame(() => {
       const nappi = laatikko.current?.querySelector<HTMLElement>(".tl-after .tl-cta");

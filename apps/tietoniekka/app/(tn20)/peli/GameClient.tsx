@@ -59,6 +59,7 @@ import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { krediittiPelissa } from "@/lib/lahdesivu";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, PeliTyokalut, PisteTila, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const BASE_POINTS = 100;
 const STREAK_BONUS = 50;
@@ -800,6 +801,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     const gained = ok ? BASE_POINTS + (ns > 1 ? (ns - 1) * STREAK_BONUS : 0) : 0;
     setSel(i);
     setLocked(true);
+    // Yhtenäinen pelimittaus: kierroksen ensimmäinen vastaus (toistuvat kutsut ohitetaan).
+    kirjaaAloitus(quiz.id ? "tietovisa" : quiz.tilasto?.pelimuoto ?? "kuvavisa", quiz.id ?? quiz.tilasto?.avain ?? quiz.kuvavisaSlug ?? null);
     if (skRef.current) {
       skVastauksia.current += 1;
       if (skVastauksia.current === 1) kirjaa12("aloitus", skRef.current, quiz.id);

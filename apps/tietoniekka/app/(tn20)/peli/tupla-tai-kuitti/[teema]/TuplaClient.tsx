@@ -29,6 +29,7 @@ import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import TuplaAloitus from "../TuplaAloitus";
 import { TUPLA_KORTIT, TuplaTausta } from "../ohjeet";
 import { getSupabase } from "@/lib/supabase";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Vaihe = "alku" | "kysymys" | "palaute" | "loppu";
 type Syy = "kuittasi" | "jaahy" | "taydet";
@@ -242,6 +243,7 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
 
   function vastaa(v: string) {
     if (vaihe !== "kysymys") return;
+    kirjaaAloitus("tupla", t.slug);
     setValinta(v);
     setVaihe("palaute");
   }

@@ -10,6 +10,7 @@ import { TAHDET } from "@/lib/tahdet/sisalto";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
 import Jatko from "./Jatko";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Tila = { taso: number; yrityksia: number; arvaukset: string[]; ratkaistu: boolean; oikein: boolean };
 const ALKU: Tila = { taso: 0, yrityksia: 3, arvaukset: [], ratkaistu: false, oikein: false };
@@ -65,6 +66,7 @@ export default function KukaOlen() {
 
   const arvaa = (x: string) => {
     if (tila.ratkaistu) return;
+    kirjaaAloitus("kuka_olen", null);
     const z = normNimi(x);
     if (!z || tila.arvaukset.some((y) => normNimi(y) === z)) {
       setViesti("Kokeile toista nimeä.");

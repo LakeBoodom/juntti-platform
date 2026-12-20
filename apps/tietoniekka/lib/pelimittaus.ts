@@ -1,0 +1,142 @@
+// YHTENÄINEN PELIMITTAUS (Heikki 20.12.2026, pelaamisen jatkuvuus). Kaikki pelimuodot kirjaavat saman parin:
+//   aloitus = pelaajan ensimmäinen vastaus tai siirto kierroksella (sivulataus ja ohjeiden avaus eivät ole aloituksia)
+//   valmis  = kierros pelattu loppuun (sama hetki, jolloin peli tallentaa tuloksensa omaan tauluunsa)
+// Taulu peli_tapahtumat (migraatio 20261220_jatkuvuus_mittaus.sql), raportit näkymissä jatkuvuus_vierailut ja
+// jatkuvuus_viikko. Selain kirjoittaa, ei lue. Ei henkilötietoja: session_id on sama satunnainen selaintunniste kuin
+// pelikerroissa, vierailu = 30 minuutin tauko vaihtaa (lib/seuraavaksi/siirto.ts). Testiliikenne (esikatselu, localhost,
+// automaatio, ?testi=1, /testiselain) kirjataan testi = true.
+//
+// Kierros: aloitus luo kierros_id:n pelimuodolle, valmis käyttää sitä ja vapauttaa sen. Valmis ilman aloitusta (peli,
+// jolle aloitusta ei vielä kirjata, tai sivulla kesken jäänyt) saa oman kierros_id:n. Yksilöivä indeksi
+// (kierros_id, tapahtuma) estää tuplakirjauksen.
+import { onTestiliikenne, vierailu } from "@/lib/seuraavaksi/siirto";
+import { seurantaKentat } from "@/lib/seuranta";
+
+export type Pelitapahtuma = "aloitus" | "valmis";
+
+/** Pelimuodon tunniste raporteissa. Lisää uusi pelimuoto tähän ja migraation check-listaan ei tarvita (vapaa teksti). */
+export type MitattuPelimuoto =
+  | "tietovisa" | "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "kaksi_totta"
+  | "saaniekka" | "tanaan" | "paivan_visa" | "tupla" | "mika_maa" | "kelikamera" | "rajanaapurit" | "kuntaliitos"
+  | "junankuljettaja" | "vaalipiiriketju" | "kumpi" | "kuka_olen" | "kuka_kuvassa" | "tahtivisa" | "kumpi_syntyi"
+  | "lasten_visa" | `alypeli_${string}` | (string & {});
+
+const kaynnissa = new Map<string, { id: string; t: number }>();
+const KIERROKSEN_ENIMMAISKESTO = 3 * 60 * 60 * 1000;
+
+function tunnus(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+}
+
+function istunto(): string | null {
+  try {
+    let id = localStorage.getItem("tn_session_id");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("tn_session_id", id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
+
+function laheta(rivi: Record<string, unknown>) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key || typeof window === "undefined") return;
+  try {
+    void fetch(`${url}/rest/v1/peli_tapahtumat`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=minimal" },
+      body: JSON.stringify(rivi),
+    }).catch(() => {});
+  } catch {
+    /* mittaus ei saa koskaan rikkoa peliä */
+  }
+}
+
+function perusrivi(pelimuoto: string, kohde: string | null | undefined) {
+  const v = vierailu(false);
+  return {
+    pelimuoto: pelimuoto.slice(0, 40),
+    kohde: kohde ? String(kohde).slice(0, 120) : null,
+    session_id: istunto(),
+    vierailu_id: v?.id ?? null,
+    testi: onTestiliikenne(),
+  };
+}
+
+/** Kierroksen ensimmäinen vastaus tai siirto. Saman pelimuodon toistuva kutsu samalla kierroksella ei kirjaa uudelleen,
+ *  joten pelin voi kutsua tätä jokaisessa vastauksessa. */
+export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null) {
+  if (typeof window === "undefined") return;
+  const nyt = Date.now();
+  const k = kaynnissa.get(pelimuoto);
+  if (k && nyt - k.t < KIERROKSEN_ENIMMAISKESTO) return;
+  const id = tunnus();
+  kaynnissa.set(pelimuoto, { id, t: nyt });
+  const s = seurantaKentatLukematta();
+  laheta({ tapahtuma: "aloitus", kierros_id: id, ...perusrivi(pelimuoto, kohde), ...s });
+}
+
+/** Kierros pelattu loppuun. oikein/yhteensa valinnaisia (ei kaikissa peleissä mielekkäitä). */
+export function kirjaaValmis(pelimuoto: MitattuPelimuoto, kohde?: string | null, tulos?: { oikein?: number | null; yhteensa?: number | null; entry?: string | null; referrer_host?: string | null; landing_path?: string | null }) {
+  if (typeof window === "undefined") return;
+  const k = kaynnissa.get(pelimuoto);
+  kaynnissa.delete(pelimuoto);
+  const oikein = tulos?.oikein ?? null;
+  const yhteensa = tulos?.yhteensa ?? null;
+  laheta({
+    tapahtuma: "valmis",
+    kierros_id: k?.id ?? tunnus(),
+    ilman_aloitusta: !k,
+    ...perusrivi(pelimuoto, kohde),
+    oikein: typeof oikein === "number" && oikein >= 0 && oikein <= 1000 ? Math.round(oikein) : null,
+    yhteensa: typeof yhteensa === "number" && yhteensa > 0 && yhteensa <= 1000 ? Math.round(yhteensa) : null,
+    entry: tulos?.entry ?? null,
+    referrer_host: tulos?.referrer_host ?? null,
+    landing_path: tulos?.landing_path ?? null,
+  });
+}
+
+/** Lähdekentät aloitukselle ilman, että tn_last_entry tyhjenee (sen kuluttaa pelin oma tallennus lopussa). */
+function seurantaKentatLukematta(): { entry: string | null; referrer_host: string | null; landing_path: string | null } {
+  try {
+    const viimeisin = sessionStorage.getItem("tn_last_entry");
+    const k = seurantaKentat();
+    if (viimeisin) sessionStorage.setItem("tn_last_entry", viimeisin);
+    return k;
+  } catch {
+    return { entry: null, referrer_host: null, landing_path: null };
+  }
+}
+
+/** Pelikerta-taulun rivistä pelimuoto ja kohde (lib/seuranta.ts lisaaPelirivi kutsuu tätä, joten jokainen peli, joka
+ *  tallentaa tuloksensa lisaaPelirivillä, kirjaa valmiin ilman omaa muutosta). null = taulu ei ole pelikerta. */
+export function pelimuotoRivista(taulu: string, rivi: Record<string, unknown>): { pelimuoto: string; kohde: string | null; oikein: number | null; yhteensa: number | null } | null {
+  const n = (x: unknown) => (typeof x === "number" ? x : null);
+  const s = (x: unknown) => (x === null || x === undefined ? null : String(x));
+  switch (taulu) {
+    case "quiz_plays":
+      return { pelimuoto: "tietovisa", kohde: s(rivi.quiz_id), oikein: null, yhteensa: null };
+    case "pelimuoto_pelit":
+      return { pelimuoto: s(rivi.pelimuoto) ?? "pelimuoto", kohde: s(rivi.avain), oikein: n(rivi.oikein), yhteensa: n(rivi.yhteensa) };
+    case "tupla_pelit":
+      return { pelimuoto: "tupla", kohde: s(rivi.teema), oikein: n(rivi.oikein), yhteensa: null };
+    case "vihjepeli_pelit":
+      return { pelimuoto: rivi.aihe === "kelikamera" ? "kelikamera" : "mika_maa", kohde: s(rivi.kohde), oikein: rivi.oikein === true ? 1 : rivi.oikein === false ? 0 : null, yhteensa: 1 };
+    case "rajanaapurit_pelit":
+    case "kuntaliitos_pelit":
+    case "junankuljettaja_pelit":
+    case "vaalipiiriketju_pelit":
+      return { pelimuoto: taulu.replace(/_pelit$/, ""), kohde: s(rivi.paivan_reitti ?? rivi.siemen), oikein: rivi.oikein === true ? 1 : rivi.oikein === false ? 0 : null, yhteensa: 1 };
+    default:
+      return null;
+  }
+}
