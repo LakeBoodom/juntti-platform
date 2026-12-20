@@ -60,6 +60,26 @@ Tilaa preview vasta, kun sitä tarvitaan testaukseen (esikatselutesti, verify-sk
 katselmointi), ja kerralla valmiille kokonaisuudelle: `git commit --allow-empty -m "[preview] esikatselua varten"`.
 Tuotanto (main), muut haarat ja muut projektit toimivat kuten ennen.
 
+## Merget mainiin keskitetysti, 1–2 kertaa päivässä (Heikki 20.12.2026)
+
+Jokainen merge mainiin on täysi tuotantobuild, ja rinnakkaiset sessiot mergesivät kukin erikseen.
+Siksi **työsessio ei mergeä mainiin itse**, vaikka Heikki hyväksyisi muutoksen.
+
+1. **Työsession lopussa** haara on pushattu ja verifioitu (verify-skill). Avaa haarasta PR mainiin
+   (`gh pr create`, otsikko suomeksi, runkoon mitä muuttui ja verify-leima). Jos `gh` ei toimi, kerro
+   haaran nimi Heikille. Raportoi: "valmis seuraavaan merge-ajoon", ei "julkaistu".
+2. **Merge-ajo** tehdään, kun Heikki pyytää (esim. "aja merget"), lähtökohtaisesti 1–2 kertaa päivässä:
+   - Hae avoimet PR:t (`gh pr list --base main`) ja tarkista Heikin kanssa mukaan otettavat, jos epäselvää.
+   - Tee uusi haara uusimmasta mainista ja mergeä jokainen PR-haara siihen (`git merge --no-ff`).
+     Konfliktissa jätä se haara pois ja kerro siitä; älä ratkaise toisen session konfliktia arvaamalla.
+   - Aja verify kerran koko kokonaisuudelle (Tietoniekalle `tsc` + `next build`).
+   - Pushaa mainiin **yhdellä pushilla**, jolloin kaikki tulee yhteen tuotantobuildiin. GitHub merkitsee PR:t
+     mergetyiksi itse, kun niiden commitit ovat mainissa.
+   - Raportoi mitä julkaistiin, mitä jäi pois ja miksi, ja tuotantobuildin tila (Vercel `list_deployments`).
+3. **Poikkeus, julkaistaan heti:** tuotanto rikki, datavirhe näkyvissä, ajastettu julkaisu (esim. pelin
+   avautuminen tiettyyn kellonaikaan), uutisreagointi (`tietoniekka-breaking-news`) tai Heikin "julkaise heti".
+   Silloin merge yksin, ja raporttiin maininta poikkeuksesta.
+
 ## DESIGN_SYSTEM.md ajan tasalla (Heikki 16.12.2026)
 
 Jokainen merkittävä käyttöliittymäuudistus päivittää `apps/tietoniekka/DESIGN_SYSTEM.md`:n **samassa haarassa**.
