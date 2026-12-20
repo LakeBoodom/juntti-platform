@@ -1,8 +1,25 @@
 # Pelaamisen jatkuvuus: yhteinen loppunäkymä ja kokeiltava suosittelu (suunnitelma 19.12.2026)
 
 Heikin linjaus 19.12.2026: pelaamisen jatkuvuus on yksi Tietoniekan tärkeimmistä suunnitteluperiaatteista. Tämä on
-toteutussuunnitelma; mitään tästä ei ole vielä toteutettu. Periaatteen tiivistelmä on CLAUDE.md:ssä
+toteutussuunnitelma. Heikki hyväksyi sen tarkennuksineen 20.12.2026 (ks. alla), toteutus alkaa vaiheesta 1. Periaatteen tiivistelmä on CLAUDE.md:ssä
 (PELINÄKYMÄSÄÄNNÖT 5) ja ensimmäinen toteutus Tähdet ja legendat -kokoelmassa (`components/tn20/tahdet/Jatko.tsx`).
+
+## Päätökset 20.12.2026 (Heikki)
+
+**Kehitysprioriteetit:** (1) yhteinen loppunäkymä ja pelattava jatkosuositus, (2) Kokoelmat 2.0 eli olemassa olevan
+sisältömassan hyödyntäminen Tähdet ja legendat -mallin mukaan, (3) suosittelun ja pelaamisen rytmin optimointi kokeiluilla.
+
+- Yhteinen loppunäkymä tehdään suunnitelmallisesti kaikkiin soveltuviin pelimuotoihin. Vaihe 5 ei odota pelimuotojen
+  muita uudistuksia.
+- Toteutus alkaa heti. Vertailudatan keruu jatkuu rinnalla (lähtötaso: `docs/JATKUVUUS_LAHTOTILANNE_2026_12_20.md`).
+- Nopeuspelien suosituskorteissa käytetään erillisiä promokuvia, jotta tulevan kierroksen vastaukset eivät paljastu.
+- Ehdokkaalle varataan pelimuodon ja kierroksen pituuden lisäksi tempo ja arvioitu kesto (käyttöön myöhemmin).
+- Vaikutukset arvioidaan järjestyksessä: ensin yhteinen loppunäkymä, sitten pelimuodon vaihtaminen, lopuksi kierroksen pituus.
+- Avoimet päätökset ratkaistu: (1) lyhyt kierros on oma suorituksensa, koko visaa ei merkitä suoritetuksi ja jäljellä
+  olevat kysymykset voidaan tarjota myöhemmin; (2) saman pelin uusi kierros uusilla tehtävillä on sallittu viimeisenä
+  vaihtoehtona; (3) kokeilujärjestys hyväksytty, jokainen kokeilu käynnistetään erillisellä päätöksellä.
+- Kokoelmat 2.0: kartoitus ja uudistusjärjestysehdotus `docs/KOKOELMAT_2_0_KARTOITUS_2026_12_20.md`. Seuraavan
+  kokoelman konsepti suunnitellaan erikseen kartoituksen jälkeen.
 
 ## Tavoite
 
@@ -58,6 +75,9 @@ type EnsimmainenTehtava = {
   vastaukset?: { id: string; teksti: string }[];   // puuttuu → yksi aloitusnappi (ajastetut pelit)
   href: string;               // pelin osoite; vastaus kulkee siirtymänä (siirto.ts), ei osoitteessa
   pituus: number;             // kierroksen tehtävämäärä
+  tempo?: "rauhallinen" | "ajastettu";   // varattu (Heikki 20.12.2026), ei vielä käytössä suosittelussa
+  kestoArvioS?: number;       // arvioitu kesto sekunteina, varattu
+  promokuva?: string;         // ajastetuissa peleissä pakollinen kuvien tilalla
 };
 ```
 
@@ -66,8 +86,9 @@ type EnsimmainenTehtava = {
 - **Kaksi totta, yksi tarua**: henkilö/aihe + kolme väitettä.
 - **Järjestä / Ikäjärjestys**: ei järkevää yhden vastauksen korttia → kuvarivi + aloitusnappi.
 - **Kuka olen?**: 1. vihje + vastauskenttä (arvaus siirtyy peliin).
-- **Ajastetut pelit** (Kuka kuvassa?, nopeuspelit): kello ei voi käydä kortissa reilusti → kierroksen todelliset
-  ensimmäiset kuvat ja yksi napautus suoraan lähtölaskentaan (nykyinen Jatko).
+- **Ajastetut pelit** (Kuka kuvassa?, nopeuspelit): kello ei voi käydä kortissa reilusti → erillinen promokuva (ei
+  kierroksen todellisia kuvia, Heikki 20.12.2026: vastaukset eivät saa paljastua etukäteen) ja yksi napautus suoraan
+  lähtölaskentaan. Nykyinen Jatko näyttää kierroksen kuvat; korjataan vaiheessa 1.
 
 Ehdot (tarkistus `scripts/`-kansioon): kortin tehtävä on täsmälleen pelin ensimmäinen tehtävä; se ei paljasta juuri
 pelatun pelin vastauksia (sama henkilö, sama fakta) eikä päivän peliä (esim. Kuka olen? -päivän henkilö); jo pelattua
@@ -104,8 +125,10 @@ Ensimmäiset kokeilut:
 1. **Vaihtuva pelimuoto saman aiheen sisällä** — vakio (nykyinen: sama pelimuoto ensin) vs. "toinen pelimuoto samasta
    aiheesta ensin" (esim. Leijonalegendat-visan jälkeen jääkiekon Kumpi?).
 2. **Kierroksen pituus** — täysi (10) vs. lyhyt (5) suositellussa pelissä. Vaatii pelimuodoilta pituusvalinnan
-   (`?pituus=5`; visassa esim. 5 ensimmäistä kysymystä) ja tuloksen, jossa pituus näkyy (5/5 ≠ 10/10). Lyhyt kierros ei
-   merkitse visaa pelatuksi kokonaan; uusinta tarjoaa jatkon loppuihin kysymyksiin (päätettävä erikseen).
+   (`?pituus=5`; visassa esim. 5 ensimmäistä kysymystä) ja tuloksen, jossa pituus näkyy (5/5 ≠ 10/10). Lyhyt kierros on
+   oma suorituksensa: koko visaa ei merkitä suoritetuksi, ja jäljellä olevat kysymykset voidaan tarjota myöhemmin
+   (Heikki 20.12.2026).
+3. **Tempo ja kesto** (myöhemmin) — ehdokkaan `tempo` ja `kestoArvioS` ovat valmiina tietomallissa.
 
 Mittarit:
 - **Päämittari** sama kuin Suosituksissa 1.2: suositellun pelin toiseen vastaukseen edenneiden osuus tulosnäkymistä.
@@ -117,15 +140,14 @@ Mittarit:
 
 | Vaihe | Sisältö | Ajankohta |
 |---|---|---|
-| 0 | Tähdet ja legendat tuotantoon nykyisellä Jatko-nostolla (periaatteen 1. versio) | Kun esiversio on hyväksytty |
-| 1 | Yhteinen loppunäkymä + EnsimmainenTehtava-sopimus + yleistetty siirtymä. Ensin tietovisa (liikenne ja mittaus valmiina), sitten Tähtien pelit, Kumpi? ja Kaksi totta | Tammikuun alku 2027 |
-| 2 | Kokeilukerros + mittauksen sarakkeet (rakennetaan vaiheessa 1, pois päältä) | Tammikuun alku 2027 |
-| 3 | Ensimmäinen kokeilu (vaihtuva pelimuoto) käyntiin, kun Suositusten 1.2 päämittarista on 3–4 viikon vertailutaso | Aikaisintaan tammikuun puoliväli 2027 |
-| 4 | Kierroksen pituus -kokeilu (vaatii pituusvalinnan pelimuotoihin) | Vaiheen 3 tulosten jälkeen |
-| 5 | Muut pelimuodot (Mikä maa?, Järjestä, Karttapelit, Älypelit ym.) yhteiseen loppunäkymään | Kun kutakin uudistetaan |
+| 0 | Tähdet ja legendat tuotantoon nykyisellä Jatko-nostolla (periaatteen 1. versio) | ✅ julkaistu 20.12.2026 |
+| 1 | Yhteinen loppunäkymä + EnsimmainenTehtava-sopimus + yleistetty siirtymä. Ensin tietovisa (liikenne ja mittaus valmiina), sitten Tähtien pelit, Kumpi? ja Kaksi totta | Aloitetaan heti (Heikki 20.12.2026) |
+| 2 | Kokeilukerros + mittauksen sarakkeet (rakennetaan vaiheessa 1, pois päältä) | Vaiheen 1 rinnalla |
+| 3 | Yhteisen loppunäkymän vaikutuksen arvio lähtötasoon verrattuna | 3–4 viikkoa vaiheen 1 julkaisusta |
+| 4 | Ensimmäinen kokeilu: vaihtuva pelimuoto (erillinen käynnistyspäätös) | Vaiheen 3 jälkeen |
+| 5 | Muut soveltuvat pelimuodot (Mikä maa?, Järjestä, Karttapelit, Älypelit, Tupla tai kuitti, kuva- ja äänivisat, Aikamatka) yhteiseen loppunäkymään suunnitelmallisesti, ei uudistusten tahdissa | Vaiheen 1 jälkeen, pelimuoto kerrallaan |
+| 6 | Kierroksen pituus -kokeilu (vaatii pituusvalinnan pelimuotoihin; erillinen käynnistyspäätös) | Vaiheen 4 tulosten jälkeen |
 
 ## Avoimet päätökset (Heikki)
 
-1. Lyhyen kierroksen merkitys pelattu-tiedolle ja uusinnalle (vaihe 4).
-2. Saako pääsuositus olla saman pelin uusi kierros silloin, kun parempaa ehdokasta ei ole (nykyinen Jatko: kyllä)?
-3. Kokeilujen käynnistys: jokainen erikseen Heikin luvalla vai valmiiksi hyväksytty jono?
+Ratkaistu 20.12.2026, ks. Päätökset alussa. Uudet avoimet kysymykset kirjataan tähän.
