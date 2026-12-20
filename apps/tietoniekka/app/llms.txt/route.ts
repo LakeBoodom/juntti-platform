@@ -28,7 +28,7 @@ const COLLECTIONS: Array<[string, string, string]> = [
   ["matkakohteet", "Maantieto", "Maat, kaupungit ja nähtävyydet"],
   ["kulttuuri", "Kulttuuri", "Taide, kirjallisuus ja design"],
   ["kaupungit", "Suomen kaupungit", "Kaupunkivisat ympäri Suomen"],
-  ["tunnetut-henkilot", "Tunnetut henkilöt", "Visa jokaisesta henkilöstä: urheilijat, muusikot, näyttelijät, poliitikot"],
+  ["tunnetut-henkilot", "Tähdet ja legendat", "Visa jokaisesta henkilöstä: urheilijat, muusikot, näyttelijät, poliitikot"],
   ["tiede", "Tiede ja teknologia", "Keho, avaruus, keksinnöt ja tiedemyytit"],
   ["juhlat", "Juhlat", "Vuoden juhlat ja perinteet: joulu, vappu, juhannus, halloween"],
   ["kuvavisat", "Kuvavisat", "Tunnista kuvasta: liput, vaakunat, linnut, kasvit, eläimet, maalaukset, rakennukset"],
@@ -84,10 +84,10 @@ export async function GET() {
     lines.push(`- [${title}](${SITE_URL}${polku}): ${desc}.`);
   }
   lines.push("");
-  lines.push("## Tunnetut henkilöt");
+  lines.push("## Tähdet ja legendat (tunnetut henkilöt)");
   lines.push("");
   lines.push(
-    `Jokaisella tunnetulla henkilöllä on oma sivunsa osoitteessa /henkilo/<nimi>: ikä, syntymäpäivä ja -paikka, lyhyt esittely sekä henkilön tietovisa ja Ikäjärjestys-peli. Hakemisto: [Tunnetut henkilöt A–Ö](${SITE_URL}/henkilot), ryhmittäin [Tunnetut henkilöt -kokoelmassa](${SITE_URL}/kokoelma/tunnetut-henkilot) ja syntymäkuukauden mukaan (/henkilot/kuukausi/<kuukausi>).`,
+    `Jokaisella tunnetulla henkilöllä on oma sivunsa osoitteessa /henkilo/<nimi>: ikä, syntymäpäivä ja -paikka, lyhyt esittely sekä henkilön tietovisa ja Ikäjärjestys-peli. Hakemisto: [Tunnetut henkilöt A–Ö](${SITE_URL}/henkilot), ryhmittäin [Tähdet ja legendat -kokoelmassa](${SITE_URL}/kokoelma/tunnetut-henkilot) ja syntymäkuukauden mukaan (/henkilot/kuukausi/<kuukausi>).`,
   );
   lines.push("");
   lines.push("## Visat");

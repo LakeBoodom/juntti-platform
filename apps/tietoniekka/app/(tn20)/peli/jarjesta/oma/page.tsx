@@ -43,7 +43,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   if (!sb || !def || ids.length < 3) {
     return (
       <PeliKehys iho="tumma">
-        <Pelipalkki iho="tumma" peli="Laita järjestykseen" koti={{ href: "/kokoelma/tunnetut-henkilot", nimi: "Tunnetut henkilöt" }} />
+        <Pelipalkki iho="tumma" peli="Laita järjestykseen" koti={{ href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" }} />
         <main className="tk-page">
           <p className="tk-loading" role="alert">
             Tätä järjestystä ei löytynyt. <a href={p ? `/henkilo/${p}` : "/kokoelma/tunnetut-henkilot"}>Takaisin</a>
@@ -81,7 +81,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
       kohteet={kohteet}
       kaverinTulos={(() => { const t = jaettuTulos(sp.tulos); return t && t.kaikki === kohteet.length ? t : null; })()}
       tilastot={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
-      takaisin={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : { href: "/kokoelma/tunnetut-henkilot", nimi: "Tunnetut henkilöt" }}
+      takaisin={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : { href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" }}
     />
   );
 }

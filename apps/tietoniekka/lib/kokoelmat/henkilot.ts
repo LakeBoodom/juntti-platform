@@ -14,7 +14,7 @@ import { kokoelmaKortti } from "./rekisteri";
 
 export const HENKILOT: Kokoelma = {
   slug: "tunnetut-henkilot",
-  nimi: "Tunnetut henkilöt",
+  nimi: "Tähdet ja legendat",
   eyebrow: "",
   title: "Tunnetut ",
   highlight: "henkilöt",

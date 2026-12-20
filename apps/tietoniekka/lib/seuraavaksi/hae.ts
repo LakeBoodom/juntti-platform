@@ -335,7 +335,7 @@ export async function haeSeuraavat(sb: Sb, l: Lahde): Promise<Seuraavat | null> 
 /* ── Muut henkilövisat (laajennus 11.11.2026) ───────────────────────────────────────────────────────────────────────── */
 
 type HVisa = Rivi & { henkilo: Henkilo | null };
-const HENKILOT_HUB = { href: "/kokoelma/tunnetut-henkilot", teksti: "Tunnetut henkilöt" };
+const HENKILOT_HUB = { href: "/kokoelma/tunnetut-henkilot", teksti: "Tähdet ja legendat" };
 
 /** Kaikki henkilövisat (kokoelma tunnetut-henkilot + celebrities-kytkentä) ja alan aihevisat. */
 async function haeHenkilovisat(sbSivu: Sb, kokoelmat: AlanKokoelma[]): Promise<{ henkilot: HVisa[]; aihevisat: HVisa[] }> {

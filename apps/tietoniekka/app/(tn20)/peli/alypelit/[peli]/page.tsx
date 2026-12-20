@@ -21,7 +21,7 @@ const yksi = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)
 /** Kokoelmat, joista Älypeliin voi tulla (pilotit + 03-SISÄLTÖ). Paluu vain tunnettuihin osoitteisiin. */
 const KOKOELMAT: Record<string, string> = {
   luonto: "Luonto", euroviisut: "Euroviisut", nostalgia: "Nostalgia", vaalit: "Vaalit ja politiikka", matkakohteet: "Maantieto",
-  kaupungit: "Suomen kaupungit", juhlat: "Juhlat", elokuvat: "Elokuvat", henkilot: "Tunnetut henkilöt",
+  kaupungit: "Suomen kaupungit", juhlat: "Juhlat", elokuvat: "Elokuvat", henkilot: "Tähdet ja legendat",
 };
 
 async function valitse(peli: Parameters<typeof alyPeli>[0], q: Haku): Promise<{ t: Tehtava | null; linkkiVirhe: boolean }> {

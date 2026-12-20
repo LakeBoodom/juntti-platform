@@ -24,7 +24,7 @@ export type KokoelmaKortti = {
 };
 
 export const KOKOELMA_KORTIT: KokoelmaKortti[] = [
-  { slug: "tunnetut-henkilot", nimi: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot", img: "/20/etusivu/aihe-tunnetut-henkilot.webp", teema: "viihde", suosio: 1, mastery: { name: "Henkilöniekka", icon: "henkilo", color: "#C9A96A" } },
+  { slug: "tunnetut-henkilot", nimi: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot", img: "/20/etusivu/aihe-tunnetut-henkilot.webp", teema: "viihde", suosio: 1, mastery: { name: "Henkilöniekka", icon: "henkilo", color: "#C9A96A" } },
   { slug: "urheilu", nimi: "Urheilu", href: "/kokoelma/urheilu", img: "/20/etusivu/aihe-urheilu.webp", teema: "urheilu", suosio: 2, mastery: { name: "Urheiluniekka", icon: "urheilu", color: "#B6FF3C" } },
   { slug: "tv", nimi: "TV ja suoratoisto", href: "/kokoelma/tv", img: "/20/etusivu/aihe-tv.webp", teema: "viihde", suosio: 3, mastery: { name: "Sarjaniekka", icon: "tv", color: "#FF3D9E" } },
   { slug: "elokuvat", nimi: "Elokuvat", href: "/kokoelma/elokuvat", img: "/20/etusivu/aihe-elokuvat.webp", teema: "viihde", suosio: 4, mastery: { name: "Elokuvaniekka", icon: "elokuva", color: "#FF5C3D" } },

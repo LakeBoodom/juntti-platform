@@ -1,7 +1,7 @@
 // Tähdet ja legendat: pelikertojen kirjaus sivuston yhteiseen tauluun (pelimuoto_pelit, lib/pelimuotoPelit.ts).
 // Esikatselu EI kirjaa mitään tuotantokantaan (ALOITA/TESTIT: esikatselu ei saa sotkea tuotantotilastoja) —
 // kirjaus vain, kun NEXT_PUBLIC_VERCEL_ENV === "production". Uudet pelimuodot (kuka_olen, kuka_kuvassa,
-// tahtivisa, kumpi_syntyi) vaativat CHECK-rajoitteen laajennuksen: supabase/tahdet/20261219_tahdet_ehdotus.sql.
+// tahtivisa, kumpi_syntyi) lisätty CHECK-rajoitteeseen: supabase/migrations/20261220_tahdet_pelimuodot.sql (ajettu 20.12.2026).
 // Kaksi totta, yksi tarua käyttää olemassa olevaa arvoa kaksi_totta.
 import { kirjaaPelimuotoPeli, type PelimuotoPeli } from "@/lib/pelimuotoPelit";
 

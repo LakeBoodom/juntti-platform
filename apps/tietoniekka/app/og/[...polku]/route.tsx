@@ -679,7 +679,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
     }
     if (c)
       kortti = {
-        eyebrow: "Tunnetut henkilöt",
+        eyebrow: "Tähdet ja legendat",
         otsikko: c.name,
         accent: "#C9A96A",
         henkilo: await kuvaUri(c.image_url, 252, 336, { x: 0.5, y: 0.2 }),

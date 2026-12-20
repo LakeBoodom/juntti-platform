@@ -33,7 +33,7 @@ export type RiviAihe = {
 const VAALIT = { slug: "vaalit", nimi: "Vaalit ja politiikka" };
 const EV = { slug: "euroviisut", nimi: "Euroviisut" };
 const NOST = { slug: "nostalgia", nimi: "Nostalgia" };
-const HENK = { slug: "henkilot", nimi: "Tunnetut henkilöt" };
+const HENK = { slug: "henkilot", nimi: "Tähdet ja legendat" };
 
 /** Joulun aiheet vain joulun alla (proto 1.4: joulukuu 1.–26.). Uusi vuosi 27.12. alkaen ei kuulu järjestyspeleihin. */
 const JOULU: Kausi = { alku: "2026-12-01", loppu: "2026-12-26" };

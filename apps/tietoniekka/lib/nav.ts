@@ -47,7 +47,7 @@ export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
      nosto-periaate kuin Jääkiekko/Jalkapallo. Visamäärä lasketaan
      lib/kaupungit.ts:n omasta 20 kaupungin slugilistasta (ks. kokoelmat/page.tsx). */
   { slug: "kaupungit", label: "Suomen kaupungit", color: "#E8A320" },
-  { slug: "tunnetut-henkilot", label: "Tunnetut henkilöt", color: "#C9A96A" },
+  { slug: "tunnetut-henkilot", label: "Tähdet ja legendat", color: "#C9A96A" },
   { slug: "kulttuuri", label: "Kulttuuri", color: "#E8A320" },
   { slug: "historia", label: "Historia", color: "#E8A320" },
   /* Vaalit ja politiikka (Heikki 5.10.2026): eduskunta, vaalipiirit, poliitikot. Omat visat category=

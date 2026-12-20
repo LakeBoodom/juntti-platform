@@ -58,9 +58,9 @@ export default async function TahdetJaLegendat() {
 
   return (
     <main className="tl" data-tn-entry="kokoelma">
-      <KokoelmaLd avain="tunnetut-henkilot" nimi="Tunnetut henkilöt" polku="/kokoelma/tunnetut-henkilot" />
+      <KokoelmaLd avain="tunnetut-henkilot" nimi="Tähdet ja legendat" polku="/kokoelma/tunnetut-henkilot" />
       <div className="tl-in">
-        <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: "Tunnetut henkilöt" }]} />
+        <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: "Tähdet ja legendat" }]} />
         <TahdetKehys aineisto={{ tahdet: d.tahdet, sukunimet: d.sukunimet, paiva: d.paiva }}>
           {/* 1. Otsikko + haku */}
           <div className="tl-lid">

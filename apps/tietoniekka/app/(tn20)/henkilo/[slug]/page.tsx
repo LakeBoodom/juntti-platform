@@ -229,7 +229,7 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
         <JsonLd data={personLd} />
         <Crumbs
           items={[
-            { label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" },
+            { label: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot" },
             { label: R.lyhyt, href: `/kokoelma/tunnetut-henkilot#osio-henkilot-${h.ryhma}` },
             { label: h.name },
           ]}
@@ -259,7 +259,7 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
       <JsonLd data={personLd} />
       <Crumbs
         items={[
-          { label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" },
+          { label: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot" },
           { label: R.lyhyt, href: `/kokoelma/tunnetut-henkilot#osio-henkilot-${h.ryhma}` },
           { label: h.name },
         ]}
