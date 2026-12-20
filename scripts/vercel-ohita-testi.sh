@@ -61,4 +61,13 @@ cd "$T"; rm -rf klooni2; git clone -q --depth=2 "file://$T/repo" klooni2; cd klo
 tarkista "8b matala klooni, haku onnistuu, ei muutoksia → ohittaa" 0 apps/juntti $P5 apps/juntti packages
 cd "$T"; git clone -q --depth=2 "file://$T/repo" klooni3; cd klooni3; git remote set-url origin "file://$T/eiole"
 tarkista "8c matala klooni, haku epäonnistuu → rakentaa" 1 apps/juntti $P5 apps/juntti packages
+# 9. preview vain pyynnöstä (claude/*-haarat, tietoniekka)
+cd "$T/repo"; P6=$(git rev-parse HEAD); c apps/tietoniekka/a >/dev/null; c apps/juntti/a >/dev/null
+pv() { VERCEL_ENV=$1 VERCEL_GIT_COMMIT_REF=$2 VERCEL_GIT_COMMIT_MESSAGE=$3 tarkista "${@:4}"; }
+pv preview claude/abc "korjaus" "9 claude/* preview ilman merkintää → ohittaa" 0 apps/tietoniekka $P6 apps/tietoniekka packages
+pv preview claude/abc "korjaus [preview]" "9b claude/* preview + [preview] → rakentaa" 1 apps/tietoniekka $P6 apps/tietoniekka packages
+pv preview claude/abc "[preview] tyhjä" "9c [preview] ilman edellistä julkaisua → rakentaa" 1 apps/tietoniekka "" apps/tietoniekka packages
+pv production main "korjaus" "9d tuotanto mainista → rakentaa" 1 apps/tietoniekka $P6 apps/tietoniekka packages
+pv preview feat/x "korjaus" "9e feat/* preview → rakentaa kuten ennen" 1 apps/tietoniekka $P6 apps/tietoniekka packages
+pv preview claude/abc "korjaus" "9f claude/* preview muussa projektissa → ennallaan" 1 apps/juntti $P6 apps/juntti packages
 echo "== $ok OK, $fail VIRHETTÄ"; rm -rf "$T"; [ $fail -eq 0 ]

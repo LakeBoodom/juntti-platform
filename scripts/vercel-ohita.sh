@@ -38,6 +38,28 @@ for polku in "$@"; do
 done
 
 nyt=$(git rev-parse --verify --quiet HEAD) || rakenna "HEAD puuttuu"
+
+# Preview vain pyynnöstä (Heikki 20.12.2026, Vercelin build-kulut): näiden projektien Clauden
+# haarojen (claude/*) preview-julkaisut ohitetaan, ellei commit-viestissä ole merkintää [preview].
+# Tuotanto (main) ja muut haarat toimivat kuten ennen. Previewn saa tilattua esim. tyhjällä
+# commitilla: git commit --allow-empty -m "[preview] esikatselutestiä varten"
+PREVIEW_PYYNNOSTA_POLUT="apps/tietoniekka"
+PREVIEW_PYYNNOSTA_HAARAT="claude/*"
+if [ "${VERCEL_ENV:-}" = "preview" ]; then
+  koskee=""
+  for polku in $PREVIEW_PYYNNOSTA_POLUT; do [ "$1" = "$polku" ] && koskee=1; done
+  haara=${VERCEL_GIT_COMMIT_REF:-}
+  # shellcheck disable=SC2254
+  case "$haara" in $PREVIEW_PYYNNOSTA_HAARAT) ;; *) koskee="" ;; esac
+  if [ -n "$koskee" ]; then
+    viesti=${VERCEL_GIT_COMMIT_MESSAGE:-$(git log -1 --format=%B "$nyt" 2>/dev/null)}
+    case "$viesti" in
+      *"[preview]"*) echo "vercel-ohita: [preview]-merkintä löytyi, jatketaan muutostarkistukseen" ;;
+      *) ohita "preview haarasta $haara vain pyynnöstä (lisää commit-viestiin [preview])" ;;
+    esac
+  fi
+fi
+
 edellinen=${VERCEL_GIT_PREVIOUS_SHA:-}
 
 [ -n "$edellinen" ] || rakenna "ei edellistä onnistunutta julkaisua tällä haaralla"

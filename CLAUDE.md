@@ -52,6 +52,14 @@ Aja skill `verify` (`.claude/skills/verify/`) ennen jokaista committia ja ennen 
 valmiiksi. Tarkistuksia ajetaan enintään kolme korjauskierrosta, sitten asia viedään Heikille.
 Commit-viestiin tulee leima `Verifioitu: …` (myös `Verifioitu: ei`).
 
+## Tietoniekan preview vain pyynnöstä (Heikki 20.12.2026)
+
+Vercelin build-kulut: `claude/*`-haarojen Tietoniekka-previewt eivät enää rakennu jokaisesta pushista
+(`scripts/vercel-ohita.sh`). Preview rakentuu vain, kun pushin **viimeisen** commitin viestissä on `[preview]`.
+Tilaa preview vasta, kun sitä tarvitaan testaukseen (esikatselutesti, verify-skillin näkymätarkistus, Heikin
+katselmointi), ja kerralla valmiille kokonaisuudelle: `git commit --allow-empty -m "[preview] esikatselua varten"`.
+Tuotanto (main), muut haarat ja muut projektit toimivat kuten ennen.
+
 ## DESIGN_SYSTEM.md ajan tasalla (Heikki 16.12.2026)
 
 Jokainen merkittävä käyttöliittymäuudistus päivittää `apps/tietoniekka/DESIGN_SYSTEM.md`:n **samassa haarassa**.
