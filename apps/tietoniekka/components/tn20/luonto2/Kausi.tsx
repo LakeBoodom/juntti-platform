@@ -2,14 +2,15 @@
 // LUONTO 2.0 — VUODENKIERTO SELAIMESSA (CD-paketti 1.3 §1). Sivu on ISR-välimuistissa, joten palvelin antaa kaikkien
 // kausien nostot ja ensimmäisen renderöinnin kauden (Suomen aika renderöintihetkellä). Selain tarkistaa kauden
 // Suomen kalenteripäivästä; esikatselussa ?pvm=2026-12-27 ja ?kausi=kevat ohittavat sen (yhteiset.ts testiParametri).
-// Keskeneräinen kausikierros jatkuu, vaikka kausi vaihtuisi välillä: kortin muisti (ln2:kausi) säilyttää visan.
+// Kausikortti näyttää aina kuluvan kauden pääpelin. Muisti on visakohtainen (ln2:visa:<slug>), joten edellisen kauden
+// kesken jäänyt visa jatkuu omassa kortissaan aiheosiossa eikä syrjäytä uuden kauden pääpeliä.
 import { useEffect, useState, type ReactNode } from "react";
 import { kausiPaivalle, type KausiAvain } from "@/lib/luonto2/kausi";
 import type { KausiNosto } from "@/lib/luonto2/tyypit";
 import KorttiVisa from "./KorttiVisa";
 import { helsinkiIso, testiParametri } from "./yhteiset";
 
-function useKausi(alku: KausiAvain): KausiAvain {
+export function useKausi(alku: KausiAvain): KausiAvain {
   const [k, setK] = useState(alku);
   useEffect(() => setK(kausiPaivalle(helsinkiIso(), testiParametri("kausi")).avain), []);
   return k;

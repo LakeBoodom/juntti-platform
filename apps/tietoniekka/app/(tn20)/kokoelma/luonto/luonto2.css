@@ -55,6 +55,7 @@
 .tn20 .ln-nav a:hover { color: var(--ln-oikea); }
 .tn20 .ln-nav a:focus-visible { outline: 2px solid var(--ln-teksti); outline-offset: -4px; border-radius: 8px; }
 
+.tn20 .ln-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .tn20 .ln-osio, .tn20 .ln-alku { scroll-margin-top: 60px; }
 .tn20 .ln-osio { margin-top: 40px; }
 .tn20 .ln-alku { margin-top: 20px; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -84,6 +85,13 @@
   margin: 0; font-family: var(--tn-font-display); font-weight: 800; font-size: clamp(20px, 2vw, 24px); line-height: 1.12; letter-spacing: -.015em;
   overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
 }
+/* Nimi = linkki visan omalle sivulle (hakukoneiden seurattava linkki, 1.0-sivun visalinkkien korvaaja). Osuma-alue ≥ 44 px. */
+.tn20 .ln-nimilinkki {
+  display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; text-wrap: inherit;
+  text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.tn20 .ln-nimilinkki:hover { text-decoration-line: underline; }
+.tn20 .ln-nimilinkki:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
 .tn20 .ln-tunnus {
   align-self: flex-start; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2; color: var(--ln-pien);
 }
@@ -236,6 +244,14 @@
 
 /* ─── Päivän ääni ─── */
 .tn20 .ln-aani { background: linear-gradient(160deg, #174a40, #0b2b24 70%); }
+/* Kauden oksisto + siluetti (AaniMaisema). Puhelimessa matala kaistale; ≥ 741 px kortti venyy kausikortin korkeuteen ja
+   kuva täyttää tyhjän tilan (Heikki 21.12.2026: "hyödynnetään desktopilla oleva tyhjä tila"). */
+.tn20 .ln-aani-kuvaus { aspect-ratio: 16 / 6; overflow: clip; background: #6f8d9b; }
+.tn20 .ln-aani-maisema { display: block; width: 100%; height: 100%; }
+@media (min-width: 741px) {
+  .tn20 .ln-alku > .ln-aani { align-self: stretch; }
+  .tn20 .ln-aani-kuvaus { aspect-ratio: auto; flex: 1 1 auto; min-height: 170px; }
+}
 .tn20 .ln-aani .ln-kortti-paa { flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
 /* KORTTISÄÄNTÖ: "Kuka tuossa laulaa?" pisin sana "laulaa?" (7) 30 px:ssä ≈ 141 px. CD: clamp(35px, 4.2vw, 54px) leveänä heroina; tässä
    kortti on puolet leveydestä, joten clamp(28px, 3.2vw, 38px). */

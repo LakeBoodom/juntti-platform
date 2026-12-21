@@ -18,7 +18,7 @@ import { haeLastenVisat } from "@/lib/lapset/data";
 import { helsinginPaiva } from "@/lib/aika";
 import { jarjesta, kaksiTotta, kumpi } from "@/lib/luontopelit";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
-import { haeAaniPankki, haeKaudet, haeLuontoPankki, haeVierailut, kuvaKierros, visaKortti, type PankkiVisa } from "@/lib/luonto2/data";
+import { haeAaniPankki, haeKaudet, haeLuontoPankki, haeVierailut, kuvaKierros, avausKortti, megaAvaus, type PankkiVisa } from "@/lib/luonto2/data";
 import { kausiPaivalle, paivaNumero } from "@/lib/luonto2/kausi";
 import { METSO_TALVI, rajausKuvalle } from "@/lib/luonto2/rajaukset";
 import type { KuvaLaji, VisaKortti } from "@/lib/luonto2/tyypit";
@@ -91,10 +91,11 @@ const KUVAT: Record<KuvaLaji, { nimi: string; href: string }> = {
 
 const haasteKortti = (k: PelimuotoKortti | null, nimi: string) => (k ? <PelimuotoKortit kortit={[k]} nimi={nimi} /> : null);
 
-/** Megavisan ensimmäinen kysymys: päivittäin vaihtuva, lyhyt kysymys koko pankista. */
+/** Megavisan ensimmäinen kysymys: toimituksen avausjoukosta päivittäin vaihtuva (lib/luonto2/avaukset.ts). */
 function megaKortti(pankki: PankkiVisa[], iso: string): VisaKortti | null {
+  /* Toimituksen avausjoukko (avaukset.ts); varalla lyhyt satunnainen kysymys. */
   const kaikki = pankki.flatMap((v) => v.kysymykset.filter((k) => k.teksti.length <= 110).map((k) => ({ ...k, visa: v.nimi })));
-  const alku = sekoitaSiemenella(kaikki, siemen(`mega-${iso}`))[0];
+  const alku = megaAvaus(pankki, paivaNumero(iso)) ?? sekoitaSiemenella(kaikki, siemen(`mega-${iso}`))[0];
   return alku ? { slug: MEGA_SLUG, id: MEGA_SLUG, nimi: "Luonnon megavisa", kuva: null, maara: 50, alku } : null;
 }
 
@@ -179,7 +180,7 @@ export default async function LuontoSivu() {
       );
     }
     const v = visat.get(l);
-    const k = v ? visaKortti(v) : null;
+    const k = v ? avausKortti(v) : null;
     return k ? (
       <div key={l} className="ln-paikka" data-ln-slug={l}>
         <KorttiVisa kortti={k} avain={l} />
@@ -193,7 +194,7 @@ export default async function LuontoSivu() {
     ...kaudet[kausi.avain].muut,
     ...OSIOT.flatMap((o) => o.lohkot.flatMap((l) => {
       const v = visat.get(l);
-      const k = v ? visaKortti(v) : null;
+      const k = v ? avausKortti(v) : null;
       return k ? [k] : [];
     })),
   ].filter((k, i, a) => a.findIndex((x) => x.slug === k.slug) === i);
@@ -227,9 +228,11 @@ export default async function LuontoSivu() {
         </nav>
 
         <div className="ln-kehys">
-          <section className="ln-alku" aria-label="Päivän tehtävät">
+          <section className="ln-alku" aria-labelledby="alku-h">
+            {/* Otsikkotaso h1 → h2 → h3 (Lighthouse heading-order); näkyvä otsikko olisi aputeksti (UI-sääntö 9). */}
+            <h2 id="alku-h" className="ln-sr">Päivän tehtävät</h2>
             <KausiKortti kaudet={kaudet} alku={kausi.avain} />
-            {aanet.length > 0 && <PaivanAani pankki={aanet} />}
+            {aanet.length > 0 && <PaivanAani pankki={aanet} kausi={kausi.avain} />}
           </section>
 
           <section id="haasteet" className="ln-osio" aria-labelledby="haasteet-h">

@@ -12,6 +12,7 @@ import { poolinHarhauttimet } from "@/lib/kuvavisat2026";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
 import { KAUDET, paivaNumero, type Ehdokas, type KausiAvain } from "./kausi";
 import { rajausKuvalle } from "./rajaukset";
+import { AVAUKSET, MEGA_AVAUKSET } from "./avaukset";
 import type { AaniLaji, KausiNosto, KuvaKysymys, KuvaLaji, Kysymys, VisaKortti } from "./tyypit";
 
 type Rivi = {
@@ -73,6 +74,23 @@ export function visaKortti(v: PankkiVisa, nro = 1): VisaKortti | null {
   return { slug: v.slug, id: v.id, nimi: v.nimi, kuva, rajaus: kuva ? rajausKuvalle(kuva) : undefined, maara: v.kysymykset.length, alku };
 }
 
+/** Kortin avaus toimituksen valinnalla (avaukset.ts); jos valinta ei enää täsmää visaan, visan ensimmäinen kysymys. */
+export function avausKortti(v: PankkiVisa): VisaKortti | null {
+  const a = AVAUKSET[v.slug];
+  const k = a && v.kysymykset.find((x) => x.nro === a.nro);
+  return k && k.teksti.startsWith(a.alku) ? visaKortti(v, a.nro) : visaKortti(v);
+}
+
+/** Megavisan avauskysymys päivän mukaan valintajoukosta (avaukset.ts). */
+export function megaAvaus(pankki: PankkiVisa[], n: number): (Kysymys & { visa: string }) | null {
+  const kelvot = MEGA_AVAUKSET.flatMap((e) => {
+    const v = pankki.find((x) => x.slug === e.slug);
+    const k = v?.kysymykset.find((x) => x.nro === e.nro);
+    return v && k && k.teksti.startsWith(e.alku) ? [{ ...k, visa: v.nimi }] : [];
+  });
+  return kelvot.length ? kelvot[((n % kelvot.length) + kelvot.length) % kelvot.length] : null;
+}
+
 /** Pysyvä tunniste ehdokkaalle: visa julkaistu, kysymys löytyy järjestysnumerolla ja teksti alkaa samoin. Muuten null. */
 function ratkaiseEhdokas(pankki: Map<string, PankkiVisa>, e: Ehdokas): VisaKortti | null {
   const v = pankki.get(e.slug);
@@ -114,7 +132,7 @@ export const VIERAILUT = [
 export async function haeVierailut(): Promise<VisaKortti[]> {
   const visat = await Promise.all(VIERAILUT.map((s) => haeVisa(s)));
   return visat.flatMap((v) => {
-    const k = v ? visaKortti(v) : null;
+    const k = v ? avausKortti(v) : null;
     if (!v || !k) return [];
     /* Vain visan oma kuva: kokoelman yleiskuva (esim. henkilökollaasi) ei kerro visasta. */
     const kuva = visanKorttikuva({ slug: v.slug }).kuva ?? null;

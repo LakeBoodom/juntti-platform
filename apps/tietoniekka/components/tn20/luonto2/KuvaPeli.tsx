@@ -169,7 +169,7 @@ export default function KuvaPeli({
         <div className="ln-kortti-sisus">
           <span className="ln-tunnus ln-tunnus--sprintti">{tunnus}</span>
           <div className="ln-kello-iso" aria-hidden="true"><b>4</b><small>s</small></div>
-          <h3 className="ln-kortti-nimi">{nimi}</h3>
+          <h3 className="ln-kortti-nimi"><a className="ln-nimilinkki" href={kuvavisaHref}>{nimi}</a></h3>
           <button type="button" className="tn-cta-lime ln-cta" onClick={() => { setKello(true); setVaihe("peli"); }}>Käynnistä kello <span aria-hidden="true">→</span></button>
           <button type="button" className="ln-toissijainen" onClick={() => { setKello(false); setVaihe("peli"); }}>Pelaa ilman kelloa</button>
         </div>
@@ -182,7 +182,7 @@ export default function KuvaPeli({
     return (
       <article ref={juuri} className="ln-kortti ln-kuvapeli" id={avain} aria-label={nimi}>
         <div className="ln-kortti-sisus">
-          <div className="ln-kortti-paa"><span className="ln-tunnus">{tunnus}</span><h3 className="ln-kortti-nimi">{nimi}</h3></div>
+          <div className="ln-kortti-paa"><span className="ln-tunnus">{tunnus}</span><h3 className="ln-kortti-nimi"><a className="ln-nimilinkki" href={kuvavisaHref}>{nimi}</a></h3></div>
           {k || vaihe === "tulos" ? (
             <>
               <p className="ln-tulos-h"><strong>{oikein}/{vastaukset.length}</strong> oikein{muoto === "lahelta" && <> · {pisteet} p</>}</p>
@@ -213,7 +213,7 @@ export default function KuvaPeli({
       <div className="ln-kortti-sisus">
         <div className="ln-kortti-paa">
           <span className="ln-tunnus">{tunnus}</span>
-          <h3 className="ln-kortti-nimi">{nimi}</h3>
+          <h3 className="ln-kortti-nimi"><a className="ln-nimilinkki" href={kuvavisaHref}>{nimi}</a></h3>
         </div>
         <div className="ln-eteneminen">
           <span className="ln-laskuri">Kuva {n + 1}/{vastaukset.length ? yhteensa : maara}</span>

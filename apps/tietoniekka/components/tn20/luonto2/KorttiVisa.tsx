@@ -3,9 +3,11 @@
 // samassa paikassa: vastaus pisteytetään kerran ja oikea palaute näkyy heti; loput kysymykset haetaan vasta
 // ensimmäisen vastauksen jälkeen (/api/luonto/visa). Kausikysymys voi olla visan mikä tahansa kysymys: jos avaus on
 // kysymys 5, jäljelle jäävät 1–4 ja 6–10 visan omassa järjestyksessä. Erillisen visan (/visa/<slug>) järjestys ei muutu.
-// Keskeneräinen peli säilyy selatessa ja sivulle palatessa (sessionStorage ln2:<avain>).
-// Tulos tiiviisti → heti yksi pelattava jatko (seuraavan visan ensimmäinen kysymys, vastaus aloittaa sen tässä
-// kortissa) → Jaa visa · Kertaa vastaukset · Pelaa uudelleen. Sivua voi selata eteenpäin milloin tahansa.
+// Keskeneräinen peli säilyy selatessa ja sivulle palatessa (sessionStorage ln2:visa:<slug>). Muisti on visakohtainen,
+// ei korttikohtainen: kun kausi vaihtuu, kausikortti näyttää aina uuden kauden pääpelin, ja edellisen kauden kesken jäänyt
+// visa jatkuu omassa kortissaan aiheosiossa. Sama visa on sivulla vain yhdessä pelitilassa.
+// Tulos tiiviisti → heti yksi pelattava jatko (seuraavan visan ensimmäinen kysymys; vastaus aloittaa sen visan omassa
+// kortissa ja vierittää sinne, jottei sama visa näy kahdessa kortissa) → Jaa visa · Kertaa vastaukset · Pelaa uudelleen. Sivua voi selata eteenpäin milloin tahansa.
 // Pisteytys kuten tietovisassa: 100 p + putkibonus 50 p / porras. Megassa näkyy putki ja pisteet, visoissa oikeiden määrä.
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
@@ -17,10 +19,22 @@ export const MEGA_SLUG = "luonnon-megavisa";
 
 /* ─── Jatkon lähde: sivun pelattavat visakortit sivun järjestyksessä ─────────────────────────────────────────── */
 
-const JatkoKonteksti = createContext<VisaKortti[]>([]);
+/** Sivun visakortit ilmoittautuvat rekisteriin oman visansa slugilla: jatko aloittaa visan sen omassa kortissa. */
+type Kahva = { el: () => HTMLElement | null; aloita: (vastaus: string) => void };
+type Jatko = { kortit: VisaKortti[]; rekisteri: Map<string, Set<Kahva>> };
+const JatkoKonteksti = createContext<Jatko>({ kortit: [], rekisteri: new Map() });
 export function LuontoJatko({ kortit, children }: { kortit: VisaKortti[]; children: ReactNode }) {
-  return <JatkoKonteksti.Provider value={kortit}>{children}</JatkoKonteksti.Provider>;
+  const rekisteri = useRef(new Map<string, Set<Kahva>>());
+  const arvo = useMemo(() => ({ kortit, rekisteri: rekisteri.current }), [kortit]);
+  return <JatkoKonteksti.Provider value={arvo}>{children}</JatkoKonteksti.Provider>;
 }
+
+const muistiAvain = (slug: string) => `visa:${slug}`;
+/** Kesken oleva visa (aloitettu, ei valmis) jossain sivun kortissa. */
+const kesken = (slug: string) => {
+  const m = lueMuisti<Tila>(muistiAvain(slug));
+  return !!m && Array.isArray(m.vastaukset) && m.vastaukset.length > 0 && !m.valmis;
+};
 
 type Tila = {
   kortti: VisaKortti;
@@ -88,7 +102,8 @@ export function Kuva({ src, alt, rajaus, eager, className }: { src: string | nul
   return (
     <div className={["ln-kuva", className].filter(Boolean).join(" ")} style={st} data-sovita={rajaus?.sovita || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+      {/* Kausikortin kuva on mobiilin LCP-elementti (Lighthouse 21.12.2026): ladataan heti ja ensimmäisenä. */}
+      <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding={eager ? "sync" : "async"} fetchPriority={eager ? "high" : undefined} />
     </div>
   );
 }
@@ -112,7 +127,7 @@ export default function KorttiVisa({
   /** Toisen kokoelman noston paperisävy (talvi, metsä, siivet, vesi). */
   savy?: string;
 }) {
-  const jatkot = useContext(JatkoKonteksti);
+  const { kortit: jatkot, rekisteri } = useContext(JatkoKonteksti);
   const [t, setT] = useState<Tila>(() => tyhja(kortti, megaValinta ? megaValinta[0] : kortti.maara));
   const [lataa, setLataa] = useState(false);
   const [virhe, setVirhe] = useState(false);
@@ -122,11 +137,11 @@ export default function KorttiVisa({
   const palauteRef = useRef<HTMLDivElement>(null);
   const kirjattu = useRef(false);
 
-  /* Palautus muistista (selaus toiselle sivulle ja takaisin). Kausikortin kesken jäänyt kierros pysyy, vaikka päivä
-     tai kausi vaihtuisi välillä. */
+  /* Palautus muistista (selaus toiselle sivulle ja takaisin). Muisti on visan slugilla: kortti palauttaa vain oman
+     visansa, joten uuden kauden kausikortti ei peri edellisen kauden kesken jäänyttä kierrosta. */
   useEffect(() => {
-    const m = lueMuisti<Tila>(avain);
-    if (m && m.kortti && Array.isArray(m.vastaukset) && m.vastaukset.length) {
+    const m = lueMuisti<Tila>(muistiAvain(kortti.slug));
+    if (m && m.kortti?.slug === kortti.slug && Array.isArray(m.vastaukset) && m.vastaukset.length) {
       setT(m);
       kirjattu.current = true;
       if (m.kysymykset.length < m.yhteensa && !m.valmis) {
@@ -138,10 +153,10 @@ export default function KorttiVisa({
         });
       }
     }
-  }, [avain]);
+  }, [kortti.slug]);
   useEffect(() => {
-    if (t.vastaukset.length) tallennaMuisti(avain, t);
-  }, [avain, t]);
+    if (t.vastaukset.length) tallennaMuisti(muistiAvain(t.kortti.slug), t);
+  }, [t]);
 
   const k = t.kysymykset[t.n];
   const valinta = t.vastaukset[t.n] ?? null;
@@ -187,17 +202,18 @@ export default function KorttiVisa({
     requestAnimationFrame(() => juuri.current?.querySelector<HTMLElement>(".ln-tulos-h")?.focus({ preventScroll: true }));
   };
 
-  const aloitaAlusta = (kortti2: VisaKortti, ekaVastaus?: string) => {
+  const aloitaAlusta = (kortti2: VisaKortti, ekaVastaus?: string, vierita = true) => {
     kirjattu.current = false;
-    tallennaMuisti(avain, null);
+    tallennaMuisti(muistiAvain(kortti2.slug), null);
     const uusi = tyhja(kortti2, kortti2.slug === MEGA_SLUG ? t.yhteensa : kortti2.maara);
     setT(uusi);
     setVirhe(false);
     if (ekaVastaus) {
-      /* Jatkon vastaus aloittaa seuraavan visan tässä kortissa. */
-      requestAnimationFrame(() => {
-        juuri.current?.scrollIntoView({ block: "start" });
-      });
+      /* Jatkon vastaus aloittaa visan tässä kortissa. */
+      if (vierita)
+        requestAnimationFrame(() => {
+          juuri.current?.scrollIntoView({ block: "start" });
+        });
       setTimeout(() => vastaaUuteen(uusi, ekaVastaus), 0);
     }
   };
@@ -216,14 +232,55 @@ export default function KorttiVisa({
     });
     naytaNappi(seuraavaRef.current);
   };
+  const aloitaAlustaRef = useRef(aloitaAlusta);
+  aloitaAlustaRef.current = aloitaAlusta;
 
-  /* Jatko: ensimmäinen pelaamaton visa sivun järjestyksessä (ei tämä eikä juuri pelattu). */
+  /* Rekisteri: tämä kortti aloittaa oman visansa, kun toisen kortin jatkoon vastataan. Jos visa on jo kesken tässä
+     kortissa, vain vieritetään sinne. */
+  const tilaRef = useRef(t);
+  tilaRef.current = t;
+  useEffect(() => {
+    const kahva: Kahva = {
+      el: () => juuri.current,
+      aloita: (x) => {
+        const nyt = tilaRef.current;
+        const omaKesken = nyt.kortti.slug === kortti.slug && nyt.vastaukset.length > 0 && !nyt.valmis;
+        if (!omaKesken) aloitaAlustaRef.current(kortti, x, true);
+        else requestAnimationFrame(() => juuri.current?.scrollIntoView({ block: "start" }));
+      },
+    };
+    const joukko = rekisteri.get(kortti.slug) ?? new Set<Kahva>();
+    joukko.add(kahva);
+    rekisteri.set(kortti.slug, joukko);
+    return () => {
+      joukko.delete(kahva);
+    };
+  }, [kortti, rekisteri]);
+
+  /* Jatko: ensimmäinen pelaamaton ja keskeneräinen-ei-oleva visa sivun järjestyksessä (ei tämä eikä juuri pelattu). */
   const [jatko, setJatko] = useState<VisaKortti | null>(null);
+  const [jatkoKierros, setJatkoKierros] = useState(0);
+  /** Jatkosta toiseen korttiin aloitetut visat (niiden muisti tallentuu vasta kohteen renderöinnin jälkeen). */
+  const luovutetut = useRef(new Set<string>());
   useEffect(() => {
     if (!t.valmis) return;
     const pelatut = luePelatut();
-    setJatko(jatkot.find((j) => j.slug !== t.kortti.slug && j.slug !== kortti.slug && !pelatut.has(j.id)) ?? jatkot.find((j) => j.slug !== t.kortti.slug) ?? null);
-  }, [t.valmis, t.kortti.slug, kortti.slug, jatkot]);
+    const ok = (j: VisaKortti) => j.slug !== t.kortti.slug && j.slug !== kortti.slug && !luovutetut.current.has(j.slug) && !kesken(j.slug);
+    setJatko(jatkot.find((j) => ok(j) && !pelatut.has(j.id)) ?? jatkot.find(ok) ?? null);
+  }, [t.valmis, t.kortti.slug, kortti.slug, jatkot, jatkoKierros]);
+
+  /** Jatkon vastaus: näkyvä kortti, jossa visa on omana korttinaan, aloittaa sen. Muuten aloitetaan tässä kortissa. */
+  const jatka = (j: VisaKortti, x: string) => {
+    const kohde = [...(rekisteri.get(j.slug) ?? [])].find((h) => {
+      const el = h.el();
+      return el && el !== juuri.current && el.getClientRects().length > 0;
+    });
+    if (kohde) {
+      kohde.aloita(x);
+      luovutetut.current.add(j.slug);
+      setJatkoKierros((n) => n + 1);
+    } else aloitaAlusta(j, x);
+  };
 
   const oikein = useMemo(() => t.vastaukset.filter((v, i) => v === t.kysymykset[i]?.oikea).length, [t.vastaukset, t.kysymykset]);
   const askeleet = t.yhteensa <= 20;
@@ -232,7 +289,12 @@ export default function KorttiVisa({
     <div className="ln-kortti-paa">
       {tunnus}
       {/* Megan nimi on jo osion otsikossa. */}
-      {muoto !== "mega" && <h3 className="ln-kortti-nimi">{t.kortti.nimi}</h3>}
+      {/* Nimi on tavallinen linkki visan omalle sivulle: hakukone seuraa sitä, ja pelaaja pääsee visan sivulle. */}
+      {muoto !== "mega" && (
+        <h3 className="ln-kortti-nimi">
+          <a className="ln-nimilinkki" href={`/visa/${t.kortti.slug}`}>{t.kortti.nimi}</a>
+        </h3>
+      )}
     </div>
   );
 
@@ -251,7 +313,7 @@ export default function KorttiVisa({
             <section className="ln-jatko" aria-label="Pelaa seuraavaksi">
               <small className="ln-jatko-merkki">Seuraava visa · {jatko.nimi}</small>
               <p className="ln-jatko-h">{jatko.alku.teksti}</p>
-              <Vaihtoehdot k={jatko.alku} valinta={null} vastaa={(x) => aloitaAlusta(jatko, x)} nimi={jatko.alku.teksti} yksi />
+              <Vaihtoehdot k={jatko.alku} valinta={null} vastaa={(x) => jatka(jatko, x)} nimi={jatko.alku.teksti} yksi />
             </section>
           )}
           <div className="ln-toiminnot">

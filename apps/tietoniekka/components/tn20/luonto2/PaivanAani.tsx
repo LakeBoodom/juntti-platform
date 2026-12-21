@@ -4,12 +4,16 @@
 // pihojen tutuin laulaja); laji pysyy salassa vastaukseen asti (kortissa ei nimeä eikä lajikuvaa). Vastauksen jälkeen
 // heti Oikein!/Väärin!, oikea laji, kuva, Kuuntele uudelleen ja Seuraava ääni. Vain yksi ääni soi kerrallaan ja vain
 // käyttäjän käynnistämänä (yhteiset.ts soita). Eteneminen säilyy tässä selaimessa (localStorage ln2-aani).
+// Kortin yläosassa kauden oksisto ja tunnistamaton linnun siluetti (AaniMaisema, Heikki 21.12.2026).
 // Kymmenen äänen äänivisa (/aanivisa/suomen-linnut) pysyy mukana linkkinä.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AaniLaji } from "@/lib/luonto2/tyypit";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
 import { rajausKuvalle } from "@/lib/luonto2/rajaukset";
+import type { KausiAvain } from "@/lib/luonto2/kausi";
 import { Kuva, kaksiSaraketta } from "./KorttiVisa";
+import AaniMaisema from "./AaniMaisema";
+import { useKausi } from "./Kausi";
 import { kirjaa, kuunteleSoitinta, naytaNappi, pysayta, soita } from "./yhteiset";
 
 const SARJA = 5;
@@ -33,7 +37,8 @@ function lue(pankki: AaniLaji[]): Muisti {
   return { kierros: 0, jarjestys: jarjestys(pankki, 0), kohta: 0, vastaukset: {} };
 }
 
-export default function PaivanAani({ pankki }: { pankki: AaniLaji[] }) {
+export default function PaivanAani({ pankki, kausi: alkuKausi }: { pankki: AaniLaji[]; kausi: KausiAvain }) {
+  const kausi = useKausi(alkuKausi);
   const [m, setM] = useState<Muisti>(() => ({ kierros: 0, jarjestys: jarjestys(pankki, 0), kohta: 0, vastaukset: {} }));
   const [soi, setSoi] = useState(false);
   const seuraavaRef = useRef<HTMLButtonElement>(null);
@@ -92,7 +97,11 @@ export default function PaivanAani({ pankki }: { pankki: AaniLaji[] }) {
   const kuuntele = () => (soi ? pysayta() : soita(laji.audio));
 
   return (
-    <article className="ln-kortti ln-aani" id="paivan-aani" aria-label="Päivän ääni">
+    <article className="ln-kortti ln-aani" id="paivan-aani" aria-label="Päivän ääni" data-soi={soi || undefined}>
+      {/* Kauden oksisto ja tunnistamaton siluetti (AaniMaisema); desktopilla kuva täyttää kausikortin viereisen tilan. */}
+      <div className="ln-aani-kuvaus">
+        <AaniMaisema kausi={kausi} />
+      </div>
       <div className="ln-kortti-sisus">
         <div className="ln-kortti-paa">
           <span className="ln-tunnus ln-tunnus--aani">♪ Päivän ääni</span>

@@ -366,14 +366,23 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Pelattava kortti (`KorttiVisa`):** jokaisen visakortin ensimmäinen kysymys on kortissa, ja peli jatkuu samassa kortissa
   (loput kysymykset `/api/luonto/visa` ensimmäisen vastauksen jälkeen). Vastauksen jälkeen palaute + selitys + lime "Seuraava
   kysymys", joka vieritetään näkyviin (`scroll-margin-bottom: 96px` Safarin alapalkin takia). Tulos: "x/y oikein" → jatko
-  (seuraavan pelaamattoman visan ensimmäinen kysymys, vastaus aloittaa sen samassa kortissa) → Jaa visa (`JakoIkkuna`),
-  Kertaa vastaukset, Pelaa uudelleen, Visan oma sivu. Keskeneräinen peli säilyy (sessionStorage `ln2:<kortti>`).
-  Vaihtoehdot kahteen sarakkeeseen vain, kun sanat ≤ 12 merkkiä (`kaksiSaraketta`).
+  (seuraavan pelaamattoman visan ensimmäinen kysymys; vastaus aloittaa visan **sen omassa kortissa** ja vierittää sinne,
+  rekisteri `LuontoJatko`) → Jaa visa (`JakoIkkuna`), Kertaa vastaukset, Pelaa uudelleen, Visan oma sivu.
+  **Sama visa on sivulla yhdessä pelitilassa:** muisti on visakohtainen (sessionStorage `ln2:visa:<slug>`), joten kortti
+  palauttaa vain oman visansa, eikä jatko aloita toista kopiota. Vaihtoehdot kahteen sarakkeeseen vain, kun sanat ≤ 12
+  merkkiä (`kaksiSaraketta`).
+- **Avauskysymykset (`lib/luonto2/avaukset.ts`):** jokaisen kortissa pelattavan visan (myös toisten kokoelmien nostot) avaus on
+  toimituksen valitsema kiinnostava, yllättävä ja helposti lähestyttävä kysymys (slug + järjestysnumero + tekstin alku; jos
+  teksti ei täsmää, visan ensimmäinen kysymys). Megavisan avaus vaihtuu päivittäin `MEGA_AVAUKSET`-joukosta. Kausikorttien
+  avaukset ovat `kausi.ts`:ssä. Erillisen visan (`/visa/<slug>`) järjestys ei muutu.
+- **Hakukoneiden linkit:** kortin nimi (`.ln-nimilinkki`, osuma-alue ≥ 44 px) on tavallinen `<a href="/visa/<slug>">`,
+  kuvapelien nimi linkki kuvavisaan. Kaikki 1.0-sivun visalinkit säilyvät HTML:ssä (myös piilotetut kauden kopiot).
 - **Vuodenkierto (`lib/luonto2/kausi.ts`):** sydäntalvi 1–2 (myös 27.–31.12.), kevät 3–5, kesä 6–8, syksy 9–10, talveen
   valmistautujat 11–12. Kauden kysymys viitataan visan slugilla ja järjestysnumerolla, palvelin tarkistaa tekstin alun ja
   ohittaa vanhentuneen. Kausi valitaan selaimessa Suomen päivästä (sivu on ISR); `KASIN_ASETETTU_KAUSI` ohittaa kalenterin.
   Esikatselussa `?pvm=2026-12-27` ja `?kausi=kevat`. Kauden visat piilotetaan aiheosioista (`data-ln-slug`), jotta kortti on
-  sivulla kerran.
+  sivulla kerran. Kausikortti näyttää aina kuluvan kauden pääpelin; edellisen kauden kesken jäänyt visa jatkuu omassa
+  kortissaan aiheosiossa.
 - **Rytmi:** puhelimessa enintään kaksi tavallista visakorttia peräkkäin myös osioiden rajalla (osio alkaa tai päättyy pelillä).
   Desktopilla (≥ 741 px) kahden kortin rivit vuorottelevat leveiden paikkojen kanssa (`.ln-paikka--levea`: kuvapeli, toisen
   kokoelman nosto); `grid-auto-flow: dense` estää aukot.
@@ -384,8 +393,14 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   aina kokonaisina (`contain`), vain Liian läheltä! rajaa tarkoituksella. Sydäntalven metso omana talvikuvana
   (`public/20/luonto2/`, krediitti `lib/kuvalahteet.ts`).
 - **Päivän ääni:** 22 lintua viiden äänen sarjoina (5+5+5+5+2) ilman toistoa, talitiainen ensin; eteneminen localStoragessa
-  `ln2-aani`. Yksi ääni soi kerrallaan ja vain painalluksesta. Soivan äänen aalto on sivun ainoa looppi.
+  `ln2-aani`. Yksi ääni soi kerrallaan ja vain painalluksesta. Soivan äänen aalto on sivun ainoa looppi. Kortin yläosassa
+  kauden oksiston lähikuva ja tunnistamaton linnun siluetti (`AaniMaisema`, piirretty SVG: lumi, norkot, kesän lehdet, ruska
+  ja pihlajanmarjat). Puhelimessa matala kaistale (16:6); ≥ 741 px kortti venyy kausikortin korkeuteen ja kuva täyttää tilan.
+- **Suorituskyky (Lighthouse mobiili 21.12.2026):** kausikortin kuva on LCP-elementti (`fetchpriority="high"`, eager), muut
+  kuvat `loading="lazy"`; pitkästä sivusta latautuu alussa vain näkymän lähellä olevat kuvat.
 - **Kirjaus:** tuotannossa valmis tietovisa `quiz_plays`-tauluun (`lisaaPelirivi`), esikatselussa vain selaimeen
   (`window.__luontoKirjaus`). Aloitus kirjataan kerran ensimmäisestä vastauksesta.
 - **Megavisa:** koottu Luonto-pankista (`/api/luonto/mega`, 20 tai 50, sama visa enintään 3/6 kertaa), koska Mega-moottori lukee
   valmiin `mega_questions`-koosteen.
+- **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
+  linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
