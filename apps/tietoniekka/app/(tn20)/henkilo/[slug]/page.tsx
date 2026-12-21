@@ -8,6 +8,7 @@ import "../../henkilo.css";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
+import { teemaHenkilolle } from "@/lib/tahdet/yhteiset";
 import FaktaRivi from "@/components/tn20/hub/FaktaRivi";
 import Lyhyesti from "@/components/tn20/hub/Lyhyesti";
 import PeliHylly, { type HyllyPeli } from "@/components/tn20/hub/PeliHylly";
@@ -213,6 +214,14 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
     .join("")
     .slice(0, 2);
 
+  /* Tähdet ja legendat (esiversio 19.12.2026): kevyt paluulinkki aiheeseen, esim. Barkovilta Leijonalegendoihin. */
+  const teema = teemaHenkilolle(h.slug, h.laji);
+  const teemaPaluu = teema ? (
+    <div className="hs-teemapaluu">
+      <a href={`/kokoelma/tunnetut-henkilot#${teema.slug}`}>← {teema.nimi}</a>
+    </div>
+  ) : null;
+
   /* Henkilöhaasteen pilotti (Heikki 12.12.2026): 17 jääkiekkoilijaa, lib/henkilohaaste/vaitteet.ts. Muut sivut ennallaan. */
   if (h.haaste && h.visa && h.visaNosto) {
     return (
@@ -220,11 +229,12 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
         <JsonLd data={personLd} />
         <Crumbs
           items={[
-            { label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" },
+            { label: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot" },
             { label: R.lyhyt, href: `/kokoelma/tunnetut-henkilot#osio-henkilot-${h.ryhma}` },
             { label: h.name },
           ]}
         />
+        {teemaPaluu}
         <div className="tn-shell hs-shell" data-tn-entry="henkilohaaste">
           <HaasteSivu
             h={h}
@@ -249,11 +259,12 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
       <JsonLd data={personLd} />
       <Crumbs
         items={[
-          { label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" },
+          { label: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot" },
           { label: R.lyhyt, href: `/kokoelma/tunnetut-henkilot#osio-henkilot-${h.ryhma}` },
           { label: h.name },
         ]}
       />
+      {teemaPaluu}
       <div className="tn-shell hs-shell">
         <article className="hs-kortti">
           <div className="hs-grid">

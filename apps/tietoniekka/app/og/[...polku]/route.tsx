@@ -21,11 +21,12 @@
 // deployment protectionia, joten myös preview-julkaisut vastaavat hakuun.
 
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
+import { lastenJakonimi } from "@/lib/lapset/jako";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabase, getSupabaseListat } from "@/lib/supabase";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import { haePakka } from "@/lib/jarjesta/pakat";
 import { getSiteId } from "@/lib/queries";
@@ -282,7 +283,12 @@ type VisaRivi = {
   id: string; slug: string; title: string; display_title: string | null; korttinimi: string | null;
   collection: string | null; category: string | null; genre: string | null;
   hero_image: string | null; hero_focal_x: number | null; hero_focal_y: number | null; hero_alt: string | null;
+  /** Lasten visa (target_age 4-7 / 8-12): kansikuva on image_url (Heikki 18.12.2026). */
+  image_url?: string | null; target_age?: string | null;
 };
+
+const LASTEN_IAT = ["4-7", "8-12"];
+const onLastenVisa = (q: VisaRivi) => !!q.target_age && LASTEN_IAT.includes(q.target_age);
 
 async function haeVisa(slug: string): Promise<VisaRivi | null> {
   const sb = getSupabase();
@@ -290,12 +296,22 @@ async function haeVisa(slug: string): Promise<VisaRivi | null> {
   const siteId = await getSiteId();
   let q = sb
     .from("quizzes")
-    .select("id, slug, title, display_title, korttinimi, collection, category, genre, hero_image, hero_focal_x, hero_focal_y, hero_alt" as never)
+    .select("id, slug, title, display_title, korttinimi, collection, category, genre, hero_image, hero_focal_x, hero_focal_y, hero_alt, image_url, target_age" as never)
     .eq("slug", slug)
     .eq("status", "published");
   if (siteId) q = q.eq("site_id", siteId);
   const { data } = await q.maybeSingle();
-  return data as unknown as VisaRivi | null;
+  if (data) return data as unknown as VisaRivi;
+  /* Lasten visan luonnos esikatselussa (sama sääntö kuin lib/lapset/data.ts: preview näyttää luonnokset, RLS sallii). */
+  if (process.env.VERCEL_ENV === "production") return null;
+  let lq = sb
+    .from("quizzes")
+    .select("id, slug, title, display_title, korttinimi, collection, category, genre, hero_image, hero_focal_x, hero_focal_y, hero_alt, image_url, target_age" as never)
+    .eq("slug", slug)
+    .in("target_age" as never, LASTEN_IAT as never);
+  if (siteId) lq = lq.eq("site_id", siteId);
+  const { data: luonnos } = await lq.maybeSingle();
+  return luonnos as unknown as VisaRivi | null;
 }
 
 /** Jakokortin kuva ja sen lähde: kokoelmasivun korttikuva (visanKorttikuva); henkilövisassa ei kuvaa. */
@@ -303,6 +319,8 @@ async function visanKorttikuvaJaLahde(quiz: VisaRivi, w: number, h: number): Pro
   const sb = getSupabase();
   /* Jakokorteissa ei henkilökuvia (Jakotekstit v4 §4): henkilövisan kehys on teemavärin kuvio. */
   if (quiz.collection === "tunnetut-henkilot") return { kuva: null, krediitti: null };
+  /* Lasten visa: oma kansikuva (quizzes.image_url, AI-kuvitus ilman nimeämisvaatimusta), ei yleistä juontajakuvaa. */
+  if (onLastenVisa(quiz) && quiz.image_url) return { kuva: await kuvaUri(quiz.image_url, w, h), krediitti: krediittiPolulle(quiz.image_url) };
   const kk = visanKorttikuva(quiz);
   if (onHenkilokuva(quiz.slug, kk.kuva)) return { kuva: null, krediitti: null };
   const [px, py] = (kk.kuvaPos ?? "").split(/\s+/).map((v) => (v.endsWith("%") ? Number(v.slice(0, -1)) / 100 : NaN));
@@ -479,8 +497,9 @@ async function visanEsikatselu(slug: string): Promise<Response | null> {
   const quiz = await haeVisa(slug);
   if (!quiz) return null;
   const r = resolveCollection(quiz);
-  const nimi = korttinimi({ korttinimi: quiz.korttinimi, title: quiz.display_title ?? quiz.title });
-  const { koukku, maara } = await visanKoukku(quiz.id);
+  const lapset = onLastenVisa(quiz);
+  const nimi = lapset ? lastenJakonimi(quiz.display_title ?? quiz.title) : korttinimi({ korttinimi: quiz.korttinimi, title: quiz.display_title ?? quiz.title });
+  const { koukku, maara } = await visanKoukku(quiz.id, { lapset });
   const lause = kuvalause("tietovisa", maara || undefined);
   if (koukku) {
     const { kuva, krediitti } = await visanKorttikuvaJaLahde(quiz, 296, 332);
@@ -553,6 +572,14 @@ const SIVUT: Record<string, { eyebrow: string; otsikko: string; kuva: string; ac
   kuntaliitos: { eyebrow: "Pelimuoto", otsikko: "Kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", accent: "#E8A320" },
   vaalipiiriketju: { eyebrow: "Päivän peli", otsikko: "Vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF" },
   karttapelit: { eyebrow: "Pelimuoto", otsikko: "Karttapelit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4ADE80" },
+  // Älypelit 1.0 (18.12.2026): jakokuvassa vain pelin nimi ja teemakuva, ei koskaan tehtävän ratkaisua.
+  alypelit: { eyebrow: "Pelimuoto", otsikko: "Älypelit", kuva: "/20/alypelit/stage-1200.webp", accent: "#C6A9FF" },
+  "alypelit-sanasokkelo": { eyebrow: "Älypelit", otsikko: "Sanasokkelo", kuva: "/20/alypelit/isles-1200.webp", accent: "#C7ABFF" },
+  "alypelit-rakenna-rivi": { eyebrow: "Älypelit", otsikko: "Rakenna rivi", kuva: "/20/alypelit/nostalgia-1200.webp", accent: "#90D9FF" },
+  "alypelit-etsi-virhe": { eyebrow: "Älypelit", otsikko: "Etsi virhe", kuva: "/20/alypelit/euro-1200.webp", accent: "#FF997D" },
+  "alypelit-loyda-yhteys": { eyebrow: "Älypelit", otsikko: "Löydä yhteys", kuva: "/20/alypelit/animal-1200.webp", accent: "#7AE7CD" },
+  "alypelit-joukko": { eyebrow: "Älypelit", otsikko: "Kuka kuuluu joukkoon?", kuva: "/20/alypelit/band-1200.webp", accent: "#FFCE71" },
+  "alypelit-leffailta": { eyebrow: "Älypelit", otsikko: "Kuka istuu missä?", kuva: "/20/etusivu/aihe-elokuvat.webp", accent: "#C3FF57" },
   rajanaapurit: { eyebrow: "Pelimuoto", otsikko: "Rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
   ikajarjestys: { eyebrow: "Tietoketju", otsikko: "Ikäjärjestys", kuva: "/20/teema-tunnetut-henkilot.webp", accent: "#C9A96A" },
   megavisat: { eyebrow: "Pitkät visat", otsikko: "Megavisat", kuva: "/20/megavisa.webp", accent: KULTA },
@@ -644,11 +671,18 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
   } else if (tyyppi === "henkilo" && avain) {
     const sb = getSupabase();
     // Henkilösivun osoite johdetaan nimestä (lib/henkiloSlug.ts), ei celebrities.slug-kentästä.
-    const { data } = sb ? await sb.from("celebrities").select("name, role, image_url").limit(2000) : { data: null };
-    const c = ((data ?? []) as Array<{ name: string; role: string | null; image_url: string | null }>).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat); juuri julkaistu henkilö haetaan tuoreena.
+    type C = { name: string; role: string | null; image_url: string | null };
+    const listat = getSupabaseListat();
+    const { data } = listat ? await listat.from("celebrities").select("name, role, image_url").limit(2000) : { data: null };
+    let c = ((data ?? []) as C[]).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    if (!c && sb) {
+      const { data: tuore } = await sb.from("celebrities").select("name, role, image_url").limit(2000);
+      c = ((tuore ?? []) as C[]).find((x) => henkiloSlug(x.name) === avain) ?? null;
+    }
     if (c)
       kortti = {
-        eyebrow: "Tunnetut henkilöt",
+        eyebrow: "Tähdet ja legendat",
         otsikko: c.name,
         accent: "#C9A96A",
         henkilo: await kuvaUri(c.image_url, 252, 336, { x: 0.5, y: 0.2 }),

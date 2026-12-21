@@ -29,7 +29,7 @@ export type Kuvalahde = {
   /** Visan slug = kuvatiedoston nimi kansiossa public/20/<kokoelma>/ */
   slug: string;
   /** Kokoelma, jonka kansiossa kuva on. */
-  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka" | "kesa" | "nostalgia";
+  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka" | "kesa" | "nostalgia" | "alypelit";
   /** Mitä kuvassa on — näytetään lähdesivulla. */
   kuvaus: string;
   /** Tiedoston nimi Wikimedia Commonsissa (ilman File:-etuliitettä). */
@@ -49,6 +49,17 @@ export type Kuvalahde = {
 const CC = (t: string) => `https://creativecommons.org/licenses/${t}/`;
 
 export const KUVALAHTEET: Kuvalahde[] = [
+  /* Älypelit 1.0 (Heikki 18.12.2026, proto 1.4): teemakuvat public/20/alypelit/<slug>-1200.webp ja -640.webp, lisenssit
+     tarkistettu proton credits.js:stä ja Commonsin tiedostosivuilta. Muistojen Suomi -kuva (nostalgia) on Tietoniekan oma. */
+  { slug: "rock", kokoelma: "alypelit", kuvaus: "Älypelit: kitara ja vahvistin", tiedosto: "Guitar and amplifier.jpg", tekija: "Markus Spiske", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0") },
+  { slug: "band", kokoelma: "alypelit", kuvaus: "Älypelit: Apulanta Rakuuna Rockissa 2014", tiedosto: "Apulanta - Rakuuna Rock 2014 4.jpg", tekija: "Tuomas Vitikainen", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2014" },
+  { slug: "stage", kokoelma: "alypelit", kuvaus: "Älypelit: Ruisrockin yleisö 2008", tiedosto: "Ruisrock 2008.jpg", tekija: "Anssi Koskinen", lisenssi: "CC BY 2.0", lisenssiUrl: CC("by/2.0"), vuosi: "2008" },
+  { slug: "cd", kokoelma: "alypelit", kuvaus: "Älypelit: CD-levypino", tiedosto: "Music CD stack 20190210.jpg", tekija: "Santeri Viinamäki", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0"), vuosi: "2019" },
+  { slug: "animal", kokoelma: "alypelit", kuvaus: "Älypelit: naali Islannissa", tiedosto: "Vulpes lagopus in Iceland.jpg", tekija: "Jonatan Pie", lisenssi: "CC0", lisenssiUrl: "https://creativecommons.org/publicdomain/zero/1.0/" },
+  { slug: "world", kokoelma: "alypelit", kuvaus: "Älypelit: Minaton kaupunginosa Tokiossa", tiedosto: "Minato City, Tokyo, Japan.jpg", tekija: "David Kernan", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0") },
+  { slug: "isles", kokoelma: "alypelit", kuvaus: "Älypelit: jäävuoria Ilulissatin jäävuonolla Grönlannissa", tiedosto: "Icebergs in the Ilulissat Icefjord, Greenland (54067506773).jpg", tekija: "Christoph Strässler", lisenssi: "CC BY-SA 2.0", lisenssiUrl: CC("by-sa/2.0") },
+  { slug: "peaks", kokoelma: "alypelit", kuvaus: "Älypelit: Mount Everestin pohjoisrinne", tiedosto: "Everest North Face toward Base Camp Tibet Luca Galuzzi 2006.jpg", tekija: "Luca Galuzzi (Lucag)", lisenssi: "CC BY-SA 2.5", lisenssiUrl: CC("by-sa/2.5"), vuosi: "2006" },
+  { slug: "euro", kokoelma: "alypelit", kuvaus: "Älypelit: Euroviisujen lava 2025", tiedosto: "Eurovision Song Contest 2025 Stage.jpg", tekija: "MrSilesian", lisenssi: "CC0", lisenssiUrl: "https://creativecommons.org/publicdomain/zero/1.0/", vuosi: "2025" },
   /* Kelikamera (CC-brief 11.12.2026): päivän kuva Fintrafficin kelikamerasta, oma kopio Storagessa (ei hotlinkkiä).
      Lisenssiehtojen vuoksi merkintä näkyy myös pelissä kuvan alla (brief). */
   { slug: "kelikamera", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin päivittäin vaihtuvat tiekameroiden kuvat", tiedosto: "Fintraffic, kelikamerat", tekija: "Fintraffic / digitraffic.fi", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), muokkaus: "yläreunan kameranimi rajattu pois, kuvaan jääneet paikannimet pikselöity, koko muutettu", lahdeUrl: "https://www.digitraffic.fi/tieliikenne/" },

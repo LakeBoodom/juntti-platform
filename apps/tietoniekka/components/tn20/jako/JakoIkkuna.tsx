@@ -11,10 +11,11 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useJako, type Jakokanava } from "./Jakoalue";
 import "./jakoikkuna.css";
 
-/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; jo visaan päättyvä tai välimerkkiin päättyvä nimi sellaisenaan. */
+/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; nimi, jossa visa jo on sanana tai sanan lopussa
+ *  ("Joulupukin visa lapsille", "Joulun kuvavisa pienille"), tai välimerkkiin päättyvä nimi sellaisenaan. */
 export function jakoOtsikko(nimi: string): string {
   const n = nimi.trim();
-  if (/visa$/i.test(n) || /[?!.…]$/.test(n)) return n;
+  if (/visa(?=$|[\s,])/i.test(n) || /[?!.…]$/.test(n)) return n;
   return /\s/.test(n) ? `${n} -visa` : `${n}-visa`;
 }
 
@@ -36,6 +37,9 @@ export default function JakoIkkuna(p: {
   /** Linkki tuloksen kanssa (haastelinkki tai ?tulos=). */
   tulosUrl: string | null;
   onJaettu?: (k: Jakokanava) => void | Promise<unknown>;
+  /** Mittaus (Karttapelit 2.4 §10): kanavan napautus ("aloitus") ja onnistunut jako ("vahvistettu": jakovalikko palasi
+   *  onnistuneena tai kopiointi onnistui; WhatsAppia ei voi vahvistaa) sekä oliko oma tulos mukana. */
+  onKanava?: (k: Jakokanava, vaihe: "aloitus" | "vahvistettu", tulos: boolean) => void;
   /** Ikkunan otsikko (oletus "Jaa visa"). */
   otsikko?: string;
   /** Pelimuodon oma saateviesti (Kelikamera 1.6): ilman tulosta perus, tuloksen kanssa tuloslause sellaisenaan.
@@ -43,13 +47,21 @@ export default function JakoIkkuna(p: {
   viesti?: { perus: string };
   /** Linkin esikatselukortti kuten WhatsApp sen näyttää: iso jakokuva, og:title ja og:description. */
   linkkikortti?: { otsikko: string; kuvaus: string };
+  /** false = ei "Lisää oma tulokseni" -kytkintä (pelit ilman pisteitä, esim. pienten lasten visa). Oletus true. */
+  tulosValinta?: boolean;
+  /** Vaalea arkki vaalealle pohjalle (lasten visat, Heikki 18.12.2026). Oletus tumma pelikehyksen iho. */
+  iho?: "tumma" | "vaalea";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [tulos, setTulos] = useState(false);
   const [valittava, setValittava] = useState(false);
   const [ilmoitus, setIlmoitus] = useState("");
   const teksti = p.viesti ? (tulos ? p.tuloslause : p.viesti.perus) : jakoRivit(p.nimi, tulos ? p.tuloslause : null);
-  const j = useJako({ teksti, url: tulos ? p.tulosUrl : p.url, onJaettu: p.onJaettu });
+  const j = useJako({
+    teksti, url: tulos ? p.tulosUrl : p.url,
+    onJaettu: (k) => { if (k !== "whatsapp") p.onKanava?.(k, "vahvistettu", tulos); return p.onJaettu?.(k); },
+  });
+  const aloitus = (k: Jakokanava) => p.onKanava?.(k, "aloitus", tulos);
   const viesti = j.url ? `${teksti}\n${j.url}` : teksti;
 
   /* useLayoutEffect: valinta nollautuu ennen kuin avattu ikkuna piirretään (ei välähdystä edellisestä tilasta). */
@@ -83,6 +95,7 @@ export default function JakoIkkuna(p: {
     <dialog
       ref={ref}
       className="tn-jakoikkuna"
+      data-iho={p.iho === "vaalea" ? "vaalea" : undefined}
       aria-labelledby="tn-jakoikkuna-h"
       onClose={p.sulje}
       onCancel={(e) => { e.preventDefault(); p.sulje(); }}
@@ -123,10 +136,12 @@ export default function JakoIkkuna(p: {
           )}
         </div>
 
-        <button type="button" role="switch" aria-checked={tulos} className="tn-ji-kytkin" onClick={() => { setTulos((t) => !t); setValittava(false); setIlmoitus(""); }}>
-          <span className="tn-ji-kytkin-teksti">Lisää oma tulokseni</span>
-          <span className="tn-ji-kytkin-pohja" aria-hidden="true"><span className="tn-ji-kytkin-nuppi" /></span>
-        </button>
+        {p.tulosValinta === false ? null : (
+          <button type="button" role="switch" aria-checked={tulos} className="tn-ji-kytkin" onClick={() => { setTulos((t) => !t); setValittava(false); setIlmoitus(""); }}>
+            <span className="tn-ji-kytkin-teksti">Lisää oma tulokseni</span>
+            <span className="tn-ji-kytkin-pohja" aria-hidden="true"><span className="tn-ji-kytkin-nuppi" /></span>
+          </button>
+        )}
 
         <div className="tn-ji-kanavat">
           <a
@@ -135,18 +150,18 @@ export default function JakoIkkuna(p: {
             target="_blank"
             rel="noopener"
             aria-disabled={!j.valmis || undefined}
-            onClick={() => j.onJaettu("whatsapp")}
+            onClick={() => { aloitus("whatsapp"); void j.onJaettu("whatsapp"); }}
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 004.79 1.22c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm5.8 14.16c-.24.68-1.4 1.3-1.93 1.35-.53.05-1.03.24-3.47-.72-2.94-1.16-4.78-4.2-4.92-4.4-.14-.2-1.16-1.55-1.16-2.96 0-1.4.73-2.09 1-2.38.26-.29.57-.36.76-.36h.56c.18.01.42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.32-.29.5-.15.17-.31.39-.44.52-.15.14-.3.3-.13.59.17.29.75 1.23 1.6 2 1.1.97 2.03 1.28 2.32 1.42.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.71-.17 1.39z" /></svg>
             WhatsApp
           </a>
           {j.jaa ? (
-            <button type="button" className="tn-ji-kanava" onClick={j.jaa} disabled={!j.valmis}>
+            <button type="button" className="tn-ji-kanava" onClick={() => { aloitus("jaa"); j.jaa?.(); }} disabled={!j.valmis}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
               Jaa…
             </button>
           ) : null}
-          <button type="button" className="tn-ji-kanava" onClick={kopioi} disabled={!j.valmis}>
+          <button type="button" className="tn-ji-kanava" onClick={() => { aloitus("kopioi"); kopioi(); }} disabled={!j.valmis}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.4" /><path d="M13 4.6A2.6 2.6 0 0010.4 2H5.6A2.6 2.6 0 003 4.6v4.8A2.6 2.6 0 005.6 12" /></svg>
             Kopioi viesti ja linkki
           </button>

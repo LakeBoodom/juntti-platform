@@ -115,7 +115,7 @@ Tiedostopolut alla ovat viimeksi tunnettuja. Jos polku on muuttunut, etsi oikea 
 - **F1.** Aja `verify`-skill ja UI-laatusäännöt (CLAUDE.md) sekä esikatselutesti previewille: puhelinkoot, mahtuvuus ja testipersoonat. **Ei ohituksia, vaikka julkaisu olisi kiireellinen.**
 - **F2.** `tsc` ja `next build` menevät puhtaasti läpi, eikä konsolissa ole sovelluksen virheitä.
 - **F3.** Testipelien rivit poistetaan kannasta.
-- **F4.** Ei mergeä mainiin ilman Heikin lupaa.
+- **F4.** Ei mergeä mainiin ilman Heikin lupaa. Merge tehdään keskitetyssä merge-ajossa (CLAUDE.md → Merget mainiin keskitetysti), ei työsessiosta.
 
 ## G. Julkaisun jälkeen
 

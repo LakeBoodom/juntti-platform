@@ -6,7 +6,7 @@ import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { kaupunkiHref, haeKaupungit } from "@/lib/kaupunkisivu";
-import { NAV_COLLECTIONS, NAV_MODES, navHref } from "@/lib/nav";
+import { NAV_COLLECTIONS, navModes, navHref } from "@/lib/nav";
 import { COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { lapsetNakyvissa } from "@/lib/lapset/data";
@@ -31,7 +31,7 @@ const KOKOELMA_SANAT: Record<string, string> = {
   lapset: "lasten visat lapsille",
 };
 const PELI_SANAT: Record<string, string> = {
-  "/peli/karttapelit": "kartta rajanaapurit kuntaliitos yhdysvallat osavaltiot reittipeli junankuljettaja juna rautatie",
+  "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
   "/peli/jarjesta": "ikäjärjestys järjestys presidentit",
   "/peli/mika-maa": "maa liput arvaa maa",
   "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
@@ -99,7 +99,7 @@ export async function haeHakuindeksi(): Promise<HakuKohde[]> {
     if (c.slug === "lapset" && !lapsetNakyvissa()) continue;
     kohteet.push({ t: "c", n: c.label, h: navHref(c), a: KOKOELMA_SANAT[c.slug] });
   }
-  for (const m of NAV_MODES) kohteet.push({ t: "p", n: m.label, h: m.href, a: [PELI_SANAT[m.href], m.desc].filter(Boolean).join(" ") });
+  for (const m of navModes()) kohteet.push({ t: "p", n: m.label, h: m.href, a: [PELI_SANAT[m.href], m.desc].filter(Boolean).join(" ") });
   kohteet.push(...LISAPELIT);
   for (const k of KATEGORIAT) kohteet.push({ t: "p", n: `Kuvavisa: ${k.otsikko}`, h: `/kuvavisa/${k.type}`, a: "kuvavisa kuvat" });
   return kohteet;

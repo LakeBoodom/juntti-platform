@@ -18,12 +18,14 @@ type Rivi = {
 
 const TASOJARJESTYS = [3, 4, 2, 5, 1];
 
-export function valitseKoukku(rivit: Rivi[]): Koukku | null {
+/** lapset: lasten visoissa jokaisella kysymyksellä on juontajan lukuääni (audio), joka ei ole äänikysymys: se ei estä koukkua.
+ *  Eläinääni (animal_sound) ja kysymyskuva estävät kuten muillakin (Heikki 18.12.2026). */
+export function valitseKoukku(rivit: Rivi[], opts: { lapset?: boolean } = {}): Koukku | null {
   const ehdokkaat = rivit
     .map((r) => ({ r, v: Array.isArray(r.answers) ? (r.answers as Array<{ text?: unknown }>).map((a) => String(a?.text ?? "").trim()) : [] }))
     .filter(({ r, v }) => {
       const k = r.question_text?.trim() ?? "";
-      return k.length > 0 && k.length <= KOUKKU_MAX && r.audio == null && r.animal_sound == null && !r.image_url
+      return k.length > 0 && k.length <= KOUKKU_MAX && (opts.lapset || r.audio == null) && r.animal_sound == null && !r.image_url
         && v.length >= 2 && v.length <= 4 && v.every((o) => o.length > 0 && o.length <= VAIHTOEHTO_MAX);
     });
   if (!ehdokkaat.length) return null;
@@ -42,12 +44,12 @@ export function valitseKoukku(rivit: Rivi[]): Koukku | null {
 const SARAKKEET = "id, question_text, answers, audio, animal_sound, image_url, taso, hook, sort_order";
 
 /** Visan koukku ja kysymysmäärä. */
-export async function visanKoukku(quizId: string): Promise<{ koukku: Koukku | null; maara: number }> {
+export async function visanKoukku(quizId: string, opts: { lapset?: boolean } = {}): Promise<{ koukku: Koukku | null; maara: number }> {
   const sb = getSupabase();
   if (!sb) return { koukku: null, maara: 0 };
   const { data } = await sb.from("questions").select(SARAKKEET as "id").eq("quiz_id", quizId);
   const rivit = (data ?? []) as unknown as Rivi[];
-  return { koukku: valitseKoukku(rivit), maara: rivit.length };
+  return { koukku: valitseKoukku(rivit, opts), maara: rivit.length };
 }
 
 /** Megavisan koukku sen omista kysymyksistä (mega_questions → questions; kuvakysymykset ohitetaan). */

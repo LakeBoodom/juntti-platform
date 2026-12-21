@@ -7,14 +7,15 @@
 // ovat ISR-välimuistissa. Jokaisella henkilöllä on henkilösivu (osoite nimestä, lib/henkiloSlug.ts), ja kannassa
 // yksi visa kuuluu enintään yhdelle henkilölle (tarkistettu 11.12.2026).
 import { cache } from "react";
-import { getSupabase } from "./supabase";
+import { getSupabaseListat } from "./supabase";
 import { getSiteId } from "./queries";
 import { henkiloHref } from "./henkiloSlug";
 import { visaHref, type VisaLinkki } from "./visaHref";
 
 export const haeHenkiloVisat = cache(async (): Promise<Map<string, string>> => {
   const m = new Map<string, string>();
-  const sb = getSupabase();
+  // Jaettu välimuisti 1 h (lib/supabase.ts getSupabaseListat): sama lista kaikille sivuille.
+  const sb = getSupabaseListat();
   const siteId = await getSiteId();
   if (!sb || !siteId) return m;
   const { data } = await sb

@@ -52,13 +52,17 @@ export const LASTEN_AIHEET: Record<string, LastenAihe> = {
     nimi: "Suomi", emoji: "🇫🇮", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v10.webp", kuvaKohdistus: "75% 55%",
     nosto: { otsikko: "Lasten Suomi-visat", kuvaus: "Suomen liput, juhlat, luonto ja tarinat – isommille.", kuva: "/20/lapset/hero-v10.webp" },
   },
+  avaruus: {
+    nimi: "Avaruus", emoji: "🪐", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v14.webp", kuvaKohdistus: "60% 50%",
+    nosto: { otsikko: "Lasten avaruusvisat", kuvaus: "Planeetat, tähdet ja raketit – pienille ja isommille.", kuva: "/20/lapset/hero-v14.webp" },
+  },
   kirjat: {
-    nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: null,
-    nosto: { otsikko: "Lasten kirjavisat", kuvaus: "Kirjat, sadut ja kirjasto.", kuva: null },
+    nimi: "Kirjat", emoji: "📚", aksentti: "#2F6B45", kuva: "/20/lapset/hero-v13.webp", kuvaKohdistus: "48% 45%",
+    nosto: { otsikko: "Lasten kirjavisat", kuvaus: "Kirjat, sadut ja kirjasto.", kuva: "/20/lapset/hero-v13.webp" },
   },
 };
 /** /lapset-sivun aiheiden järjestys (design: Joulu, Eläimet, Linnut, Kirjat; Suomi lisätty 29.11.). */
-export const AIHEJARJESTYS = ["joulu", "elaimet", "linnut", "suomi", "kirjat"];
+export const AIHEJARJESTYS = ["joulu", "elaimet", "linnut", "suomi", "avaruus", "kirjat"];
 
 export const IKA_MERKKI: Record<"4-7" | "8-12", string> = { "4-7": "🧸 Pienet 4–7", "8-12": "🚀 Isommat 8–12" };
 /** Lyhyt ikämerkki korttien kulmaan ja listoihin (design: "🧸 4–7" / "🚀 8–12"). */

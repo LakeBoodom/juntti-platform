@@ -1,0 +1,226 @@
+/* ÄLYPELIT 1.0 (Heikki 18.12.2026, proto 1.4). Tummanvioletti pohja (#110e1c), vaalea teksti (#fff8e9), lime vain
+   päätoimintoon (.tn-cta-lime / .aly-cta), pelien omat tunnusvärit (--c). Tyylit rajattu .aly-luokkaan.
+   Liike vain transform/opacity (UI-sääntö 1). Fontit: sivuston Barlow + rungon Barlow Condensed 800 (--rk-cond-font). */
+
+.tn20 .aly, .tn20 .pk.aly-pk {
+  --aly-bg: #110e1c; --aly-pinta: #211a33; --aly-pinta-2: #2b243f; --aly-viiva: #ffffff26; --aly-teksti: #fff8e9;
+  --aly-heikko: #d9d1ea; --aly-violetti: #c6a9ff; --aly-lime: #c0ff49; --aly-kulta: #ffb731; --aly-ok: #164a3e; --aly-ok-t: #b9ffda;
+  --aly-no: #652d3f; --aly-no-t: #ffd9d1; --aly-cond: var(--rk-cond-font), "Barlow Condensed", "Arial Narrow", sans-serif;
+  background: radial-gradient(ellipse at 60% 0, #2c2145, transparent 70%), var(--aly-bg);
+  color: var(--aly-teksti);
+}
+.tn20 .pk.aly-pk { --pk-bg: #110e1c; min-height: 100vh; }
+.tn20 .aly-pk .pk-palkki { background: #100c19; border-bottom-color: #ffffff22; }
+
+.tn20 .aly-sivu { width: min(1060px, 100% - 2 * clamp(16px, 4vw, 40px)); margin: 0 auto; padding: 18px 0 56px; font-family: var(--tn-font-body, "Barlow", sans-serif); }
+.tn20 .aly .tn-crumbrow { background: #100c19; border-bottom: 1px solid #ffffff1f; }
+.tn20 .aly .tn-crumbrow, .tn20 .aly .tn-crumbrow a { color: #ddd3f0; }
+
+/* ── Yläosa: otsikko, päivä, passi ── */
+.tn20 .aly-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 8px 0 18px; }
+/* KORTTISÄÄNTÖ: "ÄLYPELIT" 8 merkkiä, proto clamp(44px, 6vw, 78px); 320 px:llä tarve ≤ 288/(8×0,55) ≈ 65 px → mahtuu. */
+.tn20 .aly-h1 { margin: 0; font: 800 clamp(40px, 6vw, 72px)/1 var(--aly-cond); text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: normal; word-break: keep-all; }
+.tn20 .aly-paiva { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--aly-heikko); }
+.tn20 .aly-passi-nappi {
+  min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid #ffffff33; background: #ffffff12; color: var(--aly-teksti);
+  font: 700 15px/1.1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer;
+}
+.tn20 .aly-passi-nappi:focus-visible, .tn20 .aly :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ── Päivän nosto ── */
+.tn20 .aly-nosto {
+  position: relative; display: grid; grid-template-columns: 1fr; overflow: hidden; border-radius: 22px; border: 1px solid #ba94ff55;
+  background: linear-gradient(112deg, #2a1a58 10%, #43277f 60%, #5b3aa6); color: inherit; text-decoration: none;
+}
+.tn20 .aly-nosto-kuva { position: relative; aspect-ratio: 16 / 9; overflow: clip; }
+.tn20 .aly-nosto-teksti { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.tn20 .aly-merkki { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--c, var(--aly-violetti)); }
+.tn20 .aly-merkki span { color: #f0e6ff; }
+/* KORTTISÄÄNTÖ: pisin aihe "Tunnetut suomalaiset" (11 merkin sana) 320 px:llä: 286/(11×0,5) ≈ 52 → max 46 px. */
+.tn20 .aly-nosto h2, .tn20 .aly-nosto .aly-otsikko {
+  margin: 0; font: 800 clamp(32px, 4.6vw, 54px)/1.02 var(--aly-cond); overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
+}
+.tn20 .aly-nosto p { margin: 0; font-size: 17px; line-height: 1.4; color: #f4efff; max-width: 34em; }
+.tn20 .aly-nosto .aly-cta { align-self: stretch; margin-top: 6px; }
+.tn20 .aly-nosto-rivi { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (min-width: 820px) {
+  .tn20 .aly-nosto { grid-template-columns: 1fr 1.08fr; align-items: stretch; }
+  .tn20 .aly-nosto-kuva { order: 2; aspect-ratio: auto; min-height: 320px; }
+  .tn20 .aly-nosto-teksti { padding: 34px 30px; justify-content: center; }
+  .tn20 .aly-nosto .aly-cta { align-self: flex-start; }
+}
+
+.tn20 .aly-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border: 0; border-radius: 999px;
+  background: var(--aly-lime); color: #181322; font: 800 17px/1.1 var(--tn-font-body, "Barlow", sans-serif); text-decoration: none; cursor: pointer;
+}
+.tn20 .aly-cta:disabled { opacity: .45; cursor: default; }
+.tn20 .aly-cta::before { content: ""; border: 7px solid transparent; border-left: 11px solid currentColor; border-right: 0; }
+.tn20 .aly-cta.ei-nuolta::before { display: none; }
+.tn20 .aly-toissijainen {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid #ffffff33;
+  background: #ffffff10; color: var(--aly-teksti); font: 700 15px/1.1 var(--tn-font-body, "Barlow", sans-serif); text-decoration: none; cursor: pointer;
+}
+.tn20 .aly-linkki { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--aly-violetti); font: 700 15px/1.2 var(--tn-font-body, "Barlow", sans-serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* ── Muut päivän pelit ── */
+.tn20 .aly-h2 { margin: 30px 0 14px; font: 800 clamp(26px, 3.4vw, 34px)/1.05 var(--aly-cond); }
+.tn20 .aly-hylly { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 700px) { .tn20 .aly-hylly { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .tn20 .aly-hylly { grid-template-columns: repeat(3, 1fr); } }
+.tn20 .aly-kortti { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border: 1px solid var(--aly-viiva); background: var(--aly-pinta); }
+.tn20 .aly-kortti > a { display: flex; flex-direction: column; color: inherit; text-decoration: none; flex: 1; }
+.tn20 .aly-kortti-kuva { position: relative; aspect-ratio: 16 / 9; overflow: clip; }
+.tn20 .aly-kortti-kuva .aly-pelaa { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #110e1ccc; color: #fff; font-size: 14px; }
+.tn20 .aly-kortti-teksti { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+/* KORTTISÄÄNTÖ: kortti ≥ 288 px (320 px näyttö), pisin sana 11 merkkiä → 28 px mahtuu (≈ 0,5 em/merkki). */
+.tn20 .aly-kortti h3 { margin: 0; font: 800 28px/1.05 var(--aly-cond); overflow-wrap: normal; word-break: keep-all; }
+.tn20 .aly-kortti-kysymys { margin: 0; font-size: 15px; line-height: 1.4; color: var(--aly-heikko); }
+.tn20 .aly-kortti-tulos { margin: 0; font-size: 15px; font-weight: 800; color: var(--aly-ok-t); }
+.tn20 .aly-kortti-ala { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #ffffff14; }
+.tn20 .aly-kortti-ala .aly-linkki { margin-right: auto; }
+.tn20 .aly-tasot { display: flex; gap: 8px; flex-wrap: wrap; }
+.tn20 .aly-taso { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ffffff33; background: none; color: inherit; font: 700 15px/1 var(--tn-font-body, "Barlow", sans-serif); text-decoration: none; display: inline-flex; align-items: center; }
+.tn20 .aly-taso[aria-current="true"] { background: #ffffff1c; border-color: #ffffff66; }
+
+.tn20 .aly-ala { margin-top: 36px; }
+
+/* ── Teemakuvat ja graafiset nostot ── */
+.tn20 .aly-teaser { position: absolute; inset: 0; display: grid; place-items: center; background: #1b1430; }
+.tn20 .aly-teaser > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tn20 .aly-teaser::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #110e1c00 40%, #110e1c88); pointer-events: none; }
+.tn20 .aly-kerros { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; max-width: 100%; }
+.tn20 .aly-lappu { display: inline-block; padding: 6px 12px; border-radius: 9px; background: #fff6dc; color: #21153f; font: 800 clamp(15px, 2.2vw, 20px)/1.15 var(--aly-cond); box-shadow: 0 3px #0b0814; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.tn20 .aly-lappu.tumma { background: #110e1ce6; color: #fff; border: 1px solid #ffffff55; }
+.tn20 .aly-lappu.kysymys { background: none; color: #d7ff8e; border: 2px dashed #c0ff49; min-width: 44px; text-align: center; }
+.tn20 .aly-vuosirivi { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #110e1cd9; font: 800 16px/1 var(--aly-cond); }
+.tn20 .aly-vuosirivi i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; border: 2px dashed #c0ff49; color: #d7ff8e; display: grid; place-items: center; font-size: 14px; }
+.tn20 .aly-vuosirivi b::before { content: "—"; margin-right: 6px; color: #ffffff66; }
+.tn20 .aly-vuosirivi b + i::before { content: ""; }
+.tn20 .aly-trio { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tn20 .aly-kasvot { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 18px 6px; background: radial-gradient(circle at 50% 60%, #5a3a9a, #22163f); }
+.tn20 .aly-kasvot figure { margin: 0; position: relative; border-radius: 12px; overflow: clip; border: 2px solid #ffffff55; background: #3a2a63; }
+.tn20 .aly-kasvot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; filter: grayscale(.25) sepia(.15) hue-rotate(220deg) saturate(1.25); }
+.tn20 .aly-kasvot figure:nth-child(2) { border-color: #c0ff49; }
+.tn20 .aly-grafiikka { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ── Pelinäkymä ── */
+.tn20 .aly-peli { max-width: 600px; margin: 0 auto; padding: 14px 16px 48px; font-family: var(--tn-font-body, "Barlow", sans-serif); }
+.tn20 .aly-aiherivi { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.tn20 .aly-aiherivi b { font-size: 15px; color: var(--aly-heikko); }
+.tn20 .aly-tila { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.tn20 .aly-tila > :first-child { color: var(--c); }
+.tn20 .aly-tila > :last-child { color: var(--aly-heikko); letter-spacing: .04em; }
+/* KORTTISÄÄNTÖ: pelin kysymys, pisin sana "pääministereistä" 16 merkkiä; 288 px / (16 × 0,5) ≈ 36 → clamp(26px…). */
+.tn20 .aly-kysymys { margin: 12px 0 6px; font: 800 clamp(26px, 5vw, 40px)/1.06 var(--aly-cond); overflow-wrap: normal; word-break: keep-all; text-wrap: balance; }
+.tn20 .aly-ohje { margin: 4px 0 14px; font-size: 16px; line-height: 1.4; color: var(--aly-heikko); }
+.tn20 .aly-uusinta { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #ffffff10; border: 1px solid #ffb73166; color: #ffe2a6; font-size: 15px; font-weight: 700; }
+
+.tn20 .aly-rivi {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 6px 0; padding: 8px 14px; border-radius: 12px;
+  border: 1px solid #ffffff21; background: var(--aly-pinta-2); color: inherit; font: 700 16px/1.2 var(--tn-font-body, "Barlow", sans-serif); text-align: left;
+}
+button.aly-rivi { cursor: pointer; touch-action: manipulation; }
+button.aly-rivi:active:not(:disabled) { transform: translateY(1px); }
+.tn20 .aly-rivi .aly-nro { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #ffffff1c; font-size: 14px; }
+.tn20 .aly-rivi .aly-nimi { flex: 1; min-width: 0; }
+.tn20 .aly-rivi .aly-nimi small { display: block; font-size: 13px; font-weight: 600; color: var(--aly-heikko); margin-top: 2px; }
+.tn20 .aly-rivi .aly-arvo { flex: none; color: #ccb3ff; font-weight: 800; }
+.tn20 .aly-muotokuva { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: clip; background: #3a2a63; }
+.tn20 .aly-muotokuva img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
+.tn20 .aly-rivi.on-oikein { background: var(--aly-ok); color: var(--aly-ok-t); border-color: #3fbf8f; }
+.tn20 .aly-rivi.on-vaarin { background: var(--aly-no); color: var(--aly-no-t); border-color: #ff8777; }
+.tn20 .aly-rivi.on-valittu { background: #c9afff; color: #170b31; }
+.tn20 .aly-rivi.on-valittu .aly-nimi small, .tn20 .aly-rivi.on-valittu .aly-arvo { color: #3b2370; }
+.tn20 .aly-paikka {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 4px 0; padding: 6px 12px; border-radius: 12px;
+  border: 1px dashed #aa88ef; background: #41297255; color: #dfcbff; font: 700 15px/1.2 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; touch-action: manipulation;
+}
+.tn20 .aly-uusi { margin: 10px 0 12px; padding: 12px 16px; border-radius: 14px; background: #bca2ff; color: #21103f; display: flex; align-items: center; gap: 12px; }
+.tn20 .aly-uusi b { font: 800 clamp(22px, 4.6vw, 28px)/1.1 var(--aly-cond); overflow-wrap: anywhere; }
+.tn20 .aly-uusi small { display: block; font-size: 14px; font-weight: 700; color: #3b2370; }
+.tn20 .aly-uusi .aly-muotokuva { width: 56px; height: 56px; }
+
+.tn20 .aly-palaute { margin: 12px 0; padding: 12px 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.4; }
+.tn20 .aly-palaute b { font-size: 18px; }
+.tn20 .aly-palaute.ok { background: var(--aly-ok); color: var(--aly-ok-t); }
+.tn20 .aly-palaute.ei { background: var(--aly-no); color: var(--aly-no-t); }
+.tn20 .aly-status { min-height: 1.4em; margin: 10px 0; color: #ffc99d; font-weight: 700; }
+.tn20 .aly-peli .aly-cta { width: 100%; margin-top: 12px; }
+.tn20 .aly-napit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Ruudukko (Löydä yhteys, Joukko) */
+.tn20 .aly-ruudukko { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+.tn20 .aly-ruudukko.kaksi { grid-template-columns: repeat(2, 1fr); }
+.tn20 .aly-ruutu {
+  min-height: 64px; padding: 6px; border-radius: 12px; border: 1px solid #ffffff21; background: var(--aly-pinta-2); color: inherit; box-shadow: 0 3px #090712;
+  font: 700 15px/1.15 var(--tn-font-body, "Barlow", sans-serif); hyphens: auto; overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation;
+}
+.tn20 .aly-ruutu[aria-pressed="true"] { background: #c9afff; color: #170b31; }
+.tn20 .aly-ruutu.on-oikein { background: var(--aly-ok); color: var(--aly-ok-t); }
+.tn20 .aly-ruutu.on-vaarin { background: var(--aly-no); color: var(--aly-no-t); }
+.tn20 .aly-ruutu:disabled { cursor: default; }
+.tn20 .aly-ryhma { margin: 6px 0; padding: 10px 14px; border-radius: 12px; background: var(--aly-ok); color: var(--aly-ok-t); }
+.tn20 .aly-ryhma b { display: block; font-size: 16px; }
+.tn20 .aly-ryhma.kesken { background: #ffffff10; color: var(--aly-heikko); }
+.tn20 .aly-lahto { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.tn20 .aly-lahto b { padding: 8px 12px; border-radius: 10px; background: #fff6dc; color: #21153f; font-size: 16px; }
+
+/* Leffailta */
+.tn20 .aly-valkokangas { margin: 10px auto 6px; padding: 6px; max-width: 80%; border-radius: 0 0 40% 40% / 0 0 100% 100%; background: #fff8e933; text-align: center; font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fff8e9cc; }
+.tn20 .aly-istuimet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0; }
+.tn20 .aly-istuin {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 72px; padding: 4px 2px; border-radius: 14px 14px 8px 8px;
+  border: 2px solid #ffffff2e; background: var(--aly-pinta-2); color: inherit; font: 700 14px/1.1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; overflow-wrap: anywhere; touch-action: manipulation;
+}
+.tn20 .aly-istuin small { font-size: 12px; color: var(--aly-heikko); }
+.tn20 .aly-istuin[aria-current="true"] { border-color: var(--aly-lime); background: #c0ff4922; }
+.tn20 .aly-istuin.on-oikein { background: var(--aly-ok); color: var(--aly-ok-t); border-color: #3fbf8f; }
+.tn20 .aly-nimipankki { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tn20 .aly-nimipankki button { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ffffff33; background: #ffffff14; color: inherit; font: 700 15px/1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; }
+.tn20 .aly-nimipankki button.on-kaytetty { opacity: .5; text-decoration: line-through; }
+.tn20 .aly-vihjeet { margin: 14px 0 0; padding-left: 22px; font-size: 16px; line-height: 1.45; }
+.tn20 .aly-vihjeet li { margin: 4px 0; }
+
+/* Sanasokkelo */
+.tn20 .aly-maali { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; font: 800 clamp(24px, 5vw, 32px)/1.1 var(--aly-cond); }
+.tn20 .aly-maali .lahto { color: var(--aly-lime); }
+.tn20 .aly-maali .kohde { color: #ffbf57; }
+.tn20 .aly-sokkelo { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; touch-action: none; user-select: none; }
+.tn20 .aly-sokkelo svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.tn20 .aly-sana {
+  position: relative; min-height: 56px; padding: 4px 2px; border-radius: 12px; border: 2px solid #ffffff1c; background: #fff5dc; color: #281748;
+  font: 800 clamp(13px, 3.9vw, 18px)/1.05 var(--aly-cond); overflow-wrap: anywhere; hyphens: auto; cursor: pointer; text-transform: uppercase;
+}
+.tn20 .aly-sana.on-lahto { background: #baff48; }
+.tn20 .aly-sana.on-maali { background: #ffbf57; }
+.tn20 .aly-sana.on-polulla { background: #c6a9ff; }
+.tn20 .aly-sana.on-nykyinen { outline: 3px solid #fff; outline-offset: 1px; }
+.tn20 .aly-sana.on-lahella { border-color: #c0ff49aa; }
+.tn20 .aly-sana.on-virhe { background: #ff8777; }
+.tn20 .aly-sana.on-vihje { border-color: #fff; border-style: dashed; }
+.tn20 .aly-parit { margin: 6px 0; font-size: 15px; color: var(--aly-heikko); overflow-wrap: anywhere; }
+
+/* ── Tulos ── */
+.tn20 .aly-tulos h1 { margin: 6px 0 0; font: 800 clamp(34px, 6vw, 48px)/1.05 var(--aly-cond); }
+.tn20 .aly-pisteet { margin: 8px 0 0; font: 800 60px/1 var(--aly-cond); color: var(--aly-lime); }
+.tn20 .aly-tulos .aly-selite { margin: 4px 0 14px; color: var(--aly-heikko); font-size: 16px; }
+.tn20 .aly-tulos details { margin: 18px 0; padding: 10px 14px; border-radius: 12px; background: #ffffff0c; border: 1px solid #ffffff1c; }
+.tn20 .aly-tulos summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.tn20 .aly-tulos .aly-linkit { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 14px 0; }
+.tn20 .aly-seuraava { margin-top: 26px; }
+.tn20 .aly-seuraava h2 { margin: 0 0 10px; font: 800 26px/1.1 var(--aly-cond); }
+
+/* Passi-ikkuna */
+.tn20 .aly-dialogi { width: min(440px, 100% - 24px); max-height: 90vh; padding: 20px; border-radius: 18px; border: 1px solid #ffffff33; background: #1a1428; color: #fff8e9; }
+.tn20 .aly-dialogi::backdrop { background: #05030acc; }
+.tn20 .aly-dialogi h2 { margin: 4px 0 8px; font: 800 32px/1.05 var(--aly-cond); }
+.tn20 .aly-dialogi p { color: var(--aly-heikko); font-size: 15px; line-height: 1.45; }
+.tn20 .aly-dialogi .aly-sulje { float: right; }
+.tn20 .aly-passirivi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin: 6px 0; padding: 8px 14px; border-radius: 12px; background: #ffffff10; color: inherit; text-decoration: none; }
+.tn20 .aly-passirivi small { display: block; font-size: 13px; color: var(--aly-heikko); font-weight: 700; }
+.tn20 .aly-passirivi.on-pelattu { background: var(--aly-ok); color: var(--aly-ok-t); }
+.tn20 .aly-aihelista a { display: flex; justify-content: space-between; min-height: 48px; align-items: center; padding: 8px 14px; margin: 6px 0; border-radius: 12px; background: #ffffff10; color: inherit; text-decoration: none; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { .tn20 .aly * { transition: none !important; } }
+.tn20 .aly-sr, .aly-sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

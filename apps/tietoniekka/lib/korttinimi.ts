@@ -9,7 +9,10 @@ export function lyhennettyNimi(title: string): string {
 
 export const korttinimi = (q: { korttinimi?: string | null; title: string }) => q.korttinimi?.trim() || lyhennettyNimi(q.title);
 
-/* JAKOTEKSTIT v4 (6.11.2026, Heikki): koko Tietoniekassa kolme jakotekstiä, jotka kuulostavat ihmisen kirjoittamilta.
+/* Karttapelit (Rajanaapurit, Kuntaliitos, Osavaltionaapurit, Junankuljettaja, Mikä maa?) käyttävät 17.12.2026 alkaen omia
+   tekstejään lib/karttapelijako.ts:stä (haaste vastaanottajalle, taivutettu reittiotsikko); v4 koskee muita pelejä.
+
+   JAKOTEKSTIT v4 (6.11.2026, Heikki): koko Tietoniekassa kolme jakotekstiä, jotka kuulostavat ihmisen kirjoittamilta.
    Pelin esittely, pelityyppi ja koukku ovat esikatselukortin tehtävä, eivät viestin. Säännöt: korttinimi alussa
    (ei taivutusta, ei "visa"-häntää), ei emojeita, huutomerkkejä, tasonimiä, "Pystytkö parempaan?"-kehotusta eikä
    sanaa Tietoniekka; ilman osoitetta enintään 120 merkkiä. Osoite lisätään omalle rivilleen (Jakoalue / jakoviesti). */

@@ -68,7 +68,7 @@ export default async function LapsetPage({ searchParams }: { searchParams: Promi
   return (
     <main className="lps">
       <Crumbs items={[{ label: "Lasten visat" }]} />
-      <LapsetSivu visat={visat} aiheet={aiheet} nosto={nosto} tulossa={TULOSSA} duo={juontajaKuvat(null).duo.innoissaan} paketit={paketit} />
+      <LapsetSivu visat={visat} aiheet={aiheet} nosto={nosto} tulossa={TULOSSA.filter((t) => !t.slugAlku || !visat.some((v) => v.slug.startsWith(t.slugAlku!)))} duo={juontajaKuvat(null).duo.innoissaan} paketit={paketit} />
     </main>
   );
 }

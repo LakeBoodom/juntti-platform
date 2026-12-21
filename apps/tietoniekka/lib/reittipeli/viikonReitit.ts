@@ -7,6 +7,7 @@
 // Lisää uudet viikot listan loppuun (alkaa = maanantai). Tavallinen moduuli: kelpaa myös selaimeen.
 
 import { kaupunginReittiSiemenesta } from "@/lib/kuntaliitos/kaupunkireitit";
+import { onReittihaaste } from "@/lib/reittipeli/haaste";
 
 export type ViikonReitti = { alkaa: string; otsikko: string; reitti: string[] };
 
@@ -220,9 +221,19 @@ export function kiinteaReitti(peli: keyof typeof VIIKON_REITIT, siemen: string |
 export function sivunReitti<R>(
   peli: keyof typeof VIIKON_REITIT,
   p: { paivaIso: string; pyydetty: string | null; ryhma: string | null },
-  f: { arvo: (siemen: string, ryhma: string | null) => R | null; alueista: (ids: string[], siemen: string) => R | null },
+  f: {
+    arvo: (siemen: string, ryhma: string | null) => R | null;
+    alueista: (ids: string[], siemen: string, ryhma?: string | null) => R | null;
+    /** Haastelinkin (?reitti=h1…, lib/reittipeli/haaste.ts) alueet oikeassa järjestyksessä. */
+    haaste?: (tunniste: string) => string[] | null;
+  },
 ) {
   const kuluva = maanantai(p.paivaIso);
+  /* Haastelinkki (Karttapelit 2.4): reitti on tunnisteessa, ei riipu arvonnasta. Suoraan laudalle. */
+  if (onReittihaaste(p.pyydetty)) {
+    const ids = f.haaste?.(p.pyydetty) ?? null;
+    return { reitti: ids ? f.alueista(ids, p.pyydetty, p.ryhma) : null, siemen: p.pyydetty, otsikko: null, intro: false, kuluva };
+  }
   const jaettu = viikkoSiemenesta(p.pyydetty);
   if (jaettu || (!p.pyydetty && !p.ryhma)) {
     const alkaa = jaettu ?? kuluva;

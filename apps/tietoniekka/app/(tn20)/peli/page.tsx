@@ -5,6 +5,7 @@
 // polku; kuvavisoissa pelattu kuvasarja kulkee ?ids=-parametrissa, jotta
 // kaveri saa täsmälleen saman sarjan.
 
+import { oljenkorsiMaara } from "@/lib/oljenkorret";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
 import { korttinimi } from "@/lib/korttinimi";
 import { jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
@@ -38,6 +39,7 @@ import { seuraavatPelit } from "@/lib/pelimuodot";
 import GameClient, { type GameQuiz } from "./GameClient";
 import LastenPeli from "./lapset/LastenPeli";
 import { LAPSET_SIVU, haeLastenVisa, haeMuutLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
+import { lastenJakonimi } from "@/lib/lapset/jako";
 import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
 import { haePaikkakunnanMuutVisat } from "@/lib/kaupunkisivu";
@@ -158,7 +160,9 @@ async function pelinMetadata(p: Record<string, string | string[] | undefined>): 
       const kuvaus = lasten.kuvaus ?? `${lasten.otsikko} – tietovisa lapsille Tietoniekassa.`;
       return {
         title: { absolute: visanHakuotsikko({ nimi: lasten.otsikko, kysymyksia: lasten.kysymykset.length }) }, description: kuvaus,
-        ...og(esikatselu({ nimi: lasten.otsikko, muoto: "tietovisa", n: lasten.kysymykset.length, koukku: (await visanKoukku(lasten.id)).koukku?.kysymys }), `/og/visa/${encodeURIComponent(lasten.slug)}`, `/visa/${lasten.slug}`),
+        /* Jakokortti (Heikki 18.12.2026): sama koukkukortti kuin aikuisten visoissa, kuvana lasten visan kansikuva (/og/visa).
+           Juontajan lukuääni ei estä koukkua (lapset: true). Jaettu tulos pysyy og:url:ssa, kortti on sama (ei tulosleimaa). */
+        ...og(esikatselu({ nimi: lastenJakonimi(lasten.otsikko), muoto: "tietovisa", n: lasten.kysymykset.length, koukku: (await visanKoukku(lasten.id, { lapset: true })).koukku?.kysymys }), `/og/visa/${encodeURIComponent(lasten.slug)}`, jaettuTulos(tulos) && lasten.ika === "8-12" ? `/visa/${lasten.slug}?tulos=${tulos}` : `/visa/${lasten.slug}`),
         alternates: { canonical: `/visa/${lasten.slug}` },
         ...(lasten.julkaistu ? {} : { robots: { index: false, follow: false } }),
       };
@@ -700,7 +704,11 @@ export default async function Peli20({
     /* Visapakettien SEO-brief 1.11.2026: lasten jouluvisasta linkki joulun visapaketin lastenversioon (aihe = osiotagi). */
     const [muut, paketti] = await Promise.all([haeMuutLastenVisat(lasten), tulosPakettiLinkki(lasten.aihe ? [lasten.aihe] : [], "lapset")]);
     /* Vaihe 5: sulje-nappi vie /lapset-sivulle, kun se on näkyvissä (LAPSET_ENABLED / preview). */
-    return <LastenPeli visa={lasten} muut={muut} paketti={paketti} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
+    /* Haastetun polku (Heikki 18.12.2026): isompien jaettu tulos ?tulos=8-10 samalla kysymysmäärällä → "Kaverisi sai 8/10".
+       Pienten visassa ei ole pisteitä, joten heille ei haastetta. */
+    const jt = jaettuTulos(params.tulos);
+    const lastenHaaste = lasten.ika === "8-12" && jt && jt.kaikki === lasten.kysymykset.length ? { oikein: jt.n, kysymyksia: jt.kaikki } : null;
+    return <LastenPeli visa={lasten} muut={muut} paketti={paketti} haaste={lastenHaaste} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
   }
 
   const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
@@ -948,6 +956,8 @@ export default async function Peli20({
       Array.isArray(quiz.fanitasot) && quiz.fanitasot.length === 5 && quiz.fanitasot.every((t) => typeof t === "string" && t.trim())
         ? (quiz.fanitasot as string[]).map((t) => t.trim())
         : null,
+    /* Oljenkorret kysymysmäärän mukaan (lib/oljenkorret.ts, Heikki 19.12.2026), myös Päivän visassa. */
+    oljenkorret: oljenkorsiMaara((qs ?? []).length),
     questions: (qs ?? []).map((row) => {
       const answers = (row.answers as Array<{ text: string; is_correct: boolean }>) ?? [];
       const correct = answers.find((a) => a.is_correct)?.text ?? answers[0]?.text ?? "";

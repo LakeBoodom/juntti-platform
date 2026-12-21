@@ -12,7 +12,8 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 // joten sekamuotoinen Mega toimii samalla rungolla). Vaiheet: aloitus → peli →
 // tulos. Heikin päätökset 28.8.2026:
 //  1a pistelasku ennallaan: 100 p + putkibonus 50 p/porras (quiz_plays samalla asteikolla)
-//  2a Oljenkorsi 1 per 10 kysymystä (min 1), poistaa 2 väärää, aidosti disabled
+//  2a Oljenkorsi poistaa 2 väärää, aidosti disabled. Määrä lib/oljenkorret.ts (tavallinen visa
+//     19.12.2026: 10 kys. → 3, 5 kys. → 2; muut pelimuodot 1 per 10 kysymystä, min 1)
 //  3a haastelinkki = visan oma osoite (kuvavisoissa pelattu kuvasarja mukana),
 //     tila aina "valmis" — ei erillistä linkkipalvelua
 //  4a Learn-osiot pois tulosnäkymästä (SSR-aiheopas jää sivun alle, piilossa pelin ajan)
@@ -38,6 +39,7 @@ import type { KollaasiKuva } from "../../../lib/kuvavisat2026";
 import { igAvaus, igValmis } from "../../../lib/igMittaus";
 import "../peli2026.css";
 import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
+import { oljenkorretMuutPelimuodot } from "@/lib/oljenkorret";
 import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
 import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
 import type { Joulupelit } from "@/lib/joulupelit";
@@ -184,6 +186,8 @@ export type GameQuiz = {
   jakoNimi?: string;
   /** Varakysymykset teknistä ohitusta varten (kuvavisat) */
   spare?: GameQuestion[];
+  /** Oljenkorsien määrä (lib/oljenkorret.ts oljenkorsiMaara). Puuttuu → muiden pelimuotojen sääntö. */
+  oljenkorret?: number;
   questions: GameQuestion[];
   related: GameRelated[];
   /** "Visassa mukana" (8.10.2026): henkilösivut, jotka celebrity_related_quizzes liittää visaan. */
@@ -429,7 +433,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   const [hist, setHist] = useState<Hist[]>([]);
   const [picks, setPicks] = useState<Array<number | null>>([]);
   const [removed, setRemoved] = useState<number[]>([]);
-  const oljenkorsiTotal = Math.max(1, Math.floor(total / 10));
+  const oljenkorsiTotal = quiz.oljenkorret ?? oljenkorretMuutPelimuodot(total);
   const [lifeLeft, setLifeLeft] = useState(oljenkorsiTotal);
   const [review, setReview] = useState<number | null>(null);
   /* Suositukset 1.2: vastausten tarkistuksen virhesuodatin (pilottien tulosnäkymä). */

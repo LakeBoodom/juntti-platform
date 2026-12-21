@@ -2,6 +2,7 @@ import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
 import { helsinginPaiva } from "@/lib/aika";
 import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
+import { ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 
 /**
@@ -28,7 +29,7 @@ const COLLECTIONS: Array<[string, string, string]> = [
   ["matkakohteet", "Maantieto", "Maat, kaupungit ja nähtävyydet"],
   ["kulttuuri", "Kulttuuri", "Taide, kirjallisuus ja design"],
   ["kaupungit", "Suomen kaupungit", "Kaupunkivisat ympäri Suomen"],
-  ["tunnetut-henkilot", "Tunnetut henkilöt", "Visa jokaisesta henkilöstä: urheilijat, muusikot, näyttelijät, poliitikot"],
+  ["tunnetut-henkilot", "Tähdet ja legendat", "Visa jokaisesta henkilöstä: urheilijat, muusikot, näyttelijät, poliitikot"],
   ["tiede", "Tiede ja teknologia", "Keho, avaruus, keksinnöt ja tiedemyytit"],
   ["juhlat", "Juhlat", "Vuoden juhlat ja perinteet: joulu, vappu, juhannus, halloween"],
   ["kuvavisat", "Kuvavisat", "Tunnista kuvasta: liput, vaakunat, linnut, kasvit, eläimet, maalaukset, rakennukset"],
@@ -36,15 +37,16 @@ const COLLECTIONS: Array<[string, string, string]> = [
 
 const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/tupla-tai-kuitti", "Tupla tai kuitti", "Kymmenen yhä vaikeampaa kysymystä; jokainen oikea vastaus tuplaa potin"],
-  ["/peli/karttapelit", "Karttapelit", "Kaikki karttapelit: reitti naapurista naapuriin maailmankartalla, Suomen kunnissa ja Yhdysvaltain osavaltioissa"],
+  ["/peli/karttapelit", "Karttapelit", "Kaikki karttapelit: tunnista päivän maa, arvaa kelikameran sijainti tai rakenna reitti Suomessa ja maailmalla"],
   ["/peli/kuntaliitos", "Kuntaliitos", "Järjestä kahdeksan kuntaa reitiksi naapurikuntien kautta; uusi reitti joka päivä"],
   ["/saaniekka", SN_NIMI, "Missä Suomessa oli kylmintä, tuulisinta tai sateisinta? Kuusi karttatehtävää Ilmatieteen laitoksen havainnoista, uusi kierros joka aamu ja ilta"],
   ["/saaniekka/eilen", "Eilen Suomessa", "Päättyneen päivän sään ääripäät Ilmatieteen laitoksen havainnoista: kylmin, lämpimin, eniten lunta ja sadetta sekä kovin puuska asemineen ja kuntineen"],
   ["/peli/junankuljettaja", "Junankuljettaja", "Järjestä kuusi väliasemaa radan kulkujärjestykseen lähdöstä määränpäähän; uusi päivän vuoro joka päivä kolmella vaikeustasolla"],
   ["/peli/rajanaapurit", "Rajanaapurit", "Sama reittipeli valtioilla ja maarajoilla; uusi viikon reitti joka maanantai"],
-  ["/peli/rajanaapurit/osavaltiot", "Rajanaapurit: Yhdysvallat", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
+  ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
   ["/peli/mika-maa", "Mikä maa?", "Päivän maa vihjeistä: kuusi yritystä, jokainen väärä vastaus avaa uuden vihjeen ja kertoo etäisyyden ja suunnan oikeaan maahan; sama maa kaikille"],
   ["/peli/kelikamera", "Kelikamera", "Kelikamerapeli: tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
+  ["/peli/alypelit", "Älypelit", "Kuusi päivän pulmaa: Sanasokkelo, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon? ja Kuka istuu missä?; uudet tehtävät joka päivä ja vapaata pelattavaa"],
   ["/peli/jarjesta", "Järjestä", "Järjestyspelit: presidentit, pääministerit, puolueet, tunturit, vuoret, järvet, kaupungit, maakunnat, kansallispuistot ja tunnettujen suomalaisten ikäjärjestys; uusi päivän rivi joka päivä"],
   ["/kuvavisa/viikko", "Viikkovisa", "Viikoittain vaihtuva kuvavisa, sama kaikille koko viikon"],
   ["/megavisat", "Megavisat", "Pitkät visat yhteen istuntoon"],
@@ -79,14 +81,16 @@ export async function GET() {
   lines.push("");
   /* Kelikamera näkyy vasta julkaisupäivästä (KK_JULKAISU). Tunnin välimuisti → viive enintään tunti. */
   const kkJulki = helsinginPaiva().iso >= KK_JULKAISU;
-  for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => kkJulki || p !== KK_SIVU)) {
+  /* Älypelit julkaisuhetkestä 19.12.2026 klo 00.00 (alypelitNakyvissa). */
+  const alyJulki = alypelitNakyvissa();
+  for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => (kkJulki || p !== KK_SIVU) && (alyJulki || p !== ALYPELIT_SIVU))) {
     lines.push(`- [${title}](${SITE_URL}${polku}): ${desc}.`);
   }
   lines.push("");
-  lines.push("## Tunnetut henkilöt");
+  lines.push("## Tähdet ja legendat (tunnetut henkilöt)");
   lines.push("");
   lines.push(
-    `Jokaisella tunnetulla henkilöllä on oma sivunsa osoitteessa /henkilo/<nimi>: ikä, syntymäpäivä ja -paikka, lyhyt esittely sekä henkilön tietovisa ja Ikäjärjestys-peli. Hakemisto: [Tunnetut henkilöt A–Ö](${SITE_URL}/henkilot), ryhmittäin [Tunnetut henkilöt -kokoelmassa](${SITE_URL}/kokoelma/tunnetut-henkilot) ja syntymäkuukauden mukaan (/henkilot/kuukausi/<kuukausi>).`,
+    `Jokaisella tunnetulla henkilöllä on oma sivunsa osoitteessa /henkilo/<nimi>: ikä, syntymäpäivä ja -paikka, lyhyt esittely sekä henkilön tietovisa ja Ikäjärjestys-peli. Hakemisto: [Tunnetut henkilöt A–Ö](${SITE_URL}/henkilot), ryhmittäin [Tähdet ja legendat -kokoelmassa](${SITE_URL}/kokoelma/tunnetut-henkilot) ja syntymäkuukauden mukaan (/henkilot/kuukausi/<kuukausi>).`,
   );
   lines.push("");
   lines.push("## Visat");

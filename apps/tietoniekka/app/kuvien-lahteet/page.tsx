@@ -97,7 +97,7 @@ export default async function KuvienLahteetPage() {
     { id: "etusivu", otsikko: "Etusivu: Pelaa aiheittain", sisalto: <Lista rivit={etusivu} /> },
     { id: "jarjesta", otsikko: "Järjestä ja Kuka on vanhin?", sisalto: <Lista rivit={ikajarjestys} /> },
     { id: "henkilovisat", otsikko: "Henkilövisojen yläkuvat", sisalto: <Lista rivit={henkilovisat} /> },
-    { id: "henkilokuvat", otsikko: "Henkilökuvat (henkilösivut, Tunnetut henkilöt, Päivän sankari, Järjestä)", sisalto: <Lista rivit={HENKILOKUVALAHTEET} /> },
+    { id: "henkilokuvat", otsikko: "Henkilökuvat (henkilösivut, Tähdet ja legendat, Päivän sankari, Järjestä)", sisalto: <Lista rivit={HENKILOKUVALAHTEET} /> },
     ...kuvavisaOsiot,
     ...(visojenKuvat.length
       ? [{ id: "lasten-visat", otsikko: "Lasten visat ja visapaketit: kuvat ja eläinäänet", sisalto: <VisojenKuvat ryhmat={visojenKuvat} /> }]

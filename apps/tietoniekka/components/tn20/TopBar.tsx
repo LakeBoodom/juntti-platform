@@ -30,8 +30,8 @@
 import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_COLLECTIONS, NAV_MODES, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
-import { HEADER_PROMOS, SITE_TAGLINE } from "@/lib/etusivu";
+import { NAV_COLLECTIONS, navModes, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
+import { SITE_TAGLINE, onkoJoulukausi, ylapalkinNostot } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
 
@@ -178,6 +178,8 @@ export default function TopBar() {
   if (isGameRoute(pathname)) return null;
 
   const home = pathname === "/";
+  const joulu = onkoJoulukausi();
+  const nostot = ylapalkinNostot();
   const isKuvavisat = pathname.startsWith("/kokoelma/kuvavisat");
   const activeKokoelmat =
     (pathname.startsWith("/kokoelma") && !isKuvavisat) || pathname.startsWith("/kokoelmat") || pathname.startsWith("/lapset");
@@ -201,7 +203,10 @@ export default function TopBar() {
         <div ref={innerRef} className="tn-topbar-in">
           <div className="tn-brand">
             <a className="tn-logo" href="/">
-              <b>TIETO</b>
+              <b className={joulu ? "tn-logo-joulu" : undefined}>
+                {joulu && <Tonttulakki />}
+                TIETO
+              </b>
               <span>NIEKKA</span>
             </a>
             {/* Pääviestirivi näkyy kaikilla sivuilla, myös etusivulla mobiilissa (Heikki 8.12.2026; 11.11. piilotus poistettu,
@@ -261,7 +266,7 @@ export default function TopBar() {
               </button>
               {open === "pelimuodot" && (
                 <div ref={menuRef} className="tn-menu tn-menu-pelimuodot" onKeyDown={onMenuKeyDown}>
-                  {NAV_MODES.map((m) => (
+                  {navModes().map((m) => (
                     <a
                       key={m.href}
                       className="tn-menu-row tn-menu-mode"
@@ -282,8 +287,8 @@ export default function TopBar() {
           </nav>
 
           <div className="tn-topbar-right">
-            {/* Nostot: Pelaa yhdessä (≥1440 px) · Suosittu nyt (≥700 px) */}
-            {HEADER_PROMOS.map((p) => (
+            {/* Nostot: Pelaa yhdessä (≥1440 px) · Suosittu nyt (≥700 px; joulukaudella Jouluvisat) */}
+            {nostot.map((p) => (
               <a key={p.key} className="tn-promo" data-promo={p.key} href={p.href}>
                 <span className="tn-promo-dot" aria-hidden />
                 <span className="tn-promo-kicker">{p.kicker}</span>
@@ -338,7 +343,7 @@ export default function TopBar() {
               </button>
             </div>
             <p className="tn-sheet-group">Pelimuodot</p>
-            {NAV_MODES.map((m) => (
+            {navModes().map((m) => (
               <a
                 key={m.href}
                 className="tn-sheet-row tn-sheet-mode"
@@ -373,5 +378,18 @@ export default function TopBar() {
         </div>
       )}
     </div>
+  );
+}
+
+/* Joulukauden tonttulakki logon T:llä (Heikki 19.12.2026). Koriste: staattinen, ei animaatiota, ei osuma-aluetta.
+   Mitat em-yksiköissä, joten lakki skaalautuu logon fonttikoon mukana (16–29 px). */
+function Tonttulakki() {
+  return (
+    <svg className="tn-tonttulakki" viewBox="0 0 58 50" aria-hidden="true" focusable="false">
+      <path d="M6 40 C 12 18, 26 6, 44 10 C 50 12, 52 20, 50 28 C 46 22, 40 20, 36 24 L 48 40 Z" fill="#D8433A" />
+      <path d="M6 40 C 12 18, 26 6, 44 10 C 40 14, 30 18, 24 40 Z" fill="#B8322B" opacity="0.6" />
+      <rect x="2" y="37" width="50" height="11" rx="5.5" fill="#FFF6E8" />
+      <circle cx="50" cy="31" r="6" fill="#FFF6E8" />
+    </svg>
   );
 }

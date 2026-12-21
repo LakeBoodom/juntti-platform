@@ -31,6 +31,7 @@ import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera
 import { paivaPolku, SN_EILEN, SN_HUBI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { julkaisuhetki, siirra } from "@/lib/saaniekka/saa";
 import { ARKISTO_ALKU, viimeisinPvm } from "@/lib/saaniekka/paiva";
+import { ALYPELIT, ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
 import { AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, vuosiPolku, vuosikymmen, vuosikymmenPolku } from "@/lib/aikamatka";
@@ -185,6 +186,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u(SN_EILEN, "daily", 0.7, tanaan),
     /* Eilen Suomessa -arkisto: päättynyt päivä ei muutu, lastmod = julkaisuhetki. */
     ...saaPaivat().map((p) => u(paivaPolku(p), "yearly", 0.4, new Date(julkaisuhetki(siirra(p, 1), "aamu")))),
+    /* Älypelit 1.0 julkaisuhetkestä 19.12.2026 klo 00.00 alkaen: hubi ja kuusi peliä (päivän tehtävä vaihtuu päivittäin). */
+    ...(alypelitNakyvissa() ? [u(ALYPELIT_SIVU, "daily", 0.7, tanaan), ...ALYPELIT.map((p) => u(`${ALYPELIT_SIVU}/${p.id}`, "daily", 0.6, tanaan))] : []),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */
     ...(lapsetNakyvissa() ? [u(LAPSET_SIVU, "weekly", 0.8)] : []),

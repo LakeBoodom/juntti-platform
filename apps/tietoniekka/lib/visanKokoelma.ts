@@ -110,7 +110,7 @@ export const COLLECTION_LABEL: Record<string, string> = {
   kulttuuri: "Kulttuuri",
   historia: "Historia",
   luonto: "Luonto",
-  "tunnetut-henkilot": "Tunnetut henkilöt",
+  "tunnetut-henkilot": "Tähdet ja legendat",
   juhlat: "Juhlat",
   vaalit: "Vaalit ja politiikka",
 };

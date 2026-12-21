@@ -37,7 +37,7 @@ Komponentit: `components/tn20/tulos/TulosNakyma12.tsx` (tulos, vastaukset, toimi
 toimituksellinen ohjaus `lib/seuraavaksi/toimitus.ts`, mittaus `lib/seuraavaksi/siirto.ts`. Mittarit ja jatkokehitys:
 `docs/SUOSITUKSET_1_2.md`. Tarkistus: `scripts/suositukset-tarkistus.ts`.
 
-- **Käyttö:** kaikki tavalliset tietovisat (`/visa/…`). Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa.
+- **Käyttö:** kaikki tavalliset tietovisat (`/visa/…`). Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa (lasten visojen jako silti `JakoIkkuna`, ks. Jakoikkuna).
   Muut pelimuodot pitävät oman tulosnäkymänsä (`PeliTulos` ym.); niiden sovitus on erillinen toimeksianto.
 - **Järjestys:** tulos (x/y) → "Tarkista vastaukset" (kiinni) → toiminnot (Pelaa uudelleen, Jaa visa, oma linkki:
   henkilö, laji, kaupunki tai kokoelma) → pääsuositus → Pelaa seuraavaksi (Lisää aiheesta, Toimituksen valinta, Suosittu nyt).
@@ -141,15 +141,16 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 
 - **K2-aloitus** (`.pk-aloitus`, lime Aloita) peleissä, joissa valitaan ennen pelaamista: Tupla tai kuitti -aihe,
   Järjestä-pakat (ent. Ikäjärjestys), Megavisat.
-- **Reittipeleillä oma intro** (Heikki 1.11.2026): Kuntaliitos, Rajanaapurit ja Junankuljettaja alkavat viikon reitin
-  herosta (kartta + Aloita `.rh-cta`), ei K2-aloituksesta.
+- **Reittipeleillä oma valintanäkymä** (Karttapelit 2.4, 17.12.2026; ent. intro 1.11.2026): Kuntaliitos, Rajanaapurit ja
+  Osavaltionaapurit alkavat yhteisestä haasteesta (viikon reitin juliste + lime `.kv-cta`) ja sen alla "Valitse oma alue"
+  -pillereistä (`.kv-alueet`) + "Arvo reitti". Junankuljettaja alkaa tasovalinnasta. Ei K2-aloitusta. Ks. Karttapelit 2.4.
 - **Vaalipiiriketju alkaa suoraan laudalta** (Heikki 21.10.2026): ketju ja kortit ensimmäisessä ruudussa.
 - **Kelikamera 1.5 alkaa suoraan kuvasta** (Heikki 16.12.2026): ei aloitusnäkymää eikä Ohita-nappia; kuva, viisi
   hinnoiteltua vihjenappia (aihe + hinta) ja arvauskenttä ensimmäisessä ruudussa. Desktop ≥ 900 px kaksi saraketta
   (kuva | vihjeet + syöte), 1366 × 768:ssa kuva, vihjeet ja Arvaa näkyvät yhtä aikaa. Sydämet + pisteet `Pelipalkki`n
   tilana. Luovutus on hillitty tekstilinkki vahvistuksella.
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
-  `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO).
+  `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO). Poikkeus: Karttapelit 2.4 (alla).
 
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
@@ -164,14 +165,21 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 
 ### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
 
-**Tulos → pelaajan vastaukset tai yritykset ja jako → pelin omat linkit → (pelin oma jälkisisältö) → Pelaa seuraavaksi.**
+**Tulos → pelaajan vastaukset tai yritykset → pelin jatkaminen → pelin omat linkit ja Jaa peli → (pelin oma jälkisisältö)
+→ Pelaa seuraavaksi.**
+
+**Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026, Karttapelit 2.4). Ensisijainen
+jatkotoiminto on lime-nappi, joka vie saman pelin seuraavaan kierrokseen ("Uusi reitti · Eurooppa →", "Uusi maa · Oseania
+→", "Arvo uusi vuoro →"). Jako on hillitty "Jaa peli" -painike, joka avaa `JakoIkkuna`n; näkymään ei tule suurta
+jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
 
 - **Pelin omat linkit tulevat aina ennen muita pelimuotoja** (Heikki 16.12.2026), myös Megavisassa ja reittipeleissä.
   `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiKierros`,
   `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
 - **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
-  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: pelimuodoissa jako (Jakoalue, WhatsApp), tietovisan
-  tulosnäkymä 1.2:ssa seuraavan visan interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
+  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: karttapeleissä saman pelin seuraava kierros (lime),
+  vanhoissa pelimuodoissa vielä jako (Jakoalue, WhatsApp), tietovisan tulosnäkymä 1.2:ssa seuraavan visan
+  interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
 - **Kelikamera 1.6 -poikkeus** (Heikki 17.12.2026): "Löysit kameran!" / "Oikea vastaus" → paikka ("Keilaniemi, Espoo")
   → pisteet → "Arvauksia 1/3 · Vihjeitä 4/5" → "Seuraava kelikamera {päivä}" → hillityt ääriviivapainikkeet Jaa peli ·
@@ -180,14 +188,168 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   Kaikki karttapelit → arkisto → Pelaa seuraavaksi. Paikka ja tulos kerran (ei "Kamera: …" -riviä, ei tulosvalintaa
   jakoalueen ulkopuolella). Leveällä (≥ 900 px) tulos ja jatko vasemmalla, kartta ja kuva oikealla.
 
-### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6
+### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6, Karttapelit 2.4
+
+**Yhteinen jakokomponentti kaikille uusille pelimuodoille** (Heikki 17.12.2026). CD-paketin oma jakolaatikko korvataan
+"Jaa peli" -painikkeella ja tällä ikkunalla (ei `Jakoalue`tta uusiin näkymiin).
 
 - Yksi hillitty Jaa-painike avaa ikkunan: viestin esikatselu, "Lisää oma tulokseni" (aina aluksi pois), WhatsApp,
   laitteen jakovalikko (vain tuettu), Kopioi viesti ja linkki. Ei erillistä suurta jakolaatikkoa näkymässä.
 - Tietovisa: viesti = visan nimi (+ tuloslause). Pelimuoto voi antaa oman saateviestin (`viesti.perus`, tuloksen kanssa
   tuloslause sellaisenaan), ikkunan otsikon (`otsikko`, esim. "Jaa peli") ja ison linkkikortin (`linkkikortti`: jakokuva
   koko leveydeltä + og:title + og:description, kuten WhatsApp sen näyttää).
+- **Tulos vain valittaessa.** Kun "Lisää oma tulokseni" on pois, tulosta ei ole viestissä, osoitteessa (`?tulos=`),
+  jakokuvassa eikä esikatselussa. Kytkin palaa pois-tilaan joka avauksella. Kanavat: WhatsApp, Kopioi viesti ja linkki,
+  laitteen jakovalikko; ei Facebookia ikkunassa.
+- **Mittaus:** `onKanava(kanava, "aloitus" | "vahvistettu", tulos)`. Aloitus = napautus. Vahvistettu = kopiointi onnistui tai
+  jakovalikko palasi onnistuneena; WhatsAppin jakoa ei voi vahvistaa (selain ei saa tietoa), joten siitä kirjataan vain aloitus.
 - Kelikamera: jakolinkki on kierroksen oma `/peli/kelikamera?pvm=…` ja jakokuva `/og/kelikamera/{päivä}` (päivän kuva
   peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
   myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
+- **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
+  (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
+  Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".
+  Pienet 4–7: `tulosValinta={false}`, vain pelin jako, ei tulosta eikä haastetta. Jakokuva `/og/visa/{slug}` käyttää
+  lasten visan kansikuvaa (`quizzes.image_url`) ja koukkua, jossa lukuääni ei estä kysymystä (`visanKoukku(id, { lapset: true })`).
+
+## Lasten pelinäkymä desktopilla (Heikki 19.12.2026)
+
+- **Koko pelitila mahtuu ilman skrollia** (kysymys, vastauskuvat, Tiesitkö, Seuraava) desktopilla ≥ 1280×800; mitattu
+  Chromella ja WebKitillä 1280×800 ja 1440×900. Mobiili (390×844) ennallaan.
+- Pienet 4–7: vastausten jälkeen Tiesitkö-kortti oikean vastauskortin **vieressä** (`.lp-vastausalue[data-tiesitko]`, flex), ei alla.
+- Matala desktop (`min-height 701px` – `max-height 959.98px`): mitat näkymän korkeudesta muuttujilla `--lp-kortti`
+  (min(230px, 25vh)), `--lp-kaista` (31vh), `--lp-alapalkki` (100px) ja `--lp-duo`; kysymys `min(50px, 5.6vh)`.
+  Laura & Mikko -kuva pienenee kaistan mukana. Äänikuvaruudukko `min(220px, 20vh)`, äänikortin nappi 76 px.
+- Herokuvan rajaus tulee kannasta (`hero_focal_x/y` → `kuvaKohdistus` → `object-position`), kuten aikuisten visoissa.
+
+## Karttapelit 2.4 (17.12.2026, CD-paketti Karttapelit-2.4)
+
+Heikki hyväksyi ilmeen, pelikonseptin ja tumman sinisen pohjan (kokeilu). Tiedostot: hubi `app/(tn20)/peli/karttapelit/page.tsx`
++ `components/tn20/karttapelit/KarttapelitHub.tsx`, tyylit `karttapelit24.css` (sama tiedosto tuodaan reitti- ja Mikä maa?
+-peleihin), karttapassi `lib/karttapassi.ts`, pelilista ja päivän nosto `lib/karttapelit.ts` (`KARTTAPELIT_24`,
+`KARTTAPELIT_NOSTOT`, `paivanNosto`).
+
+**Teema.** `.kp24` pelien juureen (`PeliKehys`/`.kl`/`.mm`/`.mm-in-sivu`) vaihtaa pohjan sinikartaksi: tausta #081c2e,
+palkki #071828, pinta #102c42, viiva #315067, heikko teksti #bad0da, kulta #ffbd48, lime #c0fa46. Ohitukset spesifisyydellä
+(`.tn20 .kp24[data-iho]`, `.tn20 .kl.kp24`, `.tn20 .mm.kp24`), ei muutoksia pelien omiin tiedostoihin. Kelikamera pitää
+oman 1.6-ilmeensä ja tulosnäkymänsä (ks. Pelikehys → Kelikamera 1.6 -poikkeus); 2.4 lisää siihen vain passimerkinnän ja mittauksen.
+
+**Hubi (poikkeus HUB-RUNGOSTA, CD:n korttiruudukko).** Otsikko + päivämäärä + Karttapassi-nappi → päivän peli
+(ensimmäinen pelaamaton: nosto, sitten `KARTTAPELIT_24`-järjestys; tunnus "Päivän peli" / "Seuraavaksi" / "Kaikki
+pelattu") → suodattimet Kaikki / Tunnista paikka / Löydä reitti (`aria-pressed`) → kortit (mobiili 1 sarake kuva 33 %,
+≥ 651 px 2, ≥ 851 px 3; pelatut viimeisinä "Pelattu" + tulos) → `NainPelaat` (3 korttia) → `HubOhjeet` (Lähteet ja rajaukset).
+HubHero/HubRivit eivät ole käytössä tällä sivulla. Kuvat: reittipeleille `/og/reitti/<peli>/juliste|juliste_kortti|juliste_ruutu`
+(teemoitettu SVG, viikon reitti), Junankuljettajalle `/20/karttapelit/juna-{640,1200}.webp`, Kelikameralle päivän kuva
+storage-pienennöksenä, Mikä maa? -kortissa tutka-SVG "?" (päivän siluettia ei näytetä, koska se on tuotannossa vihje 4).
+
+**Karttapassi (x/6).** Paikallinen (`localStorage` `tn-karttapassi`, ei kantaa): päivä (Suomen aika) → peli → paras tulos +
+viimeisin. Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai paljastus), yksi per peli päivässä; ei
+klikkauksesta eikä vanhan tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja uusi Kelikameran arkistokierros käyvät.
+Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`). Jos
+Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite mukautuu (x/5) ja kortti näyttää "Uusi kamera {päivä}".
+Nimittäjä (napissa, ikkunassa ja palkissa) on päivän pelattavien määrä: 5/5 on täysi passi, kun Kelikamera odottaa. Kun kaikki
+on pelattu, nosto ja "Pelaa uudelleen" osoittavat päivän peliin tai, jos se on odottava Kelikamera, ensimmäiseen pelattavaan.
+Ohje passi-ikkunassa: "Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy." Haasteen
+ensitulos (`yhteiset`) talteen viikon/päivän reitille ja päivän maalle. Säilytys 21 päivää. Hubi kuuntelee `tn-karttapassi`-,
+`pageshow`- ja `visibilitychange`-tapahtumia. Päivänvaihto (talvi- ja kesäaika), usean päivän käyttö, karsinta ja estetty
+tallennus testattu 17.12.2026.
+
+**Valintanäkymä (reittipelit ja Mikä maa?).** Yhteinen haaste ylimpänä (juliste + merkki + h1 + lime CTA), sen alla
+"Valitse oma alue": Kuntaliitos 18 maakuntaa, Rajanaapurit maanosat, Osavaltionaapurit Länsi/Keskilänsi/Koillinen/Etelä
+(`USA_ALUEET`, `?alue=`), Mikä maa? Eurooppa/Aasia/Afrikka/Etelä-Amerikka/Pohjois-Amerikka (sis. Karibian)/Oseania
+(`MM_MAANOSAT`, `?maanosa=`). Viimeisenä kultareunainen "Arvo reitti" / "Arvo maa". Amerikka on yksi alue; Ahvenanmaa
+puuttuu Kuntaliitoksesta. Alueen valinta arpoo aina uuden reitin (`reitti=uusi`).
+
+**Aluereitit** (`arvoUusiReitti`, `lib/reittipeli/moottori.ts`): 1) koko 8 paikan reitti alueen sisällä (tiukka kävely,
+enintään 3000 yritystä), 2) jos sellaista ei ole, vanha moottori, joka alkaa alueelta ja voi kulkea naapurialueen kautta.
+Lyhyempiä reittejä (alle 8 paikkaa) ei tehty: ne muuttaisivat pisteytyksen (maksimi 70 p), tekstien luvut ("Kuusi
+välimaata") ja tilastot, joten asia on Heikillä päätettävänä (`docs/TEHTAVALISTA.md`). Kuntaliitoksessa 8 paikan reittiä ei
+löydy alueen sisältä: Etelä-Karjala, Kainuu, Kanta-Häme, Keski-Pohjanmaa, Kymenlaakso, Päijät-Häme (rajan yli). Vähän
+vaihtelua: Etelä-Savo, Pohjois-Karjala, Pohjanmaa, Satakunta. Osavaltionaapureissa Koillinen ylittää aina rajan;
+Keskilänsi ja Länsi toistuvat (4 reittiä).
+
+**Tulosnäkymä** (reittipelit ja Mikä maa?): tulos + pisteet → kartta ja oikea reitti → vertailu omaan reittiin (Junankuljettaja:
+Yrityksesi) → lime "Uusi reitti · {alue} →" / "Arvo uusi reitti →" / "Uusi maa · {maanosa} →" / "Arvo uusi vuoro →" →
+tekstilinkit Vaihda aluetta · Jaa peli · Kaikki karttapelit → Pelaa seuraavaksi. Vanha WhatsApp-jakolaatikko poistettu.
+Pisteet ja merkinnät samalla periaatteella (Heikki 17.12.2026): jokainen todellinen yhteinen raja (Junankuljettajassa
+peräkkäiset asemat) on oikein, vaikka paikka eroaisi malliratkaisusta. "Sinun reittisi" -ketjussa risti tulee palaan, jolla ei
+ole rajaa edelliseen palaan, ja otsikko kertoo väärien rajojen määrän ("6 rajaa väärin" = 1/7). Oikea reitti piirtyy kartalle
+raja kerrallaan (~3,6 s, liikettä vähentäessä heti) kaikissa lopetuksissa: alueet, nimet ja yhdistävä viiva.
+Kelikamera pitää 1.6-tulosnäkymänsä.
+
+**Haastelinkit ja pysyvyys.** Jaettu linkki avaa aina saman reitin tai maan, vaikka arvontalogiikka muuttuisi:
+- Uusi reitti tallentuu osoitteeseen tunnisteena `h1…` (`lib/reittipeli/haaste.ts`): lähtö, maali ja välipaikat
+  järjestämättöminä, peitettynä (ei salausta, mutta vastaus ei näy osoitteessa). Järjestys ratkaistaan palvelimella
+  (`jarjestaReitti`, ainoa mahdollinen järjestys). ≤ 40 merkkiä, kelpaa vanhaan `siemen`-sarakkeeseen.
+- Mikä maa?: `m1…` (maan tunnus peitettynä). Jos tunniste on vastaanottajan päivän maa, hän pelaa päivän pelin.
+  `?pvm=` näyttää "Päivän maa {pvm}" myöhemmin avattuna.
+- Viikon reitti (`?reitti=viikko-…`), päivän reitti ja vanhat siemenet käyttävät vanhaa arvontaa (`arvoReitti`)
+  muuttumattomana; Junankuljettajan siemen on jo suora (`seinajoki-jyvaskyla-a3`).
+- Kantaa ei muutettu. **Tuleva lyhytlinkki** (ei toteutettu): `tietoniekka.fi/j/Ab3kP7` → kannan taulu (tunnus → peli +
+  tunniste + tulos), kun linkkejä halutaan lyhyemmiksi tai mitata osumia palvelimella.
+
+**Jakotekstit** (`lib/karttapelijako.ts`, ohittaa `lib/korttinimi.ts`:n v4-tekstit karttapeleissä): kuva = kiinnostus
+(kartta, ei ratkaisua), otsikko = haaste taivutettuna ("Belgiasta Turkkiin – Rajanaapurit", sanasto
+`lib/reittipeli/sijamuodot.ts`, puuttuva nimi → "A → B"), kuvaus = mekaniikka ("Kuusi välimaata. Kolme yritystä. Löydätkö
+oikean reitin?"), viesti = haaste vastaanottajalle ("Pääsetkö perille? 🌍"). Tulosversiot: täydellinen, onnistunut,
+luovutus, nolla ja osittain.
+
+**Jakokuvat** (1200 × 630, JPEG, koko pinta, pieni TIETONIEKKA | PELI -merkki `app/og/karttamerkki.tsx`, ei pitkää tekstiä,
+ei ratkaisua eikä tulosta): reittipelit `/og/reitti/<peli>?…` (teemakartta, lähtö ja maali, loitonnus 1,3), Junankuljettaja
+`/og/junankuljettaja?reitti=` (hubin junakuva + lähtö–maali), Mikä maa? `/og/mika-maa` (tutka), Kelikamera ennallaan (1.6).
+Koot 19–142 kt.
+
+**Mittaus** (`karttapelit_tapahtumat`, `lib/karttamittaus.ts`, sama malli kuin `seuraavaksi_tapahtumat`: vain insert,
+testiliikenne `testi = true`, vierailu = `vierailu()`): nosto/kortti näyttö ja aloitus, suodatin, passi_avaus (määrä/tavoite),
+valinta (yhteinen/alue/satunnainen + alue), aloitus ja valmis (tapa, alue), saapuminen jaetusta linkistä, jako_avaus,
+jako_kanava, jako_vahvistettu (+ tulos mukana). Päämittari näkymässä `karttapelit_vierailut`: `osuus_2plus_pct` (vierailut,
+joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapelit_mittarit`.
+
+**Seuraava tehtävä: Mikä maa? 2.0** — ks. `docs/TEHTAVALISTA.md`.
+
+**Nimi.** USA-variantti on kaikkialla "Osavaltionaapurit" (osoite `/peli/rajanaapurit/osavaltiot` ennallaan).
+
+**KORTTISÄÄNTÖ-kalibroinnit.** `.kp-nosto-h` ja `.kv-h1`: min(CD-koko, säiliö / (pisin sana × 0,6)), pisin sana CSS-muuttujana
+(`--kp-lw`, `--kv-lw`). Korttinimet 24 px + tavuviiva (`tavut`, "Osavaltio|naapurit"), `word-break: normal`. Mitattu 0
+ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 320/375/390/430 (17.12.2026).
+
+
+## Älypelit 1.0 (18.12.2026, paketti Alypelit-1.0, proto 1.4)
+
+- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = hubi tai lähtökokoelma). Kuusi peliä: Sanasokkelo, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä?. Hubissa yksi vaihtuva päivän nosto (`paivanNosto`) ja viisi muuta korttia; pelatut siirtyvät loppuun ja näyttävät tuloksen.
+- **Ilme:** tummanvioletti `#110e1c`, teksti `#fff8e9`, lime vain päätoimintoon (`.aly-cta`), pelien tunnusvärit `--c` (`lib/alypelit/pelit.ts`). Tyylit rajattu `.aly`-luokkaan (`app/(tn20)/peli/alypelit/alypelit.css`); muilla sivuilla nosto `AlypelitNosto` + `alypelit-nosto.css`.
+- **Pelinostot:** kuva + oikea HTML-teksti (`AlyTeaser`, `nostoTeksti`). Ratkaisu ei saa näkyä kuvassa, alt-tekstissä, tiedostonimessä, jakokuvassa (`/og/sivu/alypelit-<peli>` = vain pelin nimi ja teemakuva) eikä jakotekstissä.
+- **Tehtävän osoite:** `?t=` vakaa tunniste (kohteiden id:t), joten pakan päivitys ei muuta lähetettyä haastetta; `?pv=` pitää hubin päivän version keskiyön yli; `?aihe=&k=` vapaa peli. Virheellinen `t` → päivän tehtävä ja ilmoitus. Parametriversiot noindex, canonical perusosoite.
+- **Ei aloitusvalikkoa:** lauta alkaa heti (`.aly-lauta`, pelikehys-tarkistus tyyppi `lauta`). Tuloksen järjestys PELINÄKYMÄSÄÄNTÖJEN mukaan: tulos → Katso ratkaisut → lime jatko samassa pelissä → Vaihda aihetta/tasoa, Jaa peli, Kaikki älypelit, Älypassi → Pelaa seuraavaksi (ensimmäinen pelaamaton älypeli).
+- **Älypassi:** `localStorage tn-alypassi`, ei kirjautumista, Suomen päivä, yksi merkintä per peli (Sanasokkelossa yksi ratkaistu taso riittää), uusinta ei kasvata lukua.
+- **Mittaus:** `alypelit_tapahtumat` (`lib/alypelit/mittaus.ts`); lähde `?l=hubi|nosto|tulos|kokoelma:<slug>`.
+- **Päivä 0 ja kokoelmapaluu (18.12.2026 kierros 2):** päivälaskenta alkaa `ALYPELIT_ALKU` = julkaisupäivä (null ennen julkaisua → aina päivä 0); kierto ankkuroitu `PAIVA_0`-avaimiin (`scripts/alypelit-paiva0.ts`). Kokoelmasta tulleen jatkokierrokset säilyttävät `paluu`-parametrin, joten Takaisin-linkki pysyy. Hubi tarkistaa päivän vaihtumisen myös minuutin välein näkyvällä sivulla.
+- **Vapaan pelin varaus (18.12.2026 kierros 3):** Löydä yhteydessä, Joukossa, Leffaillassa ja Sanasokkelossa tämän päivän ja seuraavien 7 päivän päivän tehtävät eivät tule vapaaseen peliin, hubin Toinen tehtävä -linkkiin eivätkä kokoelmanostoon (`vapaatTunnisteet`, `VARAUS_PAIVAT`). Vähäisellä sisällöllä varaus lyhenee kaukaisimmasta päästä; kokoelmanosto piiloutuu mieluummin kuin näyttää varatun. Selain suosii pelaamattomia (`lib/alypelit/nahdyt.ts`, localStorage `tn-alypelit-nahdyt`) ja valitsee `?v=`-parametrin, jonka palvelin hyväksyy vain vapaista. Kun kaikki on pelattu, uusinnat sallitaan. Rakenna rivi ja Etsi virhe ovat rajoittamattomia, ja haastelinkki `?t=` avaa aina jaetun tehtävän. Tarkistus: `scripts/alypelit-vapaa.ts`.
+- **Julkaisukytkin:** `ALYPELIT_JULKAISTU` (`lib/alypelit/pelit.ts`). Pois päältä: tuotannossa 404 + noindex, valikko ja nostot piilossa; esikatselussa ja paikallisesti auki.
+
+## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
+
+- **Korvaa Tunnetut henkilöt -kokoelman** samassa osoitteessa `/kokoelma/tunnetut-henkilot` (Heikki 20.12.2026). Näkyvä nimi on kaikkialla "Tähdet ja legendat" (navigaatio, kokoelmarekisteri, murupolut, paluulinkit, OG-eyebrow, llms.txt). URL, slug, SEO-otsikko (page_content) ja A–Ö-sivun oma nimi "Tunnetut henkilöt A–Ö" pysyvät. Ensimmäinen Kokoelmat 2.0 -sukupolven kokoelma.
+
+- **Rakenne:** `/kokoelma/tunnetut-henkilot` ei käytä `KokoelmaRunko`a (poikkeus kokoelmarunkoon, Heikki hyväksyi julkaisun 20.12.2026). Järjestys: haku + "Kaikki henkilöt A–Ö" → Kuka olen? -päiväkortti → Kuka kuvassa? -sprinttikortti → Tähtivisat (3 teemaa) + "Kaikki N kasvoa ilman kelloa" → Lähipäivien synttärit → Pelaa tähdillä (Kumpi syntyi ensin? ja Kaksi totta, yksi tarua) → Tähdet lähikuvassa → Selaa henkilöitä. SEO-otsikko ja -kuvaus ennallaan; vain näkyvä h1 on "Tähdet & legendat".
+- **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu.
+- **Ilme:** tyylit rajattu `.tl-*`-luokkiin (`app/(tn20)/tahdet.css`), protot värit ja kuvarajaukset (`kuvaY`, teemojen `zoom`/`pos`). Fontit Archivo + Barlow (proton Georgia ja system-ui korvattu). Lime vain päätoimintoihin.
+- **Näkyvyystaso:** `lib/tahdet/nakyvyys.ts` (paikallinen luokittelu nakyvyys.csv:stä, 385 henkilöä, 1 = A, 2 = B, 3 = C, luokittelematon = C). Taso on sisäinen, sitä ei tulosteta. C-henkilöt näkyvät vain haussa, A–Ö:ssä, Selaa-listassa ja kalenterissa; synttärinostot A ennen B:tä; pelit ja lähikuvat vain A.
+- **Päivän vastaus ei vuoda:** Kuka olen? -päivän henkilö (Helsingin päivä, `arvoitusPaivalle`) on pois sprintistä, kiireettömästä tilasta, minipeleistä ja synttärinostoista.
+- **SEO:** Selaa henkilöitä listaa jokaisen julkaistun henkilön tavallisena `<a href>`-linkkinä suljettavissa `<details id="osio-henkilot-<ryhmä>">`-ryhmissä; vanhat ankkurit avaavat ryhmän. Henkilösivulla kevyt paluu teemaan (`.hs-teemapaluu`, `teemaHenkilolle`: teeman kysymysten henkilöt, jääkiekkoilijat → Leijonalegendat).
+- **Kirjaus:** `lib/tahdet/kirjaus.ts` vain tuotannossa; uudet pelimuodot (kuka_olen, kuka_kuvassa, tahtivisa, kumpi_syntyi) lisätty tuotannon CHECKiin migraatiolla `supabase/migrations/20261220_tahdet_pelimuodot.sql` 20.12.2026. visibility_tier-sarake ei ole ajettu (ehdotus `supabase/tahdet/20261219_tahdet_ehdotus.sql`).
+- **Pelaamisen jatkuvuus (Heikki 19.12.2026, koko Tietoniekan periaate):** jokaisen pelin tuloksen alla yksi pääsuositus
+  `Jatko` (`components/tn20/tahdet/Jatko.tsx`): kuvat (seuraavan sprintin kolme ensimmäistä kasvoa tai teeman kuvat),
+  merkki, otsikkona seuraavan pelin kiinnostavin sisältö (sprintti: "Tunnistatko seuraavat 10 tähteä?", visa: sen
+  ensimmäinen kysymys, Kuka olen?: ensimmäinen vihje) ja lime-nappi. Nopeuspeli alkaa napista suoraan lähtölaskentaan.
+  Kohde: pelaamaton ensin (sessionStorage `tl-pelatut`, Kuka olen? päivän ratkaisusta). Ketju: Kuka olen? → Kuka
+  kuvassa? → teemat järjestyksessä → Kuka olen? (jos ratkaisematta) → kaikki kasvot. Pääsuosituksen jälkeen
+  toissijaiset rivit (Uusi sprintti, Pelaa uudelleen, muut teemat ilman suositeltua), henkilölinkit ja Kaikki pelit.
+- **Seuraava kysymys:** vastauksen jälkeen lime-nappi "Seuraava kysymys"; mobiilissa (< 900 px) kiinteä alapalkki
+  `env(safe-area-inset-bottom)`-varalla Safarin alapalkin yläpuolella (sama malli kuin Äänivisassa), desktopilla heti
+  palautteen alla. Fokus siirtyy nappiin. Sama oikean ja väärän vastauksen jälkeen; nopeuspeli etenee itse. Minipeleissä
+  nappi vieritetään näkyviin (`scroll-margin-bottom`).
+- **Lime-napit:** aina tumma teksti `#161510`. Tyylien perusnollaukset (`a`, `button`, otsikot) ovat `:where()`-muodossa,
+  jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
+- **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).

@@ -46,7 +46,7 @@ export default async function KuukausiPage({ params }: { params: Promise<{ kk: s
     : undefined;
   return (
     <Lista
-      murut={[{ label: "Tunnetut henkilöt", href: "/kokoelma/tunnetut-henkilot" }, { label: "A–Ö", href: "/henkilot" }, { label: `Synttärit: ${KUUKAUDET[i]}` }]}
+      murut={[{ label: "Tähdet ja legendat", href: "/kokoelma/tunnetut-henkilot" }, { label: "A–Ö", href: "/henkilot" }, { label: `Synttärit: ${KUUKAUDET[i]}` }]}
       otsikko={`Syntymäpäivät: ${Iso(KUUKAUDET[i])}`}
       lead={`${jasenet.length} tunnettua henkilöä, joiden syntymäpäivä on ${KUUKAUDET[i]}ssa.`}
       chipit={KUUKAUDET.map((m, j) => ({ nimi: Iso(m), href: `/henkilot/kuukausi/${kuukausiSlug(j)}`, on: j === i }))}

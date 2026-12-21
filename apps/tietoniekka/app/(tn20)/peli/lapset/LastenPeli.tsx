@@ -27,7 +27,9 @@ import type { LastenKortti, LastenKysymys, LastenVisa } from "@/lib/lapset/data"
 import { arvoKlippi, valijuontoUrl, VALIJUONNOT, type Juontaja } from "@/lib/lapset/valijuonnot";
 import { IKA_MERKKI, JUONTAJA_ABL, JUONTAJA_NIMI, LASTEN_AIHEET, juontajaKuvat, type Tunnelma } from "@/lib/lapset/juontajat";
 import { getSupabase } from "@/lib/supabase";
-import { jaaPeliTeksti, jakoviesti } from "@/lib/korttinimi";
+import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import { lastenJakonimi } from "@/lib/lapset/jako";
 
 type Vaihe = "intro" | "peli" | "tulos";
 type Laji = "intro" | "kysymys" | "vihje" | "vinkit-loppu" | "reaktio" | "viimeinen" | "tiesitko" | "tulos";
@@ -60,8 +62,10 @@ function sessionId(): string {
   }
 }
 
-export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
+export default function LastenPeli({ visa, muut, takaisin, paketti = null, haaste = null }: {
   visa: LastenVisa; muut: LastenKortti[]; takaisin: string;
+  /** Haastetun polku (isommat): jaettu tulos ?tulos=8-10 samalla kysymysmäärällä → "Kaverisi sai 8/10" aloituksessa. */
+  haaste?: { oikein: number; kysymyksia: number } | null;
   /** Tulosnäkymän tekstilinkki visapakettiin (lasten jouluvisat → /visapaketti/joulu/lapset, 1.11.2026). */
   paketti?: { href: string; teksti: string } | null;
 }) {
@@ -84,7 +88,9 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
   const [elainSoi, setElainSoi] = useState(false);
   const [elainT, setElainT] = useState(0);
   const [elainSoitettu, setElainSoitettu] = useState(false);
-  const [jaettu, setJaettu] = useState<string | null>(null);
+  const [jakoAuki, setJakoAuki] = useState(false);
+  const jakoNappi = useRef<HTMLButtonElement>(null);
+  const peliId = useRef<string | null>(null);
   const [lamput, setLamput] = useState(LAMPPUJA);
   const [kysytyt, setKysytyt] = useState<string[]>([]);
   const [tulokset, setTulokset] = useState<(boolean | null)[]>(() => kysymykset.map(() => null));
@@ -214,7 +220,12 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
     setReaktio(null);
     tallennettu.current = false;
     setVaihe("peli");
-    const intro = valijuonto(`intro-${pienet ? "pienet" : "isommat"}`, "intro");
+    // Pienten visa, jossa Mikolla ei ole yhtään ääntä (sama ehto piilottaa Kysy Mikolta -napin):
+    // Lauran intro ilman "tai Mikolta" -mainintaa (Heikki 19.12.2026).
+    const ilmanMikkoa = pienet && lukija === "laura" && kysymykset.every((q) => !q.audio.vihje_mikko);
+    const intro: Klippi | null = ilmanMikkoa
+      ? { url: valijuontoUrl("yl-intro-pienet-laura-ilman-mikkoa"), kuka: "laura", laji: "intro", teksti: VALIJUONNOT["yl-intro-pienet-laura-ilman-mikkoa"] }
+      : valijuonto(`intro-${pienet ? "pienet" : "isommat"}`, "intro");
     soita([...(intro ? [intro] : []), ...kysymyksenKlipit(0)]);
     ennakoi(kysymykset[1]?.audio.kysymys ?? null);
     window.scrollTo({ top: 0 });
@@ -279,8 +290,10 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
     try {
       const sb = getSupabase();
       if (!sb) return;
+      const id = crypto.randomUUID();
+      peliId.current = id;
       await lisaaPelirivi(sb, "quiz_plays", {
-        id: crypto.randomUUID(), quiz_id: visa.id, platform: "tietoniekka", score: oikein, total: N,
+        id, quiz_id: visa.id, platform: "tietoniekka", score: oikein, total: N,
         session_id: sessionId(), shared: false,
       });
     } catch { /* best-effort */ }
@@ -348,14 +361,18 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
     e.play().catch(() => setElainSoi(false));
   };
 
-  const jaa = async () => {
-    const url = `${window.location.origin}/visa/${visa.slug}`;
-    const teksti = jaaPeliTeksti(visa.otsikko); // jakotekstit v4 (6.11.2026)
+  /* Jakaminen (Heikki 18.12.2026): sama JakoIkkuna ja jakomoottori (useJako: ?j=-tunnus, jako_tapahtumat) kuin aikuisten
+     tietovisan tulosnäkymässä. Kanava kirjataan pelikertaan kuten aikuisilla (merkitse_jaetuksi). */
+  const merkitseJaetuksi = async (kanava: Jakokanava) => {
     try {
-      if (navigator.share) { await navigator.share({ title: visa.otsikko, text: teksti, url }); return; }
-    } catch { return; }
-    try { await navigator.clipboard.writeText(jakoviesti(teksti, url)); setJaettu("Linkki kopioitu"); } catch { /* */ }
+      const sb = getSupabase();
+      if (!sb || !peliId.current) return;
+      const sbAny = sb as unknown as { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown> };
+      await sbAny.rpc("merkitse_jaetuksi", { p_id: peliId.current, p_kanava: kanava });
+    } catch { /* no-op */ }
   };
+  const [origin, setOrigin] = useState("");
+  useEffect(() => { setOrigin(window.location.origin); }, []);
 
   /* ── Näkymän osat ─────────────────────────────────────────────── */
   const puhuja = puhe?.kuka ?? null;
@@ -444,7 +461,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
           <div className="lp-i-hero">
             {visa.kuva && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={visa.kuva} alt="" />
+              <img src={visa.kuva} alt="" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
             )}
             <span className="lp-i-hero-varjo" aria-hidden="true" />
             <div className="lp-i-hero-yla">{ylapalkki}</div>
@@ -454,6 +471,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
             </div>
           </div>
           <div className="lp-i-intro">
+            {haaste && <p className="lp-i-kaveri">Kaverisi sai {haaste.oikein}/{haaste.kysymyksia}</p>}
             {visa.kuvaus && <p>{visa.kuvaus}</p>}
             <div className="lp-i-lamppukortti">
               <span aria-hidden="true">💡💡💡</span>
@@ -479,7 +497,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
           <div className="lp-intro-kuva">
             {visa.kuva && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={visa.kuva} alt="" />
+              <img src={visa.kuva} alt="" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
             )}
           </div>
           <div className="lp-intro-teksti">
@@ -521,8 +539,22 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
           <p className="lp-tulos-p">{pienet ? "Pelasitte koko visan yhdessä." : `Tiesit ${oikeita}/${N}`}</p>
           <div className="lp-tulos-napit">
             <button type="button" className="lp-cta lp-cta--pieni" onClick={aloitaVisa}>Pelaa uudestaan</button>
-            <button type="button" className="lp-toissijainen" onClick={jaa}>{jaettu ?? "Jaa perheelle"}</button>
+            <button ref={jakoNappi} type="button" className="lp-toissijainen" onClick={() => setJakoAuki(true)} aria-haspopup="dialog">Jaa visa</button>
           </div>
+          {/* Pienet (4–7): ei pisteitä, tähtiä aina kolme → vain visan jako ilman tulosta. Isommat: kytkin "Lisää oma tulokseni"
+              vaihtaa linkin tuloslinkiksi (?tulos=8-10), jolloin kaverin aloituksessa lukee "Kaverisi sai 8/10". */}
+          <JakoIkkuna
+            auki={jakoAuki}
+            sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
+            nimi={lastenJakonimi(visa.otsikko)}
+            kuva={visa.kuva}
+            tuloslause={`Sain ${oikeita}/${N} oikein.`}
+            url={origin ? `${origin}/visa/${visa.slug}` : null}
+            tulosUrl={origin ? `${origin}/visa/${visa.slug}?tulos=${oikeita}-${N}` : null}
+            onJaettu={merkitseJaetuksi}
+            tulosValinta={!pienet}
+            iho="vaalea"
+          />
           {paketti && (
             <a className="lp-tulos-paketti" href={paketti.href}>
               {paketti.teksti}{"\u00a0"}<span aria-hidden="true">→</span>
@@ -708,6 +740,8 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
           </div>
         )}
 
+        {/* Vastausalue: desktopilla Tiesitkö-kortti oikean vastauksen viereen, jotta pelitila mahtuu näkymään ilman vieritystä. */}
+        <div className="lp-vastausalue" data-tiesitko={(tiesitko && !!k.tiesitko) || undefined}>
         <div className="lp-vastaukset" role="group" aria-label="Vaihtoehdot" data-ruudukko={(k.tyyppi === "aani_kuvavastaukset" && !tiesitko && k.vastaukset.every((v) => v.kuva)) || undefined}>
           {k.vastaukset.map((v, i) => {
             const tila = !vastattu ? undefined : i === oikeaIndeksi ? "oikea" : i === valittu ? "valittu" : "muu";
@@ -746,12 +780,15 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null }: {
             <p>{k.tiesitko}</p>
           </section>
         )}
+        </div>
 
         <div className="lp-venyke" />
         {kaistale(
           !vastattu ? (
             <div className="lp-vihjenapit">
-              {(["laura", "mikko"] as Juontaja[]).map((kuka) => {
+              {/* Pienet eivät osaa lukea: juontaja ilman vihjeklippiä (nyt Mikko) piilotetaan, jolloin jäljelle jää
+                  vain Lauran nappi. Nappi palaa itsestään, kun audio.vihje_mikko täytetään (Heikki 18.12.2026). */}
+              {(["laura", "mikko"] as Juontaja[]).filter((kuka) => kuka !== "mikko" || !!k.audio.vihje_mikko).map((kuka) => {
                 const kuplaVihje = !puhe && kupla?.laji === "vihje" ? kupla.kuka : null;
                 const kertoo = (puhe?.laji === "vihje" && puhe.kuka === kuka) || kuplaVihje === kuka;
                 const muuKertoo = (puhe?.laji === "vihje" && puhe.kuka !== kuka) || (kuplaVihje != null && kuplaVihje !== kuka);

@@ -11,6 +11,7 @@ import type { KaverinTulos } from "@/lib/kaveri";
 import { seuraavatPelit, type Pelimuoto } from "@/lib/pelimuodot";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
+import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import {
   aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
@@ -146,6 +147,8 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
     if (t.i === 5) {
       void kirjaaPelimuotoPeli({ pelimuoto: "saaniekka", avain: tunnus(k), taso: `${t.u ? "uusinta" : "ensi"}/${t.h.length}`, oikein: osumia, yhteensa: 6, pisteet: summa });
       if (k.pvm === tanaan) kirjaaPelattuTanaan("saaniekka");
+      /* Karttapassi (Karttapelit 2.4): merkintä kierroksen päättyessä, yhteinen haaste = päivän kierros. */
+      merkitseKarttapassiin("saaniekka", { pisteet: summa, teksti: `${summa} p · ${osumia}/6 osumaa` }, tunnus(k));
     }
     paivita({ ...t, i: t.i + 1, p: t.p ?? (t.i === 5 ? summa : undefined) });
     alkuun();

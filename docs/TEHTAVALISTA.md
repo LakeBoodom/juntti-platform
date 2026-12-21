@@ -5,6 +5,21 @@ listalta, kun muutos on tuotannossa.
 
 ## Avoimet
 
+- **Mikä maa? 2.0** (Heikki 17.12.2026, seuraava karttapelitehtävä Karttapelit 2.4:n jälkeen). Siluetti näkyy alussa ja
+  hubin kortissa sekä nostossa. 3 arvausta, 1000 pistettä, −150 per väärä arvaus. Väärän arvauksen jälkeen etäisyys ja
+  suunta. Maksulliset valinnaiset vihjeet, jotka eivät kuluta arvausta. Maanosavalinta pysyy. UX yhtenäinen Kelikamera
+  1.6:n kanssa. Myöhemmin rakenteinen maadata (vihjeet kentistä, ei käsin kirjoitettuina).
+
+- **Lyhyemmät aluereitit karttapeleihin?** (päätös Heikillä, 17.12.2026). Pienissä maakunnissa (Kymenlaakso, Kainuu,
+  Etelä-Karjala, Kanta-Häme, Keski-Pohjanmaa, Päijät-Häme) ja Osavaltionaapurien Koillisessa 8 paikan reitti ei mahdu
+  alueen sisään, joten reitti kulkee naapurialueen kautta. Lyhyempi reitti (esim. 5–6 paikkaa) vaatisi: pisteytyksen
+  suhteuttamisen välien määrään (nyt maksimi 70 p, `KL_YHTEYKSIA` ~15 kohdassa), tekstien lukujen (Kuusi välimaata,
+  n/7 rajaa) tulemisen datasta, tilastojen vertailukelpoisuuden ja jakokuvan/tekstien tarkistuksen.
+
+- **Lyhytlinkki jakoon** (myöhemmin, 17.12.2026). `tietoniekka.fi/j/Ab3kP7` → taulu (tunnus → peli + haastetunniste +
+  valinnainen tulos). Nykyiset `h1…`/`m1…`-tunnisteet toimivat ilman kantaa; lyhytlinkki tarvitaan vasta, jos osoitteen
+  pituus haittaa tai jakojen osumia halutaan mitata palvelimella.
+
 - **Kelikameran paikkakuvaukset loppuihin 39 kameraan** (Heikki 16.12.2026). Tulosnäkymän kuvaus
   (`kelikamera_kohteet.kuvaus`) kirjoitetaan kiinnostavaksi, lähteestä tarkistetuksi paikalliseksi tiedoksi (malli:
   Keilaniemi, Forssa, Napapiiri, Kallansillat, Kirjalansalmi, tehty 16.12.). Takaraja: viimeistään viikkoa ennen kameran
