@@ -16,6 +16,7 @@ import {
   aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 import SaaOhjeet from "./SaaOhjeet";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
@@ -133,6 +134,8 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
 
   const valitse = (a: Asema) => {
     if (vastattu) return;
+    /* Yhteinen mittaus (peli_tapahtumat): aloitus ensimmäisestä vastauksesta, ei sivun avauksesta. */
+    if (t.i === 0 && t.v.length === 0) kirjaaAloitus("saaniekka", tunnus(k));
     paivita({ ...t, v: [...t.v, a.id] });
     /* Vastaus, lukemat ja jatkonappi samaan näkymään: jos nappi jää ruudun alle, kartan yläreuna vieritetään ylös. */
     requestAnimationFrame(() => {
