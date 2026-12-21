@@ -5,7 +5,7 @@
 // (lib/seuraavaksi/siirto.ts). Mittausvirhe ei koskaan riko sivua (kaikki try/catchissa). Ei henkilötietoja.
 import { onTestiliikenne, vierailu } from "@/lib/seuraavaksi/siirto";
 
-export type Karttapeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja" | "mika-maa" | "kelikamera";
+export type Karttapeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja" | "mika-maa" | "kelikamera" | "saaniekka";
 export type KarttaTapahtuma =
   | "nosto_naytto" | "nosto_aloitus" | "kortti_naytto" | "kortti_aloitus" | "suodatin" | "passi_avaus"
   | "valinta" | "aloitus" | "valmis" | "saapuminen" | "jako_avaus" | "jako_kanava" | "jako_vahvistettu";
