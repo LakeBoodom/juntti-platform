@@ -97,7 +97,7 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   1. navigaatio, joka korvaa V3:n (Historian aikajana),
   2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (Euroviisujen sijoitusnauha, synttärit),
   3. **kokoelman ydinpelin kuvabanneri** (Heikki 20.10.2026), kun banneri kertoo pelimuodosta paremmin kuin
-     tavallinen pelikortti (Vaalit: Laita järjestykseen -kasvoketju, Luonto: äänivisa). Peli pysyy myös
+     tavallinen pelikortti (Vaalit: Laita järjestykseen -kasvoketju; Luonto käytti äänivisaa ennen Luonto 2.0:aa). Peli pysyy myös
      pelihyllyssä (V6). Paikka: `components/tn20/runko/PeliBanneri.tsx`. Jos kokoelmalla on lisäksi laskuri,
      se siirtyy heroon (`heroLisa`, Vaalit).
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
@@ -353,3 +353,39 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Lime-napit:** aina tumma teksti `#161510`. Tyylien perusnollaukset (`a`, `button`, otsikot) ovat `:where()`-muodossa,
   jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).
+
+## Luonto 2.0 (esiversio 21.12.2026, paketti luonto-2.0-1.3, proto 1.2)
+
+- **Ei käytä `KokoelmaRunko`a** (toinen Kokoelmat 2.0 -kokoelma Tähtien jälkeen). Sivu `app/(tn20)/kokoelma/luonto/page.tsx`,
+  tyylit `luonto2.css` (`.ln-*`), komponentit `components/tn20/luonto2/`, data `lib/luonto2/`. URL, SEO-otsikko, canonical ja
+  jakokuva ennallaan. `lib/kokoelmat/luonto.ts` jää rekisterin ja haun käyttöön.
+- **Järjestys:** murupolku → h1 "Luonto" → sticky osionavigaatio (Äänet, Haasteet, Kuvat, Pikapelit, Megavisa, kauden osio,
+  Eläimet, Metsä, Vedet) → kauden kortti + Päivän ääni → Tarkka katse (Liian läheltä!, Eläinsprintti) → kauden osio → Tunnista
+  kuvasta → Pikapelit → Luonnon megavisa → aiheosiot (Metsän asukkaat, Siivet ja höyhenet, Metsään ja marjaan, Järviltä merelle,
+  Tunturit ja taivas) → Lasten luontovisat (`.lps-saareke`) → Takaisin ylös.
+- **Pelattava kortti (`KorttiVisa`):** jokaisen visakortin ensimmäinen kysymys on kortissa, ja peli jatkuu samassa kortissa
+  (loput kysymykset `/api/luonto/visa` ensimmäisen vastauksen jälkeen). Vastauksen jälkeen palaute + selitys + lime "Seuraava
+  kysymys", joka vieritetään näkyviin (`scroll-margin-bottom: 96px` Safarin alapalkin takia). Tulos: "x/y oikein" → jatko
+  (seuraavan pelaamattoman visan ensimmäinen kysymys, vastaus aloittaa sen samassa kortissa) → Jaa visa (`JakoIkkuna`),
+  Kertaa vastaukset, Pelaa uudelleen, Visan oma sivu. Keskeneräinen peli säilyy (sessionStorage `ln2:<kortti>`).
+  Vaihtoehdot kahteen sarakkeeseen vain, kun sanat ≤ 12 merkkiä (`kaksiSaraketta`).
+- **Vuodenkierto (`lib/luonto2/kausi.ts`):** sydäntalvi 1–2 (myös 27.–31.12.), kevät 3–5, kesä 6–8, syksy 9–10, talveen
+  valmistautujat 11–12. Kauden kysymys viitataan visan slugilla ja järjestysnumerolla, palvelin tarkistaa tekstin alun ja
+  ohittaa vanhentuneen. Kausi valitaan selaimessa Suomen päivästä (sivu on ISR); `KASIN_ASETETTU_KAUSI` ohittaa kalenterin.
+  Esikatselussa `?pvm=2026-12-27` ja `?kausi=kevat`. Kauden visat piilotetaan aiheosioista (`data-ln-slug`), jotta kortti on
+  sivulla kerran.
+- **Rytmi:** puhelimessa enintään kaksi tavallista visakorttia peräkkäin myös osioiden rajalla (osio alkaa tai päättyy pelillä).
+  Desktopilla (≥ 741 px) kahden kortin rivit vuorottelevat leveiden paikkojen kanssa (`.ln-paikka--levea`: kuvapeli, toisen
+  kokoelman nosto); `grid-auto-flow: dense` estää aukot.
+- **Pelimuotojen tunnistettavuus:** Kaksi totta / Kumpi? / Järjestä jaetuilla pelimuotokorteilla (haaste kortissa, linkki peliin).
+  Liian läheltä! meripihka, sprintti turkoosi (iso 4 s -kello), Päivän ääni minttu, megavisa kulta, toisten kokoelmien nostot
+  paperisävyinä (talvi, siivet, metsä, vesi) ilman kokoelman yleiskuvaa. Lime vain ensisijaiseen nappiin ja oikeaan vastaukseen.
+- **Kuvien rajaukset (`lib/luonto2/rajaukset.ts`):** suhde ja kohta erikseen kapealle ja leveälle paikalle; kuvapelien kuvat
+  aina kokonaisina (`contain`), vain Liian läheltä! rajaa tarkoituksella. Sydäntalven metso omana talvikuvana
+  (`public/20/luonto2/`, krediitti `lib/kuvalahteet.ts`).
+- **Päivän ääni:** 22 lintua viiden äänen sarjoina (5+5+5+5+2) ilman toistoa, talitiainen ensin; eteneminen localStoragessa
+  `ln2-aani`. Yksi ääni soi kerrallaan ja vain painalluksesta. Soivan äänen aalto on sivun ainoa looppi.
+- **Kirjaus:** tuotannossa valmis tietovisa `quiz_plays`-tauluun (`lisaaPelirivi`), esikatselussa vain selaimeen
+  (`window.__luontoKirjaus`). Aloitus kirjataan kerran ensimmäisestä vastauksesta.
+- **Megavisa:** koottu Luonto-pankista (`/api/luonto/mega`, 20 tai 50, sama visa enintään 3/6 kertaa), koska Mega-moottori lukee
+  valmiin `mega_questions`-koosteen.
