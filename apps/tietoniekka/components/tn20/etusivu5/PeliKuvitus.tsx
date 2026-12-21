@@ -8,12 +8,13 @@
 // Koriste: aria-hidden (kortin nimi ja kuvaus kertovat pelin). Järjestyspeleissä ei näytetä oikeaa järjestystä.
 
 import type { ReactNode } from "react";
+import { SaaSuomi } from "./SaaniekkaKortti";
 
 const STORAGE = "https://pkfsdzqwfxqczirjddue.supabase.co/storage/v1/object/public/kuvavisa-images/tietoniekka";
 const VAAKUNA = `${STORAGE}/kuntavaakunat`;
 
 /** Pelit, joilla on kuvitus (slug → kuvitus). Muut pelikortit käyttävät valokuvaa. */
-export const KUVITETUT = new Set(["kuvavisat", "aanivisat", "kuntaliitos", "rajanaapurit", "rajanaapurit-yhdysvallat", "vaalipiiriketju", "mika-maa", "jarjesta", "junankuljettaja"]);
+export const KUVITETUT = new Set(["kuvavisat", "aanivisat", "kuntaliitos", "rajanaapurit", "rajanaapurit-yhdysvallat", "vaalipiiriketju", "mika-maa", "jarjesta", "junankuljettaja", "saaniekka"]);
 
 /** Järjestä-kortti: VÄÄRIN-kirjainten kierrot ja siirrot (sama kuin hubin otsikossa). */
 const VAARIN: Array<[string, string]> = [
@@ -114,7 +115,7 @@ function UsaPala({ k, nimi, paa, kulma }: { k: string; nimi: string; paa?: strin
   );
 }
 
-export default function PeliKuvitus({ slug }: { slug: string }) {
+export default function PeliKuvitus({ slug, lukema }: { slug: string; /** Sääniekan päivän lukema lappuun. */ lukema?: string | null }) {
   switch (slug) {
     case "kuntaliitos":
       /* Kotka–Kouvola–[Mäntyharju]–Mikkeli; C jatkuu –[Juva]–Rantasalmi. Hamina rajautuu Kouvolaan mutta ei Mikkeliin
@@ -227,6 +228,14 @@ export default function PeliKuvitus({ slug }: { slug: string }) {
             <span className="tn-pk-soitin" style={{ left: 413, top: 32 }}><i /><b /><b /><b /></span>
           </span>
           <span className="tn-pk-aani-iso" data-koko="c"><i />{[8, 14, 22, 12, 26, 18, 30, 16, 24, 10, 20, 28, 14, 22, 8, 16, 26, 12, 18, 10].map((h, i) => <b key={i} style={{ height: h }} />)}</span>
+        </span>
+      );
+    case "saaniekka":
+      /* Sääniekka (CD B3): siluetti ja laput. Päivän oikea lukema ilman aseman nimeä, muut "?". */
+      return (
+        <span className="tn-pk tn-pk--saa" aria-hidden="true">
+          <SaaSuomi />
+          <span className="tn-pk-saa-laput">{lukema && <b>{lukema}</b>}<b data-q="">?</b><b>?</b></span>
         </span>
       );
     case "mika-maa":

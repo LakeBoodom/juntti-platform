@@ -246,7 +246,9 @@ storage-pienennöksenä, Mikä maa? -kortissa tutka-SVG "?" (päivän siluettia 
 **Karttapassi (x/6).** Paikallinen (`localStorage` `tn-karttapassi`, ei kantaa): päivä (Suomen aika) → peli → paras tulos +
 viimeisin. Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai paljastus), yksi per peli päivässä; ei
 klikkauksesta eikä vanhan tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja uusi Kelikameran arkistokierros käyvät.
-Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`). Jos
+Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`), samoin
+Sääniekka kuudennen kohteen jälkeen (`SaaniekkaClient` → `merkitseKarttapassiin("saaniekka", …)`, 22.12.2026; Sääniekka on
+hubissa "Tunnista paikka" -ryhmässä Mikä maa? -kortin jälkeen). Jos
 Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite mukautuu (x/5) ja kortti näyttää "Uusi kamera {päivä}".
 Nimittäjä (napissa, ikkunassa ja palkissa) on päivän pelattavien määrä: 5/5 on täysi passi, kun Kelikamera odottaa. Kun kaikki
 on pelattu, nosto ja "Pelaa uudelleen" osoittavat päivän peliin tai, jos se on odottava Kelikamera, ensimmäiseen pelattavaan.

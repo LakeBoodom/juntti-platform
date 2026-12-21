@@ -1,3 +1,4 @@
+import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
 import { helsinginPaiva } from "@/lib/aika";
 import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
@@ -38,6 +39,8 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/tupla-tai-kuitti", "Tupla tai kuitti", "Kymmenen yhä vaikeampaa kysymystä; jokainen oikea vastaus tuplaa potin"],
   ["/peli/karttapelit", "Karttapelit", "Kaikki karttapelit: tunnista päivän maa, arvaa kelikameran sijainti tai rakenna reitti Suomessa ja maailmalla"],
   ["/peli/kuntaliitos", "Kuntaliitos", "Järjestä kahdeksan kuntaa reitiksi naapurikuntien kautta; uusi reitti joka päivä"],
+  ["/saaniekka", SN_NIMI, "Missä Suomessa oli kylmintä, tuulisinta tai sateisinta? Kuusi karttatehtävää Ilmatieteen laitoksen havainnoista, uusi kierros joka aamu ja ilta"],
+  ["/saaniekka/eilen", "Eilen Suomessa", "Päättyneen päivän sään ääripäät Ilmatieteen laitoksen havainnoista: kylmin, lämpimin, eniten lunta ja sadetta sekä kovin puuska asemineen ja kuntineen"],
   ["/peli/junankuljettaja", "Junankuljettaja", "Järjestä kuusi väliasemaa radan kulkujärjestykseen lähdöstä määränpäähän; uusi päivän vuoro joka päivä kolmella vaikeustasolla"],
   ["/peli/rajanaapurit", "Rajanaapurit", "Sama reittipeli valtioilla ja maarajoilla; uusi viikon reitti joka maanantai"],
   ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],

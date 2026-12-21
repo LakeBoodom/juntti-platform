@@ -34,6 +34,7 @@ const PELI_SANAT: Record<string, string> = {
   "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
   "/peli/jarjesta": "ikäjärjestys järjestys presidentit",
   "/peli/mika-maa": "maa liput arvaa maa",
+  "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",
   "/peli/tupla-tai-kuitti": "riski tuplaa",
   "/megavisat": "megavisa iso visa",

@@ -183,7 +183,7 @@ export default function TopBar() {
   const isKuvavisat = pathname.startsWith("/kokoelma/kuvavisat");
   const activeKokoelmat =
     (pathname.startsWith("/kokoelma") && !isKuvavisat) || pathname.startsWith("/kokoelmat") || pathname.startsWith("/lapset");
-  const activePelimuodot = pathname.startsWith("/megavisat") || isKuvavisat || pathname.startsWith("/peli/") || pathname.startsWith("/aanivisa") || pathname.startsWith("/visapaketti");
+  const activePelimuodot = pathname.startsWith("/megavisat") || isKuvavisat || pathname.startsWith("/peli/") || pathname.startsWith("/aanivisa") || pathname.startsWith("/visapaketti") || pathname.startsWith("/saaniekka");
 
   /* Nuolinäppäimet valikon riveillä — eivät vieritä sivua */
   const onMenuKeyDown = (e: React.KeyboardEvent) => {

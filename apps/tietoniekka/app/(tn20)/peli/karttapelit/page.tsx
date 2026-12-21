@@ -34,6 +34,7 @@ import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
 import { kelikameraArkisto, kelikameraKierros } from "@/lib/kelikamera/data";
 import { KK_JULKAISU, KK_SIVU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
 import { JK_LAHDE, paivanValinta } from "@/lib/junankuljettaja/vuoro";
+import { SN_SIVU } from "@/lib/saaniekka/nimet";
 
 /* Viikon reitti vaihtuu maanantaina ja Mikä maa? -päivä keskiyöllä → sivu uusitaan 10 minuutin välein. */
 export const revalidate = 600;
@@ -96,6 +97,12 @@ export default async function KarttapelitSivu() {
       id: "mika-maa" as const, tehtava: "Tunnistatko päivän maan?", lupaus: "Arvaa maa vihjeistä. Väärä vastaus kertoo suunnan ja etäisyyden.", cta: "Arvaa päivän maa", href: MM_SIVU,
       nosto: { src: "", tutka: true }, kortti: { src: "", tutka: true },
     } } : {}),
+    /* Sääniekka (julkaisu 22.12.2026): päivän sää kartalla, aamu klo 5.30 ja ilta klo 18.30. */
+    saaniekka: {
+      id: "saaniekka", tehtava: "Missä Suomessa oli kylmintä?", lupaus: "Arvaa kartalta päivän sään ääripäät.", cta: "Arvaa kartalta", href: SN_SIVU,
+      nosto: { src: "/20/saaniekka/hero.webp", srcSet: "/20/saaniekka/hero-800.webp 800w, /20/saaniekka/hero.webp 1600w" },
+      kortti: { src: "/20/saaniekka/kortti.webp" },
+    },
     rajanaapurit: reitti("rajanaapurit", RN_SIVU, "maata"),
     osavaltiot: reitti("osavaltiot", RN_USA_SIVU, "osavaltiota"),
     kuntaliitos: reitti("kuntaliitos", KL_SIVU, "kuntaa"),

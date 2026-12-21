@@ -2,6 +2,7 @@
 // mitä kokoelmia se palvelee (serves). Kokoelmasivun "Pelit tässä kokoelmassa" (V6) ja pelien
 // tulosnäkymän "Seuraava peli" (K4) hakevat pelit täältä — kokoelman asetuksessa ei ole pelilistaa.
 // Uusi pelimuoto tai Tupla tai kuitin aihe ilmestyy oikeille sivuille itsestään.
+import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { MM_JULKAISU } from "./vihjepeli/mikamaa";
 import { KK_JULKAISU } from "./kelikamera/kelikamera";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
@@ -91,6 +92,8 @@ export const PELIMUODOT: Pelimuoto[] = [
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
   /* Kelikamera (CC-brief 11.12.2026): "Pelaa seuraavaksi" -ehdotuksiin julkaisupäivästä alkaen. */
   { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Kelikamerapeli: tunnista paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
+  /* Sääniekka (Heikki 14.12.2026): päivän sää kartalla; pääpeli sääpelien hubissa /saaniekka. */
+  { slug: "saaniekka", nimi: SN_NIMI, ikoni: "kartta", kuvaus: "Arvaa kartalta, missä Suomessa oli kylmintä, tuulisinta tai lumisinta.", href: "/peli/saaniekka", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/saaniekka/kortti.webp" } },
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Kaksi totta, yksi tarua (Heikki 5.12.2026): Euroviisut ensin, vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Kuva: Brotherhood of Man, Haag 1976 (Heikki valitsi 8.12.2026 vaihtoehdon C, CC0, lähde kuvalahteet.ts). */
@@ -225,6 +228,8 @@ export const ETUSIVUN_PELIMUODOT: EtusivunPelimuoto[] = [
   /* Junankuljettaja (CD kierros 1, Heikki 20.11.2026): neljäs reittipeli. Etusivulla banneri koko ryhmän levyisenä
      neljän karttapelikortin alla (CD kohta 6), kuvitus PeliKuvitus "junankuljettaja". */
   { slug: "junankuljettaja", ryhma: "kartta", laji: "Karttapeli", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", etusivu_rivi: "Järjestä asemat radan varrelle lähdöstä määränpäähän", href: "/peli/junankuljettaja", kuva: null, aksentti: KARTTA, tila: "pelattava", julkaisu: null, leve: true },
+  /* Sääniekka (CD B3, Heikki 14.12.2026): koko ryhmän levyinen kuten Junankuljettaja, jotta neljän kortin ruudukko pysyy ehjänä. */
+  { slug: "saaniekka", ryhma: "kartta", laji: "Päivän peli", nimi: SN_NIMI, etusivu_rivi: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", href: "/saaniekka", kuva: null, aksentti: "#8CCBFF", tila: "pelattava", julkaisu: null, leve: true },
   /* CD "TN Etusivu Järjestä-kortti" (Heikki 31.10.2026): Laita järjestykseen ja Ikäjärjestys yhdeksi Järjestä-kortiksi → hub.
      Kuvitus PeliKuvitus "jarjesta". 11.11.: lajimerkki ja kuvaus kuten muissa korteissa; pakat (lib/jarjesta) = henkilöt
      syntymävuoden mukaan, presidentit, pääministerit, kansanedustajat, eduskuntaryhmät ja puolueet sekä tunturit, vuoret,

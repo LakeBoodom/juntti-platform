@@ -50,6 +50,7 @@ export const karttapelinRivikuva = (k: Karttapeli, viikko: string) => `/og/reitt
 // Kartanlukija ei ole vielä tuotannossa (erillinen paketti Kartanlukija 1.2), joten hubissa on kuusi peliä.
 
 import type { PassiPeli } from "./karttapassi";
+import { SN_NIMI } from "./saaniekka/nimet";
 
 export type KarttapeliRyhma = "tunnista" | "reitti";
 
@@ -59,6 +60,7 @@ export const KARTTAPELIT_24: Array<{ id: PassiPeli; nimi: string; tavut?: string
   { id: "junankuljettaja", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", ryhma: "reitti" },
   { id: "kelikamera", nimi: "Kelikamera", ryhma: "tunnista" },
   { id: "mika-maa", nimi: "Mikä maa?", ryhma: "tunnista" },
+  { id: "saaniekka", nimi: SN_NIMI, ryhma: "tunnista" },
   { id: "rajanaapurit", nimi: "Rajanaapurit", ryhma: "reitti" },
   { id: "osavaltiot", nimi: "Osavaltionaapurit", tavut: "Osavaltio|naapurit", ryhma: "reitti" },
   { id: "kuntaliitos", nimi: "Kuntaliitos", ryhma: "reitti" },

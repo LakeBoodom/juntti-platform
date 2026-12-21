@@ -33,6 +33,7 @@ const PELIMUOTOKUVAT: Record<string, Pick<RiviKortti, "kuva" | "sovitus">> = {
   "/peli/tupla-tai-kuitti": { kuva: "/20/rivi/peli-tupla-logo.webp", sovitus: "logo" },
   "/peli/karttapelit": { kuva: "/20/rivi/peli-karttapelit.webp" },
   "/peli/mika-maa": { kuva: "/20/rivi/peli-mika-maa.webp" },
+  "/saaniekka": { kuva: "/20/rivi/peli-saaniekka.webp" },
   "/peli/vaalipiiriketju": { kuva: "/20/rivi/peli-vaalipiiriketju.webp" },
   "/peli/jarjesta": { kuva: "/20/rivi/peli-jarjesta.webp" },
   "/megavisat": { kuva: "/20/rivi/peli-megavisat.webp" },

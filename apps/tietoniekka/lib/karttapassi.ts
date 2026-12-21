@@ -10,7 +10,7 @@
 
 import { helsinginPaiva } from "./aika";
 
-export const KARTTAPASSI_PELIT = ["junankuljettaja", "kelikamera", "mika-maa", "rajanaapurit", "osavaltiot", "kuntaliitos"] as const;
+export const KARTTAPASSI_PELIT = ["junankuljettaja", "kelikamera", "mika-maa", "rajanaapurit", "osavaltiot", "kuntaliitos", "saaniekka"] as const;
 export type PassiPeli = (typeof KARTTAPASSI_PELIT)[number];
 
 export type PassiTulos = {

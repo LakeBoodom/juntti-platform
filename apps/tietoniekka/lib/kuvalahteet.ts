@@ -63,6 +63,8 @@ export const KUVALAHTEET: Kuvalahde[] = [
   /* Kelikamera (CC-brief 11.12.2026): päivän kuva Fintrafficin kelikamerasta, oma kopio Storagessa (ei hotlinkkiä).
      Lisenssiehtojen vuoksi merkintä näkyy myös pelissä kuvan alla (brief). */
   { slug: "kelikamera", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin päivittäin vaihtuvat tiekameroiden kuvat", tiedosto: "Fintraffic, kelikamerat", tekija: "Fintraffic / digitraffic.fi", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), muokkaus: "yläreunan kameranimi rajattu pois, kuvaan jääneet paikannimet pikselöity, koko muutettu", lahdeUrl: "https://www.digitraffic.fi/tieliikenne/" },
+  /* Sääniekka (14.12.2026): pelikartta ja bannerien siluetti. Havaintojen lähde on pelin Havaintolähteet-osiossa. */
+  { slug: "saaniekka", kokoelma: "maantieto", kuvaus: "Sääniekan kartta ja Suomen siluetti", tiedosto: "1:10m Cultural and Physical Vectors", tekija: "Natural Earth", lisenssi: "Public domain", lisenssiUrl: "https://www.naturalearthdata.com/about/terms-of-use/", muokkaus: "rajattu ja väritetty" },
   /* Kelikamera 1.5 (Heikki 16.12.2026): tulosnäkymän Suomen kartta, Natural Earth -aineistosta (public domain). */
   { slug: "20/kelikamera/suomi-kartta", kokoelma: "maantieto", kuvaus: "Kelikamera-pelin tulosnäkymän Suomen kartta", tiedosto: "Natural Earth 1:10m (valtiot ja järvet)", tekija: "Natural Earth", lisenssi: "Public domain", lisenssiUrl: "", muokkaus: "Suomi ja naapurimaat rajattu, värit muutettu", lahdeUrl: "https://www.naturalearthdata.com/" },
   /* Järjestä: Maakunnat (Heikki 2.11.2026): vaakunoiden omat kopiot public/20/jarjesta/vaakunat/. */

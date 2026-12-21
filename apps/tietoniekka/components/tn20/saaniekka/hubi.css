@@ -1,0 +1,34 @@
+/* SÄÄNIEKKA-HUBI ja EILEN SUOMESSA (CC-brief 14.12.2026). Hubin runko hub.css, kartta ja värit saaniekka.css (.sn).
+   Lime vain päivän pelin napissa, kulta lukemissa. */
+.tn20 .hub.sn { min-height: 0; padding-top: 24px; }
+.tn20 .sh-osio-linkit { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.tn20 .sh-osio-linkit a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 700; color: var(--hub-ink); text-decoration: underline; text-decoration-color: #5a4e36; text-underline-offset: 4px; }
+.tn20 .sh-osio-linkit a:hover { text-decoration-color: currentColor; }
+
+/* Ääripäät: suure ja lukema samalla rivillä, paikka alla. KORTTISÄÄNTÖ: pisin suure "Suurin lämpötilan vaihtelu" 27 merkkiä
+   rivittyy; lukema "17,0 astetta" 24 px ≈ 110 px, joten 320 px:n palstalla (280 px) suureelle jää ≥ 150 px. */
+.tn20 .sh-rivit { margin: 0; border-top: 1px solid #2c2517; min-width: 0; }
+.tn20 .sh-rivit > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid #2c2517; }
+.tn20 .sh-rivit dt { font-size: 15px; font-weight: 600; line-height: 1.3; color: #cfc7b6; }
+.tn20 .sh-rivit dd { margin: 0; }
+.tn20 .sh-luku { font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.05; white-space: nowrap; color: #e8a320; font-variant-numeric: tabular-nums; }
+.tn20 .sh-paikka { grid-column: 1 / -1; font-size: 17px; font-weight: 700; line-height: 1.3; color: #f5f0e6; text-wrap: pretty; }
+
+/* Pelattu: oma tulos napin paikalla, sama korkeus kuin napilla (ei asettelun siirtymää). */
+.tn20 .sh-tulos { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; min-height: 48px; margin-top: 6px; font-size: 15px; font-weight: 600; color: #cfc7b6; }
+.tn20 .sh-tulos a { display: inline-flex; align-items: baseline; gap: 5px; min-height: 44px; line-height: 44px; font-weight: 700; color: #f5f0e6; text-decoration: none; }
+.tn20 .sh-tulos b { font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 38px; line-height: 1; color: #e8a320; font-variant-numeric: tabular-nums; }
+.tn20 .sk-kortti.sh-odottaa { cursor: default; transform: none; border-style: dashed; }
+.tn20 .sh-odottaa .sk-kuva { opacity: .45; }
+
+.tn20 .sh-palstat { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.tn20 span.sn-lappu { cursor: default; }
+.tn20 .sh-selaus { display: flex; justify-content: space-between; gap: 12px; }
+.tn20 .sh-selaus a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 16px; font-weight: 700; color: var(--hub-ink); text-decoration: none; white-space: pre; font-variant-numeric: tabular-nums; }
+.tn20 .sh-selaus a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tn20 .hub :is(.sh-osio-linkit, .sh-selaus, .sh-tulos) a:focus-visible { outline: 2px solid var(--hub-ink); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .tn20 .sh-palstat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .tn20 .sh-eilen .sh-rivit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
+}

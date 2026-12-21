@@ -5,7 +5,7 @@ import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 
-export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "kaksi_totta";
+export type PelimuotoPeli = "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "kaksi_totta" | "saaniekka";
 
 /** Sama selaimen satunnaistunniste kuin visapelin quiz_plays-tallennuksessa. */
 function istunto(): string {

@@ -3,6 +3,7 @@
 // HUOM: Liput EI ole tässä listassa (Heikki 17.8.: lippuvisat ovat osa Kuvavisoja,
 // joiden navigaatio kulkee Pelimuodot-valikon kautta). Visamäärät tulevat AINA
 // kannasta (layout laskee quiz_cards-näkymästä) — ei kovakoodattuja lukuja.
+import { SN_HUBI, SN_NIMI } from "@/lib/saaniekka/nimet";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { nostalgiaValikossa } from "./nostalgiaJulkaisu";
 import { alypelitNakyvissa } from "./alypelit/pelit";
@@ -84,6 +85,8 @@ const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
   { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
   // Kelikamera ei ole valikossa (16.12.2026): karttapeli löytyy Karttapelit-hubista ja etusivun päivän paikasta
   // (julkaisulista A1). Staattinen valikko näyttäisi sen myös ennen julkaisua 17.12.
+  // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin; hubissa myös Eilen Suomessa ja säävisat.
+  { href: SN_HUBI, label: SN_NIMI, desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
   // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
   { href: "/peli/vaalipiiriketju", label: "Vaalipiiriketju", desc: "Ketjuta kansanedustajat vaalipiireittäin", color: "#B4A5FF" },
   // Älypelit 1.0 (Heikki 18.12.2026): kuusi päivän pulmaa; valikossa julkaisuhetkestä 19.12. klo 00.00 (navModes).
