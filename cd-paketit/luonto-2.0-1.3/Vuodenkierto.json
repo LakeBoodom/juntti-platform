@@ -1,0 +1,139 @@
+[
+  {
+    "kuukaudet": [
+      1,
+      2
+    ],
+    "otsikko": "Sydäntalvi",
+    "ehdokkaat": [
+      {
+        "slug": "tiedatko-metsosta-kaiken",
+        "nro": 5,
+        "kysymys": "Kovilla pakkasilla metso yöpyy lumen suojassa. Miten se pääsee lumen alle niin, ettei hankeen jää jälkiä?"
+      },
+      {
+        "slug": "saimaan-norppa",
+        "nro": 7,
+        "kysymys": "Miten saimaannorppa pitää talvella hengitysreiät auki järven jäässä?"
+      },
+      {
+        "slug": "suomen-suurpedot-visa-tunnetko-huippupedot",
+        "nro": 5,
+        "kysymys": "Mikä vaikeuttaa susilauman koon arviointia lumijäljistä?"
+      },
+      {
+        "slug": "naali-tunturien-salaperainen-kettu",
+        "nro": 3,
+        "kysymys": "Mikä naalin tassuissa auttaa sitä selviytymään kovassa pakkasessa?"
+      },
+      {
+        "slug": "tunturin-salainen-elama-lappi-visa",
+        "nro": 10,
+        "kysymys": "Myyrät liikkuvat talvella paksun lumen alla. Millainen lämpötila siellä on pakkasilla?"
+      },
+      {
+        "slug": "suomen-pollot-yon-aanettomat-mestarit",
+        "nro": 9,
+        "kysymys": "Mihin varpuspöllö varastoi saaliitaan talven varalle?"
+      }
+    ]
+  },
+  {
+    "kuukaudet": [
+      3,
+      4,
+      5
+    ],
+    "otsikko": "Kevät herää",
+    "ehdokkaat": [
+      {
+        "slug": "suomen-hyonteiset-pienen-vaen-suuret-temput",
+        "nro": 2,
+        "kysymys": "Keväällä kekomuurahaiset kerääntyvät keon pinnalle tiiviiksi kasoiksi. Miten ne näin lämmittävät pesäänsä, kun ympärillä on vielä lunta?"
+      },
+      {
+        "slug": "suomen-kasvit-myrkkyja-taikaa-ja-pelastavia-jauhoja",
+        "nro": 3,
+        "kysymys": "Leskenlehti kukkii keväällä ensimmäisten joukossa. Mistä sen surumielinen nimi johtuu?"
+      },
+      {
+        "slug": "suomen-marjat-visa",
+        "nro": 4,
+        "kysymys": "Minkä marjan poimintaa voi syksyn lisäksi jatkaa myös keväällä, kun lumet ovat sulaneet?"
+      }
+    ]
+  },
+  {
+    "kuukaudet": [
+      6,
+      7,
+      8
+    ],
+    "otsikko": "Kesäyön elämää",
+    "ehdokkaat": [
+      {
+        "slug": "kuikka-visa",
+        "nro": 1,
+        "kysymys": "Kuikan huuto on suomalaisen kesäyön ikonisimpia ääniä. Mikä tekee siitä poikkeuksellisen?"
+      },
+      {
+        "slug": "suomen-hyonteiset-pienen-vaen-suuret-temput",
+        "nro": 3,
+        "kysymys": "Miksi kiiltomadon naaras loistaa kesäöisin vihreää valoa?"
+      },
+      {
+        "slug": "suomen-kasvit-myrkkyja-taikaa-ja-pelastavia-jauhoja",
+        "nro": 4,
+        "kysymys": "Minkä kasvin uskottiin kukkivan vain juhannusyönä ja tuovan löytäjälleen rikkauksia?"
+      }
+    ]
+  },
+  {
+    "kuukaudet": [
+      9,
+      10
+    ],
+    "otsikko": "Sienet ja marjat",
+    "ehdokkaat": [
+      {
+        "slug": "suomen-sienet-visa",
+        "nro": 3,
+        "kysymys": "Maasta poimittu sieni on vain osa eliötä. Mikä on sen varsinainen, pysyvä osa?"
+      },
+      {
+        "slug": "suomen-marjat-visa",
+        "nro": 1,
+        "kysymys": "Mikä erottaa luonnonmustikan kaupan pensasmustikasta heti ensimmäisellä puraisulla?"
+      },
+      {
+        "slug": "suomen-sienet-visa",
+        "nro": 4,
+        "kysymys": "Mikä vanha käyttötapa on antanut punakärpässienelle sen nimen?"
+      }
+    ]
+  },
+  {
+    "kuukaudet": [
+      11,
+      12
+    ],
+    "otsikko": "Talveen valmistautujat",
+    "ehdokkaat": [
+      {
+        "slug": "suomen-pollot-yon-aanettomat-mestarit",
+        "nro": 9,
+        "kysymys": "Mihin varpuspöllö varastoi saaliitaan talven varalle?"
+      },
+      {
+        "slug": "suomen-suurpedot-visa-tunnetko-huippupedot",
+        "nro": 4,
+        "kysymys": "Mihin karhu tyypillisesti tekee talvipesänsä Suomessa?"
+      },
+      {
+        "slug": "tiedatko-metsosta-kaiken",
+        "nro": 8,
+        "kysymys": "Mitä metson varpaiden sivuille kasvaa talveksi helpottamaan liikkumista lumella?"
+      }
+    ]
+  }
+]
