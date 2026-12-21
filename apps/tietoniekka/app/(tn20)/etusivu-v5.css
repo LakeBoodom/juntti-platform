@@ -189,7 +189,6 @@
 .tn20 .tn-es-saa-h { font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 76; line-height: .94; text-transform: uppercase; font-size: min(22px, calc(100cqw / 6.9)); overflow-wrap: normal; word-break: keep-all; text-wrap: balance; }
 /* Lukema omalla kirjainkoollaan: "18,3 m/s" ja "37 cm" eivät muutu isoiksi. */
 .tn20 .tn-es-saa-h b { font-weight: inherit; color: var(--es-saa); text-transform: none; white-space: nowrap; }
-.tn20 .tn-es-saa-ala { font-size: 14px; font-weight: 600; line-height: 1.35; color: var(--es-teksti2); text-wrap: pretty; }
 /* Kapea Synttärit-rivi osion alaosassa (tn-es-ljn oranssina). Kuva neliönä, jotta kasvot eivät leikkaudu. */
 .tn20 .tn-es-ljn.tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
 .tn20 .tn-es-ljn.tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
@@ -903,7 +902,6 @@
   .tn20 .tn-es-synt { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); border-radius: 22px; }
   .tn20 .tn-es-saa { grid-template-columns: 190px minmax(0, 1fr); }
   .tn20 .tn-es-saa-h { font-size: min(30px, calc(100cqw / 6.9)); }
-  .tn20 .tn-es-saa-ala { font-size: 15px; }
   .tn20 .tn-es-saa .tn-es-synt-yla { gap: 10px; }
   .tn20 .tn-es-ljn.tn-es-synr { width: 100%; }
   .tn20 .tn-es-synt-teksti { gap: 18px; padding: 24px 24px 24px 26px; }
