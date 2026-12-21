@@ -13,6 +13,24 @@ import { helsinginPaiva } from "./aika";
 import { kaudella, type Kausi } from "./kausi";
 import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "./jouluJulkaisu";
 import { VIIKON_REITIT, maanantai, viikonReitti, viikonSiemen } from "./reittipeli/viikonReitit";
+import { NOSTALGIA_JULKAISTU } from "./nostalgiaJulkaisu";
+
+/** Kumpi?-teemat, jotka palvelevat kokoelmia (Heikki 20.12.2026). Teeman slug = /kumpi/<slug>. */
+export const KUMPI_KOKOELMIIN: Array<{ teema: string; nimi: string; kuvaus: string; serves: string[]; kuva: string; href?: string; julkaistu?: boolean }> = [
+  { teema: "suomikiekon-legendat", nimi: "Suomikiekon legendat", kuvaus: "Kummalla enemmän NHL-pisteitä, kumpi voitti MM-kultaa?", serves: ["jaakiekko"], kuva: "/20/rivi/kokoelma-jaakiekko.webp" },
+  { teema: "liiga", nimi: "Liiga", kuvaus: "Kumpi teki enemmän maaleja, kumpi seura voitti ensin?", serves: ["jaakiekko"], kuva: "/20/rivi/kumpi-liiga.webp" },
+  { teema: "oma-seura", nimi: "Oma seura", kuvaus: "Valitse Liiga-seura ja vertaa sen pelaajia.", serves: ["jaakiekko"], kuva: "/20/rivi/kumpi-oma-seura.webp", href: "/kumpi/seura" },
+  { teema: "urheilu", nimi: "Urheilu", kuvaus: "Kummalla enemmän olympiamitaleita, kummalla enemmän F1-voittoja?", serves: ["urheilu"], kuva: "/20/rivi/kumpi-urheilu.webp" },
+  { teema: "suomi", nimi: "Suomi", kuvaus: "Kummassa kaupungissa asuu enemmän, kumpi on vanhempi?", serves: ["kaupungit"], kuva: "/20/rivi/kokoelma-kaupungit.webp" },
+  { teema: "maailma", nimi: "Maailma", kuvaus: "Kumpi vuori on korkeampi, kummassa maassa asuu enemmän?", serves: ["matkakohteet"], kuva: "/20/rivi/kumpi-vuoret.webp" },
+  { teema: "ihmiset", nimi: "Ihmiset", kuvaus: "Kumpi on vanhempi, kumpi oli pidempään pääministerinä?", serves: ["tunnetut-henkilot"], kuva: "/20/rivi/kokoelma-tunnetut-henkilot.webp" },
+  { teema: "historia", nimi: "Historia", kuvaus: "Kumpi tapahtui ensin?", serves: ["historia"], kuva: "/20/rivi/kokoelma-historia.webp" },
+  { teema: "suomen-historia", nimi: "Suomen historia", kuvaus: "Kumpi tapahtui Suomessa ensin?", serves: ["historia"], kuva: "/20/rivi/kumpi-suomen-historia.webp" },
+  { teema: "musiikki", nimi: "Musiikki", kuvaus: "Kumpaa kuunneltiin enemmän, kumpi yhtye on vanhempi?", serves: ["musiikki"], kuva: "/20/rivi/kumpi-musiikki.webp" },
+  { teema: "nostalgia", nimi: "Nostalgia", kuvaus: "Kumpi sarja tai tapahtuma oli ensin?", serves: ["nostalgia"], kuva: "/20/rivi/kumpi-nostalgia.webp", julkaistu: NOSTALGIA_JULKAISTU },
+  { teema: "tiede", nimi: "Tiede", kuvaus: "Kumpi keksittiin aiemmin?", serves: ["tiede"], kuva: "/20/rivi/kumpi-tiede.webp" },
+  { teema: "kirjat", nimi: "Kirjat", kuvaus: "Kumpi klassikko ilmestyi ensin?", serves: ["kulttuuri"], kuva: "/20/rivi/kumpi-kirjat.webp" },
+];
 
 export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
 
@@ -121,6 +139,20 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
   { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  /* Kumpi?-teemat kokoelmiin (Heikki 20.12.2026: valmiit teemat käyttöön ennen Kokoelmat 2.0 -uudistuksia). Laatuportti
+     scripts/kumpi-laatu.ts 20.12.2026: kaikki alla olevat ok, 299–500 kysymystä. Kuvat = Kumpi?-hubin rivikuvat (288 × 216,
+     RIVIKUVAT), kortissa 64–80 px. Vaalit ei saa Ihmiset-teemaa: se sekoittaa poliitikot muihin tunnettuihin. */
+  ...KUMPI_KOKOELMIIN.map((k) => ({
+    slug: `kumpi-${k.teema}`,
+    nimi: `Kumpi? ${k.nimi}`,
+    ikoni: "kumpi" as const,
+    kuvaus: k.kuvaus,
+    href: k.href ?? `/kumpi/${k.teema}`,
+    tila: "pelattava" as const,
+    serves: k.serves,
+    kuva: { src: k.kuva },
+    ...(k.julkaistu === false ? { julkaistu: false } : {}),
+  })),
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -150,7 +182,9 @@ export const kokoelmanPelimuodot = (kokoelma: string) =>
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
 export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
+  // Kumpi?-pelistä ei ehdoteta toista Kumpi?-teemaa: ensin eri pelimuodot (kokoelmien Kumpi?-kortit 20.12.2026).
+  const kumpista = nykyinen === "kumpi" || nykyinen.startsWith("kumpi-");
+  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && !(kumpista && p.href.startsWith("/kumpi")) && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
   const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
   const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
   const valitut: Pelimuoto[] = [];

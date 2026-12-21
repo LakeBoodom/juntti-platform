@@ -14,6 +14,7 @@ import { oikeaJarjestys, type JarjestysKohde } from "@/lib/jarjesta/pakat";
 import { arvioi, pisteet } from "@/lib/jarjesta/pisteytys";
 import { VAIHTO_OHJE, vuosiTaiPaiva } from "@/lib/jarjesta/rivi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Vaihe = "alku" | "pelaa" | "tulos";
 
@@ -104,6 +105,7 @@ export default function JarjestaHero({
     if (e.timeStamp - aloitettu.current < LUKITUS_VIIVE_MS) return;
     if (!kirjattu.current) {
       kirjattu.current = true;
+      kirjaaAloitus("jarjesta", slug);
       void kirjaaPelimuotoPeli({ pelimuoto: "jarjesta", avain: slug, taso: "hubi", oikein: tulos.correctCount, yhteensa: tulos.totalCount, pisteet: tulos.score });
     }
     vaihda("tulos");
@@ -161,7 +163,7 @@ export default function JarjestaHero({
               ))}
             </ol>
           )}
-          {vaihe === "pelaa" && <ReorderableChainList items={order} onReorder={setOrder} />}
+          {vaihe === "pelaa" && <ReorderableChainList items={order} onReorder={(o) => { kirjaaAloitus("jarjesta", slug); setOrder(o); }} />}
           {vaihe === "tulos" && (
             <div className="jh-rivilista" style={{ "--tk-n": order.length } as React.CSSProperties}>
               {order.map((k, i) => {

@@ -6,6 +6,7 @@
 // (yritys_id, tapahtuma) kertaluonteisille tapahtumille + istuntomuisti, joten sivun päivitys tai paluu ei kirjaa uudelleen.
 // Mittausvirhe ei koskaan riko sivua. Ei henkilötietoja.
 import { onTestiliikenne, uusiTunnus, vierailu } from "@/lib/seuraavaksi/siirto";
+import { kirjaaAloitus as kirjaaPeliAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import type { AlyPeli } from "./tyypit";
 
 export type AlyTapahtuma =
@@ -70,6 +71,10 @@ export function kirjaaAly(tapahtuma: AlyTapahtuma, t: {
   try {
     const y = t.yritys ?? null;
     if (y && KERRAN.includes(tapahtuma) && kirjattu(`tn_aly_${y.id}_${tapahtuma}`)) return;
+    // Yhtenäinen pelimittaus (lib/pelimittaus.ts): Älypelien aloitus ja valmis myös peli_tapahtumat-tauluun.
+    const alyPeli = t.peli ?? y?.peli;
+    if (alyPeli && tapahtuma === "aloitus") kirjaaPeliAloitus(`alypeli_${alyPeli}`, y?.aihe ?? null);
+    if (alyPeli && tapahtuma === "valmis") kirjaaPeliValmis(`alypeli_${alyPeli}`, y?.aihe ?? null, { oikein: t.pisteet ?? null, yhteensa: t.max ?? null });
     const v = vierailu();
     const s = (x: string | null | undefined, n: number) => (x ? x.slice(0, n) : null);
     void fetch(`${url}/rest/v1/alypelit_tapahtumat`, {

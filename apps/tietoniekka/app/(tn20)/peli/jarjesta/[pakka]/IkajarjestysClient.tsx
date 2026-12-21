@@ -33,6 +33,7 @@ import { jarjestaKortit } from "@/components/tn20/jarjesta/ohjeet";
 import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { HUB, aloitaHref, seuraavaPakka, type IkaPakka } from "@/lib/jarjesta/hub";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const PELI = "Ikäjärjestys";
 
@@ -226,9 +227,10 @@ export default function IkajarjestysClient({
         kaveri={kaveri}
         lauta={lauta}
         items={order}
-        onReorder={setOrder}
+        onReorder={(o) => { kirjaaAloitus("ikajarjestys", category || "kaikki"); setOrder(o); }}
         huomautus={partialRoundNotice ? <p className="tk-loading" role="status">{partialRoundNotice}</p> : undefined}
         onTarkista={() => {
+          kirjaaAloitus("ikajarjestys", category || "kaikki");
           /* Pelikerta tilastoihin (pelimuoto_pelit) tarkistushetkellä: järjestys on silloin lopullinen. */
           if (scoreResult) void kirjaaPelimuotoPeli({ pelimuoto: "ikajarjestys", avain: category || "kaikki", oikein: scoreResult.correctCount, yhteensa: scoreResult.totalCount, pisteet: scoreResult.score });
           setPhase("revealing");

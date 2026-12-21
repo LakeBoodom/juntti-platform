@@ -33,6 +33,7 @@ import MikaMaaTunnus from "./MikaMaaTunnus";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import "@/app/(tn20)/peli/karttapelit/karttapelit24.css";
 import { MM_MAANOSAT, MM_PELI, jakoteksti, lueTallenne, tallenneAvain, uusiSiemen, type MaaKierros, type MaaPeli, type MaaTallenne } from "@/lib/vihjepeli/mikamaa";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const VIHJEITA = 5;
 /** Ohitettu arvaus (Heikki 7.11.: pelaajaa ei pakoteta arvaamaan): käyttää arvauksen ja avaa seuraavan vihjeen. */
@@ -327,6 +328,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
       setViesti(`Kokeilit jo: ${m.nimi}.`);
       return;
     }
+    kirjaaAloitus("mika_maa", null);
     kirjaa([...arvaukset, m.id], m.id === o.id ? `Oikein: ${o.nimi}.` : `Väärin: ${m.nimi}.`);
   };
 

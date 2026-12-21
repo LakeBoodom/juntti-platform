@@ -3,7 +3,7 @@
 // ilman sitä arvotaan uusi. Selaimeen lähtevät vain arvotut kysymykset, ei teeman koko dataa.
 import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
-import { seuraavatPelit } from "@/lib/pelimuodot";
+import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
 import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { NOSTO_ETULIITE, arvoKierros, sarjaSiemen } from "@/lib/kumpi/sivu";
 import { KIERROSVERSIO } from "@/lib/kumpi/generate";
@@ -56,7 +56,7 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta, oikein
         versio={vanha ? null : KIERROSVERSIO}
         koti={omaKoti ? { href: omaKoti.href, nimi: omaKoti.nimi } : undefined}
         kuva={kotiKuva ?? RIVIKUVAT[teema.slug] ?? null}
-        seuraavat={seuraavatPelit(OMA_PELI[teema.slug]?.peli ?? "kumpi", OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
+        seuraavat={seuraavatPelit(OMA_PELI[teema.slug]?.peli ?? (PELIMUODOT.some((p) => p.slug === `kumpi-${teema.slug}`) ? `kumpi-${teema.slug}` : "kumpi"), OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma]).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
       />
     </>
   );

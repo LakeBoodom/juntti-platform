@@ -102,6 +102,13 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
      se siirtyy heroon (`heroLisa`, Vaalit).
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
 - **V6 pelit** · `lib/pelimuodot.ts` (pelimuotorekisteri, `serves`).
+- **Kumpi?-teemat kokoelmissa** (Heikki 20.12.2026) · valmiit Kumpi?-teemat ovat pelihyllyn kortteja rekisteristä
+  `KUMPI_KOKOELMIIN` (`lib/pelimuodot.ts`): Jääkiekko (Suomikiekon legendat, Liiga, Oma seura), Urheilu, Kaupungit (Suomi),
+  Matkakohteet (Maailma), Tähdet ja legendat (Ihmiset), Historia (Historia, Suomen historia), Musiikki, Nostalgia, Tiede,
+  Kulttuuri (Kirjat). Kuva = Kumpi?-hubin rivikuva. Sama rekisteri syöttää visojen loppunäkymien "sama aihe, toinen pelimuoto"
+  -ehdotukset (`serves`), joten jokainen visa voi viedä kokoelman Kumpi?-kierrokseen. Kumpi?-pelistä ei ehdoteta toista
+  Kumpi?-teemaa (`seuraavatPelit`). Kokoelma, jolla on jo Kumpi?-banneri (Nostalgia), ei näytä korttia toiseen kertaan.
+  Uusi teema: laatuportti `scripts/kumpi-laatu.ts`, sitten rivi rekisteriin. Vaalit ei saa Ihmiset-teemaa (sekoittaa poliitikot muihin).
 - **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
   ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
   pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.

@@ -31,6 +31,7 @@ import {
   lueTila, onOikein, palaute, tallennaTila, tunnistaPaikka, uusiTila, vihjeet as vihjeetKierrokselle,
   type KkArkistoPaiva, type KkKierros, type KkLoppu, type KkPaikka, type KkTila, type KkVihjeId,
 } from "@/lib/kelikamera/kelikamera";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const SIJAINEN: Record<Suunta, string> = {
   pohjoinen: "pohjoisessa", koillinen: "koillisessa", "itä": "idässä", kaakko: "kaakossa",
@@ -375,6 +376,7 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
       return;
     }
     const osui = oikein(p.nimi);
+    kirjaaAloitus("kelikamera", null);
     const t = muuta((t) => {
       if (t.loppu || t.arvaukset.includes(p.nimi)) return null;
       const arvaukset = [...t.arvaukset, p.nimi];

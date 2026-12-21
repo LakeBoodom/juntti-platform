@@ -29,6 +29,7 @@ import { jarjestaKortit } from "@/components/tn20/jarjesta/ohjeet";
 import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { HUB, aloitaHref, seuraavaPakka } from "@/lib/jarjesta/hub";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const PELI = "Järjestä";
 
@@ -215,8 +216,9 @@ export default function JarjestaClient({
         kaveri={kaveri}
         lauta={lauta}
         items={order}
-        onReorder={setOrder}
+        onReorder={(o) => { kirjaaAloitus("jarjesta", pakka.slug); setOrder(o); }}
         onTarkista={() => {
+          kirjaaAloitus("jarjesta", pakka.slug);
           /* Pelikerta tilastoihin (pelimuoto_pelit) tarkistushetkellä: järjestys on silloin lopullinen. */
           if (scoreResult) void kirjaaPelimuotoPeli({ pelimuoto: "jarjesta", avain: pakka.slug, oikein: scoreResult.correctCount, yhteensa: scoreResult.totalCount, pisteet: scoreResult.score });
           setPhase("revealing");

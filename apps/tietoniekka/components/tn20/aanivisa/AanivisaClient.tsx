@@ -20,6 +20,7 @@ import {
 } from "@/lib/aanivisat";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { jakoviesti, tulosjakoteksti } from "@/lib/korttinimi";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Linkki = { otsikko: string; href: string };
 type Vaihe = "intro" | "peli" | "tulos";
@@ -236,6 +237,7 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
 
   const vastaa = (nimi: string) => {
     if (vastattu || !k) return;
+    kirjaaAloitus("aanivisa", ryhma.key);
     const ok = nimi === k.laji;
     const uusiPutki = ok ? putki + 1 : 0;
     const p = ok ? PERUSPISTEET + (uusiPutki > 1 ? (uusiPutki - 1) * PUTKIBONUS : 0) : 0;

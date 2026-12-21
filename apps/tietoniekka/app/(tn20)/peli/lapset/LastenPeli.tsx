@@ -30,6 +30,7 @@ import { getSupabase } from "@/lib/supabase";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
 import { lastenJakonimi } from "@/lib/lapset/jako";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Vaihe = "intro" | "peli" | "tulos";
 type Laji = "intro" | "kysymys" | "vihje" | "vinkit-loppu" | "reaktio" | "viimeinen" | "tiesitko" | "tulos";
@@ -265,6 +266,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
 
   const vastaa = (i: number) => {
     if (!k || vastattu) return;
+    kirjaaAloitus("tietovisa", null);
     const ok = k.vastaukset[i]?.oikein ?? false;
     setValittu(i);
     if (ok) setOikeita((n) => n + 1);

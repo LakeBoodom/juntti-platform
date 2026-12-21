@@ -43,6 +43,7 @@ import {
   type VpkTallenne,
 } from "@/lib/vaalipiiriketju";
 import VaalipiiriKartta, { type VpkJakso, type VpkSolmu } from "@/components/tn20/vaalipiirit/VaalipiiriKartta";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Vaihe = "peli" | "tulos";
 type KorttiTila = "lepo" | "valittu" | "veto" | "ok" | "bad" | "lukittu";
@@ -218,6 +219,7 @@ export default function VpkClient({
   // ── Siirrot ──
   const vaihda = (id: string) => {
     if (!pelissa) return;
+    kirjaaAloitus("vaalipiiriketju", null);
     setSlots((s) => {
       const n = s.slice();
       const i = n.indexOf(id);
@@ -293,6 +295,7 @@ export default function VpkClient({
   const valmis = vaihe === "tulos" && paljastettu >= LINKKEJA;
 
   const tarkistaKetju = () => {
+    kirjaaAloitus("vaalipiiriketju", null);
     if (!tulos || !koko) return;
     setVaihe("tulos");
     setNakyma("oma");

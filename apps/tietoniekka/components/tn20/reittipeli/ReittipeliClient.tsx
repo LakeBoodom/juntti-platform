@@ -37,6 +37,7 @@ import { viikonReitti, viikonSiemen } from "@/lib/reittipeli/viikonReitit";
 import { JK_DATALAHDE, JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
 import { merkitseKarttapassiin, passinPaiva } from "@/lib/karttapassi";
 import "@/app/(tn20)/peli/karttapelit/karttapelit24.css";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 export type ReittipeliNimi = "kuntaliitos" | "rajanaapurit" | "osavaltiot" | "junankuljettaja";
 type Peli = {
@@ -521,8 +522,10 @@ export default function ReittipeliClient({
   if (!reitti) return <Virhe peli={peli} uusi={() => location.assign(osoite(uusiReittiSiemen()))} />;
 
   // ── Siirrot ──
+  const aloitaMittaus = () => kirjaaAloitus(peli.taulu.replace(/_pelit$/, ""), null);
   const siirra = (mista: number, mihin: number) => {
     if (mihin < 1 || mihin > jarjestys.length - 2 || mista === mihin) return;
+    aloitaMittaus();
     setJarjestys((o) => {
       const n = o.slice();
       const [x] = n.splice(mista, 1);
@@ -535,6 +538,7 @@ export default function ReittipeliClient({
     if (vaihe !== "peli" || lukittu(k)) return;
     if (!valittu) { setValittu(k); setIlmoitus(`${kunnat.get(k)!.n} valittu. Napauta toista korttia vaihtaaksesi paikat.`); return; }
     if (valittu === k) { setValittu(null); setIlmoitus(""); return; }
+    aloitaMittaus();
     setJarjestys((o) => {
       const n = o.slice();
       const a = n.indexOf(valittu), b = n.indexOf(k);
@@ -676,6 +680,7 @@ export default function ReittipeliClient({
   const tarkista = () => {
     if (samaJarjestys) { setSiirraEnsin(true); setIlmoitus("Siirrä ensin paloja."); return; }
     setSiirraEnsin(false);
+    aloitaMittaus();
     const kerta = yritys + 1;
     setYritys(kerta);
     setTarkistettu({ jarjestys, oikein: oikeita });

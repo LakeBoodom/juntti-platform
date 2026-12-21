@@ -8,6 +8,7 @@ import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
 import Jatko, { merkitsePelatuksi, useJatkoKohde } from "./Jatko";
+import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Kysymys = { slug: string; kysymys: string; vaihtoehdot: string[]; oikea: string; selitys: string; piilota?: boolean };
 
@@ -40,6 +41,7 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
   const vastaa = (x: string) => {
     if (lukko.current) return;
     lukko.current = true;
+    kirjaaAloitus("tahtivisa", teema ?? "kaikki-kasvot");
     setValinta(x);
     if (x === q.oikea) setPisteet((p) => p + 1);
     /* Palaute näkyviin; Seuraava on mobiilissa kiinteä alapalkki, desktopilla heti palautteen alla. */
