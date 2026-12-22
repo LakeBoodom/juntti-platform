@@ -26,6 +26,7 @@ export default function PeliTulos({
   toiminnot,
   vertailu,
   jalki,
+  jakoNappi,
 }: {
   /** Iso luku: "32", "6/7", "41/50". */
   luku: ReactNode;
@@ -37,8 +38,9 @@ export default function PeliTulos({
   lause?: ReactNode;
   /** Pelin oma tulosvisuaali (tikapuut, reitti kartalla, ketju, vastausten läpikäynti). */
   lisa?: ReactNode;
-  /** Jakoteksti ilman osoitetta + jaettava osoite (null = ei vielä valmis). */
-  jako: { teksti: string; url: string | null; onJaettu?: (k: Jakokanava) => void | Promise<unknown>; natiiviOtsikko?: string };
+  /** Vanha jakoalue (Jakoalue): jakoteksti ilman osoitetta + jaettava osoite (null = ei vielä valmis). Siirtymässä
+   *  pois: uusi malli on jakoNappi + pelin oma JakoIkkuna (CLAUDE.md PELINÄKYMÄSÄÄNNÖT 1, Heikki 17.12.2026). */
+  jako?: { teksti: string; url: string | null; onJaettu?: (k: Jakokanava) => void | Promise<unknown>; natiiviOtsikko?: string };
   seuraavat: Pelimuoto[];
   /** Toissijaiset toiminnot linkkeinä: "Pelaa uusi kierros", "Pelaa sama sarja uudelleen". */
   toiminnot: PeliToiminto[];
@@ -46,9 +48,13 @@ export default function PeliTulos({
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
   /** Pelin oma sisältö omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
   jalki?: ReactNode;
+  /** Uusi jakomalli: hillitty "Jaa peli" -painike omien linkkien alussa; peli renderöi JakoIkkunan itse.
+   *  Korvaa jakoalueen (Sääniekka 22.12.2026). */
+  jakoNappi?: ReactNode;
 }) {
-  const linkit = toiminnot.length > 0 ? (
+  const linkit = toiminnot.length > 0 || jakoNappi ? (
     <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+      {jakoNappi}
       {toiminnot.map((t) =>
         t.href ? (
           <a key={t.teksti} href={t.href}>{t.teksti}</a>
@@ -88,7 +94,7 @@ export default function PeliTulos({
         {lisa && <div className="pk-tulos-lisa">{lisa}</div>}
         {/* 2 · Metapelilohko: METAPELI_ENABLED-lipun takana (ei vielä toteutettu, ei jätä aukkoa). */}
       </div>
-      <Jakoalue
+      {jako && <Jakoalue
         className="pk-tulos-jako"
         id="pk-jako-h"
         otsikko={vertailu ? "Lähetä vastahaaste" : "Haasta kaveri"}
@@ -97,7 +103,7 @@ export default function PeliTulos({
         url={jako.url}
         natiiviOtsikko={jako.natiiviOtsikko}
         onJaettu={jako.onJaettu}
-      />
+      />}
       {linkit}
       {jalki && <div className="pk-tulos-jalki">{jalki}</div>}
       <SeuraavaPeli seuraavat={seuraavat} />

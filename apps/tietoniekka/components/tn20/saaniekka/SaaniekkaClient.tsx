@@ -9,7 +9,10 @@ import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
 import { KaveriRivi } from "@/components/tn20/kaveri/Kaveri";
 import type { KaverinTulos } from "@/lib/kaveri";
 import { seuraavatPelit, type Pelimuoto } from "@/lib/pelimuodot";
-import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
+import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { kirjaaKartta } from "@/lib/karttamittaus";
+import { SN_JAKO_PERUS, snTuloslause } from "@/lib/karttapelijako";
+import { esikatselu } from "@/lib/esikatselu";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import {
@@ -67,6 +70,8 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
   kierrokset: Kierros[]; tanaan: string; /** Haastelinkin tulos; koskee ensimmäistä kierrosta. */ kaveri: KaverinTulos | null;
 }) {
   const [auki, setAuki] = useState(0);
+  const [jakoAuki, setJakoAuki] = useState(false);
+  const jakoNappi = useRef<HTMLButtonElement>(null);
   const [tilat, setTilat] = useState<Record<string, Tila>>({});
   const k = kierrokset[auki];
   const t = tilat[tunnus(k)] ?? TYHJA;
@@ -112,7 +117,12 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
               ))}
             </ol>
           }
-          jako={{ teksti: haastaja ? vastahaasteteksti(String(tulos), haastaja.lyhyt) : tulosjakoteksti(`${SN_NIMI} ${lyhytPvm(k.pvm)}`, `sain ${tulos}/${SN_MAX} pistettä`), url: typeof location === "undefined" ? null : `${location.origin}${SN_SIVU}?kierros=${tunnus(k)}&tulos=${tulos}`, natiiviOtsikko: SN_NIMI }}
+          jakoNappi={
+            <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "saaniekka" }); setJakoAuki(true); }} aria-haspopup="dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+              Jaa peli
+            </button>
+          }
           toiminnot={[
             ...(toinen >= 0 ? [{ teksti: `Pelaa ${kierrokset[toinen].slotti}kierros ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
             { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
@@ -122,6 +132,27 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
           seuraavat={SEURAAVAT}
         />
         </main>
+        {/* Uusi jakomalli (JakoIkkuna, Heikki 22.12.2026): oletuksena pelin kysymys ja linkki kierrokseen; tulos vasta
+            "Lisää oma tulokseni" -valinnalla, jolloin linkki on haastelinkki (?kierros=…&tulos=…). */}
+        {(() => {
+          const url = typeof location === "undefined" ? null : `${location.origin}${SN_SIVU}?kierros=${tunnus(k)}`;
+          const kortti = esikatselu({ nimi: SN_NIMI, muoto: "saaniekka" });
+          return (
+            <JakoIkkuna
+              auki={jakoAuki}
+              sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
+              otsikko="Jaa peli"
+              nimi={SN_NIMI}
+              kuva="/og/sivu/saaniekka"
+              viesti={{ perus: SN_JAKO_PERUS }}
+              tuloslause={snTuloslause({ pisteet: tulos, max: SN_MAX, taysosumia: viralliset.filter((r) => r.sija === 1).length })}
+              url={url}
+              tulosUrl={url && `${url}&tulos=${tulos}`}
+              linkkikortti={{ otsikko: kortti.title, kuvaus: kortti.description }}
+              onKanava={(kk, v, tt) => kirjaaKartta(v === "aloitus" ? "jako_kanava" : "jako_vahvistettu", { peli: "saaniekka", tapa: kk === "jaa" ? "jakovalikko" : kk, tulos: tt })}
+            />
+          );
+        })()}
       </div>
     );
   }

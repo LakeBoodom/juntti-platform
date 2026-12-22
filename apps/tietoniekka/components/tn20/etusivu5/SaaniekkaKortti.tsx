@@ -38,7 +38,6 @@ export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen }: SaaKo
           <span className="tn-es-saa-h">
             {uutinen ? <>{uutinen.alku} <b>{uutinen.lukema.replace(/ /g, "\u00a0")}</b>. Missä?</> : "Missä päin Suomea oli kylmintä?"}
           </span>
-          <span className="tn-es-saa-ala">Kuusi kysymystä Suomen tuoreista säähavainnoista. Löydätkö paikat kartalta?</span>
         </span>
         <span className="tn-es-nappi tn-es-synt-nappi"><SaaTila tunnus={tunnus} kierros={kierros} osa="nappi" /></span>
       </span>

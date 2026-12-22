@@ -72,3 +72,14 @@ export function mmTuloslause(t: { ratkesi: boolean; yritys: number }): string {
     ? "Tunnistin maan ensimmäisestä vihjeestä! Pystytkö samaan?"
     : `Tunnistin maan ${jarjestysluvulla(t.yritys)} yrityksellä. Pystytkö parempaan?`;
 }
+
+// ── Sääniekka (Heikki 22.12.2026: uusi jakomalli) ──
+
+/** Viesti ilman tulosta: pelin oma kysymys. */
+export const SN_JAKO_PERUS = "Missä Suomessa oli kylmintä? Arvaa kartalta. ⛅";
+
+/** Viesti tuloksen kanssa. pisteet / max (Sääniekan enimmäispisteet). */
+export function snTuloslause(t: { pisteet: number; max: number; taysosumia: number }): string {
+  if (t.taysosumia >= 6) return `Osuin kaikkiin kuuteen säähavaintoon! Pystytkö samaan?`;
+  return `Sain ${t.pisteet}/${t.max} pistettä ja ${t.taysosumia}/6 täysosumaa. Pystytkö parempaan?`;
+}

@@ -124,6 +124,8 @@
 .tn20 .pk-tulos-lisa { min-width: 0; }
 .tn20 .pk-tulos-linkit { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
 .tn20 [data-iho] .pk-tulos-linkit :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--pk-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--pk-line); cursor: pointer; }
+.tn20 [data-iho] .pk-tulos-linkit .kp-jaa { gap: 6px; }
+.tn20 [data-iho] .pk-tulos-linkit .kp-jaa svg { flex: none; }
 .tn20 [data-iho] .pk-tulos-linkit :is(a, button):focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
 /* Jakoalue pelikehyksen ihon väreillä; kermaisella iholla vaalea kortti (designin kysymys 2, Heikki 25.10.2026). */
 .tn20 [data-iho] .pk-tulos .tn-jako { --tj-ink: var(--pk-ink); --tj-soft: var(--pk-dim); --tj-muted: var(--pk-dim); --tj-line: var(--pk-line); --tj-card: var(--pk-kortti); --tj-raja: var(--pk-line); --tj-acc: var(--pk-acc); }

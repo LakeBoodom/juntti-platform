@@ -214,6 +214,11 @@ jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jak
   peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
   myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
+- **PeliTulos-pelit** (Sääniekka 22.12.2026): `PeliTulos` ottaa `jakoNappi`n (hillitty `.kp-jaa` "Jaa peli" omien linkkien
+  alussa) ja peli renderöi `JakoIkkuna`n itse; `jako` (vanha `Jakoalue`) on valinnainen ja jää pois. Sääniekka: viesti
+  `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
+  (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu. Muut PeliTulos-pelit
+  (Tupla, Kaksi totta, Järjestä) siirtyvät, kun niitä muutetaan.
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".
