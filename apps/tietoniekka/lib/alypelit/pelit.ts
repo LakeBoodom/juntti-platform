@@ -24,7 +24,7 @@ export const alypelitNakyvissa = (nyt: Date = new Date()) =>
  * Peli, passin seitsemäs merkintä, hubin nosto, etusivun banneri ja Valitse peli -ryhmä aukeavat yhtä aikaa Suomen
  * keskiyöllä, joten kenenkään passi ei muutu kesken päivän. Julkaisu: aseta päivä (YYYY-MM-DD) ja vercel.json-ajastus
  * /api/alypelit/avaa edellisen päivän klo 22.01 UTC:hen (kesäajalla 21.01). null = tuotannossa piilossa. */
-export const KERROSTALO_ALKU: string | null = null;
+export const KERROSTALO_ALKU: string | null = "2026-12-22";
 /** Hubin iso nosto ensimmäiset kaksi viikkoa, sen jälkeen tavallinen kierto. */
 export const KERROSTALO_NOSTOPAIVAT = 14;
 const TUOTANNOSSA = process.env.NEXT_PUBLIC_VERCEL_ENV === "production";

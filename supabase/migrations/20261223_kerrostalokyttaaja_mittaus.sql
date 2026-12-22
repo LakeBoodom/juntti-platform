@@ -1,4 +1,4 @@
--- KERROSTALOKYTTÄÄJÄN MITTAUS (Heikki 22.12.2026). EI VIELÄ AJETTU tuotantoon: ajetaan ennen julkaisua Heikin luvalla.
+-- KERROSTALOKYTTÄÄJÄN MITTAUS (Heikki 22.12.2026). AJETTU tuotantoon 22.12.2026.
 -- Lisää uuden pelin, passin seitsemännen merkinnän, bannerin klikkaukset sekä vihjeiden määrän ja keston. Vain laajennus:
 -- vanhat rivit ja nykyisten kuuden pelin kirjaus eivät muutu. Ei henkilötietoja.
 begin;
