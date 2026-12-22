@@ -1,4 +1,4 @@
-// ÄLYPASSI (Älypelit 1.0, Heikki 18.12.2026) — montako kuudesta Älypelistä pelaaja on pelannut loppuun tänään tässä
+// ÄLYPASSI (Älypelit 1.0, Heikki 18.12.2026) — montako päivän Älypelistä (passinKoko, pelit.ts) pelaaja on pelannut loppuun tänään tässä
 // selaimessa. Malli: lib/karttapassi.ts. Ei kirjautumista eikä palvelinta; tallennuksen estyessä peli jatkuu.
 // - Yksi loppuun pelattu kierros mistä tahansa aiheesta = yksi merkintä pelimuotoa kohti. Uusinta ei kasvata lukua.
 // - Sanasokkelossa yksi ratkaistu taso riittää; tasot näytetään erikseen.
@@ -15,7 +15,7 @@ export type AlyMerkinta = {
   aihe: string;
   /** true = päivän haaste, false = vapaa peli tai oma aihe. */
   paivan: boolean;
-  /** Sanasokkelo: ratkaistut tasot. */
+  /** Sanasokkelo: ratkaistut tasot. Kerrostalokyttääjä: ratkaistut päivän tehtävän tasot. */
   tasot?: Partial<Record<SokkeloTaso, true>>;
 };
 
@@ -54,7 +54,11 @@ export function merkitseAlypassiin(peli: AlyPeli, m: AlyMerkinta): boolean {
     const vanha = tama[peli];
     const tasot = { ...(vanha?.tasot ?? {}), ...(m.tasot ?? {}) };
     const parempi = !vanha || m.pisteet / m.max > vanha.pisteet / vanha.max;
-    tama[peli] = { ...(parempi ? m : vanha!), ...(peli === "sanasokkelo" ? { tasot } : {}) };
+    tama[peli] = {
+      ...(parempi ? m : vanha!), ...(peli === "sanasokkelo" || peli === "kerrostalokyttaaja" ? { tasot } : {}),
+      /* Etusivun banneri kysyy, onko päivän kortteli ratkaistu: sitä ennen arvottu kortteli ei saa peittää tietoa. */
+      ...(peli === "kerrostalokyttaaja" ? { paivan: m.paivan || !!vanha?.paivan } : {}),
+    };
     localStorage.setItem(AVAIN, JSON.stringify(p));
     window.dispatchEvent(new Event(ALYPASSI_TAPAHTUMA));
     return true;

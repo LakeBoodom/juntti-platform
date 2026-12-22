@@ -29,7 +29,8 @@ const PELIT = [
   ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
-  // Älypelit 1.0 (18.12.2026): kaikki kuusi alkavat suoraan laudalta.
+  // Älypelit 1.0 (18.12.2026): kaikki alkavat suoraan laudalta.
+  ["/peli/alypelit/kerrostalokyttaaja", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/sanasokkelo", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/rakenna-rivi", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/etsi-virhe", "/peli/alypelit", "lauta"],

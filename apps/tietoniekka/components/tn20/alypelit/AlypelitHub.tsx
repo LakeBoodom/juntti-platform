@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { helsinginPaiva } from "@/lib/aika";
-import { ALYPELIT, alyHref } from "@/lib/alypelit/pelit";
+import { alypelitNyt, alyHref, passinKoko } from "@/lib/alypelit/pelit";
 import { ALYPASSI_TAPAHTUMA, alypassinMerkinnat, type AlyMerkinta } from "@/lib/alypelit/passi";
 import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
@@ -66,6 +66,8 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     };
   }, [paiva, router, nosto.peli]);
 
+  /* Passin koko pelilistasta sivun päivänä. */
+  const koko = passinKoko(paiva);
   const pelattu = Object.keys(m).length;
   /* Pelattujen nostot loppuun (vakaa järjestys muuten). */
   const jarjestys = [...kortit].sort((a, b) => Number(!!m[a.peli]) - Number(!!m[b.peli]));
@@ -73,6 +75,10 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     const x = m[p];
     if (!x) return null;
     if (p === "sanasokkelo") return `✓ Ratkaistu ${Object.keys(x.tasot ?? {}).length}/3 tasoa`;
+    if (p === "kerrostalokyttaaja") {
+      const n = Object.keys(x.tasot ?? {}).length;
+      return n ? `✓ Ratkaistu ${n}/3 tasoa` : "✓ Ratkaistu";
+    }
     return `✓ Pelattu · ${x.tulos}${x.paivan ? "" : ` · ${x.aihe}`}`;
   };
 
@@ -81,9 +87,9 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       <div className="aly-yla">
         <h1 className="aly-h1">Älypelit</h1>
         <div className="aly-paiva">
-          <span>{paivaTeksti} · {pelattu}/6 pelattu</span>
+          <span>{paivaTeksti} · {pelattu}/{koko} pelattu</span>
           <button type="button" className="aly-passi-nappi" onClick={() => { setPassi(true); kirjaaAly("passi_avaus", { passi: pelattu }); }}>
-            Älypassi {pelattu}/6
+            Älypassi {pelattu}/{koko}
           </button>
         </div>
       </div>
@@ -91,8 +97,8 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       <a className="aly-nosto" href={nosto.href} style={{ ["--c" as string]: nosto.vari }} onClick={() => kirjaaAly("nosto_avaus", { peli: nosto.peli, lahde: "nosto" })}>
         <div className="aly-nosto-kuva">{nosto.teaser}</div>
         <div className="aly-nosto-teksti">
-          <p className="aly-merkki">Päivän pulma <span aria-hidden="true">&nbsp;/&nbsp;</span> {nosto.merkki}</p>
-          <h2>{nosto.otsikko}</h2>
+          <p className="aly-merkki">Päivän pulma{nosto.merkki && <> <span aria-hidden="true">&nbsp;/&nbsp;</span> {nosto.merkki}</>}</p>
+          <h2 data-tavut={nosto.otsikko.includes("\u00AD") || undefined}>{nosto.otsikko}</h2>
           <p>{nosto.kysymys}</p>
           {tulos(nosto.peli) && <p className="aly-kortti-tulos">{tulos(nosto.peli)}</p>}
           <span className="aly-cta">{m[nosto.peli] ? "Pelaa uudelleen" : nosto.cta}</span>
@@ -100,7 +106,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       </a>
       {(nosto.vaihda || nosto.tasot) && (
         <div className="aly-napit">
-          {nosto.tasot?.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m.sanasokkelo?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
+          {nosto.tasot?.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m[nosto.peli]?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
           {nosto.vaihda && <a className="aly-linkki" href={vaihdaHref(nosto.vaihda, nosto.peli)}>{nosto.vaihda.teksti} ›</a>}
         </div>
       )}
@@ -115,8 +121,8 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
                 <span className="aly-pelaa" aria-hidden="true">{m[k.peli] ? "✓" : "▶"}</span>
               </div>
               <div className="aly-kortti-teksti">
-                <p className="aly-merkki">{k.merkki}</p>
-                <h3>{k.otsikko}</h3>
+                {k.merkki && <p className="aly-merkki">{k.merkki}</p>}
+                <h3 data-tavut={k.otsikko.includes("\u00AD") || undefined}>{k.otsikko}</h3>
                 {tulos(k.peli) ? <p className="aly-kortti-tulos">{tulos(k.peli)}</p> : <p className="aly-kortti-kysymys">{k.kysymys}</p>}
               </div>
             </a>
@@ -124,7 +130,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
               <div className="aly-kortti-ala">
                 {k.tasot ? (
                   <div className="aly-tasot">
-                    {k.tasot.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m.sanasokkelo?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
+                    {k.tasot.map((x) => <a key={x.id} className="aly-taso" href={x.href}>{m[k.peli]?.tasot?.[x.id] ? "✓ " : ""}{x.nimi}</a>)}
                   </div>
                 ) : (
                   <a className="aly-linkki" href={vaihdaHref(k.vaihda!, k.peli)}>{k.vaihda!.teksti} ›</a>
@@ -135,15 +141,15 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
         ))}
       </section>
 
-      <AlyDialogi auki={passi} sulje={() => setPassi(false)} otsikko={`Älypassi ${pelattu}/6`} ala={`Tänään · ${paivaTeksti}`}>
+      <AlyDialogi auki={passi} sulje={() => setPassi(false)} otsikko={`Älypassi ${pelattu}/${koko}`} ala={`Tänään · ${paivaTeksti}`}>
         <p>Pelaa jokainen peli loppuun kerran. Myös itse valittu aihe lasketaan. Merkinnät säilyvät tässä selaimessa Suomen keskiyöhön asti.</p>
-        {ALYPELIT.map((p) => {
+        {alypelitNyt(paiva).map((p) => {
           const x = m[p.id];
           const k = [nosto, ...kortit].find((y) => y.peli === p.id);
           return (
             <a key={p.id} className={`aly-passirivi${x ? " on-pelattu" : ""}`} href={k?.href ?? alyHref(p.id)}>
-              <span><small>{p.nimi}</small>{k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
-              <strong>{x ? `✓ ${x.tulos}` : "Pelaa →"}</strong>
+              <span><small>{p.nimi}</small>{p.id === "kerrostalokyttaaja" ? k?.kysymys : k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
+              <strong>{x ? p.id === "kerrostalokyttaaja" ? "✓ Ratkaistu" : `✓ ${x.tulos}` : "Pelaa →"}</strong>
             </a>
           );
         })}

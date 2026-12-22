@@ -13,6 +13,7 @@ import { getSiteStats } from "@/lib/siteStats";
 import { suosio } from "@/lib/suosio";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
+import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import { ETUSIVU_RYHMAT, ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan, ryhmanNimi } from "@/lib/pelimuodot";
 import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { JUONTAJA_NOSTOT, JUONTAJAN_KOKOELMAT, nostoVoimassa } from "@/lib/juontajaSuositukset";
@@ -223,7 +224,7 @@ export async function haeEtusivu(opts: {
 
   /* ── 4 Valitse peli ── */
   const visat = `${stats.quizzesFloor}+`;
-  const ryhmat = ETUSIVU_RYHMAT.map((g) => {
+  const ryhmat = ETUSIVU_RYHMAT.filter((g) => g.avain !== "alypelit" || kerrostaloNakyvissa(today.iso)).map((g) => {
     const kortit = pelimuodot.filter((p) => p.ryhma === g.avain && nakyyEtusivulla(p, today.iso)).map((p) => ({
       ...p, etusivu_rivi: p.etusivu_rivi.replace("{visat}", visat),
     }));

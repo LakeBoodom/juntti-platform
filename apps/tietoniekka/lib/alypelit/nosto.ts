@@ -1,6 +1,8 @@
 // ÄLYPELIT — noston tekstit päivän tehtävästä (sama tehtävä kuin pelissä). Sisältö ensin: pieni värillinen pelimuoto,
 // suuri päivän aihe ja yksi kiinnostava kysymys (01-HUBI). Ei koskaan vastausta.
 import { naytettavaNimi } from "./pelit";
+import { helsinginPaiva } from "../aika";
+import { kurkkijaLause, paivanKurkkija } from "./kerrostalo/peli";
 import type { Tehtava } from "./paiva";
 import type { SokkeloTaso } from "./tyypit";
 
@@ -12,6 +14,9 @@ const TASO: Record<SokkeloTaso, string> = { helppo: "Helppo", keskivaikea: "Kesk
 
 export function nostoTeksti(t: Tehtava): NostoTeksti {
   switch (t.peli) {
+    /* Merkki tyhjä: pelin nimi on jo otsikossa. */
+    case "kerrostalokyttaaja":
+      return { merkki: "", otsikko: "Kerrostalo\u00ADkyttääjä", kysymys: kurkkijaLause(paivanKurkkija(t.paiva ?? helsinginPaiva().iso)) };
     case "rakenna-rivi":
       return { merkki: naytettavaNimi(t.peli), otsikko: t.aihe.nimi, kysymys: riviNosto(t) };
     case "etsi-virhe":

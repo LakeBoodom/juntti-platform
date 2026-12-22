@@ -628,6 +628,29 @@ async function pelisivunEsikatselu(o: Pelisivu) {
   });
 }
 
+/* Kerrostalokyttääjän jakokuva (bannerimallit, Heikki 22.12.2026): kurkkija oikealla, nimi ja kysymys vasemmalla.
+   Mikko, koska jakotekstikin puhuu Mikon katseista. */
+async function kerrostaloKortti() {
+  const raw = await paikallinen("/20/kerrostalo/mikko-kurkkii.webp");
+  const kuva = raw ? await sharp(raw).resize(980, 653).extract({ left: 98, top: 12, width: 700, height: 630 }).jpeg({ quality: 84 }).toBuffer() : null;
+  return jpeg(new ImageResponse(
+    (
+      <div style={{ width: W, height: H, display: "flex", background: "#a8430f", color: "#fff1d6", fontFamily: "Barlow" }}>
+        <div style={{ width: 500, height: H, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 28px 0 52px" }}>
+          <div style={{ display: "flex", fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: 30 }}>TIETONIEKKA</div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 22, fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 84, lineHeight: 0.94 }}>
+            <span>Kerrostalo-</span><span>kyttääjä</span>
+          </div>
+          <div style={{ display: "flex", marginTop: 24, fontWeight: 700, fontSize: 32, lineHeight: 1.25 }}>Saatko talot piiloon Mikon katseilta?</div>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {kuva && <img src={`data:image/jpeg;base64,${kuva.toString("base64")}`} width={700} height={630} alt="" />}
+      </div>
+    ),
+    { width: W, height: H, fonts: await haePostiFontit() },
+  ));
+}
+
 async function kokoelmaKortti(avain: string): Promise<Kortti | null> {
   const nav = NAV_COLLECTIONS.find((c) => c.slug === avain);
   const r = resolveCollection({ collection: avain, category: avain === "tiede" ? "tiede-teknologia" : avain === "kaupungit" ? "kaupungit" : null, genre: avain === "jaakiekko" || avain === "jalkapallo" ? avain : null });
@@ -717,6 +740,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
     const p = url.searchParams.get("p");
     const k = euroviisuKierros(p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : helsinginPaiva().iso, null);
     vastaus = await pelisivunEsikatselu({ nimi: "Mikä maa? Euroviisut", muoto: "vihjepeli", kuva: "/20/mika-maa/tunnus.webp", accent: "#B4532A", lause: k?.vihjeet[0] });
+  } else if (tyyppi === "sivu" && avain === "alypelit-kerrostalokyttaaja") {
+    vastaus = await kerrostaloKortti();
   } else if (tyyppi === "sivu" && PELISIVUT[avain]) {
     vastaus = await pelisivunEsikatselu(PELISIVUT[avain]);
   } else if (tyyppi === "sivu" && SIVUT[avain]) {

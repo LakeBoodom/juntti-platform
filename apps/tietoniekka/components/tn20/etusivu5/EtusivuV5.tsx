@@ -19,6 +19,8 @@ import KelikameraNosto from "./KelikameraNosto";
 import ReittiNosto from "./ReittiNosto";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
+import KerrostaloBanneri from "@/components/tn20/alypelit/kerrostalo/KerrostaloBanneri";
+import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
 
 type D = NonNullable<EtusivuData>;
@@ -399,6 +401,8 @@ export default function EtusivuV5({ d, aikamatka = null }: { d: D; aikamatka?: {
       {/* Haku (Heikki 16.11.2026): näkyvä kenttä Päivän pelien yläpuolella. */}
       <div className="tn-haku-etusivu"><HakuLaatikko id="tn-haku-etusivu-q" entry="etusivu:haku" /></div>
       <PaivanPelit d={d} />
+      {/* Kerrostalokyttääjä ja koko Älypelit-kokoelma heti Päivän pelien alla (Heikki 22.12.2026). */}
+      {kerrostaloNakyvissa(d.today.iso) && <KerrostaloBanneri paiva={d.today.iso} />}
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
       {/* Aikamatka-banneri Tiesitkö?-osion alla (Heikki 7.12.2026). */}
       {aikamatka && <AikamatkaBanneri {...aikamatka} />}

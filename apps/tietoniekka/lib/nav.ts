@@ -89,8 +89,8 @@ const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
   { href: SN_HUBI, label: SN_NIMI, desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
   // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
   { href: "/peli/vaalipiiriketju", label: "Vaalipiiriketju", desc: "Ketjuta kansanedustajat vaalipiireittäin", color: "#B4A5FF" },
-  // Älypelit 1.0 (Heikki 18.12.2026): kuusi päivän pulmaa; valikossa julkaisuhetkestä 19.12. klo 00.00 (navModes).
-  { href: "/peli/alypelit", label: "Älypelit", desc: "Kuusi päivän pulmaa: aikajana, virhe, yhteys, joukko, istumajärjestys ja sanasokkelo", color: "#C6A9FF" },
+  // Älypelit 1.0 (Heikki 18.12.2026): päivän pulmat; valikossa julkaisuhetkestä 19.12. klo 00.00 (navModes).
+  { href: "/peli/alypelit", label: "Älypelit", desc: "Päivän pulmat: rakenna, päättele, yhdistele ja etsi virhe", color: "#C6A9FF" },
   // Järjestä (Heikki 1.11.2026): hub korvaa entisen Ikäjärjestys-rivin; ikäjärjestys on hubin henkilöpakka.
   { href: "/peli/jarjesta", label: "Järjestä", desc: "Laita presidentit, tunturit, järvet ja tunnetut suomalaiset oikeaan järjestykseen", color: "#C79BFF" },
   { href: "/megavisat", label: "Megavisat", desc: "Laajat teemavisat yhdellä istumalla", color: "#E8A320" },

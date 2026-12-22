@@ -3,6 +3,9 @@
 // koskaan vastausta: ei oikeaa järjestystä, ei puuttuvia nimiä, ei Sanasokkelon reittiä. Kuvat ovat koristeita (alt="").
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { teemaKuva } from "@/lib/alypelit/kuvat";
+import { KURKKIJAT, paivanKurkkija } from "@/lib/alypelit/kerrostalo/peli";
+import { helsinginPaiva } from "@/lib/aika";
+import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { alyPeli } from "@/lib/alypelit/pelit";
 import { virheenKohde } from "@/lib/alypelit/jako";
 import { arpoja, sekoitettu } from "@/lib/alypelit/jako";
@@ -85,6 +88,16 @@ function SokkeloKuva({ id, sanat, maali, ratkaisu }: { id: string; sanat: string
 export default function AlyTeaser({ t, sizes = "(min-width: 820px) 520px, 100vw" }: { t: Tehtava; sizes?: string }) {
   const vari = alyPeli(t.peli).vari;
   switch (t.peli) {
+    /* Sama kurkkija kuin etusivun bannerissa samana päivänä. Kuvassa sisältö: kasvot rajataan object-positionilla. */
+    case "kerrostalokyttaaja": {
+      const k = paivanKurkkija(t.paiva ?? helsinginPaiva().iso);
+      const { kuva, alt } = KURKKIJAT[k];
+      return (
+        <div className="aly-teaser aly-teaser--kerrostalo" data-kuka={k}>
+          <img src={kuva} srcSet={kuvanSrcSet(kuva)} sizes={sizes} alt={alt} width={1536} height={1024} loading="lazy" decoding="async" />
+        </div>
+      );
+    }
     case "rakenna-rivi": {
       const [a, b] = t.kohteet.slice(0, 2).sort((x, y) => x.arvo - y.arvo);
       const uusi = t.kohteet[2];

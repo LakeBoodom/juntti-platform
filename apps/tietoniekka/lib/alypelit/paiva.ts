@@ -5,7 +5,8 @@
 // sisällön päivitys ei muuta jo lähetettyä haastetta. Kun valmis sisältö loppuu, päivä toistaa vanhan tehtävän ja
 // tehtävä merkitään uusinnaksi (uusinta = true) — ei koskaan hiljaista sekoitusta uutena sisältönä.
 import { kaudella } from "../kausi";
-import { ALYPELIT, ALYPELIT_ALKU, ALYPELIT_JULKAISTU } from "./pelit";
+import { ALYPELIT_ALKU, ALYPELIT_JULKAISTU, KERROSTALO_NOSTOPAIVAT, alypelitNyt, kerrostaloAlku, kerrostaloNakyvissa } from "./pelit";
+import { kerrostaloTehtava, lueKerrostaloTunniste, paivanSiemen, siemenAvaimesta, type KerrostaloTehtava } from "./kerrostalo/peli";
 import { RIVI_AIHEET, riviAihe, virheAiheet, type RiviAihe } from "./aiheet";
 import { aiheenKohteet } from "./rivit";
 import { kelvollinenVirheRivi, rakennaRivi, rakennaVirheet, sekoitettu, arpoja } from "./jako";
@@ -53,6 +54,7 @@ export type Tehtava = Yhteinen &
     | { peli: "joukko"; sarja: JoukkoSarja }
     | { peli: "leffailta"; pulmat: LeffaPulma[] }
     | { peli: "sanasokkelo"; sokkelo: Sokkelo }
+    | KerrostaloTehtava
   );
 
 const aiheTiedot = (a: RiviAihe): RiviAiheTiedot => ({
@@ -68,9 +70,10 @@ function ankkuroitu<T>(l: T[], onAnkkuri: (x: T) => boolean, d: number): T {
   return l[mod(i + d, l.length)];
 }
 
-/** Päivän nosto kiertää kuutta peliä; päivä 0 = Etsi virhe. */
+/** Päivän nosto kiertää kaikkia pelejä; päivä 0 = Etsi virhe. Kerrostalokyttääjä on nostona kaksi ensimmäistä viikkoaan. */
 export function paivanNosto(iso: string): AlyPeli {
-  return ankkuroitu(ALYPELIT, (p) => p.id === PAIVA_0.nosto, paivaIndeksi(iso)).id;
+  if (kerrostaloNakyvissa(iso) && paivaEro(iso, kerrostaloAlku()!) < KERROSTALO_NOSTOPAIVAT) return "kerrostalokyttaaja";
+  return ankkuroitu(alypelitNyt(iso), (p) => p.id === PAIVA_0.nosto, paivaIndeksi(iso)).id;
 }
 
 const riviKierto = (iso: string) => RIVI_AIHEET.filter((a) => kaudella(a.kausi, iso));
@@ -112,6 +115,8 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
   const d = paivaIndeksi(iso);
   const yhteinen = { paiva: iso, versio: SISALTOVERSIO };
   switch (peli) {
+    case "kerrostalokyttaaja":
+      return kerrostaloTehtava(taso, paivanSiemen(iso, taso), iso);
     case "rakenna-rivi": {
       const a = paivanRiviAihe(iso);
       return riviTehtava(a, `paiva-${d}:rivi:${a.avain}`, iso);
@@ -145,6 +150,10 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
 
 /** Tehtävä jaetusta tunnisteesta (?t=). Virheellinen tai vanhentunut tunniste → null (sivu näyttää päivän tehtävän). */
 export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Tehtava | null> {
+  if (peli === "kerrostalokyttaaja") {
+    const k = lueKerrostaloTunniste(t);
+    return k && kerrostaloTehtava(k.taso, k.siemen, null);
+  }
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false, tunniste: t };
   if (peli === "rakenna-rivi" || peli === "etsi-virhe") {
     const [avain, ids] = t.split("~");
@@ -188,7 +197,7 @@ export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Teh
  * (?t=) avaavat aina juuri jaetun tehtävän varauksesta riippumatta. */
 export const VARAUS_PAIVAT = 7;
 export type KiinteaPeli = "loyda-yhteys" | "joukko" | "leffailta" | "sanasokkelo";
-export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe";
+export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe" && p !== "kerrostalokyttaaja";
 
 /** Pelin vapaan pelin pooli tunnisteina (Leffailta: kolmen pulman setit, Sanasokkelo: valittu taso). */
 function pooli(peli: KiinteaPeli, taso: SokkeloTaso): string[] {
@@ -241,6 +250,7 @@ export function vapaatTunnisteet(peli: AlyPeli, iso: string, taso: SokkeloTaso =
 export async function vapaaTehtava(peli: AlyPeli, o: {
   aihe?: string | null; siemen: string; taso?: SokkeloTaso; ohita?: string | null; laji?: string; valinta?: string | null; iso: string;
 }): Promise<Tehtava | null> {
+  if (peli === "kerrostalokyttaaja") return kerrostaloTehtava(o.taso ?? "helppo", siemenAvaimesta(`vapaa:${o.siemen}`), null);
   const r = arpoja(o.siemen);
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false };
   if (!onKiinteaPeli(peli)) {

@@ -20,6 +20,21 @@ export const alypelitNakyvissa = (nyt: Date = new Date()) =>
   process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" ||
   (ALYPELIT_JULKAISTU && ALYPELIT_ALKU !== null && helsinginPaiva(nyt).iso >= ALYPELIT_ALKU);
 
+/* ───────── Kerrostalokyttääjä ja Älypassi 6 → 7 (Heikki 22.12.2026) ─────────
+ * Peli, passin seitsemäs merkintä, hubin nosto, etusivun banneri ja Valitse peli -ryhmä aukeavat yhtä aikaa Suomen
+ * keskiyöllä, joten kenenkään passi ei muutu kesken päivän. Julkaisu: aseta päivä (YYYY-MM-DD) ja vercel.json-ajastus
+ * /api/alypelit/avaa edellisen päivän klo 22.01 UTC:hen (kesäajalla 21.01). null = tuotannossa piilossa. */
+export const KERROSTALO_ALKU: string | null = null;
+/** Hubin iso nosto ensimmäiset kaksi viikkoa, sen jälkeen tavallinen kierto. */
+export const KERROSTALO_NOSTOPAIVAT = 14;
+const TUOTANNOSSA = process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
+/** Esikatselussa ja paikallisesti auki hyväksymispäivästä alkaen. */
+export const kerrostaloAlku = (): string | null => (TUOTANNOSSA ? KERROSTALO_ALKU : "2026-12-22");
+export const kerrostaloNakyvissa = (iso: string = helsinginPaiva().iso) => {
+  const alku = kerrostaloAlku();
+  return alku !== null && iso >= alku;
+};
+
 export type AlyPeliMaarittely = {
   id: AlyPeli;
   nimi: string;
@@ -33,7 +48,9 @@ export type AlyPeliMaarittely = {
   max: number;
 };
 
+/** Kaikki pelit, myös vielä julkaisemattomat. Näkyvät pelit ja passin koko: alypelitNyt() ja passinKoko(). */
 export const ALYPELIT: AlyPeliMaarittely[] = [
+  { id: "kerrostalokyttaaja", nimi: "Kerrostalokyttääjä", vari: "#ffb27a", cta: "Ala rakentaa", mittari: "Kortteli ratkaistu", max: 1 },
   { id: "sanasokkelo", nimi: "Sanasokkelo", vari: "#c7abff", cta: "Etsi reitti", mittari: "Sokkelo ratkaistu", max: 1 },
   { id: "rakenna-rivi", nimi: "Rakenna rivi", vari: "#90d9ff", cta: "Rakenna rivi", mittari: "Oikeita sijoituksia", max: 4 },
   { id: "etsi-virhe", nimi: "Etsi virhe", vari: "#ff997d", cta: "Etsi virhe", mittari: "Virheitä löydetty", max: 3 },
@@ -41,6 +58,13 @@ export const ALYPELIT: AlyPeliMaarittely[] = [
   { id: "joukko", nimi: "Kuka kuuluu joukkoon?", vari: "#ffce71", cta: "Ratkaise", mittari: "Joukkoja ratkaistu", max: 3 },
   { id: "leffailta", nimi: "Kuka istuu missä?", vari: "#c3ff57", cta: "Jaa paikat", mittari: "Istumajärjestyksiä ratkaistu", max: 3 },
 ];
+
+/** Päivän pelit hubissa, passissa, sivukartassa ja ehdotuksissa. */
+export const alypelitNyt = (iso: string = helsinginPaiva().iso) => ALYPELIT.filter((p) => p.id !== "kerrostalokyttaaja" || kerrostaloNakyvissa(iso));
+/** Älypassin merkintöjen määrä lasketaan pelilistasta. Seitsemän on katto (Heikki 22.12.2026): jos pelejä tulee lisää,
+ *  ne vuorottelevat passissa (rajaus tehdään alypelitNyt-listaan). */
+export const PASSIN_KATTO = 7;
+export const passinKoko = (iso?: string) => Math.min(PASSIN_KATTO, alypelitNyt(iso).length);
 
 export const alyPeli = (id: AlyPeli) => ALYPELIT.find((p) => p.id === id)!;
 export const onAlyPeli = (s: string): s is AlyPeli => ALYPELIT.some((p) => p.id === s);

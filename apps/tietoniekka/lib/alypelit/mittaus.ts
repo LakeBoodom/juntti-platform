@@ -7,16 +7,21 @@
 // Mittausvirhe ei koskaan riko sivua. Ei henkilötietoja.
 import { onTestiliikenne, uusiTunnus, vierailu } from "@/lib/seuraavaksi/siirto";
 import { kirjaaAloitus as kirjaaPeliAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
+import { PASSIN_KATTO } from "./pelit";
 import type { AlyPeli } from "./tyypit";
 
 export type AlyTapahtuma =
   | "nosto_naytto" | "nosto_avaus" | "kortti_avaus" | "aloitus" | "valmis" | "luovutus" | "keskeytys"
-  | "uusi_kierros" | "aihe_vaihto" | "passi_avaus" | "jako_avaus" | "jako_kanava" | "jako_vahvistettu" | "saapuminen";
+  | "uusi_kierros" | "aihe_vaihto" | "passi_avaus" | "jako_avaus" | "jako_kanava" | "jako_vahvistettu" | "saapuminen"
+  /** Passi täyttyi (7/7), kerran päivässä per selain. */
+  | "passi_taysi"
+  /** Etusivun banneri: nappi ja näkyvissä ollut kuva. */
+  | "banneri_klikkaus";
 
 /** Kertaluonteiset tapahtumat (yksi per yritys). */
 const KERRAN: AlyTapahtuma[] = ["aloitus", "valmis", "luovutus", "keskeytys"];
 
-export type AlyLahde = "hubi" | "nosto" | "kokoelma" | "jako" | "suora" | "tulos";
+export type AlyLahde = "hubi" | "nosto" | "kokoelma" | "jako" | "suora" | "tulos" | "banneri";
 
 export type AlyYritys = {
   id: string;
@@ -31,14 +36,14 @@ export type AlyYritys = {
   paiva: string | null;
 };
 
-/** Pelin lähde osoitteesta (?l=hubi|nosto|kokoelma:<slug>, ?j= jaettu). */
+/** Pelin lähde osoitteesta (?l=hubi|nosto|banneri|tulos|kokoelma:<slug>, ?j= jaettu). */
 export function lahdeOsoitteesta(): { lahde: AlyLahde; kokoelma: string | null } {
   try {
     const q = new URLSearchParams(window.location.search);
     if (q.has("j")) return { lahde: "jako", kokoelma: null };
     const l = q.get("l") ?? "";
     if (l.startsWith("kokoelma:")) return { lahde: "kokoelma", kokoelma: l.slice(9, 60) };
-    if (l === "hubi" || l === "nosto" || l === "tulos") return { lahde: l, kokoelma: null };
+    if (l === "hubi" || l === "nosto" || l === "tulos" || l === "banneri") return { lahde: l, kokoelma: null };
   } catch {
     /* ei selainta */
   }
@@ -63,6 +68,9 @@ const kirjattu = (k: string) => {
 export function kirjaaAly(tapahtuma: AlyTapahtuma, t: {
   peli?: AlyPeli | null; yritys?: AlyYritys | null; aihe?: string | null; taso?: string | null; lahde?: string | null;
   pisteet?: number | null; max?: number | null; kanava?: string | null; tulosMukana?: boolean | null; passi?: number | null;
+  /** Kerrostalokyttääjä: käytetyt vihjeet ja aktiivinen peliaika sekunteina. */
+  vihjeet?: number | null; kesto?: number | null;
+  nappi?: "ala-rakentaa" | "kaikki-alypelit" | "muut-alypelit"; kuva?: "mikko" | "laura";
 } = {}) {
   // NEXT_PUBLIC_ALYPELIT_MITTAUS_URL: erillinen testikanta mittauksen testaukseen (ei asetettu Vercelissä → Supabase).
   const url = process.env.NEXT_PUBLIC_ALYPELIT_MITTAUS_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -99,9 +107,14 @@ export function kirjaaAly(tapahtuma: AlyTapahtuma, t: {
         max: typeof t.max === "number" ? t.max : null,
         kanava: s(t.kanava, 20),
         tulos_mukana: typeof t.tulosMukana === "boolean" ? t.tulosMukana : null,
-        passi: typeof t.passi === "number" ? Math.max(0, Math.min(6, t.passi)) : null,
+        passi: typeof t.passi === "number" ? Math.max(0, Math.min(PASSIN_KATTO, t.passi)) : null,
         vierailu_id: v?.id ?? null,
         testi: onTestiliikenne(),
+        /* Vain kun arvo on (migraatio 20261223_kerrostalokyttaaja_mittaus.sql): muiden pelien rivit eivät riipu sarakkeista. */
+        ...(typeof t.vihjeet === "number" ? { vihjeet: Math.min(200, t.vihjeet) } : {}),
+        ...(typeof t.kesto === "number" ? { kesto_s: Math.min(86400, Math.round(t.kesto)) } : {}),
+        ...(t.nappi ? { nappi: t.nappi } : {}),
+        ...(t.kuva ? { kuva: t.kuva } : {}),
       }),
     }).catch(() => {});
   } catch {

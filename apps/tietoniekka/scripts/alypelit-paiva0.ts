@@ -1,11 +1,11 @@
 // Älypelit: päivän 0 kokonaisuuden tarkistus (Heikki 18.12.2026). Päivä 0 = julkaisupäivä ALYPELIT_ALKU (19.12.2026).
 // Julkaisupäivänä ja sitä ennen (esikatselu) näkyy hyväksytty päivän 0 kokonaisuus; seuraavana päivänä kierto etenee. Aja: node scripts/run-ts.cjs scripts/alypelit-paiva0.ts
-import { ALYPELIT, ALYPELIT_ALKU } from "../lib/alypelit/pelit";
+import { ALYPELIT_ALKU, alypelitNyt } from "../lib/alypelit/pelit";
 import { paivanNosto, paivanTehtava } from "../lib/alypelit/paiva";
 
 async function kokonaisuus(iso: string) {
   const r: string[] = [`nosto=${paivanNosto(iso)}`];
-  for (const p of ALYPELIT) {
+  for (const p of alypelitNyt(iso)) {
     const t = await paivanTehtava(p.id, iso);
     r.push(`${p.id}=${t?.tunniste ?? "PUUTTUU"}${t?.uusinta ? " (UUSINTA)" : ""}`);
   }

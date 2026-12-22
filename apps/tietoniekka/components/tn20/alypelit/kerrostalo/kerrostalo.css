@@ -1,0 +1,91 @@
+/* KERROSTALOKYTTÄÄJÄ (Heikki 22.12.2026, prototyyppi). Pelin osat .krt-*, tulos .krt-tulos, bannerit kerrostalo-banneri.css.
+   Liike: vain transform/opacity; talon ponnahdus 240 ms, virheen tärähdys 360 ms ±7 px, haamutalo kolme kertaa. */
+.tn20 .krt { display: grid; gap: 12px; }
+.tn20 .krt-lauta {
+  --krt-ground: #80685b; --krt-ground2: #8a7163; --krt-shore: #d9c6a6; --krt-water: #8f9f45; --krt-tree: #3f5a2c; --krt-tree2: #557236; --krt-cap: #8fa04e; --krt-peg: #fff4dc;
+  position: relative; aspect-ratio: 1; border-radius: 20px; overflow: clip; background: var(--krt-ground);
+}
+.tn20 .krt-piirros { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tn20 .krt-ruudut { position: absolute; inset: 0; display: grid; }
+.tn20 .krt-ruudut button { min-width: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tn20 .krt-ruudut button:disabled { cursor: default; }
+.tn20 .aly .krt-ruudut button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.tn20 .krt-ruudut button.on-kohde { background: #ffffff66; box-shadow: inset 0 0 0 3px #fff; }
+
+.tn20 .krt-tasot { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 14px; background: #ffffff14; }
+.tn20 .krt-tasot button { min-height: 44px; padding: 4px; border: 0; border-radius: 11px; background: none; color: var(--aly-heikko); font: 700 16px/1.1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; }
+.tn20 .krt-tasot button[aria-pressed="true"] { background: var(--aly-teksti); color: #181322; }
+/* KORTTISÄÄNTÖ: juokseva lause, pisin sana "kyttäämään," 11 merkkiä × 0,5 × 21 px ≈ 116 px ≤ 288 px. */
+.tn20 .krt-saanto { margin: 0; font: 800 clamp(18px, 5.2vw, 23px)/1.16 var(--aly-cond); text-wrap: balance; }
+
+.tn20 .krt-talot { display: flex; justify-content: center; gap: 4px; min-height: 56px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tn20 .krt-talot span { flex: 0 1 48px; min-width: 0; display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-touch-callout: none; }
+.tn20 .krt-talot svg { display: block; width: 100%; height: 52px; }
+.tn20 .krt-talot [data-kaytetty] { opacity: .16; cursor: default; }
+.tn20 .krt-talot [data-kadessa] { opacity: .25; }
+.krt-raahattava { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; }
+
+/* Kiinteä korkeus: kasvokuvat ja teksti eivät siirrä nappeja. */
+.tn20 .krt-viesti { display: flex; align-items: center; justify-content: center; gap: 12px; height: 60px; text-align: center; }
+.tn20 .krt-viesti p { margin: 0; font-size: 17px; line-height: 1.25; font-weight: 700; text-wrap: balance; }
+.tn20 .krt-viesti[data-virhe] p { color: #ff9384; }
+.tn20 .krt-kasvot { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 2px solid #ff7d6b; animation: krt-kurkkaa .24s var(--ease-emphasized, cubic-bezier(.22, 1, .36, 1)); }
+.tn20 .krt-kasvot.oikea { animation-name: krt-kurkkaa-o; }
+@keyframes krt-kurkkaa { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes krt-kurkkaa-o { from { opacity: 0; transform: translateX(14px); } }
+
+.tn20 .krt-napit { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tn20 .krt-napit button { min-height: 50px; border-radius: 14px; border: 1.5px solid #ffffff59; background: none; color: inherit; font: 800 17px/1.1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; touch-action: manipulation; }
+.tn20 .krt-napit button:disabled { opacity: .45; cursor: default; }
+.tn20 .krt-napit button:active:not(:disabled) { transform: scale(.98); }
+
+.krt-pop, .krt-tarina, .krt-paikka { transform-box: fill-box; }
+.krt-pop { transform-origin: 50% 100%; animation: krt-pop .24s var(--ease-emphasized, cubic-bezier(.22, 1, .36, 1)); }
+.krt-tarina { animation: krt-tarina .36s; }
+.krt-valo { animation: krt-valo .24s; }
+.krt-haamu { opacity: .6; animation: krt-haamu 1.2s ease-in-out 3; }
+.krt-paikka { transform-origin: center; }
+.krt-lauta[data-vilautus="a"] .krt-paikka { animation: krt-katso .5s 2; }
+.krt-lauta[data-vilautus="b"] .krt-paikka { animation: krt-katso-b .5s 2; }
+@keyframes krt-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.07); } }
+@keyframes krt-tarina { 20% { transform: translateX(-7px); } 45% { transform: translateX(6px); } 70% { transform: translateX(-4px); } }
+@keyframes krt-valo { from { opacity: 0; } }
+@keyframes krt-haamu { 50% { opacity: .25; } }
+@keyframes krt-katso { 50% { transform: scale(1.25); } }
+@keyframes krt-katso-b { 50% { transform: scale(1.25); } }
+
+/* Vaikea 7 × 7 (KORTTISÄÄNTÖ: kosketuskohde ≥ 44 px): alle 344 px:n näytöllä lauta reunasta reunaan, 320 / 7 = 45,7 px. */
+@media (max-width: 343px) { .tn20 .aly-lauta .krt-lauta { margin-inline: -16px; border-radius: 0; } }
+
+/* Matala puhelin (375 × 667): tiiviimpi, jotta lauta ja talot näkyvät yhtä aikaa ja vihje on lähellä. */
+@media (max-width: 599px) and (max-height: 740px) {
+  .tn20 .krt { gap: 8px; margin-top: -6px; }
+  .tn20 .krt-saanto { font-size: clamp(16px, 4.6vw, 18px); }
+  .tn20 .krt-talot { min-height: 46px; }
+  .tn20 .krt-talot svg { height: 46px; }
+  .tn20 .krt-viesti { height: 48px; }
+  .tn20 .krt-kasvot { width: 46px; height: 46px; }
+  .tn20 .krt-napit button { min-height: 46px; }
+}
+/* Leveä näyttö: lauta mitoitetaan korkeudesta, jotta napit näkyvät vierittämättä. */
+@media (min-width: 600px) { .tn20 .krt-lauta { width: 100%; max-width: max(400px, calc(100svh - 460px)); justify-self: center; } }
+
+/* Vaakapuhelin (844 × 390): lauta vasemmalla koko korkeudelta, viesti ja napit sen vieressä. 7 × 44 px = 308 px. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .tn20 .krt { --krt-koko: clamp(308px, calc(100svh - 20px), 400px); grid-template-columns: var(--krt-koko) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 8px 16px; }
+  .tn20 .krt > * { grid-column: 2; }
+  .tn20 .krt > .krt-lauta { grid-column: 1; grid-row: 1 / -1; width: var(--krt-koko); max-width: none; align-self: start; }
+  .tn20 .krt-saanto { font-size: 17px; }
+  .tn20 .krt-tasot button { font-size: 14px; }
+  .tn20 .krt-viesti { height: auto; min-height: 60px; gap: 8px; }
+  .tn20 .krt-viesti p { font-size: 15px; }
+  .tn20 .krt-kasvot { width: 44px; height: 44px; }
+}
+
+/* Tulos: pettynyt Mikko, otsikko ja yksi rivi. */
+.tn20 .krt-voitto { display: block; width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; object-position: 50% 22%; border-radius: 18px; margin-bottom: 14px; }
+.tn20 .krt-voittolause { margin: 6px 0 2px; font-size: 18px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .krt-pop, .krt-tarina, .krt-valo, .krt-haamu, .krt-paikka, .tn20 .krt-kasvot { animation: none !important; }
+}

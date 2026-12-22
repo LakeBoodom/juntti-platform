@@ -7,8 +7,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import AlyPeliClient from "@/components/tn20/alypelit/AlyPeliClient";
+import KerrostaloSivu from "@/components/tn20/alypelit/KerrostaloSivu";
 import { helsinginPaiva } from "@/lib/aika";
-import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, onAlyPeli, onSokkeloTaso } from "@/lib/alypelit/pelit";
+import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, alypelitNyt, onAlyPeli, onSokkeloTaso } from "@/lib/alypelit/pelit";
 import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, vapaatTunnisteet, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
@@ -16,6 +17,8 @@ import "../alypelit.css";
 export const dynamic = "force-dynamic";
 
 type Haku = Record<string, string | string[] | undefined>;
+/** Julkaisemattoman pelin osoite on 404 (Kerrostalokyttääjä ennen avautumista). */
+const auki = (peli: string) => alypelitNakyvissa() && alypelitNyt().some((p) => p.id === peli);
 const yksi = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
 /** Kokoelmat, joista Älypeliin voi tulla (pilotit + 03-SISÄLTÖ). Paluu vain tunnettuihin osoitteisiin. */
@@ -52,22 +55,29 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const versio = ["t", "k", "v", "aihe", "pv", "taso", "l", "j", "tulos", "paluu"].some((x) => q[x] !== undefined);
   return {
     title: `${nimi} – Älypelit | Tietoniekka`,
-    description: `Pelaa päivän ${nimi}-pulma Tietoniekan Älypeleissä. Uusi tehtävä joka päivä, ei kirjautumista.`,
+    description: peli === "kerrostalokyttaaja" ? "Rakenna talo joka pihan viereen niin, etteivät naapurit näe toisiaan. Uusi päättelypulma joka päivä, kolme vaikeustasoa." : `Pelaa päivän ${nimi}-pulma Tietoniekan Älypeleissä. Uusi tehtävä joka päivä, ei kirjautumista.`,
     alternates: { canonical: `${ALYPELIT_SIVU}/${peli}` },
-    robots: !alypelitNakyvissa() || versio ? { index: false, follow: true } : undefined,
+    robots: !auki(peli) || versio ? { index: false, follow: true } : undefined,
     /* og:url = jaettu osoite (?t= ja ?j=), jotta vastaanottaja saa saman tehtävän; kuvassa ei ratkaisua. */
-    ...jakoMeta({ title: `${nimi} – Älypelit`, description: "Kokeile samaa pulmaa Tietoniekan Älypeleissä.", url: jakoOsoite(`${ALYPELIT_SIVU}/${peli}`, q, ["t"]), kuva: `/og/sivu/alypelit-${peli}` }),
+    ...jakoMeta({ title: `${nimi} – Älypelit`, description: peli === "kerrostalokyttaaja" ? "Saatko talot piiloon Mikon katseilta?" : "Kokeile samaa pulmaa Tietoniekan Älypeleissä.", url: jakoOsoite(`${ALYPELIT_SIVU}/${peli}`, q, ["t"]), kuva: `/og/sivu/alypelit-${peli}` }),
   };
 }
 
 export default async function AlyPeliSivu({ params, searchParams }: { params: Promise<{ peli: string }>; searchParams: Promise<Haku> }) {
   const { peli } = await params;
-  if (!onAlyPeli(peli) || !alypelitNakyvissa()) notFound();
+  if (!onAlyPeli(peli) || !auki(peli)) notFound();
   const q = await searchParams;
   const { t, linkkiVirhe } = await valitse(peli, q);
   if (!t) notFound();
   const paluu = yksi(q.paluu);
   const kokoelma = paluu && KOKOELMAT[paluu] ? { href: `/kokoelma/${paluu}`, nimi: KOKOELMAT[paluu] } : null;
+  if (t.peli === "kerrostalokyttaaja") {
+    return (
+      <PeliKehys iho="tumma" className="aly aly-pk">
+        <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} />
+      </PeliKehys>
+    );
+  }
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
       <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe}
