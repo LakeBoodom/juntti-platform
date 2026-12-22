@@ -11,6 +11,8 @@ import { helsinginPaiva } from "@/lib/aika";
 import { siemen } from "@/lib/jarjesta/siemen";
 import { JOULUKAUSI, UUSIVUOSI_ALKAEN } from "@/lib/jouluJulkaisu";
 import { onJouluvisa } from "@/lib/joulupelit";
+import { KL_SIVU } from "@/lib/kuntaliitos";
+import { KAUPUNKIREITIT, kaupunginSiemen } from "@/lib/kuntaliitos/kaupunkireitit";
 import { kaudella } from "@/lib/kausi";
 import { musiikkiImg } from "@/lib/musiikki";
 import { paivaNumero } from "@/lib/luonto2/kausi";
@@ -48,7 +50,13 @@ const jarjesta = (pakka: string, kysymys: string): Visa2["toinen"] => ({ jarjest
  *  ne ovat vertailuryhmä, kunnes luvut on katsottu (29.12.). `lahi` käsin, kun kokoelman tagit eivät kerro läheisyyttä. */
 type Oma = Aihe & { lahi?: string[] };
 const LUONTO: Oma = { kumpi: "luonto", linkki: tupla("Luonto", "luonto", "kapy"), toiset: [jarjesta("jarvet-pinta-ala", "Laita järvet suurimmasta pienimpään"), "kaksi-totta"] };
-const KAUPUNGIT: Oma = { kumpi: "suomi", linkki: tupla("Suomen kaupungit", "suomen-kaupungit", "kaupunki"), toiset: [jarjesta("kaupungit-asukasluku", "Laita kaupungit suurimmasta pienimpään")] };
+/** Kaupungin oma Kuntaliitos-reitti (Heikki 22.12.2026). `lahi` käsin: kortissa on kuva ja 1. kysymys, joten mukana vain
+ *  kaupungit, joiden kuva ja kysymys eivät ole eri rakennuksista (esim. Tampereella tuomiokirkko ja Näsinneula → ei).
+ *  Karttakuva on tallennettu osoitteesta /og/reitti/kuntaliitos/leve?reitti=kaupunki-<slug>: tee uusi, jos reitti vaihtuu. */
+const kaupunki = (slug: string, lahi: string[]): Oma => ({
+  kumpi: "suomi", lahi, toiset: [jarjesta("kaupungit-asukasluku", "Laita kaupungit suurimmasta pienimpään")],
+  linkki: { tunnus: "Kuntaliitos", nimi: KAUPUNKIREITIT[slug].otsikko, href: `${KL_SIVU}?reitti=${kaupunginSiemen(slug)}`, kuva: `/20/kuntaliitos/reitti-${slug}.webp`, cta: "Pelaa", leva: true },
+});
 const HISTORIA: Oma = { kumpi: "suomen-historia", linkki: TUPLA_HISTORIA, toiset: [TAPAHTUMAT] };
 const URHEILU: Oma = { kumpi: "urheilu", kumpiAiheet: OLYMPIA, linkki: TUPLA_LIIGA, toiset: ["kaksi-totta"] };
 const MUUSIKKO: Oma = { ...AIHEET.musiikki, toiset: [TAPAHTUMAT] };
@@ -61,7 +69,10 @@ const YKSITTAISET: Record<string, Oma> = {
   "formula-1-tiedatko-f1n-perusteet": { kumpi: "urheilu", kumpiAiheet: ["f1_titles", "f1_wins", "f1_poles"], toiset: ["kaksi-totta"],
     lahi: ["formula1-suomalaiset", "rallin-mm-sarja-historia-huippuhetket-visa", "suomen-mm-ralli-jyvaskyla"], linkki: VISASIVU2["rallin-mm-sarja-historia-huippuhetket-visa"].linkki },
   "suomen-suot-visa": LUONTO, "suomen-suurpedot-visa-tunnetko-huippupedot": LUONTO, "suomen-kalat-visa": LUONTO,
-  "helsinki-stadin-kovat-pahkinat": KAUPUNGIT, "espoo-viiden-keskustan-kaupunki": KAUPUNGIT, "oulu-tervan-tuoksua-merikosken-kohinaa": KAUPUNGIT, "kouvola-visa-raiteiden-risteyksessa": KAUPUNGIT,
+  "helsinki-stadin-kovat-pahkinat": kaupunki("helsinki", ["espoo-viiden-keskustan-kaupunki", "vantaa-kehakolmosen-kuningaskunta", "porvoo-punaiset-aitat-historia-visa", "nurmijarvi-kirjallinen-kunta-visa"]),
+  "espoo-viiden-keskustan-kaupunki": kaupunki("espoo", ["helsinki-stadin-kovat-pahkinat", "vantaa-kehakolmosen-kuningaskunta", "nurmijarvi-kirjallinen-kunta-visa", "porvoo-punaiset-aitat-historia-visa"]),
+  "oulu-tervan-tuoksua-merikosken-kohinaa": kaupunki("oulu", ["kajaani-linnanraunioiden-ja-koskien-kaupunki-visa", "kokkola-keski-pohjanmaan-satamakaupunki-visa", "ruka-tunturi-kosket-ja-tarinat", "levi-tunturikeskus-visa"]),
+  "kouvola-visa-raiteiden-risteyksessa": kaupunki("kouvola", ["imatra-vuoksen-varren-kaupunki-ja-sen-tarinat-visa", "lappeenranta-rajakaupungin-salat", "lahti-suomen-chicagon-salaisuudet", "porvoo-punaiset-aitat-historia-visa"]),
   "kekkosen-suomi-kylma-sota-idansuhteet": HISTORIA, "suomen-presidentit-visa": { ...HISTORIA, lahi: ["mannerheim-visa", "kekkosen-suomi-kylma-sota-idansuhteet", "talvisota-visa", "lapin-sota-aseveljet-vastakkain"] },
   "suomalaiset-mainosklassikot": { kumpi: "nostalgia", kumpiAiheet: ["tv_start_year", "film_year"], linkki: TUPLA_TV, toiset: [SARJAT], lahi: ["tv-visailujen-kulta-aika", "suomi-1980-luvulla", "90-luvun-suomi-arki-ja-ilmiot", "pikku-kakkonen-ja-lapsuuden-tv"] },
   "juice-leskinen-riimien-virtuoosi": { ...MUUSIKKO, lahi: ["suomirock-80-luvulla", "eppu-normaali-tietovisa", "popeda-visa-manserock", "ismo-alanko-suomirockin-uudistaja"] },

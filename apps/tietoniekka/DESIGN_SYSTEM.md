@@ -390,6 +390,10 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
   tai viikoittain sivukohtaisesti. Käsin tehty asetus (`lib/visa2/pilotti.ts`) voittaa. Uusi kokoelma = avain `AIHEET`-tauluun.
 - **Joulukausi:** joulun pelit ja uudenvuoden visa nostona; 27.12. uusivuosi ja 2.1. loppiainen ensimmäisenä; kauden jälkeen tavallinen visasivu.
 - **Kuvat:** sumennetun jatkeen sijaan kokoelmakortin rajaus; kasvojen kohta `KUVAN_Y`. Aloituskuva ei saa paljastaa 1. kysymyksen vastausta (Lucia).
+- **Kuva ja 1. kysymys kuuluvat yhteen (Heikki 22.12.2026).** Ne näkyvät vierekkäin, joten kuvassa ei saa olla eri rakennus, eläin tai henkilö
+  kuin se, josta kysytään (Uspenskin katedraalin kuva + Temppeliaukion kysymys = virhe). Tarkista ennen kuin visa saa Visasivu 2.0:n tai pääsee
+  sen kortteihin (`lahi`, `YLLATYKSET`). Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.
+- **Kaupunkivisat:** linkkikorttina kaupungin oma Kuntaliitos-reitti (`lib/kuntaliitos/kaupunkireitit.ts`).
 - **Laajennus (22.12.2026):** 30 päivän pelatuimmista 19 aikuisten visaa taulussa `YKSITTAISET` (koostaja.ts). Samojen kokoelmien muut visat
   pitävät tavallisen sivun vertailuryhmänä. Henkilövisoissa aloitus on henkilösivulla, joten uusi alaosa näkyy vain tulosnäkymässä.
 - **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;

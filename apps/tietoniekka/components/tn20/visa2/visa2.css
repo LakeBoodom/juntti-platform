@@ -117,4 +117,13 @@
   .tn20 .vs2 a.vs2-linkki:not([data-ikoni]) img { height: 0; object-position: 50% 30%; }
   .tn20 .vs2 a.vs2-linkki[data-ikoni] img { height: 0; padding: 14px 0 0; box-sizing: border-box; }
 }
+@media (max-width: 740px) {
+  .tn20 .vs2 a.vs2-linkki[data-leva] { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .tn20 .vs2 a.vs2-linkki[data-leva] img { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
+  .tn20 .vs2 a.vs2-linkki[data-leva] > span { padding: 14px 16px 16px; }
+}
+/* Kartta näkyy aina kokonaan (nimet reunoilla): ylijäävä korkeus jatkuu maan ja meren värillä. */
+@media (min-width: 741px) {
+  .tn20 .vs2 a.vs2-linkki[data-leva]:not([data-ikoni]) img { flex: 1 0 auto; height: auto; aspect-ratio: 16 / 9; object-fit: contain; object-position: 50% 50%; background: linear-gradient(#dce6e8 50%, #fff 50%); }
+}
 @media (max-width: 480px) { .tn20 .vs2-pv.ln-kortti .ln-vaihtoehdot { grid-template-columns: minmax(0, 1fr); } }

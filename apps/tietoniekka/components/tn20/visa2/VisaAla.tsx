@@ -27,9 +27,9 @@ const MUOTO_NIMI = { tunnista: null, lahelta: "Liian läheltä!", sprintti: "El�
 
 const ALYPELIT = { tunnus: "Päivän pulmat", nimi: "Älypelit", href: "/peli/alypelit", kuva: "/20/kerrostalo/mikko-kurkkii-800.webp", cta: "Pelaa" };
 
-function Linkkikortti({ tunnus, nimi, href, kuva, cta, ikoni, entry }: Visa2["linkki"] & { entry: string }) {
+function Linkkikortti({ tunnus, nimi, href, kuva, cta, ikoni, leva, entry }: Visa2["linkki"] & { entry: string }) {
   return (
-    <a className="ln-kortti ln-tupla vs2-linkki" data-ikoni={ikoni || undefined} href={href} data-tn-entry={entry}>
+    <a className="ln-kortti ln-tupla vs2-linkki" data-ikoni={ikoni || undefined} data-leva={leva || undefined} href={href} data-tn-entry={entry}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={kuva} alt="" width={96} height={96} loading="lazy" decoding="async" />
       <span>

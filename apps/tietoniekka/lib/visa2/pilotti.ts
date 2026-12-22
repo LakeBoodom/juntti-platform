@@ -13,7 +13,7 @@ export type Visa2 = {
   /** Joulukausi: Kumpi? ja Kaksi totta joulupelien päivän haasteista (lib/jouluhaasteet.ts). */
   joulu?: boolean;
   /** Aiheen linkkikortti Kumpi?-kortin alla: Tupla tai kuitti, tai lähivisa, jos aiheella ei ole omaa Tuplaa. */
-  linkki: { tunnus: string; nimi: string; href: string; kuva: string; cta: string; ikoni?: boolean };
+  linkki: { tunnus: string; nimi: string; href: string; kuva: string; cta: string; ikoni?: boolean; /** Kuva kortin levyisenä tekstin yllä myös puhelimessa (kartta). */ leva?: boolean };
   /** Pääkuva rajattuna, jos visan oma kuva on tehty vanhalle leveälle aloitukselle (sumennettu jatke). */
   kuva?: string;
   /** Aloituskuvan pystykohta 0–1, jos kuvan oma kohdepiste leikkaa kasvot matalassa kuvakaistassa. */
