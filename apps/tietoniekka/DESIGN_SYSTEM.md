@@ -383,6 +383,7 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Alaosa** (`VisaAla.tsx`, palvelimella): sama aloituksen ja tulosnäkymän suositusten alla, ei pelin aikana. Järjestys: saman aiheen
   visa + Kumpi? + linkkikortti → Päivän visa → kuvapeli + toinen pelimuoto + Älypeli → toisen kokoelman kysymys → kokoelmat.
 - Kortit ovat Luonto 2.0:n pelikortteja; värit `.ln-sivu.vs2`-muuttujista (lämmin tumma, ei vihreää).
+- Työpöydällä lyhyemmän palstan linkkikortin kuva täyttää ylijäävän korkeuden (`.vs2-pino`), ei tyhjiä aukkoja.
 - Visakortti vaihtuu seuraavaan ehdokkaaseen, jos visa on jo pelattu tai tulosnäkymä ehdottaa sitä.
 - Muutos 16.12. linjaukseen "ei nostoja tuloksen alla" koskee vain pilottivisoja.
 
