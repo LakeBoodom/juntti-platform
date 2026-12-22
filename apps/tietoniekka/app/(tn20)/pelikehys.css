@@ -51,7 +51,14 @@
 @media (max-width: 599px) {
   /* Kapeassa pelinäkymässä tunnus väistyy: pelin nimi + tila ("Ketjussa 3/6") eivät muuten mahdu 320–390 px:iin
      (VAALIPIIRIKETJU ylitti, mitattu 20.10.2026). Tunnus palaa aloitukseen ja tulokseen. */
-  .tn20 .pk-palkki[data-pelissa] :is(.pk-tunnus, .pk-erotin) { display: none; }
+  .tn20 .pk-palkki[data-pelissa]:not([data-tunnus]) :is(.pk-tunnus, .pk-erotin) { display: none; }
+  /* Älypelit (Heikki 22.12.2026): nuoli + tunnus + pelin nimi. */
+  .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-palkki-rivi { gap: 8px; }
+}
+/* 320 px: KERROSTALOKYTTÄÄJÄ 165 px @ 15 px (mitattu WebKitissä) → erotin pois ja tunnus 13 px. */
+@media (max-width: 359px) {
+  .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-erotin { display: none; }
+  .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-tunnus { font-size: 13px; }
 }
 @media (min-width: 900px) {
   /* Desktopilla paluu samalle riville palkin oikeaan reunaan ei tarvita — rivit pysyvät, mutta paluurivi on ohut. */

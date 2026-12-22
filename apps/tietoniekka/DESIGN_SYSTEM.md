@@ -168,7 +168,9 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
    Euroviisut, Joulu), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
 3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
 4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
-5. Uusi pelimuoto, jolla on hubi: `koti` = hubi, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
+5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
+   ilman aloitusnäkymää ja jolla ei ole palkissa tilaa (Älypelit), näyttää myös tunnuksen: `tunnusAina`.
+6. Uusi pelimuoto, jolla on hubi: `koti` = hubi, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
 
 ### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
 

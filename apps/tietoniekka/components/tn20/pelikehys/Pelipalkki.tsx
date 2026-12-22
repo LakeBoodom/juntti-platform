@@ -17,6 +17,7 @@ export default function Pelipalkki({
   tila,
   pelissa = false,
   paluuNuoli = false,
+  tunnusAina = false,
   onPoistu,
 }: {
   peli: string;
@@ -31,11 +32,13 @@ export default function Pelipalkki({
   pelissa?: boolean;
   /** Kapealla pelin aikana, kun paluurivi on piilossa: paluu nuolena pelin nimen edessä (reittipelit, UX 2.11.2026). */
   paluuNuoli?: boolean;
+  /** Peli alkaa suoraan ilman aloitusnäkymää eikä palkissa ole tilaa: tunnus näkyy kapeallakin pelin aikana (Älypelit). */
+  tunnusAina?: boolean;
   /** Kesken kierroksen: varmistus ennen poistumista (Tietovisa P5, 17.9.2026). preventDefault peruu siirtymän. */
   onPoistu?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
-    <header className="pk-palkki" data-iho={iho} data-pelissa={pelissa || undefined}>
+    <header className="pk-palkki" data-iho={iho} data-pelissa={pelissa || undefined} data-tunnus={tunnusAina || undefined}>
       <div className="pk-palkki-rivi">
         {paluuNuoli && (
           <a className="pk-nuoli" href={koti.href} aria-label={koti.nimi} onClick={onPoistu}>
