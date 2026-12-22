@@ -31,6 +31,8 @@ with v as (
 select y.aloituspaiva as paiva, y.peli, y.taso, y.paivan_haaste, y.lahde,
   count(*) as aloitetut,
   count(*) filter (where y.valmis) as ratkaistut,
+  -- "Näytä ratkaisu"
+  count(*) filter (where y.luovutus and not y.valmis) as luovutetut,
   round(100.0 * count(*) filter (where y.valmis) / count(*), 1) as ratkaisu_pct,
   round(avg(v.vihjeet), 1) as vihjeita_ka,
   percentile_cont(0.5) within group (order by v.kesto_s) as kesto_s_mediaani

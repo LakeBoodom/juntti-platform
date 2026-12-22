@@ -72,7 +72,7 @@
 
 /* Vaakapuhelin (844 × 390): lauta vasemmalla koko korkeudelta, viesti ja napit sen vieressä. 7 × 44 px = 308 px. */
 @media (min-width: 600px) and (max-height: 500px) {
-  .tn20 .krt { --krt-koko: clamp(308px, calc(100svh - 20px), 400px); grid-template-columns: var(--krt-koko) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 8px 16px; }
+  .tn20 .krt { --krt-koko: clamp(308px, calc(100svh - 20px), 400px); grid-template-columns: var(--krt-koko) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; gap: 8px 16px; }
   .tn20 .krt > * { grid-column: 2; }
   .tn20 .krt > .krt-lauta { grid-column: 1; grid-row: 1 / -1; width: var(--krt-koko); max-width: none; align-self: start; }
   .tn20 .krt-saanto { font-size: 17px; }
@@ -82,9 +82,19 @@
   .tn20 .krt-kasvot { width: 44px; height: 44px; }
 }
 
-/* Tulos: pettynyt Mikko, otsikko ja yksi rivi. */
-.tn20 .krt-voitto { display: block; width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; object-position: 50% 22%; border-radius: 18px; margin-bottom: 14px; }
-.tn20 .krt-voittolause { margin: 6px 0 2px; font-size: 18px; font-weight: 700; }
+.tn20 .krt-nayta { justify-self: center; }
+
+/* Tulos: onnistuminen vihreällä, ratkaistu lauta ja pettynyt Mikko. Puhelimella allekkain, leveällä rinnakkain.
+   KORTTISÄÄNTÖ: juokseva otsikko, pisin sana "kotirauhan!" 11 merkkiä × 0,5 × 40 px = 220 px ≤ 288 px. */
+.tn20 .aly-tulos h1.krt-onnistui { color: #6fe39f; }
+.tn20 .krt-voittolause { margin: 6px 0 14px; font-size: 18px; font-weight: 700; }
+.tn20 .krt-lopputulos { display: grid; gap: 12px; margin: 14px 0; }
+.tn20 .krt-lopputulos .krt-lauta { width: 100%; max-width: none; }
+.tn20 .krt-voitto { display: block; width: 100%; height: auto; aspect-ratio: 2.3; object-fit: cover; object-position: 50% 22%; border-radius: 18px; }
+@media (min-width: 600px) {
+  .tn20 .krt-lopputulos { grid-template-columns: 1fr 1fr; }
+  .tn20 .krt-voitto { height: 100%; aspect-ratio: 1; object-position: 52% 30%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .krt-pop, .krt-tarina, .krt-valo, .krt-haamu, .krt-paikka, .tn20 .krt-kasvot { animation: none !important; }

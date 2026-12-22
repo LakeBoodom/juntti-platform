@@ -61,15 +61,22 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
     return () => { window.clearInterval(a); peruRaahaus.current?.(); };
   }, []);
 
-  const paata = useCallback((lauta: Lauta, uusi: Merkit) => {
+  const paata = useCallback((lauta: Lauta, uusi: Merkit, luovutus = false) => {
     setValmis(true);
     kay.current = false;
     kirjoita(() => sessionStorage, kesken(t.tunniste), null);
     window.setTimeout(() => onValmis({
-      pisteet: 1, max: 1, vihjeet: vihjeet.current, kesto: kesto.current,
+      pisteet: luovutus ? 0 : 1, max: 1, vihjeet: vihjeet.current, kesto: kesto.current, ...(luovutus ? { luovutus } : {}),
       ratkaisut: <div className="krt-lauta" role="img" aria-label="Ratkaistu kortteli"><Piirros p={lauta} html={piirraLauta(lauta, uusi, [], { valmis: true, haamu: -1, fx: {} })} /></div>,
-    }), VOITON_VIIVE);
+    }), luovutus ? 0 : VOITON_VIIVE);
   }, [onValmis, t.tunniste]);
+
+  /** Jumissa: ratkaisu näkyviin. Kuten Sanasokkelossa: kirjataan luovutukseksi, ei merkintää Älypassiin. */
+  function nayta() {
+    if (!p || valmis) return;
+    onAloitus();
+    paata(p, m.map((_, i) => (p.sol.includes(i) ? 1 : 0)), true);
+  }
 
   /** Siirto: asettaa merkin, tarkistaa ristiriidat ja ratkaisun. */
   function siirra(i: number, v: 0 | 1 | 2, o: { teksti?: string; merkki?: number } = {}) {
@@ -200,6 +207,8 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
         <button type="button" onClick={kumoa} disabled={!hist.length || valmis}>Kumoa</button>
         <button type="button" onClick={anna} disabled={!p || valmis}>Vihje</button>
       </div>
+      {/* Vasta ensimmäisen siirron jälkeen: ennen sitä kukaan ei ole jumissa. Viimeisenä, joten ilmestyminen ei siirrä mitään. */}
+      {m.some(Boolean) && !valmis && <button type="button" className="aly-linkki krt-nayta" onClick={nayta}>Näytä ratkaisu</button>}
     </div>
   );
 }

@@ -194,9 +194,13 @@ export default function AlyPeliClient(p: AlyPeliProps) {
           <section className="aly-tulos" aria-labelledby="aly-tulos-h">
             {kortteli ? (
               <>
-                <Image className="krt-voitto" src="/20/kerrostalo/mikko-pettynyt.webp" alt="Mikko katsoo pettyneenä ikkunasta" width={1000} height={750} sizes="(min-width: 632px) 568px, 100vw" />
-                <h1 id="aly-tulos-h">Kotirauha.</h1>
-                <p className="krt-voittolause">Mikolla ei ole enää mitään nähtävää.</p>
+                {/* Onnistuminen ensin ja vihreällä: Mikon murjotus ei saa näyttää epäonnistumiselta (Heikki 22.12.2026). */}
+                <h1 id="aly-tulos-h" className={valmis.luovutus ? undefined : "krt-onnistui"}>{valmis.luovutus ? "Ratkaisu" : "Onnistuit luomaan kotirauhan!"}</h1>
+                {!valmis.luovutus && <p className="krt-voittolause">Mikolla ei ole enää mitään nähtävää.</p>}
+                <div className="krt-lopputulos">
+                  {valmis.ratkaisut}
+                  {!valmis.luovutus && <Image className="krt-voitto" src="/20/kerrostalo/mikko-pettynyt.webp" alt="Mikko katsoo pettyneenä ikkunasta" width={1000} height={750} sizes="(min-width: 632px) 300px, 100vw" />}
+                </div>
               </>
             ) : (<>
             <p className="aly-merkki" style={{ ["--c" as string]: peli.vari }}>{nimi} · {aihe}</p>
@@ -205,10 +209,12 @@ export default function AlyPeliClient(p: AlyPeliProps) {
             <p className="aly-selite">{peli.mittari}</p>
             </>)}
             {uusinta && <p className="aly-uusinta">Uusinta: tämän päivän tulos oli jo Älypassissa, joten luku ei kasva.</p>}
-            <details open={valmis.pisteet < valmis.max}>
-              <summary>{kortteli ? "Katso ratkaisu" : "Katso ratkaisut"}</summary>
-              {valmis.ratkaisut}
-            </details>
+            {!kortteli && (
+              <details open={valmis.pisteet < valmis.max}>
+                <summary>Katso ratkaisut</summary>
+                {valmis.ratkaisut}
+              </details>
+            )}
             <a className="aly-cta" href={j.href} onClick={(e) => {
               kirjaaAly("uusi_kierros", { yritys: yritys.current });
               if (p.kerrostalo && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); p.kerrostalo.onUusi(); }
@@ -241,6 +247,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
         auki={jako}
         sulje={() => setJako(false)}
         otsikko="Jaa peli"
+        tulosValinta={!(kortteli && valmis?.luovutus)}
         nimi={kuvaus}
         kuva={null}
         viesti={{ perus: kortteli ? "Saatko talot piiloon Mikon katseilta?" : `${kuvaus}. Kokeile samaa pulmaa!` }}
