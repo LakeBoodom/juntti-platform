@@ -24,8 +24,9 @@
   isolation: isolate;
 }
 .tn20 .tng *, .tn20 .tng *::before, .tn20 .tng *::after { box-sizing: border-box; }
-.tn20 .tng a { color: #f2c46b; text-decoration: none; }
-.tn20 .tng a:hover { color: #ffe0a3; }
+/* Visasivu 2.0:n alaosan korteilla (.vs2) on omat värinsä. */
+.tn20 .tng a:where(:not(.vs2 a)) { color: #f2c46b; text-decoration: none; }
+.tn20 .tng a:where(:not(.vs2 a)):hover { color: #ffe0a3; }
 .tn20 .tng button { font-family: inherit; }
 
 /* Tausta: kokoelma-/visakuva designin tummennuksella (Heikki 7a, 28.8.) */

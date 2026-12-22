@@ -5,6 +5,8 @@
 // polku; kuvavisoissa pelattu kuvasarja kulkee ?ids=-parametrissa, jotta
 // kaveri saa täsmälleen saman sarjan.
 
+import VisaAla from "@/components/tn20/visa2/VisaAla";
+import { visasivu2 } from "@/lib/visa2/pilotti";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
 import { korttinimi } from "@/lib/korttinimi";
@@ -985,6 +987,14 @@ export default async function Peli20({
   };
 
   if (game.questions.length === 0) notFound();
+
+  /* Visasivu 2.0 (esikatselu 22.12.2026): vain pilotin visat, ei Päivän visana pelattaessa. */
+  const v2 = game.isSankari ? null : visasivu2(quiz.slug);
+  if (v2) {
+    game.heti = true;
+    if (v2.kuva && game.hero) game.hero = { ...game.hero, image: v2.kuva, srcSet: undefined, focalX: 0.5 };
+    game.ala = <VisaAla asetus={v2} slug={quiz.slug!} quizId={quiz.id} />;
+  }
 
   /* Haastetun polku (Tulosnäkymä ja jakaminen, vaihe A, 21.10.2026): /visa/<slug>?tulos=7-10 (middleware → ?tulos=)
      tuo kaverin tuloksen aloitukseen ja tulosvertailuun. Virheellinen arvo (puuttuu, ei numero, n > total) →

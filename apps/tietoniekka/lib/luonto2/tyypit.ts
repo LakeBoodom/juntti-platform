@@ -40,6 +40,7 @@ export type AaniLaji = {
   fakta: string;
 };
 
-export type KuvaLaji = "linnut" | "elaimet" | "kasvit";
+/** Liput: Visasivu 2.0 (22.12.2026), ei Luonto-sivulla. */
+export type KuvaLaji = "linnut" | "elaimet" | "kasvit" | "liput";
 
 export type KuvaKysymys = { id: string; kuva: string; oikea: string; vaihtoehdot: string[]; fakta: string | null };

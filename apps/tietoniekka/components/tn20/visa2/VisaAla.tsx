@@ -1,0 +1,114 @@
+// VISASIVU 2.0 — pelattava läpileikkaus Tietoniekasta (Heikki 22.12.2026). Sama osuus aloituksen alla ja tulosnäkymässä
+// suositusten alla; pelin aikana ei näy. Palvelimella renderöity. Rytmi: saman aiheen visa ja Kumpi? → Päivän visa leveänä
+// → kuvapeli ja toinen pelimuoto → toisen kokoelman kysymys leveänä → kokoelmat.
+import "@/app/(tn20)/kokoelma/luonto/luonto2.css";
+import "./visa2.css";
+import { helsinginPaiva } from "@/lib/aika";
+import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
+import { kaksiTotta } from "@/lib/luontopelit";
+import { kuvaKierros } from "@/lib/luonto2/data";
+import { paivaNumero } from "@/lib/luonto2/kausi";
+import type { Visa2 } from "@/lib/visa2/pilotti";
+import { haePaivanVisaHeti, jarjestaHaaste, kumpiHaaste, visakortit } from "@/lib/visa2/data";
+import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
+import { LuontoJatko } from "@/components/tn20/luonto2/KorttiVisa";
+import KuvaPeli from "@/components/tn20/luonto2/KuvaPeli";
+import PaivanVisaHeti from "./PaivanVisaHeti";
+import VisaPaikka from "./VisaPaikka";
+
+const KUVAPELI = {
+  linnut: { nimi: "Suomen linnut kuvista", href: "/kuvavisa/linnut" },
+  elaimet: { nimi: "Suomen eläimet kuvista", href: "/kuvavisa/elaimet?alue=suomi" },
+  kasvit: { nimi: "Kasvit kuvista", href: "/kuvavisa/kasvit" },
+  liput: { nimi: "Maailman liput", href: "/kuvavisa/liput" },
+} as const;
+const MUOTO_NIMI = { tunnista: null, lahelta: "Liian läheltä!", sprintti: "Eläinsprintti" } as const;
+
+const ALYPELIT = { tunnus: "Päivän pulmat", nimi: "Älypelit", href: "/peli/alypelit", kuva: "/20/kerrostalo/mikko-kurkkii-800.webp", cta: "Pelaa" };
+
+function Linkkikortti({ tunnus, nimi, href, kuva, cta, ikoni, entry }: Visa2["linkki"] & { entry: string }) {
+  return (
+    <a className="ln-kortti ln-tupla vs2-linkki" data-ikoni={ikoni || undefined} href={href} data-tn-entry={entry}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={kuva} alt="" width={96} height={96} loading="lazy" decoding="async" />
+      <span>
+        <span className="ln-tunnus">{tunnus}</span>
+        <span className="ln-kortti-nimi">{nimi}</span>
+        <span className="ln-tupla-cta">{cta} <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+  );
+}
+
+export default async function VisaAla({ asetus, slug, quizId }: { asetus: Visa2; slug: string; quizId: string }) {
+  const { iso } = helsinginPaiva();
+  const { laji, muoto } = asetus.kuvapeli;
+  const siemen = `vs2-${laji}-${iso}`;
+  const ei = () => null;
+  const [lahi, kumpi, paivan, kuvat, toinen, yllatys] = await Promise.all([
+    visakortit(asetus.lahi).catch(() => []),
+    kumpiHaaste(asetus.kumpi, iso).catch(ei),
+    haePaivanVisaHeti().catch(ei),
+    kuvaKierros(laji, siemen, muoto === "sprintti" ? 2 : 1).catch(() => []),
+    (asetus.toinen === "kaksi-totta" ? kaksiTotta(paivaNumero(iso)) : jarjestaHaaste(asetus.toinen.jarjesta, asetus.toinen.kysymys, iso)).catch(ei),
+    visakortit(asetus.yllatys.map((y) => y.slug), true).catch(() => []),
+  ]);
+  const promo = muoto === "sprintti" && kuvat[1] ? { src: kuvat[0].kuva, pois: kuvat[0].oikea } : undefined;
+  const eka = promo ? kuvat[1] : kuvat[0];
+  const kokoelmat = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).sort((a, b) => a.suosio - b.suosio);
+
+  return (
+    <div className="ln-sivu vs2" data-tn-entry={`visasivu2:${slug}`}>
+      <LuontoJatko kortit={[...lahi, ...yllatys]}>
+        <div className="ln-kehys">
+          <section className="ln-osio" aria-labelledby="vs2-aihe">
+            <h2 id="vs2-aihe" className="ln-h2">Samasta aiheesta</h2>
+            <div className="ln-ruudukko">
+              {lahi.length > 0 && <div className="ln-paikka" data-tn-entry="visasivu2:lahivisa"><VisaPaikka ehdokkaat={lahi} avain="lahi" /></div>}
+              <div className="ln-paikka vs2-pino">
+                {kumpi && <div data-tn-entry="visasivu2:kumpi"><PelimuotoKortit kortit={[kumpi]} nimi="Kumpi?" /></div>}
+                <Linkkikortti {...asetus.linkki} entry="visasivu2:linkki" />
+              </div>
+            </div>
+          </section>
+          <section className="ln-osio" aria-labelledby="vs2-tanaan">
+            <h2 id="vs2-tanaan" className="ln-h2">Tänään Tietoniekassa</h2>
+            <div className="ln-ruudukko">
+              {paivan && paivan.quizId !== quizId && <div className="ln-paikka ln-paikka--levea"><PaivanVisaHeti kortti={paivan} /></div>}
+              {eka && (
+                <div className="ln-paikka" data-tn-entry="visasivu2:kuvapeli">
+                  <KuvaPeli laji={laji} siemen={siemen} eka={eka} muoto={muoto} nimi={MUOTO_NIMI[muoto] ?? KUVAPELI[laji].nimi} maara={muoto === "lahelta" ? 5 : 10} avain="vs2-kuvapeli" promo={promo} kuvavisaHref={KUVAPELI[laji].href} lahde="visasivu2" />
+                </div>
+              )}
+              <div className="ln-paikka vs2-pino">
+                {toinen && <div data-tn-entry="visasivu2:toinen"><PelimuotoKortit kortit={[toinen]} nimi="Pikapeli" /></div>}
+                {kerrostaloNakyvissa(iso) && <Linkkikortti {...ALYPELIT} entry="visasivu2:alypelit" />}
+              </div>
+              {yllatys.length > 0 && (
+                <div className="ln-paikka ln-paikka--levea" data-tn-entry="visasivu2:yllatys">
+                  <VisaPaikka ehdokkaat={yllatys} avain="yllatys" muoto="nosto" savyt={Object.fromEntries(asetus.yllatys.map((y) => [y.slug, y.savy]))} />
+                </div>
+              )}
+            </div>
+          </section>
+          <section className="ln-osio" aria-labelledby="vs2-kokoelmat" data-tn-entry="visasivu2:kokoelmat">
+            <h2 id="vs2-kokoelmat" className="ln-h2">Kokoelmat</h2>
+            <ul className="vs2-kokoelmat">
+              {kokoelmat.map((k) => (
+                <li key={k.slug}>
+                  <a href={k.href}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={k.img} alt="" loading="lazy" decoding="async" style={k.pos ? { objectPosition: k.pos } : undefined} />
+                    <span>{k.nimi}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a className="vs2-nappi vs2-etusivulle" href="/">Tietoniekan etusivu</a>
+          </section>
+        </div>
+      </LuontoJatko>
+    </div>
+  );
+}

@@ -13,15 +13,15 @@ import type { KuvaKysymys, KuvaLaji } from "@/lib/luonto2/tyypit";
 import { kirjaa, naytaNappi } from "./yhteiset";
 import { kaksiSaraketta } from "./KorttiVisa";
 
-const KYSYMYS: Record<KuvaLaji, string> = { linnut: "Mikä lintu?", elaimet: "Mikä eläin?", kasvit: "Mikä kasvi?" };
-const ALT: Record<KuvaLaji, string> = { linnut: "Tunnistettava lintu", elaimet: "Tunnistettava eläin", kasvit: "Tunnistettava kasvi" };
+const KYSYMYS: Record<KuvaLaji, string> = { linnut: "Mikä lintu?", elaimet: "Mikä eläin?", kasvit: "Mikä kasvi?", liput: "Minkä maan lippu?" };
+const ALT: Record<KuvaLaji, string> = { linnut: "Tunnistettava lintu", elaimet: "Tunnistettava eläin", kasvit: "Tunnistettava kasvi", liput: "Tunnistettava lippu" };
 const ZOOM = [3.4, 2.3, 1.5, 1];
 const SPRINTTI_MS = 4000;
 
 type Muoto = "tunnista" | "lahelta" | "sprintti";
 
 export default function KuvaPeli({
-  laji, siemen, eka, muoto, nimi, maara, avain, promo, kuvavisaHref,
+  laji, siemen, eka, muoto, nimi, maara, avain, promo, kuvavisaHref, lahde = "luonto",
 }: {
   laji: KuvaLaji;
   siemen: string;
@@ -33,6 +33,8 @@ export default function KuvaPeli({
   /** Sprintin promokuva (laji ei ole kierroksessa). */
   promo?: { src: string; pois: string };
   kuvavisaHref: string;
+  /** Sivu, jolla peliä pelataan (pelimittauksen kohde "<lahde>:<muoto>:<laji>"). */
+  lahde?: string;
 }) {
   const [kierros, setKierros] = useState(0);
   const [kuvat, setKuvat] = useState<KuvaKysymys[]>([eka]);
@@ -69,7 +71,7 @@ export default function KuvaPeli({
     if (vastaukset[n] !== undefined) return;
     if (!aloitettu.current) {
       aloitettu.current = true;
-      kirjaa({ tapahtuma: "aloitus", pelimuoto: "kuvavisa", kohde: `luonto:${muoto}:${laji}` });
+      kirjaa({ tapahtuma: "aloitus", pelimuoto: "kuvavisa", kohde: `${lahde}:${muoto}:${laji}` });
       if (kuvat.length < 2) void haeKierros(nykSiemen);
     }
     const ok = x === k.oikea;
@@ -78,7 +80,7 @@ export default function KuvaPeli({
     setPisteet((s) => s + p);
     naytaNappi(seuraavaRef.current);
     requestAnimationFrame(() => naytaNappi(seuraavaRef.current));
-  }, [vastaukset, n, k, muoto, laji, taso, kuvat.length, haeKierros, nykSiemen]);
+  }, [vastaukset, n, k, muoto, laji, lahde, taso, kuvat.length, haeKierros, nykSiemen]);
 
   const yhteensa = Math.min(maara, Math.max(kuvat.length, vastaukset.length ? maara : 1));
   const odottaa = kuvat.length < 2 && maara > 1;
@@ -97,7 +99,7 @@ export default function KuvaPeli({
     }
     setVaihe("tulos");
     const oikein = vastaukset.filter((v, i) => v === kuvat[i]?.oikea).length;
-    kirjaa({ tapahtuma: "valmis", pelimuoto: "kuvavisa", kohde: `luonto:${muoto}:${laji}`, oikein, yhteensa: vastaukset.length, pisteet });
+    kirjaa({ tapahtuma: "valmis", pelimuoto: "kuvavisa", kohde: `${lahde}:${muoto}:${laji}`, oikein, yhteensa: vastaukset.length, pisteet });
   };
   const uusiKierros = () => {
     const kr = kierros + 1;

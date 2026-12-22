@@ -374,6 +374,18 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).
 
+## Visasivu 2.0 (esikatselu 22.12.2026, 3 visaa, `lib/visa2/pilotti.ts`)
+
+Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa on.
+
+- **Aloitus** (`components/tn20/visa2/HetiAloitus.tsx`): kuva, otsikko ja 1. kysymys vaihtoehtoineen. Vastaus aloittaa pelin, ei
+  erillistä "Aloita visa" -nappia. Neljä vaihtoehtoa mahtuu ruudulle 375 × 667 ja 844 × 390.
+- **Alaosa** (`VisaAla.tsx`, palvelimella): sama aloituksen ja tulosnäkymän suositusten alla, ei pelin aikana. Järjestys: saman aiheen
+  visa + Kumpi? + linkkikortti → Päivän visa → kuvapeli + toinen pelimuoto + Älypeli → toisen kokoelman kysymys → kokoelmat.
+- Kortit ovat Luonto 2.0:n pelikortteja; värit `.ln-sivu.vs2`-muuttujista (lämmin tumma, ei vihreää).
+- Visakortti vaihtuu seuraavaan ehdokkaaseen, jos visa on jo pelattu tai tulosnäkymä ehdottaa sitä.
+- Muutos 16.12. linjaukseen "ei nostoja tuloksen alla" koskee vain pilottivisoja.
+
 ## Luonto 2.0 (tuotannossa 22.12.2026, paketti luonto-2.0-1.3, proto 1.2)
 
 - **Ei käytä `KokoelmaRunko`a** (toinen Kokoelmat 2.0 -kokoelma Tähtien jälkeen). Sivu `app/(tn20)/kokoelma/luonto/page.tsx`,

@@ -5,7 +5,7 @@ import { kuvaKierros } from "@/lib/luonto2/data";
 import type { KuvaLaji } from "@/lib/luonto2/tyypit";
 
 export const dynamic = "force-dynamic";
-const LAJIT = new Set<KuvaLaji>(["linnut", "elaimet", "kasvit"]);
+const LAJIT = new Set<KuvaLaji>(["linnut", "elaimet", "kasvit", "liput"]);
 
 export async function GET(req: Request) {
   const p = new URL(req.url).searchParams;

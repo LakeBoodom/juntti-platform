@@ -47,6 +47,7 @@ import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components
 import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import type { Seuraavat, Suositukset } from "@/lib/seuraavaksi/tyypit";
+import HetiAloitus from "@/components/tn20/visa2/HetiAloitus";
 import TulosNakyma12 from "@/components/tn20/tulos/TulosNakyma12";
 import { kirjaa12, kulutaSiirto, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
@@ -96,6 +97,9 @@ export type GameRelated = {
 };
 
 export type GameQuiz = {
+  /** Visasivu 2.0 (lib/visa2/pilotti.ts): 1. kysymys heti vastattavana ja `ala` = pelattava osuus aloituksen ja tuloksen alla. */
+  heti?: boolean;
+  ala?: ReactNode;
   id: string;
   title: string;
   teaser: string | null;
@@ -656,6 +660,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [qi, bust, phase, questions]);
 
+  const hetiVastattu = useRef(false);
+  useEffect(() => { if (phase === "start") hetiVastattu.current = false; }, [phase]);
   const preloadNext = useCallback((i: number) => {
     const nxt = questions[i + 1];
     if (!nxt?.image) return;
@@ -794,8 +800,15 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     if (quiz.citySlug) stampCity(quiz.citySlug);
   }
 
-  function lock(i: number) {
-    if (phase !== "play" || locked || removed.includes(i) || answersLocked || !q) return;
+  /** Visasivu 2.0: vastaus aloitusnäkymässä aloittaa pelin samalla lukituksella kuin pelin aikana. */
+  function aloitaVastauksella(i: number) {
+    if (phase !== "start" || hetiVastattu.current) return;
+    hetiVastattu.current = true; // kaksi napautusta ennen uutta piirtoa: vain ensimmäinen lasketaan
+    startGame();
+    lock(i, true);
+  }
+  function lock(i: number, aloitus = false) {
+    if ((phase !== "play" && !aloitus) || locked || removed.includes(i) || answersLocked || !q) return;
     const ok = q.options[i] === q.correct;
     const ns = ok ? streak + 1 : 0;
     const gained = ok ? BASE_POINTS + (ns > 1 ? (ns - 1) * STREAK_BONUS : 0) : 0;
@@ -901,6 +914,12 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       if (e.repeat && phase === "play") return;
       /* Viikkovisan pelatussa aloitusnäkymässä tarkastelu avautuu start-vaiheessa,
          joten dialogin näppäimet käsitellään ennen aloitusnäkymän Enteriä. */
+      if (phase === "start" && quiz.heti) {
+        /* Pitkä sivu: välilyönti vierittää eikä aloita. A–D ja 1–4 vastaavat, kun fokus ei ole missään säätimessä. */
+        const i = c.control || e.repeat || e.metaKey || e.ctrlKey || e.altKey ? -1 : Math.max(KEYS.indexOf(e.key.toUpperCase()), "1234".indexOf(e.key));
+        if (i >= 0 && i < (questions[0]?.options.length ?? 0) && window.scrollY < 200) { e.preventDefault(); aloitaVastauksella(i); }
+        return;
+      }
       if (phase === "start" && review == null) { if ((e.key === "Enter" || e.key === " ") && !c.control) { e.preventDefault(); startGame(); } return; }
       if (review != null) {
         if (e.key === "Escape") { e.preventDefault(); setReview(null); }
@@ -1267,6 +1286,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             />
             )}
           </main>
+          {quiz.ala}
         </div>
         {tarkastelu}
       </PeliKehys>
@@ -1427,7 +1447,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   }
 
   return (
-    <div ref={rootRef} className="tng" style={accentVars} data-kuva={isKuva ? "1" : undefined} data-plate={isKuva ? (q?.plate ?? quiz.plate ?? "tumma") : undefined}>
+    <div ref={rootRef} className="tng" data-heti={quiz.heti && phase === "start" ? "1" : undefined} style={accentVars} data-kuva={isKuva ? "1" : undefined} data-plate={isKuva ? (q?.plate ?? quiz.plate ?? "tumma") : undefined}>
       {/* Taustakuva vain tekstivisoissa: hero-aloitusnäkymällä on oma kuvansa,
           ja kuvavisoissa (K1, 17.9.2026) kysymyskuva on itse sisältö eikä sen
           kanssa saa kilpailla toinen kuvakerros. Tyhjä bgImg = tasainen pohja. */}
@@ -1469,7 +1489,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               kuva täyttää kaiken mitä jää, joten "Aloita visa" on aina näkyvissä
               ilman vieritystä myös 360 × 640:ssä. Vaaka ≥ 768 px = 1c (kuva
               kirkkaana, tummennus vain tekstin puolella), pysty = 2b pystyjuliste. */}
-          {phase === "start" && hero && (
+          {phase === "start" && quiz.heti && <HetiAloitus quiz={quiz} kaveri={kaveri} vastaa={aloitaVastauksella} lisa={<VisassaMukana hlot={quiz.mukana} />} />}
+          {phase === "start" && hero && !quiz.heti && (
             <section className="tng-hero" data-kind={hero.kind} data-side={hero.side} data-mode={hero.mode ?? "cover"} data-sovitus={hero.sovitus} aria-label="Visan aloitus">
               <div className="tng-heroview">
                 {/* Kuvakerros: vaakanäkymässä koko heron tausta kuten ennen; mobiilissa (< 768 px)
@@ -1682,6 +1703,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
           {/* ── Tulosnäkymä ── */}
           {/* Tulosnäkymä renderöidään omana näkymänään (TulosNakyma, vaihe B, 22.10.2026) — ks. yllä. */}
         </main>
+        {phase === "start" && quiz.ala}
       </div>
 
       {/* ── Vastausten tarkastelu ── */}

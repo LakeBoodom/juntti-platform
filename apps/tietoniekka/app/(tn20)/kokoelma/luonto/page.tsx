@@ -83,7 +83,7 @@ const SAVY: Record<string, string> = {
   "maailman-suurimmat-jarvet": "vesi",
 };
 
-const KUVAT: Record<KuvaLaji, { nimi: string; href: string }> = {
+const KUVAT: Record<Exclude<KuvaLaji, "liput">, { nimi: string; href: string }> = {
   linnut: { nimi: "Suomen linnut kuvista", href: "/kuvavisa/linnut" },
   elaimet: { nimi: "Suomen eläimet kuvista", href: "/kuvavisa/elaimet?alue=suomi" },
   kasvit: { nimi: "Kasvit kuvista", href: "/kuvavisa/kasvit" },
@@ -143,7 +143,7 @@ export default async function LuontoSivu() {
     "haaste:jarjesta-tunturit": haasteKortti(jarjTunturit, "Järjestä"),
   };
 
-  const kuvapeli = (laji: KuvaLaji, eka: (typeof kuvaEka)[number], avain: string) =>
+  const kuvapeli = (laji: Exclude<KuvaLaji, "liput">, eka: (typeof kuvaEka)[number], avain: string) =>
     eka[0] ? (
       <KuvaPeli laji={laji} siemen={`${laji}-${iso}`} eka={eka[0]} muoto="tunnista" nimi={KUVAT[laji].nimi} maara={10} avain={avain} kuvavisaHref={KUVAT[laji].href} />
     ) : null;
