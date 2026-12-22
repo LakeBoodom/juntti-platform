@@ -374,7 +374,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).
 
-## Visasivu 2.0 (esikatselu 22.12.2026, 3 visaa, `lib/visa2/pilotti.ts`)
+## Visasivu 2.0 (tuotannossa 22.12.2026: Musiikki, TV, jouluvisat, rallin MM-sarja; 114 visaa)
 
 Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa on.
 
@@ -385,7 +385,11 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - Kortit ovat Luonto 2.0:n pelikortteja; värit `.ln-sivu.vs2`-muuttujista (lämmin tumma, ei vihreää).
 - Työpöydällä lyhyemmän palstan linkkikortin kuva täyttää ylijäävän korkeuden (`.vs2-pino`), ei tyhjiä aukkoja.
 - Visakortti vaihtuu seuraavaan ehdokkaaseen, jos visa on jo pelattu tai tulosnäkymä ehdottaa sitä.
-- Muutos 16.12. linjaukseen "ei nostoja tuloksen alla" koskee vain pilottivisoja.
+- Muutos 16.12. linjaukseen "ei nostoja tuloksen alla" koskee vain Visasivu 2.0:n visoja.
+- **Sisältö valitaan automaattisesti** (`lib/visa2/koostaja.ts`): saman osion visat suosion mukaan (`SUOSIO_RAJA`), muut paikat vaihtuvat päivittäin
+  tai viikoittain sivukohtaisesti. Käsin tehty asetus (`lib/visa2/pilotti.ts`) voittaa. Uusi kokoelma = avain `AIHEET`-tauluun.
+- **Joulukausi:** joulun pelit ja uudenvuoden visa nostona; 27.12. uusivuosi ja 2.1. loppiainen ensimmäisenä; kauden jälkeen tavallinen visasivu.
+- **Kuvat:** sumennetun jatkeen sijaan kokoelmakortin rajaus; kasvojen kohta `KUVAN_Y`. Aloituskuva ei saa paljastaa 1. kysymyksen vastausta (Lucia).
 
 ## Luonto 2.0 (tuotannossa 22.12.2026, paketti luonto-2.0-1.3, proto 1.2)
 

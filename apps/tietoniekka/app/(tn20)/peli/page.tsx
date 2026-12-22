@@ -6,7 +6,7 @@
 // kaveri saa täsmälleen saman sarjan.
 
 import VisaAla from "@/components/tn20/visa2/VisaAla";
-import { visasivu2 } from "@/lib/visa2/pilotti";
+import { koosta } from "@/lib/visa2/koostaja";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
 import { korttinimi } from "@/lib/korttinimi";
@@ -988,11 +988,14 @@ export default async function Peli20({
 
   if (game.questions.length === 0) notFound();
 
-  /* Visasivu 2.0 (esikatselu 22.12.2026): vain pilotin visat, ei Päivän visana pelattaessa. */
-  const v2 = game.isSankari ? null : visasivu2(quiz.slug);
+  /* Visasivu 2.0 (22.12.2026): Musiikki, TV, jouluvisat ja rallin MM-sarja (lib/visa2/koostaja.ts); ei Päivän visana pelattaessa. Kuva- ja
+     äänikysymyksellä alkava visa pitää tavallisen aloituksen. */
+  const tekstivisa = game.questions.length >= 5 && game.questions.every((q) => !q.image && !q.audio);
+  const v2 = game.isSankari || luonnosVisa || !tekstivisa ? null : await koosta(quiz).catch(() => null);
   if (v2) {
     game.heti = true;
-    if (v2.kuva && game.hero) game.hero = { ...game.hero, image: v2.kuva, srcSet: undefined, focalX: 0.5 };
+    if (v2.kuva && game.hero) game.hero = { ...game.hero, image: v2.kuva, srcSet: `${v2.kuva} ${v2.kuva.endsWith("-rajattu.webp") ? 1200 : v2.kuva.endsWith("-800.webp") ? 800 : 640}w`, alt: null, focalX: 0.5, focalY: 0.25 };
+    if (v2.kuvaY != null && game.hero) game.hero = { ...game.hero, focalY: v2.kuvaY };
     game.ala = <VisaAla asetus={v2} slug={quiz.slug!} quizId={quiz.id} />;
   }
 

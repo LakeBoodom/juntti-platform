@@ -1,6 +1,6 @@
-// VISASIVU 2.0 — ESIKATSELU (Heikki 22.12.2026: "tulet iltasanomiin, et yksittäiseen huoneeseen"). Visasivulla on ensin
-// haettu visa (1. kysymys heti vastattavana) ja sen alla pelattava läpileikkaus Tietoniekasta. Vain tämän listan visat;
-// muut visasivut ennallaan. Visat valittu Google-tulojen mukaan (60 pv): eniten pelattuja, joilla on oma visasivu.
+// VISASIVU 2.0 (Heikki 22.12.2026: "tulet iltasanomiin, et yksittäiseen huoneeseen"). Visasivulla on ensin haettu visa
+// (1. kysymys heti vastattavana) ja sen alla pelattava läpileikkaus Tietoniekasta. Tässä tyyppi ja käsin tehdyt asetukset
+// (pilotin kolme visaa); muiden visojen sisällön valitsee koostaja.ts. Käsin tehty asetus voittaa automaation.
 import type { KuvaLaji } from "@/lib/luonto2/tyypit";
 
 export type Visa2 = {
@@ -8,10 +8,16 @@ export type Visa2 = {
   lahi: string[];
   /** Saman aiheen Kumpi?-teema (lib/kumpi/teemat.ts). */
   kumpi: string;
+  /** Kumpi?-kortin kysymys vain näistä aiheista (attribuutit), esim. tv-visoissa sarjat ja elokuvat. */
+  kumpiAiheet?: string[];
+  /** Joulukausi: Kumpi? ja Kaksi totta joulupelien päivän haasteista (lib/jouluhaasteet.ts). */
+  joulu?: boolean;
   /** Aiheen linkkikortti Kumpi?-kortin alla: Tupla tai kuitti, tai lähivisa, jos aiheella ei ole omaa Tuplaa. */
   linkki: { tunnus: string; nimi: string; href: string; kuva: string; cta: string; ikoni?: boolean };
   /** Pääkuva rajattuna, jos visan oma kuva on tehty vanhalle leveälle aloitukselle (sumennettu jatke). */
   kuva?: string;
+  /** Aloituskuvan pystykohta 0–1, jos kuvan oma kohdepiste leikkaa kasvot matalassa kuvakaistassa. */
+  kuvaY?: number;
   /** Toinen pelimuoto: Järjestä-pakka tai Kaksi totta, yksi tarua. */
   toinen: { jarjesta: string; kysymys: string } | "kaksi-totta";
   kuvapeli: { laji: KuvaLaji; muoto: "tunnista" | "lahelta" | "sprintti" };
@@ -46,5 +52,3 @@ export const VISASIVU2: Record<string, Visa2> = {
     yllatys: [{ slug: "simpsonit-visa-tunnetko-springfieldin-perheen", savy: "siivet" }, { slug: "maailman-suurimmat-jarvet", savy: "vesi" }],
   },
 };
-
-export const visasivu2 = (slug: string | null | undefined): Visa2 | null => (slug && Object.hasOwn(VISASIVU2, slug) ? VISASIVU2[slug] : null);

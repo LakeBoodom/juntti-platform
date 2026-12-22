@@ -1,6 +1,8 @@
 // VISASIVU 2.0 — palvelimen data: Päivän visa vastattavana korttina, Kumpi?-haaste teemasta ja Järjestä-rivi pakasta.
 import { cache } from "react";
-import { getSupabase, SITE_SLUG } from "@/lib/supabase";
+import { getSupabase, getSupabaseListat, SITE_SLUG } from "@/lib/supabase";
+import { joulupelit } from "@/lib/joulupelit";
+import { haasteet } from "@/lib/jouluhaasteet";
 import { helsinginPaiva } from "@/lib/aika";
 import { getPaivanVisaKortti, type PaivanVisaKortti } from "@/lib/paivanVisaKortti";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
@@ -46,13 +48,29 @@ export const haePaivanVisaHeti = cache(async (): Promise<PaivanVisaHeti | null> 
   };
 });
 
+const juhlakuvat = cache(async (): Promise<Map<string, string>> => {
+  const { data } = (await getSupabaseListat()?.from("quizzes").select("slug, hero_image").eq("collection", "juhlat").eq("status", "published")) ?? { data: null };
+  return new Map(((data ?? []) as Array<{ slug: string | null; hero_image: string | null }>).flatMap((r) =>
+    r.slug && r.hero_image?.startsWith("/20/juhlat/") ? [[r.slug, r.hero_image.replace(/\.webp$/, "-800.webp")] as [string, string]] : []));
+});
+
+/** Joulukauden Kumpi? ja Kaksi totta: samat päivän haasteet kuin Juhlat-sivulla. */
+export async function jouluKortit(iso: string): Promise<{ kumpi: PelimuotoKortti | null; kaksiTotta: PelimuotoKortti | null }> {
+  const pelit = joulupelit(iso);
+  const kortit = pelit ? (await haasteet(pelit, iso)).kortit : [];
+  const etsi = (tyyppi: PelimuotoKortti["tyyppi"]) => kortit.find((k) => k.tyyppi === tyyppi) ?? null;
+  return { kumpi: etsi("kumpi"), kaksiTotta: etsi("kaksi-totta") };
+}
+
 /** Visat kortteina. Kuvaksi vain visan oma kuva (kokoelman yleiskuva ei kerro visasta). */
 export async function visakortit(slugit: string[], kokoelma = false): Promise<VisaKortti[]> {
-  const visat = await Promise.all(slugit.map((s) => haeVisa(s)));
+  const [visat, juhlat] = await Promise.all([Promise.all(slugit.map((s) => haeVisa(s))), juhlakuvat()]);
   return visat.flatMap((v) => {
     const k = v ? visaKortti(v) : null;
     if (!v || !k) return [];
-    const { kuva, kuvaPos } = visanKorttikuva({ slug: v.slug });
+    /* Juhlat: visan kuva on juhlan kuva (lib/juhlat.ts), ei kokoelman korttikuvakartassa. */
+    const juhla = v.kokoelma === "juhlat" ? juhlat.get(v.slug) : undefined;
+    const { kuva, kuvaPos } = juhla ? { kuva: juhla, kuvaPos: undefined } : visanKorttikuva({ slug: v.slug });
     const r = kuva ? rajausKuvalle(kuva) : undefined;
     const rajaus = r && kuvaPos ? { ...r, kapea: { ...r.kapea, pos: kuvaPos }, levea: { ...r.levea, pos: kuvaPos } } : r;
     return [{ ...k, kuva, rajaus, ...(kokoelma ? { kokoelma: { nimi: v.koti.label, href: v.koti.hub } } : {}) }];
@@ -61,9 +79,10 @@ export async function visakortit(slugit: string[], kokoelma = false): Promise<Vi
 
 const osoite = (polku: string, p: Record<string, string>) => `${polku}?${new URLSearchParams(p)}`;
 
-export async function kumpiHaaste(teema: string, iso: string): Promise<PelimuotoKortti | null> {
+/** `vari` vaihtaa kysymyksen sivulta toiselle: seuraavan visan sivulla ei ole samaa kysymystä uudestaan. */
+export async function kumpiHaaste(teema: string, iso: string, vari = 0, aiheet?: string[]): Promise<PelimuotoKortti | null> {
   const t = mikaTahansaTeema(teema);
-  const nosto = t ? await nostoKysymys(t, iso) : null;
+  const nosto = t ? await nostoKysymys(t, vari ? `${iso}-s${vari}` : iso, aiheet && ((q) => aiheet.includes(q.attr))) : null;
   if (!nosto) return null;
   const polku = `/kumpi/${teema}`, { q, siemen } = nosto;
   return {

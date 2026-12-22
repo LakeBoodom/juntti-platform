@@ -10,7 +10,7 @@ import { kaksiTotta } from "@/lib/luontopelit";
 import { kuvaKierros } from "@/lib/luonto2/data";
 import { paivaNumero } from "@/lib/luonto2/kausi";
 import type { Visa2 } from "@/lib/visa2/pilotti";
-import { haePaivanVisaHeti, jarjestaHaaste, kumpiHaaste, visakortit } from "@/lib/visa2/data";
+import { haePaivanVisaHeti, jarjestaHaaste, jouluKortit, kumpiHaaste, visakortit } from "@/lib/visa2/data";
 import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { LuontoJatko } from "@/components/tn20/luonto2/KorttiVisa";
 import KuvaPeli from "@/components/tn20/luonto2/KuvaPeli";
@@ -46,12 +46,14 @@ export default async function VisaAla({ asetus, slug, quizId }: { asetus: Visa2;
   const { laji, muoto } = asetus.kuvapeli;
   const siemen = `vs2-${laji}-${iso}`;
   const ei = () => null;
+  const joulu = asetus.joulu ? await jouluKortit(iso).catch(ei) : null;
+  const vari = [...slug].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) % 5;
   const [lahi, kumpi, paivan, kuvat, toinen, yllatys] = await Promise.all([
     visakortit(asetus.lahi).catch(() => []),
-    kumpiHaaste(asetus.kumpi, iso).catch(ei),
+    joulu ? joulu.kumpi : kumpiHaaste(asetus.kumpi, iso, vari, asetus.kumpiAiheet).catch(ei),
     haePaivanVisaHeti().catch(ei),
     kuvaKierros(laji, siemen, muoto === "sprintti" ? 2 : 1).catch(() => []),
-    (asetus.toinen === "kaksi-totta" ? kaksiTotta(paivaNumero(iso)) : jarjestaHaaste(asetus.toinen.jarjesta, asetus.toinen.kysymys, iso)).catch(ei),
+    (joulu ? Promise.resolve(joulu.kaksiTotta) : asetus.toinen === "kaksi-totta" ? kaksiTotta(paivaNumero(iso)) : jarjestaHaaste(asetus.toinen.jarjesta, asetus.toinen.kysymys, iso)).catch(ei),
     visakortit(asetus.yllatys.map((y) => y.slug), true).catch(() => []),
   ]);
   const promo = muoto === "sprintti" && kuvat[1] ? { src: kuvat[0].kuva, pois: kuvat[0].oikea } : undefined;

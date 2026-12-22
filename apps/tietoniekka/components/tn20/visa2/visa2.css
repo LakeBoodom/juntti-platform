@@ -75,6 +75,14 @@
   .tn20 .vs2-alku-kuva { height: clamp(90px, 20svh, 140px); }
   .tn20 .vs2-vaihtoehto { min-height: 48px; padding-block: 8px; }
 }
+/* Pienin puhelin (320 × 568): pitkä otsikko ja kysymys vievät tilan, joten kuva kapeaksi → neljä vaihtoehtoa ruudulla. */
+@media (max-height: 600px) and (max-width: 480px) {
+  .tn20 .vs2-alku { gap: 8px; }
+  .tn20 .vs2-alku-kuva { height: 60px; }
+  .tn20 .vs2-h1 { font-size: min(22px, calc((100cqw - 32px) / (var(--vs2-lw) * .76))); }
+  .tn20 .vs2-kysymys { gap: 8px; }
+  .tn20 .vs2-kysymys-h { font-size: 18px; }
+}
 /* Vaakapuhelin: kuva ja otsikko vasemmalla, vaihtoehdot 2 × 2 → kaikki neljä mahtuvat 390 px:n korkeuteen. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
   .tn20 .tng[data-heti] .tng-main { padding-top: 12px; }
