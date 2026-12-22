@@ -22,7 +22,7 @@ const KUMPI_AIHEET = new Set(["species_weight_kg", "length_cm", "wingspan_cm", "
 
 const osoite = (polku: string, p: Record<string, string>) => `${polku}?${new URLSearchParams(p)}`;
 
-async function kaksiTotta(n: number): Promise<PelimuotoKortti | null> {
+export async function kaksiTotta(n: number): Promise<PelimuotoKortti | null> {
   const t = ktTeema("luonto");
   const kortit = t ? lyhyetKortit(t.data, "luontopelit") : [];
   const k = kortit[n % Math.max(1, kortit.length)];
@@ -37,9 +37,9 @@ async function kaksiTotta(n: number): Promise<PelimuotoKortti | null> {
   };
 }
 
-async function kumpi(iso: string): Promise<PelimuotoKortti | null> {
+export async function kumpi(iso: string, aiheet: Set<string> = KUMPI_AIHEET): Promise<PelimuotoKortti | null> {
   const t = teemaSlugilla("luonto");
-  const nosto = t ? await nostoKysymys(t, iso, (q) => KUMPI_AIHEET.has(q.attr)) : null;
+  const nosto = t ? await nostoKysymys(t, iso, (q) => aiheet.has(q.attr)) : null;
   if (!nosto) return null;
   const polku = "/kumpi/luonto", { q, siemen } = nosto;
   return {
@@ -51,8 +51,8 @@ async function kumpi(iso: string): Promise<PelimuotoKortti | null> {
   };
 }
 
-async function jarjesta(n: number, iso: string): Promise<PelimuotoKortti | null> {
-  const p = RIVIT[n % RIVIT.length];
+export async function jarjesta(n: number, iso: string, pakka?: string): Promise<PelimuotoKortti | null> {
+  const p = RIVIT.find((r) => r.slug === pakka) ?? RIVIT[n % RIVIT.length];
   const rivi = await haePaivanRivi(p.slug, iso);
   if (!rivi.length) return null;
   const polku = `/peli/jarjesta/${p.slug}`;

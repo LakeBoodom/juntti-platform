@@ -22,6 +22,7 @@ export type MitattuPelimuoto =
   | "lasten_visa" | `alypeli_${string}` | (string & {});
 
 const kaynnissa = new Map<string, { id: string; t: number }>();
+const rinnakkaisAvain = (pelimuoto: string, kohde?: string | null) => `${pelimuoto}|${kohde ?? ""}`;
 const KIERROKSEN_ENIMMAISKESTO = 3 * 60 * 60 * 1000;
 
 function tunnus(): string {
@@ -74,13 +75,14 @@ function perusrivi(pelimuoto: string, kohde: string | null | undefined) {
 
 /** Kierroksen ensimmäinen vastaus tai siirto. Saman pelimuodon toistuva kutsu samalla kierroksella ei kirjaa uudelleen,
  *  joten pelin voi kutsua tätä jokaisessa vastauksessa. */
-export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null) {
+export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null, { rinnakkain = false }: { /** Sivulla voi olla kesken monta saman pelimuodon kierrosta (Luonto 2.0:n kortit): kierros tunnistetaan myös kohteesta. */ rinnakkain?: boolean } = {}) {
   if (typeof window === "undefined") return;
   const nyt = Date.now();
-  const k = kaynnissa.get(pelimuoto);
+  const avain = rinnakkain ? rinnakkaisAvain(pelimuoto, kohde) : pelimuoto;
+  const k = kaynnissa.get(avain);
   if (k && nyt - k.t < KIERROKSEN_ENIMMAISKESTO) return;
   const id = tunnus();
-  kaynnissa.set(pelimuoto, { id, t: nyt });
+  kaynnissa.set(avain, { id, t: nyt });
   const s = seurantaKentatLukematta();
   laheta({ tapahtuma: "aloitus", kierros_id: id, ...perusrivi(pelimuoto, kohde), ...s });
 }
@@ -88,8 +90,10 @@ export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null
 /** Kierros pelattu loppuun. oikein/yhteensa valinnaisia (ei kaikissa peleissä mielekkäitä). */
 export function kirjaaValmis(pelimuoto: MitattuPelimuoto, kohde?: string | null, tulos?: { oikein?: number | null; yhteensa?: number | null; entry?: string | null; referrer_host?: string | null; landing_path?: string | null }) {
   if (typeof window === "undefined") return;
-  const k = kaynnissa.get(pelimuoto);
-  kaynnissa.delete(pelimuoto);
+  const rinnakkainen = rinnakkaisAvain(pelimuoto, kohde);
+  const avain = kaynnissa.has(rinnakkainen) ? rinnakkainen : pelimuoto;
+  const k = kaynnissa.get(avain);
+  kaynnissa.delete(avain);
   const oikein = tulos?.oikein ?? null;
   const yhteensa = tulos?.yhteensa ?? null;
   laheta({

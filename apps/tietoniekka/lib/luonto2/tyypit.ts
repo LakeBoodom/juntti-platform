@@ -1,0 +1,45 @@
+// LUONTO 2.0 — jaetut tyypit (palvelin + selain).
+import type { KausiAvain } from "./kausi";
+
+/** Monivalintakysymys visasta. `nro` = järjestysnumero visassa (1 = ensimmäinen), `id` = questions.id. */
+export type Kysymys = {
+  id: string;
+  nro: number;
+  teksti: string;
+  vaihtoehdot: string[];
+  oikea: string;
+  selitys: string | null;
+  /** Megassa: lähdevisan nimi metariville. */
+  visa?: string;
+};
+
+/** Kuvan rajaus kortissa: kuvasuhde ja object-position erikseen kapealle (< 700 px kortti) ja leveälle kortille. */
+export type Rajaus = { kapea: { suhde: string; pos: string }; levea: { suhde: string; pos: string }; sovita?: boolean };
+
+/** Kortissa pelattava visa: ensimmäinen näkyvä kysymys (`alku`) voi olla mikä tahansa visan kysymys (kausikysymys). */
+export type VisaKortti = {
+  slug: string;
+  id: string;
+  nimi: string;
+  kuva: string | null;
+  rajaus?: Rajaus;
+  maara: number;
+  alku: Kysymys;
+  /** Muiden kokoelmien nosto: kokoelman nimi ja sivu. */
+  kokoelma?: { nimi: string; href: string };
+};
+
+export type KausiNosto = { avain: KausiAvain; tunnus: string; osio: string; paa: VisaKortti | null; muut: VisaKortti[] };
+
+export type AaniLaji = {
+  tunniste: string;
+  laji: string;
+  audio: string;
+  kuva: string;
+  harhauttimet: string[];
+  fakta: string;
+};
+
+export type KuvaLaji = "linnut" | "elaimet" | "kasvit";
+
+export type KuvaKysymys = { id: string; kuva: string; oikea: string; vaihtoehdot: string[]; fakta: string | null };

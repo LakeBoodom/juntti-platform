@@ -11,7 +11,7 @@
 //     Kanoninen osoite pysyy ennallaan. Ei robots.txt-estoa — Google ei silloin näkisi noindexiä.
 //   • rungolle siirtyneiden kokoelmien vanhat parametrit → 308 osion ankkuriin (runko 19.10.2026):
 //     kulttuuri?suodata=<alakokoelma> → #osio-<alakokoelma>, jalkapallo?seura=… → #osio-valioliigan-seurat,
-//     luonto?suodata=<aihe> → #osio-<aihe>, luonto?suodata=kuvavisat|aanivisat → #pelit,
+//     luonto?suodata=<aihe> → Luonto 2.0:n osio (elaimet, metsa, vedet, tunturit, kuvat, paivan-aani),
 //     tunnetut-henkilot?suodata=<ryhmä> → #osio-henkilot-<ryhmä>; kuvavisat-parametrit pois
 // Osoite selaimessa ei muutu (paitsi runko-ohjauksissa). Seurantaparametrit (fbclid, utm_*) eivät
 // tee sivusta dynaamista — Facebook lisää fbclid:n jokaiseen jaettuun linkkiin.
@@ -20,16 +20,17 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Rungolle siirtyneiden kokoelmien vanhat parametrit → ankkuri (#osio-<osio> tai #pelit);
  *  osiot lib/kokoelmat/<slug>.ts. null = parametri ei kuulu tälle sivulle. */
 const HENKILORYHMAT = new Set(["urheilijat", "muusikot", "nayttelijat", "poliitikot", "media", "kirjailijat", "vaikuttajat"]);
-const LUONNON_OSIOT = new Set(["elaimet", "kasvit-sienet", "maastot-vedet", "ilmiot"]);
 const KULTTUURIN_OSIOT = new Set(["taide-design", "kirjallisuus-tarinat", "musiikki-nayttamo", "elamantapa-ilmiot"]);
 const RUNKO_PARAMIT: Record<string, (p: URLSearchParams) => string | null> = {
   kulttuuri: (p) => { const v = p.get("suodata"); return v && KULTTUURIN_OSIOT.has(v) ? `osio-${v}` : null; },
   jalkapallo: (p) => (p.get("seura") ? "osio-valioliigan-seurat" : p.get("suodata") ? "osio-suurseurat" : null),
   kuvavisat: () => null,
   "tunnetut-henkilot": (p) => { const v = p.get("suodata"); return v && HENKILORYHMAT.has(v) ? `osio-henkilot-${v}` : null; },
+  /* Luonto 2.0 (21.12.2026): vanhat aihesuodattimet uusiin osioihin. */
   luonto: (p) => {
     const v = p.get("suodata");
-    return v === "kuvavisat" || v === "aanivisat" ? "pelit" : v && LUONNON_OSIOT.has(v) ? `osio-${v}` : null;
+    const osio: Record<string, string> = { kuvavisat: "kuvat", aanivisat: "paivan-aani", elaimet: "elaimet", "maastot-vedet": "vedet", "kasvit-sienet": "metsa", ilmiot: "tunturit" };
+    return v ? osio[v] ?? null : null;
   },
 };
 
