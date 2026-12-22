@@ -278,6 +278,39 @@
 .tn20 .lp-lisaa-t .lp-ika { align-self: flex-start; }
 .tn20 .lp-lisaa-nimi { font-family: var(--lp-cond); font-weight: 800; font-size: 18px; line-height: 1.05; }
 
+/* ══ LASTEN VISASIVU 2.0 (22.12.2026): aloituksen ja tuloksen alla vain lasten visoja ══ */
+.tn20 .lp-lv { max-width: 1000px; margin: 0 auto; padding: 24px 16px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.tn20 .lp-lv h2 { margin: 0; font-family: var(--lp-cond); font-weight: 900; font-size: 28px; line-height: 1; text-transform: uppercase; }
+.tn20 .lp-haaste { border-radius: 20px; overflow: hidden; background: var(--lp-rivi); border: 2px solid var(--lp-raja); }
+.tn20 .lp-haaste > img { display: block; width: 100%; height: 170px; object-fit: cover; object-position: center 30%; }
+.tn20 .lp-haaste-t { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.tn20 .lp-haaste h3 { margin: 0; font-family: var(--lp-cond); font-weight: 800; font-size: 18px; line-height: 1.1; color: var(--lp-harmaa); }
+.tn20 .lp-haaste p { margin: 0; font-family: var(--lp-cond); font-weight: 800; font-size: min(26px, calc((min(100vw, 430px) - 68px) / 8.9)); line-height: 1.05; text-wrap: balance; }
+.tn20 .lp-haaste-vaihtoehdot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.tn20 .lp-haaste-vaihtoehdot a {
+  display: flex; align-items: center; min-height: 54px; padding: 6px 12px; border-radius: 14px; background: var(--lp-cream); border: 2px solid var(--lp-raja);
+  color: var(--lp-navy); font-family: var(--lp-cond); font-weight: 800; font-size: min(19px, 4.9vw); line-height: 1.05; text-decoration: none;
+}
+.tn20 .lp-haaste-vaihtoehdot[data-n="3"] { grid-template-columns: minmax(0, 1fr); }
+.tn20 .lp-lv-rivi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tn20 .lp-lv-kortti { display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--lp-rivi); border: 2px solid var(--lp-raja); color: var(--lp-navy); text-decoration: none; }
+.tn20 .lp-lv-kuva { height: 96px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.tn20 .lp-lv-kuva img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tn20 .lp-lv-t { padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tn20 .lp-lv-t .lp-ika { align-self: flex-start; font-size: min(14px, 3.6vw) !important; padding: 0 8px !important; white-space: nowrap; }
+.tn20 .lp-lv-nimi { font-family: var(--lp-cond); font-weight: 800; font-size: min(18px, 4.7vw); line-height: 1.08; }
+.tn20 .lp-lv-kaikki { min-height: 56px; text-decoration: none; }
+.tn20 .lp-lv a:focus-visible { outline: 3px solid var(--lp-kulta); outline-offset: 3px; }
+@media (min-width: 700px) {
+  .tn20 .lp-haaste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tn20 .lp-haaste > img { height: 100%; min-height: 260px; }
+  .tn20 .lp-haaste-t { padding: 22px; justify-content: center; }
+  .tn20 .lp-lv-rivi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tn20 .lp-lv-rivi[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tn20 .lp-lv-kuva { height: 140px; }
+  .tn20 .lp-lv-kaikki { align-self: flex-start; padding: 6px 24px; }
+}
+
 /* Matala näyttö (2e): kaistale 196, rivit 76, napit 60; kupla hiljaisen juontajan päällä */
 @media (max-height: 700px) {
   .tn20 .lp-yla { padding: 12px 14px 0; gap: 8px; }
@@ -674,3 +707,18 @@ body:has(.lp) vercel-live-feedback { display: none !important; }
 
 /* Haastetun polku (Heikki 18.12.2026): "Kaverisi sai 8/10" isompien aloituksessa ennen kuvausta. Navy kermalla ≈ 16:1. */
 .tn20 .lp-i-intro p.lp-i-kaveri { font-family: var(--lp-cond); font-weight: 800; font-size: 26px; line-height: 1.1; color: var(--lp-navy); }
+
+/* Isompien aloitus = pelinäkymä, jossa 1. kysymys on heti vastattavana (22.12.2026). */
+.tn20 .lp[data-alku] .lp-kehys, .tn20 .lp[data-ika="8-12"][data-vaihe="peli"][data-alku] .lp-kehys { min-height: 0; }
+.tn20 .lp-i-nimi { margin: 12px 18px 0; font-family: var(--lp-cond); font-weight: 900; font-size: min(34px, calc((min(100vw, 430px) - 36px) / 8)); line-height: .95; text-transform: uppercase; text-wrap: balance; }
+.tn20 .lp-i-kaveri--alku { margin: 8px 18px 0; }
+.tn20 .lp-i-kuvaus { max-width: 968px; margin: 0 auto; padding: 0 18px; font-size: 16px; line-height: 1.45; font-weight: 600; }
+.tn20 .lp[data-alku] .lp-i-ala { padding-bottom: 18px; }
+@media (max-width: 899.98px) { .tn20 .lp[data-alku] .lp-i-kuva { aspect-ratio: auto; height: clamp(84px, calc(100svh - 560px), 200px); margin-top: 10px; } }
+@media (max-height: 700px) { .tn20 .lp-i-nimi { font-size: min(28px, calc((min(100vw, 430px) - 36px) / 9.6)); margin-top: 8px; } }
+@media (min-width: 900px) and (min-height: 701px) {
+  .tn20 .lp-i-nimi { margin: 24px 64px 0; font-size: 44px; }
+  .tn20 .lp-i-kaveri--alku { margin: 10px 64px 0; }
+  .tn20 .lp[data-ika="8-12"][data-vaihe="peli"][data-alku] .lp-kehys { height: auto; }
+  .tn20 .lp[data-alku] .lp-i-kuva { min-height: 440px; }
+}

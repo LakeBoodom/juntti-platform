@@ -126,7 +126,15 @@ export async function haeLastenVisa(opts: { slug?: string | null; quizId?: strin
   };
 }
 
-/** Tulosruudun "Lisää lasten visoja": vain toisia lasten visoja (brief §7), saman ikäryhmän ensin. */
+/** Lasten visasivu 2.0 (Heikki 22.12.2026): 30 päivän pelatuimmat. Muut lasten visat pitävät entisen sivun vertailuna,
+ *  kunnes luvut on katsottu (29.12.). */
+export const LAPSET2 = new Set([
+  "joulupukin-visa-lapsille", "joulun-tietovisa-lapsille", "talven-elaimet-lapsille", "maailman-elaimet-lapsille", "suomi-tietovisa-lapsille",
+  "joulun-kuvavisa-pienille", "joulupukki-ja-tontut-pienille",
+]);
+
+/** Lisää lasten visoja (aloituksen alla ja tulosruudussa): vain toisia lasten visoja (brief §7). Järjestys: sama
+ *  ikäryhmä ensin (LAPSET2: niistä sama aihe ensin), uusin ensin. */
 export async function haeMuutLastenVisat(nykyinen: LastenVisa, maara = 6): Promise<LastenKortti[]> {
   const sb = getSupabase();
   if (!sb) return [];
@@ -139,12 +147,25 @@ export async function haeMuutLastenVisat(nykyinen: LastenVisa, maara = 6): Promi
     .limit(30);
   if (!esikatselu()) q = q.eq("status", "published");
   const { data } = await q;
-  const kortit = ((data ?? []) as Array<{ slug: string; title: string; display_title: string | null; target_age: string; lasten_aihe: string | null; image_url: string | null }>)
+  const sija = (k: LastenKortti) => (k.ika === nykyinen.ika ? 0 : 2) + (LAPSET2.has(nykyinen.slug) && nykyinen.aihe && k.aihe === nykyinen.aihe ? 0 : 1);
+  return ((data ?? []) as Array<{ slug: string; title: string; display_title: string | null; target_age: string; lasten_aihe: string | null; image_url: string | null }>)
     .filter((r) => onIka(r.target_age))
-    .map((r) => ({ slug: r.slug, otsikko: r.display_title ?? r.title, ika: r.target_age as LastenIka, aihe: r.lasten_aihe, kuva: r.image_url }));
-  const sama = kortit.filter((k) => k.ika === nykyinen.ika);
-  const muut = kortit.filter((k) => k.ika !== nykyinen.ika);
-  return [...sama, ...muut].slice(0, maara);
+    .map((r): LastenKortti => ({ slug: r.slug, otsikko: r.display_title ?? r.title, ika: r.target_age as LastenIka, aihe: r.lasten_aihe, kuva: r.image_url }))
+    .sort((a, b) => sija(a) - sija(b))
+    .slice(0, maara);
+}
+
+/** Seuraava visa vastattavana korttina (isommat, 22.12.2026): 1. kysymys ilman tietoa oikeasta vastauksesta. */
+export type LastenHaastekortti = LastenKortti & { id: string; kysymys: string; kysymyskuva: string | null; kuvaKohdistus: string | null; vaihtoehdot: string[] };
+export async function haeLastenHaasteet(muut: LastenKortti[]): Promise<LastenHaastekortti[]> {
+  const ehdokkaat = muut.filter((m) => m.ika === "8-12").slice(0, 4);
+  const visat = await Promise.all(ehdokkaat.map((m) => haeLastenVisa({ slug: m.slug }).catch(() => null)));
+  return visat.flatMap((v, i) => {
+    const k = v?.kysymykset[0];
+    /* Äänikysymystä ei voi kuunnella kortissa. */
+    if (!v || !k || k.elainaani || k.vastaukset.length < 2) return [];
+    return [{ ...ehdokkaat[i], id: v.id, kysymys: k.teksti, kysymyskuva: k.kuva, kuvaKohdistus: k.kuvaKohdistus, vaihtoehdot: k.vastaukset.map((x) => x.teksti) }];
+  });
 }
 
 /* ── /lapset-sivu, etusivun kaista ja Juhlat-levy (vaihe 5) ── */

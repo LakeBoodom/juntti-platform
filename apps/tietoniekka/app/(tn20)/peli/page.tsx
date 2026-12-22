@@ -40,7 +40,7 @@ import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import GameClient, { type GameQuiz } from "./GameClient";
 import LastenPeli from "./lapset/LastenPeli";
-import { LAPSET_SIVU, haeLastenVisa, haeMuutLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
+import { LAPSET2, LAPSET_SIVU, haeLastenHaasteet, haeLastenVisa, haeMuutLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
 import { lastenJakonimi } from "@/lib/lapset/jako";
 import "../lapset.css";
 import { heroFokus, heroMode } from "@/lib/herotila";
@@ -710,7 +710,12 @@ export default async function Peli20({
        Pienten visassa ei ole pisteitä, joten heille ei haastetta. */
     const jt = jaettuTulos(params.tulos);
     const lastenHaaste = lasten.ika === "8-12" && jt && jt.kaikki === lasten.kysymykset.length ? { oikein: jt.n, kysymyksia: jt.kaikki } : null;
-    return <LastenPeli visa={lasten} muut={muut} paketti={paketti} haaste={lastenHaaste} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
+    /* Lasten visasivu 2.0 (22.12.2026): isommilla 1. kysymys heti, alla vain lasten visoja. ?valinta=1–4 = vastaus annettiin
+       jo toisen lasten visan kortissa. */
+    const uusi = LAPSET2.has(lasten.slug);
+    const haasteet = uusi && lasten.ika === "8-12" ? await haeLastenHaasteet(muut) : [];
+    const valinta = typeof params.valinta === "string" && /^[1-4]$/.test(params.valinta) ? Number(params.valinta) - 1 : null;
+    return <LastenPeli visa={lasten} muut={muut} uusi={uusi} haasteet={haasteet} kaikki={lapsetNakyvissa() ? LAPSET_SIVU : null} alkuValinta={lasten.ika === "8-12" ? valinta : null} paketti={paketti} haaste={lastenHaaste} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
   }
 
   const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";

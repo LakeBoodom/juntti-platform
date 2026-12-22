@@ -21,9 +21,11 @@
 // Väärä vastaus: ei punaista eikä rastia (koskee vain lasten visoja). Valittu himmenee katkoviivaksi,
 // oikea korostuu kultaisena ⭐:llä.
 import { lisaaPelirivi } from "@/lib/seuranta";
+import LisaaVisoja from "./LisaaVisoja";
+import { pieniKuva } from "@/lib/pienetKuvat";
 import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { LastenKortti, LastenKysymys, LastenVisa } from "@/lib/lapset/data";
+import type { LastenHaastekortti, LastenKortti, LastenKysymys, LastenVisa } from "@/lib/lapset/data";
 import { arvoKlippi, valijuontoUrl, VALIJUONNOT, type Juontaja } from "@/lib/lapset/valijuonnot";
 import { IKA_MERKKI, JUONTAJA_ABL, JUONTAJA_NIMI, LASTEN_AIHEET, juontajaKuvat, type Tunnelma } from "@/lib/lapset/juontajat";
 import { getSupabase } from "@/lib/supabase";
@@ -63,8 +65,16 @@ function sessionId(): string {
   }
 }
 
-export default function LastenPeli({ visa, muut, takaisin, paketti = null, haaste = null }: {
+export default function LastenPeli({ visa, muut, takaisin, paketti = null, haaste = null, uusi = false, haasteet = [], kaikki = null, alkuValinta = null }: {
   visa: LastenVisa; muut: LastenKortti[]; takaisin: string;
+  /** Lasten visasivu 2.0 (lib/lapset/data.ts LAPSET2). */
+  uusi?: boolean;
+  /** Seuraava visa vastattavana korttina (isommat). */
+  haasteet?: LastenHaastekortti[];
+  /** Lasten visojen sivu, kun se on näkyvissä. */
+  kaikki?: string | null;
+  /** Vastaus 1. kysymykseen annettiin jo toisen visan kortissa. */
+  alkuValinta?: number | null;
   /** Haastetun polku (isommat): jaettu tulos ?tulos=8-10 samalla kysymysmäärällä → "Kaverisi sai 8/10" aloituksessa. */
   haaste?: { oikein: number; kysymyksia: number } | null;
   /** Tulosnäkymän tekstilinkki visapakettiin (lasten jouluvisat → /visapaketti/joulu/lapset, 1.11.2026). */
@@ -266,7 +276,8 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
 
   const vastaa = (i: number) => {
     if (!k || vastattu) return;
-    kirjaaAloitus("tietovisa", null);
+    kirjaaAloitus("tietovisa", visa.id);
+    if (vaihe === "intro") { setVaihe("peli"); window.scrollTo({ top: 0 }); }
     const ok = k.vastaukset[i]?.oikein ?? false;
     setValittu(i);
     if (ok) setOikeita((n) => n + 1);
@@ -285,6 +296,15 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
     if (tiesitkoAjastin.current) window.clearTimeout(tiesitkoAjastin.current);
     tiesitkoAjastin.current = window.setTimeout(() => setTiesitko(true), TIESITKO_VIIVE);
   };
+
+  /* Kortista tultaessa ääni ei saa vielä soida (ei napautusta tällä sivulla): kupla ja palaute näkyvät, ääni alkaa Seuraavasta. */
+  const alkuVastattu = useRef(false);
+  useEffect(() => {
+    if (alkuValinta == null || alkuVastattu.current || pienet || alkuValinta >= (kysymykset[0]?.vastaukset.length ?? 0)) return;
+    alkuVastattu.current = true;
+    vastaa(alkuValinta);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const tallennaPeli = async (oikein: number) => {
     if (tallennettu.current || !visa.julkaistu) return; // luonnoksia (esikatselu) ei tilastoida
@@ -456,7 +476,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
   };
 
   /* ── Intro, isommat (2b): hero kuten aikuisilla, ei juontajaparia ── */
-  if (vaihe === "intro" && !pienet) {
+  if (vaihe === "intro" && !pienet && !uusi) {
     return (
       <main className="lp" data-ika={visa.ika} data-aksentti={luontoAksentti ? "luonto" : undefined} data-vaihe="intro">
         <div className="lp-kehys">
@@ -490,16 +510,21 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
     );
   }
 
-  /* ── Intro (2a) ── */
-  if (vaihe === "intro") {
+  const lisaa = uusi && <LisaaVisoja muut={muut} haasteet={haasteet} kaikki={kaikki} />;
+
+  /* ── Intro (2a), pienet. Aloitusnappi pysyy: puhelin sallii äänen vasta napautuksesta, ja pienet kuuntelevat kysymyksen. ── */
+  if (vaihe === "intro" && pienet) {
     return (
       <main className="lp" data-ika={visa.ika} data-aksentti={luontoAksentti ? "luonto" : undefined} data-vaihe="intro">
         <div className="lp-kehys">
           {ylapalkki}
           <div className="lp-intro-kuva">
             {visa.kuva && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={visa.kuva} alt="" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
+              <picture>
+                <source media="(max-width: 899px)" srcSet={pieniKuva(visa.kuva)} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={visa.kuva} alt="" fetchPriority="high" style={visa.kuvaKohdistus ? { objectPosition: visa.kuvaKohdistus } : undefined} />
+              </picture>
             )}
           </div>
           <div className="lp-intro-teksti">
@@ -516,6 +541,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
             { kupla: false },
           )}
         </div>
+        {lisaa}
       </main>
     );
   }
@@ -562,7 +588,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
               {paketti.teksti}{"\u00a0"}<span aria-hidden="true">→</span>
             </a>
           )}
-          {muut.length > 0 && (
+          {!uusi && muut.length > 0 && (
             <nav className="lp-lisaa" aria-label="Pelataanko vielä?">
               <h2>Pelataanko vielä?</h2>
               <div className="lp-lisaa-rivi">
@@ -584,6 +610,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
             </nav>
           )}
         </div>
+        {lisaa}
       </main>
     );
   }
@@ -595,10 +622,15 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
   if (!pienet) {
     const oikeaI = k.vastaukset.findIndex((v) => v.oikein);
     const lukee = puhe?.laji === "kysymys";
+    /* Aloitus (22.12.2026): 1. kysymys heti vastattavana. Sama näkymä kuin pelissä, lisäksi visan nimi ja alla lisää visoja. */
+    const alku = vaihe === "intro";
+    const Kysymys = alku ? "h2" : "h1";
     return (
-      <main className="lp" data-ika={visa.ika} data-aksentti={luontoAksentti ? "luonto" : undefined} data-vaihe="peli" data-vastattu={vastattu || undefined}>
+      <main className="lp" data-ika={visa.ika} data-aksentti={luontoAksentti ? "luonto" : undefined} data-vaihe="peli" data-alku={alku || undefined} data-vastattu={vastattu || undefined}>
         <div className="lp-kehys">
           {ylapalkki}
+          {alku && <h1 className="lp-i-nimi">{visa.otsikko}</h1>}
+          {alku && haaste && <p className="lp-i-kaveri lp-i-kaveri--alku">Kaverisi sai {haaste.oikein}/{haaste.kysymyksia}</p>}
           <div className="lp-i-edistys" style={{ gridTemplateColumns: `repeat(${N}, minmax(0, 1fr))` }} role="progressbar" aria-label="Edistyminen" aria-valuemin={1} aria-valuemax={N} aria-valuenow={qi + 1}>
             {tulokset.map((t, i) => (
               <span key={i} data-tila={i === qi && !vastattu ? "nyt" : t === true ? "oikein" : t === false ? "ohi" : undefined} />
@@ -607,16 +639,19 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
           <div className="lp-i-runko">
             {k.kuva && (
               <div className="lp-i-kuva">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={k.kuva} alt="" style={k.kuvaKohdistus ? { objectPosition: k.kuvaKohdistus } : undefined} />
+                <picture>
+                  <source media="(max-width: 899px)" srcSet={pieniKuva(k.kuva)} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={k.kuva} alt="" fetchPriority={qi === 0 ? "high" : undefined} style={k.kuvaKohdistus ? { objectPosition: k.kuvaKohdistus } : undefined} />
+                </picture>
               </div>
             )}
             <div className="lp-i-oikea">
               <div className="lp-i-kysymysrivi">
-                <h1 className="lp-i-kysymys">{k.teksti}</h1>
+                <Kysymys className="lp-i-kysymys">{k.teksti}</Kysymys>
                 {!vastattu && (
-                  <button type="button" className="lp-i-kuuntele" data-lukee={lukee || undefined} onClick={kuunteleUudelleen} aria-label={lukee ? "Lopeta lukeminen" : "Kuuntele kysymys uudelleen"}>
-                    {lukee ? <Palkit pieni /> : <span aria-hidden="true">🔁</span>}
+                  <button type="button" className="lp-i-kuuntele" data-lukee={lukee || undefined} onClick={kuunteleUudelleen} aria-label={lukee ? "Lopeta lukeminen" : alku ? "Kuuntele kysymys" : "Kuuntele kysymys uudelleen"}>
+                    {lukee ? <Palkit pieni /> : <span aria-hidden="true">{alku ? "▶" : "🔁"}</span>}
                   </button>
                 )}
               </div>
@@ -705,6 +740,12 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
             </div>
           </div>
         </div>
+        {alku && (
+          <>
+            {visa.kuvaus && <p className="lp-i-kuvaus">{visa.kuvaus}</p>}
+            {lisaa}
+          </>
+        )}
       </main>
     );
   }

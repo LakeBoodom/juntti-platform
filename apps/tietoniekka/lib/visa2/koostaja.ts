@@ -38,6 +38,38 @@ const AIHEET: Record<string, Aihe> = {
   tv: { kumpi: "nostalgia", kumpiAiheet: ["tv_start_year", "film_year"], linkki: TUPLA_TV, toiset: [SARJAT, "kaksi-totta", TAPAHTUMAT] },
 };
 
+const tupla = (nimi: string, slug: string, ikoni: string): Visa2["linkki"] =>
+  ({ tunnus: "Tupla tai kuitti", nimi, href: `/peli/tupla-tai-kuitti/${slug}`, kuva: `/20/tupla/ikoni-${ikoni}.webp`, cta: "Pelaa", ikoni: true });
+const TUPLA_LIIGA = tupla("SM-liiga", "sm-liiga", "kiekko"), TUPLA_HISTORIA = tupla("Historia", "historia", "kolikko");
+const OLYMPIA = ["oly_golds", "oly_medals", "oly_games", "wch_golds", "wch_medals"];
+const jarjesta = (pakka: string, kysymys: string): Visa2["toinen"] => ({ jarjesta: pakka, kysymys });
+
+/** 30 päivän pelatuimmat visat muista kokoelmista (Heikki 22.12.2026). Kokoelmien muut visat pitävät tavallisen visasivun:
+ *  ne ovat vertailuryhmä, kunnes luvut on katsottu (29.12.). `lahi` käsin, kun kokoelman tagit eivät kerro läheisyyttä. */
+type Oma = Aihe & { lahi?: string[] };
+const LUONTO: Oma = { kumpi: "luonto", linkki: tupla("Luonto", "luonto", "kapy"), toiset: [jarjesta("jarvet-pinta-ala", "Laita järvet suurimmasta pienimpään"), "kaksi-totta"] };
+const KAUPUNGIT: Oma = { kumpi: "suomi", linkki: tupla("Suomen kaupungit", "suomen-kaupungit", "kaupunki"), toiset: [jarjesta("kaupungit-asukasluku", "Laita kaupungit suurimmasta pienimpään")] };
+const HISTORIA: Oma = { kumpi: "suomen-historia", linkki: TUPLA_HISTORIA, toiset: [TAPAHTUMAT] };
+const URHEILU: Oma = { kumpi: "urheilu", kumpiAiheet: OLYMPIA, linkki: TUPLA_LIIGA, toiset: ["kaksi-totta"] };
+const MUUSIKKO: Oma = { ...AIHEET.musiikki, toiset: [TAPAHTUMAT] };
+const YKSITTAISET: Record<string, Oma> = {
+  "jalkapallon-mm-kisat-2026": { ...URHEILU, lahi: ["mm-finaalit-jalkapallo", "espanja-la-roja-jalkapallomaajoukkue", "brasilian-maajoukkue-jalkapallo", "suomalaiset-valioliigassa-sisu-visa"],
+    linkki: { tunnus: "Megavisa", nimi: "Valioliiga", href: "/peli?mega=valioliiga-megavisa", kuva: "/20/tupla/ikoni-pallo.webp", cta: "Pelaa", ikoni: true } },
+  "karpat-tietovisa-legendat": { kumpi: "liiga", linkki: TUPLA_LIIGA, toiset: ["kaksi-totta"] },
+  "ampumahiihdon-legendat-visa": URHEILU,
+  "salibandyn-tahdet-ja-legendat": URHEILU,
+  "formula-1-tiedatko-f1n-perusteet": { kumpi: "urheilu", kumpiAiheet: ["f1_titles", "f1_wins", "f1_poles"], toiset: ["kaksi-totta"],
+    lahi: ["formula1-suomalaiset", "rallin-mm-sarja-historia-huippuhetket-visa", "suomen-mm-ralli-jyvaskyla"], linkki: VISASIVU2["rallin-mm-sarja-historia-huippuhetket-visa"].linkki },
+  "suomen-suot-visa": LUONTO, "suomen-suurpedot-visa-tunnetko-huippupedot": LUONTO, "suomen-kalat-visa": LUONTO,
+  "helsinki-stadin-kovat-pahkinat": KAUPUNGIT, "espoo-viiden-keskustan-kaupunki": KAUPUNGIT, "oulu-tervan-tuoksua-merikosken-kohinaa": KAUPUNGIT, "kouvola-visa-raiteiden-risteyksessa": KAUPUNGIT,
+  "kekkosen-suomi-kylma-sota-idansuhteet": HISTORIA, "suomen-presidentit-visa": { ...HISTORIA, lahi: ["mannerheim-visa", "kekkosen-suomi-kylma-sota-idansuhteet", "talvisota-visa", "lapin-sota-aseveljet-vastakkain"] },
+  "suomalaiset-mainosklassikot": { kumpi: "nostalgia", kumpiAiheet: ["tv_start_year", "film_year"], linkki: TUPLA_TV, toiset: [SARJAT], lahi: ["tv-visailujen-kulta-aika", "suomi-1980-luvulla", "90-luvun-suomi-arki-ja-ilmiot", "pikku-kakkonen-ja-lapsuuden-tv"] },
+  "juice-leskinen-riimien-virtuoosi": { ...MUUSIKKO, lahi: ["suomirock-80-luvulla", "eppu-normaali-tietovisa", "popeda-visa-manserock", "ismo-alanko-suomirockin-uudistaja"] },
+  "isac-elliot-teini-idolista-poptahdeksi": { ...MUUSIKKO, lahi: ["robin-visa-frontside-ollie", "cheek-visa-valot-sammuu", "sanni-visa-prinsessoja-astronautteja", "jenni-vartiainen-visa-hittien-takana"] },
+  "elvis-presley-rekankuljettajasta-rock-and-rollin-kuninkaaksi": { ...MUUSIKKO, lahi: ["abba-tietovisa", "paul-mccartney-legenda-tunnetuksi", "olavi-virta-tangon-kuningas", "bob-marley-reggaen-legenda"] },
+  "antti-niemi-stanley-cupin-suomalainen": { kumpi: "suomikiekon-legendat", linkki: TUPLA_LIIGA, toiset: ["kaksi-totta"], lahi: ["suomalaiset-nhl-ennatykset", "teemu-selanne-suomalainen-salama", "suomalaiset-nhl-kuriositeetit", "aleksander-barkov-nhl-suomalainen"] },
+};
+
 const KUVAPELIT: Visa2["kuvapeli"][] = [
   { laji: "elaimet", muoto: "lahelta" }, { laji: "linnut", muoto: "tunnista" }, { laji: "liput", muoto: "tunnista" },
   { laji: "elaimet", muoto: "sprintti" }, { laji: "kasvit", muoto: "tunnista" },
@@ -90,7 +122,7 @@ function laheisyys(v: KoostajanVisa, k: Kortti): number {
   const omat = (v.section_tags ?? []).filter((t) => t !== "nostalgia"), sen = (k.section_tags ?? []).filter((t) => t !== "nostalgia");
   let p = 0;
   if (omat.some((t) => sen.includes(t))) p += 4;
-  else if (omat.some((t) => t.startsWith("euroviisut-") && sen.some((s) => perhe(s) === perhe(t)))) p += 3;
+  else if (omat.some((t) => /^(euroviisut|kaupungit)-/.test(t) && sen.some((s) => perhe(s) === perhe(t)))) p += 3;
   if ((v.section_tags ?? []).includes("nostalgia") && (k.section_tags ?? []).includes("nostalgia")) p += omat.length ? 1 : 4;
   if (v.subcollection && v.subcollection === k.subcollection) p += 1;
   if (v.kausi && v.kausi !== "ympari_vuoden" && v.kausi === k.kausi) p += 2;
@@ -142,11 +174,12 @@ async function valitse(v: KoostajanVisa): Promise<Visa2 | null> {
     };
   }
 
-  const aihe = v.collection === "musiikki" && (v.section_tags ?? []).some((t) => t.startsWith("euroviisut-") && t !== "euroviisut-artistit")
-    ? AIHEET.euroviisut : Object.hasOwn(AIHEET, v.collection ?? "") ? AIHEET[v.collection!] : null;
+  const oma: Oma | null = Object.hasOwn(YKSITTAISET, v.slug) ? YKSITTAISET[v.slug] : null;
+  const aihe = oma ?? (v.collection === "musiikki" && (v.section_tags ?? []).some((t) => t.startsWith("euroviisut-") && t !== "euroviisut-artistit")
+    ? AIHEET.euroviisut : Object.hasOwn(AIHEET, v.collection ?? "") ? AIHEET[v.collection!] : null);
   if (!aihe) return null;
   return {
-    lahi: await lahivisat(v, viikko), kumpi: aihe.kumpi, kumpiAiheet: aihe.kumpiAiheet, linkki: aihe.linkki, toinen: vuoro(aihe.toiset, "toinen"), kuvapeli, yllatys,
+    lahi: oma?.lahi ?? await lahivisat(v, viikko), kumpi: aihe.kumpi, kumpiAiheet: aihe.kumpiAiheet, linkki: aihe.linkki, toinen: vuoro(aihe.toiset, "toinen"), kuvapeli, yllatys,
     kuva: v.collection === "musiikki" ? artistikuva(v.slug) : undefined,
   };
 }

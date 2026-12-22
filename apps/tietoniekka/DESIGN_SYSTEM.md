@@ -390,6 +390,11 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
   tai viikoittain sivukohtaisesti. Käsin tehty asetus (`lib/visa2/pilotti.ts`) voittaa. Uusi kokoelma = avain `AIHEET`-tauluun.
 - **Joulukausi:** joulun pelit ja uudenvuoden visa nostona; 27.12. uusivuosi ja 2.1. loppiainen ensimmäisenä; kauden jälkeen tavallinen visasivu.
 - **Kuvat:** sumennetun jatkeen sijaan kokoelmakortin rajaus; kasvojen kohta `KUVAN_Y`. Aloituskuva ei saa paljastaa 1. kysymyksen vastausta (Lucia).
+- **Laajennus (22.12.2026):** 30 päivän pelatuimmista 19 aikuisten visaa taulussa `YKSITTAISET` (koostaja.ts). Samojen kokoelmien muut visat
+  pitävät tavallisen sivun vertailuryhmänä. Henkilövisoissa aloitus on henkilösivulla, joten uusi alaosa näkyy vain tulosnäkymässä.
+- **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;
+  ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
+  Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).
 
 ## Luonto 2.0 (tuotannossa 22.12.2026, paketti luonto-2.0-1.3, proto 1.2)
 

@@ -13,10 +13,10 @@ type Kuvasarja = { duo: Record<Tunnelma, string>; avatar: Record<Juontaja, strin
 const PERUS: Kuvasarja = {
   duo: {
     miettii: "/juontajat/molemmat-miettivat.webp",
-    innoissaan: "/juontajat/molemmat-innostuneet.webp",
+    innoissaan: "/juontajat/molemmat-innostuneet-800.webp",
     onnittelee: "/juontajat/molemmat-onnittelevat.webp",
   },
-  avatar: { laura: "/juontajat/laura-neutraali.webp", mikko: "/juontajat/mikko-innostunut.webp" },
+  avatar: { laura: "/juontajat/laura-neutraali-avatar.webp", mikko: "/juontajat/mikko-innostunut-avatar.webp" },
 };
 
 /** Aihekohtaiset kuvasarjat (esim. joulu: tonttulakit). Puuttuva aihe → perussarja. */

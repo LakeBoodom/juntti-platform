@@ -17,6 +17,7 @@ const PIENET = new Set<string>([
   "/20/lapset/hero-v7.webp",
   "/20/lapset/hero-v8.webp",
   "/20/lapset/hero-v9.webp",
+  "/20/lapset/hero-v10.webp",
   "/20/lapset/hero-v11.webp",
   "/20/lapset/hero-v12.webp",
   "/20/lapset/hero-v13.webp",
@@ -25,7 +26,13 @@ const PIENET = new Set<string>([
   "/20/lapset/nosto-lasten-jouluvisat.webp",
   "/20/lapset/tulossa-lasten-kirjat.webp",
   "/20/lapset/tulossa-maailman-elaimet.webp",
+  "/20/lapset/v3-k01.webp",
+  "/20/lapset/v4-k01.webp",
   "/20/lapset/v5-k04-riekko.webp",
+  "/20/lapset/v7-k01.webp",
+  "/20/lapset/v9-k01.webp",
+  "/20/lapset/v10-k01-varikynat.webp",
+  "/20/lapset/v12-k01-savanni.webp",
 ]);
 
 export const pieniKuva = (src: string): string => (PIENET.has(src) ? src.replace(/^\/20\//, "/20/pienet/") : src);
