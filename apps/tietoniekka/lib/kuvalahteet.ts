@@ -29,7 +29,7 @@ export type Kuvalahde = {
   /** Visan slug = kuvatiedoston nimi kansiossa public/20/<kokoelma>/ */
   slug: string;
   /** Kokoelma, jonka kansiossa kuva on. */
-  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka" | "kesa" | "nostalgia" | "alypelit";
+  kokoelma: "musiikki" | "kaupungit" | "jaakiekko" | "vaalit" | "historia" | "maantieto" | "luonto" | "ikajarjestys" | "henkilot" | "kulttuuri" | "urheilulajit" | "etusivu" | "jalkapallo" | "urheilu" | "elokuvat" | "aikamatka" | "kesa" | "nostalgia" | "alypelit" | "tv";
   /** Mitä kuvassa on — näytetään lähdesivulla. */
   kuvaus: string;
   /** Tiedoston nimi Wikimedia Commonsissa (ilman File:-etuliitettä). */
@@ -566,6 +566,9 @@ export const KUVALAHTEET: Kuvalahde[] = [
   { slug: "jarjesta-nostalgia-tv-sarjat", kokoelma: "nostalgia", kuvaus: "Punainen ASA-matkatelevisio 1970-luvulta (Järjestä: Kotimaiset tv-sarjat)", tiedosto: "Punainen ASA-matkatelevisio 1970-luvulta (Finna)", tekija: "Susanna Terho / Keski-Suomen museo", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1971", muokkaus: "merkki häivytetty, tausta jatkettu", lahdeUrl: "https://www.finna.fi/Record/ksm.162425766048000" },
   { slug: "jarjesta-nostalgia-80-ja-90-luvun-suomi", kokoelma: "nostalgia", kuvaus: "Pieni lapsi katsoo televisiota olohuoneessa 1988 (Järjestä: 80- ja 90-luvun Suomi)", tiedosto: "Pieni lapsi katsoo televisiota olohuoneessa 1988 (Finna)", tekija: "Ossi Raimi / Helsingin kaupunginmuseo", lisenssi: "CC BY 4.0", lisenssiUrl: CC("by/4.0"), vuosi: "1988", lahdeUrl: "https://www.finna.fi/Record/hkm.edb0aa98-90bf-45eb-b6d8-18b7194f7808" },
 ];
+
+/* Sorjonen (22.12.2026): tapahtumakaupunki yöllä, ei sarjan kuvaa. */
+KUVALAHTEET.push({ slug: "sorjonen-visa-kotimainen-rikossarja", kokoelma: "tv", kuvaus: "Valaistu vesitorni yöllä Lappeenrannassa", tiedosto: "Lappeenranta vesitorni.jpg", tekija: "Nokkatölkki", lisenssi: "CC BY-SA 4.0", lisenssiUrl: CC("by-sa/4.0") });
 
 /* Valioliigan seuravisojen pelinäkymän herot (public/20/urheilu/<visan slug>.webp, 14.11.2026) ovat samoja
    valokuvia kuin seurakortit (public/20/jalkapallo/<seura-id>.webp) → rivit johdetaan jalkapallon riveistä,

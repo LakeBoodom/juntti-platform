@@ -9,6 +9,7 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { haeVisa, visaKortti } from "@/lib/luonto2/data";
 import { rajausKuvalle } from "@/lib/luonto2/rajaukset";
 import type { VisaKortti } from "@/lib/luonto2/tyypit";
+import type { Nosto } from "./pilotti";
 import { nostoKysymys } from "@/lib/kumpi/sivu";
 import { mikaTahansaTeema } from "@/lib/kumpi/teemat";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
@@ -62,15 +63,28 @@ export async function jouluKortit(iso: string): Promise<{ kumpi: PelimuotoKortti
   return { kumpi: etsi("kumpi"), kaksiTotta: etsi("kaksi-totta") };
 }
 
+/** Yllätysnostot: Tiesitkö?-kysymys koukun omalla kuvalla. */
+export async function nostokortit(nostot: Nosto[]): Promise<VisaKortti[]> {
+  return (await Promise.all(nostot.map(async (n) => {
+    const [k] = await visakortit([n.slug], true, n.nro);
+    if (!k || !n.kuva) return k ?? null;
+    const r = rajausKuvalle(n.kuva);
+    const pos = n.kuvaPos;
+    return { ...k, kuva: n.kuva, rajaus: pos ? { ...r, kapea: { ...r.kapea, pos }, levea: { ...r.levea, pos } } : r };
+  }))).flatMap((k) => k ?? []);
+}
+
 /** Visat kortteina. Kuvaksi vain visan oma kuva (kokoelman yleiskuva ei kerro visasta). */
-export async function visakortit(slugit: string[], kokoelma = false): Promise<VisaKortti[]> {
+export async function visakortit(slugit: string[], kokoelma = false, nro = 1): Promise<VisaKortti[]> {
   const [visat, juhlat] = await Promise.all([Promise.all(slugit.map((s) => haeVisa(s))), juhlakuvat()]);
   return visat.flatMap((v) => {
-    const k = v ? visaKortti(v) : null;
+    const k = v ? visaKortti(v, nro) : null;
     if (!v || !k) return [];
     /* Juhlat: visan kuva on juhlan kuva (lib/juhlat.ts), ei kokoelman korttikuvakartassa. */
     const juhla = v.kokoelma === "juhlat" ? juhlat.get(v.slug) : undefined;
-    const { kuva, kuvaPos } = juhla ? { kuva: juhla, kuvaPos: undefined } : visanKorttikuva({ slug: v.slug });
+    const { kuva, kuvaPos } = juhla ? { kuva: juhla, kuvaPos: undefined }
+      /* Vaalivisojen kuvat ovat vain visan omassa kansiossa (ei korttikuvakarttaa). */
+      : visanKorttikuva({ slug: v.slug, hero_image: v.kokoelma === "vaalit" ? `/20/vaalit/visat/${v.slug}.webp` : null });
     const r = kuva ? rajausKuvalle(kuva) : undefined;
     const rajaus = r && kuvaPos ? { ...r, kapea: { ...r.kapea, pos: kuvaPos }, levea: { ...r.levea, pos: kuvaPos } } : r;
     return [{ ...k, kuva, rajaus, ...(kokoelma ? { kokoelma: { nimi: v.koti.label, href: v.koti.hub } } : {}) }];

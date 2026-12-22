@@ -3,6 +3,8 @@
 // (pilotin kolme visaa); muiden visojen sisällön valitsee koostaja.ts. Käsin tehty asetus voittaa automaation.
 import type { KuvaLaji } from "@/lib/luonto2/tyypit";
 
+export type Nosto = { slug: string; savy: string; nro?: number; kuva?: string; kuvaPos?: string };
+
 export type Visa2 = {
   /** Saman aiheen visat paremmuusjärjestyksessä: ensimmäinen, jota pelaaja ei ole pelannut eikä tulosnäkymä jo ehdota. */
   lahi: string[];
@@ -19,10 +21,10 @@ export type Visa2 = {
   /** Aloituskuvan pystykohta 0–1, jos kuvan oma kohdepiste leikkaa kasvot matalassa kuvakaistassa. */
   kuvaY?: number;
   /** Toinen pelimuoto: Järjestä-pakka tai Kaksi totta, yksi tarua. */
-  toinen: { jarjesta: string; kysymys: string } | "kaksi-totta";
+  toinen: { jarjesta: string; kysymys: string } | "kaksi-totta" | "kaksi-totta-euroviisut";
   kuvapeli: { laji: KuvaLaji; muoto: "tunnista" | "lahelta" | "sprintti" };
-  /** Toisen kokoelman visat, joiden ensimmäiseen kysymykseen kuka tahansa voi vastata. */
-  yllatys: Array<{ slug: string; savy: string }>;
+  /** Toisen kokoelman nosto: etusivun Tiesitkö?-kysymys kuvineen (`nro` = kysymyksen järjestysnumero visassa) tai visan 1. kysymys. */
+  yllatys: Nosto[];
 };
 
 export const VISASIVU2: Record<string, Visa2> = {

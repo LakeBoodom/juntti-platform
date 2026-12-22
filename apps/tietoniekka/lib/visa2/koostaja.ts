@@ -18,7 +18,8 @@ import { musiikkiImg } from "@/lib/musiikki";
 import { paivaNumero } from "@/lib/luonto2/kausi";
 import { getSupabaseListat } from "@/lib/supabase";
 import { suosio } from "@/lib/suosio";
-import { VISASIVU2, type Visa2 } from "./pilotti";
+import { VISASIVU2, type Nosto, type Visa2 } from "./pilotti";
+import { haeKoukut } from "./tiesitko";
 
 type Kortti = {
   slug: string | null; collection: string | null; section_tags: string[] | null; subcollection: string | null; kausi: string | null;
@@ -32,10 +33,16 @@ const SARJAT: Visa2["toinen"] = { jarjesta: "nostalgia-tv-sarjat", kysymys: "Lai
 const TAPAHTUMAT: Visa2["toinen"] = { jarjesta: "nostalgia-80-ja-90-luvun-suomi", kysymys: "Mikä tapahtui ensin?" };
 const EV_VOITTAJAT: Visa2["toinen"] = { jarjesta: "euroviisut-voittajat", kysymys: "Laita voittajat vanhimmasta uusimpaan" };
 
-type Aihe = Pick<Visa2, "kumpi" | "kumpiAiheet" | "linkki"> & { toiset: Visa2["toinen"][] };
+/* `lisa` = muiden kokoelmien visat, jotka täydentävät pientä kokoelmaa. */
+type Aihe = Pick<Visa2, "kumpi" | "kumpiAiheet" | "linkki"> & { toiset: Visa2["toinen"][]; lisa?: string[] };
+const MIKA_MAA_EV: Visa2["linkki"] = { tunnus: "Euroviisut", nimi: "Mikä maa?", href: "/peli/mika-maa/euroviisut", kuva: "/20/mika-maa/tunnus.webp", cta: "Pelaa" };
+const VAALIPIIRIKETJU: Visa2["linkki"] = { tunnus: "Eduskunta", nimi: "Vaalipiiri\u00ADketju", href: "/peli/vaalipiiriketju", kuva: "/20/vaalit/vaalipiiriketju-kortti.webp", cta: "Pelaa" };
 const AIHEET: Record<string, Aihe> = {
   musiikki: { kumpi: "musiikki", linkki: TUPLA_MUSIIKKI, toiset: [TAPAHTUMAT, "kaksi-totta"] },
-  euroviisut: { kumpi: "euroviisut", linkki: TUPLA_MUSIIKKI, toiset: [EV_VOITTAJAT] },
+  euroviisut: { kumpi: "euroviisut", linkki: MIKA_MAA_EV, toiset: [EV_VOITTAJAT, "kaksi-totta-euroviisut"] },
+  /* Eduskuntavaalit 18.4.2027 (Heikki 22.12.2026). */
+  vaalit: { kumpi: "politiikka", linkki: VAALIPIIRIKETJU, lisa: ["suomen-presidentit-visa", "kekkosen-suomi-kylma-sota-idansuhteet"],
+    toiset: [{ jarjesta: "puolueet-ika", kysymys: "Laita puolueet vanhimmasta nuorimpaan" }, { jarjesta: "paaministerit", kysymys: "Kuka oli pääministerinä ensin?" }, { jarjesta: "vaalipiirit-paikat", kysymys: "Mistä valitaan eniten kansanedustajia?" }] },
   /* TV:llä ei ole omaa Kumpi?-teemaa: Nostalgiasta vain sarjat ja elokuvat. */
   tv: { kumpi: "nostalgia", kumpiAiheet: ["tv_start_year", "film_year"], linkki: TUPLA_TV, toiset: [SARJAT, "kaksi-totta", TAPAHTUMAT] },
 };
@@ -86,7 +93,7 @@ const KUVAPELIT: Visa2["kuvapeli"][] = [
   { laji: "elaimet", muoto: "sprintti" }, { laji: "kasvit", muoto: "tunnista" },
 ];
 
-/** Toisen kokoelman nostot: toimituksen hyväksymät visat, joiden ensimmäiseen kysymykseen kuka tahansa voi vastata. */
+/** Varalista, jos Tiesitkö?-kysymyksiä (tiesitko.ts) ei saada: visat, joiden ensimmäiseen kysymykseen kuka tahansa voi vastata. */
 const YLLATYKSET: Array<{ slug: string; savy: string; kokoelma: string }> = [
   { slug: "maailman-suurimmat-jarvet", savy: "vesi", kokoelma: "matkakohteet" },
   { slug: "karhu-suomen-metsien-kuningas", savy: "metsa", kokoelma: "luonto" },
@@ -150,10 +157,33 @@ async function lahivisat(v: KoostajanVisa, viikko: number): Promise<string[]> {
     .slice(0, MAARA).map((k) => k.slug);
 }
 
+const NOSTOJA = 3;
+/** Toisen kokoelman nosto: päivittäin ja sivuittain vaihtuva Tiesitkö?-kysymys, kaudella puolet kerroista kauden kysymys.
+ *  Kolme ehdokasta eri visoista, jotta jo pelattu visa korvautuu seuraavalla. */
+async function tiesitkoNostot(v: KoostajanVisa, iso: string, pois: string[]): Promise<Nosto[]> {
+  const kelvot = (await haeKoukut(iso).catch(() => [])).filter((k) => k.kokoelma !== v.collection && k.slug !== v.slug && !pois.includes(k.slug));
+  const paiva = paivaNumero(iso), kausivuoro = (paiva + Math.floor(luku(`${v.slug}|kausi`) * 2)) % 2 === 0;
+  /* Kierros vaihtuu, kun lista on käyty läpi: sama kysymys ei toistu sivulla ennen sitä. */
+  const jono = (lista: typeof kelvot) => {
+    const j = [...lista].sort((a, b) => luku(`${v.slug}|${a.slug}|${a.nro}`) - luku(`${v.slug}|${b.slug}|${b.nro}`));
+    const alku = j.length ? Math.floor(paiva / 2) % j.length : 0;
+    return [...j.slice(alku), ...j.slice(0, alku)];
+  };
+  const kausi = jono(kelvot.filter((k) => k.kausi)), muut = jono(kelvot.filter((k) => !k.kausi));
+  const nahty = new Set<string>();
+  return (kausivuoro ? [...kausi, ...muut] : [...muut, ...kausi])
+    .filter((k) => !nahty.has(k.slug) && nahty.add(k.slug)).slice(0, NOSTOJA)
+    .map(({ slug, savy, nro, kuva, kuvaPos }) => ({ slug, savy, nro, kuva, kuvaPos }));
+}
+
 /** Visasivun alaosan asetus, tai null = visa käyttää tavallista visasivua. */
 export async function koosta(v: KoostajanVisa): Promise<Visa2 | null> {
   const a = await valitse(v);
-  return a && { ...a, kuvaY: KUVAN_Y[v.slug ?? ""] };
+  if (!a) return null;
+  const nostot = await tiesitkoNostot(v, helsinginPaiva().iso, a.lahi);
+  /* Uudenvuoden visan nosto pysyy ensimmäisenä. */
+  const karki = a.yllatys.filter((y) => y.slug === UUSIVUOSI);
+  return { ...a, yllatys: nostot.length ? [...karki, ...nostot] : a.yllatys, kuvaY: KUVAN_Y[v.slug ?? ""] };
 }
 
 async function valitse(v: KoostajanVisa): Promise<Visa2 | null> {
@@ -190,7 +220,7 @@ async function valitse(v: KoostajanVisa): Promise<Visa2 | null> {
     ? AIHEET.euroviisut : Object.hasOwn(AIHEET, v.collection ?? "") ? AIHEET[v.collection!] : null);
   if (!aihe) return null;
   return {
-    lahi: oma?.lahi ?? await lahivisat(v, viikko), kumpi: aihe.kumpi, kumpiAiheet: aihe.kumpiAiheet, linkki: aihe.linkki, toinen: vuoro(aihe.toiset, "toinen"), kuvapeli, yllatys,
+    lahi: oma?.lahi ?? [...await lahivisat(v, viikko), ...(aihe.lisa ?? [])].slice(0, MAARA), kumpi: aihe.kumpi, kumpiAiheet: aihe.kumpiAiheet, linkki: aihe.linkki, toinen: vuoro(aihe.toiset, "toinen"), kuvapeli, yllatys,
     kuva: v.collection === "musiikki" ? artistikuva(v.slug) : undefined,
   };
 }

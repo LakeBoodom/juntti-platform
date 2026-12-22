@@ -6,6 +6,7 @@
   background: var(--ln-bg); padding-bottom: 48px; border-top: 1px solid #2a2317;
 }
 .tn20 .vs2 .ln-osio { margin-top: 32px; }
+.tn20 .vs2 .vs2-linkki .ln-kortti-nimi { word-break: normal; hyphens: manual; -webkit-hyphens: manual; }
 .tn20 .vs2 .ln-kysymys, .tn20 .vs2-kysymys-h { hyphens: manual; -webkit-hyphens: manual; }
 .tn20 .vs2-pino { display: grid; gap: 16px; align-content: start; }
 .tn20 .vs2 a.vs2-linkki { background: var(--ln-kortti); }

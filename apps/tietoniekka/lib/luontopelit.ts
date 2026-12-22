@@ -22,12 +22,12 @@ const KUMPI_AIHEET = new Set(["species_weight_kg", "length_cm", "wingspan_cm", "
 
 const osoite = (polku: string, p: Record<string, string>) => `${polku}?${new URLSearchParams(p)}`;
 
-export async function kaksiTotta(n: number): Promise<PelimuotoKortti | null> {
-  const t = ktTeema("luonto");
-  const kortit = t ? lyhyetKortit(t.data, "luontopelit") : [];
+export async function kaksiTotta(n: number, teema: "luonto" | "euroviisut" = "luonto"): Promise<PelimuotoKortti | null> {
+  const t = ktTeema(teema);
+  const kortit = t ? lyhyetKortit(t.data, `${teema}pelit`) : [];
   const k = kortit[n % Math.max(1, kortit.length)];
   if (!k) return null;
-  const polku = "/peli/kaksi-totta/luonto", kysymys = "Mikä näistä on tarua?";
+  const polku = `/peli/kaksi-totta/${teema}`, kysymys = "Mikä näistä on tarua?";
   return {
     tyyppi: "kaksi-totta", href: polku, otsikko: kysymys,
     haaste: {
