@@ -2,13 +2,12 @@
 // SÄÄNIEKKA — pelinäkymä ja tulos (CD "Sääniekka 1.0" 13.–14.12.2026; säännöt ja laskenta lib/saaniekka/saa.ts).
 // Ei aloitusnäkymää: peli avautuu uusimman kierroksen karttaan. Aamu ja ilta vaihdetaan valitsimella, ja kumpikin jatkuu
 // siitä, mihin jäi (localStorage tn_saaniekka, avaimena kierroksen päivä ja vuoro).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
 import { KaveriRivi } from "@/components/tn20/kaveri/Kaveri";
 import type { KaverinTulos } from "@/lib/kaveri";
-import { seuraavatPelit, type Pelimuoto } from "@/lib/pelimuodot";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { kirjaaKartta } from "@/lib/karttamittaus";
 import { SN_JAKO_PERUS, snTuloslause } from "@/lib/karttapelijako";
@@ -20,7 +19,6 @@ import {
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
-import SaaOhjeet from "./SaaOhjeet";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
 /** v = valittu asema tehtävittäin, h = tehtävät joissa vihje, i = näytettävä tehtävä (6 = tulos), u = uusinta.
@@ -61,13 +59,10 @@ const laskeTulokset = (k: Kierros, y: Yritys) => y.v.map((id, i) => {
 /** Oikea vastaus tulosriviin; jaettu kärki mainitaan kokonaan. */
 const karjet = (t: Tehtava) => { const j = jarjestys(t), k = j.filter((a) => a.v === j[0].v); return k.length > 1 ? k.map((a) => a.n).join(" ja ") : asemanNimi(k[0]); };
 const summaa = (r: Array<{ p: number }>) => r.reduce((s, x) => s + x.p, 0);
-/** Luonnon pelit, mutta ensin toinen päivittäinen karttapeli (Heikki 14.12.2026). */
-const MIKA_MAA: Pelimuoto = { slug: "mika-maa", nimi: "Mikä maa?", ikoni: "kartta", kuvaus: "Tunnista maa vihjeistä ja siluetista.", href: "/peli/mika-maa", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/mika-maa/tunnus.webp" } };
-const SEURAAVAT = [MIKA_MAA, ...seuraavatPelit("saaniekka", "luonto", 2)];
 const kierroksenNimi = (k: Kierros) => `${slottiNimi(k.slotti)} ${lyhytPvm(k.pvm)} klo ${tunti(k.slotti)}`;
 
-export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
-  kierrokset: Kierros[]; tanaan: string; /** Haastelinkin tulos; koskee ensimmäistä kierrosta. */ kaveri: KaverinTulos | null;
+export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
+  kierrokset: Kierros[]; tanaan: string; /** Haastelinkin tulos; koskee ensimmäistä kierrosta. */ kaveri: KaverinTulos | null; /** Tulossivun jatko palvelimelta (SaaAla). */ ala: ReactNode;
 }) {
   const [auki, setAuki] = useState(0);
   const [jakoAuki, setJakoAuki] = useState(false);
@@ -124,14 +119,15 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri }: {
             </button>
           }
           toiminnot={[
-            ...(toinen >= 0 ? [{ teksti: `Pelaa ${kierrokset[toinen].slotti}kierros ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
+            /* Pelaamaton kierros on korttina jatkossa (SaaJatko). */
+            ...(toinen >= 0 && tilat[tunnus(kierrokset[toinen])]?.p !== undefined ? [{ teksti: `${kierrokset[toinen].slotti === "aamu" ? "Aamun" : "Illan"} tulos ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
             { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
             { teksti: SN_KOTI.nimi, href: SN_KOTI.href },
           ]}
-          jalki={<SaaOhjeet />}
-          seuraavat={SEURAAVAT}
+          seuraavat={[]}
         />
         </main>
+        {ala}
         {/* Uusi jakomalli (JakoIkkuna, Heikki 22.12.2026): oletuksena pelin kysymys ja linkki kierrokseen; tulos vasta
             "Lisää oma tulokseni" -valinnalla, jolloin linkki on haastelinkki (?kierros=…&tulos=…). */}
         {(() => {

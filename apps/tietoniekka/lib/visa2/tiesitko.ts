@@ -9,13 +9,13 @@ export type Koukku = Nosto & { kokoelma: string | null; kausi: boolean };
 
 /** Katsottu kuvina 22.12.2026. Avain: visan slug + kysymyksen alku (järjestysnumero voi vaihtua). */
 const EI_NOSTOON: Array<[slug: string, alku: string]> = [
-  /* Kuva paljastaa vastauksen. */
+  /* Kuva paljastaa vastauksen (kirkon ulkokuvassakin kivimuuri). */
   ["helsinki-stadin-kovat-pahkinat", "Mikä tekee Helsingin Temppeliaukion"],
   /* Kuvassa toinen laji, vaihtoehto tai paikka kuin kysymyksessä. */
   ["suomen-elaimet-visa", "Mikä on koiraeläimistä"], ["suomen-hyonteiset-pienen-vaen-suuret-temput", "Mikä päiväperhonen"],
   ["suomen-kalat-visa", "Mikä sisävesiemme kala"], ["suomen-linnut-visa", "Mikä ennen tavallinen"],
   ["suomen-marjat-visa", "Minkä suomalaisen metsämarjan"], ["suomen-marjat-visa", "Mikä mustikkaa"],
-  ["suomen-pollot-yon-aanettomat-mestarit", "Mikä uhkaa ihmistä"], ["maailman-kylmimmat-kolkat", "Missä kunnassa"],
+  ["maailman-kylmimmat-kolkat", "Missä kunnassa"],
   /* Kuva ei liity kysymykseen. */
   ["suomenlinna-visa", "Mihin Suomenlinnan kirkon"], ["suomen-itsenaistyminen-visa", "Miksi saksalaisprinssin"],
   ["suomalainen-kansanperinne-ja-taruolennot", "Mitä saunatontulle"], ["suomalainen-design-tunnetko-klassikot", "Mikä oli Alvar Aallon"],

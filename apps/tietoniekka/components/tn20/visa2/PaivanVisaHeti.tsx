@@ -8,7 +8,7 @@ import type { PaivanVisaTulos } from "@/lib/paivanVisa";
 import type { PaivanVisaHeti as Kortti } from "@/lib/visa2/data";
 import { kaksiSaraketta } from "@/components/tn20/luonto2/KorttiVisa";
 
-export default function PaivanVisaHeti({ kortti }: { kortti: Kortti }) {
+export default function PaivanVisaHeti({ kortti, mitta: sivu = "visasivu2" }: { kortti: Kortti; mitta?: string }) {
   const [k, setK] = useState(kortti);
   const [tulos, setTulos] = useState<PaivanVisaTulos | null>(null);
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function PaivanVisaHeti({ kortti }: { kortti: Kortti }) {
   const klikkaus = () => kirjaaNosto({ ...mitta, tapahtuma: "klikkaus" });
   const q = k.kysymys;
   return (
-    <article ref={ref} className="ln-kortti vs2-pv" data-kuvaton={!k.kuva || undefined} style={{ "--pv": `var(--pv-${k.tunnusvari})` } as CSSProperties} aria-label="Päivän visa" data-tn-entry="visasivu2:paivan-visa">
+    <article ref={ref} className="ln-kortti vs2-pv" data-kuvaton={!k.kuva || undefined} style={{ "--pv": `var(--pv-${k.tunnusvari})` } as CSSProperties} aria-label="Päivän visa" data-tn-entry={`${sivu}:paivan-visa`}>
       {k.kuva && (
         <div className="vs2-pv-kuva">
           {/* eslint-disable-next-line @next/next/no-img-element */}

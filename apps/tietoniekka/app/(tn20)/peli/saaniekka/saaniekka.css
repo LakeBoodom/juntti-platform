@@ -95,3 +95,8 @@
   .tn20 .sn .sn-vihjenappi { align-self: flex-start; }
   .tn20 .sn-valitsin { max-width: 440px; }
 }
+
+/* Tulossivun jatkon alla: havaintolähteet (CC BY 4.0 vaatii). */
+/* Samat reunat kuin .ln-kehys. */
+.tn20 .sn-lahteet { max-width: 1070px; box-sizing: border-box; margin: 0 auto; padding: 0 20px 40px; }
+@media (max-width: 740px) { .tn20 .sn-lahteet { padding: 0 15px 40px; } }

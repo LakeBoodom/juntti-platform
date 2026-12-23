@@ -2,6 +2,7 @@
 // havainnoista klo 5 ja klo 18, julkaisu klo 5.30 ja 18.30 (lib/saaniekka/data.ts). Uusin kierros avautuu ensin.
 // Esikatselussa ?nyt=2026-12-14T06:00 näyttää sivun kuin olisi se hetki (Suomen aikaa).
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
@@ -11,6 +12,7 @@ import { haasteKierros, saaniekkaKierrokset } from "@/lib/saaniekka/data";
 import { hetki } from "@/lib/saaniekka/hetki";
 import { helsinginPvm, lueTunnus, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU, tunnus } from "@/lib/saaniekka/saa";
 import SaaniekkaClient from "@/components/tn20/saaniekka/SaaniekkaClient";
+import SaaAla from "@/components/tn20/saaniekka/SaaAla";
 import "./saaniekka.css";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +47,7 @@ export default async function SaaniekkaSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_SIVU, description: KUVAUS })} />
       {kierrokset.length ? (
-        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} />
+        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} ala={<Suspense fallback={null}><SaaAla kierrokset={kierrokset} ms={ms} /></Suspense>} />
       ) : (
         <div className="sn" data-iho="tumma">
           <main className="sn-main">

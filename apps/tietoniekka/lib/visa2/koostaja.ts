@@ -88,7 +88,7 @@ const YKSITTAISET: Record<string, Oma> = {
   "antti-niemi-stanley-cupin-suomalainen": { kumpi: "suomikiekon-legendat", linkki: TUPLA_LIIGA, toiset: ["kaksi-totta"], lahi: ["suomalaiset-nhl-ennatykset", "teemu-selanne-suomalainen-salama", "suomalaiset-nhl-kuriositeetit", "aleksander-barkov-nhl-suomalainen"] },
 };
 
-const KUVAPELIT: Visa2["kuvapeli"][] = [
+export const KUVAPELIT: Visa2["kuvapeli"][] = [
   { laji: "elaimet", muoto: "lahelta" }, { laji: "linnut", muoto: "tunnista" }, { laji: "liput", muoto: "tunnista" },
   { laji: "elaimet", muoto: "sprintti" }, { laji: "kasvit", muoto: "tunnista" },
 ];
@@ -160,7 +160,7 @@ async function lahivisat(v: KoostajanVisa, viikko: number): Promise<string[]> {
 const NOSTOJA = 3;
 /** Toisen kokoelman nosto: päivittäin ja sivuittain vaihtuva Tiesitkö?-kysymys, kaudella puolet kerroista kauden kysymys.
  *  Kolme ehdokasta eri visoista, jotta jo pelattu visa korvautuu seuraavalla. */
-async function tiesitkoNostot(v: KoostajanVisa, iso: string, pois: string[]): Promise<Nosto[]> {
+export async function tiesitkoNostot(v: Pick<KoostajanVisa, "slug" | "collection">, iso: string, pois: string[]): Promise<Nosto[]> {
   const kelvot = (await haeKoukut(iso).catch(() => [])).filter((k) => k.kokoelma !== v.collection && k.slug !== v.slug && !pois.includes(k.slug));
   const paiva = paivaNumero(iso), kausivuoro = (paiva + Math.floor(luku(`${v.slug}|kausi`) * 2)) % 2 === 0;
   /* Kierros vaihtuu, kun lista on käyty läpi: sama kysymys ei toistu sivulla ennen sitä. */
