@@ -15,11 +15,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import KelikameraArkisto from "./KelikameraArkisto";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { seuraavatPelit } from "@/lib/pelimuodot";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import { jaetusta, kirjaaKartta } from "@/lib/karttamittaus";
 import { ehdotukset } from "@/lib/vihjepeli/arvonta";
@@ -232,7 +230,7 @@ function Kartta({ k, rivit }: { k: KkKierros; rivit: Rivi[] }) {
   );
 }
 
-export default function KelikameraClient({ k, arkisto = [], esikatselu = false, seuraavaKamera = null }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean; seuraavaKamera?: string | null }) {
+export default function KelikameraClient({ k, arkisto = [], esikatselu = false, seuraavaKamera = null, ala }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean; seuraavaKamera?: string | null; /** Tulossivun jatko palvelimelta (KelikameraAla). */ ala: ReactNode }) {
   const [tila, setTila] = useState<KkTila>(() => uusiTila(k.kohde, !!k.vanha));
   const tilaRef = useRef(tila);
   const [syote, setSyote] = useState("");
@@ -436,8 +434,8 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
 
   if (valmis) {
     /* Kelikamera 1.6 (Heikki 17.12.2026), mobiilissa järjestys: lopputapa → paikka → pisteet → määrät → seuraava kamera →
-       Jaa peli · Näytä kaikki vihjeet → kartta ja paikan tieto → alkuperäinen kuva → kaupunkivisa → Kaikki karttapelit →
-       (arkisto) → Pelaa seuraavaksi. Leveällä kaksi palstaa: tulos ja jatko vasemmalla, kartta ja kuva oikealla.
+       Jaa peli · Näytä kaikki vihjeet → kartta ja paikan tieto → alkuperäinen kuva → kaupunkivisa →
+       (arkisto) → KelikameraAla (23.12.2026). Leveällä kaksi palstaa: tulos ja jatko vasemmalla, kartta ja kuva oikealla.
        Paikka ja tulos kerran: ei toistoa arvauslistassa eikä jakoalueessa. */
     const ratkesi = tila.loppu === "ratkaistu";
     const pisin = Math.max(...`${nimi} ${o.paikka ? o.kunta : ""}`.split(/[\s-]+/).map((w) => w.length + 1));
@@ -524,15 +522,16 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
             )}
           </div>
           <div className="pk-tulos kk-tulos16-ala">
+            {/* Jaettu vanha kierros: tie uusimpaan kameraan ennen kuin arkisto aukeaa (31.12.). */}
+            {k.vanha && (
             <nav className="pk-tulos-linkit" aria-label="Muut karttapelit">
-              {/* Jaettu vanha kierros: tie uusimpaan kameraan ennen kuin arkisto aukeaa (31.12.). */}
-              {k.vanha && <a href={esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU}>Uusin kelikamera</a>}
-              <a href={KK_KOTI.href}>{KK_KOTI.linkki}</a>
+              <a href={esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU}>Uusin kelikamera</a>
             </nav>
+            )}
             <KelikameraArkisto paivat={arkisto} iso={k.iso} />
-            <SeuraavaPeli seuraavat={seuraavatPelit("kelikamera", "matkakohteet")} />
           </div>
         </main>
+        {ala}
         <JakoIkkuna
           auki={jakoAuki}
           sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}

@@ -117,3 +117,16 @@ export async function jarjestaHaaste(pakka: string, kysymys: string, iso: string
     haaste: { kysymys, href: osoite(polku, { kohteet: rivi.map((r) => r.id).join(",") }), rivi: rivi.map((r) => r.name) },
   };
 }
+
+export type VuoroVisa = { slug: string; nro: number; alku: string };
+/** Muun pelin tulossivun kysymys (Sääniekka, Kelikamera): visat vuorottelevat päivittäin, ei kuvaa. `alku` tarkistetaan:
+ *  jos kysymysten järjestys on vaihtunut, avataan visan 1. kysymyksellä. */
+export async function vuoroVisat(lista: VuoroVisa[], paiva: number): Promise<VisaKortti[]> {
+  const alku = paiva % lista.length;
+  const kortit = await Promise.all([...lista.slice(alku), ...lista.slice(0, alku)].map(async (v) => {
+    const [k] = await visakortit([v.slug], false, v.nro);
+    const kortti = k?.alku.teksti.startsWith(v.alku) ? k : (await visakortit([v.slug]))[0];
+    return kortti ? [{ ...kortti, kuva: null }] : [];
+  }));
+  return kortit.flat();
+}

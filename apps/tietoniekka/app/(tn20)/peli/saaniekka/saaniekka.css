@@ -100,3 +100,12 @@
 /* Samat reunat kuin .ln-kehys. */
 .tn20 .sn-lahteet { max-width: 1070px; box-sizing: border-box; margin: 0 auto; padding: 0 20px 40px; }
 @media (max-width: 740px) { .tn20 .sn-lahteet { padding: 0 15px 40px; } }
+
+/* Tiivis tulos (Heikki 23.12.2026): seuraava kysymys vastausvaihtoehtoineen samaan näkymään. Reunat kuten .ln-kehys. */
+.tn20 .sn .pk-tulos { display: flex; gap: 12px; max-width: 1070px; padding: 20px 20px 8px; }
+.tn20 .sn .pk-tulos-tulos { gap: 6px; }
+.tn20 .sn .pk-tulos-luku b { font-size: 60px; }
+.tn20 .sn .pk-tulos-luku span { font-size: 26px; }
+.tn20 .sn .pk-tulos-taso { font-size: 24px; }
+.tn20 .sn .pk-tulos-jalki { max-width: 640px; }
+@media (max-width: 740px) { .tn20 .sn .pk-tulos { padding: 12px 15px 0; } }

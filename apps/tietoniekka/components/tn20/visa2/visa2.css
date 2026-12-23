@@ -12,7 +12,7 @@
 .tn20 .vs2 a.vs2-linkki { background: var(--ln-kortti); }
 .tn20 .vs2 a.vs2-linkki .ln-tupla-cta { color: var(--ln-pien); }
 .tn20 .vs2 a.vs2-linkki:not([data-ikoni]) img { width: 132px; height: 96px; object-fit: cover; border-radius: 10px; }
-@media (max-width: 359px) { .tn20 .vs2 a.vs2-linkki:not([data-ikoni]) img { width: 104px; } }
+@media (max-width: 359px) { .tn20 .vs2 a.vs2-linkki:not([data-ikoni]) img { width: 104px; } .tn20 .vs2 .vs2-linkki .ln-kortti-nimi { font-size: 18px; } }
 .tn20 .vs2 a.ln-vaihtoehto { text-decoration: none; }
 .tn20 .vs2-nappi {
   display: inline-flex; align-items: center; justify-content: center; align-self: flex-start; min-height: 48px; padding: 0 22px; box-sizing: border-box;

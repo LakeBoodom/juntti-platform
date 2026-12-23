@@ -13,7 +13,7 @@ import { KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import SkMittari from "@/components/tn20/seuraavaksi/SkMittari";
 import type { KaverinTulos, OmaTulos } from "@/lib/kaveri";
 
-export type PeliToiminto = { teksti: string; onClick?: () => void; href?: string };
+export type PeliToiminto = { teksti: string; onClick?: () => void; href?: string; /** Avaa ja sulkee tuloksen osan (aria-expanded). */ auki?: boolean };
 
 export default function PeliTulos({
   luku,
@@ -59,7 +59,7 @@ export default function PeliTulos({
         t.href ? (
           <a key={t.teksti} href={t.href}>{t.teksti}</a>
         ) : (
-          <button key={t.teksti} type="button" onClick={t.onClick}>{t.teksti}</button>
+          <button key={t.teksti} type="button" onClick={t.onClick} aria-expanded={t.auki}>{t.teksti}</button>
         ),
       )}
     </nav>

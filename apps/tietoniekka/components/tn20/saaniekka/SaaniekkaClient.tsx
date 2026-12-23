@@ -66,6 +66,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
 }) {
   const [auki, setAuki] = useState(0);
   const [jakoAuki, setJakoAuki] = useState(false);
+  const [vastaukset, setVastaukset] = useState(false);
   const jakoNappi = useRef<HTMLButtonElement>(null);
   const [tilat, setTilat] = useState<Record<string, Tila>>({});
   const k = kierrokset[auki];
@@ -98,7 +99,20 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
           luku={tulos} yksikko={`/ ${SN_MAX} p`} tasonimi={tasonimi(tulos)}
           lause={<>{kierroksenNimi(k)} · Täysosumia {viralliset.filter((r) => r.sija === 1).length} / 6{t.e && <span className="sn-uusinta">Uusinnassa {summa} p</span>}</>}
           vertailu={haastaja ? { oma: { luku: String(tulos), lyhyt: String(tulos), arvo: tulos }, kaveri: haastaja } : null}
-          lisa={
+          jakoNappi={
+            <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "saaniekka" }); setJakoAuki(true); }} aria-haspopup="dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+              Jaa peli
+            </button>
+          }
+          toiminnot={[
+            { teksti: "Vastaukset", auki: vastaukset, onClick: () => setVastaukset((v) => !v) },
+            /* Pelaamaton kierros on korttina jatkossa (SaaJatko). */
+            ...(toinen >= 0 && tilat[tunnus(kierrokset[toinen])]?.p !== undefined ? [{ teksti: `${kierrokset[toinen].slotti === "aamu" ? "Aamun" : "Illan"} tulos ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); setVastaukset(false); alkuun(); } }] : []),
+            { teksti: "Pelaa uudelleen", onClick: () => { setVastaukset(false); paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
+          ]}
+          /* Vastaukset napin takana: seuraava kysymys näkyy heti tuloksen alla (Heikki 23.12.2026). */
+          jalki={vastaukset && (
             <ol className="sn-rivit" aria-label="Tehtävät">
               {viralliset.map((r) => (
                 <li key={r.teht.laji}>
@@ -111,19 +125,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
                 </li>
               ))}
             </ol>
-          }
-          jakoNappi={
-            <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "saaniekka" }); setJakoAuki(true); }} aria-haspopup="dialog">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
-              Jaa peli
-            </button>
-          }
-          toiminnot={[
-            /* Pelaamaton kierros on korttina jatkossa (SaaJatko). */
-            ...(toinen >= 0 && tilat[tunnus(kierrokset[toinen])]?.p !== undefined ? [{ teksti: `${kierrokset[toinen].slotti === "aamu" ? "Aamun" : "Illan"} tulos ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); alkuun(); } }] : []),
-            { teksti: "Pelaa uudelleen", onClick: () => { paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
-            { teksti: SN_KOTI.nimi, href: SN_KOTI.href },
-          ]}
+          )}
           seuraavat={[]}
         />
         </main>

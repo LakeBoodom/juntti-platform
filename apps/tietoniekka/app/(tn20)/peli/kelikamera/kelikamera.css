@@ -176,7 +176,8 @@
    ja jatko vasemmalla, kartta ja kuva oikealla. Jaa peli ja Näytä kaikki vihjeet hillittyinä ääriviivapainikkeina;
    lime vain kaupunkivisan CTA:lla. ── */
 .tn20 .kk-tulos16 { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "paa" "tieto" "kuva" "cta"; gap: 24px; }
-.tn20 .kk-tulos16-ala { padding-top: 0; }
+.tn20 .kk-tulos16-ala { padding-top: 0; padding-bottom: 0; }
+.tn20 .kk-tulos16-ala:empty { display: none; }
 .tn20 .kk-t-paa { grid-area: paa; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .tn20 .kk-t-paa .mm-eyebrow { margin: 0; }
 .tn20 .kk-t-paa .kk-paikka-nimi { margin: 2px 0 6px; }

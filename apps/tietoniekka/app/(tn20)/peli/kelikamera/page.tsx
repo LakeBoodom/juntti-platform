@@ -4,6 +4,7 @@
 // Jakokortti (1.6): og:url = kierroksen oma linkki ?pvm=, og:image = /og/kelikamera/<päivä> (päivän oikea kuva).
 // Esikatselussa ?pvm=YYYY-MM-DD näyttää minkä tahansa päivän ja ?nyt=2026-12-31 näyttää sivun kuin olisi se päivä (palvelinrooli).
 
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
@@ -12,6 +13,7 @@ import { kelikameraArkisto, kelikameraKierros, kkEsikatselu } from "@/lib/kelika
 import {
   jaettuKierros, kierrosLinkki, seuraavaKameraTeksti, KK_15_KIERROS, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_OG_KUVAUS, KK_SEO_KUVAUS, KK_SEO_OTSIKKO, KK_SIVU,
 } from "@/lib/kelikamera/kelikamera";
+import KelikameraAla from "@/components/tn20/kelikamera/KelikameraAla";
 import KelikameraClient from "@/components/tn20/kelikamera/KelikameraClient";
 import "../mika-maa/mikamaa.css";
 import "./kelikamera.css";
@@ -65,7 +67,7 @@ export default async function KelikameraSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: KK_NIMI, url: KK_SIVU, description: KK_SEO_KUVAUS })} />
       {k ? (
-        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} key={k.iso} />
+        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} ala={<Suspense fallback={null}><KelikameraAla /></Suspense>} key={k.iso} />
       ) : (
         <div className="mm">
           <div className="mm-main">
