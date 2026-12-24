@@ -47,7 +47,7 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
           {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
@@ -56,7 +56,7 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
           {sirut.length > 0 && <Aikajana sirut={sirut} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
           {lohkot.slice(sirut.length)}
         </div>
-        <Suosittelevat kortit={d.suositukset} kuva={a.juontajat} entry={lahde("suositus")} />
+        <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />
       </PelattuTila>
     </main>

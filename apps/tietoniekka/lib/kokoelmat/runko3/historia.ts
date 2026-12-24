@@ -14,10 +14,8 @@ export const HISTORIA3: Runko3Asetus = {
   pelit: {
     otsikko: "Historiapelit",
     kumpi: ["historia", "suomen-historia"],
-    jarjesta: [
-      { pakka: "presidentit", kysymys: "Laita presidentit aikajärjestykseen" },
-      { pakka: "nostalgia-80-ja-90-luvun-suomi", kysymys: "Mitä tapahtui ensin?" },
-    ],
+    /* Vain presidentit: kortin kuvituksessa on presidentit. */
+    jarjesta: ["presidentit"],
     alypeli: { peli: "rakenna-rivi", aihe: "paaministerit" },
     tupla: "historia",
   },
@@ -26,7 +24,6 @@ export const HISTORIA3: Runko3Asetus = {
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   /* Aikakauden otsikko on sama kuin sirussa. */
   osiot: HISTORIA.sections.map((s) => ({ slug: s.slug, otsikko: s.slug === TEEMAT ? "Historian teemat" : s.chip })),
-  juontajat: { src: "/juontajat/molemmat-yllattyvat-800.webp", pos: "50% 45%" },
   suositukset: [{ visa: "kalevala-tunnetko-kansalliseepoksemme" }, { visa: "talvisota-sotaklassikko" }],
   muualla: {
     otsikko: "Historiaa muualla",

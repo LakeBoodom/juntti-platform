@@ -73,14 +73,13 @@
 .kr3-peli { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--kr3-pinta); }
 .tn20 .kr3-peli-laji { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-k); }
 .kr3-peli-kysymys { font: 700 18px/1.2 Barlow, sans-serif; }
-.kr3-pari { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Vaihtoehdot täyttävät kortin, kun viereinen kuvakortti on korkeampi. */
+.kr3-pari { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kr3-valinta { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta2); text-align: center; font: 600 15px/1.2 Barlow, sans-serif; }
-.kr3-rivit { display: grid; gap: 6px; }
-.kr3-rivi { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 10px; background: var(--kr3-pinta2); font: 600 15px/1.2 Barlow, sans-serif; }
-.kr3-rivi svg { flex: none; color: var(--kr3-himmea); }
-.kr3-arvot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; }
-.kr3-arvot i { font: 700 16px/1 Barlow, sans-serif; color: var(--kr3-kulta); }
-.kr3-arvot b { font: 700 18px/1.2 var(--kr3-disp); }
+/* Linkit pelimuotoihin, joista kokoelmalla on useita aiheita */
+.kr3-loput { display: grid; gap: 10px; margin-top: 12px; }
+.tn20 .kr3 .kr3-loput > .kr3-kaikki { margin-top: 0; }
+.tn20 .kr3 .aly-nostopaikka { margin: 24px 0 0; }
 
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -181,7 +180,7 @@
 /* Laura ja Mikko suosittelevat */
 .kr3-suositus { margin-top: 56px; padding: 20px 0 28px; background: var(--kr3-pinta); }
 .kr3-suositus-sisus { padding: 0 var(--kr3-reuna); }
-.kr3-juontajat { display: block; background: var(--kr3-pinta2); width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; }
+.kr3-juontajat { display: block; background: var(--kr3-pinta2); width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; object-position: 50% 55%; }
 .tn20 .kr3-suositus-h { margin: 16px 0 18px; font: 700 28px/1.08 var(--kr3-disp); letter-spacing: 0; text-transform: none; }
 .kr3-suositus-kortit { display: grid; gap: 12px; }
 .kr3-suosituskortti { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border-radius: 14px; background: var(--kr3-pinta2); }
@@ -196,6 +195,8 @@
 }
 
 @media (min-width: 600px) {
+  .kr3-loput { display: flex; flex-wrap: wrap; }
+  .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
   .kr3-pelit { grid-template-columns: 1fr 1fr; }
   .kr3-pelit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .kr3-vuosikymmenet { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }

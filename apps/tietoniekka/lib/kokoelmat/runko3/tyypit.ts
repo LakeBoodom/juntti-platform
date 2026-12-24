@@ -36,10 +36,10 @@ export type Runko3Asetus = {
   sisaanheitto: string;
   pelit: {
     otsikko: string;
-    /** Kumpi?-teemat, kortti kustakin. */
+    /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakat ja korttien tehtävät. */
-    jarjesta?: { pakka: string; kysymys: string }[];
+    /** Järjestä-pakat (slug): kortti avaa yhden, vaihtuu päivittäin. */
+    jarjesta?: string[];
     /** Älypeli ja sen aihe. */
     alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
@@ -65,8 +65,6 @@ export type Runko3Asetus = {
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */
   osiot: { slug: string; otsikko?: string }[];
-  /** Suosittelevat-osion kuva: Laura ja Mikko kokoelman aiheessa (oma kopio public/-kansiossa). */
-  juontajat: { src: string; pos?: string };
   /** Kolme korttia muista aiheista Päivän visan lisäksi. Puuttuva → muiden kokoelmien suosituimmat visat. */
   suositukset?: Suositus[];
   muualla: { otsikko: string; linkit: { nimi: string; href: string }[] };
