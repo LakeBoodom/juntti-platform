@@ -474,8 +474,10 @@ niitä koskee luku Kokoelmarunko.
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on
   kuittipromo (`TuplaPromo.tsx`, CD "Kapea A"), joka on myös mainospaikan muodossa.
 - **Mainospaikka** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
-  Kelikamera, Sääniekka, Mikä maa? ja Tupla tai kuitti. Joukko siirtyy yhden paikan päivässä (Helsingin päivä): sama promo on sivulla
-  enintään kerran ja käy jokaisessa paikassa. Tuplan aihe vaihtuu päivittäin, kokoelman oma aihe jää pois. Kuvat ovat etusivun
+  Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä): sama promo on sivulla
+  enintään kerran ja käy jokaisessa paikassa. Sama pelimuoto ei ole sivulla
+  pelikorttina ja promona: Tupla on promona vain, kun Pelaa-osiossa ei ole Tuplaa, ja silloin kokoelman omalla aiheella (`tuplaPromo`).
+  Esikatselussa `?promot=aikamatka,kelikamera` pakottaa promot (ei tuotannossa). Kuvat ovat etusivun
   bannerien kopioita. Sääniekka ja Kelikamera ovat etusivun bannerit muodossa `muoto="mainos"` (`promot/promot.css`) samalla datalla
   ja välimuistilla (`saaniekkaNosto`, `kelikameraNosto`); ilman dataa vakiokuva. Kokoelmasivu ei tee omia hakuja ulkoisiin palveluihin.
 - **Ajankohtaista nyt** · enintään 4 riviä, päivitys kerran vuorokaudessa. Synttärit 7 päivän ikkunassa, vain elossa olevat, ja rivi vie

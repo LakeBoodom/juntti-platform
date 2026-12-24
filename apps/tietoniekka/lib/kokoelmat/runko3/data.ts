@@ -167,7 +167,7 @@ async function haeSuositukset(a: Runko3Asetus): Promise<Suosituskortti[]> {
   return [...paivan, ...valitut, ...lisaa];
 }
 
-export async function haeRunko3(a: Runko3Asetus): Promise<Runko3Data | null> {
+export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Promise<Runko3Data | null> {
   const { iso } = helsinginPaiva();
   const runko = await haeRunkoData(a.kokoelma);
   if (!runko) return null;
@@ -189,7 +189,7 @@ export async function haeRunko3(a: Runko3Asetus): Promise<Runko3Data | null> {
     return null;
   };
   /* Paikat: ennen Ajankohtaista, toisessa osiossa ja viimeisessä osiossa. */
-  const promot = paivanPromot(a.promot, paivia(iso), 3, a.pelit.tupla);
+  const promot = paivanPromot(a, paivia(iso), 3, pakotetutPromot);
   const mukana = (avain: Promo["avain"]) => promot.some((p) => p.avain === avain);
   const [sisaanheitto, pelit, ajankohtaista, suositukset, saaniekka, kelikamera] = await Promise.all([
     sisaan(), haePelikortit(a, iso), haeAjankohtaista(a, iso), haeSuositukset(a),

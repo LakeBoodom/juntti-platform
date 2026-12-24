@@ -29,9 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Kokoelmarunko 3:n pilotti (Heikki 24.12.2026): uusi runko vain esikatselussa, tuotannossa nykyinen. */
 const PILOTTI = process.env.VERCEL_ENV !== "production";
 
-export default async function MusiikkiLanding() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function MusiikkiLanding({ searchParams }: Props) {
   if (PILOTTI) {
-    const d3 = await haeRunko3(MUSIIKKI3);
+    /* Vain esikatselussa: ?promot=aikamatka,kerrostalokyttaaja,kelikamera pakottaa mainospaikat. Tuotannossa parametria ei
+       lueta, joten sivu pysyy staattisena. */
+    const { promot } = await searchParams;
+    const d3 = await haeRunko3(MUSIIKKI3, typeof promot === "string" ? promot.split(",") : undefined);
     if (d3) return <KokoelmaRunko3 d={d3} />;
   }
   const d = await haeRunkoData(MUSIIKKI);

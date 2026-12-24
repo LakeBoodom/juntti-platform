@@ -1,10 +1,11 @@
 // KOKOELMARUNKO 3 — mainospaikan omat promot (300 × 250, Heikki 24.12.2026). Kuvat ovat etusivun bannerien omia kopioita
-// (public/20), ei uusia kuvia. Tuplan promo on kuittikortti (components/tn20/runko3/TuplaPromo.tsx), aihe vaihtuu päivittäin.
+// (public/20), ei uusia kuvia. Tuplan promo on kuittikortti (components/tn20/runko3/TuplaPromo.tsx) kokoelman omasta aiheesta.
 import { AIKAMATKA_POLKU, aikamatkaNakyvissa } from "@/lib/aikamatka";
 import { alyHref, kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import { SN_NIMI, SN_SIVU } from "@/lib/saaniekka/nimet";
-import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
+import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
+import type { Runko3Asetus } from "./tyypit";
 
 /** Tunnus on myös mittauksen lähteessä: kokoelma:<slug>:promo:<tunnus>. */
 export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla";
@@ -18,23 +19,31 @@ const PROMOT: Record<Exclude<PromoAvain, "tupla">, Omit<Promo, "avain"> & { naky
   "mika-maa": { nimi: "Mikä maa?", lause: "Kuusi vihjettä, yksi maa.", href: MM_SIVU, kuva: "/20/mika-maa/tunnus.webp" },
 };
 
-/** Kokoelman omaa Tupla-aihetta ei näytetä promona: se on jo Pelaa-osiossa. */
-function tuplaPromo(paiva: number, omaTeema?: string): Promo {
-  const teemat = TEEMAT.filter((t) => t.slug !== omaTeema);
-  const t = teemat[paiva % teemat.length];
-  return { avain: "tupla", nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" };
+/**
+ * Kokoelman omat pelit ratkaisevat, mitkä promot sopivat sivulle (Heikki 24.12.2026): sama pelimuoto ei ole sivulla sekä
+ * pelikorttina että promona, eikä Tuplaa mainosteta kokoelmalle vieraalla aiheella. `tuplaPromo` = kokoelmaan sopiva aihe
+ * sivulle, jonka Pelaa-osiossa ei ole Tuplaa; ilman sitä Tupla jää pois.
+ */
+function sopivat({ promot, tuplaPromo, pelit }: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">): Promo[] {
+  return [...new Set(promot)].flatMap((avain): Promo[] => {
+    if (avain === "tupla") {
+      const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
+      return t ? [{ avain, nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" }] : [];
+    }
+    const { nakyvissa, ...p } = PROMOT[avain];
+    return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
+  });
 }
 
 /**
  * Päivän promot sivun mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen promo käy
  * jokaisessa paikassa, sama promo on sivulla enintään kerran ja saman päivän lataukset näyttävät samat promot.
+ * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
-export function paivanPromot(joukko: PromoAvain[], paiva: number, paikkoja: number, omaTupla?: string): Promo[] {
-  const auki = [...new Set(joukko)].flatMap((avain): Promo[] => {
-    if (avain === "tupla") return [tuplaPromo(paiva, omaTupla)];
-    const { nakyvissa, ...p } = PROMOT[avain];
-    return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
-  });
+export function paivanPromot(a: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
+  const auki = sopivat(a);
   const alku = auki.length ? paiva % auki.length : 0;
-  return [...auki.slice(alku), ...auki.slice(0, alku)].slice(0, paikkoja);
+  const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
+  const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));
+  return [...ensin, ...kierto.filter((p) => !ensin.includes(p))].slice(0, paikkoja);
 }
