@@ -33,6 +33,7 @@ Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`
 | Järjestä | `pelikortti/PeliKortti.tsx` | etusivu, kokoelmat | 11.11.2026 |
 | Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
 | Joulupelit (Kaksi totta, Kumpi?, Järjestä) | `pelimuotokortti/PelimuotoKortit.tsx` | visapaketti, jouluvisan tulos, Juhlat | 14.12.2026 |
+| Kuka olen?, teemavisa, Kaksi totta, yksi tarua | `tahdet/OmatPelit.tsx`, `tahdet/KaksiTotta.tsx` | Tähdet ja legendat | 20.12.2026 |
 | Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
 Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026). Kuvituksessa on presidentit, joten kortti on
@@ -78,11 +79,14 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
-| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit | 24.12.2026 |
+| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat | 24.12.2026 |
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |
 | Päivälaskuri herossa | `runko3/KokoelmaRunko3.tsx`, asetus `laskuri` | Vaalit | 24.12.2026 |
 
 ## Odottaa Heikin hyväksyntää
 
-Ei yhtään.
+| Osa | Esitystapa | Missä | Tilanne |
+|---|---|---|---|
+| Henkilöhaku ja ryhmäsirut | `runko3/Henkilohaku.tsx` | Tähdet ja legendat | esikatselussa 24.12.2026 |
+| Kuvakysymys sisäänheitossa | `runko3/Sisaanheitto.tsx`, vaihtoehdot kahdessa sarakkeessa | Tähdet ja legendat | esikatselussa 24.12.2026 |

@@ -3,16 +3,16 @@
 // näkyy vain leveyksillä, joilla jotain on piilossa (data-maara, runko3.css).
 import { useState } from "react";
 
-export default function NaytaKaikki({ maara, osio }: { maara: number; osio: string }) {
+export default function NaytaKaikki({ maara, kortit }: { maara: number; /** Korttiruudukon id. */ kortit: string }) {
   const [auki, setAuki] = useState(false);
   return (
     <button
       type="button"
       className="kr3-kaikki"
       aria-expanded={auki}
-      aria-controls={`${osio}-kortit`}
+      aria-controls={kortit}
       onClick={() => {
-        document.getElementById(`${osio}-kortit`)?.toggleAttribute("data-auki", !auki);
+        document.getElementById(kortit)?.toggleAttribute("data-auki", !auki);
         setAuki(!auki);
       }}
     >

@@ -24,6 +24,9 @@ export function paivaIndeksi(iso: string): number {
 /** Päivän arvoitus: sama kaikille koko Suomen vuorokauden (esikatselussa kahdeksan esimerkkiä kiertävästi). */
 export const arvoitusPaivalle = (iso: string): Arvoitus => ARVOITUKSET[paivaIndeksi(iso) % ARVOITUKSET.length];
 
+/** Päivän teemavisa Tähtipeleissä. */
+export const paivanTeema = (iso: string) => TEEMAVISAT[paivaIndeksi(iso) % TEEMAVISAT.length];
+
 export function sekoita<T>(a: readonly T[]): T[] {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {

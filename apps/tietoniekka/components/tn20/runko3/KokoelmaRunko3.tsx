@@ -2,7 +2,7 @@
 // Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
 // linkit muualle. Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
 // Asetus pelit.osionJalkeen: ensimmäinen sisältöosio ennen pelejä (Maantieto).
-// Tunnusosalle on kaksi paikkaa: `valinta` heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. seuravalitsin) ja
+// Tunnusosalle on kaksi paikkaa: heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. asetus `haku`) ja
 // osioiden sisällysluettelo heti osioiden yläpuolella (aikajana, asetus `aikajana`).
 // Mittaus: jokaisella lohkolla oma lähde kokoelma:<slug>:<lohko> (data-tn-entry → quiz_plays.entry, peli_tapahtumat.entry).
 import "./runko3.css";
@@ -12,6 +12,7 @@ import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import { pelienMaara, type Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Aikajana from "./Aikajana";
+import Henkilohaku from "./Henkilohaku";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { Haastepalkki, PelattuTila } from "./Pelattu";
@@ -19,7 +20,7 @@ import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
 import Sisaanheitto from "./Sisaanheitto";
 
-export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?: ReactNode }) {
+export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Sivun omien pelien kortit pelit-osioon. */ omatPelit?: ReactNode }) {
   const { a, osiot } = d;
   const k = a.kokoelma;
   const lahde = (lohko: string) => `kokoelma:${k.slug}:${lohko}`;
@@ -44,7 +45,7 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
   const sirut = osiot.flatMap((o) => (o.siru ? [{ slug: o.slug, ...o.siru }] : []));
   const ajankohtaista = d.ajankohtaista.length > 0 && <Ajankohtaista otsikko={a.ajankohtaista.otsikko} rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />;
   /* Ennen pelejä omana osionaan, ja jos pelejä ei ole, mainospaikan vieressä (puhelimessa sen yllä). */
-  const ajanPaikka = !a.ajankohtaista.ensin ? "perassa" : pelienMaara(d.pelit) ? "yla" : "ensin";
+  const ajanPaikka = !a.ajankohtaista.ensin ? "perassa" : pelienMaara(d.pelit) || omatPelit ? "yla" : "ensin";
   return (
     <main className="kr3" style={{ "--kr3-k": a.aksentti } as CSSProperties} data-tn-entry="kokoelma">
       <KokoelmaLd avain={k.slug} nimi={k.nimi} polku={`/kokoelma/${k.slug}`} />
@@ -61,12 +62,12 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
         </div>
-        {valinta}
+        {a.haku && <Henkilohaku nimi={a.haku} ryhmat={osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip }))} entry={lahde("tunnusosa")} />}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
         {osioEnsin && <div id="osiot">{lohkot[0]}</div>}
         {ajanPaikka === "yla" && ajankohtaista}
-        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} linkit={a.pelit.linkit} omat={omatPelit} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={ajankohtaista && ajanPaikka !== "yla" ? undefined : ""}>
           {ajanPaikka === "ensin" && ajankohtaista}
           {paikka(0)}

@@ -7,6 +7,7 @@ import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
 import type { Kokoelma } from "../tyypit";
+import type { SisaanheittoVisa } from "./data";
 import type { PromoAvain } from "./promot";
 
 export type Lahtolaskenta = {
@@ -44,8 +45,10 @@ export type Runko3Asetus = {
   laskuri?: Laskuri;
   /** Haastepalkki koukun alla ("Joulun haaste 3/13"): osion visat ja niistä tässä selaimessa pelatut. */
   haaste?: { nimi: string; osio: string };
-  /** Upotetun visan slug. */
-  sisaanheitto: string;
+  /** Upotetun visan slug, tai valmis visa, jota ei ole visataulussa (Tähdet: Kuka kuvassa?). */
+  sisaanheitto: string | (() => Promise<SisaanheittoVisa | null>);
+  /** Tunnusosa heti sisäänheiton alla: henkilöhaku ja ryhmäsirut; arvo on kentän nimi. */
+  haku?: string;
   pelit: {
     otsikko: string;
     /** Valmiiksi haetut pelit pelimuotokortteina (Juhlat: joulupelit, PelimuotoKortit). */
@@ -64,6 +67,8 @@ export type Runko3Asetus = {
     kaikki?: { nimi: string; href: string };
     /** Ensimmäinen sisältöosio pelien edelle, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
     osionJalkeen?: boolean;
+    /** Muut linkit korttien alla. id = sivulle muualta tuleva ankkuri. */
+    linkit?: { nimi: string; href: string; id?: string }[];
   };
   ajankohtaista: {
     /** Oletus "Ajankohtaista nyt". */
@@ -72,6 +77,8 @@ export type Runko3Asetus = {
     ensin?: true;
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */
     synttarit?: SynttariRyhma[];
+    /** Synttärien valinta henkilön slugista: pienin luku ensin, null = ei näytetä. Rivit ovat silti päiväjärjestyksessä. */
+    synttariTaso?: (slug: string) => number | null;
     juhlapaivat?: Juhlapaiva[];
     /** Aikamatkan päivän vuosi tältä väliltä: vaihtuu päivittäin, sama kaikille. */
     aikamatka?: { alku: number; loppu: number };
@@ -89,6 +96,8 @@ export type Runko3Asetus = {
   aikajananNimi?: string;
   /** Sisäänheiton jatkot osioiden järjestyksessä (Juhlat: lähin juhla ensin), osion sisällä suosituin ensin. Oletus: koko kokoelman suosituin. */
   jatkotOsioittain?: true;
+  /** Sisäänheiton jatkot henkilöiden visoista, enintään näin monta. Oletus: henkilöosiot eivät ole jatkoissa. */
+  henkilojatkot?: number;
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
