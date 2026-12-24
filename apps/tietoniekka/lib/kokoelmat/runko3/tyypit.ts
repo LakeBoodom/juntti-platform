@@ -26,9 +26,6 @@ export type SynttariRyhma = { ryhma: RyhmaKey; laji?: string };
 /** Laura ja Mikko suosittelevat: visa toisesta kokoelmasta (nimi ja kuva datasta) tai peli. */
 export type Suositus = { visa: string } | { merkki: string; vari: string; nimi: string; href: string; kuva: string; kuvaPos?: string };
 
-/** Karttapeli tekstikorttina: viikon reitti tai päivän vuoro. */
-export type Reittipeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja";
-
 export type Runko3Asetus = {
   kokoelma: Kokoelma;
   /** Yläotsikon ja aksentin väri tummalla pohjalla (≥ 4,5:1). */
@@ -39,12 +36,12 @@ export type Runko3Asetus = {
   sisaanheitto: string;
   pelit: {
     otsikko: string;
-    /** Karttapelit, kortti kustakin (ensimmäisinä). */
-    reitit?: Reittipeli[];
-    /** Kumpi?-teemat, kortti kustakin. */
+    /** Pelit etusivun pelikortteina (slug: ETUSIVUN_PELIMUODOT), ensimmäisinä. */
+    kuvakortit?: string[];
+    /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakat ja korttien tehtävät. */
-    jarjesta?: { pakka: string; kysymys: string }[];
+    /** Järjestä-pakat (slug): kortti avaa yhden, vaihtuu päivittäin. */
+    jarjesta?: string[];
     /** Älypeli ja sen aihe. */
     alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
@@ -65,14 +62,15 @@ export type Runko3Asetus = {
   vuosikymmenet?: { alku: number; loppu: number };
   /** Tunnusosa heti sisäänheiton alla: päivän pelit promokortteina. Nämä pelit eivät ole sivulla mainospaikoissa. */
   paivanPelit?: { otsikko: string; pelit: PromoAvain[] };
+  /** Tunnusosa osioiden yläpuolella: aikajana näistä osioista (sirun nimi ja vuodet kokoelman osiosta: chip, vuodet).
+   *  Osiot ovat sivulla ensimmäisinä; muut osiot tulevat perään ilman sirua. */
+  aikajana?: string[];
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */
   osiot: { slug: string; otsikko?: string }[];
-  /** Suosittelevat-osion kuva: Laura ja Mikko kokoelman aiheessa (oma kopio public/-kansiossa). */
-  juontajat: { src: string; pos?: string };
   /** Kolme korttia muista aiheista Päivän visan lisäksi. Puuttuva → muiden kokoelmien suosituimmat visat. */
   suositukset?: Suositus[];
   muualla: { otsikko: string; linkit: { nimi: string; href: string }[] };

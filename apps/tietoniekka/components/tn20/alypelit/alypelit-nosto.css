@@ -1,7 +1,7 @@
 /* ÄLYPELIT — nosto muille sivuille (AlypelitNosto). Tumma kortti, joka erottuu kokoelman vaaleasta pohjasta.
    Kapeana kuva ylhäällä, leveänä vierekkäin (container query paikan leveydestä). Liike vain transform/opacity. */
 .tn20 .aly-nostopaikka {
-  --aly-teksti: #fff8e9; --aly-heikko: #d9d1ea; --aly-cond: var(--rk-cond-font), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --aly-teksti: #fff8e9; --aly-heikko: #d9d1ea; --aly-cond: var(--rk-cond-font, "Barlow Condensed"), "Barlow Condensed", "Arial Narrow", sans-serif;
   container-type: inline-size; margin: 32px 0; display: grid; gap: 10px;
 }
 .tn20 .aly-ulkonosto {

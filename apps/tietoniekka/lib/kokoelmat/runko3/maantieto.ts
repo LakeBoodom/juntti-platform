@@ -11,16 +11,15 @@ export const MAANTIETO3: Runko3Asetus = {
   paivanPelit: { otsikko: "Tänään kartalla", pelit: ["saaniekka", "kelikamera", "mika-maa"] },
   pelit: {
     otsikko: "Karttapelit",
-    reitit: ["rajanaapurit", "kuntaliitos", "junankuljettaja", "osavaltiot"],
+    kuvakortit: ["rajanaapurit", "kuntaliitos", "rajanaapurit-yhdysvallat", "junankuljettaja"],
     kumpi: ["maailma"],
-    jarjesta: [{ pakka: "vuoret-korkeus", kysymys: "Laita vuoret korkeimmasta matalimpaan" }],
+    jarjesta: ["vuoret-korkeus"],
     kaikki: { nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU },
   },
   ajankohtaista: {},
   promot: ["aikamatka", "kerrostalokyttaaja", "tupla"],
   tuplaPromo: "maantieto",
   osiot: [],
-  juontajat: { src: "/juontajat/molemmat-miettivat.webp", pos: "50% 45%" },
   suositukset: [{ visa: "suomen-suurpedot-visa-tunnetko-huippupedot" }, { visa: "musiikin-sekavisa" }],
   muualla: {
     otsikko: "Maantietoa muualla",

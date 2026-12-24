@@ -23,16 +23,16 @@ Kaikki tulevat komponentista `runko3/Mainospaikka.tsx` → `Promokortti`. Teksti
 
 ## Pelikortit kokoelmasivun pelit-osiossa
 
-Osio: `runko3/Pelikortit.tsx`. Enintään yksi kortti per pelimuoto, loput linkin takana (`pelit.kaikki`).
+Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`, `jarjesta`, `tupla`, `alypeli`). Enintään yksi kortti per pelimuoto, loput linkin takana (`.kr3-loput`).
 
 | Peli | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
 | Kumpi? | `runko3/Pelikortit.tsx`, kortti, jossa kysymys ja kaksi vaihtoehtoa | kokoelmat | 24.12.2026 |
 | Tupla tai kuitti | `runko3/TuplaPromo.tsx`, muoto `kapea` | kokoelmat | 24.12.2026 |
-| Älypelit | `runko3/Pelikortit.tsx`, tehtäväkortti | kokoelmat | 24.12.2026 |
-| Järjestä | PELIKORTTI | etusivu, kokoelmat | 11.11.2026 |
-| Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | PELIKORTTI | etusivu, Maantieto | 11.11.2026 |
-| Vaalipiiriketju | PELIKORTTI | etusivu, Vaalit | 11.11.2026 |
+| Älypelit | `alypelit/AlypelitNosto.tsx`, korttien alla | kokoelmat | 24.12.2026 |
+| Järjestä | `pelikortti/PeliKortti.tsx` | etusivu, kokoelmat | 11.11.2026 |
+| Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
+| Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
 ## Etusivun nostot
 
@@ -45,7 +45,7 @@ Osio: `runko3/Pelikortit.tsx`. Enintään yksi kortti per pelimuoto, loput linki
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
 | Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
-| Muut pelit: Valitse peli | PELIKORTTI | kortti 242 px, ruudukko | 11.11.2026 |
+| Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
 
 ## Karttapelit-sivu (`/peli/karttapelit`)
