@@ -11,9 +11,9 @@ export const MAANTIETO3: Runko3Asetus = {
   paivanPelit: { otsikko: "Tänään kartalla", pelit: ["saaniekka", "kelikamera", "mika-maa"] },
   pelit: {
     otsikko: "Karttapelit",
-    kuvakortit: ["rajanaapurit", "kuntaliitos", "rajanaapurit-yhdysvallat", "junankuljettaja"],
-    kumpi: ["maailma"],
-    jarjesta: ["vuoret-korkeus"],
+    osionJalkeen: true,
+    /* Enintään kolme korttia, loput linkistä (Heikki 24.12.2026). */
+    kuvakortit: ["rajanaapurit", "kuntaliitos", "junankuljettaja"],
     kaikki: { nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU },
   },
   ajankohtaista: {},

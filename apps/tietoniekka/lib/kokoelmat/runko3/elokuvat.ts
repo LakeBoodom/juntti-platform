@@ -10,7 +10,6 @@ export const ELOKUVAT3: Runko3Asetus = {
   pelit: {
     otsikko: "Elokuvapelit",
     kumpi: ["elokuvat", "harry-potter"],
-    jarjesta: ["elokuvat-ilmestymisvuosi", "elokuvat-oscarit", "elokuvat-lipputulot"],
   },
   /* media + elokuva = ohjaajat */
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }, { ryhma: "media", laji: "elokuva" }] },

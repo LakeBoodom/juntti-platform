@@ -15,7 +15,6 @@ export const MUSIIKKI3: Runko3Asetus = {
   pelit: {
     otsikko: "Musiikkipelit",
     kumpi: ["musiikki"],
-    jarjesta: ["euroviisut-voittajat"],
     tupla: "musiikki",
   },
   ajankohtaista: {

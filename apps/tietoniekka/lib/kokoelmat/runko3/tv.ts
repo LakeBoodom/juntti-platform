@@ -10,7 +10,6 @@ export const TV3: Runko3Asetus = {
   pelit: {
     otsikko: "Tv-pelit",
     kumpi: ["tv-sarjat"],
-    jarjesta: ["tv-sarjat-alkamisvuosi", "tv-sarjat-kaudet"],
     tupla: "tv-ja-suoratoisto",
   },
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }] },

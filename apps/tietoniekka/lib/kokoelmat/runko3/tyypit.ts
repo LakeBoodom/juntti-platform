@@ -2,6 +2,7 @@
 // kokoelmille: uusi kokoelma on uusi asetustiedosto, ei uutta sivukoodia. Visat ja osioiden jäsenyydet tulevat
 // nykyisestä kokoelma-asetuksesta (Kokoelma, lib/kokoelmat/<slug>.ts); tässä on vain uuden rungon oma sisältö.
 import type { Kausi } from "@/lib/kausi";
+import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
@@ -29,6 +30,9 @@ export type SynttariRyhma = { ryhma: RyhmaKey; laji?: string };
 /** Laura ja Mikko suosittelevat: visa toisesta kokoelmasta (nimi ja kuva datasta) tai peli. */
 export type Suositus = { visa: string } | { merkki: string; vari: string; nimi: string; href: string; kuva: string; kuvaPos?: string };
 
+/** Asetus, tai päivästä laskettu asetus (Juhlat: kausi vaihtaa heron, haasteen ja sisäänheiton). null = ei tietokantayhteyttä. */
+export type AsetusTaiPaivasta = Runko3Asetus | ((iso: string) => Promise<Runko3Asetus | null>);
+
 export type Runko3Asetus = {
   kokoelma: Kokoelma;
   /** Kokoelman oma tietolähde, kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt). */
@@ -38,24 +42,34 @@ export type Runko3Asetus = {
   /** h1:n koukku; aihesana (kokoelma.nimi) on samassa h1:ssä yläotsikkona. */
   koukku: string;
   laskuri?: Laskuri;
+  /** Haastepalkki koukun alla ("Joulun haaste 3/13"): osion visat ja niistä tässä selaimessa pelatut. */
+  haaste?: { nimi: string; osio: string };
   /** Upotetun visan slug. */
   sisaanheitto: string;
   pelit: {
     otsikko: string;
+    /** Valmiiksi haetut pelit pelimuotokortteina (Juhlat: joulupelit, PelimuotoKortit). */
+    haasteet?: PelimuotoKortti[];
     /** Pelit etusivun pelikortteina (slug: ETUSIVUN_PELIMUODOT), ensimmäisinä. */
     kuvakortit?: string[];
     /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakat (slug): kortti avaa yhden, vaihtuu päivittäin. */
-    jarjesta?: string[];
+    /** Järjestä-pakka. Kortin kuvituksen on vastattava aihetta (Heikki 24.12.2026), ja kuvitus on vain presidenteistä. */
+    jarjesta?: "presidentit";
     /** Älypeli ja sen aihe. */
     alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
     tupla?: string;
     /** Linkki korttien alla: loput pelit. */
     kaikki?: { nimi: string; href: string };
+    /** Ensimmäinen sisältöosio pelien edelle, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
+    osionJalkeen?: boolean;
   };
   ajankohtaista: {
+    /** Oletus "Ajankohtaista nyt". */
+    otsikko?: string;
+    /** Osio ennen pelejä (Juhlat kausien välissä). */
+    ensin?: true;
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */
     synttarit?: SynttariRyhma[];
     juhlapaivat?: Juhlapaiva[];
@@ -71,6 +85,10 @@ export type Runko3Asetus = {
   /** Tunnusosa osioiden yläpuolella: aikajana näistä osioista (sirun nimi ja vuodet kokoelman osiosta: chip, vuodet).
    *  Osiot ovat sivulla ensimmäisinä; muut osiot tulevat perään ilman sirua. */
   aikajana?: string[];
+  /** Aikajanan nimi ruudunlukijalle, oletus "Aikakaudet". */
+  aikajananNimi?: string;
+  /** Sisäänheiton jatkot osioiden järjestyksessä (Juhlat: lähin juhla ensin), osion sisällä suosituin ensin. Oletus: koko kokoelman suosituin. */
+  jatkotOsioittain?: true;
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */

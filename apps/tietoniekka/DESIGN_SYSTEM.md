@@ -116,9 +116,6 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 - **Haaste pelimuotokortissa** (Juhlat 14.12.2026, `haaste`-prop, sisältö `lib/jouluhaasteet.ts`) · kortissa on päivän oikea
   väitekolmikko, pari tai rivi, ja napautus avaa pelin samasta kohdasta vastaus annettuna. Väripinta on silloin pieni tunniste.
   Vastaukset ≥ 48 px, reuna pelimuodon värillä. Tiiviissä paikoissa (tulosnäkymä, visapaketti) kortti ilman haastetta.
-- **Juhlat** · oma sisältö (`components/tn20/juhlat/JuhlatSisalto.tsx`). Joulukausi 1.12.–6.1. (`joulukaudella`): h1 "Joulu",
-  päivän joulupeli (`paivanJoulupeli`, TÄNÄÄN-merkki kohteen omassa kortissa), Joulun haaste (pisterivi, kulta) ja joulun osiot;
-  sitten 2 seuraavaa juhlaa kortteina ja kaikki juhlat siruina. Muulloin herona lähin juhla, jolla on visa, joulu avattavana korttina.
 - **Pelattu-tieto** · visat `tn_played_quizzes` (myös lasten visat 14.12.2026 alkaen), pelit ja visapaketit `tn_pelatut_pelit`
   (`lib/pelatutPelit.ts`). Merkki on kultainen ✓, ei lime.
 - **Lasten saareke** tummalla sivulla · `.lps-saareke` + kortit `components/tn20/lapset/LastenKortit.tsx` (samat kuin /lapset):
@@ -454,18 +451,20 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (yhdeksän kokoelmaa, 24.12.2026)
+## Kokoelmarunko 3 (kymmenen kokoelmaa, 24.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto, Elokuvat (aalto 1), Historia sekä Maantieto ja Vaalit (aalto 2). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit ja Juhlat (aalto 2) sekä Historia. Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
 - **Järjestys** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt (tietokoneella vierekkäin) → osiot, joiden
-  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Tunnusosalle kaksi paikkaa: `valinta`
+  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Kun sivulla on jo päivän pelejä (Maantieto), asetus
+  `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
+  linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
-- **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]`, käytössä Historiassa) · vieritettävä sirunauha: sirussa on
+- **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]` ja `aikajananNimi`, käytössä Historiassa ja Juhlissa) · vieritettävä sirunauha: sirussa on
   vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, ja nauha pysyy ruudun
   yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio
   korostuu, kun sen otsikko tulee ruudun yläkolmannekseen (Heikki 24.12.2026); napautettu siru pysyy valittuna, kunnes pelaaja vierittää. Osio, joka ei ole
@@ -478,6 +477,15 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
 - **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
   `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
+- **Kaudet** (`lib/kokoelmat/runko3/juhlat.ts`) · asetus voi olla funktio päivästä (`AsetusTaiPaivasta`). Juhlissa kausi vaihtaa koukun, aksentin,
+  haastepalkin, sisäänheiton, pelit ja ensimmäisen osion; kausien välissä arkitila. Kausi alkaa n päivää ennen juhlaa ja loppuu juhlan viimeisenä
+  päivänä (`lib/juhlat.ts`), joten vuosia ei päivitetä. Poikkeus: joulupelien `JOULUKAUSI` (`lib/jouluJulkaisu.ts`). Esikatselussa `?pvm=2027-04-28`.
+- **Haastepalkki** (asetus `haaste: {nimi, osio}`) · koukun alla nimi, palkki ja "3/13": osion visat ja niistä tässä selaimessa pelatut. Alle kahden
+  visan osiosta palkkia ei näytetä.
+- **Yhden visan osiot aikajanalla** ovat tietokoneella pareittain vierekkäin, puhelimessa allekkain vaakakortteina.
+- **Ajankohtaista** · otsikko asetuksesta (`otsikko`, Juhlat "Seuraavaksi kalenterissa"), ja `ensin` nostaa osion pelien yläpuolelle.
+- **Joulupelit** · `pelit.haasteet`: samat pelimuotokortit (`PelimuotoKortit`) kuin visapaketissa ja jouluvisan tuloksessa. Visapaketti on linkki korttien alla (`kaikki`).
+- **Jatkot** · lasten visa ei tule aikuisten visan perään. `jatkotOsioittain`: lähimmän osion visat ensin.
 - **Henkilökortit** (`Osat.tsx` `Henkiloosio`, osion asetus `henkilot: true`, Vaaleissa) · pyöreä kuva ja nimi, kolme rinnakkain (tietokoneella kuusi), kortti vie
   henkilösivulle. Näkyvissä yksi rivi eli kolme henkilöä (tietokoneella kuusi), loput
   "Näytä kaikki n" -napista. Nimen alla on sama Pelaa-kehote kuin visakorteissa (Heikki 24.12.2026). Kuvaton henkilö saa nimikirjaimet.
@@ -491,10 +499,12 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
 - **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". **Yksi kortti pelimuotoa kohti, aina pelin
   hyväksytty kortti** (Heikki 24.12.2026): Kumpi? vastattavana korttina, Järjestä etusivun kuvakorttina (`PeliKortti`), Tupla kuittipromona
-  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla. Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana
-  `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki pelimuodon hubiin korttien alla.
-  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?- tai Järjestä-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki
-  pelimuodon hubiin ("Kaikki Järjestä-pelit"). Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
+  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla.
+  Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki
+  pelimuodon hubiin korttien alla.
+  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki hubiin.
+  **Järjestä-kortin kuvituksen on vastattava aihetta, jonka kortti avaa** (Heikki 24.12.2026): kuvituksessa on presidentit, joten kortti on
+  vain kokoelmissa, joiden aihe on presidentit. Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta.
 - **Pelikortti** (`components/tn20/pelikortti/PeliKortti.tsx`, `pelikortti.css`) · etusivun Valitse peli -kortti jaettuna osana. Ottaa minkä
   tahansa pelimuodon rekisteristä `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), ja `href` vie kortista tiettyyn aiheeseen. Kuva, laji, nimi ja

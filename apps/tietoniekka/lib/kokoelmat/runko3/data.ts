@@ -25,7 +25,7 @@ import { paivanPromot, tunnusosanPelit, type Promo } from "./promot";
 import { kelikameraNosto, type KkNosto } from "@/lib/kelikamera/data";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
-import type { Juhlapaiva, Runko3Asetus, Suositus, SynttariRyhma } from "./tyypit";
+import type { AsetusTaiPaivasta, Juhlapaiva, Runko3Asetus, Suositus, SynttariRyhma } from "./tyypit";
 
 /** Visa ilman kysymyksiä: sisäänheiton jatkot (kysymykset haetaan vasta, kun edellinen on pelattu). */
 export type JatkoVisa = { id: string; slug: string; nimi: string };
@@ -42,8 +42,11 @@ export type Pelikortit3 = {
   jarjesta: { href: string } | null;
   alypeli: Tehtava | null;
   tupla: { aihe: string; href: string } | null;
+  /** Valmiit pelimuotokortit (joulupelit). */
+  haasteet: PelimuotoKortti[];
   loput: { nimi: string; href: string }[];
 };
+export const pelienMaara = (p: Pelikortit3) => p.kuvakortit.length + p.haasteet.length + [p.kumpi, p.jarjesta, p.alypeli, p.tupla].filter(Boolean).length;
 export type VuosikymmenLinkki = Pick<Vuosikymmen, "alku" | "nimi"> & { href: string };
 
 export type Runko3Data = {
@@ -54,6 +57,8 @@ export type Runko3Data = {
   jatkot: JatkoVisa[];
   pelit: Pelikortit3;
   laskuri: LaskuriData | null;
+  /** Haastepalkki: osion visojen id:t, myös sisäänheittovisa. */
+  haaste: { nimi: string; idt: string[] } | null;
   vuosikymmenet: VuosikymmenLinkki[];
   /** Tunnusosan pelit promokortteina. */
   paivanPelit: Promo[];
@@ -97,11 +102,10 @@ async function haeVuosikymmenet(vali: Runko3Asetus["vuosikymmenet"]): Promise<Vu
 const paivanAihe = <T,>(aiheet: T[], iso: string): T | undefined => aiheet[paivia(iso) % aiheet.length];
 
 async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3> {
-  const { kumpi = [], jarjesta = [], alypeli, tupla } = a.pelit;
+  const { kumpi = [], jarjesta, alypeli, tupla } = a.pelit;
   const { slug } = a.kokoelma;
   const teema = tupla ? tuplaTeema(tupla) : null;
-  const pakat = jarjesta.flatMap((p) => haePakka(p) ?? []);
-  const pakka = paivanAihe(pakat, iso);
+  const pakka = jarjesta ? haePakka(jarjesta) : null;
   const kumpiAihe = paivanAihe(kumpi, iso);
   const [k, aly] = await Promise.all([
     kumpiAihe ? kerranPaivassa(["kumpi", kumpiAihe, iso], async () => (await kumpiHaaste(kumpiAihe, iso))?.haaste) : null,
@@ -115,10 +119,8 @@ async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3>
     jarjesta: pakka ? { href: aloitaHref(hubPakka(pakka)) } : null,
     alypeli: aly,
     tupla: teema && { aihe: teema.nimi, href: `${TUPLA_SIVU}/${teema.slug}?aloita=1` },
-    loput: [
-      ...(kumpi.length > 1 ? [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }] : []),
-      ...(pakat.length > 1 ? [{ nimi: "Kaikki Järjestä-pelit", href: "/peli/jarjesta" }] : []),
-    ],
+    haasteet: a.pelit.haasteet ?? [],
+    loput: kumpi.length > 1 ? [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }] : [],
   };
 }
 
@@ -252,8 +254,9 @@ async function haeSuositukset(a: Runko3Asetus, visat: Set<string>): Promise<Suos
   return [...paivan, ...valitut, ...lisaa];
 }
 
-export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Promise<Runko3Data | null> {
-  const { iso } = helsinginPaiva();
+export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: string[], iso: string = helsinginPaiva().iso): Promise<Runko3Data | null> {
+  const a = typeof asetus === "function" ? await asetus(iso) : asetus;
+  if (!a) return null;
   const runko = await haeRunkoData(a.kokoelma, await a.kohteet?.());
   if (!runko) return null;
 
@@ -265,12 +268,16 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
       siru: a.aikajana?.includes(o.slug) ? { nimi: o.chip ?? o.title, vuodet: o.vuodet ?? "" } : undefined,
       henkilot: a.osiot.find((x) => x.slug === o.slug)?.henkilot,
       otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title,
-      visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto),
+      visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto).sort((x, y) => Number(!!x.lapsille) - Number(!!y.lapsille)),
     }))
     .filter((o) => o.visat.length > 0);
 
-  /* Tasatilanteessa sivun järjestys (sort on vakaa). */
-  const suosituimmat = [...new Map(osiot.filter((o) => !o.henkilot).flatMap((o) => o.visat).map((v) => [v.id, v])).values()].sort((x, y) => y.playCount - x.playCount);
+  /* Tasatilanteessa sivun järjestys (sort on vakaa). Lasten visat eivät jatku aikuisten visan perään. */
+  const suosio = (visat: RunkoVisa[]) => visat.filter((v) => !v.lapsille).sort((x, y) => y.playCount - x.playCount);
+  const visaosiot = osiot.filter((o) => !o.henkilot).map((o) => o.visat);
+  const suosituimmat = [...new Map((a.jatkotOsioittain ? visaosiot.flatMap(suosio) : suosio(visaosiot.flat())).map((v) => [v.id, v])).values()];
+  const haasteenOsio = a.haaste && runko.osiot.find((o) => o.slug === a.haaste?.osio);
+  const haasteenVisat = haasteenOsio ? [...(haasteenOsio.b ? [haasteenOsio.b] : []), ...haasteenOsio.kortit].map((v) => v.id) : [];
   const jatkot: JatkoVisa[] = suosituimmat.filter((v) => v.slug && !v.soon).map((v) => ({ id: v.id, slug: v.slug, nimi: v.nimi }));
 
   const sisaan = async (): Promise<SisaanheittoVisa | null> => {
@@ -292,7 +299,10 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
     mukana("kelikamera") ? kelikameraNosto(iso, false, true).catch(() => null) : null,
   ]);
   return {
-    a, runko, sisaanheitto, jatkot, pelit, laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit, ajankohtaista, osiot, suositukset,
+    a, runko, sisaanheitto,
+    /* Yhden visan "0/1" ei ole haaste. */
+    haaste: a.haaste && haasteenVisat.length > 1 ? { nimi: a.haaste.nimi, idt: haasteenVisat } : null,
+    jatkot, pelit, laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit, ajankohtaista, osiot, suositukset,
     promot, elavat: { saaniekka, kelikamera },
   };
 }

@@ -12,7 +12,7 @@ const RAJA = 1 / 3;
 /** Pelaajan oma vieritys: sormi, hiiren rulla, vierityspalkki, näppäimet. */
 const OMA_VIERITYS = ["touchmove", "wheel", "pointerdown", "keydown"] as const;
 
-export default function Aikajana({ sirut, entry, children }: { sirut: Siru[]; entry: string; children: ReactNode }) {
+export default function Aikajana({ sirut, nimi = "Aikakaudet", entry, children }: { sirut: Siru[]; nimi?: string; entry: string; children: ReactNode }) {
   const nauha = useRef<HTMLElement>(null);
   const [nykyinen, setNykyinen] = useState(sirut[0].slug);
   /* Napautettu siru pysyy valittuna, kunnes pelaaja vierittää itse: lyhyen osion jälkeen seuraavakin otsikko voi olla
@@ -55,7 +55,7 @@ export default function Aikajana({ sirut, entry, children }: { sirut: Siru[]; en
 
   return (
     <div className="kr3-aikakaudet">
-      <nav ref={nauha} className="kr3-aikajana" aria-label="Aikakaudet" data-tn-entry={entry}>
+      <nav ref={nauha} className="kr3-aikajana" aria-label={nimi} data-tn-entry={entry}>
         {sirut.map((s) => (
           <a
             key={s.slug}

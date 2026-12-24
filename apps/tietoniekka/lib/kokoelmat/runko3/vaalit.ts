@@ -20,7 +20,7 @@ export const VAALIT3: Runko3Asetus = {
     kumpi: ["politiikka"],
     /* Kaksi totta ja yksi tarua lisätään tähän, kun sen sisältö on valmis. */
     /* Kortin kuvituksessa on presidentit, joten kortti avaa saman pakan. Muut pakat ovat linkin takana. */
-    jarjesta: ["presidentit"],
+    jarjesta: "presidentit",
     kaikki: { nimi: "Kaikki Järjestä-pelit", href: HUB_HREF },
   },
   ajankohtaista: { synttarit: [{ ryhma: "poliitikot" }] },
