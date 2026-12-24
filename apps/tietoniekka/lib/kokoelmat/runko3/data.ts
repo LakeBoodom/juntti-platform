@@ -18,11 +18,10 @@ import { haePaivanVisaHeti, jarjestaHaaste, kumpiHaaste, visakortit } from "@/li
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { haeRunkoData, type RunkoData } from "../data";
 import type { RunkoVisa } from "../tyypit";
-import { paivanPromot, type Promo } from "./promot";
+import { paivanPromot, tunnusosanPelit, type Promo } from "./promot";
 import { kelikameraNosto, type KkNosto } from "@/lib/kelikamera/data";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
-import { haePaivanPelit, reittikortti, type PaivanPeliKortti } from "./kartalla";
 import type { Juhlapaiva, Runko3Asetus, Suositus, SynttariRyhma } from "./tyypit";
 
 /** Visa ilman kysymyksiä: sisäänheiton jatkot (kysymykset haetaan vasta, kun edellinen on pelattu). */
@@ -45,7 +44,8 @@ export type Runko3Data = {
   jatkot: JatkoVisa[];
   pelit: Pelikortit3;
   vuosikymmenet: VuosikymmenLinkki[];
-  paivanPelit: PaivanPeliKortti[];
+  /** Tunnusosan pelit promokortteina. */
+  paivanPelit: Promo[];
   ajankohtaista: AjankohtaistaRivi[];
   osiot: Osio3[];
   promot: Promo[];
@@ -101,7 +101,7 @@ async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3>
     Promise.all(jarjesta.map((p) => kerranPaivassa(["jarjesta", p.pakka, p.kysymys, iso], async () => (await jarjestaHaaste(p.pakka, p.kysymys, iso))?.haaste))),
     alypeli && alypelitNakyvissa() ? kerranPaivassa(["alypeli", a.kokoelma.slug, alypeli.peli, alypeli.aihe ?? "", iso], () => haeAlykortti(a.kokoelma.slug, alypeli, iso)) : null,
   ]);
-  return { reitit: (a.pelit.reitit ?? []).map((p) => reittikortti(p, iso)), kumpi: k.filter((x) => !!x?.vaihtoehdot) as Haaste[], jarjesta: j.filter((x): x is Haaste => !!x), alypeli: aly, tupla: teema && { aihe: teema.nimi, href: `${TUPLA_SIVU}/${teema.slug}?aloita=1` } };
+  return { reitit: [], kumpi: k.filter((x) => !!x?.vaihtoehdot) as Haaste[], jarjesta: j.filter((x): x is Haaste => !!x), alypeli: aly, tupla: teema && { aihe: teema.nimi, href: `${TUPLA_SIVU}/${teema.slug}?aloita=1` } };
 }
 
 type Synttari = { nimi: string; /** Henkilön oma visa. */ href: string; pvm: string; ika: number; etaisyys: number };
@@ -253,11 +253,12 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
   };
   /* Paikat: ennen Ajankohtaista, toisessa osiossa ja viimeisessä osiossa. */
   const promot = paivanPromot(a.kokoelma.slug, a, paivia(iso), 3, pakotetutPromot);
-  const mukana = (avain: Promo["avain"]) => promot.some((p) => p.avain === avain);
+  const paivanPelit = tunnusosanPelit(a);
+  const mukana = (avain: Promo["avain"]) => [...paivanPelit, ...promot].some((p) => p.avain === avain);
   const sisaanheitto = await sisaan();
   const sivunVisat = new Set([...osiot.flatMap((o) => o.visat.map((v) => v.id)), ...(sisaanheitto ? [sisaanheitto.id] : [])]);
-  const [pelit, vuosikymmenet, paivanPelit, ajankohtaista, suositukset, saaniekka, kelikamera] = await Promise.all([
-    haePelikortit(a, iso), haeVuosikymmenet(a.vuosikymmenet), haePaivanPelit(a.paivanPelit?.pelit ?? [], iso), haeAjankohtaista(a, iso), haeSuositukset(a, sivunVisat),
+  const [pelit, vuosikymmenet, ajankohtaista, suositukset, saaniekka, kelikamera] = await Promise.all([
+    haePelikortit(a, iso), haeVuosikymmenet(a.vuosikymmenet), haeAjankohtaista(a, iso), haeSuositukset(a, sivunVisat),
     mukana("saaniekka") ? saaniekkaNosto().catch(() => null) : null,
     mukana("kelikamera") ? kelikameraNosto(iso, false, true).catch(() => null) : null,
   ]);

@@ -26,8 +26,6 @@ export type SynttariRyhma = { ryhma: RyhmaKey; laji?: string };
 /** Laura ja Mikko suosittelevat: visa toisesta kokoelmasta (nimi ja kuva datasta) tai peli. */
 export type Suositus = { visa: string } | { merkki: string; vari: string; nimi: string; href: string; kuva: string; kuvaPos?: string };
 
-/** Kerran päivässä tai useammin vaihtuva peli, joka näytetään isona kuvakorttina tuoreimmalla sisällöllään. */
-export type PaivanPeli = "mika-maa" | "saaniekka" | "kelikamera";
 /** Karttapeli tekstikorttina: viikon reitti tai päivän vuoro. */
 export type Reittipeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja";
 
@@ -65,8 +63,8 @@ export type Runko3Asetus = {
   };
   /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
   vuosikymmenet?: { alku: number; loppu: number };
-  /** Tunnusosa heti sisäänheiton alla: päivän pelit isoina kortteina. Nämä pelit eivät ole sivulla promoina. */
-  paivanPelit?: { otsikko: string; pelit: PaivanPeli[] };
+  /** Tunnusosa heti sisäänheiton alla: päivän pelit promokortteina. Nämä pelit eivät ole sivulla mainospaikoissa. */
+  paivanPelit?: { otsikko: string; pelit: PromoAvain[] };
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */

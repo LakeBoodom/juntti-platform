@@ -1,0 +1,83 @@
+# Hyväksytyt esitystavat
+
+Sääntö: CLAUDE.md, luku HYVÄKSYTYT ESITYSTAVAT (Heikki 24.12.2026). Jokaisella pelillä ja toistuvalla osalla on yksi hyväksytty
+esitystapa per koko. Uusi sivu käyttää sitä sellaisenaan. Jos osa ei sovi paikkaan, kysy Heikiltä ennen–jälkeen-kuvilla ja lisää
+hyväksytty osa tähän samassa haarassa.
+
+Lähtötilanne 24.12.2026: tuotannon aallon 1 kokoelmat (Musiikki, Kulttuuri, Nostalgia, Tiede ja teknologia, TV, Elokuvat), etusivu
+ja Karttapelit-sivu. Polut alkavat `components/tn20/`. Hyväksytty = päivä, jona osa hyväksyttiin tuotantoon tai Heikki
+hyväksyi sen erikseen.
+
+## Promot (mainospaikka, 300 × 250)
+
+Kaikki tulevat komponentista `runko3/Mainospaikka.tsx` → `Promokortti`. Tekstit ja kuvat: `lib/kokoelmat/runko3/promot.ts`.
+
+| Peli | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Sääniekka | `etusivu5/SaaniekkaKortti.tsx`, muoto `mainos` | kokoelmien mainospaikat, Maantieto: Tänään kartalla | 24.12.2026 |
+| Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `mainos` | kokoelmien mainospaikat, Maantieto: Tänään kartalla | 24.12.2026 |
+| Mikä maa? | `Promokortti`, kuvakortti (`.kr3-promo`) | kokoelmien mainospaikat, Maantieto: Tänään kartalla | 24.12.2026 |
+| Aikamatka | `Promokortti`, kuvakortti (`.kr3-promo`) | kokoelmien mainospaikat | 24.12.2026 |
+| Kerrostalokyttääjä | `Promokortti`, kuvakortti (`.kr3-promo`) | kokoelmien mainospaikat | 24.12.2026 |
+| Tupla tai kuitti | `runko3/TuplaPromo.tsx`, muoto `mainos` | kokoelmien mainospaikat | 24.12.2026 |
+
+## Pelikortit kokoelmasivun pelit-osiossa
+
+Osio: `runko3/Pelikortit.tsx`. Enintään yksi kortti per pelimuoto, loput linkin takana (`pelit.kaikki`).
+
+| Peli | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Kumpi? | `runko3/Pelikortit.tsx`, kortti, jossa kysymys ja kaksi vaihtoehtoa | kokoelmat | 24.12.2026 |
+| Tupla tai kuitti | `runko3/TuplaPromo.tsx`, muoto `kapea` | kokoelmat | 24.12.2026 |
+| Älypelit | `runko3/Pelikortit.tsx`, tehtäväkortti | kokoelmat | 24.12.2026 |
+| Järjestä | PELIKORTTI | etusivu, kokoelmat | 11.11.2026 |
+| Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | PELIKORTTI | etusivu, Maantieto | 11.11.2026 |
+| Vaalipiiriketju | PELIKORTTI | etusivu, Vaalit | 11.11.2026 |
+
+## Etusivun nostot
+
+| Peli tai osa | Esitystapa | Koko | Hyväksytty |
+|---|---|---|---|
+| Päivän visa | `etusivu5/PaivanVisaV5.tsx` | iso kuvakortti | 30.10.2026 |
+| Sääniekka | `etusivu5/SaaniekkaKortti.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
+| Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
+| Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
+| Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
+| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` | koko leveys | 22.12.2026 |
+| Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
+| Muut pelit: Valitse peli | PELIKORTTI | kortti 242 px, ruudukko | 11.11.2026 |
+| Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
+
+## Karttapelit-sivu (`/peli/karttapelit`)
+
+| Peli tai osa | Esitystapa | Koko | Hyväksytty |
+|---|---|---|---|
+| Kaikki seitsemän karttapeliä | `karttapelit/KarttapelitHub.tsx`, `.kp-kortti` | kortti | 17.12.2026 |
+| Päivän karttapeli | `karttapelit/KarttapelitHub.tsx`, `.kp-nosto` | nosto | 17.12.2026 |
+
+Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla karttapelit ovat etusivun pelikortteja.
+
+## Toistuvat osat
+
+| Osa | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Visakortti | `runko3/Osat.tsx` → `Sisaltoosio` (`.kr3-visa`), kehote `Pelattu.tsx` → `KorttiKehote` | kokoelmarunko 3 | 24.12.2026 |
+| Sisäänheittovisa | `runko3/Sisaanheitto.tsx` | kokoelmarunko 3 | 24.12.2026 |
+| Ajankohtaista nyt | `runko3/Osat.tsx` → `Ajankohtaista` | kokoelmarunko 3 | 24.12.2026 |
+| Vuosikymmenvalitsin | `runko3/Osat.tsx` → `Vuosikymmenet` | Nostalgia | 24.12.2026 |
+| Laura ja Mikko suosittelevat | `runko3/Osat.tsx` → `Suosittelevat` | kokoelmarunko 3 | 24.12.2026 |
+| Juontajakuva suosituksissa | `/juontajat/molemmat-innostuneet-800.webp`, sama kaikilla sivuilla | kokoelmarunko 3 | 24.12.2026 |
+| Linkit muualle | `runko3/Osat.tsx` → `Muualla` | kokoelmarunko 3 | 24.12.2026 |
+| Näytä kaikki n | `runko3/NaytaKaikki.tsx` | kokoelmarunko 3 | 24.12.2026 |
+| Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
+| Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
+| Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
+| Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
+
+## Odottaa Heikin hyväksyntää
+
+| Osa | Esitystapa | Missä | Haara |
+|---|---|---|---|
+| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit | PR 24 |
+| Aikajana | `runko3/Aikajana.tsx` | Historia | PR 22 |
+| Lähtölaskenta herossa | asetus `laskuri` | Vaalit | PR 24 |

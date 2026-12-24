@@ -220,6 +220,16 @@ sana ei rivity vaan leikkautuu `overflow: hidden`iin.
 6. Kalibroitu koko dokumentoidaan CSS-kommenttiin (mitattu tarve +
    CD:n alkuperäinen arvo + marginaali).
 
+## HYVÄKSYTYT ESITYSTAVAT (Heikki 24.12.2026)
+
+Jokaisella pelillä ja toistuvalla osalla (promo, pelikortti, visakortti, henkilökortti, suositusosio, juontajakuva) on yksi
+hyväksytty esitystapa per koko. Uusi sivu käyttää sitä sellaisenaan: sama komponentti, samat tekstit, sama nappi. Uutta versiota,
+muunnelmaa tai rinnakkaista komponenttia ei tehdä, vaikka brief kuvaisi osan omin sanoin ("iso kortti", "pelikortti"). Jos
+hyväksytty osa ei sovi paikkaan, työ pysähtyy siltä osin ja Heikiltä kysytään ennen–jälkeen-kuvilla. Jokaisessa raportissa on rivi
+"Uudet visuaaliset osat: ei yhtään" tai lista perusteluineen.
+
+Luettelo: `apps/tietoniekka/HYVAKSYTYT_ESITYSTAVAT.md`.
+
 ## V4-SÄÄNTÖ — kokoelmasivun tunnusosa (Heikki 19.–20.10.2026)
 
 Kokoelmasivulla on enintään yksi tunnusosa (V4). Sallitut tyypit: (1) V3:n korvaava navigaatio,

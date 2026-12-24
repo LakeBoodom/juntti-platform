@@ -6,10 +6,9 @@ import type { Runko3Asetus } from "./tyypit";
 export const MAANTIETO3: Runko3Asetus = {
   kokoelma: MATKAKOHTEET,
   aksentti: "#5CC8FF",
-  koukku: "Löydät sen kartalta. Löydätkö ilman karttaa?",
-  /* PAIKANPITÄJÄ: vaihdetaan maantiedon sekavisaan, kun se on kannassa (ennen mergeä). */
-  sisaanheitto: "tiedatko-lontoosta-kaiken",
-  paivanPelit: { otsikko: "Tänään kartalla", pelit: ["mika-maa", "saaniekka", "kelikamera"] },
+  koukku: "Maat, pääkaupungit ja maailman ääret. Kuinka hyvin tunnet karttasi?",
+  sisaanheitto: "maantiedon-sekavisa",
+  paivanPelit: { otsikko: "Tänään kartalla", pelit: ["saaniekka", "kelikamera", "mika-maa"] },
   pelit: {
     otsikko: "Karttapelit",
     reitit: ["rajanaapurit", "kuntaliitos", "junankuljettaja", "osavaltiot"],

@@ -42,7 +42,7 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} entry={lahde("tunnusosa")} />}
+        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
         <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
