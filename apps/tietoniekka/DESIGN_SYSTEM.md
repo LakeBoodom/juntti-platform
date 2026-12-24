@@ -97,9 +97,7 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   1. navigaatio, joka korvaa V3:n (Historian aikajana),
   2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (Euroviisujen sijoitusnauha, synttärit),
   3. **kokoelman ydinpelin kuvabanneri** (Heikki 20.10.2026), kun banneri kertoo pelimuodosta paremmin kuin
-     tavallinen pelikortti (Vaalit: Laita järjestykseen -kasvoketju; Luonto käytti äänivisaa ennen Luonto 2.0:aa). Peli pysyy myös
-     pelihyllyssä (V6). Paikka: `components/tn20/runko/PeliBanneri.tsx`. Jos kokoelmalla on lisäksi laskuri,
-     se siirtyy heroon (`heroLisa`, Vaalit).
+     tavallinen pelikortti. Peli pysyy myös pelihyllyssä (V6). Ei käytössä: Vaalit ja Luonto siirtyivät uusiin runkoihin.
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
 - **V6 pelit** · `lib/pelimuodot.ts` (pelimuotorekisteri, `serves`).
 - **Kumpi?-teemat kokoelmissa** (Heikki 20.12.2026) · valmiit Kumpi?-teemat ovat pelihyllyn kortteja rekisteristä
@@ -456,10 +454,10 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (seitsemän kokoelmaa, 24.12.2026)
+## Kokoelmarunko 3 (kahdeksan kokoelmaa, 24.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto, Elokuvat (aalto 1) sekä Maantieto (aalto 2). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1) sekä Maantieto ja Vaalit (aalto 2). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
@@ -472,6 +470,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, data `kartalla.ts`, Maantiedossa "Tänään kartalla") · isot kuvakortit 16:9:
   Mikä maa? (tutka ja päivän ensimmäinen vihje, ei siluettia), Sääniekka (kartta asemineen, lukema kysymyksessä) ja Kelikamera (kierroksen kuva).
   Peli, jota ei voi pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
+- **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
+  `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
+- **Henkilökortit** (`Osat.tsx` `Henkiloosio`, osion asetus `henkilot: true`, Vaaleissa) · pyöreä kuva ja nimi, kolme rinnakkain (tietokoneella kuusi), kortti vie
+  henkilösivulle. Näkyvissä 9 (tietokoneella 12), loput napista. Kuvaton henkilö saa nimikirjaimet. Ei alarivejä.
+- **Oma tietolähde** (asetus `kohteet`) · kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt `lib/vaalit/data.ts`).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
   näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
@@ -479,7 +482,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
-- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". 1–6 korttia asetuksesta `pelit`: Kumpi?- ja Järjestä-teemat listoina, älypeli (`alypeli`) ja Tupla. Karttapelit (`reitit`) tulevat ensimmäisinä tekstikortteina: viikon reitti tai päivän vuoro. `kaikki` = linkki loppuihin peleihin korttien alla.
+- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". 1–6 korttia asetuksesta `pelit`: Kumpi?- ja Järjestä-teemat listoina, älypeli (`alypeli`) ja Tupla. Karttapelit (`reitit`) tulevat ensimmäisinä tekstikortteina: viikon reitti tai päivän vuoro. `omat` = kokoelman oma peli tekstikorttina (Vaalipiiriketju). `kaikki` = linkki loppuihin peleihin korttien alla.
   Uusi teema lisätään asetukseen, ei komponenttiin. Ruudukko seuraa määrää (`data-maara`): 3 ja 6 kolmessa sarakkeessa, 5 = 3 + 2, 4 = 2 + 2
   ja leveällä yksi rivi. Kortissa on pelin oikea tehtävä. Kumpi?-kortin vastaus siirtyy peliin: linkki
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on

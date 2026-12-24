@@ -24,6 +24,9 @@
   font: 700 min(27px, calc((100vw - 40px) * .95 / (.67 * var(--lw, 8))))/1.1 var(--kr3-disp); letter-spacing: -.01em; text-transform: none; word-break: normal; overflow-wrap: normal; color: var(--kr3-teksti);
 }
 .kr3-aihe { display: block; margin-bottom: 6px; font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--kr3-k); }
+/* Lähtölaskenta heron koukun alla */
+.tn20 .kr3 .kr3-laskuri-iso { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 7px 14px; border-radius: 12px; background: var(--kr3-pinta); font: 600 15px/1.2 Barlow, sans-serif; }
+.kr3-laskuri-iso b { font: 900 30px/1 var(--kr3-disp); color: var(--kr3-kulta); }
 .kr3-visa-kortti { margin-top: 14px; padding: 14px; border: 2px solid var(--tn-lime, #b6ff3c); border-radius: 16px; background: var(--kr3-pinta); scroll-margin-top: 72px; min-width: 0; }
 .kr3-visa-kortti[data-vastattu] { border-color: var(--kr3-raja); }
 .kr3-visa-paa { display: flex; justify-content: space-between; gap: 12px; font: 700 13px/1.3 var(--kr3-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--kr3-himmea); }
@@ -168,6 +171,21 @@
   .kr3-visat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kr3-visat:not([data-auki]) > :nth-child(n + 7) { display: none; }
   .tn20 .kr3 [data-maara]:not([data-maara="7"]) > .kr3-kaikki { display: none; }
+}
+
+/* Henkilökortit: pyöreä kuva ja nimi */
+.kr3-henkilot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
+.kr3-henkilo { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.kr3-kasvo { position: relative; display: grid; place-items: center; width: 100%; max-width: 128px; aspect-ratio: 1; overflow: clip; border-radius: 50%; background: var(--kr3-pinta2); font: 700 24px/1 var(--kr3-disp); color: var(--kr3-himmea); }
+.kr3-kasvo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Mitattu 0,56 em/merkki: 12 merkkiä = 12,7 px 320 px:n näytöllä, 15 px kun sarake ≥ 101 px. */
+.tn20 .kr3 .kr3-henkilo-nimi { max-width: 100%; font: 600 min(15px, calc((100vw - 64px) / 3 / (.56 * var(--lw, 8))))/1.2 Barlow, sans-serif; letter-spacing: 0; text-transform: none; }
+@media (max-width: 899px) { .kr3-henkilot:not([data-auki]) > :nth-child(n + 10) { display: none; } }
+@media (min-width: 600px) and (max-width: 899px) { .kr3-henkilot { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } }
+@media (min-width: 900px) {
+  .kr3-henkilot { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
+  .kr3-henkilot:not([data-auki]) > :nth-child(n + 13) { display: none; }
+  .tn20 .kr3 [data-koko="keski"] > .kr3-kaikki { display: none; }
 }
 
 /* Laura ja Mikko suosittelevat */

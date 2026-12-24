@@ -8,10 +8,10 @@ import "./runko3.css";
 import type { CSSProperties, ReactNode } from "react";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import { pisinSana } from "@/lib/kokoelmat/data";
+import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
-import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
+import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { PelattuTila } from "./Pelattu";
 import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
@@ -34,8 +34,11 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: k.nimi }]} />
       <PelattuTila>
         <div className="kr3-hero">
-          {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
-          <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
+          <div>
+            {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
+            <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
+            {d.laskuri && <p className="kr3-laskuri-iso">{d.laskuri.paivia > 0 && <><b>{d.laskuri.paivia}</b>{" "}</>}<span>{katko(d.laskuri.teksti)}</span></p>}
+          </div>
           {d.sisaanheitto && (
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
@@ -50,9 +53,10 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
         </div>
         {sisallys}
         <div id="osiot">
-          {osiot.map((o, i) => (
-            <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
-          ))}
+          {osiot.map((o, i) => {
+            const Osio = o.henkilot ? Henkiloosio : Sisaltoosio;
+            return <Osio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />;
+          })}
         </div>
         <Suosittelevat kortit={d.suositukset} kuva={a.juontajat} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />

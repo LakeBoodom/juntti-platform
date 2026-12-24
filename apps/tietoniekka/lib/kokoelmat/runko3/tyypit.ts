@@ -4,6 +4,7 @@
 import type { Kausi } from "@/lib/kausi";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
+import type { UlkoinenKohde } from "../data";
 import type { Kokoelma } from "../tyypit";
 import type { PromoAvain } from "./promot";
 
@@ -16,6 +17,8 @@ export type Lahtolaskenta = {
   tanaan: string;
   href: string;
 };
+/** Iso laskuri heron koukun alla, esim. vaaleihin. Poistuu, kun päivä on mennyt. */
+export type Laskuri = Pick<Lahtolaskenta, "pvm" | "teksti" | "tanaan">;
 export type Kausirivi = { kausi: Kausi; /** "Joulu" */ merkki: string; teksti: string; href: string };
 
 /** Joka vuosi samana päivänä toistuva päivä (liputuspäivä). Näkyy 7 päivän ikkunassa ja vie päivään sopivaan visaan. */
@@ -33,16 +36,21 @@ export type Reittipeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junank
 
 export type Runko3Asetus = {
   kokoelma: Kokoelma;
+  /** Kokoelman oma tietolähde, kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt). */
+  kohteet?: () => Promise<UlkoinenKohde[]>;
   /** Yläotsikon ja aksentin väri tummalla pohjalla (≥ 4,5:1). */
   aksentti: string;
   /** h1:n koukku; aihesana (kokoelma.nimi) on samassa h1:ssä yläotsikkona. */
   koukku: string;
+  laskuri?: Laskuri;
   /** Upotetun visan slug. */
   sisaanheitto: string;
   pelit: {
     otsikko: string;
     /** Karttapelit, kortti kustakin (ensimmäisinä). */
     reitit?: Reittipeli[];
+    /** Kokoelman oma peli tekstikorttina (reittien jälkeen). */
+    omat?: { laji: string; kysymys: string; href: string }[];
     /** Kumpi?-teemat, kortti kustakin. */
     kumpi?: string[];
     /** Järjestä-pakat ja korttien tehtävät. */
@@ -72,7 +80,7 @@ export type Runko3Asetus = {
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */
-  osiot: { slug: string; otsikko?: string }[];
+  osiot: { slug: string; otsikko?: string; /** Henkilökortit (pyöreä kuva ja nimi); kortti vie henkilösivulle. */ henkilot?: true }[];
   /** Suosittelevat-osion kuva: Laura ja Mikko kokoelman aiheessa (oma kopio public/-kansiossa). */
   juontajat: { src: string; pos?: string };
   /** Kolme korttia muista aiheista Päivän visan lisäksi. Puuttuva → muiden kokoelmien suosituimmat visat. */

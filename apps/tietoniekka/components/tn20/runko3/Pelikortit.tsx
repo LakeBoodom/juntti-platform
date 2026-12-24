@@ -25,14 +25,14 @@ const Teksti = ({ k }: { k: Tekstikortti }) => (
 );
 
 export default function Pelikortit({ otsikko, pelit, kaikki, entry }: { otsikko: string; pelit: Pelikortit3; /** Loput pelit linkin takana. */ kaikki?: { nimi: string; href: string }; entry: string }) {
-  const { reitit, kumpi, jarjesta, alypeli, tupla } = pelit;
-  const maara = reitit.length + kumpi.length + jarjesta.length + (alypeli ? 1 : 0) + (tupla ? 1 : 0);
+  const { tekstit, kumpi, jarjesta, alypeli, tupla } = pelit;
+  const maara = tekstit.length + kumpi.length + jarjesta.length + (alypeli ? 1 : 0) + (tupla ? 1 : 0);
   if (!maara) return null;
   return (
     <section className="kr3-osio" aria-labelledby="kr3-pelit-h" data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id="kr3-pelit-h" className="kr3-h2">{katko(otsikko)}</h2></div>
       <div className="kr3-pelit" data-maara={maara}>
-        {reitit.map((r) => <Teksti key={r.href} k={r} />)}
+        {tekstit.map((r) => <Teksti key={r.href} k={r} />)}
         {kumpi.map((k) => (
           <div key={k.href} className="kr3-peli">
             <h3 className="kr3-peli-laji">Kumpi?</h3>
