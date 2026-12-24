@@ -271,7 +271,7 @@ async function haeSuositukset(a: Runko3Asetus, visat: Set<string>): Promise<Suos
 export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: string[], iso: string = helsinginPaiva().iso): Promise<Runko3Data | null> {
   const a = typeof asetus === "function" ? await asetus(iso) : asetus;
   if (!a) return null;
-  const runko = await haeRunkoData(a.kokoelma, await a.kohteet?.());
+  const [runko, kortit] = await Promise.all([Promise.resolve(a.kohteet?.()).then((k) => haeRunkoData(a.kokoelma, k)), a.kortit?.()]);
   if (!runko) return null;
 
   const paikka = (slug: string) => { const i = a.osiot.findIndex((o) => o.slug === slug); return i < 0 ? a.osiot.length : i; };
@@ -283,7 +283,7 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
       siru: a.aikajana?.includes(o.slug) ? { nimi: o.chip ?? o.title, vuodet: o.vuodet ?? "" } : undefined,
       henkilot: a.osiot.find((x) => x.slug === o.slug)?.henkilot,
       otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title,
-      visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto).sort((x, y) => Number(!!x.lapsille) - Number(!!y.lapsille)),
+      visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto || kortit?.has(v.id)).sort((x, y) => Number(!!x.lapsille) - Number(!!y.lapsille)),
     }))
     .filter((o) => o.visat.length > 0);
 
@@ -293,7 +293,7 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
   const suosituimmat = [...new Map((a.jatkotOsioittain ? visaosiot.flatMap(suosio) : suosio(visaosiot.flat())).map((v) => [v.id, v])).values()];
   const haasteenOsio = a.haaste && runko.osiot.find((o) => o.slug === a.haaste?.osio);
   const haasteenVisat = haasteenOsio ? [...(haasteenOsio.b ? [haasteenOsio.b] : []), ...haasteenOsio.kortit].map((v) => v.id) : [];
-  const jatkot: JatkoVisa[] = suosituimmat.filter((v) => v.slug && !v.soon).slice(0, a.henkilojatkot).map((v) => ({ id: v.id, slug: v.slug, nimi: v.nimi }));
+  const jatkot: JatkoVisa[] = suosituimmat.filter((v) => v.slug && v.slug !== a.sisaanheitto && !v.soon).slice(0, a.henkilojatkot).map((v) => ({ id: v.id, slug: v.slug, nimi: v.nimi }));
 
   const sisaan = async (): Promise<SisaanheittoVisa | null> => {
     const valmis = typeof a.sisaanheitto === "string" ? null : await a.sisaanheitto();
@@ -319,7 +319,8 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
     a, runko, sisaanheitto,
     /* Yhden visan "0/1" ei ole haaste. */
     haaste: a.haaste && haasteenVisat.length > 1 ? { nimi: a.haaste.nimi, idt: haasteenVisat } : null,
-    jatkot, pelit, laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit, ajankohtaista, osiot, suositukset,
+    jatkot, pelit, laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit, ajankohtaista, suositukset,
+    osiot: kortit ? osiot.map((o) => ({ ...o, visat: o.visat.map((v) => ({ ...v, ...kortit.get(v.id) })) })) : osiot,
     promot, elavat: { saaniekka, kelikamera },
   };
 }

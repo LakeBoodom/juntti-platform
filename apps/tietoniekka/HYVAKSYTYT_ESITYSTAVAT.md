@@ -88,5 +88,5 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 
 | Osa | Esitystapa | Missä | Tilanne |
 |---|---|---|---|
-| Henkilöhaku ja ryhmäsirut | `runko3/Henkilohaku.tsx` | Tähdet ja legendat | esikatselussa 24.12.2026 |
+| Haku ja sirut | `runko3/Haku.tsx` | Tähdet ja legendat, Suomen kaupungit | esikatselussa 24.12.2026 |
 | Kuvakysymys sisäänheitossa | `runko3/Sisaanheitto.tsx`, vaihtoehdot kahdessa sarakkeessa | Tähdet ja legendat | esikatselussa 24.12.2026 |

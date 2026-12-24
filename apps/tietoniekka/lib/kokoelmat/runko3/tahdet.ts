@@ -42,7 +42,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
     koukku: "Tunnistat kasvot. Muistatko, mistä?",
     sisaanheitto: () => paivanKasvot(iso),
     henkilojatkot: 20,
-    haku: "Etsi tähti",
+    haku: { nimi: "Etsi tähti", mista: "henkilot" },
     pelit: {
       otsikko: "Tähtipelit",
       kumpi: ["ihmiset"],
