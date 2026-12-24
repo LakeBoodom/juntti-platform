@@ -25,7 +25,7 @@ type Juhlakausi = Tila & {
   paketti?: { slug: string; nimi: string };
 };
 
-/** Päällekkäisistä kausista voittaa se, jonka juhla on lähimpänä (Runebergin päivä ennen laskiaista). */
+/** Päällekkäisistä kausista voittaa se, jonka juhla on lähimpänä (Heikki 24.12.2026). */
 export const KAUDET: Juhlakausi[] = [
   {
     juhla: "joulu", ennen: 23, haaste: "Joulun haaste", otsikko: "Joulun visat", aksentti: "#FF6B6B",
@@ -53,10 +53,12 @@ export function kausi(iso: string): Juhlakausi | null {
   const auki = [vuosi - 1, vuosi, vuosi + 1].flatMap((v) => KAUDET.flatMap((k) => {
     const juhla = JUHLAT.find((j) => j.slug === k.juhla)!;
     const paiva = juhla.paiva(v);
-    const loppu = paiva + ((juhla.loppu ?? 0) + (k.jalkeen ?? 0)) * PAIVA;
-    return tanaan >= paiva - k.ennen * PAIVA && tanaan <= loppu ? [{ k, loppu }] : [];
+    const viimeinen = paiva + (juhla.loppu ?? 0) * PAIVA;
+    /* Etäisyys juhlaan: ennen sitä juhlan alkuun, sen jälkeen juhlan viimeiseen päivään, juhlan aikana 0. */
+    const etaisyys = Math.max(paiva - tanaan, tanaan - viimeinen, 0);
+    return tanaan >= paiva - k.ennen * PAIVA && tanaan <= viimeinen + (k.jalkeen ?? 0) * PAIVA ? [{ k, paiva, etaisyys }] : [];
   }));
-  return auki.sort((a, b) => a.loppu - b.loppu)[0]?.k ?? null;
+  return auki.sort((a, b) => a.etaisyys - b.etaisyys || a.paiva - b.paiva)[0]?.k ?? null;
 }
 
 export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {

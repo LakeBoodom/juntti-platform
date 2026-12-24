@@ -13,7 +13,6 @@ export const MAANTIETO3: Runko3Asetus = {
     otsikko: "Karttapelit",
     kuvakortit: ["rajanaapurit", "kuntaliitos", "rajanaapurit-yhdysvallat", "junankuljettaja"],
     kumpi: ["maailma"],
-    jarjesta: ["vuoret-korkeus"],
     kaikki: { nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU },
   },
   ajankohtaista: {},
