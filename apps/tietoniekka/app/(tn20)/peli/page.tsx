@@ -5,6 +5,8 @@
 // polku; kuvavisoissa pelattu kuvasarja kulkee ?ids=-parametrissa, jotta
 // kaveri saa täsmälleen saman sarjan.
 
+import VisaPromot from "@/components/tn20/promot/VisaPromot";
+import { visanPromo } from "@/lib/visa2/promo";
 import VisaAla from "@/components/tn20/visa2/VisaAla";
 import { koosta } from "@/lib/visa2/koostaja";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
@@ -1002,6 +1004,9 @@ export default async function Peli20({
     if (v2.kuva && game.hero) game.hero = { ...game.hero, image: v2.kuva, srcSet: `${v2.kuva} ${v2.kuva.endsWith("-rajattu.webp") ? 1200 : v2.kuva.endsWith("-800.webp") ? 800 : 640}w`, alt: null, focalX: 0.5, focalY: 0.25 };
     if (v2.kuvaY != null && game.hero) game.hero = { ...game.hero, focalY: v2.kuvaY };
     game.ala = <VisaAla asetus={v2} slug={quiz.slug!} quizId={quiz.id} />;
+  } else if (!game.isSankari && !luonnosVisa && !henkilohaaste) {
+    /* Muut visat (Heikki 24.12.2026): yksi iso pelibanneri aiheen mukaan ja muut pelit pieninä kortteina. */
+    game.ala = <VisaPromot peli={visanPromo(quiz, celeb?.laji)} lahde="visasivu" />;
   }
 
   /* Haastetun polku (Tulosnäkymä ja jakaminen, vaihe A, 21.10.2026): /visa/<slug>?tulos=7-10 (middleware → ?tulos=)

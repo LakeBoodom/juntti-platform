@@ -1,5 +1,5 @@
 "use client";
-// ETUSIVUN BANNERI: Kerrostalokyttääjä ja Älypelit-kokoelma (bannerimallit, Heikki 22.12.2026). "Ala rakentaa" avaa päivän
+// BANNERI (etusivu ja visasivut): Kerrostalokyttääjä ja Älypelit-kokoelma (bannerimallit, Heikki 22.12.2026). "Ala rakentaa" avaa päivän
 // tehtävän suoraan, "Kaikki älypelit" hubin. Kun päivän tehtävä on ratkaistu tässä selaimessa, nappi vie muihin peleihin.
 // Kuva vuorottelee päivittäin (Mikko / Laura). Tekstit HTML:nä, nappi reunaviivalla: lime on Päivän visan.
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { KURKKIJAT, kurkkijaLause, paivanKurkkija } from "@/lib/alypelit/kerrostalo/peli";
 import "./kerrostalo-banneri.css";
 
-export default function KerrostaloBanneri({ paiva }: { paiva: string }) {
+export default function KerrostaloBanneri({ paiva, entry = "etusivu:kerrostalokyttaaja" }: { paiva: string; entry?: string }) {
   const [ratkaistu, setRatkaistu] = useState(false);
   useEffect(() => {
     const lue = () => setRatkaistu(!!alypassinMerkinnat().kerrostalokyttaaja?.paivan);
@@ -23,7 +23,7 @@ export default function KerrostaloBanneri({ paiva }: { paiva: string }) {
   const k = KURKKIJAT[kuka];
   const klik = (nappi: "ala-rakentaa" | "kaikki-alypelit" | "muut-alypelit") => () => kirjaaAly("banneri_klikkaus", { peli: "kerrostalokyttaaja", lahde: "banneri", nappi, kuva: kuka });
   return (
-    <section className="krt-bnr" data-kuka={kuka} aria-labelledby="krt-bnr-h" data-tn-entry="etusivu:kerrostalokyttaaja">
+    <section className="krt-bnr" data-kuka={kuka} aria-labelledby="krt-bnr-h" data-tn-entry={entry}>
       <div className="krt-bnr-teksti">
         <h2 id="krt-bnr-h">Kerrostalo&shy;kyttääjä</h2>
         <p>{kurkkijaLause(kuka)}</p>

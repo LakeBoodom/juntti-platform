@@ -1,0 +1,13 @@
+/* VISASIVUN PELIT (Heikki 24.12.2026): iso banneri + kolme pientä korttia. Varattu korkeus = bannerin mitattu korkeus. */
+.tn20 .tn-vp h3, .tn20 .tn-vp h2 { text-align: left; }
+.tn20 .tn-vp-paikka[data-tyhja] { min-height: 545px; border-radius: 20px; background: #1b160c; }
+.tn20 .tn-vp-paikka[data-peli="kelikamera"][data-tyhja] { min-height: 463px; }
+.tn20 .tn-vp-paikka[data-peli="kerrostalokyttaaja"][data-tyhja] { min-height: 480px; background: #a8430f; }
+.tn20 .tn-vp-kortit { display: grid; gap: 12px; margin-top: 16px; }
+/* KORTTISÄÄNTÖ: "Kerrostalo-" 11 merkkiä × 20 px × 0,55 = 121 px < tekstin tila 320 px:n näytöllä (280 − 32 − 104 − 16 = 128 px). */
+@media (min-width: 741px) {
+  .tn20 .tn-vp-paikka[data-peli][data-tyhja] { min-height: 400px; }
+  .tn20 .tn-vp a.vs2-linkki:not([data-ikoni]) img { flex: none; height: auto; min-height: 0; aspect-ratio: 16 / 8; }
+  .tn20 .tn-vp-kortit { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 900px) { .tn20 .tn-vp-paikka[data-peli="kerrostalokyttaaja"][data-tyhja] { min-height: 420px; } }

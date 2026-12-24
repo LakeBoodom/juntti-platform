@@ -4,6 +4,8 @@
 // (lib/henkilo.ts tanaan()); ISR 3600 → sivu ja <title> uusiutuvat useita kertoja vuorokaudessa, joten
 // syntymäpäivänä ikä vaihtuu viimeistään tunnin kuluttua puolestayöstä. Esittely ja Lyhyesti näkyvät
 // vain Heikin hyväksymille (facts_reviewed_at), muille bio_short.
+import VisaPromot from "@/components/tn20/promot/VisaPromot";
+import { visanPromo } from "@/lib/visa2/promo";
 import "../../henkilo.css";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -321,6 +323,8 @@ export default async function HenkiloPage({ params }: { params: Promise<{ slug: 
           </div>
         </article>
       </div>
+      {/* Pelibanneri samalla säännöllä kuin visasivuilla (Heikki 24.12.2026). */}
+      {h.visa && <VisaPromot peli={visanPromo({ slug: null, collection: "tunnetut-henkilot" }, h.laji)} lahde="henkilosivu" />}
     </main>
   );
 }
