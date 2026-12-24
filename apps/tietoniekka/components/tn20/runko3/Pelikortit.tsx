@@ -1,8 +1,9 @@
 // KOKOELMARUNKO 3 — kokoelman pelikortit. Kortti näkyy vain, jos teemasta syntyi esimerkki. Kumpi?-kortin vaihtoehto on
 // linkki, joka vie valinnan mukanaan (?sarja=<siemen>&valinta=1|2): peli alkaa sen paljastuksesta ja jatkuu toisesta
-// parista. Järjestä-kortin linkissä on samat kohteet, Tupla-kortin kysymys on päivän sarjan ensimmäinen.
+// parista. Järjestä-kortin linkissä on samat kohteet. Tupla on kuittipromo (TuplaPromo.tsx).
 import { katko } from "@/lib/kokoelmat/data";
 import type { Pelikortit3 } from "@/lib/kokoelmat/runko3/data";
+import TuplaPromo from "./TuplaPromo";
 
 /** Kortissa näytettävä osa rivistä; pelissä ovat kaikki kohteet. */
 const RIVEJA = 3;
@@ -39,13 +40,7 @@ export default function Pelikortit({ otsikko, pelit, entry }: { otsikko: string;
             <span className="kr3-go kr3-go--loppu">Pelaa →</span>
           </a>
         )}
-        {tupla && (
-          <a className="kr3-peli" href={tupla.href}>
-            <h3 className="kr3-peli-laji">Tupla tai kuitti</h3>
-            <span className="kr3-peli-kysymys">{katko(tupla.kysymys)}</span>
-            <span className="kr3-go kr3-go--loppu">Pelaa →</span>
-          </a>
-        )}
+        {tupla && <TuplaPromo aihe={tupla.aihe} href={tupla.href} muoto="kapea" />}
       </div>
     </section>
   );

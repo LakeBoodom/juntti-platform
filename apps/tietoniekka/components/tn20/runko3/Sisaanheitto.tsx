@@ -15,6 +15,7 @@ import type { JatkoVisa, SisaanheittoVisa } from "@/lib/kokoelmat/runko3/data";
 import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
 import { luePelatut, merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
+import { kirjaaLahteella } from "@/lib/seuranta";
 import { lueTulokset, tallennaTulos } from "@/lib/visaTulokset";
 
 type Tulos = { visa: JatkoVisa; /** null = pelattu aiemmin ilman tallennettua tulosta. */ oikein: number | null; yhteensa: number };
@@ -85,9 +86,12 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
   const valinta = k?.vastaukset[k.n] ?? null;
   const viimeinen = !!k && k.n + 1 >= k.visa.kysymykset.length;
 
+  const lahde = k && k.visa.id !== visa.id ? lahteet.jatko : lahteet.eka;
+
   const vastaa = (x: string) => {
     if (!k || !kysymys || valinta !== null) return;
-    if (k.n === 0) kirjaa({ tapahtuma: "aloitus", pelimuoto: "tietovisa", kohde: k.visa.slug, quizId: k.visa.id });
+    /* Klikkikuuntelija on jo merkinnyt napautuksen lähteeksi tämän kortin; joka vastaus siivoaa sen pois. */
+    kirjaaLahteella(lahde, k.n === 0 ? () => kirjaa({ tapahtuma: "aloitus", pelimuoto: "tietovisa", kohde: k.visa.slug, quizId: k.visa.id }, { esikatselussa: true }) : undefined);
     const ok = x === kysymys.oikea;
     const putki = ok ? k.putki + 1 : 0;
     setT({ tulos, kierros: { ...k, vastaukset: [...k.vastaukset, x], putki, pisteet: k.pisteet + pisteetVastauksesta(ok, putki) } });
@@ -97,12 +101,13 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
   const seuraava = () => {
     if (!k) return;
     if (!viimeinen) {
+      kirjaaLahteella(lahde);
       setT({ kierros: { ...k, n: k.n + 1 }, tulos: null });
       return kohdista(".kr3-kysymys");
     }
     const oikein = oikeita(k);
     const yhteensa = k.visa.kysymykset.length;
-    kirjaa({ tapahtuma: "valmis", pelimuoto: "tietovisa", kohde: k.visa.slug, oikein, yhteensa, pisteet: k.pisteet, quizId: k.visa.id });
+    kirjaaLahteella(lahde, () => kirjaa({ tapahtuma: "valmis", pelimuoto: "tietovisa", kohde: k.visa.slug, oikein, yhteensa, pisteet: k.pisteet, quizId: k.visa.id }, { esikatselussa: true }));
     tallennaMuisti(muisti, null);
     tallennaTulos(k.visa.id, { right: oikein, total: yhteensa });
     merkitseVisaPelatuksi(k.visa.id);
@@ -115,7 +120,7 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
       ref={juuri}
       className="kr3-visa-kortti"
       aria-label={(k?.visa ?? tulos?.visa ?? visa).nimi}
-      data-tn-entry={k && k.visa.id !== visa.id ? lahteet.jatko : lahteet.eka}
+      data-tn-entry={lahde}
       data-vastattu={valinta !== null || undefined}
     >
       {tulos && <TulosOsa key={tulos.visa.id} tulos={tulos} />}

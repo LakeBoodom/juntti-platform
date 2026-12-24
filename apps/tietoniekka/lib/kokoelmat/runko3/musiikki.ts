@@ -1,6 +1,5 @@
 // MUSIIKKI uudella rungolla (pilotti 24.12.2026, vain esikatselussa: app/(tn20)/kokoelma/musiikki/page.tsx).
 import { JOULUKAUSI } from "@/lib/jouluJulkaisu";
-import { SN_NIMI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { EUROVIISU_LASKURIT } from "../euroviisut";
 import { MUSIIKKI } from "../musiikki";
 import type { Runko3Asetus } from "./tyypit";
@@ -25,7 +24,7 @@ export const MUSIIKKI3: Runko3Asetus = {
     laskennat: [{ pvm: `${umk.y}-${kaksi(umk.m)}-${kaksi(umk.d)}`, teksti: "UMK-finaaliin: lämmittele Euroviisuilla", tanaan: "UMK-finaali: lämmittele Euroviisuilla", href: "/kokoelma/euroviisut" }],
     kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut?aloita=1" }],
   },
-  promot: ["aikamatka", "kerrostalokyttaaja", "mika-maa", "kelikamera"],
+  promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa", "tupla"],
   osiot: [
     { slug: "suomipop" },
     /* Osiossa on myös iskelmää (Kari Tapio, Katri Helena), siksi ei pelkkä Suomirock. */
@@ -35,9 +34,8 @@ export const MUSIIKKI3: Runko3Asetus = {
     { slug: "rap-hiphop" },
     { slug: "musiikki-ilmiot" },
   ],
-  /* Suunnitelman Kummeli on juntti-alustan visa, jota ei voi nostaa kortiksi → Putous. */
+  /* Suunnitelman Kummeli on juntti-alustan visa, jota ei voi nostaa kortiksi → Putous. Kolmas kortti on muiden kokoelmien suosituin. */
   suositukset: [
-    { merkki: "Karttapeli", vari: "#5CC8FF", nimi: SN_NIMI, href: SN_SIVU, kuva: "/20/saaniekka/hero-800.webp" },
     { visa: "putous-visa-tunnetko-sketsisuosikin" },
     { visa: "suomen-suurpedot-visa-tunnetko-huippupedot" },
   ],

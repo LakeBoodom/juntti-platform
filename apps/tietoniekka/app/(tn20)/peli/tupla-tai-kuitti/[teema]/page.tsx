@@ -9,9 +9,9 @@ import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { esikatselu, tehtavalause } from "@/lib/esikatselu";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getSupabase } from "@/lib/supabase";
 import { helsinginPaiva } from "@/lib/aika";
-import { teema as haeTeema } from "@/lib/tuplaTaiKuitti";
-import { haeTuplaSarja, paivanSarjaSiemen } from "@/lib/tuplaSarja";
+import { arvoSarja, teema as haeTeema, type KysymysRivi } from "@/lib/tuplaTaiKuitti";
 import TuplaClient from "./TuplaClient";
 import "../tupla.css";
 import { haeKysymysKoukku } from "@/lib/koukku";
@@ -49,10 +49,23 @@ export default async function TuplaSivu({ params, searchParams }: Props) {
   const sp = await searchParams;
   const pyydetty = typeof sp.sarja === "string" && SIEMEN.test(sp.sarja) ? sp.sarja : null;
   const paiva = helsinginPaiva().iso;
-  const siemen = pyydetty ?? paivanSarjaSiemen(t, paiva);
+  const siemen = pyydetty ?? `${t.slug}-${paiva}`;
 
-  const sarja = await haeTuplaSarja(t, siemen, paiva);
-  if (!sarja || sarja.length < 10) notFound();
+  const sb = getSupabase();
+  if (!sb) notFound();
+  const haku = sb.from("quizzes").select("id, title, display_title").eq("status", "published");
+  const { data: visat } = await (Array.isArray(t.visat) ? haku.in("slug", t.visat) : haku.filter("collection", "eq", t.visat.kokoelma) /* collection puuttuu generoiduista tyypeistä */);
+  // display_title puuttuu generoiduista tyypeistä (packages/db/types.ts) → paikallinen tyyppi.
+  const rivit = (visat ?? []) as unknown as Array<{ id: string; title: string; display_title: string | null }>;
+  const nimet = new Map(rivit.map((v) => [v.id, (v.display_title || v.title).trim()]));
+  const { data } = await sb
+    .from("questions")
+    .select("id, quiz_id, question_text, explanation, answers, taso")
+    .in("quiz_id", [...nimet.keys()])
+    .is("image_url", null)
+    .not("taso", "is", null);
+  const sarja = arvoSarja((data ?? []) as unknown as KysymysRivi[], nimet, siemen, paiva);
+  if (sarja.length < 10) notFound();
 
   const [, kk, pv] = paiva.split("-").map(Number);
   const kaverinOikein = pyydetty && typeof sp.oikein === "string" && /^(10|[0-9])$/.test(sp.oikein) ? Number(sp.oikein) : null;

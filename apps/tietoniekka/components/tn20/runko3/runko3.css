@@ -83,13 +83,52 @@
 .kr3-mainos { display: flex; justify-content: center; margin-top: 44px; }
 .kr3-mainos > * { width: 300px; height: 250px; flex: none; }
 .kr3-promo { display: flex; flex-direction: column; overflow: clip; border: 1px solid var(--kr3-viiva); border-radius: 16px; background: var(--kr3-pinta); }
-.kr3-promo-kuva { display: flex; align-items: center; justify-content: center; gap: 6px; flex: none; height: 102px; overflow: clip; background: var(--kr3-pinta2); }
-.kr3-promo-kuva img { width: 100%; height: 100%; object-fit: cover; }
-.kr3-numero { display: grid; place-items: center; width: 40px; height: 58px; border-radius: 8px; background: #131109; font: 900 32px/1 var(--kr3-disp); color: var(--kr3-kulta); }
-.kr3-promo-teksti { display: flex; flex-direction: column; flex: 1; gap: 4px; padding: 12px 14px 14px; }
+.kr3-promo-kuva { display: block; flex: none; width: 100%; height: 132px; object-fit: cover; background: var(--kr3-pinta2); }
+.kr3-promo-teksti { display: flex; flex-direction: column; flex: 1; gap: 3px; padding: 9px 14px 12px; }
 .kr3-promo-nimi { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-kulta); }
 .kr3-promo-lause { font: 700 17px/1.2 Barlow, sans-serif; }
 .kr3-promo-nappi { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: auto; border: 1px solid var(--kr3-teksti); border-radius: 12px; font: 700 15px/1 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Tupla tai kuitti -promo (CD: Kapea A 358 × 150 ja mainos 300 × 250). Leveysakseli tulee fontista Archivo Variable. */
+.kr3-tupla {
+  position: relative; display: flex; container: tupla / inline-size; box-sizing: border-box; min-width: 0; min-height: 150px; overflow: clip; border: 1px solid #3a3120; border-radius: 16px; background: #131109;
+  --leveys: "Archivo Variable", Archivo, sans-serif;
+}
+.kr3-kolikot::before, .kr3-kolikot::after { content: ""; position: absolute; right: -42px; top: calc(50% - 71px); width: 150px; height: 150px; border-radius: 50%; background: #b87610; }
+.kr3-kolikot::after { top: calc(50% - 79px); background: #f7ae24; }
+.kr3-kuitti {
+  position: absolute; right: 15px; top: calc(50% - 47px); display: flex; flex-direction: column; width: 78px; height: 94px; padding: 9px 11px; border-radius: 4px 4px 0 0; background: #f3ebd9; color: #131109; text-align: center; transform: rotate(6deg);
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.kr3-kuitti span { padding-bottom: 5px; border-bottom: 2px dashed #a89b80; font: 800 12px/1.2 var(--leveys); font-variation-settings: "wdth" 85; text-transform: uppercase; }
+.kr3-kuitti b { margin-top: 9px; font: 900 33px/.9 var(--leveys); font-variation-settings: "wdth" 75; }
+.kr3-tupla-teksti { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; min-width: 0; padding: 12px 14px; }
+.kr3-tupla-rivi { display: flex; align-items: center; gap: 12px; }
+.kr3-tupla-rivi img { display: block; width: 76px; height: auto; }
+.kr3-tupla-aihe { font: 700 15px/1.2 Barlow, sans-serif; color: #f7ae24; white-space: nowrap; }
+.kr3-tupla-ots { white-space: nowrap; font: 800 23px/1 var(--leveys); font-variation-settings: "wdth" 80; text-transform: uppercase; }
+.kr3-tupla-ots em { font-style: normal; color: #f7ae24; }
+.kr3-tupla-nappi { display: inline-flex; align-items: center; gap: 6px; font: 800 15px/1 var(--leveys); font-variation-settings: "wdth" 85; text-transform: uppercase; color: #f7ae24; }
+@container tupla (max-width: 340px) {
+  [data-muoto="kapea"] > .kr3-kolikot::before, [data-muoto="kapea"] > .kr3-kolikot::after { width: 120px; height: 120px; top: calc(50% - 53px); }
+  [data-muoto="kapea"] > .kr3-kolikot::after { top: calc(50% - 60px); }
+  [data-muoto="kapea"] > .kr3-kuitti { right: 9px; top: calc(50% - 40px); width: 62px; height: 78px; padding: 7px 6px; }
+  [data-muoto="kapea"] > .kr3-kuitti b { margin-top: 7px; font-size: 26px; }
+  [data-muoto="kapea"] .kr3-tupla-rivi { gap: 10px; }
+  [data-muoto="kapea"] .kr3-tupla-rivi img { width: 64px; }
+  [data-muoto="kapea"] .kr3-tupla-aihe { font-size: 14px; }
+}
+.kr3-tupla[data-muoto="mainos"] .kr3-tupla-teksti { align-items: stretch; justify-content: flex-start; gap: 0; padding: 14px; }
+[data-muoto="mainos"] > .kr3-kolikot::before, [data-muoto="mainos"] > .kr3-kolikot::after { right: auto; left: 180px; top: -25px; width: 164px; height: 164px; }
+[data-muoto="mainos"] > .kr3-kolikot::after { top: -34px; }
+[data-muoto="mainos"] > .kr3-kuitti { right: auto; left: 200px; top: 12px; width: 80px; height: 98px; }
+[data-muoto="mainos"] > .kr3-kuitti span { font-size: 13px; }
+[data-muoto="mainos"] > .kr3-kuitti b { font-size: 35px; }
+[data-muoto="mainos"] .kr3-tupla-rivi { flex-direction: column; align-items: flex-start; gap: 10px; }
+[data-muoto="mainos"] .kr3-tupla-rivi img { width: 118px; }
+[data-muoto="mainos"] .kr3-tupla-aihe { font-size: 16px; }
+[data-muoto="mainos"] .kr3-tupla-ots { margin-top: 7px; font-size: 28px; }
+[data-muoto="mainos"] .kr3-tupla-nappi { justify-content: center; min-height: 46px; margin-top: auto; border-radius: 23px; background: #f7ae24; color: #131109; font-size: 19px; }
 
 .kr3-ajan-rivi { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 62px; padding: 8px 0; border-bottom: 1px solid var(--kr3-viiva); }
 .kr3-ajan-merkki { font: 700 15px/1.1 var(--kr3-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--kr3-kulta); }
@@ -152,8 +191,9 @@
   .kr3-osio { margin-top: 56px; }
   .tn20 .kr3-h2 { font-size: 28px; }
   .kr3-ajan-alue { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; margin-top: 56px; padding: 0 var(--kr3-reuna); }
-  .kr3-ajan-alue > .kr3-osio { margin-top: 0; padding: 0; }
-  .kr3-ajan-alue > .kr3-mainos { margin-top: 0; grid-column: 2; }
+  .kr3-ajan-alue > .kr3-osio { margin-top: 0; padding: 0; grid-area: 1 / 1; }
+  /* Mainospaikka on järjestyksessä ennen Ajankohtaista (mobiili), tietokoneella sen vieressä oikealla. */
+  .kr3-ajan-alue > .kr3-mainos { margin-top: 0; grid-area: 1 / 2; }
   .kr3-ajan-rivi { grid-template-columns: 110px minmax(0, 1fr) auto; }
   .kr3-visat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
   .kr3-visat:not([data-auki]) > :nth-child(n + 5) { display: none; }

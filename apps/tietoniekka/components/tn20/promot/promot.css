@@ -116,3 +116,20 @@
   .tn20 [data-muoto="tiivis"] .tn-pb-kyltit { inset: 10px 10px auto; }
   .tn20 [data-muoto="tiivis"] .tn-pb-kyltti--salattu { left: 12px; bottom: 12px; }
 }
+
+/* Mainos: kokoelmasivun mainospaikka, aina 300 × 250 (components/tn20/runko3/Mainospaikka.tsx). Kuva täyttää sen, mitä tekstiltä jää. */
+.tn20 [data-muoto="mainos"].tn-pb-paikka { width: 300px; height: 250px; }
+.tn20 [data-muoto="mainos"] .tn-pb { grid-template-rows: minmax(0, 1fr) auto; border-radius: 16px; }
+.tn20 [data-muoto="mainos"] .tn-pb .tn-pb-kuva { height: auto; min-height: 0; }
+.tn20 [data-muoto="mainos"] .tn-pb--keli .tn-pb-kuva > img { flex: 1 1 0; aspect-ratio: auto; object-position: 12% 35%; }
+.tn20 [data-muoto="mainos"] .tn-pb-lahde { padding: 3px 14px 0; }
+.tn20 [data-muoto="mainos"] .tn-pb-teksti { gap: 3px; padding: 7px 14px 10px; }
+.tn20 [data-muoto="mainos"] .tn-pb-nimi { font-size: 14px; line-height: 1.2; }
+.tn20 [data-muoto="mainos"] .tn-pb-ots { font-size: 18px; }
+.tn20 [data-muoto="mainos"] .tn-pb a.tn-pb-cta { min-height: 44px; margin-top: 4px; font-size: 16px; }
+.tn20 [data-muoto="mainos"] .tn-pb-kyltit { inset: 8px 8px auto; }
+.tn20 [data-muoto="mainos"] .tn-pb-kyltti { height: 28px; font-size: 13px; }
+.tn20 [data-muoto="mainos"] .tn-pb--keli .tn-pb-kyltti--salattu { height: 34px; font-size: 14px; }
+.tn20 [data-muoto="mainos"] .tn-pb--saa .tn-pb-kyltti--salattu { left: 8px; bottom: 8px; gap: 1px 6px; height: auto; padding: 6px 9px; font-size: 14px; }
+.tn20 [data-muoto="mainos"] .tn-pb-luku { font-size: 20px; }
+.tn20 [data-muoto="mainos"] .tn-pb-kys { font-size: 18px; }

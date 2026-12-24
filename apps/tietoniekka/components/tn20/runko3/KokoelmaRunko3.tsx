@@ -1,5 +1,5 @@
 // KOKOELMARUNKO 3 (CC_BRIEF_KOKOELMARUNKO_MUSIIKKI_PILOTTI, CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026).
-// Hero ja sisäänheitto → pelit → Ajankohtaista ja mainospaikka 1 → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
+// Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
 // linkit muualle. Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
 // Tunnusosalle on kaksi paikkaa: `valinta` heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. seuravalitsin) ja
 // `sisallys` heti osioiden yläpuolella (osioiden sisällysluettelo, esim. aikajana).
@@ -20,7 +20,12 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
   const { a, osiot } = d;
   const k = a.kokoelma;
   const lahde = (lohko: string) => `kokoelma:${k.slug}:${lohko}`;
-  const paikka = (i: number) => d.promot[i] && <Mainospaikka entry={lahde("promo")}><Promokortti promo={d.promot[i]} vuosi={d.vuosi} /></Mainospaikka>;
+  const paikka = (i: number) => {
+    const promo = d.promot[i];
+    if (!promo) return undefined;
+    const entry = lahde(`promo:${promo.avain}`);
+    return <Mainospaikka entry={entry}><Promokortti promo={promo} elavat={d.elavat} entry={entry} /></Mainospaikka>;
+  };
   const viimeinen = osiot.length - 1;
   return (
     <main className="kr3" style={{ "--kr3-k": a.aksentti } as CSSProperties} data-tn-entry="kokoelma">
@@ -37,8 +42,8 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
         {valinta}
         <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue">
-          {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
           {paikka(0)}
+          {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
         </div>
         {sisallys}
         <div id="osiot">
