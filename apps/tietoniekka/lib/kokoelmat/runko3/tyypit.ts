@@ -2,6 +2,7 @@
 // kokoelmille: uusi kokoelma on uusi asetustiedosto, ei uutta sivukoodia. Visat ja osioiden jäsenyydet tulevat
 // nykyisestä kokoelma-asetuksesta (Kokoelma, lib/kokoelmat/<slug>.ts); tässä on vain uuden rungon oma sisältö.
 import type { Kausi } from "@/lib/kausi";
+import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { Kokoelma } from "../tyypit";
 import type { PromoAvain } from "./promot";
@@ -17,6 +18,11 @@ export type Lahtolaskenta = {
 };
 export type Kausirivi = { kausi: Kausi; /** "Joulu" */ merkki: string; teksti: string; href: string };
 
+/** Joka vuosi samana päivänä toistuva päivä (liputuspäivä). Näkyy 7 päivän ikkunassa ja vie päivään sopivaan visaan. */
+export type Juhlapaiva = { kk: number; pv: number; teksti: string; /** Visan slug; julkaisematon → riviä ei näytetä. */ visa: string };
+/** Henkilöryhmä, tarvittaessa rajattuna lajiin (media + elokuva = ohjaajat). */
+export type SynttariRyhma = { ryhma: RyhmaKey; laji?: string };
+
 /** Laura ja Mikko suosittelevat: visa toisesta kokoelmasta (nimi ja kuva datasta) tai peli. */
 export type Suositus = { visa: string } | { merkki: string; vari: string; nimi: string; href: string; kuva: string; kuvaPos?: string };
 
@@ -30,25 +36,34 @@ export type Runko3Asetus = {
   sisaanheitto: string;
   pelit: {
     otsikko: string;
-    /** Kumpi?-teema. */
-    kumpi?: string;
-    /** Järjestä-pakka ja kortin tehtävä. */
-    jarjesta?: { pakka: string; kysymys: string };
+    /** Kumpi?-teemat, kortti kustakin. */
+    kumpi?: string[];
+    /** Järjestä-pakat ja korttien tehtävät. */
+    jarjesta?: { pakka: string; kysymys: string }[];
+    /** Älypeli ja sen aihe. */
+    alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
     tupla?: string;
   };
   ajankohtaista: {
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */
-    synttarit?: RyhmaKey[];
+    synttarit?: SynttariRyhma[];
+    juhlapaivat?: Juhlapaiva[];
+    /** Aikamatkan päivän vuosi tältä väliltä: vaihtuu päivittäin, sama kaikille. */
+    aikamatka?: { alku: number; loppu: number };
     laskennat?: Lahtolaskenta[];
     kaudet?: Kausirivi[];
   };
+  /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
+  vuosikymmenet?: { alku: number; loppu: number };
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */
   osiot: { slug: string; otsikko?: string }[];
+  /** Suosittelevat-osion kuva: Laura ja Mikko kokoelman aiheessa (oma kopio public/-kansiossa). */
+  juontajat: { src: string; pos?: string };
   /** Kolme korttia muista aiheista Päivän visan lisäksi. Puuttuva → muiden kokoelmien suosituimmat visat. */
   suositukset?: Suositus[];
   muualla: { otsikko: string; linkit: { nimi: string; href: string }[] };

@@ -1,24 +1,11 @@
-// /kokoelma/nostalgia — Muistojen Suomi (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu ja visojen kuvat").
-// Kokoelma pelkästä asetuksesta (lib/kokoelmat/nostalgia.ts): visat nostalgia-tagista, osiot visan oman kokoelman mukaan.
-// Tuotannossa 404, kunnes Heikki julkaisee (lib/nostalgiaJulkaisu.ts); esikatselussa auki ja luonnokset pelattavissa.
-// Pelit Euroviisut-sivun mallilla pelikaistalle (ei heropromoa: Aikamatka-promo sotki sivun Aikamatkan kokoelmaksi, Heikki
-// 9.12.2026): Kumpi? Nostalgia (päivän kysymys) ja Järjestä (nostalgiapakat). Kaksi totta lisätään, kun toimitus on
-// toimittanut nostalgian tähtien kortit.
-import "../../runko.css";
+// NOSTALGIA kokoelmarungolla 3 (24.12.2026). Sisältö asetuksesta lib/kokoelmat/runko3/nostalgia.ts, visat ja osiot
+// lib/kokoelmat/nostalgia.ts:stä. Tuotannossa 404, kunnes Heikki julkaisee (lib/nostalgiaJulkaisu.ts).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta } from "@/lib/jakoMeta";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { JarjestaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { NOSTALGIA } from "@/lib/kokoelmat/nostalgia";
 import { nostalgiaNakyvissa } from "@/lib/nostalgiaJulkaisu";
-import { helsinginPaiva } from "@/lib/aika";
-import { nostoKysymys } from "@/lib/kumpi/sivu";
-import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
-import { NAKYVAT } from "@/lib/jarjesta/pakat";
-import { aloitaHref, hubPakka } from "@/lib/jarjesta/hub";
-import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
+import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
+import { NOSTALGIA3 } from "@/lib/kokoelmat/runko3/nostalgia";
 
 export const revalidate = 300;
 
@@ -39,46 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function NostalgiaSivu() {
+export default function NostalgiaSivu({ searchParams }: { searchParams: SivunParametrit }) {
   if (!nostalgiaNakyvissa()) notFound();
-  const d = await haeRunkoData(NOSTALGIA);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-
-  const iso = helsinginPaiva().iso;
-  const t = teemaSlugilla("nostalgia");
-  const kumpi = t && teemaNakyvissa(t) ? await nostoKysymys(t, iso) : null;
-  const pakat = NAKYVAT.filter((p) => p.collection.slug === "nostalgia").map(hubPakka);
-
-  const bannerit = (
-    <>
-    <Pelibannerit>
-      {kumpi && (
-        <KumpiBanneri
-          peli="Kumpi?"
-          kysymys={kumpi.q.osat}
-          vaihtoehdot={[kumpi.q.vaihtoehdot[0].nimi, kumpi.q.vaihtoehdot[1].nimi]}
-          href={(n) => `/kumpi/nostalgia?sarja=${encodeURIComponent(kumpi.siemen)}&valinta=${n}`}
-          kierrosHref="/kumpi/nostalgia"
-          kuva="/20/kumpi/studio-800.webp"
-        />
-      )}
-      {pakat.length > 0 && (
-        <JarjestaBanneri
-          peli="Järjestä"
-          otsikko="Laita muistot aikajärjestykseen"
-          pakat={pakat.map((p) => ({ slug: p.slug, nimi: p.nimi, kuva: p.kuva, href: aloitaHref(p) }))}
-        />
-      )}
-    </Pelibannerit>
-    {/* Älypelit 1.0 -pilotti (18.12.2026): vanha Järjestä-banneri jää rinnalle varalle. */}
-    <AlypelitNosto peli="rakenna-rivi" aihe="muistojen-suomi" kokoelma="nostalgia" entry="kokoelma:nostalgia:alypelit" />
-    </>
-  );
-
-  return (
-    <KokoelmaRunko
-      d={d}
-      pelitSisalto={bannerit}
-    />
-  );
+  return <Runko3Sivu asetus={NOSTALGIA3} searchParams={searchParams} />;
 }
