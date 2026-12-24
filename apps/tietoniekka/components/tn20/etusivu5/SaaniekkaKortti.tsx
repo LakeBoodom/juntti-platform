@@ -22,7 +22,7 @@ export function SaaSuomi() {
   );
 }
 
-export function SaaKartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
+function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
   const k = KEHYKSET[koko], s = banneriKartta(paikat, k);
   const { z, tx, ty } = s ?? { z: 0.68, tx: 90, ty: 4 };
   return (
@@ -49,8 +49,8 @@ export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat,
     <div className="tn-pb-paikka" data-muoto={muoto}>
       <div className="tn-pb tn-pb--saa">
         <div className="tn-pb-kuva">
-          <SaaKartta paikat={paikat} koko={muoto === "mainos" ? "mainos" : "iso"} />
-          {muoto === "tiivis" && <SaaKartta paikat={paikat} koko="tiivis" />}
+          <Kartta paikat={paikat} koko={muoto === "mainos" ? "mainos" : "iso"} />
+          {muoto === "tiivis" && <Kartta paikat={paikat} koko="tiivis" />}
           <span className="tn-pb-kyltti tn-pb-kyltti--salattu">
             {uutinen && <span className="tn-pb-luku">{sidottu(uutinen.lukema)}</span>}
             <span className="tn-pb-sumu" aria-hidden="true">Paikkakunta</span>

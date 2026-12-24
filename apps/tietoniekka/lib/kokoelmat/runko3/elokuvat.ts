@@ -10,17 +10,12 @@ export const ELOKUVAT3: Runko3Asetus = {
   pelit: {
     otsikko: "Elokuvapelit",
     kumpi: ["elokuvat", "harry-potter"],
-    jarjesta: [
-      { pakka: "elokuvat-ilmestymisvuosi", kysymys: "Laita elokuvat vanhimmasta uusimpaan" },
-      { pakka: "elokuvat-oscarit", kysymys: "Mikä elokuva voitti eniten Oscareita?" },
-      { pakka: "elokuvat-lipputulot", kysymys: "Mikä elokuva tuotti eniten?" },
-    ],
+    jarjesta: ["elokuvat-ilmestymisvuosi", "elokuvat-oscarit", "elokuvat-lipputulot"],
   },
   /* media + elokuva = ohjaajat */
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }, { ryhma: "media", laji: "elokuva" }] },
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   osiot: [],
-  juontajat: { src: "/20/hero-mikko-laura.webp", pos: "50% 38%" },
   suositukset: [{ visa: "putous-visa-tunnetko-sketsisuosikin" }, { visa: "kalevala-tunnetko-kansalliseepoksemme" }],
   muualla: {
     otsikko: "Elokuvia muualla",

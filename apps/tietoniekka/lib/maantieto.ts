@@ -27,6 +27,8 @@ const IMG_SLUGS = new Set([
   "tallinna-tietovisa",
   "tiedatko-lontoosta-kaiken",
   "valimeren-saaret-visa-tunnetko-saaristot",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "maantiedon-sekavisa",
 ]);
 
 export function maantietoImg(slug: string | null | undefined): string | null {

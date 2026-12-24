@@ -95,7 +95,7 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
   const { k, osiot } = d;
   const otsikko = `${k.title}${k.highlight ?? ""}`;
   const lyhyt = otsikko.trim().length <= 12;
-  const naytaV3 = osiot.length >= 3 && !k.signatureReplacesNav;
+  const naytaV3 = osiot.length >= 3;
   const focal = `${Math.round((k.hero.focalX ?? 0.5) * 100)}% ${Math.round((k.hero.focalY ?? 0.5) * 100)}%`;
   /* Pelit osioiden väliin (Euroviisut, Heikki 8.12.2026): kaikki pelit näkyvissä, ei vaakariviä eikä "Kaikki pelit". */
   const pelitVali = !sisalto && k.pelitOsionJalkeen != null && osiot.length > k.pelitOsionJalkeen ? k.pelitOsionJalkeen : null;
@@ -287,9 +287,9 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
             )}
             <div className="rk-osio-ala">
               <RunkoNaytaKaikki maara={o.maara} mobiili={o.piilossaMobiili > 0} desktop={o.piilossaDesktop > 0} />
-              {(naytaV3 || k.signatureReplacesNav) && (
+              {naytaV3 && (
                 <a className="rk-paluu" href="#osiot">
-                  <span aria-hidden="true">↑</span> {k.signatureReplacesNav ? k.tunnusosaTeksti?.eyebrow ?? k.osiotNimi : k.osiotNimi}
+                  <span aria-hidden="true">↑</span> {k.osiotNimi}
                 </a>
               )}
             </div>

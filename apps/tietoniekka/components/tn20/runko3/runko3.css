@@ -76,19 +76,17 @@
 .kr3-peli { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--kr3-pinta); }
 .tn20 .kr3-peli-laji { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-k); }
 .kr3-peli-kysymys { font: 700 18px/1.2 Barlow, sans-serif; }
-.kr3-pari { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* Vaihtoehdot täyttävät kortin, kun viereinen kuvakortti on korkeampi. */
+.kr3-pari { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kr3-valinta { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta2); text-align: center; font: 600 15px/1.2 Barlow, sans-serif; }
-.kr3-rivit { display: grid; gap: 6px; }
-.kr3-rivi { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 10px; background: var(--kr3-pinta2); font: 600 15px/1.2 Barlow, sans-serif; }
-.kr3-rivi svg { flex: none; color: var(--kr3-himmea); }
-.kr3-arvot { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 12px; }
-.kr3-arvot i { font: 700 16px/1 Barlow, sans-serif; color: var(--kr3-kulta); }
-.kr3-arvot b { font: 700 18px/1.2 var(--kr3-disp); }
+/* Linkit pelimuotoihin, joista kokoelmalla on useita aiheita */
+.kr3-loput { display: grid; gap: 10px; margin-top: 12px; }
+.tn20 .kr3 .kr3-loput > .kr3-kaikki { margin-top: 0; }
+.tn20 .kr3 .aly-nostopaikka { margin: 24px 0 0; }
 
-/* Päivän pelit isoina kortteina (tunnusosa) */
-.kr3-paiva { display: grid; gap: 12px; }
-.kr3-iso-kuva { position: relative; display: block; aspect-ratio: 16 / 9; overflow: clip; border-radius: 10px; background: #152a40; }
-.kr3-iso-kuva > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Päivän pelit (tunnusosa): promokortit samassa koossa kuin mainospaikassa */
+.kr3-paiva { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.kr3-paiva > * { flex: none; width: 300px; height: 250px; }
 
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -97,6 +95,19 @@
 .kr3-vuosikymmen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .kr3-vuosikymmen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1311091a, #131109d9 78%); }
 .kr3-vuosikymmen span { position: relative; z-index: 1; }
+
+/* Aikajana (tunnusosa osioiden yläpuolella). Tausta kattaa koko leveyden, joten sisältö ei näy nauhan takaa. Suunnitelman
+   häivytys oikeassa reunassa on pois: se himmensi viimeisen sirun. Korostus vaihtaa vain värit, joten mitat pysyvät. */
+.kr3-aikakaudet { margin-top: 44px; }
+.kr3-aikajana {
+  position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; padding: 8px var(--kr3-reuna); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #131109;
+}
+.kr3-aikajana::-webkit-scrollbar { display: none; }
+.kr3-siru { display: flex; flex: none; flex-direction: column; justify-content: center; gap: 3px; min-width: 104px; min-height: 56px; padding: 8px 14px; border: 1px solid transparent; border-radius: 12px; background: var(--kr3-pinta); font: 600 15px/1.2 Barlow, sans-serif; white-space: nowrap; }
+.kr3-siru[aria-current] { border-color: var(--kr3-teksti); background: var(--kr3-pinta2); }
+.kr3-siru-vuodet { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .08em; color: var(--kr3-kulta); }
+.kr3 .kr3-aikakaudet > section[id] { scroll-margin-top: 84px; } /* nauha 72 + väli 12 */
+.kr3-aikajana + .kr3-osio { margin-top: 12px; }
 
 /* Mainospaikka: aina 300 × 250 */
 .kr3-mainos { display: flex; justify-content: center; margin-top: 44px; }
@@ -191,7 +202,7 @@
 /* Laura ja Mikko suosittelevat */
 .kr3-suositus { margin-top: 56px; padding: 20px 0 28px; background: var(--kr3-pinta); }
 .kr3-suositus-sisus { padding: 0 var(--kr3-reuna); }
-.kr3-juontajat { display: block; background: var(--kr3-pinta2); width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; }
+.kr3-juontajat { display: block; background: var(--kr3-pinta2); width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; object-fit: cover; object-position: 50% 55%; }
 .tn20 .kr3-suositus-h { margin: 16px 0 18px; font: 700 28px/1.08 var(--kr3-disp); letter-spacing: 0; text-transform: none; }
 .kr3-suositus-kortit { display: grid; gap: 12px; }
 .kr3-suosituskortti { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px; border-radius: 14px; background: var(--kr3-pinta2); }
@@ -206,9 +217,13 @@
 }
 
 @media (min-width: 600px) {
-  .kr3-paiva { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .kr3-loput { display: flex; flex-wrap: wrap; }
+  .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
   .kr3-pelit { grid-template-columns: 1fr 1fr; }
   .kr3-pelit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* Koko rivin kortti (Junankuljettaja) välissä: kortit täyttävät rivit sen ympärillä. */
+  .kr3-pelit:has(> [data-leve]) { grid-auto-flow: dense; }
+  .kr3-pelit > [data-leve] ~ :last-child { grid-column: 1 / -1; }
   .kr3-vuosikymmenet { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
   .kr3-vuosikymmen, .kr3-vuosikymmen:last-child:nth-child(odd) { grid-column: auto; height: 120px; }
   .tn20 .kr3-h1 { font-size: min(36px, calc((100vw - 40px) * .95 / (.67 * var(--lw, 8)))); }
@@ -218,6 +233,7 @@
   .kr3-suositus-kortit { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 900px) {
+  .kr3-paiva { justify-content: flex-start; }
   /* Sama 1184 px:n sisältölinja kuin yläpalkissa ja murupolussa (.tn-shell). */
   .tn20 .kr3 { --kr3-reuna: max(clamp(16px, 4vw, 48px), calc((100% - 1184px) / 2)); }
   .kr3-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: center; padding-top: 24px; }
@@ -232,6 +248,7 @@
   .kr3-pelit { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kr3-pelit > *, .kr3-pelit > :last-child:nth-child(odd) { grid-column: span 2; }
   .kr3-pelit:is([data-maara="2"], [data-maara="4"]) > *, .kr3-pelit[data-maara="5"] > :nth-child(n + 4) { grid-column: span 3; }
+  .kr3-pelit > [data-leve] ~ *, .kr3-pelit > [data-leve] ~ :last-child { grid-column: span 3; }
   .tn20 .kr3 .kr3-pelit[data-maara="1"] > * { grid-column: 1 / -1; }
   .kr3-ajan-alue { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; margin-top: 56px; padding: 0 var(--kr3-reuna); }
   .kr3-ajan-alue > .kr3-osio { margin-top: 0; padding: 0; grid-area: 1 / 1; }
@@ -265,4 +282,27 @@
   .kr3-osio:not([data-mainos]) .kr3-visat:not([data-auki]) > :nth-child(n + 7) { display: none; }
   .tn20 .kr3 .kr3-osio:not([data-mainos]) [data-maara]:not([data-maara="7"]) > .kr3-kaikki { display: none; }
   .tn20 .kr3 [data-mainos] :is([data-maara="1"], [data-maara="2"], [data-maara="3"], [data-maara="4"]) > .kr3-kaikki { display: none; }
+}
+
+/* Aikakausissa on usein 1–3 visaa: rivi täyttää silti leveyden. Yksinäinen kortti on vaakakortti (kuva vasemmalla), samoin
+   puhelimessa kolmas ja tietokoneella kaksi korttia vierekkäin. */
+.tn20 .kr3 .kr3-aikakaudet [data-maara="1"] > .kr3-visat { grid-template-columns: minmax(0, 1fr); }
+.kr3-aikakaudet [data-maara="1"] .kr3-visa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+.kr3-aikakaudet [data-maara="1"] .kr3-kuva { grid-row: 1 / 3; }
+.kr3-aikakaudet [data-maara="1"] .kr3-visa-nimi { align-self: end; }
+@media (max-width: 599px) {
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child .kr3-kuva { grid-row: 1 / 3; }
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child .kr3-visa-nimi { align-self: end; }
+}
+@media (min-width: 600px) {
+  .tn20 .kr3 .kr3-aikakaudet [data-maara="2"] > .kr3-visat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tn20 .kr3 .kr3-aikakaudet [data-maara="3"] > .kr3-visat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) :is([data-maara="1"], [data-maara="2"]) .kr3-visa { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 8px 24px; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-visa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-kuva { grid-row: 1 / 3; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-visa-nimi { align-self: end; }
+  .tn20 .kr3 .kr3-aikakaudet .kr3-osio:not([data-mainos]) :is([data-maara="1"], [data-maara="2"]) .kr3-visa-nimi { font-size: 21px; }
 }

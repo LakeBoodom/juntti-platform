@@ -26,9 +26,8 @@ type PromoAsetus = Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit" | "paiva
  * pelikorttina että promona, eikä Tuplaa mainosteta kokoelmalle vieraalla aiheella. `tuplaPromo` = kokoelmaan sopiva aihe
  * sivulle, jonka Pelaa-osiossa ei ole Tuplaa; ilman sitä Tupla jää pois.
  */
-function sopivat({ promot, tuplaPromo, pelit, paivanPelit }: PromoAsetus): Promo[] {
+function sopivat({ promot, tuplaPromo, pelit }: PromoAsetus): Promo[] {
   return [...new Set(promot)].flatMap((avain): Promo[] => {
-    if (paivanPelit?.pelit.some((p) => p === avain)) return [];
     if (avain === "tupla") {
       const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
       return t ? [{ avain, nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" }] : [];
@@ -37,6 +36,9 @@ function sopivat({ promot, tuplaPromo, pelit, paivanPelit }: PromoAsetus): Promo
     return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
   });
 }
+
+/** Tunnusosan päivän pelit samoina promoina kuin mainospaikoissa, asetuksen järjestyksessä. */
+export const tunnusosanPelit = (a: PromoAsetus): Promo[] => sopivat({ ...a, promot: a.paivanPelit?.pelit ?? [] });
 
 /** Kokoelman pysyvä siirtymä kierrossa. */
 const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0), 0);
@@ -48,7 +50,7 @@ const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0
  * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
 export function paivanPromot(slug: string, a: PromoAsetus, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
-  const auki = sopivat(a);
+  const auki = sopivat({ ...a, promot: a.promot.filter((p) => !a.paivanPelit?.pelit.includes(p)) });
   const alku = auki.length ? (paiva + siirtyma(slug)) % auki.length : 0;
   const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
   const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));

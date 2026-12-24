@@ -13,35 +13,18 @@ import SaaniekkaKortti from "./SaaniekkaKortti";
 import PaivanVisaV5 from "./PaivanVisaV5";
 import Juhlabanneri from "./Juhlabanneri";
 import IkaLaskuri from "./IkaLaskuri";
-import PeliKuvitus, { KUVITETUT } from "./PeliKuvitus";
+import PeliKortti from "@/components/tn20/pelikortti/PeliKortti";
 import MikaMaaBanneri from "./MikaMaaBanneri";
 import KelikameraNosto from "./KelikameraNosto";
 import ReittiNosto from "./ReittiNosto";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
+import { Kuva, KUVA_SIZES, lw, pisin } from "./osat";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import KerrostaloBanneri from "@/components/tn20/alypelit/kerrostalo/KerrostaloBanneri";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 
 type D = NonNullable<EtusivuData>;
-
-/** Pisimmän sanan pituus otsikon kokokaavaan (KORTTISÄÄNTÖ): --lw. Yhdysmerkki on katkaisukohta. */
-const pisin = (t: string) => Math.max(...t.split(/[\s\u00AD]+/).flatMap((w) => w.split(/(?<=-)/)).map((w) => w.length), 4);
-const lw = (t: string) => ({ "--lw": pisin(t) }) as CSSProperties;
-
-/** Kuva: srcset omien kopioiden kokoversioista (lib/kuvaVariantit) — sizes = kuvan leveys näkymässä. */
-const KUVA_SIZES = "(min-width: 1100px) 600px, 100vw";
-
-function Kuva({ src, pos, luokka, eager, sizes = KUVA_SIZES }: {
-  src: string | null; pos?: string; luokka: string; eager?: boolean; sizes?: string;
-}) {
-  if (!src) return <span className={luokka} aria-hidden="true" />;
-  const srcSet = kuvanSrcSet(src);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className={luokka} src={src} srcSet={srcSet} sizes={srcSet ? sizes : undefined} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} style={pos ? { objectPosition: pos } : undefined} />
-  );
-}
 
 function PaivanPelit({ d }: { d: D }) {
   const { pvm, visa, mikaMaa, kelikamera, reittipeli, saa, sankari } = d.paivanPelit;
@@ -204,39 +187,7 @@ function Pelit({ p, lukema }: { p: D["pelit"]; lukema?: string | null }) {
           {/* < 768 px karuselli (v7: kortti 242 px, seuraava näkyy reunassa); ≥ 768 px ruudukko, sarakkeet korttimäärästä
               (analyysi 30.10.): 3 korttia = 3 saraketta; kuvan sizes palstan maksimista 1120 px. */}
           <div className="tn-es-rivi" data-ryhma={g.avain} data-sar={Math.min(g.kortit.length, 4)} style={{ "--sar": Math.min(g.kortit.length, 4) } as CSSProperties}>
-            {g.kortit.map((m) => {
-              const sisus = (
-                <>
-                  <span className="tn-es-peli-kuva">
-                    {/* v8: kuvitus (pieni näkymä pelistä) niille peleille, joilla se on; muuten valokuva. */}
-                    {KUVITETUT.has(m.slug)
-                      ? <PeliKuvitus slug={m.slug} lukema={lukema} />
-                      : <Kuva src={m.kuva} pos={m.kuvaPos} luokka="tn-es-peli-img" sizes={`(min-width: 768px) ${Math.round(1120 / Math.min(g.kortit.length, 4))}px, 242px`} />}
-                  </span>
-                  {m.tila === "tulossa" && <span className="tn-es-leima">Tulossa</span>}
-                  <span className="tn-es-peli-teksti">
-                    {/* Lajimerkki, kun se eroaa nimestä (Järjestä-kortti 11.11.: "Järjestyspeli"). */}
-                    {m.laji !== m.nimi && (
-                      <span className="tn-es-laji" style={{ "--acc": m.aksentti } as CSSProperties}>
-                        <i aria-hidden="true" />
-                        <span className="tn-es-laji-teksti">{m.laji}</span>
-                      </span>
-                    )}
-                    {/* Mobiili (11.11.): nimi rivittyy tavutuskohdista (U+00AD); --lwt = pisin tavuosa, desktop --lw ennallaan. */}
-                    <span className="tn-es-peli-h" lang="fi" style={{ ...lw(m.nimi), "--lwt": pisin((m.tavut ?? m.nimi).replace(/\|/g, " ")) } as CSSProperties}>
-                      {m.tavut ? m.tavut.replace(/\|/g, "\u00AD") : m.nimi}
-                    </span>
-                    {m.etusivu_rivi && <span className="tn-es-peli-rivi">{m.etusivu_rivi}</span>}
-                    <span className="tn-es-peli-nuoli" aria-hidden="true">›</span>
-                  </span>
-                </>
-              );
-              return m.tila === "tulossa" ? (
-                <div key={m.slug} className="tn-es-peli" data-tulossa data-leve={m.leve || undefined} aria-disabled="true">{sisus}</div>
-              ) : (
-                <a key={m.slug} className="tn-es-peli" data-leve={m.leve || undefined} href={m.href}>{sisus}</a>
-              );
-            })}
+            {g.kortit.map((m) => <PeliKortti key={m.slug} peli={m} sar={g.kortit.length} lukema={lukema} />)}
           </div>
         </div>
       ))}

@@ -15,7 +15,7 @@ export const MUSIIKKI3: Runko3Asetus = {
   pelit: {
     otsikko: "Musiikkipelit",
     kumpi: ["musiikki"],
-    jarjesta: [{ pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" }],
+    jarjesta: ["euroviisut-voittajat"],
     tupla: "musiikki",
   },
   ajankohtaista: {
@@ -33,7 +33,6 @@ export const MUSIIKKI3: Runko3Asetus = {
     { slug: "rap-hiphop" },
     { slug: "musiikki-ilmiot" },
   ],
-  juontajat: { src: "/20/musiikki/hero-800.webp", pos: "70% 40%" },
   /* Suunnitelman Kummeli on juntti-alustan visa, jota ei voi nostaa kortiksi → Putous. Kolmas kortti on muiden kokoelmien suosituin. */
   suositukset: [
     { visa: "putous-visa-tunnetko-sketsisuosikin" },
