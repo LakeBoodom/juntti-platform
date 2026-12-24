@@ -203,7 +203,7 @@ export async function haeEtusivu(opts: {
         kysymys: teksti, korostus,
         /* Kokoelma kategoriasta kuten pelisivulla (resolveCollection): kaupunkivisat ovat kannassa yleistietoa,
            mutta kuuluvat Suomen kaupunkeihin (Heikki 30.10.). Yleistieto ei ole 2.0:ssa kokoelma → pelkkä visan nimi. */
-        kicker: (() => { const rc = resolveCollection({ collection: k.collection, category: k.category ?? null, genre: k.genre ?? null });
+        kicker: (() => { const rc = resolveCollection({ slug: k.slug, collection: k.collection, category: k.category ?? null, genre: k.genre ?? null });
           return [rc.key === "yleistieto" ? null : rc.label, nimi(k)].filter(Boolean).join(" · "); })(),
         href: visaTaiHenkiloHref(k, hv), kuva: kk.kuva, kuvaPos: kk.kuvaPos,
       };

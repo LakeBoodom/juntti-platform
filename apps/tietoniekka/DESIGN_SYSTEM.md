@@ -481,6 +481,9 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   ja leveällä yksi rivi. Kortissa on pelin oikea tehtävä. Kumpi?-kortin vastaus siirtyy peliin: linkki
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on
   kuittipromo (`TuplaPromo.tsx`, CD "Kapea A"), joka on myös mainospaikan muodossa.
+- **Sisäänheittovisan kuva ja koti** · kortti- ja jakokuva on rajaus kokoelman pääkuvasta (`<slug>.webp` kokoelman kansiossa). Nostalgian
+  sekavisa on kannassa yleistietoa ilman nostalgia-tagia, joten sen koti annetaan koodissa (`NOSTALGIAN_OMAT`, `lib/visanKokoelma.ts`):
+  tagi toisi visan sivun osioihin toiseen kertaan.
 - **Mainospaikka** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
   Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), ja kierron alku riippuu kokoelmasta: sama promo on sivulla
   enintään kerran ja käy jokaisessa paikassa. Sama pelimuoto ei ole sivulla
