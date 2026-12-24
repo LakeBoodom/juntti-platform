@@ -1,6 +1,6 @@
 // JÄRJESTÄ-HUB /peli/jarjesta (pelimuotosivujen yhtenäistäminen, osa C; CD "Järjestä yhtenäinen UX" v0.2 kierros 4,
 // Heikki 3.11.2026). Esimerkki on itse peli: hero ja pelattava presidenttirivi (JarjestaHero), seuraava haaste ja
-// muut pakat ryhmissä Tunnetut suomalaiset, Paikat ja luonto, Politiikka.
+// muut pakat ryhmissä Tunnetut suomalaiset, Paikat ja luonto, Politiikka, Urheilu, TV ja elokuvat, Tiede ja teknologia.
 // Presidenttirivi vaihtuu päivittäin ja on sama kaikille koko päivän (lib/jarjesta/siemen.ts): viisi seitsemästä
 // varhaisimmasta presidentistä (Heikki 3.11.2026), koska koko joukosta arvottu rivi oli liian helppo. Otsikon alla ei tekstiä
 // (UI-sääntö 9): Heikin poikkeus koskee vain heroa ja tehtävää.
@@ -25,7 +25,7 @@ import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
 /* Päivän rivi vaihtuu keskiyöllä → sivu uusitaan tunnin välein. */
 export const revalidate = 3600;
 
-const KUVAUS = "Järjestä presidentit, puolueet, tunturit, järvet, kaupungit ja tunnetut suomalaiset oikeaan järjestykseen. Uusi rivi joka päivä.";
+const KUVAUS = "Järjestä presidentit, tunturit, kaupungit, elokuvat, tv-sarjat, keksinnöt ja urheilijat oikeaan järjestykseen. Uusi rivi joka päivä.";
 
 export const metadata: Metadata = {
   title: "Järjestä – järjestyspelit ja ikäjärjestys | Tietoniekka",
@@ -71,6 +71,10 @@ function Ikonit({ pakat }: { pakat: HubPakka[] }) {
 const RYHMAT = [
   { ryhma: "paikat", nimi: "Paikat ja luonto", pakat: ["tunturit-korkeus", "vuoret-korkeus", "jarvet-pinta-ala", "kansallispuistot-pinta-ala", "kaupungit-asukasluku", "maakunnat-pinta-ala"] },
   { ryhma: "politiikka", nimi: "Politiikka", pakat: ["paaministerit", "paaministerit-kesto", "puolueet-ika", "eduskuntaryhmat", "vaalipiirit-paikat", "eduskunta-pisimpaan"] },
+  /* Kokoelmien uudet pakat (Heikki 24.12.2026). */
+  { ryhma: "urheilu", nimi: "Urheilu", pakat: ["olympiamitalit", "f1-voitot", "urheiluhetket", "jalkapallo-maaottelut", "jalkapallo-maaottelumaalit", "jalkapallo-mestaruudet", "koripallomestaruudet", "pesapallomestaruudet"] },
+  { ryhma: "tv-elokuvat", nimi: "TV ja elokuvat", pakat: ["tv-sarjat-alkamisvuosi", "tv-sarjat-kaudet", "elokuvat-ilmestymisvuosi", "elokuvat-oscarit", "elokuvat-lipputulot"] },
+  { ryhma: "tiede", nimi: "Tiede ja teknologia", pakat: ["keksinnot", "yritykset-perustamisvuosi", "tieteen-kaannekohdat"] },
 ] as const;
 const jarjestys = (pakat: readonly string[], slug: string) => (pakat.includes(slug) ? pakat.indexOf(slug) : pakat.length);
 

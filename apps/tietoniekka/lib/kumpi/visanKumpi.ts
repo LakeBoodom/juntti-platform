@@ -1,6 +1,6 @@
 // VISAN JÄLKEEN KUMPI? (Heikki 12.12.2026: "se olisi hyvä ehdotus aina jos Kumpi? löytyy"). Visa → samaa aihetta kysyvä
-// Kumpi?-teema tai liigaseura, tai null. Vain aito aihevastaavuus: esim. golf, tennis, ralli, jalkapalloseurat, elokuvat
-// ja tv-sarjat jäävät ilman, koska niille ei ole Kumpi?-teemaa. Uusi teema = yksi ehto lisää tähän.
+// Kumpi?-teema tai liigaseura, tai null. Vain aito aihevastaavuus: esim. golf, tennis ja ralli
+// jäävät ilman, koska niille ei ole Kumpi?-teemaa. Uusi teema = yksi ehto lisää tähän.
 // Paikka: tavallisen visan tuloksessa 2. kortti, henkilö- ja urheiluvisoissa "sama aihe, toinen pelimuoto" (p2) ensimmäisenä.
 // Lasten visat, megavisat ja kuvavisat eivät kulje tätä kautta (app/(tn20)/peli/page.tsx). Tuotannossa 12.12.2026.
 import type { Ehdokas } from "@/lib/seuraavaksi/tyypit";
@@ -30,6 +30,7 @@ function henkilonTeema(h: NonNullable<KumpiLahde["henkilo"]>): string | null {
   const suomi = h.suomalainen === true;
   switch (h.laji) {
     case "jaakiekko": return "suomikiekon-legendat";
+    case "jalkapallo": return "jalkapallo";
     case "musiikki": case "hiphop": return "musiikki";
     case "kirjallisuus": return "kirjat";
     case "tiede": return /keksijä|fyysikko|tähtitieteilijä/i.test(h.role ?? "") ? "tiede" : suomi ? "ihmiset" : null;
@@ -51,12 +52,16 @@ function visanTeema(v: KumpiLahde): string | null {
   if (v.category === "jaakiekko" || v.genre === "jaakiekko") {
     return tagit.includes("leijonat") || tagit.includes("nhl") ? "suomikiekon-legendat" : "liiga";
   }
+  if (v.genre === "jalkapallo") return "jalkapallo";
   if (v.collection === "urheilu") return tagit.some((t) => URHEILUN_TAGIT.has(t)) || URHEILUN_VISAT.has(slug) ? "urheilu" : null;
   if (v.category === "kaupungit") return tagit.includes("kaupungit-tunturit") ? "luonto" : "suomi";
   if (v.category === "tiede-teknologia") return "tiede";
   if (v.category === "musiikki") return "musiikki";
-  if (v.category === "politiikka") return "ihmiset";
+  if (v.category === "politiikka") return "politiikka";
   switch (v.collection) {
+    case "tv": return "tv-sarjat";
+    case "elokuvat": return "elokuvat";
+    case "vaalit": return "politiikka";
     case "luonto": return "luonto";
     case "matkakohteet": return /suom(i|en|essa)/.test(slug) ? "luonto" : "maailma";
     case "historia": return MAAILMAN_HISTORIA.has(slug) ? "historia" : "suomen-historia";

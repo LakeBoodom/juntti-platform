@@ -4,7 +4,7 @@
 //   - Tupla tai kuitti: oikea vastaus tuplaa potin 1 → 512, oikean jälkeen kuittaus tai tupla, väärä vie potin (lib/tuplaTaiKuitti).
 //   - Mikä maa?: 6 yritystä (lib/vihjepeli/tyypit ARVAUKSIA). Vihje 1 näkyy heti, siluetti vasta 4. vihjeenä
 //     (VihjepeliClient), joten rivi on "vihjeistä", ei "siluetista".
-//   - Järjestä-pakat: 8 korttia (pick 8 kaikissa pakoissa). Rivi pakan pelilauseesta ("Leijonat maaottelujen mukaan, …").
+//   - Järjestä-pakat: 6 tai 8 korttia (pakan pick). Rivi pakan pelilauseesta ("Leijonat maaottelujen mukaan, …").
 //   - Reittipelit: reitti lähtömaasta/-kunnasta maaliin rajanaapureiden kautta.
 //   - Ikäjärjestys (henkilöpakat): 8 henkilöä (lib/ikajarjestysConstants ROUND_SIZE), syntymävuoden mukaan.
 import type { Pelimuoto } from "@/lib/pelimuodot";
@@ -25,7 +25,8 @@ const KIINTEAT: Record<string, string> = {
 };
 
 const PAKKA = new Map(PAKAT.map((p) => [`jarjesta-${p.slug}`, p]));
-const pieni = (s: string) => s.charAt(0).toLocaleLowerCase("fi") + s.slice(1);
+/** Lauseen keskelle pienellä, paitsi lyhenne ja erisnimi ("TV-sarjat", "Formula 1 -kuljettajat"). */
+const pieni = (s: string) => /^(?:\p{Lu}{2}|Formula 1)/u.test(s) ? s : s.charAt(0).toLocaleLowerCase("fi") + s.slice(1);
 
 /** Rivi pelimuodon kortille; null = ei riviä (kortti pelkällä nimellä). */
 export function pelinRivi(p: Pick<Pelimuoto, "slug" | "ikoni" | "kuvaus">): string | null {

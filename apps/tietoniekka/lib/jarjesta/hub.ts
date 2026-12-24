@@ -84,6 +84,8 @@ const TAVUT: Record<string, string> = {
   "Eduskuntavuodet": "Eduskunta­vuodet",
   "Eduskuntaryhmät": "Eduskunta­ryhmät",
   "Kansallispuistot": "Kansallis­puistot",
+  "Maaottelumaalit": "Maaottelu­maalit",
+  "Olympiamitalit": "Olympia­mitalit",
   "Euroviisuvoittajat": "Euroviisu­voittajat", // KORTTISÄÄNTÖ @320 (Heikki 8.12.2026, CD "Euroviisu-/voittajat")
 };
 

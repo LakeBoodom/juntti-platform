@@ -30,6 +30,10 @@ export const KUMPI_KOKOELMIIN: Array<{ teema: string; nimi: string; kuvaus: stri
   { teema: "nostalgia", nimi: "Nostalgia", kuvaus: "Kumpi sarja tai tapahtuma oli ensin?", serves: ["nostalgia"], kuva: "/20/rivi/kumpi-nostalgia.webp", julkaistu: NOSTALGIA_JULKAISTU },
   { teema: "tiede", nimi: "Tiede", kuvaus: "Kumpi keksittiin aiemmin?", serves: ["tiede"], kuva: "/20/rivi/kumpi-tiede.webp" },
   { teema: "kirjat", nimi: "Kirjat", kuvaus: "Kumpi klassikko ilmestyi ensin?", serves: ["kulttuuri"], kuva: "/20/rivi/kumpi-kirjat.webp" },
+  { teema: "tv-sarjat", nimi: "TV-sarjat", kuvaus: "Kumpi sarja alkoi aiemmin, kummalla on enemmän kausia?", serves: ["tv"], kuva: "/20/rivi/kokoelma-tv.webp" },
+  { teema: "elokuvat", nimi: "Elokuvat", kuvaus: "Kumpi ilmestyi ensin, kumpi voitti enemmän Oscareita?", serves: ["elokuvat"], kuva: "/20/rivi/kokoelma-elokuvat.webp" },
+  { teema: "jalkapallo", nimi: "Jalkapallo", kuvaus: "Kummalla enemmän maaotteluita, kummalla enemmän mestaruuksia?", serves: ["jalkapallo"], kuva: "/20/rivi/kokoelma-jalkapallo.webp" },
+  { teema: "politiikka", nimi: "Politiikka", kuvaus: "Kumpi oli pidempään pääministerinä, kumpi tuli eduskuntaan ensin?", serves: ["vaalit"], kuva: "/20/rivi/kokoelma-vaalit.webp" },
 ];
 
 export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
@@ -106,12 +110,14 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Suomen kaupungit -megavisa — entisen Kaupungit-sivun nosto (runko vaihe 3, 20.10.2026). Rekisteri on staattinen,
      joten kuvauksissa ei ole kysymysmääriä (Heikki 20.10.: luvut datasta) — määrä näkyy megan omalla sivulla. */
   { slug: "mega-suomen-kaupungit", nimi: "Megavisa: Suomen kaupungit", ikoni: "jarjestys", kuvaus: "Suomen kaupungit yhdessä pelihetkessä.", href: "/peli?mega=suomen-kaupungit-mega", tila: "pelattava", serves: ["kaupungit"], kuva: { src: "/20/pelit/k/megavisat.webp" } },
+  /* Mikä maa? Maantieto-kokoelmaan (Heikki 24.12.2026). */
+  { slug: "mika-maa", nimi: "Mikä maa?", ikoni: "kartta", kuvaus: "Tunnista päivän maa vihjeistä.", href: "/peli/mika-maa", tila: "pelattava", serves: ["matkakohteet"], kuva: { src: "/20/mika-maa/tunnus.webp" } },
   /* Mikä maa? Euroviisut (Heikki 5.12.2026): paikka alkuun vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
   /* Kelikamera (CC-brief 11.12.2026): "Pelaa seuraavaksi" -ehdotuksiin julkaisupäivästä alkaen. */
   { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Kelikamerapeli: tunnista paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
   /* Sääniekka (Heikki 14.12.2026): päivän sää kartalla; pääpeli sääpelien hubissa /saaniekka. */
-  { slug: "saaniekka", nimi: SN_NIMI, ikoni: "kartta", kuvaus: "Arvaa kartalta, missä Suomessa oli kylmintä, tuulisinta tai lumisinta.", href: "/peli/saaniekka", tila: "pelattava", serves: ["luonto"], kuva: { src: "/20/saaniekka/kortti.webp" } },
+  { slug: "saaniekka", nimi: SN_NIMI, ikoni: "kartta", kuvaus: "Arvaa kartalta, missä Suomessa oli kylmintä, tuulisinta tai lumisinta.", href: "/peli/saaniekka", tila: "pelattava", serves: ["luonto", "matkakohteet"], kuva: { src: "/20/saaniekka/kortti.webp" } },
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Kaksi totta, yksi tarua (Heikki 5.12.2026): Euroviisut ensin, vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Kuva: Brotherhood of Man, Haag 1976 (Heikki valitsi 8.12.2026 vaihtoehdon C, CC0, lähde kuvalahteet.ts). */
@@ -132,6 +138,9 @@ export const PELIMUODOT: Pelimuoto[] = [
     ...(p.julkaistu ? {} : { julkaistu: false }),
     kausi: p.kausi,
   })),
+  /* Valioliigan megavisa Jalkapallo-kokoelmaan (Heikki 24.12.2026). Järjestä-pakkojen jälkeen: ehdotuksiin
+     tulee yksi peli per kuvake, ja saman aiheen Järjestä-pakka on ensin. */
+  { slug: "mega-valioliiga", nimi: "Megavisa: Valioliiga", ikoni: "jarjestys", kuvaus: "Valioliiga yhdessä pelihetkessä.", href: "/peli?mega=valioliiga-megavisa", tila: "pelattava", serves: ["jalkapallo"], kuva: { src: "/20/rivi/mega-valioliiga-megavisa.webp" } },
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Kumpi? Harry Potter (Heikki 12.12.2026): Elokuvat-kokoelman pelihyllyyn; kuva sama kuin Harry Potter -visan. */
@@ -141,7 +150,8 @@ export const PELIMUODOT: Pelimuoto[] = [
   { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
   /* Kumpi?-teemat kokoelmiin (Heikki 20.12.2026: valmiit teemat käyttöön ennen Kokoelmat 2.0 -uudistuksia). Laatuportti
      scripts/kumpi-laatu.ts 20.12.2026: kaikki alla olevat ok, 299–500 kysymystä. Kuvat = Kumpi?-hubin rivikuvat (288 × 216,
-     RIVIKUVAT), kortissa 64–80 px. Vaalit ei saa Ihmiset-teemaa: se sekoittaa poliitikot muihin tunnettuihin. */
+     RIVIKUVAT), kortissa 64–80 px. Vaalit ei saa Ihmiset-teemaa (se sekoittaa poliitikot muihin tunnettuihin) vaan
+     oman Politiikan. TV-sarjat, Elokuvat, Jalkapallo ja Politiikka lisätty 24.12.2026. */
   ...KUMPI_KOKOELMIIN.map((k) => ({
     slug: `kumpi-${k.teema}`,
     nimi: `Kumpi? ${k.nimi}`,

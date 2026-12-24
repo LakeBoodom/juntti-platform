@@ -80,6 +80,10 @@ export const KUVAUKSET: Record<string, string> = {
   kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
   "harry-potter": "Kirjojen ja elokuvien vuodet, elokuvien pituudet ja näyttelijät",
   joulu: "Joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla",
+  "tv-sarjat": "Kotimaisten ja ulkomaisten sarjojen alkamisvuodet, kaudet ja jaksot",
+  elokuvat: "Elokuvien ilmestymisvuodet, Oscarit ja lipputulot",
+  jalkapallo: "Maaottelut, maaottelumaalit ja Suomen mestaruudet",
+  politiikka: "Kansanedustajat, pääministerit ja presidentit",
 };
 
 /* Heikki 22.11.2026: Liiga ja Oma seura Liigan otteluvalokuviin (Manse- ja Satakunnan derby), Barkov Suomikiekon
@@ -116,6 +120,11 @@ export const RIVIKUVAT: Record<string, string> = {
   "harry-potter": "/20/rivi/kumpi-harry-potter.webp",
   // Sama kuin Joulu maailmalla -visan kuva.
   joulu: "/20/rivi/kumpi-joulu.webp",
+  // Kokoelmasivujen rivikuvat (Heikki 24.12.2026): sama kuva kuin teeman kotikokoelmalla.
+  "tv-sarjat": "/20/rivi/kokoelma-tv.webp",
+  elokuvat: "/20/rivi/kokoelma-elokuvat.webp",
+  jalkapallo: "/20/rivi/kokoelma-jalkapallo.webp",
+  politiikka: "/20/rivi/kokoelma-vaalit.webp",
 };
 
 /** Jääkiekon jakauma kymmenen kysymyksen jaksossa (A2): 3 tilasto + 3 ura/seura + 2 saavutus + 2 tausta. */
@@ -200,10 +209,23 @@ export type Teema = {
   /** Lähiteemojen tyypit kierroksen täydennykseen (Heikki 15.12.2026, sekoitussääntö 4): käytetään vasta, kun teeman
    *  omat tyypit ja visakysymykset eivät riitä kymmeneen sääntöjen puitteissa. */
   lahiteemat?: Array<{ slug: string; attrs: string[] }>;
+  /** Parit, joita teemassa ei kysytä, koska vastauksen voi päätellä nimestä (Elokuvat: "Kummisetä" ja "Kummisetä II"). */
+  parikielto?: (a: KEnt, b: KEnt) => boolean;
 };
 
 /** Tunnettuus 1–2 (1 = laajasti tunnettu, 3 = harvinaisempi). Puuttuva tunnettuus luetaan harvinaiseksi. */
 export const tunnettu = (e: KEnt) => (e.v.tunnettuus ?? 3) <= 2;
+
+/** Kortin nimi mahtuu: yli 18 merkin sana (laatu.ts MAX_SANA) ei mahdu korttiin @320. */
+const nimiMahtuu = (e: KEnt) => e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18);
+
+/** Elokuvasarjan yhteinen nimi: "Kummisetä II" ja "Kummisetä" → "kummisetä", "Avatar: The Way of Water" → "avatar".
+ *  Pelkkä numero ("1917") on elokuvan nimi, ei järjestysnumero. */
+function elokuvasarja(nimi: string): string {
+  if (nimi.startsWith("Uuno ")) return "uuno";
+  if (nimi.startsWith("Star Wars")) return "tähtien sota";
+  return nimi.split(":")[0].replace(/\s+(\d|[IVX]+)$/, "").trim().toLowerCase();
+}
 
 /** Näkyykö teema: julkaistu tai esikatselu (VERCEL_ENV ≠ production). Kutsutaan vain palvelimella. */
 export const teemaNakyvissa = (t: Teema) => t.julkaistu !== false || process.env.VERCEL_ENV !== "production";
@@ -372,6 +394,29 @@ export const PERUSTEEMAT: Teema[] = [
     pooli: { tapa: "kind", kinds: ["song", "film", "event", "country"], rajaus: (e) => e.tags.includes("joulu") || (e.kind === "country" && e.v.uusivuosi_utc !== undefined) },
     attrs: ["song_year", "film_year", "film_box_usd", "year", "uusivuosi_utc"],
   },
+  /* TV-sarjat, Elokuvat ja Jalkapallo (Heikki 24.12.2026): kokoelmien omat teemat. Eivät ole osa Yleistietoa, joten Päivän
+     Kumpi? ja Putki pysyvät ennallaan. Politiikka (yllä) nousi samalla Yleistiedon osasta omaksi teemakseen. */
+  /* Kotimaisista sarjoista tunnettuus 1–2. Ulkomaisilla sarjoilla ei ole tunnettuutta: ne on valittu kantaan tunnettuina. */
+  {
+    slug: "tv-sarjat", nimi: "TV-sarjat", ryhma: "viihde",
+    pooli: { tapa: "kind", kinds: ["tv_series"], rajaus: (e) => (e.v.tunnettuus ?? 1) <= 2 && nimiMahtuu(e) },
+    attrs: ["tv_start_year", "tv_seasons", "tv_episodes"],
+  },
+  /* Jouluelokuvat ovat Joulu-teemassa ja Harry Potterin jatko-osat omassaan. */
+  {
+    slug: "elokuvat", nimi: "Elokuvat", ryhma: "viihde",
+    pooli: { tapa: "kind", kinds: ["film"], rajaus: (e) => !e.tags.includes("joulu") && !e.tags.includes("jatko-osa") && nimiMahtuu(e) },
+    attrs: ["film_year", "film_oscars", "film_box_usd"],
+    parikielto: (a, b) => elokuvasarja(a.nimi) === elokuvasarja(b.nimi),
+  },
+  /* Osalta pelaajista (Pelé, Maradona) puuttuu tagi, joten pelaajan tunnistaa myös maaottelutiedosta.
+     Pelaajista vain uransa lopettaneet: data.ts jättää pois luvut, jotka vielä muuttuvat (Heikki 20.11.2026). Viimeisin
+     mestaruusvuosi on neljäs tyyppi, jotta kierroksessa ei tarvita saman tyypin toistoa. */
+  {
+    slug: "jalkapallo", nimi: "Jalkapallo", ryhma: "urheilu",
+    pooli: { tapa: "kind", kinds: ["person", "team"], rajaus: (e) => e.tags.includes("jalkapallo") || e.v.fb_caps !== undefined },
+    attrs: ["fb_caps", "fb_intl_goals", "jalkapallo_titles_m", "jalkapallo_latest_title_m"],
+  },
 ];
 
 
@@ -392,12 +437,16 @@ export const TEEMAT: Teema[] = [
   PERUSTEEMAT.find((t) => t.slug === "suomikiekon-legendat")!,
   /* Liiga = pelaajat + seurat (Heikki 21.11.2026: Coworkin seuradata). Slug pysyy "liiga" (sivu, visakysymykset). */
   sekoitus("liiga", "Liiga", "jaakiekko", ["liiga-pelaajat", "liiga-seurat"]),
+  PERUSTEEMAT.find((t) => t.slug === "jalkapallo")!,
   PERUSTEEMAT.find((t) => t.slug === "maailma")!,
   sekoitus("ihmiset", "Ihmiset", "ihmiset", ["tunnetut-suomalaiset", "politiikka"]),
+  PERUSTEEMAT.find((t) => t.slug === "politiikka")!,
   PERUSTEEMAT.find((t) => t.slug === "historia")!,
   PERUSTEEMAT.find((t) => t.slug === "suomen-historia")!,
   PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
   PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
+  PERUSTEEMAT.find((t) => t.slug === "tv-sarjat")!,
+  PERUSTEEMAT.find((t) => t.slug === "elokuvat")!,
   PERUSTEEMAT.find((t) => t.slug === "nostalgia")!,
   PERUSTEEMAT.find((t) => t.slug === "harry-potter")!,
   PERUSTEEMAT.find((t) => t.slug === "yritykset")!,
