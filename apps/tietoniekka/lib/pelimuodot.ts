@@ -40,7 +40,7 @@ export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupl
 
 export type Pelimuoto = {
   slug: string;
-  /** Pelin oma nimi otsikkona ("Tupla tai kuitti: SM-liiga"). */
+  /** Pelin oma nimi otsikkona ("Tupla tai kuitti: Jääkiekko"). */
   nimi: string;
   ikoni: PeliIkoni;
   /** Yksi rivi. */

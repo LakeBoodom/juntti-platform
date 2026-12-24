@@ -1,0 +1,97 @@
+// KOKOELMARUNKO 3 — palvelinosat: Ajankohtaista nyt, sisältöosio, Laura ja Mikko suosittelevat, linkit muualle.
+import type { ReactNode } from "react";
+import { katko } from "@/lib/kokoelmat/data";
+import type { AjankohtaistaRivi, Osio3, Suosituskortti } from "@/lib/kokoelmat/runko3/data";
+import NaytaKaikki from "./NaytaKaikki";
+import { KorttiKehote, OsioLaskuri } from "./Pelattu";
+
+export function Ajankohtaista({ rivit, entry }: { rivit: AjankohtaistaRivi[]; entry: string }) {
+  return (
+    <section className="kr3-osio" aria-labelledby="kr3-ajan-h" data-tn-entry={entry}>
+      <div className="kr3-otsake"><h2 id="kr3-ajan-h" className="kr3-h2">Ajankohtaista nyt</h2></div>
+      <div className="kr3-ajan">
+        {rivit.map((r) => (
+          <a key={r.avain} className="kr3-ajan-rivi" href={r.href}>
+            <span className="kr3-ajan-merkki">{r.luku != null && <><span className="kr3-ajan-luku">{r.luku}</span>{" "}</>}{r.merkki}</span>{" "}
+            <span className="kr3-ajan-teksti">{katko(r.teksti)}</span>{" "}
+            <span className="kr3-go">Pelaa →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Sisaltoosio({ osio, entry, mainos }: { osio: Osio3; entry: string; mainos?: ReactNode }) {
+  const id = `osio-${osio.slug}`;
+  return (
+    <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined}>
+      <div className="kr3-otsake">
+        <h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2>
+        <OsioLaskuri idt={osio.visat.map((v) => v.id)} />
+      </div>
+      <div className="kr3-osio-runko">
+        <div className="kr3-osio-paa" data-maara={Math.min(osio.visat.length, 7)}>
+          <div id={`${id}-kortit`} className="kr3-visat">
+            {osio.visat.map((v) => (
+              <a key={v.id} className="kr3-visa" href={v.href}>
+                <span className="kr3-kuva">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {v.kuva && <img src={v.kuva} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
+                </span>
+                <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
+                <KorttiKehote id={v.id} />
+              </a>
+            ))}
+          </div>
+          <NaytaKaikki maara={osio.visat.length} osio={id} />
+        </div>
+        {mainos}
+      </div>
+    </section>
+  );
+}
+
+/** Juontajat yhdessä: oma kopio public/-kansiossa. */
+const JUONTAJAKUVA = { src: "/20/musiikki/hero-800.webp", pos: "70% 40%" };
+
+export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; entry: string }) {
+  if (!kortit.length) return null;
+  return (
+    <section className="kr3-suositus" aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
+      <div className="kr3-suositus-sisus">
+        <div className="kr3-suositus-paa">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="kr3-juontajat" src={JUONTAJAKUVA.src} alt="Laura ja Mikko" loading="lazy" decoding="async" style={{ objectPosition: JUONTAJAKUVA.pos }} />
+          <h2 id="kr3-suositus-h" className="kr3-suositus-h">Laura ja Mikko suosittelevat</h2>
+        </div>
+        <div className="kr3-suositus-kortit">
+          {kortit.map((k) => (
+            <a key={k.avain} className="kr3-suosituskortti" href={k.href}>
+              <span className="kr3-kuva">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {k.kuva && <img src={k.kuva} alt="" loading="lazy" decoding="async" style={k.kuvaPos ? { objectPosition: k.kuvaPos } : undefined} />}
+              </span>
+              <span className="kr3-suositus-teksti">
+                <span className="kr3-suositus-merkki" style={{ color: k.vari }}>{k.merkki}</span>
+                <h3 className="kr3-visa-nimi">{katko(k.nimi)}</h3>
+                <span className="kr3-go">Pelaa →</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Muualla({ otsikko, linkit }: { otsikko: string; linkit: { nimi: string; href: string }[] }) {
+  return (
+    <section className="kr3-osio" aria-labelledby="kr3-muualla-h">
+      <div className="kr3-otsake"><h2 id="kr3-muualla-h" className="kr3-h2">{katko(otsikko)}</h2></div>
+      <nav className="kr3-linkit" aria-labelledby="kr3-muualla-h">
+        {linkit.map((l) => <a key={l.href} href={l.href}><span>{katko(l.nimi)}</span><span aria-hidden="true">→</span></a>)}
+      </nav>
+    </section>
+  );
+}

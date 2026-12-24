@@ -2,9 +2,9 @@
 // joten vastauksen sijainti ei voi vaikuttaa rajaukseen. Vastauksen kyltti on kehyksen vasemmassa alakulmassa (KYLTTI).
 import type { BanneriPaikka } from "./saa";
 
-export type Kehys = { w: number; h: number; enintaan: number; minZoom: number };
-/** Kapea ja leveä muoto käyttävät samaa kehystä, tiivis omaansa. */
-export const KEHYKSET = { iso: { w: 350, h: 290, enintaan: 3, minZoom: 0.7 }, tiivis: { w: 430, h: 172, enintaan: 2, minZoom: 0.9 } } satisfies Record<string, Kehys>;
+export type Kehys = { w: number; h: number; enintaan: number; minZoom: number; /** Suurin zoom, oletus 1,7. */ maxZoom?: number; /** Vastauksen kyltin ala, jos muu kuin KYLTTI. */ kyltti?: { w: number; h: number } };
+/** Kapea ja leveä muoto käyttävät samaa kehystä, tiivis ja mainos (300 × 250) omiaan. */
+export const KEHYKSET = { iso: { w: 350, h: 290, enintaan: 3, minZoom: 0.7 }, tiivis: { w: 430, h: 172, enintaan: 2, minZoom: 0.9 }, mainos: { w: 298, h: 118, enintaan: 2, minZoom: 0.3, maxZoom: 0.6, kyltti: { w: 134, h: 66 } } } satisfies Record<string, Kehys>;
 /** Vastauksen kyltille varattu ala kehyksen vasemmassa alakulmassa. */
 export const KYLTTI = { w: 176, h: 96 };
 export const LAPPU_H = 42;
@@ -27,8 +27,9 @@ function sovita(ps: BanneriPaikka[], k: Kehys): Kartta | null {
   for (let x = 40; x <= k.w - 40; x += 10) for (let y = 10; y <= k.h - 30; y += 8) siirrot.push([x, y]);
   const e = ([x, y]: [number, number]) => Math.hypot(x - k.w * 0.58, y - k.h * 0.42);
   siirrot.sort((a, b) => e(a) - e(b));
-  const kyltti: Laatikko = [0, k.h - KYLTTI.h, KYLTTI.w, k.h];
-  for (let z = 1.7; z >= k.minZoom - 1e-9; z -= 0.1) {
+  const ala = k.kyltti ?? KYLTTI;
+  const kyltti: Laatikko = [0, k.h - ala.h, ala.w, k.h];
+  for (let z = k.maxZoom ?? 1.7; z >= k.minZoom - 1e-9; z -= 0.1) {
     for (const [sx, sy] of siirrot) {
       const tx = sx - z * cx, ty = sy - z * cy, laatikot: Laatikko[] = [];
       const laput: Lappu[] = [];

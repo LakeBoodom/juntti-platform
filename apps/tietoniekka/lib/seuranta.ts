@@ -72,6 +72,21 @@ export function kuunteleOsioklikit(): () => void {
   return () => document.removeEventListener("click", kasittelija, { capture: true });
 }
 
+/** Sivulle upotettu peli: kirjaus nimetyllä lähteellä. Lähde ei jää muistiin, joten sivulta avattu toinen peli ei peri sitä. */
+export function kirjaaLahteella(lahde: string, kirjaus?: () => void) {
+  try {
+    sessionStorage.setItem(VIIMEISIN, lahde.slice(0, 60));
+  } catch {
+    /* estetty storage → kirjaus ilman lähdettä */
+  }
+  kirjaus?.();
+  try {
+    sessionStorage.removeItem(VIIMEISIN);
+  } catch {
+    /* no-op */
+  }
+}
+
 /** Pelin tallennukseen lisättävät kentät (A3). Tyhjentää tn_last_entry:n, jotta seuraava peli ei peri sitä. */
 export function seurantaKentat(): { entry: string | null; referrer_host: string | null; landing_path: string | null } {
   try {

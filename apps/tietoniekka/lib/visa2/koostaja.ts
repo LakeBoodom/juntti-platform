@@ -50,7 +50,7 @@ const AIHEET: Record<string, Aihe> = {
 
 const tupla = (nimi: string, slug: string, ikoni: string): Visa2["linkki"] =>
   ({ tunnus: "Tupla tai kuitti", nimi, href: `/peli/tupla-tai-kuitti/${slug}`, kuva: `/20/tupla/ikoni-${ikoni}.webp`, cta: "Pelaa", ikoni: true });
-const TUPLA_LIIGA = tupla("SM-liiga", "sm-liiga", "kiekko"), TUPLA_HISTORIA = tupla("Historia", "historia", "kolikko");
+const TUPLA_LIIGA = tupla("Jääkiekko", "sm-liiga", "kiekko"), TUPLA_HISTORIA = tupla("Historia", "historia", "kolikko");
 const OLYMPIA = ["oly_golds", "oly_medals", "oly_games", "wch_golds", "wch_medals"];
 const jarjesta = (pakka: string, kysymys: string): Visa2["toinen"] => ({ jarjesta: pakka, kysymys });
 

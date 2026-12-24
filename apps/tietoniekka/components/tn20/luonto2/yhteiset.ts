@@ -66,9 +66,10 @@ function istunto(): string {
   }
 }
 
-export function kirjaa(k: Omit<Kirjaus, "t"> & { quizId?: string }) {
+/** esikatselussa = kirjaa myös esikatselussa kantaan kuten tavallinen visasivu (kokoelmasivun sisäänheitto). */
+export function kirjaa(k: Omit<Kirjaus, "t"> & { quizId?: string }, { esikatselussa = false }: { esikatselussa?: boolean } = {}) {
   const rivi: Kirjaus = { tapahtuma: k.tapahtuma, pelimuoto: k.pelimuoto, kohde: k.kohde, oikein: k.oikein, yhteensa: k.yhteensa, pisteet: k.pisteet, t: Date.now() };
-  if (!tuotannossa()) return muistiin(rivi);
+  if (!tuotannossa() && !esikatselussa) return muistiin(rivi);
   if (k.tapahtuma === "aloitus") return kirjaaAloitus(k.pelimuoto, k.quizId ?? k.kohde, { rinnakkain: true });
   if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa });
   if (k.quizId && k.yhteensa) {

@@ -29,7 +29,7 @@ export default function HaasteSivu({
   const visa = oma ?? { otsikko: "Suomalaiset NHL-ennätykset", href: "/visa/suomalaiset-nhl-ennatykset" };
   const lisaa = [
     { laji: "Kumpi?", otsikko: "Suomikiekon legendat", href: "/kumpi/suomikiekon-legendat", tyyli: "kumpi", merkki: "VS" },
-    { laji: "Tupla tai kuitti", otsikko: "SM-liiga", href: "/peli/tupla-tai-kuitti/sm-liiga", tyyli: "tupla", merkki: "×2" },
+    { laji: "Tupla tai kuitti", otsikko: "Jääkiekko", href: "/peli/tupla-tai-kuitti/sm-liiga", tyyli: "tupla", merkki: "×2" },
     { laji: "Tietovisa", otsikko: visa.otsikko, href: visa.href, tyyli: "visa", merkki: "?" },
   ];
   const hero = (

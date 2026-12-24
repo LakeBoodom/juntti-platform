@@ -176,8 +176,8 @@ const PELIN_MERKKI: Record<Pelimuoto["ikoni"], string> = {
   kuva: "Kuvavisa", aani: "Äänivisa", kumpi: "Kumpi?",
 };
 
-/* Pelikortin nimi (Heikki 11.11.): kun lajimerkki on pelin nimi, kortissa on pelkkä variantti ("SM-liiga", ei
-   "Tupla tai kuitti: SM-liiga"). Kuvausrivi kierroksella 3: mitä pelissä tehdään (lib/seuraavaksi/pelirivit.ts). */
+/* Pelikortin nimi (Heikki 11.11.): kun lajimerkki on pelin nimi, kortissa on pelkkä variantti ("Jääkiekko", ei
+   "Tupla tai kuitti: Jääkiekko"). Kuvausrivi kierroksella 3: mitä pelissä tehdään (lib/seuraavaksi/pelirivit.ts). */
 const ETULIITE = /^(Tupla tai kuitti|Laita järjestykseen|Järjestä):\s*/;
 
 /** Pelimuoto "Pelaa seuraavaksi" -riviksi pelien omiin tulosnäkymiin (Kumpi?, Heikki 20.11.2026: sama rivi kuin

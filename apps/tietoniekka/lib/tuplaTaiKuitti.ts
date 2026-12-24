@@ -42,7 +42,7 @@ export type Lauseet = { pieni: string[]; kuitattu: string[]; turva: string[]; no
 
 export type TuplaTeema = {
   slug: string;
-  /** Näkyy sanamerkin alla: "Tupla tai kuitti – SM-liiga" */
+  /** Näkyy sanamerkin alla: "Tupla tai kuitti – Jääkiekko" */
   nimi: string;
   kuvaus: string;
   /** Teeman korostusväri = TUPLA-väri. Vähintään 30° päässä kullasta, vihreästä ja punaisesta. */
@@ -112,7 +112,7 @@ const SM_LIIGA_VISAT = [
 export const TEEMAT: TuplaTeema[] = [
   {
     slug: "sm-liiga",
-    nimi: "SM-liiga",
+    nimi: "Jääkiekko",
     kuvaus: "Kymmenen kysymystä SM-liigasta, jokainen edellistä vaikeampi. Jokainen oikea vastaus tuplaa potin. Sinä päätät, milloin lopetat.",
     accent: JK_ACCENT,
     kuvio:
