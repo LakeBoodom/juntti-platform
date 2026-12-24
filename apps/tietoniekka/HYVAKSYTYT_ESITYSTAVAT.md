@@ -34,8 +34,8 @@ Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`
 | Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
 | Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
-Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026): Maantiedossa vuoret, ei presidenttejä.
-Jos aiheelle ei ole omaa kuvitusta, korttia ei näytetä sivulla. Koskee kaikkia kokoelmia.
+Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026). Kuvituksessa on presidentit, joten kortti on
+vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 
 ## Etusivun nostot
 

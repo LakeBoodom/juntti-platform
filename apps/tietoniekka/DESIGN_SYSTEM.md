@@ -489,10 +489,12 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
 - **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". **Yksi kortti pelimuotoa kohti, aina pelin
   hyväksytty kortti** (Heikki 24.12.2026): Kumpi? vastattavana korttina, Järjestä etusivun kuvakorttina (`PeliKortti`), Tupla kuittipromona
-  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla. Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana
-  `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki pelimuodon hubiin korttien alla.
-  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?- tai Järjestä-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki
-  pelimuodon hubiin ("Kaikki Järjestä-pelit"). Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
+  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla.
+  Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki
+  pelimuodon hubiin korttien alla.
+  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki hubiin.
+  **Järjestä-kortin kuvituksen on vastattava aihetta, jonka kortti avaa** (Heikki 24.12.2026): kuvituksessa on presidentit, joten kortti on
+  vain kokoelmissa, joiden aihe on presidentit. Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta.
 - **Pelikortti** (`components/tn20/pelikortti/PeliKortti.tsx`, `pelikortti.css`) · etusivun Valitse peli -kortti jaettuna osana. Ottaa minkä
   tahansa pelimuodon rekisteristä `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), ja `href` vie kortista tiettyyn aiheeseen. Kuva, laji, nimi ja

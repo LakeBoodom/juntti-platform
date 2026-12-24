@@ -10,7 +10,6 @@ export const TIEDE3: Runko3Asetus = {
   pelit: {
     otsikko: "Tiedepelit",
     kumpi: ["tiede"],
-    jarjesta: ["keksinnot", "tieteen-kaannekohdat", "yritykset-perustamisvuosi"],
   },
   ajankohtaista: { synttarit: [{ ryhma: "vaikuttajat", laji: "tiede" }] },
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],

@@ -14,7 +14,6 @@ export const NOSTALGIA3: Runko3Asetus = {
   pelit: {
     otsikko: "Nostalgiapelit",
     kumpi: ["nostalgia"],
-    jarjesta: ["nostalgia-tv-sarjat", "nostalgia-80-ja-90-luvun-suomi", "nostalgia-suomen-euroviisut"],
     alypeli: { peli: "rakenna-rivi", aihe: "muistojen-suomi" },
   },
   ajankohtaista: { aikamatka: VALI },
