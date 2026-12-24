@@ -54,8 +54,9 @@
 .tn20 .kr3-lataa { color: var(--kr3-himmea); font-weight: 600; min-height: 280px; }
 .tn20 .kr3 .kr3-osioihin { margin: 0; padding: 0; }
 /* Jaettu jakoalue tiiviinä rivinä: samat kanavat ja tekstit, ei omaa korttia kortin sisällä. */
-.tn20 .kr3 .kr3-jako { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin-top: 12px; padding: 0; border: 0; border-radius: 0; background: none; }
-.tn20 .kr3 .kr3-jako :is(.tn-jako-wa, .tn-jako-linkki) { min-height: 44px; padding: 0 10px; font-size: 16px; white-space: nowrap; }
+/* Napit vierekkäin vain, kun "Jaa WhatsAppissa" mahtuu väljästi (sisältö 140 px mitattu, sarake vähintään 156 px), muuten allekkain. */
+.tn20 .kr3 .kr3-jako { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr)); gap: 8px; margin-top: 12px; padding: 0; border: 0; border-radius: 0; background: none; }
+.tn20 .kr3 .kr3-jako :is(.tn-jako-wa, .tn-jako-linkki) { min-height: 44px; gap: 6px; padding: 0 9px; font-size: 15px; white-space: nowrap; }
 .tn20 .kr3 .kr3-jako svg { flex: none; width: 18px; height: 18px; }
 .tn20 .kr3 .kr3-jako .tn-jako-kanava { min-height: 44px; padding: 0 10px; }
 
