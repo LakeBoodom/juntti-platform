@@ -5,14 +5,17 @@
 // Käyttö (playwright ei ole repon riippuvuus — asenna erilliseen kansioon):
 //   mkdir -p /tmp/wk && cd /tmp/wk && npm i playwright@1.56.1 && npx playwright install webkit
 //   NODE_PATH=/tmp/wk/node_modules node apps/tietoniekka/scripts/korttisaanto-webkit.cjs <perus-URL> [sivu,sivu,...]
-const { webkit } = require("playwright");
+const pw = require("playwright");
+const moottori = process.env.MOOTTORI || "webkit"; // MOOTTORI=chromium: sama mittaus Chromiumilla
 const BASE = process.argv[2];
 const SIVUT = (process.argv[3] || "tv,elokuvat,musiikki,matkakohteet,kulttuuri,euroviisut,urheilu,jaakiekko,jalkapallo,tiede,historia,juhlat,kaupungit,luonto,kuvavisat,tunnetut-henkilot,vaalit").split(",");
-const LEVEYDET = [320, 375, 390, 430];
+const LEVEYDET = (process.env.LEVEYDET || "320,375,390,430").split(",").map(Number);
 const SEL = ".rk-h1,.rk-h2,.rk-a-nimi,.rk-c-nimi,.rk-peli-nimi,.rk-kokoelma-nimi,.rk-chip,.rk-cta,.rk-cta-selite,.rk-ingress,.rk-eyebrow,.tn-card-cta,.tn-card-meta,.rk-aika-nimi,.rk-aika-vuodet,.rk-aika-maara,.rk-synt-nimi,.rk-laskuri-luku,.rk-haku-kaikki,.ju-cd-n,.ju-cd-u,.rk-v4-eyebrow" +
-  ",.tn-es-h2,.tn-es-kicker,.tn-es-pv-nimio,.tn-es-pv-pvm,.tn-es-pv-nro,.tn-es-pv-chip,.tn-es-pv-tulos-n,.tn-es-pv-tulos-t,.tn-es-mm-leima,.tn-es-slot-rivi,.tn-es-slot-h,.tn-es-synt-h,.tn-es-tt-h,.tn-es-aihe-nimi,.tn-es-ryhma-h,.tn-es-peli-h,.tn-es-promo-h,.tn-es-juontaja-h,.tn-es-ootko-h,.tn-es-lp-h,.tn-es-tag,.tn-es-laji,.tn-es-nappi,.tn-cta-lime,.tn-es-leima,.tn-es-juontaja-sitaatti,.tn-es-pv-koukku-h,.tn-es-pv-koukku-t";
+  ",.tn-es-h2,.tn-es-kicker,.tn-es-pv-nimio,.tn-es-pv-pvm,.tn-es-pv-nro,.tn-es-pv-chip,.tn-es-pv-tulos-n,.tn-es-pv-tulos-t,.tn-es-mm-leima,.tn-es-slot-rivi,.tn-es-slot-h,.tn-es-synt-h,.tn-es-tt-h,.tn-es-aihe-nimi,.tn-es-ryhma-h,.tn-es-peli-h,.tn-es-promo-h,.tn-es-juontaja-h,.tn-es-ootko-h,.tn-es-lp-h,.tn-es-tag,.tn-es-laji,.tn-es-nappi,.tn-cta-lime,.tn-es-leima,.tn-es-juontaja-sitaatti,.tn-es-pv-koukku-h,.tn-es-pv-koukku-t" +
+  /* Upotettu kysymys (24.12.2026), Euroviisujen pelikortti, Luonnon ja Tähtien otsikot. */
+  ",.ln-kortti-nimi,.ln-kysymys,.ln-vaihtoehto > span,.ln-laskuri,.ln-h1,.ln-h2,.rk-nayta,.pb-promo-otsikko,.pb-promo-rivi,.pb-promo-cta,.tl h1,.tl-section";
 (async () => {
-  const b = await webkit.launch();
+  const b = await pw[moottori].launch();
   let virheita = 0;
   for (const s of SIVUT) for (const w of LEVEYDET) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -25,7 +28,7 @@ const SEL = ".rk-h1,.rk-h2,.rk-a-nimi,.rk-c-nimi,.rk-peli-nimi,.rk-kokoelma-nimi
     if (r.status() !== 200) { console.log(s, w, "HTTP", r.status()); await ctx.close(); continue; }
     await p.evaluate(() => document.fonts.ready);
     const tulos = await p.evaluate((SEL) => {
-      document.querySelectorAll(".rk-yli-m,.rk-yli-d").forEach((e) => { e.classList.remove("rk-yli-m", "rk-yli-d"); });
+      document.querySelectorAll(".rk-yli-p,.rk-yli-m,.rk-yli-d").forEach((e) => { e.classList.remove("rk-yli-p", "rk-yli-m", "rk-yli-d"); });
       const out = []; let n = 0;
       const blokki = (el) => { let x = el; while (x && getComputedStyle(x).display.startsWith("inline")) x = x.parentElement; return x; };
       document.querySelectorAll(SEL).forEach((el) => {
