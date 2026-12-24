@@ -62,6 +62,8 @@ const IMG_SLUGS = new Set([
   "uusi-paiva-virtauksen-vaen-visa",
   "vain-elamaa-tietovisa",
   "velipuolikuu-tietovisa",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "tv-sarjojen-sekavisa",
 ]);
 
 export function tvImg(slug: string | null | undefined): string | null {

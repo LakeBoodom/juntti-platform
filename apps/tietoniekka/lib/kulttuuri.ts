@@ -32,6 +32,8 @@ const IMG_SLUGS = new Set([
   "tunnetko-suomalaiset-kirjailijat",
   "saamelainen-suomi-visa",
   "suomenruotsalainen-suomi-visa",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "kulttuurin-sekavisa",
 ]);
 
 export function kulttuuriImg(slug: string | null | undefined): string | null {

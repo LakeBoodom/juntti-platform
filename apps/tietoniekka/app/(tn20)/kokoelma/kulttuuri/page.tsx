@@ -2,13 +2,11 @@
 // Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/kulttuuri.ts, visat osioihin quizzes.section_tags-
 // tagista. Vanha sivukohtainen toteutus (CD "Tietoniekka - Kulttuuri", suodatinchipit) poistettu;
 // vanhat ?suodata=-linkit ohjataan middlewaressa osion ankkuriin.
-import "../../runko.css";
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { KULTTUURI } from "@/lib/kokoelmat/kulttuuri";
+import Runko3Sivu, { type Runko3Haku } from "@/components/tn20/runko3/Runko3Sivu";
+import { KULTTUURI3 } from "@/lib/kokoelmat/runko3/kulttuuri";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -24,8 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/kulttuuri" }) };
 }
 
-export default async function KulttuuriLanding() {
-  const d = await haeRunkoData(KULTTUURI);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+/* Kokoelmarunko 3 (aalto 1, 24.12.2026): sisältö asetuksesta lib/kokoelmat/runko3/kulttuuri.ts. */
+export default function KulttuuriLanding({ searchParams }: { searchParams: Runko3Haku }) {
+  return <Runko3Sivu asetus={KULTTUURI3} searchParams={searchParams} />;
 }

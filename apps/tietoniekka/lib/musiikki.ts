@@ -57,6 +57,8 @@ const IMG_SLUGS = new Set([
   "suomi-euroviisuissa",
   "umk-uuden-musiikin-kilpailu",
   "euroviisut-tosifaneille",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "musiikin-sekavisa",
 ]);
 
 export function musiikkiImg(slug: string | null | undefined): string | null {

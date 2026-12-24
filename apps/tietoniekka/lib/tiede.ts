@@ -33,6 +33,8 @@ const TIEDE_KUVAT = new Set([
   "saa-ja-ilmakeha-taivaan-pikkuprintti",
   "teknologian-ensimmaiset-hetket-visa",
   "tiedemyyttien-tarkastus-visa",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "tieteen-sekavisa",
 ]);
 /** Kokoelmasivun (runko) korttikuva — kevennetty kopio (public/20/tiede/k/, 19.10.2026); null, jos visalla
     ei ole omaa kuvaa. */

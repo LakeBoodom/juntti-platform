@@ -1,13 +1,11 @@
 // TV JA SUORATOISTO — ensimmäinen kokoelmasivu yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko
 // ja pelikehys", vaihe 1, 19.10.2026). Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/tv.ts, visat
 // osioihin quizzes.section_tags-tagista. Vanha sivukohtainen toteutus (CD 19.8.2026) poistettu.
-import "../../runko.css";
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { TV } from "@/lib/kokoelmat/tv";
+import Runko3Sivu, { type Runko3Haku } from "@/components/tn20/runko3/Runko3Sivu";
+import { TV3 } from "@/lib/kokoelmat/runko3/tv";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -21,8 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/tv" }) };
 }
 
-export default async function TvLanding() {
-  const d = await haeRunkoData(TV);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+/* Kokoelmarunko 3 (aalto 1, 24.12.2026): sisältö asetuksesta lib/kokoelmat/runko3/tv.ts. */
+export default function TvLanding({ searchParams }: { searchParams: Runko3Haku }) {
+  return <Runko3Sivu asetus={TV3} searchParams={searchParams} />;
 }

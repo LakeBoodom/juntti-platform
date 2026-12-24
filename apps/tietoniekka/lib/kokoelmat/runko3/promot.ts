@@ -27,9 +27,11 @@ const PROMOT: Record<Exclude<PromoAvain, "tupla">, Omit<Promo, "avain"> & { naky
 function sopivat({ promot, tuplaPromo, pelit }: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">): Promo[] {
   return [...new Set(promot)].flatMap((avain): Promo[] => {
     if (avain === "tupla") {
-      const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
+      const t = !pelit.kortit.some((k) => k.laji === "tupla") && tuplaPromo ? teema(tuplaPromo) : null;
       return t ? [{ avain, nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" }] : [];
     }
+    /* Älypeli pelikorttina → sama peli ei ole promona. */
+    if (pelit.kortit.some((k) => k.laji === "aly" && k.peli === avain)) return [];
     const { nakyvissa, ...p } = PROMOT[avain];
     return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
   });

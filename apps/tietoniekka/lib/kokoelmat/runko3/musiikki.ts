@@ -3,6 +3,7 @@ import { JOULUKAUSI } from "@/lib/jouluJulkaisu";
 import { EUROVIISU_LASKURIT } from "../euroviisut";
 import { MUSIIKKI } from "../musiikki";
 import type { Runko3Asetus } from "./tyypit";
+import { PROMOT } from "./yhteiset";
 
 const umk = EUROVIISU_LASKURIT.find((l) => l.avain === "umk")!.pvm;
 const kaksi = (n: number) => String(n).padStart(2, "0");
@@ -14,16 +15,18 @@ export const MUSIIKKI3: Runko3Asetus = {
   sisaanheitto: "musiikin-sekavisa",
   pelit: {
     otsikko: "Pelaa musiikilla",
-    kumpi: "musiikki",
-    jarjesta: { pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" },
-    tupla: "musiikki",
+    kortit: [
+      { laji: "kumpi", teema: "musiikki" },
+      { laji: "jarjesta", pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" },
+      { laji: "tupla", teema: "musiikki" },
+    ],
   },
   ajankohtaista: {
     synttarit: ["muusikot"],
     laskennat: [{ pvm: `${umk.y}-${kaksi(umk.m)}-${kaksi(umk.d)}`, teksti: "UMK-finaaliin: lämmittele Euroviisuilla", tanaan: "UMK-finaali: lämmittele Euroviisuilla", href: "/kokoelma/euroviisut" }],
     kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut?aloita=1" }],
   },
-  promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
+  promot: PROMOT,
   osiot: [
     { slug: "suomipop" },
     /* Osiossa on myös iskelmää (Kari Tapio, Katri Helena), siksi ei pelkkä Suomirock. */
