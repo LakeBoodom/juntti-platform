@@ -1,10 +1,14 @@
-// MAANTIETO (/kokoelma/matkakohteet) kokoelmarungolla 3 (24.12.2026). Sisältö asetuksesta lib/kokoelmat/runko3/maantieto.ts,
-// visat ja osiot lib/kokoelmat/matkakohteet.ts:stä (quizzes.section_tags). Kokoelma-arvo kannassa on 'matkakohteet' → URL säilyy.
+// MAANTIETO (/kokoelma/matkakohteet) yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko ja
+// pelikehys", vaihe 3, 19.10.2026). Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/matkakohteet.ts,
+// visat osioihin quizzes.section_tags-tagista. Vanha sivukohtainen toteutus (CD "Tietoniekka -
+// Maantieto" 15.8.2026) poistettu. Kokoelma-arvo kannassa on 'matkakohteet' → URL säilyy.
+import "../../runko.css";
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
-import { MAANTIETO3 } from "@/lib/kokoelmat/runko3/maantieto";
+import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
+import { haeRunkoData } from "@/lib/kokoelmat/data";
+import { MATKAKOHTEET } from "@/lib/kokoelmat/matkakohteet";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -20,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/matkakohteet" }) };
 }
 
-export default function MaantietoSivu({ searchParams }: { searchParams: SivunParametrit }) {
-  return <Runko3Sivu asetus={MAANTIETO3} searchParams={searchParams} />;
+export default async function MaantietoLanding() {
+  const d = await haeRunkoData(MATKAKOHTEET);
+  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
+  return <KokoelmaRunko d={d} />;
 }
