@@ -1,7 +1,8 @@
 // KOKOELMARUNKO 3 — palvelinosat: Ajankohtaista nyt, sisältöosio, Laura ja Mikko suosittelevat, linkit muualle.
 import type { ReactNode } from "react";
 import { katko } from "@/lib/kokoelmat/data";
-import type { AjankohtaistaRivi, Osio3, Suosituskortti } from "@/lib/kokoelmat/runko3/data";
+import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
+import type { Runko3Asetus } from "@/lib/kokoelmat/runko3/tyypit";
 import NaytaKaikki from "./NaytaKaikki";
 import { KorttiKehote, OsioLaskuri } from "./Pelattu";
 
@@ -52,17 +53,32 @@ export function Sisaltoosio({ osio, entry, mainos }: { osio: Osio3; entry: strin
   );
 }
 
-/** Juontajat yhdessä: oma kopio public/-kansiossa. */
-const JUONTAJAKUVA = { src: "/20/musiikki/hero-800.webp", pos: "70% 40%" };
+/** Tunnusosa: valinta vie Aikamatkan vuosikymmensivulle (vuosikymmenen peli ja vuodet). */
+export function Vuosikymmenet({ lista, entry }: { lista: VuosikymmenLinkki[]; entry: string }) {
+  return (
+    <section className="kr3-osio" aria-labelledby="kr3-vk-h" data-tn-entry={entry}>
+      <div className="kr3-otsake"><h2 id="kr3-vk-h" className="kr3-h2">Valitse vuosikymmen</h2></div>
+      <div className="kr3-vuosikymmenet">
+        {lista.map((d) => (
+          <a key={d.alku} className="kr3-vuosikymmen" href={d.href}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/20/aikamatka/vuosikymmenet/${d.alku}-640.webp`} alt="" loading="lazy" decoding="async" />
+            <span>{d.nimi}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
 
-export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; entry: string }) {
+export function Suosittelevat({ kortit, kuva, entry }: { kortit: Suosituskortti[]; kuva: Runko3Asetus["juontajat"]; entry: string }) {
   if (!kortit.length) return null;
   return (
     <section className="kr3-suositus" aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
       <div className="kr3-suositus-sisus">
         <div className="kr3-suositus-paa">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="kr3-juontajat" src={JUONTAJAKUVA.src} alt="Laura ja Mikko" loading="lazy" decoding="async" style={{ objectPosition: JUONTAJAKUVA.pos }} />
+          <img className="kr3-juontajat" src={kuva.src} alt="Laura ja Mikko" loading="lazy" decoding="async" style={{ objectPosition: kuva.pos }} />
           <h2 id="kr3-suositus-h" className="kr3-suositus-h">Laura ja Mikko suosittelevat</h2>
         </div>
         <div className="kr3-suositus-kortit">

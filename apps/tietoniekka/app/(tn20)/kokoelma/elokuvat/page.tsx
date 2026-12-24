@@ -1,13 +1,10 @@
-// ELOKUVAT yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko ja pelikehys", vaihe 3, 19.10.2026).
-// Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/elokuvat.ts, visat osioihin quizzes.section_tags-
-// tagista. Vanha sivukohtainen toteutus (CD "TN Elokuvat -teemasivu" 15.8.2026) poistettu.
-import "../../runko.css";
+// ELOKUVAT kokoelmarungolla 3 (24.12.2026). Sisältö asetuksesta lib/kokoelmat/runko3/elokuvat.ts, visat ja osiot
+// lib/kokoelmat/elokuvat.ts:stä.
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { ELOKUVAT } from "@/lib/kokoelmat/elokuvat";
+import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
+import { ELOKUVAT3 } from "@/lib/kokoelmat/runko3/elokuvat";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -23,8 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/elokuvat" }) };
 }
 
-export default async function ElokuvatLanding() {
-  const d = await haeRunkoData(ELOKUVAT);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+export default function ElokuvatLanding({ searchParams }: { searchParams: SivunParametrit }) {
+  return <Runko3Sivu asetus={ELOKUVAT3} searchParams={searchParams} />;
 }
