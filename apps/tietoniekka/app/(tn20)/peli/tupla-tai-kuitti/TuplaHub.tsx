@@ -15,7 +15,7 @@ import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat
 /* Hero-tekstit 13.11.2026: CC-brief "Hub-sivujen hero-tekstien yhtenäistys" (Heikki hyväksyi). */
 const KOROSTUS = "Tuplaatko vai otatko kuitin?";
 const INTRO =
-  "Tietoniekan versio legendaarisesta Tupla tai kuitti -pelistä. Jokainen oikea vastaus tuplaa potin, ja kysymykset kovenevat loppua kohti. Kuittaa ajoissa – tai pane kaikki yhden vastauksen varaan. Aiheita SM-liigasta ja musiikista historiaan ja maantietoon.";
+  "Tietoniekan versio legendaarisesta Tupla tai kuitti -pelistä. Jokainen oikea vastaus tuplaa potin, ja kysymykset kovenevat loppua kohti. Kuittaa ajoissa – tai pane kaikki yhden vastauksen varaan. Aiheita jääkiekosta ja musiikista historiaan ja maantietoon.";
 
 export default function TuplaHub({ aiheet, saannot, tausta }: { aiheet: RiviKortti[]; saannot: [OhjeKortti, OhjeKortti, OhjeKortti]; tausta: ReactNode }) {
   return (

@@ -1,6 +1,7 @@
 // SÄÄNIEKAN BANNERI (Heikki 23.12.2026): uusimman kierroksen aito lukema ja kysymys "Missä?". Kartalla saman tehtävän muita
 // asemia; vastauksen lukema on kulmakyltissä sumennetun täytetekstin kanssa, ei kartalla. Vastaus ei ole propseissa.
-// Muoto paikan leveydestä (components/tn20/promot/promot.css); muoto="tiivis" = etusivun sivupalsta tietokoneella.
+// Muoto paikan leveydestä (components/tn20/promot/promot.css); muoto="tiivis" = etusivun sivupalsta tietokoneella,
+// muoto="mainos" = kokoelmasivun mainospaikka 300 × 250.
 import type { BanneriPaikka, Uutinen } from "@/lib/saaniekka/saa";
 import { banneriKartta, KEHYKSET, LAPPU_H } from "@/lib/saaniekka/bannerikartta";
 import SaaTila from "./SaaTila";
@@ -43,12 +44,12 @@ function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof 
 const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
 export type SaaKorttiData = { href: string; tunnus: string; slotti: "aamu" | "ilta"; uutinen: Uutinen | null; paikat: BanneriPaikka[] };
 
-export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat, entry, muoto }: SaaKorttiData & { entry: string; muoto?: "tiivis" }) {
+export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat, entry, muoto }: SaaKorttiData & { entry: string; muoto?: "tiivis" | "mainos" }) {
   return (
     <div className="tn-pb-paikka" data-muoto={muoto}>
       <div className="tn-pb tn-pb--saa">
         <div className="tn-pb-kuva">
-          <Kartta paikat={paikat} koko="iso" />
+          <Kartta paikat={paikat} koko={muoto === "mainos" ? "mainos" : "iso"} />
           {muoto === "tiivis" && <Kartta paikat={paikat} koko="tiivis" />}
           <span className="tn-pb-kyltti tn-pb-kyltti--salattu">
             {uutinen && <span className="tn-pb-luku">{sidottu(uutinen.lukema)}</span>}
@@ -60,7 +61,7 @@ export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat,
         <div className="tn-pb-teksti">
           <span className="tn-pb-nimi"><SaaTila tunnus={tunnus} slotti={slotti} osa="nimi" /></span>
           <h3 className="tn-pb-ots">{uutinen ? <>{uutinen.alku} <em>{sidottu(uutinen.lukema)}</em>. Missä?</> : "Missä päin Suomea oli kylmintä?"}</h3>
-          <p className="tn-pb-selite"><b>Aito säädata Ilmatieteen laitokselta</b>{uutinen && <span className="tn-pb-pitka">, mitattu {sidottu(uutinen.aika)}.</span>}</p>
+          {muoto !== "mainos" && <p className="tn-pb-selite"><b>Aito säädata Ilmatieteen laitokselta</b>{uutinen && <span className="tn-pb-pitka">, mitattu {sidottu(uutinen.aika)}.</span>}</p>}
           <a className="tn-pb-cta" href={href} data-tn-entry={entry}><SaaTila tunnus={tunnus} slotti={slotti} osa="nappi" /></a>
         </div>
       </div>

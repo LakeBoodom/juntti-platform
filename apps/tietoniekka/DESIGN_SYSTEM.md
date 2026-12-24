@@ -452,3 +452,38 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
   valmiin `mega_questions`-koosteen.
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
+
+## Kokoelmarunko 3 (pilotti: Musiikki, 24.12.2026)
+
+Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä Musiikissa (`app/(tn20)/kokoelma/musiikki/page.tsx`);
+vanha runko on siellä vain varalla, jos sisäänheittovisaa ei löydy. Muut kokoelmat siirtyvät vasta Heikin hyväksynnän jälkeen, ja siihen asti
+niitä koskee luku Kokoelmarunko.
+
+- **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
+  `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
+- **Järjestys** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt (tietokoneella vierekkäin) → osiot, joiden
+  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Tunnusosalle kaksi paikkaa: `valinta`
+  (heti sisäänheiton jälkeen) ja `sisallys` (osioiden edellä).
+- **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
+  kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
+  näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
+  valittu visa ei näy enää osioissa.
+  Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
+  kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
+  Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
+- **Pelikortit** (`Pelikortit.tsx`) · kortissa on pelin oikea tehtävä. Kumpi?-kortin vastaus siirtyy peliin: linkki
+  `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on
+  kuittipromo (`TuplaPromo.tsx`, CD "Kapea A"), joka on myös mainospaikan muodossa.
+- **Mainospaikka** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
+  Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä): sama promo on sivulla
+  enintään kerran ja käy jokaisessa paikassa. Sama pelimuoto ei ole sivulla
+  pelikorttina ja promona: Tupla on promona vain, kun Pelaa-osiossa ei ole Tuplaa, ja silloin kokoelman omalla aiheella (`tuplaPromo`).
+  Esikatselussa `?promot=aikamatka,kelikamera` pakottaa promot (ei tuotannossa). Kuvat ovat etusivun
+  bannerien kopioita. Sääniekka ja Kelikamera ovat etusivun bannerit muodossa `muoto="mainos"` (`promot/promot.css`) samalla datalla
+  ja välimuistilla (`saaniekkaNosto`, `kelikameraNosto`); ilman dataa vakiokuva. Kokoelmasivu ei tee omia hakuja ulkoisiin palveluihin.
+- **Ajankohtaista nyt** · enintään 4 riviä, päivitys kerran vuorokaudessa. Synttärit 7 päivän ikkunassa, vain elossa olevat, ja rivi vie
+  henkilön visaan (`?aloita=1`); ilman julkaistua visaa riviä ei ole. Tyhjä osio jää pois.
+- **Pelattu-merkit** (`Pelattu.tsx`) · "✓ 8/10" ja "2/12 pelattu" selaimen muistista (`lib/visaTulokset.ts`), vasta kun jotain on pelattu.
+- **Mittaus** · `quiz_plays.entry` = `kokoelma:<slug>:sisaanheitto|seuraava|pelikortti|ajankohtaista|osio|suositus` ja
+  promoilla `kokoelma:<slug>:promo:<tunnus>`.
+- **Mitat** · sisältö 1184 px. Archivo on staattinen, joten koukku on painolla 700: 27 px mobiilissa, enintään 54 px.

@@ -4,7 +4,7 @@
 //
 // Paikka 2 järjestyksessä: alan oma peli (Tupla-teema tai Järjestä-pakka, joka liittyy alaan) → Ikäjärjestys omalla ryhmällä
 // (pakat vain urheilijat, muusikot, näyttelijät, kirjailijat) → alan aihevisa (ei henkilö) → Ikäjärjestys · Kaikki alat.
-// Urheilijoiden peli tulee lajista kuten pilotissa (hae.ts): jääkiekko → Tupla tai kuitti: SM-liiga.
+// Urheilijoiden peli tulee lajista kuten pilotissa (hae.ts): jääkiekko → Tupla tai kuitti: Jääkiekko.
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 
 /** Alan aihevisat: kokoelma ja halutessa vain sen alaryhmät (järjestys = suosituimmuus). */
