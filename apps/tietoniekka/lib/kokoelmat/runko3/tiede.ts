@@ -10,16 +10,10 @@ export const TIEDE3: Runko3Asetus = {
   pelit: {
     otsikko: "Tiedepelit",
     kumpi: ["tiede"],
-    jarjesta: [
-      { pakka: "keksinnot", kysymys: "Laita keksinnöt vanhimmasta uusimpaan" },
-      { pakka: "tieteen-kaannekohdat", kysymys: "Mitä tieteessä tapahtui ensin?" },
-      { pakka: "yritykset-perustamisvuosi", kysymys: "Laita yhtiöt vanhimmasta uusimpaan" },
-    ],
   },
   ajankohtaista: { synttarit: [{ ryhma: "vaikuttajat", laji: "tiede" }] },
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   osiot: [],
-  juontajat: { src: "/juontajat/molemmat-miettivat.webp", pos: "50% 45%" },
   suositukset: [{ visa: "suomen-suurpedot-visa-tunnetko-huippupedot" }, { visa: "putous-visa-tunnetko-sketsisuosikin" }],
   muualla: {
     otsikko: "Tiedettä muualla",

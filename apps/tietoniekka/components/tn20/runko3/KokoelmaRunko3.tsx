@@ -2,7 +2,7 @@
 // Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
 // linkit muualle. Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
 // Tunnusosalle on kaksi paikkaa: `valinta` heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. seuravalitsin) ja
-// `sisallys` heti osioiden yläpuolella (osioiden sisällysluettelo, esim. aikajana).
+// osioiden sisällysluettelo heti osioiden yläpuolella (aikajana, asetus `aikajana`).
 // Mittaus: jokaisella lohkolla oma lähde kokoelma:<slug>:<lohko> (data-tn-entry → quiz_plays.entry, peli_tapahtumat.entry).
 import "./runko3.css";
 import type { CSSProperties, ReactNode } from "react";
@@ -10,13 +10,14 @@ import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
 import { pisinSana } from "@/lib/kokoelmat/data";
 import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
+import Aikajana from "./Aikajana";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { PelattuTila } from "./Pelattu";
 import Pelikortit from "./Pelikortit";
 import Sisaanheitto from "./Sisaanheitto";
 
-export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data; valinta?: ReactNode; sisallys?: ReactNode }) {
+export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?: ReactNode }) {
   const { a, osiot } = d;
   const k = a.kokoelma;
   const lahde = (lohko: string) => `kokoelma:${k.slug}:${lohko}`;
@@ -27,6 +28,11 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
     return <Mainospaikka entry={entry}><Promokortti promo={promo} elavat={d.elavat} entry={entry} /></Mainospaikka>;
   };
   const viimeinen = osiot.length - 1;
+  const lohkot = osiot.map((o, i) => (
+    <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
+  ));
+  /* Aikajanan osiot ovat ensimmäisinä; nauha pysyy ylhäällä vain niiden ajan. */
+  const sirut = osiot.flatMap((o) => (o.siru ? [{ slug: o.slug, ...o.siru }] : []));
   return (
     <main className="kr3" style={{ "--kr3-k": a.aksentti } as CSSProperties} data-tn-entry="kokoelma">
       <KokoelmaLd avain={k.slug} nimi={k.nimi} polku={`/kokoelma/${k.slug}`} />
@@ -41,18 +47,16 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
           {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
         </div>
-        {sisallys}
         <div id="osiot">
-          {osiot.map((o, i) => (
-            <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
-          ))}
+          {sirut.length > 0 && <Aikajana sirut={sirut} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
+          {lohkot.slice(sirut.length)}
         </div>
-        <Suosittelevat kortit={d.suositukset} kuva={a.juontajat} entry={lahde("suositus")} />
+        <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />
       </PelattuTila>
     </main>

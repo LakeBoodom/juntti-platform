@@ -10,16 +10,11 @@ export const TV3: Runko3Asetus = {
   pelit: {
     otsikko: "Tv-pelit",
     kumpi: ["tv-sarjat"],
-    jarjesta: [
-      { pakka: "tv-sarjat-alkamisvuosi", kysymys: "Mikä sarja alkoi ensin?" },
-      { pakka: "tv-sarjat-kaudet", kysymys: "Missä sarjassa on eniten kausia?" },
-    ],
     tupla: "tv-ja-suoratoisto",
   },
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }] },
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   osiot: [],
-  juontajat: { src: "/juontajat/molemmat-innostuneet-800.webp", pos: "50% 55%" },
   suositukset: [{ visa: "talvisota-sotaklassikko" }, { visa: "kaija-koo-visa-hitit-ja-ura" }],
   muualla: {
     otsikko: "Televisiota muualla",

@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 import { katko } from "@/lib/kokoelmat/data";
 import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
-import type { Runko3Asetus } from "@/lib/kokoelmat/runko3/tyypit";
 import NaytaKaikki from "./NaytaKaikki";
 import { KorttiKehote, OsioLaskuri } from "./Pelattu";
 
@@ -71,14 +70,17 @@ export function Vuosikymmenet({ lista, entry }: { lista: VuosikymmenLinkki[]; en
   );
 }
 
-export function Suosittelevat({ kortit, kuva, entry }: { kortit: Suosituskortti[]; kuva: Runko3Asetus["juontajat"]; entry: string }) {
+/** Sama kuva jokaisessa kokoelmassa (Heikki 24.12.2026), siksi vakio eikä asetus. */
+const JUONTAJAT = "/juontajat/molemmat-innostuneet-800.webp";
+
+export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; entry: string }) {
   if (!kortit.length) return null;
   return (
     <section className="kr3-suositus" aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
       <div className="kr3-suositus-sisus">
         <div className="kr3-suositus-paa">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="kr3-juontajat" src={kuva.src} alt="Laura ja Mikko" loading="lazy" decoding="async" style={{ objectPosition: kuva.pos }} />
+          <img className="kr3-juontajat" src={JUONTAJAT} alt="Laura ja Mikko" loading="lazy" decoding="async" />
           <h2 id="kr3-suositus-h" className="kr3-suositus-h">Laura ja Mikko suosittelevat</h2>
         </div>
         <div className="kr3-suositus-kortit">

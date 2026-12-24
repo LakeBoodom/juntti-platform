@@ -36,10 +36,10 @@ export type Runko3Asetus = {
   sisaanheitto: string;
   pelit: {
     otsikko: string;
-    /** Kumpi?-teemat, kortti kustakin. */
+    /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakat ja korttien tehtävät. */
-    jarjesta?: { pakka: string; kysymys: string }[];
+    /** Järjestä-pakka. Kortin kuvituksen on vastattava aihetta (Heikki 24.12.2026), ja kuvitus on vain presidenteistä. */
+    jarjesta?: "presidentit";
     /** Älypeli ja sen aihe. */
     alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
@@ -56,14 +56,15 @@ export type Runko3Asetus = {
   };
   /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
   vuosikymmenet?: { alku: number; loppu: number };
+  /** Tunnusosa osioiden yläpuolella: aikajana näistä osioista (sirun nimi ja vuodet kokoelman osiosta: chip, vuodet).
+   *  Osiot ovat sivulla ensimmäisinä; muut osiot tulevat perään ilman sirua. */
+  aikajana?: string[];
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */
   osiot: { slug: string; otsikko?: string }[];
-  /** Suosittelevat-osion kuva: Laura ja Mikko kokoelman aiheessa (oma kopio public/-kansiossa). */
-  juontajat: { src: string; pos?: string };
   /** Kolme korttia muista aiheista Päivän visan lisäksi. Puuttuva → muiden kokoelmien suosituimmat visat. */
   suositukset?: Suositus[];
   muualla: { otsikko: string; linkit: { nimi: string; href: string }[] };
