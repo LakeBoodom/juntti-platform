@@ -284,10 +284,6 @@ export function juhlaKalenteri(tanaan: number, julkaistut: Set<string>): Esiinty
 /** Nosto: lähin iso juhla, jolla on julkaistu visa (Heikki 28.9.2026: aina lähin). */
 export const nostettava = (kalenteri: Esiintyma[]) => kalenteri.find((o) => o.iso && o.julkaistut.length > 0) ?? null;
 
-/** Juhlat-sivun hero joulukauden ulkopuolella: lähin juhla, jolla on julkaistu visa, myös pienempi (Runebergin päivä,
- *  Heikki 14.12.2026). Etusivun banneri käyttää edelleen nostettavaa (vain isot juhlat). */
-export const lahinJuhla = (kalenteri: Esiintyma[]) => kalenteri.find((o) => o.julkaistut.length > 0) ?? null;
-
 export const paiviaValissa = (a: number, b: number) => Math.round((a - b) / PV);
 
 /** Juhlan faktat vuodelle */

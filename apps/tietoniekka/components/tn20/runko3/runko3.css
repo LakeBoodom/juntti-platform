@@ -27,6 +27,11 @@
 /* Lähtölaskenta heron koukun alla */
 .tn20 .kr3 .kr3-laskuri-iso { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 7px 14px; border-radius: 12px; background: var(--kr3-pinta); font: 600 15px/1.2 Barlow, sans-serif; }
 .kr3-laskuri-iso b { font: 900 30px/1 var(--kr3-disp); color: var(--kr3-kulta); }
+/* Haastepalkki */
+.tn20 .kr3 .kr3-haaste { display: flex; align-items: center; gap: 12px; margin-top: 12px; font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.kr3-haaste b { color: var(--kr3-kulta); }
+.kr3-haaste-palkki { flex: 1; min-width: 24px; height: 6px; overflow: clip; border-radius: 3px; background: var(--kr3-viiva); }
+.kr3-haaste-palkki i { display: block; height: 100%; background: var(--kr3-kulta); transform: scaleX(var(--fill)); transform-origin: left; transition: transform var(--dur-slow) var(--ease-standard); }
 .kr3-visa-kortti { margin-top: 14px; padding: 14px; border: 2px solid var(--tn-lime, #b6ff3c); border-radius: 16px; background: var(--kr3-pinta); scroll-margin-top: 72px; min-width: 0; }
 .kr3-visa-kortti[data-vastattu] { border-color: var(--kr3-raja); }
 .kr3-visa-paa { display: flex; justify-content: space-between; gap: 12px; font: 700 13px/1.3 var(--kr3-cond); letter-spacing: .12em; text-transform: uppercase; color: var(--kr3-himmea); }
@@ -78,6 +83,8 @@
 .kr3-peli-kysymys { font: 700 18px/1.2 Barlow, sans-serif; }
 .kr3-pari { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kr3-valinta { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta2); text-align: center; font: 600 15px/1.2 Barlow, sans-serif; }
+.kr3-vaitteet { display: grid; gap: 8px; }
+.kr3-vaitteet .kr3-valinta { justify-content: flex-start; padding: 8px 12px; text-align: left; }
 .kr3-rivit { display: grid; gap: 6px; }
 .kr3-rivi { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 10px; background: var(--kr3-pinta2); font: 600 15px/1.2 Barlow, sans-serif; }
 .kr3-rivi svg { flex: none; color: var(--kr3-himmea); }
@@ -97,6 +104,19 @@
 .kr3-vuosikymmen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .kr3-vuosikymmen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1311091a, #131109d9 78%); }
 .kr3-vuosikymmen span { position: relative; z-index: 1; }
+
+/* Aikajana (tunnusosa osioiden yläpuolella). Tausta kattaa koko leveyden, joten sisältö ei näy nauhan takaa. Suunnitelman
+   häivytys oikeassa reunassa on pois: se himmensi viimeisen sirun. Korostus vaihtaa vain värit, joten mitat pysyvät. */
+.kr3-aikakaudet { margin-top: 44px; }
+.kr3-aikajana {
+  position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; padding: 8px var(--kr3-reuna); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: #131109;
+}
+.kr3-aikajana::-webkit-scrollbar { display: none; }
+.kr3-siru { display: flex; flex: none; flex-direction: column; justify-content: center; gap: 3px; min-width: 104px; min-height: 56px; padding: 8px 14px; border: 1px solid transparent; border-radius: 12px; background: var(--kr3-pinta); font: 600 15px/1.2 Barlow, sans-serif; white-space: nowrap; }
+.kr3-siru[aria-current] { border-color: var(--kr3-teksti); background: var(--kr3-pinta2); }
+.kr3-siru-vuodet { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .08em; color: var(--kr3-kulta); }
+.kr3 .kr3-aikakaudet > section[id] { scroll-margin-top: 84px; } /* nauha 72 + väli 12 */
+.kr3-aikajana + .kr3-osio { margin-top: 12px; }
 
 /* Mainospaikka: aina 300 × 250 */
 .kr3-mainos { display: flex; justify-content: center; margin-top: 44px; }
@@ -265,4 +285,33 @@
   .kr3-osio:not([data-mainos]) .kr3-visat:not([data-auki]) > :nth-child(n + 7) { display: none; }
   .tn20 .kr3 .kr3-osio:not([data-mainos]) [data-maara]:not([data-maara="7"]) > .kr3-kaikki { display: none; }
   .tn20 .kr3 [data-mainos] :is([data-maara="1"], [data-maara="2"], [data-maara="3"], [data-maara="4"]) > .kr3-kaikki { display: none; }
+}
+
+/* Aikakausissa on usein 1–3 visaa: rivi täyttää silti leveyden. Yksinäinen kortti on vaakakortti (kuva vasemmalla), samoin
+   puhelimessa kolmas ja tietokoneella kaksi korttia vierekkäin. */
+.tn20 .kr3 .kr3-aikakaudet [data-maara="1"] > .kr3-visat { grid-template-columns: minmax(0, 1fr); }
+.kr3-aikakaudet [data-maara="1"] .kr3-visa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+.kr3-aikakaudet [data-maara="1"] .kr3-kuva { grid-row: 1 / 3; }
+.kr3-aikakaudet [data-maara="1"] .kr3-visa-nimi { align-self: end; }
+@media (max-width: 599px) {
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child .kr3-kuva { grid-row: 1 / 3; }
+  .kr3-aikakaudet [data-maara="3"] .kr3-visa:last-child .kr3-visa-nimi { align-self: end; }
+}
+@media (min-width: 600px) {
+  .tn20 .kr3 .kr3-aikakaudet [data-maara="2"] > .kr3-visat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tn20 .kr3 .kr3-aikakaudet [data-maara="3"] > .kr3-visat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) :is([data-maara="1"], [data-maara="2"]) .kr3-visa { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: 8px 24px; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-visa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-kuva { grid-row: 1 / 3; }
+  .kr3-aikakaudet .kr3-osio:not([data-mainos]) [data-maara="2"] .kr3-visa-nimi { align-self: end; }
+  .tn20 .kr3 .kr3-aikakaudet .kr3-osio:not([data-mainos]) :is([data-maara="1"], [data-maara="2"]) .kr3-visa-nimi { font-size: 21px; }
+  /* Osiot palstoissa: sisennys on kääreellä, ja nauhan tausta jatkuu reunoihin varjona. */
+  .kr3-aikakaudet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; padding: 0 var(--kr3-reuna); }
+  .kr3-aikakaudet > * { grid-column: 1 / -1; padding-inline: 0; }
+  .kr3-aikakaudet > [data-puoli] { grid-column: auto; }
+  .kr3-aikajana { min-width: 0; box-shadow: 0 0 0 100vmax #131109; clip-path: inset(0 -100vmax); }
+  .kr3-aikakaudet .kr3-osio[data-puoli]:not([data-mainos]) [data-maara="1"] .kr3-visa { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; }
 }

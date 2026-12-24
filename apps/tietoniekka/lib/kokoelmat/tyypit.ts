@@ -11,7 +11,7 @@ export type KokoelmaOsio = {
   chip?: string;
   /** Visan slug, joka nostetaan osion B-kortiksi (S1). */
   featured?: string;
-  /** Aikajanan (V4) vuosirivi, esim. "1809–1917". */
+  /** Aikajanan sirun vuosirivi (kokoelmarunko 3), esim. "1809–1917". */
   vuodet?: string;
   /** Käsin asetettu visajärjestys (slugit, Heikki 14.11.2026: arvokkaimmasta vähiten arvokkaaseen). Listaamattomat
       visat tulevat perään tavallisessa järjestyksessä. featured voittaa tämänkin. */
@@ -26,7 +26,7 @@ export type KokoelmaOsio = {
   kokoelmat?: string[];
 };
 
-export type Tunnusosa = "aikajana" | "laskuri" | "sijoitusnauha" | "synttarit";
+export type Tunnusosa = "laskuri" | "sijoitusnauha" | "synttarit";
 export type Pääteema = "viihde" | "urheilu" | "tieto";
 
 export type Kokoelma = {
@@ -53,10 +53,6 @@ export type Kokoelma = {
   osiotNimi: string;
   sections: KokoelmaOsio[];
   signature?: Tunnusosa;
-  /** V4:n eyebrow ja otsikko (aikajana: "Aikajana" / "Seitsemän aikakautta"). */
-  tunnusosaTeksti?: { eyebrow: string; otsikko: string };
-  /** true = V4 korvaa V3:n (aikajana). */
-  signatureReplacesNav?: boolean;
   /** V7-naapurit; tyhjä → sama pääteema ja suosituimmat (S6). */
   related?: string[];
   /** Lasten visat (target_age 4-7 / 8-12) mukaan ikämerkinnällä, kun /lapset on näkyvissä (Juhlat). */
@@ -118,4 +114,6 @@ export type RunkoVisa = {
   /** Eri selaimet 90 päivältä (quiz_cards.suosio_90pv); järjestys käyttää sitä vasta rajan ylittyessä (lib/suosio.ts). */
   playCount: number;
   julkaistu?: string | null;
+  /** Lasten visa (target_age 4-7 tai 8-12). */
+  lapsille?: boolean;
 };

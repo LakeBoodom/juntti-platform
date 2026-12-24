@@ -1,5 +1,5 @@
-// HISTORIA rungolla (runko vaihe 3 ryhmä 3, 20.10.2026). V4 = aikajana, joka korvaa V3:n (CD-arkki kierros 2,
-// kohta 2). Osiot ovat entisen sivun seitsemän aikakautta + läpileikkaavat teemat; visat osioihin
+// HISTORIAN visat ja osiot. Sivun runko ja muu sisältö: runko3/historia.ts (24.12.2026).
+// Osiot ovat seitsemän aikakautta (chip ja vuodet = aikajanan siru) + läpileikkaavat teemat; visat osioihin
 // quizzes.section_tags-tagista (migraatio 20261118_historia_tagit). Aikakauden visat julkaisujärjestyksessä
 // (jarjestys "aika"), koska aikakaudet pelataan kronologisesti.
 import type { Kokoelma } from "./tyypit";
@@ -27,6 +27,8 @@ export const HISTORIA_KORTTIKUVAT = new Set([
   "suomen-muinaishistoria-visa",
   "suomi-ennen-vanhaan-arjen-historia",
   "suomi-maailmalle-modernin-suomen-nousu",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "historian-sekavisa",
 ]);
 
 export const HISTORIA: Kokoelma = {
@@ -50,9 +52,6 @@ export const HISTORIA: Kokoelma = {
     { slug: "nykyaika", eyebrow: "1952–2000-luku", title: "Suomi maailmalle", chip: "Nykyaika", vuodet: "1952–2000-l." },
     { slug: "historian-teemat", eyebrow: "Kautta historian", title: "Läpileikkaavat teemat", chip: "Teemat", vuodet: "Kautta historian" },
   ],
-  signature: "aikajana",
-  signatureReplacesNav: true,
-  tunnusosaTeksti: { eyebrow: "Aikajana", otsikko: "Seitsemän aikakautta" },
   jarjestys: "aika",
   /* Nostalgia ensin (Heikki 9.12.2026); piilossa, kunnes kokoelma on auki. */
   related: ["nostalgia", "vaalit", "kulttuuri", "kaupungit"],

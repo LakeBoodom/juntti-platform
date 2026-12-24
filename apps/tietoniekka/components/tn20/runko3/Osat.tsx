@@ -6,10 +6,10 @@ import type { Runko3Asetus } from "@/lib/kokoelmat/runko3/tyypit";
 import NaytaKaikki from "./NaytaKaikki";
 import { KorttiKehote, OsioLaskuri } from "./Pelattu";
 
-export function Ajankohtaista({ rivit, entry }: { rivit: AjankohtaistaRivi[]; entry: string }) {
+export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry }: { otsikko?: string; rivit: AjankohtaistaRivi[]; entry: string }) {
   return (
     <section className="kr3-osio" aria-labelledby="kr3-ajan-h" data-tn-entry={entry}>
-      <div className="kr3-otsake"><h2 id="kr3-ajan-h" className="kr3-h2">Ajankohtaista nyt</h2></div>
+      <div className="kr3-otsake"><h2 id="kr3-ajan-h" className="kr3-h2">{katko(otsikko)}</h2></div>
       <div className="kr3-ajan">
         {rivit.map((r) => (
           <a key={r.avain} className="kr3-ajan-rivi" href={r.href}>
@@ -23,10 +23,12 @@ export function Ajankohtaista({ rivit, entry }: { rivit: AjankohtaistaRivi[]; en
   );
 }
 
-export function Sisaltoosio({ osio, entry, mainos }: { osio: Osio3; entry: string; mainos?: ReactNode }) {
+type OsioProps = { osio: Osio3; /** Tietokoneella puolikas palsta (aikajanan yhden visan osiot). */ puoli?: boolean; entry: string; mainos?: ReactNode };
+
+export function Sisaltoosio({ osio, puoli, entry, mainos }: OsioProps) {
   const id = `osio-${osio.slug}`;
   return (
-    <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined}>
+    <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined} data-puoli={puoli || undefined}>
       <div className="kr3-otsake">
         <h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2>
         <OsioLaskuri idt={osio.visat.map((v) => v.id)} />
@@ -58,7 +60,7 @@ const NIMI_MAX = 12;
 const PITKA_NIMI = /[\p{L}]{13,}/gu;
 
 /** Henkilökortit: pyöreä kuva ja nimi. Kortti vie henkilösivulle, joten siinä ei lue "Pelaa". */
-export function Henkiloosio({ osio, entry, mainos }: { osio: Osio3; entry: string; mainos?: ReactNode }) {
+export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
   const id = `osio-${osio.slug}`;
   const n = osio.visat.length;
   return (
