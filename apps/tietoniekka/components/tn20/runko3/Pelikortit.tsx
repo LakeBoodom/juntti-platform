@@ -3,6 +3,7 @@
 // paljastuksesta ja jatkuu toisesta parista. Järjestä = etusivun pelikortti, Tupla = kuittipromo, älypeli = Älypelien nosto.
 import AlypelitNosto from "@/components/tn20/alypelit/AlypelitNosto";
 import PeliKortti from "@/components/tn20/pelikortti/PeliKortti";
+import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { katko } from "@/lib/kokoelmat/data";
 import type { Pelikortit3 } from "@/lib/kokoelmat/runko3/data";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
@@ -11,14 +12,15 @@ import TuplaPromo from "./TuplaPromo";
 const JARJESTA = ETUSIVUN_PELIMUODOT.find((p) => p.slug === "jarjesta")!;
 
 export default function Pelikortit({ kokoelma, otsikko, pelit, kaikki, entry }: { kokoelma: string; otsikko: string; pelit: Pelikortit3; /** Linkki pelimuodon muihin peleihin. */ kaikki?: { nimi: string; href: string }; entry: string }) {
-  const { kuvakortit, kumpi, jarjesta, alypeli, tupla, loput } = pelit;
+  const { kuvakortit, kumpi, jarjesta, alypeli, tupla, haasteet, loput } = pelit;
   const linkit = kaikki ? [kaikki, ...loput.filter((l) => l.href !== kaikki.href)] : loput;
   const maara = [kumpi, jarjesta, tupla].filter(Boolean).length + kuvakortit.length;
-  if (!maara && !alypeli) return null;
+  if (!maara && !alypeli && !haasteet.length) return null;
   return (
     <section className="kr3-osio" aria-labelledby="kr3-pelit-h" data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id="kr3-pelit-h" className="kr3-h2">{katko(otsikko)}</h2></div>
-      <div className="kr3-pelit" data-maara={maara}>
+      {haasteet.length > 0 && <PelimuotoKortit kortit={haasteet} nimi={otsikko} />}
+      {maara > 0 && <div className="kr3-pelit" data-maara={maara}>
         {kuvakortit.map((m) => <PeliKortti key={m.slug} peli={m} sar={maara} />)}
         {kumpi && (
           <div className="kr3-peli">
@@ -31,7 +33,7 @@ export default function Pelikortit({ kokoelma, otsikko, pelit, kaikki, entry }: 
         )}
         {jarjesta && <PeliKortti peli={JARJESTA} href={jarjesta.href} />}
         {tupla && <TuplaPromo aihe={tupla.aihe} href={tupla.href} muoto="kapea" />}
-      </div>
+      </div>}
       {linkit.length > 0 && (
         <div className="kr3-loput">
           {linkit.map((l) => <a key={l.href} className="kr3-kaikki" href={l.href}>{l.nimi} <span aria-hidden="true">→</span></a>)}

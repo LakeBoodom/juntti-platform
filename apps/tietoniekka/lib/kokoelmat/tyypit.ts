@@ -114,4 +114,6 @@ export type RunkoVisa = {
   /** Eri selaimet 90 päivältä (quiz_cards.suosio_90pv); järjestys käyttää sitä vasta rajan ylittyessä (lib/suosio.ts). */
   playCount: number;
   julkaistu?: string | null;
+  /** Lasten visa (target_age 4-7 tai 8-12). */
+  lapsille?: boolean;
 };

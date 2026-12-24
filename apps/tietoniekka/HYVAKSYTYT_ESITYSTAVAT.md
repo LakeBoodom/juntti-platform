@@ -32,6 +32,7 @@ Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`
 | Älypelit | `alypelit/AlypelitNosto.tsx`, korttien alla | kokoelmat | 24.12.2026 |
 | Järjestä | `pelikortti/PeliKortti.tsx` | etusivu, kokoelmat | 11.11.2026 |
 | Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
+| Joulupelit (Kaksi totta, Kumpi?, Järjestä) | `pelimuotokortti/PelimuotoKortit.tsx` | visapaketti, jouluvisan tulos, Juhlat | 14.12.2026 |
 | Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
 Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026). Kuvituksessa on presidentit, joten kortti on
@@ -65,6 +66,7 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Osa | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
 | Visakortti | `runko3/Osat.tsx` → `Sisaltoosio` (`.kr3-visa`), kehote `Pelattu.tsx` → `KorttiKehote` | kokoelmarunko 3 | 24.12.2026 |
+| Kuvattoman lasten visan emojipohja | `lapset/LastenKortit.tsx` → `kuvaTaiEmoji` | Lasten visat, Juhlat | 14.12.2026 |
 | Sisäänheittovisa | `runko3/Sisaanheitto.tsx` | kokoelmarunko 3 | 24.12.2026 |
 | Ajankohtaista nyt | `runko3/Osat.tsx` → `Ajankohtaista` | kokoelmarunko 3 | 24.12.2026 |
 | Vuosikymmenvalitsin | `runko3/Osat.tsx` → `Vuosikymmenet` | Nostalgia | 24.12.2026 |
@@ -77,7 +79,8 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit | 24.12.2026 |
-| Aikajana | `runko3/Aikajana.tsx` | Historia | 24.12.2026 |
+| Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
+| Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |
 | Päivälaskuri herossa | `runko3/KokoelmaRunko3.tsx`, asetus `laskuri` | Vaalit | 24.12.2026 |
 
 ## Odottaa Heikin hyväksyntää

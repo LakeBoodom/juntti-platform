@@ -139,7 +139,8 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
     const kuva = kuva0 && k.kuvaKevyt ? k.kuvaKevyt(kuva0) : kuva0;
     const metaOsat = [k.metarivi?.(r) ?? ""];
     /* Heikin päätös 19.10.2026: kysymysmäärä vain, kun se poikkeaa kymmenestä. Vaikeustasoa ei koskaan. */
-    if (r.target_age === "4-7" || r.target_age === "8-12") metaOsat.unshift(`Lapsille ${r.target_age.replace("-", "–")} v.`);
+    const lapsille = r.target_age === "4-7" || r.target_age === "8-12";
+    if (lapsille) metaOsat.unshift(`Lapsille ${r.target_age!.replace("-", "–")} v.`);
     if (r.question_count && r.question_count !== 10) metaOsat.push(`${r.question_count} kysymystä`);
     return {
       id: r.id,
@@ -157,6 +158,7 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
       meta: metaOsat.filter(Boolean).join(" · "),
       playCount: r.suosio_90pv ?? 0,
       julkaistu: r.published_at,
+      lapsille,
     };
   };
 
