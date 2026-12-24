@@ -36,7 +36,7 @@ export function KukaOlenKortti() {
   const { iso } = useTahdet();
   const a = arvoitusPaivalle(iso);
   return (
-    <a className="tl-feature" href="#peli-kuka-olen">
+    <a className="tl-feature" href="#peli-kuka-olen" data-tn-entry="kokoelma:tunnetut-henkilot:hero">
       <span className="tl-pitch">
         <small>✦ Vihjepeli</small>
         <span className="tl-feature-h">Kuka olen?</span>

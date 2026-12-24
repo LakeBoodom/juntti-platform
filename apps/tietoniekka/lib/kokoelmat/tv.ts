@@ -19,6 +19,7 @@ export const TV: Kokoelma = {
   accent: "#FF3D9E",
   hero: { image: TV_HERO, focalX: 0.64, focalY: 0.4, alt: "Laura katsoo televisiota sohvalla" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Genret",
   sections: [
     { slug: "komedia", eyebrow: "Naurattaa", title: "Komedia", featured: "ted-lasso-tiedatko-sarjasta-kaiken" },

@@ -40,6 +40,36 @@
   margin: 0 0 16px; overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
 }
 
+/* Luonto-sivu (Heikki 24.12.2026): otsikot samalla fontilla kuin muissa kokoelmissa (runko.css .rk-h1/.rk-h2). .ln-h2 on
+   käytössä myös visasivulla, joten muutos koskee vain tätä sivua. "LASTEN LUONTOVISAT" pisin sana 11 × 0,52 × 30 px ≈ 172 px. */
+.tn20 .ln-sivu--runko { --rk-cond: var(--rk-cond-font, "Barlow Condensed"), "Barlow Condensed", sans-serif; }
+.tn20 .ln-sivu--runko :is(.ln-h1, .ln-h2) { font-family: var(--rk-cond); font-weight: 800; letter-spacing: -.005em; text-transform: uppercase; }
+.tn20 .ln-sivu--runko .ln-h1 { font-size: clamp(56px, 7vw, 96px); }
+.tn20 .ln-sivu--runko .ln-h2 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1; }
+
+/* Rungon kortit metsänvihreällä pohjalla. Leveys ja sivumarginaali tulevat .ln-kehyksestä. */
+.tn20 .ln-rk {
+  --rk-x: 0px; --rk-vali: 36px; --rk-acc: var(--ln-pien); --rk-bg: var(--ln-bg); --rk-ink: var(--ln-teksti); --rk-soft: var(--ln-teksti-2);
+  --rk-muted: var(--ln-teksti-3); --rk-line: var(--ln-reuna); --rk-line2: var(--ln-reuna-2); --rk-card: var(--ln-kortti);
+  padding-bottom: 0;
+}
+.tn20 .ln-rk .rk-osio-otsake { margin: 0; }
+.tn20 .ln-rk .rk-nayta { align-self: flex-start; }
+.tn20 .ln-kohta { display: flex; min-width: 0; }
+.tn20 .ln-kohta > .rk-a { flex: 1; }
+.tn20 .ln-kohta:has(> .ln-avattu) { grid-column: 1 / -1; }
+.tn20 .ln-kohta > .ln-avattu { flex: 1; }
+.tn20 .ln-rk .rk-a { scroll-margin-top: 58px; }
+.tn20 .ln-rk button.rk-a { padding: 0; color: inherit; font: inherit; text-align: left; align-items: stretch; cursor: pointer; }
+.tn20 .ln-rk .rk-a-kuva[data-lahikuva] img { transform: scale(3.4); }
+.tn20 .ln-rk .rk-a-kuva[data-sovita] img { object-fit: contain; padding: 8px; box-sizing: border-box; }
+.tn20 .ln-rk .rk-a-kuva[data-kuvio] { background: #ff7a59; }
+.tn20 .ln-rk .rk-a-kuva[data-kuvio="kumpi"] { background: #45c8f0; }
+.tn20 .ln-rk .rk-a-kuva[data-kuvio="jarjesta"] { background: #a78bfa; }
+.tn20 .ln-rk .rk-a-kuva .pmk-kuvio { position: absolute; inset: 8% 0; width: 100%; height: 84%; }
+.tn20 .ln-avattu { min-width: 0; scroll-margin-top: 58px; }
+.tn20 .ln-avattu:focus { outline: none; }
+
 /* ─── Osionavigaatio: sticky, vaakavieritys ─── */
 .tn20 .ln-nav {
   position: sticky; top: 0; z-index: 20; background: rgba(9, 24, 20, .96);
@@ -321,8 +351,11 @@
 @media (hover: hover) { .tn20 a.ln-tupla { transition: transform var(--dur-fast) var(--ease-standard); } .tn20 a.ln-tupla:hover { transform: translateY(-2px); } }
 
 /* ─── Lapset ja loppu ─── */
-.tn20 .ln-lapset { padding: 18px; border-radius: 20px; }
+.tn20 .ln-lapset.rk-osio { max-width: none; margin: 0; }
+.tn20 .ln-lapset.ln-lapset { padding: 18px; border-radius: 20px; }
 .tn20 .ln-lapset .lps-visat { list-style: none; margin: 0; padding: 0; }
+.tn20 .ln-lapset .rk-nayta { margin-top: 12px; }
+@media (max-width: 599px) { .tn20 .ln-lapset:not([data-auki]) .lps-visat > li.rk-yli-p { display: none; } }
 .tn20 .ln-lapset .lps-visat > li { display: flex; min-width: 0; }
 .tn20 .ln-lapset .lps-visa { flex: 1; min-width: 0; }
 .tn20 .ln-lapset-yla { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }

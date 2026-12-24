@@ -17,6 +17,7 @@ export const JALKAPALLO: Kokoelma = {
   accent: kokoelmaKortti("jalkapallo")!.mastery.color,
   hero: { image: JP_HERO.img, focalX: 0.5, focalY: 0.3, alt: "Espanja juhlii jalkapallon maailmanmestaruutta 2026" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Lohkot",
   sections: [
     // Heikki 15.11.2026: maajoukkueet ensimmäiseksi, Huuhkajat kärkeen; perässä MM-kisavisat.

@@ -1,10 +1,11 @@
 // PELIBANNERIT — kokoelmasivun pelimuodot näyttävästi (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit").
 // Ensimmäisenä Euroviisuissa; tehty yleiseksi, jotta sama malli käy muihin kokoelmiin.
-//   HeroPeliPromo    heron kuvan alareunaan yksi peli (otsikko, selitysrivi, lime-CTA). Ei heading-elementti: h1 on heron.
+//   PeliPromo        yksi peli korttina heti heron alla (otsikko, selitysrivi, CTA; Heikki 24.12.2026, ennen heron kuvassa).
 //   KaksiTottaBanneri oikea päivän kortti; väitteen napautus avaa pelin samalla kortilla, valinta tehtynä.
 //   KumpiBanneri     päivän kierroksen ensimmäinen kysymys; vaihtoehdon napautus avaa kierroksen vastaus valmiina.
 //   JarjestaBanneri  pakat riveinä, jokainen rivi vie suoraan pakkaan (ei hubin kautta).
-// Lime vain heron CTA:ssa; bannereiden toiminnot ovat tekstilinkkejä kokoelman korostusvärillä (--rk-acc).
+// Lime vain heron Aloita visa -napissa; bannereiden toiminnot ovat tekstilinkkejä kokoelman korostusvärillä (--rk-acc).
+// Mittaus: lähde (data-tn-entry kokoelma:<slug>:pelikortti) tulee rungon peliosiosta.
 // Palvelinkomponentteja: pelkkiä linkkejä, ei selain-JS:ää. Tyylit pelibannerit.css (KORTTISÄÄNTÖ-mitat siellä).
 import type { CSSProperties, ReactNode } from "react";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
@@ -16,31 +17,30 @@ const Nuoli = () => (
   </svg>
 );
 
-export function HeroPeliPromo({ href, kuvake, peli, otsikko, rivi, cta, merkki }: {
+export function PeliPromo({ href, kuvake, peli, otsikko, rivi, cta, entry }: {
   href: string;
   kuvake: string;
   peli: string;
-  /** Iso promootsikko (span, ei heading). */
+  /** Iso promootsikko (h2). */
   otsikko: string;
   rivi: string;
   cta: string;
-  /** Koristemerkki kuvan oikeaan reunaan (Mikä maa?: kysymysmerkki). */
-  merkki?: ReactNode;
+  /** Pelin lähde mittaukseen (data-tn-entry). */
+  entry: string;
 }) {
   return (
-    <>
-      {merkki && <span className="pb-promo-merkki" aria-hidden="true">{merkki}</span>}
-      <a className="pb-promo" href={href} data-tn-entry={`kokoelma-promo:${peli}`}>
-        <span className="pb-promo-peli">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={kuvake} alt="" width={44} height={44} />
-          <span>{peli}</span>
+    <section className="pb-promo-paikka" aria-labelledby="pb-promo-h" data-tn-entry={entry}>
+      <a className="pb-promo" href={href}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={kuvake} alt="" width={88} height={88} />
+        <span className="pb-promo-teksti">
+          <span className="pb-peli">{peli}</span>
+          <h2 id="pb-promo-h" className="pb-promo-otsikko" style={{ "--lw": pisinSana(otsikko) } as CSSProperties}>{katko(otsikko, true)}</h2>
+          <span className="pb-promo-rivi">{rivi}</span>
+          <span className="pb-promo-cta">{cta} <Nuoli /></span>
         </span>
-        <span className="pb-promo-otsikko" style={{ "--lw": pisinSana(otsikko) } as CSSProperties}>{katko(otsikko, true)}</span>
-        <span className="pb-promo-rivi">{rivi}</span>
-        <span className="tn-cta-lime pb-promo-cta">{cta} <Nuoli /></span>
       </a>
-    </>
+    </section>
   );
 }
 
@@ -65,7 +65,7 @@ export function KaksiTottaBanneri({ peli, nimi, tarkenne, vaitteet, href, kierro
       <ol className="pb-kt-vaitteet">
         {vaitteet.map((v, i) => (
           <li key={i}>
-            <a className="pb-kt-vaite" href={href(i + 1)} data-tn-entry="kokoelma-banneri:kaksi-totta">
+            <a className="pb-kt-vaite" href={href(i + 1)}>
               <span className="pb-kt-nro" aria-hidden="true">{i + 1}</span>
               <span>{v}</span>
             </a>
@@ -83,7 +83,7 @@ function Vaihtoehto({ nimi, href }: { nimi: string; href: string }) {
   const paa = i > 0 ? nimi.slice(0, i) : nimi;
   const lisa = i > 0 ? nimi.slice(i + 2) : null;
   return (
-    <a className="pb-kumpi-vaihtoehto" href={href} data-tn-entry="kokoelma-banneri:kumpi" style={{ "--lw": pisinSana(paa) } as CSSProperties}>
+    <a className="pb-kumpi-vaihtoehto" href={href} style={{ "--lw": pisinSana(paa) } as CSSProperties}>
       <span className="pb-kumpi-nimi">{paa}</span>
       {lisa && <span className="pb-kumpi-lisa">{lisa}</span>}
     </a>
@@ -138,7 +138,7 @@ export function JarjestaBanneri({ peli, otsikko, pakat }: {
       <ol className="pb-jarj-pakat">
         {pakat.map((p, i) => (
           <li key={p.slug}>
-            <a className="pb-jarj-pakka" href={p.href} data-tn-entry={`kokoelma-banneri:jarjesta:${p.slug}`}>
+            <a className="pb-jarj-pakka" href={p.href}>
               <span className="pb-jarj-nro" aria-hidden="true">{i + 1}</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.kuva} alt="" loading="lazy" width={128} height={72} />

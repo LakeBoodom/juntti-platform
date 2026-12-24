@@ -1,14 +1,14 @@
 // /kokoelma/euroviisut — kokoelma pelkästä asetuksesta (lib/kokoelmat/euroviisut.ts). Tuotannossa 404,
 // kunnes julkaistuja visoja on ≥ 3; esikatselussa näkyy aina (runko vaihe 2, 19.10.2026).
-// Pelimuotojen bannerit (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit"): heron kuvaan
-// Mikä maa? -promo (määrärivi pois, Heikki 8.12.2026), pelikaistalle Kaksi totta (päivän kortti), Kumpi? (päivän kysymys) ja Järjestä (pakat suoraan).
+// Pelimuotojen bannerit (Heikki 8.12.2026, CD "Euroviisuhub – pelimuotojen bannerit"): hero on rungon tavallinen
+// (yläotsikko, h1, intro, Aloita visa), Mikä maa? omana korttina heti sen alla (Heikki 24.12.2026), pelikaistalle Kaksi totta (päivän kortti), Kumpi? (päivän kysymys) ja Järjestä (pakat suoraan).
 import "../../runko.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta } from "@/lib/jakoMeta";
 import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
 import Euroviisulaskuri from "@/components/tn20/runko/Euroviisulaskuri";
-import { HeroPeliPromo, JarjestaBanneri, KaksiTottaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
+import { PeliPromo, JarjestaBanneri, KaksiTottaBanneri, KumpiBanneri, Pelibannerit } from "@/components/tn20/pelibannerit/Pelibannerit";
 import { haeRunkoData } from "@/lib/kokoelmat/data";
 import { EUROVIISUT } from "@/lib/kokoelmat/euroviisut";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
@@ -87,7 +87,7 @@ export default async function EuroviisutSivu() {
       )}
     </Pelibannerit>
     {/* Älypelit 1.0 -pilotti (18.12.2026): vanha Järjestä-banneri jää rinnalle varalle. */}
-    <AlypelitNosto peli="etsi-virhe" aihe="suomen-euroviisut" kokoelma="euroviisut" entry="kokoelma:euroviisut:alypelit" />
+    <AlypelitNosto peli="etsi-virhe" aihe="suomen-euroviisut" kokoelma="euroviisut" entry="kokoelma:euroviisut:pelikortti" />
     </>
   );
 
@@ -95,15 +95,15 @@ export default async function EuroviisutSivu() {
     <KokoelmaRunko
       d={d}
       heroLisa={<Euroviisulaskuri />}
-      heroPromo={
-        <HeroPeliPromo
+      heronAlle={
+        <PeliPromo
           href={EV_SIVU}
           kuvake="/20/mika-maa/tunnus.webp"
           peli="Mikä maa?"
+          entry="kokoelma:euroviisut:pelikortti"
           otsikko="Ja 12 pistettä menee…"
           rivi={`Tunnista vihjeistä, mikä euroviisumaa on kyseessä. ${LUKUSANAT[ARVAUKSIA] ?? ARVAUKSIA} yritystä.`}
           cta="Arvaa maa"
-          merkki="?"
         />
       }
       pelitSisalto={bannerit}

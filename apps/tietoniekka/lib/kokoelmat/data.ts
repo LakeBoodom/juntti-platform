@@ -13,6 +13,9 @@ import type { Kokoelma, KokoelmaOsio, RunkoVisa } from "./tyypit";
 import { euroviisutTila, luonnosAsiakas } from "./luonnokset";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { nostalgiaNakyvissa } from "@/lib/nostalgiaJulkaisu";
+import { haeVisa, visaKortti } from "@/lib/luonto2/data";
+import type { VisaKortti } from "@/lib/luonto2/tyypit";
+import { kohteenKuva } from "./upotus";
 
 /** S2: ennen "Näytä kaikki" -nappia näkyy osion ensimmäinen kortti + tämä määrä (21.10.2026: kaikki kortit samaa
     A-kokoa → rivit täysiä: mobiili 2 × 3 = 6, tabletti 3 × 2 = 6, desktop 4 × 2 = 8 korttia). */
@@ -35,13 +38,19 @@ export type RunkoOsio = KokoelmaOsio & {
   piilossaDesktop: number;
 };
 
+/** Visa heron napin ja upotuksen kohteena. */
+export type RunkoKohde = { id: string; slug: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
+
 export type RunkoData = {
   k: Kokoelma;
   osiot: RunkoOsio[];
   visoja: number;
   /** Heron Pelaa-nappi: palvelimella suosituin; selain vaihtaa palaavalle seuraavaan pelaamattomaan. */
   suosituin: { id: string; nimi: string; href: string } | null;
-  jarjestys: Array<{ id: string; nimi: string; href: string }>;
+  jarjestys: RunkoKohde[];
+  /** Heron alla vastattava visa (k.pelaaHeti): päivän nosto ensin, sitten seuraavat visat tuloksen jatkoksi. Tyhjä =
+   *  yhtään visaa ei voi pelata kortissa → hero näyttää visan nimen tekstinä kuten ennen. */
+  upotus: VisaKortti[];
   pelit: Pelimuoto[];
   lisaa: Array<KokoelmaKortti & { maara: number }>;
   /** Visapaketti, jonka teema on kokoelman nimi (Juhlat → joulupaketti kauden aikana); linkkikortti heron alle. */
@@ -160,8 +169,29 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
     };
   };
 
-  return { ...kokoa(k, rivit.map((r) => ({ tagit: r.section_tags ?? [], visa: visa(r), kokoelma: r.collection })), maarat, auki), paketti };
+  const d = kokoa(k, rivit.map((r) => ({ tagit: r.section_tags ?? [], visa: visa(r), kokoelma: r.collection })), maarat, auki);
+  return { ...d, ...(k.pelaaHeti ? await haeUpotus(d) : {}), paketti };
 }
+
+/** Upotuksen visat (Heikki 24.12.2026): päivän nostosta eteenpäin ensimmäiset visat, joiden 1. kysymys on pelattavissa
+ *  kortissa (tekstikysymys, lib/luonto2/data.ts haeVisa). Heron nappi vie samaan visaan kuin upotus, joten jos päivän
+ *  nosto alkaa kuvakysymyksellä, molemmat siirtyvät seuraavaan. */
+async function haeUpotus(d: RunkoData): Promise<Partial<RunkoData>> {
+  const i0 = Math.max(0, d.jarjestys.findIndex((v) => v.id === d.suosituin?.id));
+  const kierto = [...d.jarjestys.slice(i0), ...d.jarjestys.slice(0, i0)].filter((v) => v.slug);
+  const kortit: VisaKortti[] = [];
+  for (let i = 0; i < Math.min(kierto.length, 12) && kortit.length < 2; i += UPOTUKSIA) {
+    const era = kierto.slice(i, i + UPOTUKSIA);
+    const visat = await Promise.all(era.map((v) => haeVisa(v.slug).catch(() => null)));
+    visat.forEach((v, j) => {
+      const kortti = v?.kysymykset[0]?.nro === 1 ? visaKortti(v) : null;
+      if (kortti) kortit.push({ ...kortti, ...kohteenKuva(era[j]), nimi: era[j].nimi });
+    });
+  }
+  const eka = kortit.length ? d.jarjestys.find((v) => v.id === kortit[0].id) : null;
+  return eka ? { upotus: kortit, suosituin: { id: eka.id, nimi: eka.nimi, href: eka.href } } : {};
+}
+const UPOTUKSIA = 4;
 
 /** Heron Pelaa-napin visa (Heikki 14.11.2026): vaihtuu päivittäin (Suomen aika), sama kaikille saman päivän aikana.
     Ehdokkaina kuvalliset visat (ellei kuvallisia ole). Aiemmin nappi näytti suosituimman, mutta suosioraja (5 selainta /
@@ -253,7 +283,8 @@ function kokoa(k: Kokoelma, kohteet: UlkoinenKohde[], maarat: Record<string, num
     osiot,
     visoja: uniikit.length,
     suosituin: top ? { id: top.id, nimi: top.nimi, href: top.href } : null,
-    jarjestys: uniikit.map((v) => ({ id: v.id, nimi: v.nimi, href: v.href })),
+    jarjestys: uniikit.map((v) => ({ id: v.id, slug: v.slug, nimi: v.nimi, href: v.href, kuva: v.kuva, kuvaPos: v.kuvaPos })),
+    upotus: [],
     pelit: kokoelmanPelimuodot(k.slug),
     lisaa: naapurit(k.slug, k.related, auki).map((n) => ({ ...n, maara: maarat[n.slug] ?? 0 })),
   };

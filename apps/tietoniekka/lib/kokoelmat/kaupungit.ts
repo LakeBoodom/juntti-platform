@@ -16,6 +16,7 @@ export const KAUPUNGIT_KOKOELMA: Kokoelma = {
   accent: kokoelmaKortti("kaupungit")!.mastery.color,
   hero: { image: KAUPUNGIT_HERO_IMG, focalX: 0.75, focalY: 0.3, alt: "Laura ja Mikko matkalla" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Alueet",
   sections: [
     // 31.10.2026 (Heikki): maakuntapohjaiset osiot. Yhden visan maakunnat on yhdistetty naapuriin, kunnes niihin tulee

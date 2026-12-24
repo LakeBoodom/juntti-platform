@@ -3,60 +3,28 @@
    KORTTISÄÄNTÖ: otsikot 26–30 px pisimmän sanan mukaan (Barlow Condensed 800 isoin ≈ 0,52 em/merkki), sana ei katkea.
    CD: 30 px mobiili / 26–30 px desktop; mitattu esikatselussa 320–1920. */
 
-/* ─── Hero: promo kuvan päällä ─────────────────────────────────────────────────────────────────────────────────────── */
-/* Mobiili: kuva 460 px (CD), rivi yläreunaan, promo alareunaan, otsikko ja ingressi kuvan alle (ei negatiivista marginaalia). */
-.tn20 .rk-hero[data-promo] .rk-hero-kuva { height: 460px; }
-/* Ilman herokuvaa (paikkamerkki, Nostalgia 9.12.2026) kuva-alueella ei ole näytettävää: vain promon korkeus, jotta H1 ja
-   Aloita visa mahtuvat 390 × 844 -näkymään ilman vieritystä (mitattu: 460 px → CTA:n alareuna 954 px). */
-.tn20 .rk-hero[data-promo] .rk-hero-kuva[data-tyhja] { height: 310px; }
-.tn20 .rk-hero[data-promo] .rk-hero-kuva::after {
-  background: linear-gradient(180deg, rgba(19, 17, 9, .85) 0%, rgba(19, 17, 9, 0) 22%, rgba(19, 17, 9, 0) 38%, rgba(19, 17, 9, .96) 80%, var(--rk-bg) 100%);
-}
-.tn20 .rk-hero[data-promo] .rk-hero-teksti { margin-top: 0; padding-top: 24px; gap: 16px; }
-/* Otsikko kuvan alla on toissijainen promoon nähden: mobiilissa 38 px (CD), ei rungon 46 px. */
-.tn20 .rk-hero[data-promo] .rk-h1 { --rk-katto: 38px; }
-.tn20 .pb-promo-merkki {
-  position: absolute; z-index: 1; top: 24px; right: var(--rk-x); width: 84px; height: 84px; border-radius: 50%;
-  display: grid; place-items: center; background: #C8562B; border: 4px solid #F1ECE1; color: #F1ECE1;
-  font-family: var(--rk-cond); font-weight: 800; font-size: 56px; line-height: 1; transform: rotate(8deg);
-}
+/* ─── Pelikortti heti heron alla (Heikki 24.12.2026; ennen heron kuvan päällä) ─────────────────────────────────────── */
+.tn20 .pb-promo-paikka { max-width: var(--rk-max); margin: 0 auto; padding: 24px var(--rk-x) 0; box-sizing: border-box; }
 .tn20 .rk .pb-promo {
-  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; container-type: inline-size;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 var(--rk-x) 20px; color: var(--rk-ink);
+  display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 16px;
+  background: var(--rk-card); border: 1px solid color-mix(in srgb, var(--rk-acc) 45%, var(--rk-line)); color: var(--rk-ink);
+  transition: transform var(--dur-fast) var(--ease-standard);
 }
-.tn20 .pb-promo-peli { display: flex; align-items: center; gap: 10px; font-family: var(--rk-cond); font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
-.tn20 .rk-hero-kuva .pb-promo-peli img { position: static; inset: auto; flex: none; width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
-/* 40 px (CD); pisin sana "pistettä" 8 merkkiä → mahtuu 320:ssa (280 px / (8 × 0,52 × 1,04) ≈ 65 px). */
+.tn20 .pb-promo img { flex: none; display: block; width: 72px; height: 72px; border-radius: 14px; object-fit: cover; }
+.tn20 .pb-promo-teksti { flex: 1; min-width: 0; container-type: inline-size; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+/* KORTTISÄÄNTÖ: pisin sana "pistettä" 8 merkkiä; 320 px:n kortissa tekstille jää 158 px → 158 / (8 × 0,54) ≈ 36 px. */
 .tn20 .pb-promo-otsikko {
-  font-family: var(--rk-cond); font-weight: 800; line-height: 1; text-transform: uppercase;
-  font-size: min(40px, calc(100cqi / (var(--lw, 10) * .52 * 1.04)));
+  margin: 0; font-family: var(--rk-cond); font-weight: 800; line-height: 1.02; text-transform: uppercase;
+  font-size: min(28px, calc(100cqi / (var(--lw, 10) * .52 * 1.04)));
   word-break: normal; overflow-wrap: normal; hyphens: manual; text-wrap: balance;
 }
-.tn20 .pb-promo-rivi { max-width: 300px; font-size: 16px; line-height: 1.35; color: #E6DFD2; }
-.tn20 .rk .pb-promo-cta {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px;
-  font-family: var(--rk-cond); font-weight: 800; font-size: 18px; letter-spacing: .03em; text-transform: uppercase;
-}
-.tn20 .rk .pb-promo:focus-visible { outline: none; }
-.tn20 .rk .pb-promo:focus-visible .pb-promo-cta { outline: 2px solid #F5F0E6; outline-offset: 3px; }
-@media (hover: hover) { .tn20 .rk .pb-promo:hover .pb-promo-cta { transform: translateY(-1px); } }
-.tn20 .pb-promo-cta { transition: transform var(--dur-fast) var(--ease-standard); }
-
+.tn20 .pb-promo-rivi { font-size: 15px; line-height: 1.4; color: var(--rk-soft); }
+.tn20 .pb-promo-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 15px; font-weight: 800; color: var(--teema-aksentti); }
+@media (hover: hover) { .tn20 .rk .pb-promo:hover { transform: translateY(-2px); } }
 @media (min-width: 900px) {
-  /* Desktop: kuva oikeassa sarakkeessa (runko), promo kuvan alareunaan, rivi kuvan yläreunaan. */
-  .tn20 .rk-hero[data-promo] { min-height: 560px; }
-  .tn20 .rk-hero[data-promo] .rk-hero-kuva, .tn20 .rk-hero[data-promo] .rk-hero-kuva[data-tyhja] { height: auto; }
-  .tn20 .rk-hero[data-promo] .rk-hero-kuva::after {
-    background: linear-gradient(90deg, var(--rk-bg) 0%, rgba(19, 17, 9, 0) 12%),
-      linear-gradient(180deg, rgba(19, 17, 9, .8) 0%, rgba(19, 17, 9, 0) 18%, rgba(19, 17, 9, 0) 40%, rgba(19, 17, 9, .94) 86%);
-  }
-  .tn20 .rk-hero[data-promo] .rk-hero-teksti { padding-top: 28px; }
-  .tn20 .rk-hero[data-promo] .rk-h1 { --rk-katto: 56px; }
-  .tn20 .pb-promo-merkki { top: 32px; right: 40px; width: 120px; height: 120px; font-size: 80px; }
-  .tn20 .rk .pb-promo { padding: 0 40px 32px; }
-  .tn20 .pb-promo-otsikko { max-width: none; font-size: min(56px, calc(100cqi / (var(--lw, 10) * .52 * 1.04))); }
-  .tn20 .pb-promo-rivi { max-width: 520px; font-size: 17px; }
-  .tn20 .rk .pb-promo-cta { min-height: 52px; padding: 0 26px; font-size: 20px; }
+  .tn20 .rk .pb-promo { align-items: center; gap: 24px; padding: 20px 24px; }
+  .tn20 .pb-promo img { width: 112px; height: 112px; }
+  .tn20 .pb-promo-otsikko { font-size: min(36px, calc(100cqi / (var(--lw, 10) * .52 * 1.04))); }
 }
 
 /* ─── Pelikaista ───────────────────────────────────────────────────────────────────────────────────────────────────── */

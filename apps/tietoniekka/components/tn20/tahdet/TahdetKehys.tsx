@@ -17,6 +17,14 @@ const lueHash = () => {
   return PELIT.has(p) ? p : null;
 };
 
+const viimeisinLahde = () => {
+  try {
+    return sessionStorage.getItem("tn_last_entry") ?? undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAineisto; children: ReactNode }) {
   const iso = useHelsinkiIso(aineisto.paiva);
   const [peli, setPeli] = useState<string | null>(null);
@@ -24,6 +32,9 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
   useEffect(() => {
     if (peli !== "kuka-kuvassa") nollaaHeti();
   }, [peli]);
+  /** Pelin lähde (data-tn-entry): kortti, josta peli avattiin, tai ulkoinen linkki suoraan peliin. Säilyy pelin omien
+   *  nappien ja uusien kierrosten yli (lib/seuranta.ts tyhjentää lähteen jokaisen kierroksen lopussa). */
+  const [lahde, setLahde] = useState<string | undefined>(undefined);
   const paluuY = useRef(0);
   /** Tällä sivulla avatut pelit järjestyksessä (silloin "Kaikki pelit" = history.go(-pino)). */
   const pino = useRef<string[]>([]);
@@ -35,6 +46,8 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
       const q = pino.current;
       if (!p) pino.current = [];
       else if (q.length >= 2 && q[q.length - 2] === p) q.pop(); // selaimen takaisin pelistä peliin
+      if (!p) setLahde(undefined);
+      else setLahde((l) => l ?? viimeisinLahde());
       setPeli(p);
     };
     /* Vanhat ryhmäankkurit (#osio-henkilot-<ryhmä>): suljettu ryhmälista auki ja näkyviin. */
@@ -98,7 +111,7 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
 
   return (
     <Konteksti.Provider value={arvo}>
-      <div ref={ylin} id="tl-peli" className="tl-pelialue" hidden={!peli}>
+      <div ref={ylin} id="tl-peli" className="tl-pelialue" data-tn-entry={lahde} hidden={!peli}>
         {peli && (
           <>
             <div className="tl-paluu">

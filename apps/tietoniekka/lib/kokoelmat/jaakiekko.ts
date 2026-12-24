@@ -16,6 +16,7 @@ export const JAAKIEKKO: Kokoelma = {
   accent: kokoelmaKortti("jaakiekko")!.mastery.color,
   hero: { image: JK_HERO.img, focalX: 0.5, focalY: 0.5, alt: "Jäähalli ennen ottelua" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Erät",
   sections: [
     { slug: "liigaseurat", eyebrow: "1. erä", title: "Liigaseurat", featured: "tappara-tampere-kirvesrinnat-tietovisa" },

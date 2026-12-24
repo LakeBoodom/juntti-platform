@@ -1,0 +1,19 @@
+/* VASTATTAVA KYSYMYS HERON ALLA (Heikki 24.12.2026): Luonnon pelikortti (.ln-kortti, luonto2.css) rungon väreillä.
+   Mobiilissa ilman kuvaa: herokuva on heti yläpuolella, ja kysymys ja vastaukset mahtuvat samaan näkymään. */
+.tn20 .rk-upotus {
+  --ln-bg: var(--rk-bg); --ln-kortti: var(--rk-card); --ln-kortti-2: #2b2416; --ln-vaihto: #302819;
+  --ln-reuna: var(--rk-line2); --ln-reuna-2: #7d6d4c;
+  --ln-teksti: var(--rk-ink); --ln-teksti-2: var(--rk-soft); --ln-teksti-3: #b8ae9b; --ln-pien: var(--teema-aksentti);
+  --ln-oikea: #b6ff3c; --ln-vaara: #ffbfa2;
+  max-width: var(--rk-max); margin: 0 auto; padding: 20px var(--rk-x) 0; box-sizing: border-box;
+}
+.tn20 .rk-upotus .ln-kortti-kuva { display: none; }
+/* KORTTISÄÄNTÖ: visan nimi rungon otsikkofontilla. */
+.tn20 .rk-upotus .ln-kortti-nimi { font-family: var(--rk-cond); font-weight: 800; font-size: 22px; line-height: 1.05; letter-spacing: 0; text-transform: uppercase; }
+.tn20 .rk-upotus .ln-kortti-sisus { gap: 10px; padding: 8px 14px 14px; }
+@media (min-width: 900px) {
+  .tn20 .rk-upotus .ln-kortti-nimi { font-size: 28px; }
+  .tn20 .rk-upotus .ln-visa:has(.ln-kortti-kuva) { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+  .tn20 .rk-upotus .ln-kortti-kuva { display: block; aspect-ratio: auto; height: 100%; min-height: 260px; }
+  .tn20 .rk-upotus .ln-kortti-sisus { gap: 12px; padding: 18px 24px 24px; }
+}

@@ -3,10 +3,11 @@
 // kausien nostot ja ensimmäisen renderöinnin kauden (Suomen aika renderöintihetkellä). Selain tarkistaa kauden
 // Suomen kalenteripäivästä; esikatselussa ?pvm=2026-12-27 ja ?kausi=kevat ohittavat sen (yhteiset.ts testiParametri).
 // Kausikortti näyttää aina kuluvan kauden pääpelin. Muisti on visakohtainen (ln2:visa:<slug>), joten edellisen kauden
-// kesken jäänyt visa jatkuu omassa kortissaan aiheosiossa eikä syrjäytä uuden kauden pääpeliä.
+// kesken jäänyt visa säilyy muistissa eikä syrjäytä uuden kauden pääpeliä.
 import { useEffect, useState, type ReactNode } from "react";
 import { kausiPaivalle, type KausiAvain } from "@/lib/luonto2/kausi";
 import type { KausiNosto } from "@/lib/luonto2/tyypit";
+import RunkoNaytaKaikki from "@/components/tn20/runko/RunkoNaytaKaikki";
 import KorttiVisa from "./KorttiVisa";
 import { helsinkiIso, testiParametri } from "./yhteiset";
 
@@ -31,35 +32,39 @@ export function KausiKortti({ kaudet, alku }: { kaudet: Record<KausiAvain, Kausi
   );
 }
 
-/** Kauden osio: kauden muut nostot, väleissä palvelimen antamat pelit (kuvapeli, Kumpi?, toisen kokoelman nosto).
- *  Kauden visat piilotetaan aiheosioista, jotta sama kortti ei näy sivulla kahdesti (data-ln-slug). */
-export function KausiOsio({ kaudet, alku, valit }: { kaudet: Record<KausiAvain, KausiNosto>; alku: KausiAvain; valit: Array<{ sisalto: ReactNode; levea?: boolean }> }) {
-  const k = kaudet[useKausi(alku)];
-  const piilota = [k.paa?.slug, ...k.muut.map((m) => m.slug)].filter(Boolean) as string[];
-  const lohkot: ReactNode[] = [];
-  const vali = (x: { sisalto: ReactNode; levea?: boolean }, i: number) => (
-    <div key={`v${i}`} className={x.levea ? "ln-paikka ln-paikka--levea" : "ln-paikka ln-paikka--haaste"}>{x.sisalto}</div>
-  );
-  /* Rytmi: kaksi visaa, väli, kaksi visaa, väli… (puhelimessa enintään kaksi visakorttia peräkkäin). */
-  let v = 0;
-  k.muut.forEach((m, i) => {
-    lohkot.push(
-      <div key={m.slug} className="ln-paikka">
-        <KorttiVisa kortti={m} avain={`kausi-${m.slug}`} />
-      </div>,
-    );
-    if (i % 2 === 1 && valit[v]) lohkot.push(vali(valit[v], v++));
-  });
-  while (v < valit.length) lohkot.push(vali(valit[v], v++));
+/** Kortti osiossa. slug = Luonnon oma visa (kausi voi nostaa sen kauden osioon). */
+export type Lohko = { avain: string; slug?: string; kortti: ReactNode };
+
+/** Näkyvissä ennen "Näytä kaikki" -nappia: puhelin 2 × 2, tabletti 3 × 2, desktop 4 × 2. */
+const NAKYVISSA = { puhelin: 4, tabletti: 6, desktop: 8 };
+
+/** Kortin piilotusluokat järjestysnumeron mukaan (runko.css .rk-yli-*). */
+const piilo = (i: number) =>
+  [i >= NAKYVISSA.puhelin && "rk-yli-p", i >= NAKYVISSA.tabletti && "rk-yli-m", i >= NAKYVISSA.desktop && "rk-yli-d"].filter(Boolean).join(" ");
+
+export function Osio({ id, otsikko, lohkot, entry }: { id: string; otsikko: string; lohkot: Lohko[]; entry: string }) {
+  if (!lohkot.length) return null;
+  const n = lohkot.length;
   return (
-    <section id="kausi-osio" className="ln-osio" aria-labelledby="kausi-osio-h">
-      {piilota.length > 0 && (
-        <style>{piilota.map((s) => `.ln-teemat [data-ln-slug="${s}"]`).join(",") + "{display:none}"}</style>
-      )}
-      <h2 id="kausi-osio-h" className="ln-h2">{k.osio}</h2>
-      <div className="ln-ruudukko">{lohkot}</div>
+    <section id={id} className="rk-osio" data-osio={id} aria-labelledby={`${id}-h`} data-tn-entry={entry}>
+      <h2 id={`${id}-h`} className="rk-h2">{otsikko}</h2>
+      <div className="rk-ruudukko">{lohkot.map((l, i) => <div key={l.avain} className={`ln-kohta ${piilo(i)}`.trim()}>{l.kortti}</div>)}</div>
+      <RunkoNaytaKaikki maara={n} yksikko="" puhelin={n > NAKYVISSA.puhelin} mobiili={n > NAKYVISSA.tabletti} desktop={n > NAKYVISSA.desktop} />
     </section>
   );
+}
+
+/** Kauden osio: kauden muut nostot ja palvelimen antamat lisäkortit. */
+export function KausiOsio({ kaudet, alku, kortit, lisat, entry }: { kaudet: Record<KausiAvain, KausiNosto>; alku: KausiAvain; kortit: Record<KausiAvain, Lohko[]>; lisat: Lohko[]; entry: string }) {
+  const avain = useKausi(alku);
+  return <Osio id="kausi-osio" otsikko={kaudet[avain].osio} lohkot={[...kortit[avain], ...lisat]} entry={entry} />;
+}
+
+/** Aiheosio. Kauden visat jätetään pois, jotta sama kortti ei näy sivulla kahdesti. */
+export function LuontoOsio({ id, otsikko, lohkot, kaudet, alku, entry }: { id: string; otsikko: string; lohkot: Lohko[]; kaudet: Record<KausiAvain, KausiNosto>; alku: KausiAvain; entry: string }) {
+  const k = kaudet[useKausi(alku)];
+  const nostetut = new Set([k.paa?.slug, ...k.muut.map((m) => m.slug)]);
+  return <Osio id={id} otsikko={otsikko} lohkot={lohkot.filter((l) => !l.slug || !nostetut.has(l.slug))} entry={entry} />;
 }
 
 /** Navigaation kausilinkin teksti seuraa valittua kautta. */

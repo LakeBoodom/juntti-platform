@@ -5,6 +5,7 @@
    KORTTISÄÄNTÖ: otsikkokoot kalibroitu mittaamalla (Range, 320–2450 px) — ks. kommentit kunkin kohdalla. */
 
 .tn20 .tl {
+  --tl-cond: var(--rk-cond-font, "Barlow Condensed"), "Barlow Condensed", sans-serif;
   --tl-gold: #ffcb6a;
   --tl-ink: #fff7e6;
   --tl-line: #705147;
@@ -33,13 +34,13 @@
 /* ── 1. Otsikko + haku ─────────────────────────────────────────────── */
 .tn20 .tl-lid { display: flex; align-items: center; gap: 15px; }
 .tn20 .tl-lid::after { content: ""; flex: 1; height: 1px; background: #a9854c66; }
-/* KORTTISÄÄNTÖ: proto Georgia clamp(38px, 6.6vw, 80px); Archivo 900 on leveämpi → clamp(30px, 8.4vw, 72px).
-   Pisin sana "legendat" (8 merkkiä): 320 px:llä tarve ≈ 0,95 × 296 / (0,67 × 8) ≈ 52 px → 27 px mahtuu reilusti. */
+/* Otsikkofontti sama kuin kokoelmarungossa (Barlow Condensed 800 versaali, Heikki 24.12.2026); värit ennallaan.
+   KORTTISÄÄNTÖ: "Tähdet & legendat" (17 merkkiä × 0,52 em) 390 px:n rivillä 359 px → 38 px; 320 px:ssä 33 px yhdellä rivillä. */
 .tn20 .tl-lid h1 {
-  font: 900 clamp(30px, 8.4vw, 72px)/1 var(--tn-font-display);
-  letter-spacing: -0.035em; margin: 22px 0 14px; overflow-wrap: normal; word-break: keep-all;
+  font: 800 clamp(32px, 9.8vw, 72px)/1.04 var(--tl-cond); text-transform: uppercase;
+  letter-spacing: -.005em; margin: 22px 0 14px; overflow-wrap: normal; word-break: keep-all;
 }
-.tn20 .tl-lid h1 em { color: var(--tl-gold); font-style: normal; font-weight: 500; }
+.tn20 .tl-lid h1 em { color: var(--tl-gold); font-style: normal; }
 
 .tn20 .tl-haku { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 14px; margin: 0 0 16px; }
 .tn20 .tl-haku-rivi input {
@@ -70,7 +71,7 @@
   border: 1px solid #73606c; background: #342c35; border-radius: 12px; color: #ffdc91; text-decoration: none; font-weight: 700;
 }
 .tn20 .tl-right { margin-left: auto; }
-.tn20 .tl-section { margin: 34px 0 16px; font: 800 26px/1.15 var(--tn-font-display); letter-spacing: -0.5px; }
+.tn20 .tl-section { margin: 34px 0 16px; font: 800 clamp(30px, 3.4vw, 44px)/1 var(--tl-cond); text-transform: uppercase; overflow-wrap: normal; word-break: normal; text-wrap: balance; }
 .tn20 .tl-linkki { color: var(--tl-gold); font-weight: 700; font-size: 15px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
 
 /* ── Kuvat ─────────────────────────────────────────────────────────── */
@@ -304,7 +305,7 @@
   .tn20 .tl-sprint .tl-copy { padding: 18px; }
   .tn20 .tl-tiles { grid-template-columns: 1fr; gap: 14px; }
   .tn20 .tl-copy { padding: 16px; }
-  .tn20 .tl-section { font-size: 23px; margin-top: 26px; }
+  .tn20 .tl-section { margin-top: 28px; }
   .tn20 .tl-haku { grid-template-columns: 1fr; }
   .tn20 .tl-game { padding: 14px; margin: 8px auto 18px; }
   .tn20 .tl-game .tl-pic { height: min(32vh, 275px); margin: 12px auto; }

@@ -88,6 +88,16 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   `.tn-cta-lime` "Pelaa: <visan lyhyt nimi>" (ajatusviivaa edeltävä osa, enintään 2 riviä 390 px:ssä) ja sen selite napin oikealla puolella pystykeskitettynä.
   **Matala** (Heikki 21.10.2026): desktop ~340 px (h1 enintään 64 px), mobiilin kuva 150 px — ensimmäinen korttirivi kuvineen näkyy 1440 × 900:ssa
   ilman vieritystä. Herokuva `<picture>`: mobiili (< 900 px) `<nimi>-800.webp`, desktop 1600 px, esilataus mediaehdolla.
+- **Vastattava kysymys heron alla** (Heikki 24.12.2026, `pelaaHeti` asetuksessa) · musiikki, tv, elokuvat, historia, urheilu,
+  jääkiekko, jalkapallo, kaupungit, matkakohteet, kulttuuri, tiede. Heron "Kokeile tätä" -linkin tilalla saman visan 1. kysymys
+  Luonnon `KorttiVisa`na (`muoto="upotus"`, `RunkoUpotus.tsx`, `upotus.css`); peli jatkuu kortissa kysymyksestä 2. Yksi upotus
+  sivulla, lime "Aloita visa" vie samaan visaan. Palaavalle seuraava pelaamaton visa. Mobiilissa ei kuvaa, ≥ 900 px kuva vasemmalla.
+- **Pelit heti ensimmäisen osion jälkeen** (samat sivut) · enintään 3 pelikorttia, loput lopussa otsikolla "Lisää pelejä". Ensimmäisestä
+  osiosta näkyy puhelimessa 4 korttia, jotta ensimmäinen pelilinkki on alle 1 800 px:ssä (390 px).
+- **Mittaus** · `data-tn-entry="kokoelma:<slug>:<lohko>"`, lohko = hero | upotus | pelikortti | osio | loppu. Koskee myös Luontoa sekä
+  Tähtiä ja legendoja. Uusi lohko saa jonkin näistä viidestä arvosta, ei omaa.
+- **Euroviisut** (24.12.2026) · hero kuten muilla: yläotsikko, h1, intro, Aloita visa, sitten laskuri. Mikä maa? on oma kortti heti
+  heron alla (`heronAlle`, `PeliPromo`), ei heron kuvan päällä. Kortin kehote ei ole lime.
 - **V2 oma edistyminen** · vain `METAPELI_ENABLED`-lipun takana (esikatselussa `?metapeli=1`), samoin
   mestaruusmerkit, tasot ja korttien ✓-tulosmerkki. **Oma eteneminen näkyy aina** (Heikki 20.10.2026):
   osiochipit "Pääkaupunkiseutu 2/3", osion otsikko "12 visaa · 4 pelattu" ja aikajanan "x/n pelattu"
@@ -354,7 +364,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 - **Rakenne:** `/kokoelma/tunnetut-henkilot` ei käytä `KokoelmaRunko`a (poikkeus kokoelmarunkoon, Heikki hyväksyi julkaisun 20.12.2026). Järjestys: haku + "Kaikki henkilöt A–Ö" → Kuka olen? -päiväkortti → Kuka kuvassa? -sprinttikortti → Tähtivisat (3 teemaa) + "Kaikki N kasvoa ilman kelloa" → Lähipäivien synttärit → Pelaa tähdillä (Kumpi syntyi ensin? ja Kaksi totta, yksi tarua) → Tähdet lähikuvassa → Selaa henkilöitä. SEO-otsikko ja -kuvaus ennallaan; vain näkyvä h1 on "Tähdet & legendat".
 - **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu.
-- **Ilme:** tyylit rajattu `.tl-*`-luokkiin (`app/(tn20)/tahdet.css`), protot värit ja kuvarajaukset (`kuvaY`, teemojen `zoom`/`pos`). Fontit Archivo + Barlow (proton Georgia ja system-ui korvattu). Lime vain päätoimintoihin.
+- **Ilme:** tyylit rajattu `.tl-*`-luokkiin (`app/(tn20)/tahdet.css`), protot värit ja kuvarajaukset (`kuvaY`, teemojen `zoom`/`pos`). h1 ja osioiden h2:t samalla otsikkofontilla kuin rungossa (Barlow Condensed 800 versaali, `runkoCond`, 24.12.2026), pelien ja korttien otsikot Archivo, leipäteksti Barlow. Lime vain päätoimintoihin.
 - **Näkyvyystaso:** `lib/tahdet/nakyvyys.ts` (paikallinen luokittelu nakyvyys.csv:stä, 385 henkilöä, 1 = A, 2 = B, 3 = C, luokittelematon = C). Taso on sisäinen, sitä ei tulosteta. C-henkilöt näkyvät vain haussa, A–Ö:ssä, Selaa-listassa ja kalenterissa; synttärinostot A ennen B:tä; pelit ja lähikuvat vain A.
 - **Päivän vastaus ei vuoda:** Kuka olen? -päivän henkilö (Helsingin päivä, `arvoitusPaivalle`) on pois sprintistä, kiireettömästä tilasta, minipeleistä ja synttärinostoista.
 - **SEO:** Selaa henkilöitä listaa jokaisen julkaistun henkilön tavallisena `<a href>`-linkkinä suljettavissa `<details id="osio-henkilot-<ryhmä>">`-ryhmissä; vanhat ankkurit avaavat ryhmän. Henkilösivulla kevyt paluu teemaan (`.hs-teemapaluu`, `teemaHenkilolle`: teeman kysymysten henkilöt, jääkiekkoilijat → Leijonalegendat).
@@ -405,11 +415,15 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Ei käytä `KokoelmaRunko`a** (toinen Kokoelmat 2.0 -kokoelma Tähtien jälkeen). Sivu `app/(tn20)/kokoelma/luonto/page.tsx`,
   tyylit `luonto2.css` (`.ln-*`), komponentit `components/tn20/luonto2/`, data `lib/luonto2/`. URL, SEO-otsikko, canonical ja
   jakokuva ennallaan. `lib/kokoelmat/luonto.ts` jää rekisterin ja haun käyttöön.
-- **Järjestys:** murupolku → h1 "Luonto" → sticky osionavigaatio (Äänet, Haasteet, Kuvat, Pikapelit, Megavisa, kauden osio,
-  Eläimet, Metsä, Vedet) → kauden kortti + Päivän ääni → Tarkka katse (Liian läheltä!, Eläinsprintti) → kauden osio → Tunnista
-  kuvasta → Pikapelit → Luonnon megavisa → aiheosiot (Metsän asukkaat, Siivet ja höyhenet, Metsään ja marjaan, Järviltä merelle,
-  Tunturit ja taivas) → Lasten luontovisat (`.lps-saareke`) → Takaisin ylös.
-- **Pelattava kortti (`KorttiVisa`):** jokaisen visakortin ensimmäinen kysymys on kortissa, ja peli jatkuu samassa kortissa
+- **Järjestys (lyhennetty 24.12.2026):** murupolku → h1 "Luonto" → sticky osionavigaatio → kauden kortti + Päivän ääni (ainoat valmiiksi
+  avoimet pelit) → Pikapelit → kauden osio → aiheosiot (Metsän asukkaat, Siivet ja höyhenet, Metsään ja marjaan, Järviltä merelle,
+  Tunturit ja taivas) → Lasten luontovisat (`.lps-saareke`) → Takaisin ylös. h1 ja h2 rungon otsikkofontilla.
+- **Kaikki muu on rungon A-kortteja** (`.ln-rk` antaa `.rk-a`:lle Luonnon värit): visat, toisten kokoelmien nostot (kokoelman nimi metarivillä),
+  päivän haasteet (pelimuodon väri ja `PelimuotoKuvio`) ja pelit. Puhelimessa osiosta näkyy 4 korttia, tabletissa 6, desktopissa 8,
+  sitten "Näytä kaikki N" (`Osio`, `Kausi.tsx`). Uutta sisältöä ei lisätä isona korttina tai valmiiksi avattuna pelinä.
+- **Pelit ilman omaa sivua** (Liian läheltä!, Eläinsprintti, megavisa) avautuvat pelattaviksi kortin paikalle (`AvattavaPeli`).
+  Ankkurit `#haasteet`, `#kuvat` ja `#megavisa` ovat Pikapelien neljän ensimmäisen kortin joukossa, jotta navigaatio vie näkyvään korttiin.
+- **Pelattava kortti (`KorttiVisa`):** kauden kortissa (ja kokoelmarungon upotuksessa) visan ensimmäinen kysymys on kortissa, ja peli jatkuu samassa kortissa
   (loput kysymykset `/api/luonto/visa` ensimmäisen vastauksen jälkeen). Vastauksen jälkeen palaute + selitys + lime "Seuraava
   kysymys", joka vieritetään näkyviin (`scroll-margin-bottom: 96px` Safarin alapalkin takia). Tulos: "x/y oikein" → jatko
   (seuraavan pelaamattoman visan ensimmäinen kysymys; vastaus aloittaa visan **sen omassa kortissa** ja vierittää sinne,
@@ -426,15 +440,12 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Vuodenkierto (`lib/luonto2/kausi.ts`):** sydäntalvi 1–2 (myös 27.–31.12.), kevät 3–5, kesä 6–8, syksy 9–10, talveen
   valmistautujat 11–12. Kauden kysymys viitataan visan slugilla ja järjestysnumerolla, palvelin tarkistaa tekstin alun ja
   ohittaa vanhentuneen. Kausi valitaan selaimessa Suomen päivästä (sivu on ISR); `KASIN_ASETETTU_KAUSI` ohittaa kalenterin.
-  Esikatselussa `?pvm=2026-12-27` ja `?kausi=kevat`. Kauden visat piilotetaan aiheosioista (`data-ln-slug`), jotta kortti on
-  sivulla kerran. Kausikortti näyttää aina kuluvan kauden pääpelin; edellisen kauden kesken jäänyt visa jatkuu omassa
-  kortissaan aiheosiossa.
-- **Rytmi:** puhelimessa enintään kaksi tavallista visakorttia peräkkäin myös osioiden rajalla (osio alkaa tai päättyy pelillä).
-  Desktopilla (≥ 741 px) kahden kortin rivit vuorottelevat leveiden paikkojen kanssa (`.ln-paikka--levea`: kuvapeli, toisen
-  kokoelman nosto); `grid-auto-flow: dense` estää aukot.
-- **Pelimuotojen tunnistettavuus:** Kaksi totta / Kumpi? / Järjestä jaetuilla pelimuotokorteilla (haaste kortissa, linkki peliin).
-  Liian läheltä! meripihka, sprintti turkoosi (iso 4 s -kello), Päivän ääni minttu, megavisa kulta, toisten kokoelmien nostot
-  paperisävyinä (talvi, siivet, metsä, vesi) ilman kokoelman yleiskuvaa. Lime vain ensisijaiseen nappiin ja oikeaan vastaukseen.
+  Esikatselussa `?pvm=2026-12-27` ja `?kausi=kevat`. Kauden visat piilotetaan aiheosioista (`LuontoOsio`), jotta kortti on
+  sivulla kerran. Kausikortti näyttää aina kuluvan kauden pääpelin; edellisen kauden
+  kesken jäänyt visa säilyy muistissa.
+- **Pelimuotojen tunnistettavuus:** Kaksi totta, Kumpi? ja Järjestä pelimuodon värillä ja kuviolla kortin kuvapaikassa, otsikkona pelin
+  kysymys. Avattuna Liian läheltä! on meripihka, sprintti turkoosi (iso 4 s -kello), megavisa kulta; Päivän ääni minttu.
+  Lime vain ensisijaiseen nappiin ja oikeaan vastaukseen.
 - **Kuvien rajaukset (`lib/luonto2/rajaukset.ts`):** suhde ja kohta erikseen kapealle ja leveälle paikalle; kuvapelien kuvat
   aina kokonaisina (`contain`), vain Liian läheltä! rajaa tarkoituksella. Sydäntalven metso omana talvikuvana
   (`public/20/luonto2/`, krediitti `lib/kuvalahteet.ts`).

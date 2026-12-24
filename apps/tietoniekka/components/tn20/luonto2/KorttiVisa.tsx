@@ -120,7 +120,7 @@ export default function KorttiVisa({
   kortti: VisaKortti;
   avain: string;
   tunnus?: ReactNode;
-  muoto?: "kortti" | "kausi" | "nosto" | "mega";
+  muoto?: "kortti" | "kausi" | "nosto" | "mega" | "upotus";
   /** Megan pituusvalinta ennen ensimmäistä vastausta. */
   megaValinta?: number[];
   pelimuoto?: string;

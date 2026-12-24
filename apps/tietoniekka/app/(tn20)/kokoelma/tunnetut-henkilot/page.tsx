@@ -18,6 +18,7 @@ import { SPRINTTI_NAUHA, TAHDET, TEEMAVISAT } from "@/lib/tahdet/sisalto";
 import TahdetKehys from "@/components/tn20/tahdet/TahdetKehys";
 import MiniPelit from "@/components/tn20/tahdet/MiniPelit";
 import { KukaOlenKortti, Lahikuvassa, SynttariNostot, TahtiHaku } from "@/components/tn20/tahdet/KotiOsat";
+import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 
 export const revalidate = 300; // synttärit ja päivän arvoitus päivittyvät; sama ISR kuin ennen
 
@@ -50,6 +51,9 @@ function Nauha({ d, kuvat, eka }: { d: TahdetData; kuvat: Array<{ slug: string; 
   );
 }
 
+/** Pelin lähde mittaukseen. Ei main-elementissä: pelin omat napit (TahdetKehys) eivät saa ylikirjoittaa lähdettä. */
+const lahde = (lohko: "pelikortti" | "osio" | "upotus" | "loppu") => `kokoelma:tunnetut-henkilot:${lohko}`;
+
 export default async function TahdetJaLegendat() {
   const d = await haeTahdet();
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
@@ -57,7 +61,7 @@ export default async function TahdetJaLegendat() {
   const kasvoja = TAHDET.filter((t) => d.tahdet[t.slug]?.kuva).length;
 
   return (
-    <main className="tl" data-tn-entry="kokoelma">
+    <main className={`tl ${runkoCond.variable}`}>
       <KokoelmaLd avain="tunnetut-henkilot" nimi="Tähdet ja legendat" polku="/kokoelma/tunnetut-henkilot" />
       <div className="tl-in">
         <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: "Tähdet ja legendat" }]} />
@@ -72,7 +76,7 @@ export default async function TahdetJaLegendat() {
           <KukaOlenKortti />
 
           {/* 3. Kuka kuvassa? */}
-          <a className="tl-sprint" href="#peli-kuka-kuvassa">
+          <a className="tl-sprint" href="#peli-kuka-kuvassa" data-tn-entry={lahde("pelikortti")}>
             <Nauha d={d} kuvat={SPRINTTI_NAUHA} eka />
             <span className="tl-copy">
               <small>⚡ Nopeuspeli</small>
@@ -84,7 +88,7 @@ export default async function TahdetJaLegendat() {
 
           {/* 4. Tähtivisat */}
           <h2 className="tl-section">Tähtivisat</h2>
-          <div className="tl-tiles">
+          <div className="tl-tiles" data-tn-entry={lahde("osio")}>
             {TEEMAVISAT.map((t) => (
               <a key={t.slug} id={t.slug} className="tl-tile" href={`#peli-teema-${t.slug}`} style={{ "--rim": t.vari, "--wash": t.tausta } as CSSProperties}>
                 <Nauha d={d} kuvat={t.kuvat} />
@@ -100,23 +104,23 @@ export default async function TahdetJaLegendat() {
               </a>
             ))}
           </div>
-          <a className="tl-long" href="#peli-kaikki-kasvot">
+          <a className="tl-long" href="#peli-kaikki-kasvot" data-tn-entry={lahde("osio")}>
             Kaikki {kasvoja} kasvoa ilman kelloa <span>Pelaa →</span>
           </a>
 
           {/* 5. Lähipäivien synttärit */}
-          <SynttariNostot lista={d.synttarit} kalenteriHref={d.kalenteriHref} />
+          <div data-tn-entry={lahde("osio")}><SynttariNostot lista={d.synttarit} kalenteriHref={d.kalenteriHref} /></div>
 
           {/* 6. Pelaa tähdillä */}
           <h2 className="tl-section">Pelaa tähdillä</h2>
-          <MiniPelit />
+          <div data-tn-entry={lahde("upotus")}><MiniPelit /></div>
 
           {/* 7. Tähdet lähikuvassa */}
           <h2 className="tl-section">Tähdet lähikuvassa</h2>
-          <Lahikuvassa lista={d.lahikuva} />
+          <div data-tn-entry={lahde("osio")}><Lahikuvassa lista={d.lahikuva} /></div>
 
           {/* 8. Selaa henkilöitä — vanhat ryhmäankkurit (#osiot, #osio-henkilot-<ryhmä>) säilyvät */}
-          <section className="tl-selaa" aria-labelledby="tl-selaa-h">
+          <section className="tl-selaa" aria-labelledby="tl-selaa-h" data-tn-entry={lahde("loppu")}>
             <h2 id="tl-selaa-h" className="tl-section">Selaa henkilöitä</h2>
             <nav id="osiot" className="tl-chipit" aria-label="Ryhmät">
               {d.ryhmat.map((g) => (

@@ -5,6 +5,7 @@
 // Kaksi totta, yksi tarua käyttää olemassa olevaa arvoa kaksi_totta.
 import { kirjaaPelimuotoPeli, type PelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaValmis } from "@/lib/pelimittaus";
+import { seurantaKentat } from "@/lib/seuranta";
 
 export type TahtiPeli = "kuka_olen" | "kuka_kuvassa" | "tahtivisa" | "kumpi_syntyi" | "kaksi_totta";
 
@@ -14,7 +15,7 @@ export function kirjaaTahtipeli(r: { peli: TahtiPeli; avain: string; oikein: num
   if (!tuotannossa()) {
     if (process.env.NODE_ENV !== "production") console.debug("[tahdet] kirjaus ohitettu (esikatselu)", r);
     // Yhtenäinen mittaus kirjataan esikatselussakin (testi = true), jotta mittauksen voi tarkistaa ennen julkaisua.
-    kirjaaValmis(r.peli, `tahdet:${r.avain}`, { oikein: r.oikein, yhteensa: r.yhteensa });
+    kirjaaValmis(r.peli, `tahdet:${r.avain}`, { oikein: r.oikein, yhteensa: r.yhteensa, ...seurantaKentat() });
     return;
   }
   void kirjaaPelimuotoPeli({

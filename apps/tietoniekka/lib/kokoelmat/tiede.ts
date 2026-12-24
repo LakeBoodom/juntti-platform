@@ -16,6 +16,7 @@ export const TIEDE: Kokoelma = {
   accent: kokoelmaKortti("tiede")!.mastery.color,
   hero: { image: TIEDE_HERO.img, focalX: 0.22, focalY: 0.5, alt: "Kollaasi tieteestä: avaruus, aivot ja keksinnöt" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Aihepiirit",
   sections: [
     { slug: "elama-ja-ihminen", eyebrow: "Biologia", title: "Elämä ja ihminen", featured: "kehosi-katketyt-kummallisuudet" },

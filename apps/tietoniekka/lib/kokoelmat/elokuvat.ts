@@ -16,6 +16,7 @@ export const ELOKUVAT: Kokoelma = {
   accent: kokoelmaKortti("elokuvat")!.mastery.color,
   hero: { image: ELOKUVAT_HERO, focalX: 0.56, focalY: 0.32, alt: "Elokuvateatterin valkokangas ja punaiset istuimet" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Aihepiirit",
   sections: [
     { slug: "hollywood", eyebrow: "Blockbusterit", title: "Hollywoodin hitit ja suuret elokuvasarjat", chip: "Hollywood", featured: "the-odyssey-nolan-2026" },

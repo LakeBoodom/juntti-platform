@@ -16,6 +16,7 @@ export const MATKAKOHTEET: Kokoelma = {
   accent: kokoelmaKortti("matkakohteet")!.mastery.color,
   hero: { image: MAANTIETO_HERO, focalX: 0.47, focalY: 0.3, alt: "Vuorenhuippu vuonojen keskellä" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Osiot",
   sections: [
     { slug: "maapallon-ennatykset", eyebrow: "Ääripäät", title: "Maapallon ennätykset", chip: "Ennätykset", featured: "maailman-syrjaisimmat-paikat" },

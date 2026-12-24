@@ -17,6 +17,7 @@ export const URHEILU: Kokoelma = {
   accent: kokoelmaKortti("urheilu")!.mastery.color,
   hero: { image: UL_HERO.img, focalX: 0.62, focalY: 0.28, alt: "Marcus Grönholm haastattelussa rallin MM-osakilpailussa" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Lajit",
   sections: [
     // 3.11.2026 (Heikki): ajankohtaisimmat lajit ensin, palloilu lajeittain. 14.11.2026: osioiden sisäinen järjestys

@@ -58,7 +58,7 @@ export default async function KuvavisatLanding() {
     <PeliKehys iho="tumma">
       <KokoelmaLd avain={KUVAVISAT.slug} nimi={KUVAVISAT.nimi} polku="/kokoelma/kuvavisat" />
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: KUVAVISAT.nimi }]} />
-      <main data-tn-entry="kokoelma">
+      <main data-tn-entry="kokoelma:kuvavisat:osio">
         <div className="hub">
           <HubHero
             kuva={{

@@ -89,7 +89,7 @@ export type Kokoelma = {
   korttiIlmanKuvaa?: boolean;
   /** Kortin metarivi (vuosi, maa, aihe). Kysymysmäärä lisätään automaattisesti vain, jos ≠ 10. */
   metarivi?: (v: { genre: string | null; subcollection: string | null; category: string | null }) => string;
-  /** Euroviisut (Heikki 8.12.2026): heron Pelaa-nappi pois. */
+  /** Heron Pelaa-nappi pois (Juhlat). */
   heroCtaPois?: boolean;
   /** Pelit (V6) nostetaan osioiden väliin tämän monennen osion jälkeen (1 = ensimmäisen jälkeen), kaikki pelit näkyvissä
    *  isommalla otsikolla. Oletus: sivun lopussa ennen V7:ää. */
@@ -98,6 +98,9 @@ export type Kokoelma = {
   pelitOtsikko?: string;
   /** Osiot, joissa on alle `min` visaa, yhdistetään viimeiseksi osioksi (Nostalgia 9.12.2026: "Lisää muistoja"). */
   pienetOsiotYhteen?: { min: number; slug: string; title: string };
+  /** Heron alla päivän visan 1. kysymys vastattavana ja enintään kolme pelikorttia heti ensimmäisen osion jälkeen
+   *  (Heikki 24.12.2026). Loput pelit sivun lopussa. */
+  pelaaHeti?: boolean;
   /** Tunnusosa (V4) osioiden ja pelien jälkeen eikä ennen osioita. */
   tunnusosaLopussa?: boolean;
 };

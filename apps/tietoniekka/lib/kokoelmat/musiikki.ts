@@ -19,6 +19,7 @@ export const MUSIIKKI: Kokoelma = {
   /* Fokus Lauran ja Mikon kasvoissa (oikea kolmannes) — älä keskitä (CD 19.8.2026). */
   hero: { image: MUSIIKKI_HERO, focalX: 0.7, focalY: 0.4, alt: "Laura ja Mikko festareilla" },
   cta: "suosituin",
+  pelaaHeti: true,
   osiotNimi: "Lajityypit",
   sections: [
     { slug: "suomirap", eyebrow: "Kotimaa", title: "Suomirap", featured: "jvg-visa-haista-ikuiseen-vappuun" },

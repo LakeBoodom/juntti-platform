@@ -1,7 +1,7 @@
 "use client";
 // LUONTO 2.0 — selaimen yhteiset apurit: yksi ääni kerrallaan, kirjaus, keskeneräisen pelin muisti ja pisteytys.
 import { getSupabase } from "@/lib/supabase";
-import { lisaaPelirivi } from "@/lib/seuranta";
+import { lisaaPelirivi, seurantaKentat } from "@/lib/seuranta";
 import { kirjaaAloitus, kirjaaValmis } from "@/lib/pelimittaus";
 
 /* ─── Ääni: vain yksi soi kerrallaan, ja vain käyttäjän käynnistämänä (ALOITA §3) ─────────────────────────────── */
@@ -37,7 +37,7 @@ export function kuunteleSoitinta(f: (src: string | null) => void) {
    selaimen muistiin (window.__luontoKirjaus ja sessionStorage ln2-kirjaus), jotta testit voivat tarkistaa
    ensimmäisen vastauksen kertakirjauksen. */
 
-export type Kirjaus = { tapahtuma: "aloitus" | "valmis"; pelimuoto: string; kohde: string; oikein?: number; yhteensa?: number; pisteet?: number; t: number };
+export type Kirjaus = { tapahtuma: "aloitus" | "valmis"; pelimuoto: string; kohde: string; oikein?: number; yhteensa?: number; pisteet?: number; /** Lähde (data-tn-entry), esikatselun tarkistusta varten. */ entry?: string | null; t: number };
 
 export const tuotannossa = () => process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
 
@@ -66,11 +66,18 @@ function istunto(): string {
   }
 }
 
-export function kirjaa(k: Omit<Kirjaus, "t"> & { quizId?: string }) {
+export function kirjaa(k: Omit<Kirjaus, "t" | "entry"> & { quizId?: string }) {
   const rivi: Kirjaus = { tapahtuma: k.tapahtuma, pelimuoto: k.pelimuoto, kohde: k.kohde, oikein: k.oikein, yhteensa: k.yhteensa, pisteet: k.pisteet, t: Date.now() };
-  if (!tuotannossa()) return muistiin(rivi);
+  if (!tuotannossa()) {
+    try {
+      rivi.entry = sessionStorage.getItem("tn_last_entry");
+    } catch {
+      /* yksityinen selaus */
+    }
+    return muistiin(rivi);
+  }
   if (k.tapahtuma === "aloitus") return kirjaaAloitus(k.pelimuoto, k.quizId ?? k.kohde, { rinnakkain: true });
-  if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa });
+  if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa, ...seurantaKentat() });
   if (k.quizId && k.yhteensa) {
     const sb = getSupabase();
     if (!sb) return;

@@ -201,6 +201,8 @@
 /* S2: katkaisu — mobiili B + 6, desktop B + 8. Piilotetut ovat HTML:ssä. */
 @media (max-width: 1023px) { .tn20 .rk-osio:not([data-auki]) .rk-yli-m { display: none; } }
 @media (min-width: 1024px) { .tn20 .rk-osio:not([data-auki]) .rk-yli-d { display: none; } }
+/* Pelit heti ensimmäisen osion jälkeen (Heikki 24.12.2026): osiosta näkyy puhelimessa 2 × 2 korttia. */
+@media (max-width: 599px) { .tn20 .rk-osio:not([data-auki]) .rk-yli-p { display: none; } }
 .tn20 .rk-osio-ala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 .tn20 .rk-nayta {
   display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px;
@@ -210,6 +212,7 @@
 .tn20 .rk-nayta:hover { border-color: #8e8676; }
 @media (max-width: 1023px) { .tn20 .rk-nayta[data-m] { display: inline-flex; } }
 @media (min-width: 1024px) { .tn20 .rk-nayta[data-d] { display: inline-flex; } }
+@media (max-width: 599px) { .tn20 .rk-nayta[data-p] { display: inline-flex; } }
 .tn20 .rk-paluu { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--rk-soft) !important; }
 
 /* Pelattu-merkki (METAPELI-lipun takana): näkyy vain, kun runko on data-metapeli-tilassa. */
@@ -223,6 +226,7 @@
 
 /* ── V6 Pelit ─────────────────────────────────────────────────────────── */
 .tn20 .rk-pelit { padding-top: calc(var(--rk-vali) + 24px); scroll-margin-top: 40px; }
+.tn20 .rk-pelit--ylos { padding-top: var(--rk-vali); }
 .tn20 .rk-kaikki-pelit { display: none; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--rk-soft) !important; }
 .tn20 .rk-pelit-rivi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 @media (max-width: 767px) {
