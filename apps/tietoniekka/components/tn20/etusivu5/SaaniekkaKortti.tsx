@@ -1,46 +1,69 @@
-// SÄÄNIEKKA etusivulla (CD B1 ja B3, Heikki 14.12.2026): Päivän pelit -osion kortti Synttärien paikalla ja pelikortin
-// kuvitus. Kohdistin ja pisteet ovat koristetta kiinteissä paikoissa.
+// SÄÄNIEKAN BANNERI (Heikki 23.12.2026): uusimman kierroksen aito lukema ja kysymys "Missä?". Kartalla saman tehtävän muita
+// asemia; vastauksen lukema on kulmakyltissä sumennetun täytetekstin kanssa, ei kartalla. Vastaus ei ole propseissa.
+// Muoto paikan leveydestä (components/tn20/promot/promot.css); muoto="tiivis" = etusivun sivupalsta tietokoneella.
+import type { BanneriPaikka, Uutinen } from "@/lib/saaniekka/saa";
+import { banneriKartta, KEHYKSET, LAPPU_H } from "@/lib/saaniekka/bannerikartta";
 import SaaTila from "./SaaTila";
+import "@/components/tn20/promot/promot.css";
 
 /* eslint-disable @next/next/no-img-element */
 const PISTEET = [[170.9, 101.9], [188.7, 266.4], [210.8, 35.2], [213.3, 99.5], [228.7, 69.9], [242.9, 111.1]];
 
-/** Suomi yötaivaalla: siluetti ja sen päällä asemapisteet samassa koordinaatistossa (viewBox 96 18 200 402). */
-export function SaaSuomi({ kohdistin = false }: { kohdistin?: boolean }) {
+/** Suomi yötaivaalla (pelikortin kuvitus, PeliKuvitus.tsx): siluetti ja asemapisteet samassa koordinaatistossa. */
+export function SaaSuomi() {
   return (
     <span className="tn-es-saa-suomi" aria-hidden="true">
       <img src="/20/saaniekka/suomi.webp" alt="" width={448} height={900} loading="lazy" />
       <svg viewBox="96 18 200 402">
         {PISTEET.map(([x, y]) => <circle key={x} cx={x} cy={y} r="5.5" fill="#8CCBFF" stroke="#10263A" strokeWidth="2.5" />)}
-        {kohdistin && (
-          <>
-            <circle cx="242.9" cy="111.1" r="26" fill="none" stroke="#8CCBFF" strokeWidth="2" strokeDasharray="5 5" />
-            <circle cx="272.9" cy="81.1" r="17" fill="#8CCBFF" stroke="#10263A" strokeWidth="3" />
-            <text x="272.9" y="89.1" textAnchor="middle" fontWeight="900" fontSize="23" fill="#10263A">?</text>
-          </>
-        )}
       </svg>
     </span>
   );
 }
 
-export type SaaKorttiData = { href: string; tunnus: string; slotti: "aamu" | "ilta"; uutinen: { alku: string; lukema: string } | null };
-
-/** Banneri on pieni sääuutinen: kierroksen puhuttelevin lukema ja kysymys "Missä?" (Heikki 14.12.2026, lib/saaniekka/saa.ts bannerinUutinen). */
-export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen }: SaaKorttiData) {
-  const kierros = `${slotti === "aamu" ? "Aamu" : "Ilta"}kierros`;
+function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
+  const k = KEHYKSET[koko], s = banneriKartta(paikat, k);
+  const { z, tx, ty } = s ?? { z: 0.68, tx: 90, ty: 4 };
   return (
-    <a className="tn-es-synt tn-es-saa" href={href} data-tn-entry="etusivu:saaniekka">
-      <span className="tn-es-synt-kuva"><SaaSuomi kohdistin /></span>
-      <span className="tn-es-synt-teksti">
-        <span className="tn-es-synt-yla">
-          <span className="tn-es-kicker"><SaaTila tunnus={tunnus} kierros={kierros} osa="kicker" /></span>
-          <span className="tn-es-saa-h">
-            {uutinen ? <>{uutinen.alku} <b>{uutinen.lukema.replace(/ /g, "\u00a0")}</b>. Missä?</> : "Missä päin Suomea oli kylmintä?"}
+    <svg className="tn-pb-kartta" data-koko={koko} viewBox={`0 0 ${k.w} ${k.h}`} role={s ? "img" : undefined} aria-hidden={s ? undefined : true}
+      aria-label={s ? `Kartalla ${s.laput.map((p) => `${p.nimi} ${p.lukema}`).join(", ")}` : undefined}>
+      <image href="/20/saaniekka/suomi.webp" x={96 * z + tx} y={18 * z + ty} width={200 * z} height={402 * z} preserveAspectRatio="none" />
+      {s?.laput.map((p) => (
+        <g key={p.nimi}>
+          <circle cx={p.X} cy={p.Y} r="6" fill="#8CCBFF" stroke="#10273C" strokeWidth="2.5" />
+          <rect x={p.lx} y={p.ly} width={p.lw} height={LAPPU_H} rx="8" fill="#fff" stroke="#10273C" />
+          <text x={p.X} y={p.ly + 17.5}>{p.nimi}</text>
+          <text x={p.X} y={p.ly + 34.5}>{p.lukema}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
+export type SaaKorttiData = { href: string; tunnus: string; slotti: "aamu" | "ilta"; uutinen: Uutinen | null; paikat: BanneriPaikka[] };
+
+export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat, entry, muoto }: SaaKorttiData & { entry: string; muoto?: "tiivis" }) {
+  return (
+    <div className="tn-pb-paikka" data-muoto={muoto}>
+      <div className="tn-pb tn-pb--saa">
+        <div className="tn-pb-kuva">
+          <Kartta paikat={paikat} koko="iso" />
+          {muoto === "tiivis" && <Kartta paikat={paikat} koko="tiivis" />}
+          <span className="tn-pb-kyltti tn-pb-kyltti--salattu">
+            {uutinen && <span className="tn-pb-luku">{sidottu(uutinen.lukema)}</span>}
+            <span className="tn-pb-sumu" aria-hidden="true">Paikkakunta</span>
+            <span className="tn-pb-kys" aria-hidden="true">?</span>
+            <span className="tn-pb-vh">Paikka selviää pelaamalla.</span>
           </span>
-        </span>
-        <span className="tn-es-nappi tn-es-synt-nappi"><SaaTila tunnus={tunnus} kierros={kierros} osa="nappi" /></span>
-      </span>
-    </a>
+        </div>
+        <div className="tn-pb-teksti">
+          <span className="tn-pb-nimi"><SaaTila tunnus={tunnus} slotti={slotti} osa="nimi" /></span>
+          <h3 className="tn-pb-ots">{uutinen ? <>{uutinen.alku} <em>{sidottu(uutinen.lukema)}</em>. Missä?</> : "Missä päin Suomea oli kylmintä?"}</h3>
+          <p className="tn-pb-selite"><b>Aito säädata Ilmatieteen laitokselta</b>{uutinen && <span className="tn-pb-pitka">, mitattu {sidottu(uutinen.aika)}.</span>}</p>
+          <a className="tn-pb-cta" href={href} data-tn-entry={entry}><SaaTila tunnus={tunnus} slotti={slotti} osa="nappi" /></a>
+        </div>
+      </div>
+    </div>
   );
 }

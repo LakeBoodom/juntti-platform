@@ -227,3 +227,18 @@ export function kkTuloslause(pisteet: number): string {
   if (pisteet <= 0) return "Tämä jäi minulta ratkaisematta. Tunnistatko paikan?";
   return `Sain ${String(pisteet).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} pistettä. Pystytkö parempaan?`;
 }
+
+/* ── Banneri (Heikki 23.12.2026) ────────────────────────────────────────────────────────────────────────── */
+/** Virallisten kelikameroiden määrä, "yli 750": liikennetilanne.fintraffic.fi/kelikamerat (luettu 23.12.2026). */
+export const KK_KAMEROITA = 750;
+export type KkKylttikohde = { kohde: string; vastaus_kunta: string; hyvaksytyt: string[] };
+/** Bannerin kaksi muuta kylttiä: aktiivisten kohteiden kuntia, ei koskaan oikea kunta eikä sen hyväksytty nimi. Sama pari
+ *  koko kierroksen ajan (siemen = kierroksen päivä). null = kahta nimeä ei löydy. */
+export function kylttipaikat(kohteet: KkKylttikohde[], oikea: KkKylttikohde, siemen: string): [string, string] | null {
+  const kielletyt = new Set([oikea.vastaus_kunta, ...oikea.hyvaksytyt].map(taita));
+  const nimet = [...new Set(kohteet.filter((k) => ![k.vastaus_kunta, ...k.hyvaksytyt].some((n) => kielletyt.has(taita(n)))).map((k) => k.vastaus_kunta))]
+    .filter((n) => n.length <= 12);
+  const arvo = (n: string) => { let h = 2166136261; for (const c of `${siemen}|${n}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822519) >>> 0; };
+  const [a, b] = nimet.sort((x, y) => arvo(x) - arvo(y) || x.localeCompare(y, "fi"));
+  return a && b ? [a, b] : null;
+}

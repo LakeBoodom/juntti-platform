@@ -1,37 +1,36 @@
-// Etusivu — Päivän pelit, kolmas paikka Kelikameralle tiistaisin ja torstaisin (viikkokierto lib/paivanPaikka.ts, Heikki 14.12.2026).
-// Nostossa päivän oikea kamerakuva (Heikki: "aidosti se kuva siinä" koukuttaa), joten kortti vaihtuu päivittäin ilman
-// kuvatuotantoa kuten Mikä maa? -vihje. Ilme CD:n "Kelikamera – Bannerit ja jakokuvat" -ehdotuksesta: tumma pohja ja
-// tekstittömät teipit kuvan kulmissa (Heikki hyväksyi: teipit ilman tekstiä, ei punaista pistettä, ei "Kuvattu tänään"
-// -merkintää, koska päivän kuva on otettu edellisenä päivänä klo 12.30). Nappi ääriviivana kuten Mikä maa? ja
-// Synttärit — lime on Päivän visan. CSS: app/(tn20)/etusivu-v5.css, luokat .tn-es-kkn-*.
+// KELIKAMERAN BANNERI (Heikki 23.12.2026): pelattavana olevan kierroksen aito kamerakuva ja kolme kylttiä: kaksi muuta kuntaa
+// ja sumennettu täyteteksti, joka on aina sama. Oikea paikka ei ole propseissa. Muoto paikan leveydestä (promot.css);
+// muoto="tiivis" = etusivun sivupalsta tietokoneella. Kuvan lähde on kuvan alla, ei kuvan päällä: tienviitat ovat vihjeitä.
 import type { KkNosto } from "@/lib/kelikamera/data";
-import { KK_NIMI } from "@/lib/kelikamera/kelikamera";
+import { KK_KAMEROITA, KK_NIMI } from "@/lib/kelikamera/kelikamera";
+import "@/components/tn20/promot/promot.css";
 
-export default function KelikameraNosto({ href, src, srcSet }: KkNosto) {
+export default function KelikameraNosto({ href, src, srcSet, muutPaikat, entry, muoto, paivanPeli }: KkNosto & { entry: string; muoto?: "tiivis"; paivanPeli?: boolean }) {
   return (
-    <div className="tn-es-kkn-paikka">
-      <a className="tn-es-kkn" href={href} data-paivan-peli="slotti" data-tn-entry="etusivu:kelikamera">
-        <span className="tn-es-kkn-kuva">
+    <div className="tn-pb-paikka" data-muoto={muoto}>
+      <div className="tn-pb tn-pb--keli" data-paivan-peli={paivanPeli ? "slotti" : undefined}>
+        <div className="tn-pb-kuva">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={src}
-            srcSet={srcSet}
-            sizes="(min-width: 1100px) 520px, (min-width: 768px) 92vw, 100vw"
-            width={1280}
-            height={673}
-            alt=""
-            loading="lazy"
-            decoding="async"
-          />
-          <i className="tn-es-kkn-teippi" data-p="v" aria-hidden="true" />
-          <i className="tn-es-kkn-teippi" data-p="o" aria-hidden="true" />
-        </span>
-        <span className="tn-es-kkn-teksti">
-          <span className="tn-es-kkn-nimi">{KK_NIMI}</span>
-          <span className="tn-es-kkn-kysymys">Missä päin Suomea ollaan?</span>
-          <span className="tn-es-nappi tn-es-kkn-nappi">Pelaa {KK_NIMI}</span>
-        </span>
-      </a>
+          <img src={src} srcSet={srcSet} sizes="(min-width: 1100px) 520px, (min-width: 768px) 60vw, 100vw" width={1280} height={673} alt="Kelikameran kuva Suomesta" loading="lazy" decoding="async" />
+          <div className="tn-pb-kyltit">
+            {muutPaikat && <span className="tn-pb-kyltti">{muutPaikat[0]}</span>}
+            <span className="tn-pb-kyltti tn-pb-kyltti--salattu">
+              <span className="tn-pb-sumu" aria-hidden="true">Paikkala</span>
+              <span className="tn-pb-kys" aria-hidden="true">?</span>
+              <span className="tn-pb-vh">Paikka selviää pelaamalla.</span>
+            </span>
+            {muutPaikat && <span className="tn-pb-kyltti">{muutPaikat[1]}</span>}
+          </div>
+          <span className="tn-pb-lahde">Kuva: Fintraffic, CC BY 4.0</span>
+        </div>
+        <div className="tn-pb-teksti">
+          <span className="tn-pb-nimi">{KK_NIMI}</span>
+          <h3 className="tn-pb-ots">Tunnistatko, missä ollaan?</h3>
+          <p className="tn-pb-selite tn-pb-pitka">Suomessa on <b>yli {KK_KAMEROITA} virallista kelikameraa</b>. Yksi niistä otti tämän kuvan.</p>
+          {muoto === "tiivis" && <p className="tn-pb-selite tn-pb-lyhyt">Yksi Suomen yli {KK_KAMEROITA} kelikamerasta</p>}
+          <a className="tn-pb-cta" href={href} data-tn-entry={entry}>Tunnista paikka</a>
+        </div>
+      </div>
     </div>
   );
 }

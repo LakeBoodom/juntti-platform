@@ -1,0 +1,118 @@
+/* PELIBANNERIT (Aikamatka, Kelikamera, Sääniekka; Heikki 23.12.2026). Muoto paikan leveydestä (container pb):
+   kapea < 660 px kuva ylhäällä, leveä ≥ 660 px kuva vasemmalla. data-muoto="tiivis" on etusivun Päivän pelit -sivupalsta,
+   jonka palstat syntyvät 1100 px:n näytöstä; siksi vain tiivis käyttää näytön leveyttä.
+   KORTTISÄÄNTÖ: pisin otsikkosana "TUNNISTATKO," 12 merkkiä (Archivo 800, wdth 80) ≤ 0,62 em. */
+.tn20 .tn-pb-paikka { container: pb / inline-size; width: 100%; min-width: 0; }
+.tn20 .tn-pb {
+  --v: #e8a320; --ink: #f4efe4; --dim: #cbc2b1;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; height: 100%; border-radius: 20px;
+  overflow: clip; background: #131109; border: 1px solid #332b1a; color: var(--ink); text-align: left;
+}
+.tn20 .tn-pb *, .tn20 .tn-pb *::before, .tn20 .tn-pb *::after { box-sizing: border-box; }
+.tn20 .tn-pb--keli { --v: #f2b544; }
+.tn20 .tn-pb--saa { --v: #8ccbff; background: #101a26; border-color: #24405c; }
+.tn20 .tn-pb-kuva { position: relative; overflow: clip; min-width: 0; }
+.tn20 .tn-pb-kuva > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .tn-pb--aika .tn-pb-kuva { height: clamp(190px, 60cqi, 320px); }
+.tn20 .tn-pb--aika .tn-pb-kuva > img { object-position: 50% 22%; }
+/* Kelikameran kuva rajaamatta (1280 × 673), jotta tienviitat eivät leikkaudu; lähde omalla rivillään kuvan alla. */
+.tn20 .tn-pb--keli .tn-pb-kuva { display: flex; flex-direction: column; }
+.tn20 .tn-pb--keli .tn-pb-kuva > img { flex: 1 1 auto; min-height: 0; height: auto; aspect-ratio: 1280 / 673; object-position: 12% 100%; }
+.tn20 .tn-pb-lahde { flex: none; padding: 5px 16px 0; font-size: 12px; line-height: 1.3; color: var(--dim); }
+.tn20 .tn-pb--saa .tn-pb-kuva { height: clamp(238px, 82cqi, 340px); background: #152a40; }
+.tn20 .tn-pb-kartta { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tn20 .tn-pb-kartta[data-koko="tiivis"] { display: none; }
+.tn20 .tn-pb-kartta text { font: 700 15.5px "Barlow", sans-serif; text-anchor: middle; fill: #142231; }
+
+.tn20 .tn-pb-teksti { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; min-width: 0; }
+.tn20 .tn-pb-nimi { font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--v); }
+.tn20 .tn-pb-ots {
+  margin: 0; font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 800; font-variation-settings: "wdth" 80; font-size: min(32px, 9.6cqi);
+  line-height: 1.03; letter-spacing: 0; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; color: var(--ink);
+}
+/* Lukema omalla kirjainkoollaan: "18,3 m/s" ja "37 cm" eivät muutu isoiksi. */
+.tn20 .tn-pb-ots em { font-style: normal; color: var(--v); white-space: nowrap; text-transform: none; }
+.tn20 .tn-pb-selite { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; color: var(--dim); text-wrap: pretty; }
+.tn20 .tn-pb-selite b { font-weight: 700; color: var(--ink); }
+.tn20 .tn-pb-lyhyt { display: none; }
+.tn20 .tn-pb a.tn-pb-cta {
+  display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 27px; background: var(--v); color: #131109;
+  border: 2px solid var(--v); font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 800; font-variation-settings: "wdth" 85; font-size: 18px; line-height: 1.1;
+  text-transform: uppercase; text-decoration: none; text-align: center; transition: filter var(--dur-fast, 120ms) var(--ease-standard, ease);
+}
+@media (hover: hover) { .tn20 .tn-pb:has(.tn-pb-cta:hover) .tn-pb-cta { filter: brightness(1.1); } }
+/* Kelikamera ja Sääniekka: koko banneri vie peliin yhdellä linkillä. */
+.tn20 :is(.tn-pb--keli, .tn-pb--saa) .tn-pb-cta::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.tn20 .tn-pb :is(a, button, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.tn20 .tn-pb-kyltit { position: absolute; inset: 12px 8px auto; display: flex; justify-content: center; align-items: center; gap: min(7px, 1.8cqi); }
+.tn20 .tn-pb-kyltti {
+  display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 min(10px, 2.6cqi); border-radius: 9px; background: #fff; color: #142231;
+  font-weight: 700; font-size: min(15px, 4.2cqi); white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+.tn20 .tn-pb-kyltti--salattu { height: 42px; background: var(--v); font-size: min(17px, 4.8cqi); }
+.tn20 .tn-pb-sumu { filter: blur(3.6px); user-select: none; }
+.tn20 .tn-pb-kys { font: 800 22px/1 "Archivo Variable", "Archivo", sans-serif; }
+.tn20 .tn-pb-vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tn20 .tn-pb--saa .tn-pb-kyltti--salattu {
+  position: absolute; left: 12px; bottom: 14px; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 8px; height: auto; padding: 9px 13px;
+}
+.tn20 .tn-pb-luku { grid-column: 1 / 3; font: 800 min(26px, 7.3cqi)/1.05 "Archivo Variable", "Archivo", sans-serif; }
+
+/* Aikamatkan vuosivalitsin */
+.tn20 .tn-pb-vuosi {
+  --t: min(62px, calc((100cqi - 162px) / 4)); --th: 62px; --row: calc(var(--th) * .72); --fs: min(42px, calc(var(--t) * .9));
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.tn20 .tn-pb-vuosi .am-bnr-rulla { flex: 1; gap: 6px; }
+.tn20 .tn-pb-vuosi .am-bnr-nuoli { display: none; }
+.tn20 .tn-pb-vuosi button {
+  flex: none; width: 46px; height: 62px; padding: 0; border-radius: 11px; border: 2px solid #5a4a22; background: none; color: var(--v);
+  font: 700 26px/1 "Barlow", sans-serif; cursor: pointer; touch-action: manipulation;
+}
+.tn20 .tn-pb-vuosi button:disabled { opacity: .4; cursor: default; }
+/* Oma ura ja nuppi: Safarin oletusura katoaa tummaan pohjaan. Kosketusala 44 px. */
+.tn20 .tn-pb input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; touch-action: pan-y; cursor: pointer; }
+.tn20 .tn-pb input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #7a6530; }
+.tn20 .tn-pb input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #7a6530; }
+.tn20 .tn-pb input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--v); }
+.tn20 .tn-pb input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--v); }
+.tn20 .tn-pb-ajalta { display: flex; align-items: center; gap: 12px; min-height: 58px; font-weight: 600; font-size: 16px; line-height: 1.3; }
+.tn20 .tn-pb-ajalta img { flex: none; width: 92px; height: 58px; object-fit: cover; border-radius: 9px; }
+
+@container pb (min-width: 660px) {
+  .tn20 .tn-pb { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: 400px; }
+  .tn20 .tn-pb .tn-pb-kuva { height: 100%; }
+  .tn20 .tn-pb--aika .tn-pb-kuva > img { position: absolute; inset: 0; }
+  .tn20 .tn-pb--keli .tn-pb-kuva > img { flex: 1 1 0; aspect-ratio: auto; }
+  .tn20 .tn-pb-lahde { padding: 6px 16px 8px; }
+  .tn20 .tn-pb-teksti { justify-content: center; gap: 14px; padding: 28px; }
+  .tn20 .tn-pb-ots { font-size: min(42px, 5.1cqi); }
+  .tn20 .tn-pb-selite { font-size: 18px; }
+  .tn20 .tn-pb a.tn-pb-cta { align-self: flex-start; }
+  .tn20 .tn-pb-kyltit { inset: 18px 14px auto; }
+  .tn20 .tn-pb--saa .tn-pb-kyltti--salattu { left: 20px; bottom: 24px; }
+  .tn20 .tn-pb-vuosi { --t: min(64px, calc((47cqi - 190px) / 4)); --th: 72px; --fs: min(48px, calc(var(--t) * .9)); justify-content: flex-start; }
+  .tn20 .tn-pb-vuosi .am-bnr-rulla { flex: none; }
+  .tn20 .tn-pb-vuosi button { height: 72px; }
+}
+
+/* Tiivis: Päivän pelit -osion sivupalsta tietokoneella (≈ 400–435 px). */
+@media (min-width: 1100px) {
+  .tn20 [data-muoto="tiivis"] .tn-pb { min-height: 0; grid-template-rows: minmax(172px, 1fr) auto; border-radius: 22px; }
+  .tn20 [data-muoto="tiivis"] .tn-pb .tn-pb-kuva { height: auto; }
+  /* Kuva ei saa kasvattaa korttia: absoluuttinen, lähderivin (22 px) yläpuolella. */
+  .tn20 [data-muoto="tiivis"] .tn-pb--keli .tn-pb-kuva { justify-content: flex-end; }
+  .tn20 [data-muoto="tiivis"] .tn-pb--keli .tn-pb-kuva > img { position: absolute; inset: 0 0 22px; height: calc(100% - 22px); aspect-ratio: auto; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-kartta[data-koko="tiivis"] { display: block; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-kartta[data-koko="iso"] { display: none; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-teksti { gap: 7px; padding: 14px 16px 16px; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-ots { font-size: 25px; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-selite { font-size: 15px; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-selite b { font-weight: 600; color: inherit; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-pitka { display: none; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-lyhyt { display: block; }
+  .tn20 [data-muoto="tiivis"] .tn-pb a.tn-pb-cta { align-self: flex-start; min-height: 46px; margin-top: 4px; background: none; color: var(--ink); font-size: 16px; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-kyltit { inset: 10px 10px auto; }
+  .tn20 [data-muoto="tiivis"] .tn-pb-kyltti--salattu { left: 12px; bottom: 12px; }
+}

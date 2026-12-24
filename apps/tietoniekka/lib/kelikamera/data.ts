@@ -5,7 +5,7 @@
 import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import aineisto from "./kunnat.json";
-import { arkistonAlku, KK_ARKISTO, KK_SIVU, type KkArkistoPaiva, type KkKierros, type KkPaikka } from "./kelikamera";
+import { arkistonAlku, KK_ARKISTO, KK_SIVU, kylttipaikat, type KkArkistoPaiva, type KkKierros, type KkKylttikohde, type KkPaikka } from "./kelikamera";
 
 type KuntaRivi = { k: string; n: string; m: string; lat: number; lon: number };
 const KUNNAT = (aineisto as { kunnat: KuntaRivi[] }).kunnat;
@@ -177,7 +177,17 @@ export async function kelikameraArkisto(tanaan: string, esikatselu = false): Pro
 const muunnettu = (src: string, w: number) =>
   `${src.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${w}&quality=72`;
 
-export type KkNosto = { href: string; src: string; srcSet: string };
+/** muutPaikat = bannerin kaksi muuta kylttiä; oikea paikka ei ole mukana missään muodossa. */
+export type KkNosto = { href: string; src: string; srcSet: string; muutPaikat: [string, string] | null };
+
+async function lataaKyltit(kohde: string, iso: string): Promise<[string, string] | null> {
+  const { data, error } = (await asiakas(false)?.from("kelikamera_kohteet").select("kohde, vastaus_kunta, hyvaksytyt").or(`aktiivinen.eq.true,kohde.eq.${kohde}`)) ?? {};
+  if (error) throw error;
+  const kohteet = (data ?? []) as KkKylttikohde[];
+  const oikea = kohteet.find((k) => k.kohde === kohde);
+  return oikea ? kylttipaikat(kohteet, oikea, iso) : null;
+}
+const kylttimuisti = unstable_cache(lataaKyltit, ["kelikamera-kyltit-v1"], { revalidate: 86_400 });
 
 /** Etusivun Päivän pelit -nosto (Heikki 12.12.2026): päivän oikea kamerakuva. Vain julkaisupäivän omalla kuvalla;
  *  null = ei kuvaa → paikalla Mikä maa? (lib/paivanPaikka.ts). uusin = myös kuvattomana päivänä uusin kierros
@@ -186,5 +196,6 @@ export async function kelikameraNosto(iso: string, esikatselu = false, uusin = f
   const k = await kelikameraKierros(iso, esikatselu);
   if (!k || (k.iso !== iso && !uusin)) return null;
   const href = esikatselu && kkEsikatselu() ? `/peli/kelikamera?pvm=${k.iso}` : "/peli/kelikamera";
-  return { href, src: muunnettu(k.kuva.src, 800), srcSet: `${muunnettu(k.kuva.src, 480)} 480w, ${muunnettu(k.kuva.src, 800)} 800w, ${k.kuva.src} 1280w` };
+  const muutPaikat = await kylttimuisti(k.kohde, k.iso).catch(() => null);
+  return { href, muutPaikat, src: muunnettu(k.kuva.src, 800), srcSet: `${muunnettu(k.kuva.src, 480)} 480w, ${muunnettu(k.kuva.src, 800)} 800w, ${k.kuva.src} 1280w` };
 }

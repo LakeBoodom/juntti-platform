@@ -277,7 +277,7 @@ export function saauutinen(t: Tehtava): { otsikko: string; teksti: string } {
 }
 
 /* ── Etusivun banneri: päivän sääuutinen (Heikki 14.12.2026) ───────────────────────────────────────────────
-   "Tänä aamuna mitattiin −33,4 °C. Missä?" Kierroksen puhuttelevin lukema ilman paikkaa. Teksti väittää vain, että lukema
+   "Klo 5 mitattiin −33,4 °C. Missä?" (Heikki 23.12.2026) Kierroksen puhuttelevin lukema ilman paikkaa. Teksti väittää vain, että lukema
    mitattiin (ei "Suomen kylmin"), koska kierroksen asemat voivat olla rajattu joukko. uutisarvo: 1 = arkinen, 2+ = uutinen. */
 const uutisarvo = (laji: Laji, v: number): number => {
   switch (laji) {
@@ -290,20 +290,41 @@ const uutisarvo = (laji: Laji, v: number): number => {
     default: return 0;
   }
 };
-export type Uutinen = { laji: Laji; alku: string; lukema: string };
+/** aika = selitteen loppu "tänään klo 18". */
+export type Uutinen = { laji: Laji; alku: string; lukema: string; aika: string };
+/** Kärkilukema on usealla asemalla samana näytettynä → "Missä?" olisi epäselvä. */
+export const tasatulos = (t: Tehtava) => { const [a, b] = jarjestys(t); return lukema(t.laji, a.v) === lukema(t.laji, b.v); };
 /** Edellisen kierroksen aihe saa väistyä (× 0,6), jotta banneri ei ole pakkasjaksolla aina sama. null = ei kerrottavaa. */
 export function bannerinUutinen(k: Pick<Kierros, "pvm" | "slotti" | "tehtavat">, tanaan: string, edellinenKierros?: Pick<Kierros, "tehtavat"> | null): Uutinen | null {
   const paras = (teht: Tehtava[], vaista?: Laji) => teht
+    .filter((t) => !tasatulos(t))
     .map((t) => ({ laji: t.laji, v: jarjestys(t)[0].v }))
     .map((x) => ({ ...x, arvo: uutisarvo(x.laji, x.v) * (x.laji === vaista ? 0.6 : 1) }))
     .filter((x) => x.arvo > 0).sort((a, b) => b.arvo - a.arvo)[0];
   const u = paras(k.tehtavat, edellinenKierros ? paras(edellinenKierros.tehtavat)?.laji : undefined);
   if (!u) return null;
-  const aika = k.pvm !== tanaan ? "Eilen illalla" : k.slotti === "aamu" ? "Tänä aamuna" : "Tänä iltana";
+  const klo = `Klo ${tunti(k.slotti)}`;
   const alku: Partial<Record<Laji, string>> = {
-    kylmin: `${aika} mitattiin`, lampimin: `${aika} mitattiin`, puuska: `${aika} tuuli puuskissa`, lumi: "Lunta on jo", sade: `${aika} satoi tunnissa`, nakyvyys: `${aika} näkyi vain`,
+    kylmin: `${klo} mitattiin`, lampimin: `${klo} mitattiin`, puuska: `${klo} tuuli puuskissa`, lumi: "Lunta on jo", sade: "Tunnissa satoi", nakyvyys: `${klo} näkyi vain`,
   };
-  return { laji: u.laji, alku: alku[u.laji]!, lukema: lukema(u.laji, u.v) };
+  const paiva = k.pvm === tanaan ? "tänään" : k.pvm === siirra(tanaan, -1) ? "eilen" : lyhytPvm(k.pvm);
+  return { laji: u.laji, alku: alku[u.laji]!, lukema: lukema(u.laji, u.v), aika: `${paiva} klo ${tunti(k.slotti)}` };
+}
+
+export type BanneriPaikka = { nimi: string; lukema: string; x: number; y: number };
+/** Bannerin kartalle kelpaavat asemat: uutisen tehtävän muut asemat. Kärki, sen kunnan asemat ja kärjen lukema jäävät pois,
+ *  joten vastaus ei lähde bannerin mukana selaimeen. Kukin kunta kerran, lännestä itään. */
+export function bannerinPaikat(k: Pick<Kierros, "tehtavat">, laji: Laji): BanneriPaikka[] {
+  const t = k.tehtavat.find((x) => x.laji === laji);
+  if (!t) return [];
+  const karki = jarjestys(t)[0], karjenLukema = lukema(laji, karki.v);
+  const kunnat = new Set([ASEMAT[karki.id]?.k]);
+  return t.asemat.flatMap((a) => {
+    const kunta = ASEMAT[a.id]?.k, l = lukema(laji, a.v);
+    if (a.id === karki.id || !kunta || kunnat.has(kunta) || l === karjenLukema) return [];
+    kunnat.add(kunta);
+    return [{ nimi: a.n, lukema: l, x: a.x, y: a.y }];
+  });
 }
 
 /* ── Kartan rajaus (demon kehys 420 × 410) ──────────────────────────────────────────────────────────────── */

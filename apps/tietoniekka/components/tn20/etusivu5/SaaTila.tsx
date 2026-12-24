@@ -4,7 +4,7 @@
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { useEffect, useState } from "react";
 
-export default function SaaTila({ tunnus, kierros, osa }: { tunnus: string; kierros: string; osa: "kicker" | "nappi" }) {
+export default function SaaTila({ tunnus, slotti, osa }: { tunnus: string; slotti: "aamu" | "ilta"; osa: "nimi" | "nappi" }) {
   const [p, setP] = useState<number | null>(null);
   useEffect(() => {
     const lue = () => {
@@ -18,6 +18,7 @@ export default function SaaTila({ tunnus, kierros, osa }: { tunnus: string; kier
     window.addEventListener("pageshow", lue);
     return () => window.removeEventListener("pageshow", lue);
   }, [tunnus]);
-  if (osa === "kicker") return <>{SN_NIMI} · {p === null ? kierros : `${p}/600 p`}</>;
-  return <>{p === null ? "Pelaa päivän sää" : "Katso tulos"}</>;
+  const ilta = slotti === "ilta";
+  if (osa === "nimi") return <>{ilta ? "Illan" : "Aamun"} {SN_NIMI}{p === null ? "" : ` · ${p}/600 p`}</>;
+  return <>{p === null ? `Pelaa ${ilta ? "illan" : "aamun"} sää` : "Katso tulos"}</>;
 }

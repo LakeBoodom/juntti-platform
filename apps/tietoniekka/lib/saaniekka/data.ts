@@ -8,8 +8,8 @@
 import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
-  bannerinUutinen, edellinen, havaintohetki, helsinginPvm, historiaksi, julkaisuhetki, lueHavainnot, muodosta, siirra, SN_SIVU, tunnus, uusinPvm, uusinSlotti,
-  type Havainnot, type Historia, type Kierros, type Slotti, type Uutinen,
+  bannerinPaikat, bannerinUutinen, edellinen, havaintohetki, helsinginPvm, historiaksi, julkaisuhetki, lueHavainnot, muodosta, siirra, SN_SIVU, tunnus, uusinPvm, uusinSlotti,
+  type BanneriPaikka, type Havainnot, type Historia, type Kierros, type Slotti, type Uutinen,
 } from "./saa";
 import { ARKISTO_ALKU, muodostaPaiva, PAIVAN_VALI, viimeisinPvm, type Paiva } from "./paiva";
 
@@ -124,11 +124,14 @@ export async function haasteKierros(pvm: string, slotti: Slotti, ms = Date.now()
   return lueKierros(sb, pvm, slotti).catch(() => null);
 }
 
-/** Etusivun banneri: uusimman kierroksen sääuutinen ilman paikkaa (bannerinUutinen). null = peliä ei voi nyt pelata. */
-export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null } | null> {
+/** Banneri: uusimman kierroksen sääuutinen ilman paikkaa ja saman tehtävän muut asemat (bannerinUutinen, bannerinPaikat).
+ *  null = peliä ei voi nyt pelata. */
+export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null; paikat: BanneriPaikka[] } | null> {
   const [k] = await saaniekkaKierrokset(ms);
   const edellinenKierros = k ? await valimuisti(...edellinen(k.pvm, k.slotti)).catch(() => null) : null;
-  return k ? { href: SN_SIVU, tunnus: tunnus(k), slotti: k.slotti, uutinen: bannerinUutinen(k, helsinginPvm(ms), edellinenKierros) } : null;
+  if (!k) return null;
+  const uutinen = bannerinUutinen(k, helsinginPvm(ms), edellinenKierros);
+  return { href: SN_SIVU, tunnus: tunnus(k), slotti: k.slotti, uutinen, paikat: uutinen ? bannerinPaikat(k, uutinen.laji) : [] };
 }
 
 /* ── Eilen Suomessa: päättyneen päivän ääripäät ─────────────────────────────────────────────────────────── */

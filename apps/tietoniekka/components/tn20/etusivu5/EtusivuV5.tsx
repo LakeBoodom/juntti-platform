@@ -21,7 +21,7 @@ import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import KerrostaloBanneri from "@/components/tn20/alypelit/kerrostalo/KerrostaloBanneri";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
-import AikamatkaBanneri from "@/components/tn20/aikamatka/AikamatkaBanneri";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 
 type D = NonNullable<EtusivuData>;
 
@@ -64,7 +64,7 @@ function PaivanPelit({ d }: { d: D }) {
       <div className="tn-es-pp-ruudukko">
         {visa && <PaivanVisaV5 k={visa} />}
         <div className="tn-es-pp-sivu" data-yksi={!slotti || undefined}>
-          {saa && <SaaniekkaKortti {...saa} />}
+          {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="tiivis" />}
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
           {/* &aloita=1: suoraan 1. kysymykseen kuten Päivän visa -kortista (Heikki 12.12.2026). */}
@@ -89,7 +89,7 @@ function PaivanPelit({ d }: { d: D }) {
               </span>
             </a>
           )}
-          {kelikamera ? <KelikameraNosto {...kelikamera} /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
+          {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="tiivis" paivanPeli /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
       {/* Siirtymävaiheen kapea Synttärit-rivi (Heikki 14.12.2026), samalla rivimallilla kuin juhlan lasten visa. */}
@@ -394,8 +394,7 @@ function LapsetJaPaketit({ l, vp }: { l: D["lapset"]; vp: D["visapaketit"] }) {
   );
 }
 
-/** aikamatka: pelattavien vuosien väli, tai null kun Aikamatka ei ole näkyvissä (julkaisukytkin). */
-export default function EtusivuV5({ d, aikamatka = null }: { d: D; aikamatka?: { min: number; max: number; href: string } | null }) {
+export default function EtusivuV5({ d }: { d: D }) {
   return (
     <div className="tn-es5" data-tn-entry="etusivu:muu">
       {/* Haku (Heikki 16.11.2026): näkyvä kenttä Päivän pelien yläpuolella. */}
@@ -405,7 +404,7 @@ export default function EtusivuV5({ d, aikamatka = null }: { d: D; aikamatka?: {
       {kerrostaloNakyvissa(d.today.iso) && <KerrostaloBanneri paiva={d.today.iso} />}
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
       {/* Aikamatka-banneri Tiesitkö?-osion alla (Heikki 7.12.2026). */}
-      {aikamatka && <AikamatkaBanneri {...aikamatka} />}
+      <AikamatkaNosto entry="etusivu:aikamatka" />
       <Aiheet a={d.aiheet} />
       <Pelit p={d.pelit} lukema={d.paivanPelit.saa?.uutinen?.lukema} />
       {d.promo1 && <Promo1 p={d.promo1} lapset={d.lastenJuhla} />}
