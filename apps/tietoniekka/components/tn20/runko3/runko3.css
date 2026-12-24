@@ -180,11 +180,11 @@
 .kr3-kasvo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Mitattu 0,56 em/merkki: 12 merkkiä = 12,7 px 320 px:n näytöllä, 15 px kun sarake ≥ 101 px. */
 .tn20 .kr3 .kr3-henkilo-nimi { max-width: 100%; font: 600 min(15px, calc((100vw - 64px) / 3 / (.56 * var(--lw, 8))))/1.2 Barlow, sans-serif; letter-spacing: 0; text-transform: none; }
-@media (max-width: 899px) { .kr3-henkilot:not([data-auki]) > :nth-child(n + 10) { display: none; } }
-@media (min-width: 600px) and (max-width: 899px) { .kr3-henkilot { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } }
+/* Yksi rivi ennen "Näytä kaikki n" -nappia (Heikki 24.12.2026): kolme henkilöä, tietokoneella kuusi. */
+@media (max-width: 899px) { .kr3-henkilot:not([data-auki]) > :nth-child(n + 4) { display: none; } }
 @media (min-width: 900px) {
   .kr3-henkilot { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 16px; }
-  .kr3-henkilot:not([data-auki]) > :nth-child(n + 13) { display: none; }
+  .kr3-henkilot:not([data-auki]) > :nth-child(n + 7) { display: none; }
   .tn20 .kr3 [data-koko="keski"] > .kr3-kaikki { display: none; }
 }
 

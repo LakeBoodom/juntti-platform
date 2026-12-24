@@ -31,6 +31,8 @@ export const VAALIT: Kokoelma = {
   related: ["historia", "tunnetut-henkilot", "kaupungit"],
   mastery: { name: kokoelmaKortti("vaalit")!.mastery.name, icon: "vaalit" },
   haku: {},
+  /* Sisäänheittovisan kuva on rajaus kokoelman pääkuvasta (24.12.2026). Muiden vaalivisojen kuvat tulevat kannasta. */
+  korttikuva: (slug) => (slug === "eduskuntavaalit-perusasiat-visa" ? `/20/vaalit/visat/${slug}.webp` : null),
 };
 
 /** Hubin data rungon kohteiksi. playCount = käänteinen järjestysnumero, jotta hubin järjestys säilyy. */

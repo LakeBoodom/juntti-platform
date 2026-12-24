@@ -14,16 +14,15 @@ export const VAALIT3: Runko3Asetus = {
   aksentti: "#7DB0FF",
   koukku: "Kuinka hyvin tunnet eduskuntavaalit?",
   laskuri: { pvm: new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10), teksti: `eduskuntavaaleihin ${d}.${m}.${y}`, tanaan: "Tänään äänestetään eduskuntavaaleissa" },
-  /* PAIKANPITÄJÄ: vaihdetaan vaalien uuteen helppoon visaan, kun se on kannassa (ennen mergeä). */
-  sisaanheitto: "vaalikopissa-tunnetko-suomalaisen-vaalitavan",
+  sisaanheitto: "eduskuntavaalit-perusasiat-visa",
   pelit: {
     otsikko: "Vaalipelit",
     omat: [{ laji: VPK_NIMI, kysymys: "Kulje vaalipiiristä toiseen kansanedustaja kerrallaan", href: VPK_SIVU }],
     kumpi: ["politiikka"],
     /* Kaksi totta ja yksi tarua lisätään tähän, kun sen sisältö on valmis. */
     jarjesta: [
-      { pakka: "paaministerit", kysymys: "Laita pääministerit aikajärjestykseen" },
-      { pakka: "presidentit", kysymys: "Laita presidentit aikajärjestykseen" },
+      { pakka: "paaministerit", kysymys: "Pääministerit: kuka aloitti ensin?" },
+      { pakka: "presidentit", kysymys: "Presidentit: kuka aloitti ensin?" },
       { pakka: "eduskunta-pisimpaan", kysymys: "Kuka on ollut pisimpään eduskunnassa?" },
       { pakka: "puolueet-ika", kysymys: "Laita puolueet vanhimmasta nuorimpaan" },
     ],

@@ -57,7 +57,7 @@ export function Sisaltoosio({ osio, entry, mainos }: { osio: Osio3; entry: strin
 const NIMI_MAX = 12;
 const PITKA_NIMI = /[\p{L}]{13,}/gu;
 
-/** Henkilökortit: pyöreä kuva ja nimi. Kortti vie henkilösivulle, joten siinä ei lue "Pelaa". */
+/** Henkilökortit: pyöreä kuva ja nimi. Kehote on sama kuin visakortissa; henkilösivu alkaa henkilön visalla. */
 export function Henkiloosio({ osio, entry, mainos }: { osio: Osio3; entry: string; mainos?: ReactNode }) {
   const id = `osio-${osio.slug}`;
   const n = osio.visat.length;
@@ -65,8 +65,8 @@ export function Henkiloosio({ osio, entry, mainos }: { osio: Osio3; entry: strin
     <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined}>
       <div className="kr3-otsake"><h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2></div>
       <div className="kr3-osio-runko">
-        {/* Näkyvissä 9 (3 × 3), tietokoneella 12 (6 × 2). */}
-        <div className="kr3-henkilot-paa" data-koko={n > 12 ? "iso" : n > 9 ? "keski" : undefined}>
+        {/* Näkyvissä yksi rivi: kolme, tietokoneella kuusi. */}
+        <div className="kr3-henkilot-paa" data-koko={n > 6 ? "iso" : n > 3 ? "keski" : undefined}>
           <div id={`${id}-kortit`} className="kr3-henkilot">
             {osio.visat.map((v) => (
               <a key={v.id} className="kr3-henkilo" href={v.href}>
@@ -75,10 +75,11 @@ export function Henkiloosio({ osio, entry, mainos }: { osio: Osio3; entry: strin
                   {v.kuva ? <img src={v.kuva} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} /> : <span aria-hidden="true">{v.nimi.split(/\s+/).map((s) => s[0]).slice(0, 2).join("")}</span>}
                 </span>
                 <h3 className="kr3-henkilo-nimi" style={{ "--lw": Math.min(NIMI_MAX, pisinSana(v.nimi)) } as CSSProperties}>{katko(v.nimi).replace(PITKA_NIMI, tavuta)}</h3>
+                <span className="kr3-go">Pelaa →</span>
               </a>
             ))}
           </div>
-          {n > 9 && <NaytaKaikki maara={n} osio={id} />}
+          {n > 3 && <NaytaKaikki maara={n} osio={id} />}
         </div>
         {mainos}
       </div>
