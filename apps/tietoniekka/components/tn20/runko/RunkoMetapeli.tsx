@@ -36,7 +36,7 @@ export default function RunkoMetapeli({
     const kaytossa = paalla || (esikatselu && new URLSearchParams(window.location.search).get("metapeli") === "1");
     const kokoelmassa = visaIdt.filter((id) => ps.has(id)).length;
 
-    /* Oma eteneminen (Heikki 20.10.2026): osiochipit, osioiden otsikot ja aikajana näyttävät pelatut AINA,
+    /* Oma eteneminen (Heikki 20.10.2026): osiochipit ja osioiden otsikot näyttävät pelatut AINA,
        ilman metapeli-lippua — mutta vain, jos pelaaja on pelannut tästä kokoelmasta (ensikävijä: pelkkä määrä). */
     if (kokoelmassa > 0) {
       document.querySelectorAll<HTMLElement>("section[data-osio]").forEach((osio) => {
@@ -46,12 +46,6 @@ export default function RunkoMetapeli({
         osio.querySelectorAll<HTMLElement>(".rk-osio-maara").forEach((m) => (m.textContent = `${p}/${n} pelattu`));
         const chip = document.querySelector<HTMLElement>(`.rk-chip[data-osio="${osio.dataset.osio}"] span`);
         if (chip) chip.textContent = `${p}/${n}`;
-        /* Aikajana ja juhlakello (V4): "x/n pelattu" ja täysi kausi teemavärillä (CD 2). */
-        const aika = document.querySelector<HTMLElement>(`.rk-aika a[data-osio="${osio.dataset.osio}"]`);
-        if (aika) {
-          aika.querySelector(".rk-aika-maara")!.textContent = `${p}/${n} pelattu`;
-          aika.dataset.taso = p === 0 ? "" : p >= n ? "taysi" : "osa";
-        }
       });
     }
 

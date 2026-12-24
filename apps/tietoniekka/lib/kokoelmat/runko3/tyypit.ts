@@ -56,6 +56,9 @@ export type Runko3Asetus = {
   };
   /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
   vuosikymmenet?: { alku: number; loppu: number };
+  /** Tunnusosa osioiden yläpuolella: aikajana näistä osioista (sirun nimi ja vuodet kokoelman osiosta: chip, vuodet).
+   *  Osiot ovat sivulla ensimmäisinä; muut osiot tulevat perään ilman sirua. */
+  aikajana?: string[];
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */

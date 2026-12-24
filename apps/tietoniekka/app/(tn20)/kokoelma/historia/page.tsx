@@ -1,14 +1,10 @@
-// HISTORIA yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko ja pelikehys", vaihe 3, 20.10.2026).
-// Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/historia.ts (V4 = aikajana), visat osioihin
-// quizzes.section_tags-tagista. Vanha sivukohtainen toteutus (CD "Tietoniekka - Historia" 6.8.2026,
-// HistoriaClient) poistettu.
-import "../../runko.css";
+// HISTORIA kokoelmarungolla 3 (24.12.2026). Sisältö asetuksesta lib/kokoelmat/runko3/historia.ts, visat ja osiot
+// lib/kokoelmat/historia.ts:stä.
 import type { Metadata } from "next";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { HISTORIA } from "@/lib/kokoelmat/historia";
+import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
+import { HISTORIA3 } from "@/lib/kokoelmat/runko3/historia";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -24,8 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/historia" }) };
 }
 
-export default async function HistoriaLanding() {
-  const d = await haeRunkoData(HISTORIA);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+export default function HistoriaLanding({ searchParams }: { searchParams: SivunParametrit }) {
+  return <Runko3Sivu asetus={HISTORIA3} searchParams={searchParams} />;
 }

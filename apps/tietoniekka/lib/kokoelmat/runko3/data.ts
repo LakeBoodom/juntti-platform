@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache";
 import { helsinginPaiva } from "@/lib/aika";
 import { aikamatkaNakyvissa, vuosikymmenPolku, vuosiPolku, VUOSIKYMMENET, type Vuosikymmen } from "@/lib/aikamatka";
 import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
-import { nostoTeksti } from "@/lib/alypelit/nosto";
+import { nostoTeksti, riviKysymys } from "@/lib/alypelit/nosto";
 import { vapaaTehtava } from "@/lib/alypelit/paiva";
 import { alyHref, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { kaudella } from "@/lib/kausi";
@@ -27,7 +27,7 @@ import type { Juhlapaiva, Runko3Asetus, Suositus, SynttariRyhma } from "./tyypit
 /** Visa ilman kysymyksiä: sisäänheiton jatkot (kysymykset haetaan vasta, kun edellinen on pelattu). */
 export type JatkoVisa = { id: string; slug: string; nimi: string };
 export type SisaanheittoVisa = JatkoVisa & { kysymykset: Kysymys[] };
-export type Osio3 = { slug: string; otsikko: string; visat: RunkoVisa[] };
+export type Osio3 = { slug: string; otsikko: string; visat: RunkoVisa[]; /** Aikajanan siru, kun osio on aikajanalla. */ siru?: { nimi: string; vuodet: string } };
 export type AjankohtaistaRivi = { avain: string; merkki: string; /** Lähtölaskennan luku merkin yllä. */ luku?: number; teksti: string; href: string };
 export type Suosituskortti = { avain: string; merkki: string; vari: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
 type Haaste = NonNullable<PelimuotoKortti["haaste"]>;
@@ -81,7 +81,10 @@ async function haeAlykortti(kokoelma: string, { peli, aihe }: NonNullable<Runko3
   if (t.peli !== "rakenna-rivi") return kortti;
   /* Pelin alussa rivissä on kaksi kohdetta arvoineen, ja kolmas sijoitetaan. */
   const rivi = t.kohteet.slice(0, 2).sort((x, y) => x.arvo - y.arvo);
-  return { ...kortti, kysymys: t.aihe.riviKysymys, kohde: t.kohteet[2].nimi, arvot: rivi.map((k) => k.teksti) };
+  const { nimi } = t.kohteet[2];
+  /* Nimi on usein jo kysymyksessä ("Milloin {n} aloitti…"), jolloin erillistä kohderiviä ei tarvita. */
+  const kohde = t.aihe.riviKysymys.includes("{n}") ? undefined : nimi;
+  return { ...kortti, kysymys: riviKysymys(t.aihe.riviKysymys, nimi), kohde, arvot: rivi.map((k) => k.teksti) };
 }
 
 async function haeVuosikymmenet(vali: Runko3Asetus["vuosikymmenet"]): Promise<VuosikymmenLinkki[]> {
@@ -235,7 +238,12 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
   const paikka = (slug: string) => { const i = a.osiot.findIndex((o) => o.slug === slug); return i < 0 ? a.osiot.length : i; };
   const osiot: Osio3[] = [...runko.osiot]
     .sort((x, y) => paikka(x.slug) - paikka(y.slug))
-    .map((o) => ({ slug: o.slug, otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title, visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto) }))
+    .map((o): Osio3 => ({
+      slug: o.slug,
+      siru: a.aikajana?.includes(o.slug) ? { nimi: o.chip ?? o.title, vuodet: o.vuodet ?? "" } : undefined,
+      otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title,
+      visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto),
+    }))
     .filter((o) => o.visat.length > 0);
 
   /* Tasatilanteessa sivun järjestys (sort on vakaa). */

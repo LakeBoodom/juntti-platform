@@ -90,11 +90,11 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   ilman vieritystä. Herokuva `<picture>`: mobiili (< 900 px) `<nimi>-800.webp`, desktop 1600 px, esilataus mediaehdolla.
 - **V2 oma edistyminen** · vain `METAPELI_ENABLED`-lipun takana (esikatselussa `?metapeli=1`), samoin
   mestaruusmerkit, tasot ja korttien ✓-tulosmerkki. **Oma eteneminen näkyy aina** (Heikki 20.10.2026):
-  osiochipit "Pääkaupunkiseutu 2/3", osion otsikko "12 visaa · 4 pelattu" ja aikajanan "x/n pelattu"
+  osiochipit "Pääkaupunkiseutu 2/3", osion otsikko "12 visaa · 4 pelattu"
   anonyymista pelihistoriasta (`tn_played_quizzes`). Ensikävijällä pelkkä visamäärä.
 - **V3 osiochipit** · vain kun osioita ≥ 3; jokaisen osion lopussa "↑ <osioiden nimi>".
 - **V4 tunnusosa** · valinnainen, **enintään yksi**. Kolme sallittua tyyppiä:
-  1. navigaatio, joka korvaa V3:n (Historian aikajana),
+  1. navigaatio, joka korvaa V3:n (aikajana, nyt vain Kokoelmarunko 3:ssa),
   2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (Euroviisujen sijoitusnauha, synttärit),
   3. **kokoelman ydinpelin kuvabanneri** (Heikki 20.10.2026), kun banneri kertoo pelimuodosta paremmin kuin
      tavallinen pelikortti (Vaalit: Laita järjestykseen -kasvoketju; Luonto käytti äänivisaa ennen Luonto 2.0:aa). Peli pysyy myös
@@ -456,17 +456,22 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (kuusi kokoelmaa, 24.12.2026)
+## Kokoelmarunko 3 (seitsemän kokoelmaa, 24.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto sekä Elokuvat (aalto 1). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1) ja Historia. Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
 - **Järjestys** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt (tietokoneella vierekkäin) → osiot, joiden
   välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Tunnusosalle kaksi paikkaa: `valinta`
-  (heti sisäänheiton jälkeen) ja `sisallys` (osioiden edellä).
+  (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
+- **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]`, käytössä Historiassa) · vieritettävä sirunauha: sirussa on
+  vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, nykyinen osio korostuu, ja nauha pysyy ruudun
+  yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio, joka ei ole
+  listassa (Historian teemat), tulee viimeisenä ilman sirua. Sirut ovat ankkurilinkkejä. Sirusta avatun osion visat kirjautuvat lähteellä `tunnusosa`.
+  Aikakausissa on usein 1–3 visaa: yksinäinen kortti on vaakakortti, samoin puhelimessa kolmas ja tietokoneella kaksi korttia vierekkäin.
 - **Tunnusosa vuosikymmenet** (`Osat.tsx` `Vuosikymmenet`, asetus `vuosikymmenet: {alku, loppu}`, käytössä Nostalgiassa) · laatat
   Aikamatkan vuosikymmenille. Vain vuosikymmenet, joilta on pelattava vuosi. Lähde `kokoelma:<slug>:vuosikymmen`.
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
@@ -497,6 +502,6 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Laura ja Mikko suosittelevat** · Päivän visa, kokoelman käsin valitut (`suositukset`) ja täyttö muista aiheista, yhteensä 4. Oman kokoelman ja
   sivulla jo olevat visat eivät tule mukaan. Kuva on kokoelman asetuksessa (`juontajat`).
 - **Pelattu-merkit** (`Pelattu.tsx`) · "✓ 8/10" ja "2/12 pelattu" selaimen muistista (`lib/visaTulokset.ts`), vasta kun jotain on pelattu.
-- **Mittaus** · `quiz_plays.entry` = `kokoelma:<slug>:sisaanheitto|seuraava|pelikortti|ajankohtaista|osio|suositus|vuosikymmen` ja
+- **Mittaus** · `quiz_plays.entry` = `kokoelma:<slug>:sisaanheitto|seuraava|pelikortti|ajankohtaista|osio|suositus|vuosikymmen|tunnusosa` ja
   promoilla `kokoelma:<slug>:promo:<tunnus>`.
 - **Mitat** · sisältö 1184 px. Archivo on staattinen, joten koukku on painolla 700: 27 px mobiilissa, enintään 54 px.
