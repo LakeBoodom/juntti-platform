@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import * as S from "@/lib/saaniekka/saa";
-import { banneriKartta, KEHYKSET, KYLTTI, LAPPU_H } from "@/lib/saaniekka/bannerikartta";
+import { banneriKartta, KEHYKSET, KYLTTI, LAPPU_H, type Kehys } from "@/lib/saaniekka/bannerikartta";
 import { kylttipaikat } from "@/lib/kelikamera/kelikamera";
 
 let virheet = 0, bannereita = 0;
@@ -29,6 +29,8 @@ function tarkista(k: Pick<S.Kierros, "pvm" | "slotti" | "tehtavat">, tanaan: str
   vaadi(paikat.every((p) => { const a = t.asemat.find((x) => x.n === p.nimi); return a && S.ASEMAT[a.id].k !== kunta; }), `${nimi}: kärjen kunnan asema`);
   for (const [koko, kehys] of Object.entries(KEHYKSET)) {
     const s = banneriKartta(paikat, kehys);
+    /* Mainoksessa on pienempi kyltti kuin muissa (Kehys.kyltti). */
+    const kyltti = (kehys as Kehys).kyltti ?? KYLTTI;
     vaadi(s, `${nimi} ${koko}: kartta puuttuu (${paikat.length} asemaa)`);
     if (!s) continue;
     maara[`${koko} ${s.laput.length}`] = (maara[`${koko} ${s.laput.length}`] ?? 0) + 1;
@@ -36,7 +38,7 @@ function tarkista(k: Pick<S.Kierros, "pvm" | "slotti" | "tehtavat">, tanaan: str
     const L = s.laput.map((p) => [p.lx, p.Y - 6, p.lx + p.lw, p.ly + LAPPU_H]);
     L.forEach((a, i) => {
       vaadi(a[0] >= 0 && a[1] >= 0 && a[2] <= kehys.w && a[3] <= kehys.h, `${nimi} ${koko}: lappu reunan yli`);
-      vaadi(a[0] >= KYLTTI.w || a[3] <= kehys.h - KYLTTI.h, `${nimi} ${koko}: lappu kyltin päällä`);
+      vaadi(a[0] >= kyltti.w || a[3] <= kehys.h - kyltti.h, `${nimi} ${koko}: lappu kyltin päällä`);
       L.forEach((b, m) => { if (i < m) vaadi(a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1], `${nimi} ${koko}: laput päällekkäin`); });
     });
   }
