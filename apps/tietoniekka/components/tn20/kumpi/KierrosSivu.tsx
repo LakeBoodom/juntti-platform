@@ -24,6 +24,11 @@ const OMA_PELI: Record<string, { peli: string; koti?: string }> = {
   euroviisut: { peli: "kumpi-euroviisut" },
   joulu: { peli: "kumpi-joulu", koti: "juhlat" },
   luonto: { peli: "kumpi-luonto" },
+  /* Kokoelmien omat teemat (Heikki 24.12.2026). */
+  "tv-sarjat": { peli: "kumpi-tv-sarjat", koti: "tv" },
+  elokuvat: { peli: "kumpi-elokuvat", koti: "elokuvat" },
+  jalkapallo: { peli: "kumpi-jalkapallo", koti: "jalkapallo" },
+  politiikka: { peli: "kumpi-politiikka", koti: "vaalit" },
 };
 
 export default async function KierrosSivu({ teema, polku, sarja, valinta, oikein, versio }: {
@@ -39,7 +44,7 @@ export default async function KierrosSivu({ teema, polku, sarja, valinta, oikein
      siemenelle, ei jaetuille linkeille (kaveri pelaa itse). */
   const alkuValinta = siemen.startsWith(NOSTO_ETULIITE) && (valinta === "1" || valinta === "2") ? (Number(valinta) - 1) as 0 | 1 : null;
   const kysymykset = await arvoKierros(teema, siemen, true, vanha);
-  /* Pelinäkymä 1.5: paluu teeman omaan kokoelmaan (Luonto, Euroviisut, Joulu), muuten Kumpi?-hubiin. Aihekuva kotikokoelmasta
+  /* Pelinäkymä 1.5: paluu teeman omaan kokoelmaan (OMA_PELI), muuten Kumpi?-hubiin. Aihekuva kotikokoelmasta
      (720 px), muuten teeman rivikuva. */
   const omaKoti = OMA_PELI[teema.slug] ? kokoelmaKortti(OMA_PELI[teema.slug].koti ?? teema.slug) : undefined;
   const kotiKuva = kokoelmaKortti(OMA_PELI[teema.slug]?.koti ?? KOTI[teema.ryhma] ?? teema.slug)?.img;

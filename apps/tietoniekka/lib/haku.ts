@@ -32,7 +32,7 @@ const KOKOELMA_SANAT: Record<string, string> = {
 };
 const PELI_SANAT: Record<string, string> = {
   "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
-  "/peli/jarjesta": "ikäjärjestys järjestys presidentit",
+  "/peli/jarjesta": "ikäjärjestys järjestys presidentit elokuvat oscarit tv-sarjat keksinnöt yhtiöt olympiamitalit f1 formula jalkapallo koripallo pesäpallo",
   "/peli/mika-maa": "maa liput arvaa maa",
   "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",
@@ -42,7 +42,7 @@ const PELI_SANAT: Record<string, string> = {
   "/aanivisa/suomen-linnut": "äänet linnut laulu",
   "/visapaketit": "visailta pubivisa juhlat tulostettava",
   "/peli/vaalipiiriketju": "vaalit kansanedustajat",
-  "/kumpi": "kumpi kaksi vaihtoehtoa vertailu",
+  "/kumpi": "kumpi kaksi vaihtoehtoa vertailu tv-sarjat elokuvat jalkapallo politiikka",
   "/peli/junankuljettaja": "juna rautatiet asemat radat kartta",
 };
 /** Pelimuotojen omat pelit, jotka eivät ole valikossa omina riveinään. */

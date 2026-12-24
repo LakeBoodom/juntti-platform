@@ -186,15 +186,18 @@ export const pelimuodonEhdokas = (p: Pelimuoto, porras: string): Ehdokas =>
   peliEhdokas(p, { nimi: p.nimi } as Laji, porras);
 
 const KAKSI_TOTTA = "Kaksi totta, yksi tarua";
+const MEGA = "Megavisa: ";
 function peliEhdokas(p0: Pelimuoto, laji: Laji, porras: string): Ehdokas {
   const p = viikonKuvat(p0);
   /* Kaksi totta käyttää Kumpi?-kuvaketta, joten merkki tulee pelin nimestä (14.12.2026). */
   const kaksiTotta = p.nimi.startsWith(KAKSI_TOTTA);
-  const merkki = kaksiTotta ? KAKSI_TOTTA : PELIN_MERKKI[p.ikoni] ?? "Peli";
+  /* Yksittäinen megavisa käyttää Järjestä-kuvaketta: merkki nimestä (24.12.2026). */
+  const mega = p.nimi.startsWith(MEGA);
+  const merkki = mega ? "Megavisa" : kaksiTotta ? KAKSI_TOTTA : PELIN_MERKKI[p.ikoni] ?? "Peli";
   return {
     tyyppi: "peli",
     id: p.slug,
-    nimi: kaksiTotta ? p.nimi.slice(KAKSI_TOTTA.length + 2) : ETULIITE.test(p.nimi) && (p.ikoni === "tupla" || p.ikoni === "jarjestys") ? p.nimi.replace(ETULIITE, "") : p.nimi,
+    nimi: mega ? p.nimi.slice(MEGA.length) : kaksiTotta ? p.nimi.slice(KAKSI_TOTTA.length + 2) : ETULIITE.test(p.nimi) && (p.ikoni === "tupla" || p.ikoni === "jarjestys") ? p.nimi.replace(ETULIITE, "") : p.nimi,
     href: p.href,
     /* Tupla tai kuitti: pelin oma ilme eli logo (sanamerkki + kultakolikko) tummalla pohjalla (Heikki 11.11. katselmus). */
     kuva: p.ikoni === "tupla" ? TUPLA_LOGO : p.kuva?.src ?? null,

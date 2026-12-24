@@ -43,7 +43,8 @@ const AIHEET: Record<string, Aihe> = {
   /* Eduskuntavaalit 18.4.2027 (Heikki 22.12.2026). */
   vaalit: { kumpi: "politiikka", linkki: VAALIPIIRIKETJU, lisa: ["suomen-presidentit-visa", "kekkosen-suomi-kylma-sota-idansuhteet"],
     toiset: [{ jarjesta: "puolueet-ika", kysymys: "Laita puolueet vanhimmasta nuorimpaan" }, { jarjesta: "paaministerit", kysymys: "Kuka oli pääministerinä ensin?" }, { jarjesta: "vaalipiirit-paikat", kysymys: "Mistä valitaan eniten kansanedustajia?" }] },
-  /* TV:llä ei ole omaa Kumpi?-teemaa: Nostalgiasta vain sarjat ja elokuvat. */
+  /* Nostalgiasta vain sarjat ja elokuvat. TV:llä on 24.12.2026 alkaen oma teema tv-sarjat: vaihto vasta, kun visasivujen
+     vertailujakso on katsottu (29.12.), jotta sisältö ei muutu kesken mittauksen. */
   tv: { kumpi: "nostalgia", kumpiAiheet: ["tv_start_year", "film_year"], linkki: TUPLA_TV, toiset: [SARJAT, "kaksi-totta", TAPAHTUMAT] },
 };
 

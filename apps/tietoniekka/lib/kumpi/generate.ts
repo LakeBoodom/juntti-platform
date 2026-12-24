@@ -388,7 +388,7 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
     const vastapuolet = painotettuJarjestys(p, rng);
     for (const b of vastapuolet) {
       if (b.id === a.id || b.ihminen === a.ihminen) continue;
-      if (samaAihe(a, b)) continue;
+      if (samaAihe(a, b) || ctx.teema.parikielto?.(a, b)) continue;
       if (jakso.saannot) {
         if (SAMA_ALA_ATTR.has(s.key) && a.ala && b.ala && a.ala !== b.ala) continue;
         if (vesiSekapari(a, b) && (jakso.sekaparit >= MAX_SEKAPARIT || ctx.rng() >= SEKAPARI_TODENNAKOISYYS)) continue;

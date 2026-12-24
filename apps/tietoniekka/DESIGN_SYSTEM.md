@@ -105,10 +105,13 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 - **Kumpi?-teemat kokoelmissa** (Heikki 20.12.2026) · valmiit Kumpi?-teemat ovat pelihyllyn kortteja rekisteristä
   `KUMPI_KOKOELMIIN` (`lib/pelimuodot.ts`): Jääkiekko (Suomikiekon legendat, Liiga, Oma seura), Urheilu, Kaupungit (Suomi),
   Matkakohteet (Maailma), Tähdet ja legendat (Ihmiset), Historia (Historia, Suomen historia), Musiikki, Nostalgia, Tiede,
-  Kulttuuri (Kirjat). Kuva = Kumpi?-hubin rivikuva. Sama rekisteri syöttää visojen loppunäkymien "sama aihe, toinen pelimuoto"
+  Kulttuuri (Kirjat), TV (TV-sarjat), Elokuvat (Elokuvat), Jalkapallo (Jalkapallo), Vaalit (Politiikka; neljä viimeistä 24.12.2026). Kuva = Kumpi?-hubin rivikuva. Sama rekisteri syöttää visojen loppunäkymien "sama aihe, toinen pelimuoto"
   -ehdotukset (`serves`), joten jokainen visa voi viedä kokoelman Kumpi?-kierrokseen. Kumpi?-pelistä ei ehdoteta toista
   Kumpi?-teemaa (`seuraavatPelit`). Kokoelma, jolla on jo Kumpi?-banneri (Nostalgia), ei näytä korttia toiseen kertaan.
   Uusi teema: laatuportti `scripts/kumpi-laatu.ts`, sitten rivi rekisteriin. Vaalit ei saa Ihmiset-teemaa (sekoittaa poliitikot muihin).
+- **Järjestä-hubin ryhmät** (Heikki 24.12.2026) · Paikat ja luonto, Politiikka, Urheilu, TV ja elokuvat, Tiede ja teknologia
+  (`RYHMAT`, `app/(tn20)/peli/jarjesta/page.tsx`; pakan `ryhma`). Uusi pakka: laatuportti `scripts/jarjesta-laatu.ts`, sana yli
+  13 merkkiä tavutetaan `lib/jarjesta/rivi.ts`:ssä.
 - **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
   ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
   pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.
@@ -165,7 +168,7 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
    Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?, Kelikamera) → `/peli/karttapelit`,
    Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Aikamatka → Aikamatkan hubi.
 2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
-   Euroviisut, Joulu), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
+   Euroviisut, Joulu, TV-sarjat, Elokuvat, Jalkapallo, Politiikka), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
 3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
 4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
 5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
