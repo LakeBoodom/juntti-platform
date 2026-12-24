@@ -82,6 +82,11 @@
 .kr3-arvot i { font: 700 16px/1 Barlow, sans-serif; color: var(--kr3-kulta); }
 .kr3-arvot b { font: 700 18px/1.2 var(--kr3-disp); }
 
+/* Päivän pelit isoina kortteina (tunnusosa) */
+.kr3-paiva { display: grid; gap: 12px; }
+.kr3-iso-kuva { position: relative; display: block; aspect-ratio: 16 / 9; overflow: clip; border-radius: 10px; background: #152a40; }
+.kr3-iso-kuva > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kr3-vuosikymmen { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 84px; padding: 10px 12px; overflow: clip; border-radius: 12px; background: var(--kr3-pinta2); font: 700 18px/1.1 var(--kr3-disp); }
@@ -183,6 +188,7 @@
 }
 
 @media (min-width: 600px) {
+  .kr3-paiva { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .kr3-pelit { grid-template-columns: 1fr 1fr; }
   .kr3-pelit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .kr3-vuosikymmenet { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }

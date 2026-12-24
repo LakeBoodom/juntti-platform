@@ -2,7 +2,7 @@
 // linkki, joka vie valinnan mukanaan (?sarja=<siemen>&valinta=1|2): peli alkaa sen paljastuksesta ja jatkuu toisesta
 // parista. Järjestä-kortin linkissä on samat kohteet. Tupla on kuittipromo (TuplaPromo.tsx).
 import { katko } from "@/lib/kokoelmat/data";
-import type { Pelikortit3 } from "@/lib/kokoelmat/runko3/data";
+import type { Pelikortit3, Tekstikortti } from "@/lib/kokoelmat/runko3/data";
 import TuplaPromo from "./TuplaPromo";
 
 /** Kortissa näytettävä osa rivistä; pelissä ovat kaikki kohteet. */
@@ -14,14 +14,25 @@ const Kahva = () => (
   </svg>
 );
 
-export default function Pelikortit({ otsikko, pelit, entry }: { otsikko: string; pelit: Pelikortit3; entry: string }) {
-  const { kumpi, jarjesta, alypeli, tupla } = pelit;
-  const maara = kumpi.length + jarjesta.length + (alypeli ? 1 : 0) + (tupla ? 1 : 0);
+const Teksti = ({ k }: { k: Tekstikortti }) => (
+  <a className="kr3-peli" href={k.href}>
+    <h3 className="kr3-peli-laji">{katko(k.laji)}</h3>
+    <span className="kr3-peli-kysymys">{katko(k.kysymys)}</span>
+    {k.kohde && <span className="kr3-rivi">{katko(k.kohde)}</span>}
+    {k.arvot && <span className="kr3-arvot">{k.arvot.flatMap((x) => [<i key={`e${x}`} aria-hidden="true">?</i>, <b key={x}>{x}</b>])}<i aria-hidden="true">?</i></span>}
+    <span className="kr3-go kr3-go--loppu">Pelaa →</span>
+  </a>
+);
+
+export default function Pelikortit({ otsikko, pelit, kaikki, entry }: { otsikko: string; pelit: Pelikortit3; /** Loput pelit linkin takana. */ kaikki?: { nimi: string; href: string }; entry: string }) {
+  const { reitit, kumpi, jarjesta, alypeli, tupla } = pelit;
+  const maara = reitit.length + kumpi.length + jarjesta.length + (alypeli ? 1 : 0) + (tupla ? 1 : 0);
   if (!maara) return null;
   return (
     <section className="kr3-osio" aria-labelledby="kr3-pelit-h" data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id="kr3-pelit-h" className="kr3-h2">{katko(otsikko)}</h2></div>
       <div className="kr3-pelit" data-maara={maara}>
+        {reitit.map((r) => <Teksti key={r.href} k={r} />)}
         {kumpi.map((k) => (
           <div key={k.href} className="kr3-peli">
             <h3 className="kr3-peli-laji">Kumpi?</h3>
@@ -41,17 +52,10 @@ export default function Pelikortit({ otsikko, pelit, entry }: { otsikko: string;
             <span className="kr3-go kr3-go--loppu">Pelaa →</span>
           </a>
         ))}
-        {alypeli && (
-          <a className="kr3-peli" href={alypeli.href}>
-            <h3 className="kr3-peli-laji">{alypeli.laji}</h3>
-            <span className="kr3-peli-kysymys">{katko(alypeli.kysymys)}</span>
-            {alypeli.kohde && <span className="kr3-rivi">{katko(alypeli.kohde)}</span>}
-            {alypeli.arvot && <span className="kr3-arvot">{alypeli.arvot.flatMap((x) => [<i key={`e${x}`} aria-hidden="true">?</i>, <b key={x}>{x}</b>])}<i aria-hidden="true">?</i></span>}
-            <span className="kr3-go kr3-go--loppu">Pelaa →</span>
-          </a>
-        )}
+        {alypeli && <Teksti k={alypeli} />}
         {tupla && <TuplaPromo aihe={tupla.aihe} href={tupla.href} muoto="kapea" />}
       </div>
+      {kaikki && <a className="kr3-kaikki" href={kaikki.href}>{kaikki.nimi} <span aria-hidden="true">→</span></a>}
     </section>
   );
 }

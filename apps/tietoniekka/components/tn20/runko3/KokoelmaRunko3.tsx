@@ -13,6 +13,7 @@ import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { PelattuTila } from "./Pelattu";
+import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
 import Sisaanheitto from "./Sisaanheitto";
 
@@ -41,7 +42,8 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
+        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} entry={lahde("tunnusosa")} />}
+        <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
           {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}

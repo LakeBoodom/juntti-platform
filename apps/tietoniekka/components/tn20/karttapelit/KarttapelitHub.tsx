@@ -8,9 +8,10 @@
 // Kelikamera merkitsee passin itse kierroksen päättyessä (KelikameraClient). Hubi lukee sen tallenteista vain sen, onko
 // pelaajalla vielä pelaamaton kierros: jos ei ole, passin tavoite on yhtä pienempi (Heikki 17.12.2026, Karttapelit 2.4 §1).
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useNayttoMittaus } from "@/lib/nostoMittaus";
 import { kirjaaKartta } from "@/lib/karttamittaus";
+import Tutka from "./Tutka";
 import { KARTTAPASSI_PELIT, passinMerkinnat, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
 import { lueTila } from "@/lib/kelikamera/kelikamera";
 import type { KarttapeliRyhma } from "@/lib/karttapelit";
@@ -52,23 +53,6 @@ const PELAA = "M7 4.5 19 12 7 19.5Z";
 const KOMPASSI = "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 7l-3 7-5 3 3-7Z";
 const KALENTERI = "M3 5h18v16H3zM7 3v4M17 3v4M3 10h18";
 const OK = "m5 12.5 4.5 4.5L19 7.5";
-
-function Tutka() {
-  const g = useId();
-  return (
-    <svg className="kp-tutka" viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id={g} cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="#1b4a66" /><stop offset="1" stopColor="#0b2639" /></radialGradient>
-      </defs>
-      <rect width="480" height="200" fill={`url(#${g})`} />
-      <g fill="none" stroke="#5f8ea6" strokeOpacity=".35">
-        {[34, 68, 102, 136, 170].map((r) => <circle key={r} cx="240" cy="100" r={r} />)}
-        <path d="M240 -40V240M60 100H420" strokeOpacity=".25" />
-      </g>
-      <text x="240" y="100" textAnchor="middle" dominantBaseline="central" fill="#fbf1dc" fontFamily="Barlow Condensed, Barlow, sans-serif" fontWeight="800" fontSize="96">?</text>
-    </svg>
-  );
-}
 
 function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
   if (k.tutka) return <Tutka />;
