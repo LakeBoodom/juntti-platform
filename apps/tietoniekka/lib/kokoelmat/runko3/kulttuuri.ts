@@ -20,7 +20,6 @@ export const KULTTUURI3: Runko3Asetus = {
   },
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   osiot: [],
-  juontajat: { src: "/20/kulttuuri/laura-mikko.webp", pos: "50% 30%" },
   suositukset: [{ visa: "kaija-koo-visa-hitit-ja-ura" }, { visa: "markka-ajan-suomi" }],
   muualla: {
     otsikko: "Kulttuuria muualla",

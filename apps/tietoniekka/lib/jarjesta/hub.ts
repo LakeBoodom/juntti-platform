@@ -94,7 +94,7 @@ export const hubPakka = (p: Pakka): HubPakka => ({
   ryhma: p.ryhma,
   tunnus: p.tunnus,
   nimi: TAVUT[p.kortti.otsikko] ?? p.kortti.otsikko,
-  meta: p.kortti.meta.replace("Virkaanastuminen", "Virkaan\u00ADastuminen"), // KORTTISÄÄNTÖ: 320 px
+  meta: p.kortti.meta,
   kuva: p.hubKuva ?? p.korttikuva,
   href: pakkaHref(p),
 });

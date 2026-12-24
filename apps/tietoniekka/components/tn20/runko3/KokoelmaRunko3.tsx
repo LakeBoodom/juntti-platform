@@ -61,9 +61,9 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} entry={lahde("tunnusosa")} />}
+        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
         {ajanPaikka === "yla" && ajankohtaista}
-        <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={ajankohtaista && ajanPaikka !== "yla" ? undefined : ""}>
           {ajanPaikka === "ensin" && ajankohtaista}
           {paikka(0)}
@@ -73,7 +73,7 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
           {sirut.length > 0 && <Aikajana sirut={sirut} nimi={a.aikajananNimi} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
           {lohkot.slice(sirut.length)}
         </div>
-        <Suosittelevat kortit={d.suositukset} kuva={a.juontajat} entry={lahde("suositus")} />
+        <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />
       </PelattuTila>
     </main>

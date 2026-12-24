@@ -1,8 +1,9 @@
 // KOKOELMARUNKO 3 — palvelinosat: Ajankohtaista nyt, sisältöosio, Laura ja Mikko suosittelevat, linkit muualle.
+import { kuvaTaiEmoji } from "@/components/tn20/lapset/LastenKortit";
+import { LASTEN_AIHEET } from "@/lib/lapset/juontajat";
 import type { CSSProperties, ReactNode } from "react";
 import { katko, pisinSana, tavuta } from "@/lib/kokoelmat/data";
 import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
-import type { Runko3Asetus } from "@/lib/kokoelmat/runko3/tyypit";
 import NaytaKaikki from "./NaytaKaikki";
 import { KorttiKehote, OsioLaskuri } from "./Pelattu";
 
@@ -27,6 +28,7 @@ type OsioProps = { osio: Osio3; /** Tietokoneella puolikas palsta (aikajanan yhd
 
 export function Sisaltoosio({ osio, puoli, entry, mainos }: OsioProps) {
   const id = `osio-${osio.slug}`;
+  const lapset = LASTEN_AIHEET[osio.slug];
   return (
     <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined} data-puoli={puoli || undefined}>
       <div className="kr3-otsake">
@@ -41,6 +43,8 @@ export function Sisaltoosio({ osio, puoli, entry, mainos }: OsioProps) {
                 <span className="kr3-kuva">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {v.kuva && <img src={v.kuva} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
+                  {/* Kuvaton lasten visa: sama emojipohja kuin Lasten visat -sivulla. */}
+                  {!v.kuva && v.lapsille && kuvaTaiEmoji(null, lapset?.emoji ?? "⭐", lapset?.aksentti ?? "#2F6B45")}
                 </span>
                 <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
                 <KorttiKehote id={v.id} />
@@ -59,7 +63,7 @@ export function Sisaltoosio({ osio, puoli, entry, mainos }: OsioProps) {
 const NIMI_MAX = 12;
 const PITKA_NIMI = /[\p{L}]{13,}/gu;
 
-/** Henkilökortit: pyöreä kuva ja nimi. Kortti vie henkilösivulle, joten siinä ei lue "Pelaa". */
+/** Henkilökortit: pyöreä kuva ja nimi. Kehote on sama kuin visakortissa; henkilösivu alkaa henkilön visalla. */
 export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
   const id = `osio-${osio.slug}`;
   const n = osio.visat.length;
@@ -67,8 +71,8 @@ export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
     <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} data-mainos={mainos ? "" : undefined}>
       <div className="kr3-otsake"><h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2></div>
       <div className="kr3-osio-runko">
-        {/* Näkyvissä 9 (3 × 3), tietokoneella 12 (6 × 2). */}
-        <div className="kr3-henkilot-paa" data-koko={n > 12 ? "iso" : n > 9 ? "keski" : undefined}>
+        {/* Näkyvissä yksi rivi: kolme, tietokoneella kuusi. */}
+        <div className="kr3-henkilot-paa" data-koko={n > 6 ? "iso" : n > 3 ? "keski" : undefined}>
           <div id={`${id}-kortit`} className="kr3-henkilot">
             {osio.visat.map((v) => (
               <a key={v.id} className="kr3-henkilo" href={v.href}>
@@ -77,10 +81,11 @@ export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
                   {v.kuva ? <img src={v.kuva} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} /> : <span aria-hidden="true">{v.nimi.split(/\s+/).map((s) => s[0]).slice(0, 2).join("")}</span>}
                 </span>
                 <h3 className="kr3-henkilo-nimi" style={{ "--lw": Math.min(NIMI_MAX, pisinSana(v.nimi)) } as CSSProperties}>{katko(v.nimi).replace(PITKA_NIMI, tavuta)}</h3>
+                <span className="kr3-go">Pelaa →</span>
               </a>
             ))}
           </div>
-          {n > 9 && <NaytaKaikki maara={n} osio={id} />}
+          {n > 3 && <NaytaKaikki maara={n} osio={id} />}
         </div>
         {mainos}
       </div>
@@ -106,14 +111,17 @@ export function Vuosikymmenet({ lista, entry }: { lista: VuosikymmenLinkki[]; en
   );
 }
 
-export function Suosittelevat({ kortit, kuva, entry }: { kortit: Suosituskortti[]; kuva: Runko3Asetus["juontajat"]; entry: string }) {
+/** Sama kuva jokaisessa kokoelmassa (Heikki 24.12.2026), siksi vakio eikä asetus. */
+const JUONTAJAT = "/juontajat/molemmat-innostuneet-800.webp";
+
+export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; entry: string }) {
   if (!kortit.length) return null;
   return (
     <section className="kr3-suositus" aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
       <div className="kr3-suositus-sisus">
         <div className="kr3-suositus-paa">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="kr3-juontajat" src={kuva.src} alt="Laura ja Mikko" loading="lazy" decoding="async" style={{ objectPosition: kuva.pos }} />
+          <img className="kr3-juontajat" src={JUONTAJAT} alt="Laura ja Mikko" loading="lazy" decoding="async" />
           <h2 id="kr3-suositus-h" className="kr3-suositus-h">Laura ja Mikko suosittelevat</h2>
         </div>
         <div className="kr3-suositus-kortit">

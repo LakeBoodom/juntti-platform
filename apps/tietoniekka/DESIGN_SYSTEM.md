@@ -463,15 +463,16 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
 - **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]` ja `aikajananNimi`, käytössä Historiassa ja Juhlissa) · vieritettävä sirunauha: sirussa on
-  vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, nykyinen osio korostuu, ja nauha pysyy ruudun
-  yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio, joka ei ole
+  vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, ja nauha pysyy ruudun
+  yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio
+  korostuu, kun sen otsikko tulee ruudun yläkolmannekseen (Heikki 24.12.2026); napautettu siru pysyy valittuna, kunnes pelaaja vierittää. Osio, joka ei ole
   listassa (Historian teemat), tulee viimeisenä ilman sirua. Sirut ovat ankkurilinkkejä. Sirusta avatun osion visat kirjautuvat lähteellä `tunnusosa`.
   Aikakausissa on usein 1–3 visaa: yksinäinen kortti on vaakakortti, samoin puhelimessa kolmas ja tietokoneella kaksi korttia vierekkäin.
 - **Tunnusosa vuosikymmenet** (`Osat.tsx` `Vuosikymmenet`, asetus `vuosikymmenet: {alku, loppu}`, käytössä Nostalgiassa) · laatat
   Aikamatkan vuosikymmenille. Vain vuosikymmenet, joilta on pelattava vuosi. Lähde `kokoelma:<slug>:vuosikymmen`.
-- **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, data `kartalla.ts`, Maantiedossa "Tänään kartalla") · isot kuvakortit 16:9:
-  Mikä maa? (tutka ja päivän ensimmäinen vihje, ei siluettia), Sääniekka (kartta asemineen, lukema kysymyksessä) ja Kelikamera (kierroksen kuva).
-  Peli, jota ei voi pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
+- **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, Maantiedossa "Tänään kartalla") · samat hyväksytyt
+  300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen. Ei omia korttiversioita. Peli, jota ei voi
+  pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
 - **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
   `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
 - **Kaudet** (`lib/kokoelmat/runko3/juhlat.ts`) · asetus voi olla funktio päivästä (`AsetusTaiPaivasta`). Juhlissa kausi vaihtaa koukun, aksentin,
@@ -481,10 +482,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   visan osiosta palkkia ei näytetä.
 - **Yhden visan osiot aikajanalla** ovat tietokoneella pareittain vierekkäin, puhelimessa allekkain vaakakortteina.
 - **Ajankohtaista** · otsikko asetuksesta (`otsikko`, Juhlat "Seuraavaksi kalenterissa"), ja `ensin` nostaa osion pelien yläpuolelle.
-- **Kaksi totta ja visapaketti pelikorttina** · `pelit.haasteet` (valmiiksi haetut päivän haasteet) ja `pelit.paketti`.
+- **Joulupelit** · `pelit.haasteet`: samat pelimuotokortit (`PelimuotoKortit`) kuin visapaketissa ja jouluvisan tuloksessa. Visapaketti on linkki korttien alla (`kaikki`).
 - **Jatkot** · lasten visa ei tule aikuisten visan perään. `jatkotOsioittain`: lähimmän osion visat ensin.
 - **Henkilökortit** (`Osat.tsx` `Henkiloosio`, osion asetus `henkilot: true`, Vaaleissa) · pyöreä kuva ja nimi, kolme rinnakkain (tietokoneella kuusi), kortti vie
-  henkilösivulle. Näkyvissä 9 (tietokoneella 12), loput napista. Kuvaton henkilö saa nimikirjaimet. Ei alarivejä.
+  henkilösivulle. Näkyvissä yksi rivi eli kolme henkilöä (tietokoneella kuusi), loput
+  "Näytä kaikki n" -napista. Nimen alla on sama Pelaa-kehote kuin visakorteissa (Heikki 24.12.2026). Kuvaton henkilö saa nimikirjaimet.
 - **Oma tietolähde** (asetus `kohteet`) · kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt `lib/vaalit/data.ts`).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
@@ -493,11 +495,16 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
-- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". 1–6 korttia asetuksesta `pelit`: Kumpi?- ja Järjestä-teemat listoina, älypeli (`alypeli`) ja Tupla. Karttapelit (`reitit`) tulevat ensimmäisinä tekstikortteina: viikon reitti tai päivän vuoro. `omat` = kokoelman oma peli tekstikorttina (Vaalipiiriketju). `kaikki` = linkki loppuihin peleihin korttien alla.
-  Uusi teema lisätään asetukseen, ei komponenttiin. Ruudukko seuraa määrää (`data-maara`): 3 ja 6 kolmessa sarakkeessa, 5 = 3 + 2, 4 = 2 + 2
-  ja leveällä yksi rivi. Kortissa on pelin oikea tehtävä. Kumpi?-kortin vastaus siirtyy peliin: linkki
-  `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on
-  kuittipromo (`TuplaPromo.tsx`, CD "Kapea A"), joka on myös mainospaikan muodossa.
+- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". **Yksi kortti pelimuotoa kohti, aina pelin
+  hyväksytty kortti** (Heikki 24.12.2026): Kumpi? vastattavana korttina, Järjestä etusivun kuvakorttina (`PeliKortti`), Tupla kuittipromona
+  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla. Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana
+  `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki pelimuodon hubiin korttien alla.
+  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?- tai Järjestä-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki
+  pelimuodon hubiin ("Kaikki Järjestä-pelit"). Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
+  `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta.
+- **Pelikortti** (`components/tn20/pelikortti/PeliKortti.tsx`, `pelikortti.css`) · etusivun Valitse peli -kortti jaettuna osana. Ottaa minkä
+  tahansa pelimuodon rekisteristä `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), ja `href` vie kortista tiettyyn aiheeseen. Kuva, laji, nimi ja
+  kuvausrivi tulevat aina rekisteristä. Kortti täyttää paikkansa ruudukossa, ja kuvitus sovittuu kortin leveyteen.
 - **Sisäänheittovisan kuva ja koti** · kortti- ja jakokuva on rajaus kokoelman pääkuvasta (`<slug>.webp` kokoelman kansiossa). Nostalgian
   sekavisa on kannassa yleistietoa ilman nostalgia-tagia, joten sen koti annetaan koodissa (`NOSTALGIAN_OMAT`, `lib/visanKokoelma.ts`):
   tagi toisi visan sivun osioihin toiseen kertaan.
@@ -512,7 +519,8 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   henkilön visaan (`?aloita=1`); ilman julkaistua visaa riviä ei ole. Muut rivit asetuksesta: `juhlapaivat` (liputuspäivä + visa, sama ikkuna), `aikamatka` (päivän
   vuosi: kiertää annetun välin pelattavat vuodet päivä kerrallaan), `laskennat` ja `kaudet`. Tyhjä osio jää pois, ja mainospaikka 1 on silloin keskellä.
 - **Laura ja Mikko suosittelevat** · Päivän visa, kokoelman käsin valitut (`suositukset`) ja täyttö muista aiheista, yhteensä 4. Oman kokoelman ja
-  sivulla jo olevat visat eivät tule mukaan. Kuva on kokoelman asetuksessa (`juontajat`).
+  sivulla jo olevat visat eivät tule mukaan. Kuva on kaikissa kokoelmissa sama iloinen
+  `molemmat-innostuneet-800.webp` (Heikki 24.12.2026), ei asetuksessa.
 - **Pelattu-merkit** (`Pelattu.tsx`) · "✓ 8/10" ja "2/12 pelattu" selaimen muistista (`lib/visaTulokset.ts`), vasta kun jotain on pelattu.
 - **Mittaus** · `quiz_plays.entry` = `kokoelma:<slug>:sisaanheitto|seuraava|pelikortti|ajankohtaista|osio|suositus|vuosikymmen|tunnusosa` ja
   promoilla `kokoelma:<slug>:promo:<tunnus>`.

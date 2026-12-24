@@ -2,7 +2,6 @@
 // tästä: koukku, laskuri ja sisäänheitto. Puolueet ja ehdokkaat esitetään samalla tavalla, eikä yksittäistä puoluetta nosteta.
 import { HUB_HREF } from "@/lib/jarjesta/hub";
 import { haeVaalitHub, VAALIPAIVA } from "@/lib/vaalit/data";
-import { VPK_NIMI, VPK_SIVU } from "@/lib/vaalipiiriketju";
 import { VAALIT, vaalitKohteet } from "../vaalit";
 import type { Runko3Asetus } from "./tyypit";
 
@@ -14,19 +13,14 @@ export const VAALIT3: Runko3Asetus = {
   aksentti: "#7DB0FF",
   koukku: "Kuinka hyvin tunnet eduskuntavaalit?",
   laskuri: { pvm: new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10), teksti: `eduskuntavaaleihin ${d}.${m}.${y}`, tanaan: "Tänään äänestetään eduskuntavaaleissa" },
-  /* PAIKANPITÄJÄ: vaihdetaan vaalien uuteen helppoon visaan, kun se on kannassa (ennen mergeä). */
-  sisaanheitto: "vaalikopissa-tunnetko-suomalaisen-vaalitavan",
+  sisaanheitto: "eduskuntavaalit-perusasiat-visa",
   pelit: {
     otsikko: "Vaalipelit",
-    omat: [{ laji: VPK_NIMI, kysymys: "Kulje vaalipiiristä toiseen kansanedustaja kerrallaan", href: VPK_SIVU }],
+    kuvakortit: ["vaalipiiriketju"],
     kumpi: ["politiikka"],
     /* Kaksi totta ja yksi tarua lisätään tähän, kun sen sisältö on valmis. */
-    jarjesta: [
-      { pakka: "paaministerit", kysymys: "Laita pääministerit aikajärjestykseen" },
-      { pakka: "presidentit", kysymys: "Laita presidentit aikajärjestykseen" },
-      { pakka: "eduskunta-pisimpaan", kysymys: "Kuka on ollut pisimpään eduskunnassa?" },
-      { pakka: "puolueet-ika", kysymys: "Laita puolueet vanhimmasta nuorimpaan" },
-    ],
+    /* Kortin kuvituksessa on presidentit, joten kortti avaa saman pakan. Muut pakat ovat linkin takana. */
+    jarjesta: ["presidentit"],
     kaikki: { nimi: "Kaikki Järjestä-pelit", href: HUB_HREF },
   },
   ajankohtaista: { synttarit: [{ ryhma: "poliitikot" }] },
@@ -38,7 +32,6 @@ export const VAALIT3: Runko3Asetus = {
     { slug: "kasvot-paaministerit", henkilot: true },
     { slug: "kasvot-presidentit", henkilot: true },
   ],
-  juontajat: { src: "/juontajat/molemmat-eri-mielta-800.webp", pos: "50% 35%" },
   suositukset: [{ visa: "markka-ajan-suomi" }, { visa: "tieteen-sekavisa" }],
   muualla: {
     otsikko: "Politiikkaa muualla",

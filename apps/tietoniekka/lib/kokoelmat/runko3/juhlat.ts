@@ -21,8 +21,8 @@ type Juhlakausi = Tila & {
   haaste: string;
   /** Osion otsikko, kun se on muu kuin juhlan nimi. */
   otsikko?: string;
-  /** Visapaketti (slug) kauden pelikorteissa. */
-  paketti?: { slug: string; kysymys: string };
+  /** Visapaketti (slug) linkkinä kauden pelien alla. */
+  paketti?: { slug: string; nimi: string };
 };
 
 /** Päällekkäisistä kausista voittaa se, jonka juhla on lähimpänä (Runebergin päivä ennen laskiaista). */
@@ -30,7 +30,7 @@ export const KAUDET: Juhlakausi[] = [
   {
     juhla: "joulu", ennen: 23, haaste: "Joulun haaste", otsikko: "Joulun visat", aksentti: "#FF6B6B",
     koukku: "Joulu tulee joka vuosi. Mitä siitä oikeasti tiedät?", sisaanheitto: "joulun-historia-ja-perinteet-visa",
-    paketti: { slug: "joulu", kysymys: "Valmis jouluvisa joulupöytään" },
+    paketti: { slug: "joulu", nimi: "Joulun visapaketti" },
   },
   { juhla: "uusivuosi", ennen: 4, haaste: "Uudenvuoden haaste", koukku: "Vuosi vaihtuu. Tiedätkö, mistä taiat tulevat?", sisaanheitto: "uudenvuoden-taiat-ja-lupaukset-visa" },
   { juhla: "loppiainen", ennen: 4, haaste: "Loppiaisen haaste", koukku: "Joulu loppuu loppiaiseen. Vai loppuuko?", sisaanheitto: "loppiainen-ja-nuutinpaiva-visa" },
@@ -82,7 +82,7 @@ export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
     sisaanheitto: tila.sisaanheitto,
     jatkotOsioittain: true,
     /* Pelejä on vain joulukaudella (lib/joulupelit.ts). Ilman pelejä osio jää pois. */
-    pelit: { otsikko: pelit?.otsikko ?? "Juhlapelit", haasteet: pelit?.kortit, paketti: paketti && { kysymys: k!.paketti!.kysymys, href: korttiHref(paketti) } },
+    pelit: { otsikko: pelit?.otsikko ?? "Juhlapelit", haasteet: pelit?.kortit, kaikki: paketti && { nimi: k!.paketti!.nimi, href: korttiHref(paketti) } },
     ajankohtaista: {
       otsikko: "Seuraavaksi kalenterissa",
       ensin: k ? undefined : true,
@@ -94,7 +94,6 @@ export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
     promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
     /* Järjestys tulee kokoelmasta. */
     osiot: k?.otsikko ? [{ slug: k.juhla, otsikko: k.otsikko }] : [],
-    juontajat: { src: "/juontajat/molemmat-onnittelevat-800.webp", pos: "50% 45%" },
     suositukset: [{ visa: "musiikin-sekavisa" }, { visa: "suomalaisen-kirjallisuuden-klassikot" }],
     muualla: {
       otsikko: "Juhlia muualla",
