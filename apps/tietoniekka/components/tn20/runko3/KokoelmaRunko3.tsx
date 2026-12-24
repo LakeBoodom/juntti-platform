@@ -8,12 +8,13 @@ import "./runko3.css";
 import type { CSSProperties, ReactNode } from "react";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import { pisinSana } from "@/lib/kokoelmat/data";
-import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
+import { katko, pisinSana } from "@/lib/kokoelmat/data";
+import { pelienMaara, type Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Aikajana from "./Aikajana";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
-import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
-import { PelattuTila } from "./Pelattu";
+import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
+import { Haastepalkki, PelattuTila } from "./Pelattu";
+import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
 import Sisaanheitto from "./Sisaanheitto";
 
@@ -28,32 +29,48 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
     return <Mainospaikka entry={entry}><Promokortti promo={promo} elavat={d.elavat} entry={entry} /></Mainospaikka>;
   };
   const viimeinen = osiot.length - 1;
-  const lohkot = osiot.map((o, i) => (
-    <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
-  ));
+  const mainos = (i: number) => (i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined);
+  /* Aikajanan peräkkäiset yhden visan osiot tietokoneella pareittain vierekkäin (Juhlat: yksi visa juhlaa kohden). */
+  const yksin = (i: number) => !!osiot[i]?.siru && osiot[i].visat.length === 1 && !mainos(i);
+  const puolet = new Set<number>();
+  osiot.forEach((_, i) => { if (!puolet.has(i) && yksin(i) && yksin(i + 1)) puolet.add(i).add(i + 1); });
+  const lohkot = osiot.map((o, i) => {
+    const Osio = o.henkilot ? Henkiloosio : Sisaltoosio;
+    return <Osio key={o.slug} osio={o} puoli={puolet.has(i)} entry={lahde("osio")} mainos={mainos(i)} />;
+  });
   /* Aikajanan osiot ovat ensimmäisinä; nauha pysyy ylhäällä vain niiden ajan. */
   const sirut = osiot.flatMap((o) => (o.siru ? [{ slug: o.slug, ...o.siru }] : []));
+  const ajankohtaista = d.ajankohtaista.length > 0 && <Ajankohtaista otsikko={a.ajankohtaista.otsikko} rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />;
+  /* Ennen pelejä omana osionaan, ja jos pelejä ei ole, mainospaikan vieressä (puhelimessa sen yllä). */
+  const ajanPaikka = !a.ajankohtaista.ensin ? "perassa" : pelienMaara(d.pelit) ? "yla" : "ensin";
   return (
     <main className="kr3" style={{ "--kr3-k": a.aksentti } as CSSProperties} data-tn-entry="kokoelma">
       <KokoelmaLd avain={k.slug} nimi={k.nimi} polku={`/kokoelma/${k.slug}`} />
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: k.nimi }]} />
       <PelattuTila>
         <div className="kr3-hero">
-          {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
-          <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
+          <div>
+            {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
+            <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
+            {d.laskuri && <p className="kr3-laskuri-iso">{d.laskuri.paivia > 0 && <><b>{d.laskuri.paivia}</b>{" "}</>}<span>{katko(d.laskuri.teksti)}</span></p>}
+            {d.haaste && <Haastepalkki {...d.haaste} />}
+          </div>
           {d.sisaanheitto && (
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
         </div>
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
-        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
-        <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
+        {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
+        {ajanPaikka === "yla" && ajankohtaista}
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
+        <div className="kr3-ajan-alue" data-tyhja={ajankohtaista && ajanPaikka !== "yla" ? undefined : ""}>
+          {ajanPaikka === "ensin" && ajankohtaista}
           {paikka(0)}
-          {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
+          {ajanPaikka === "perassa" && ajankohtaista}
         </div>
         <div id="osiot">
-          {sirut.length > 0 && <Aikajana sirut={sirut} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
+          {sirut.length > 0 && <Aikajana sirut={sirut} nimi={a.aikajananNimi} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
           {lohkot.slice(sirut.length)}
         </div>
         <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />

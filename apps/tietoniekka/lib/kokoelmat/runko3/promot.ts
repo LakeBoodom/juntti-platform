@@ -19,12 +19,14 @@ const PROMOT: Record<Exclude<PromoAvain, "tupla">, Omit<Promo, "avain"> & { naky
   "mika-maa": { nimi: "Mikä maa?", lause: "Kuusi vihjettä, yksi maa.", href: MM_SIVU, kuva: "/20/mika-maa/tunnus.webp" },
 };
 
+type PromoAsetus = Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit" | "paivanPelit">;
+
 /**
  * Kokoelman omat pelit ratkaisevat, mitkä promot sopivat sivulle (Heikki 24.12.2026): sama pelimuoto ei ole sivulla sekä
  * pelikorttina että promona, eikä Tuplaa mainosteta kokoelmalle vieraalla aiheella. `tuplaPromo` = kokoelmaan sopiva aihe
  * sivulle, jonka Pelaa-osiossa ei ole Tuplaa; ilman sitä Tupla jää pois.
  */
-function sopivat({ promot, tuplaPromo, pelit }: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">): Promo[] {
+function sopivat({ promot, tuplaPromo, pelit }: PromoAsetus): Promo[] {
   return [...new Set(promot)].flatMap((avain): Promo[] => {
     if (avain === "tupla") {
       const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
@@ -35,6 +37,9 @@ function sopivat({ promot, tuplaPromo, pelit }: Pick<Runko3Asetus, "promot" | "t
   });
 }
 
+/** Tunnusosan päivän pelit samoina promoina kuin mainospaikoissa, asetuksen järjestyksessä. */
+export const tunnusosanPelit = (a: PromoAsetus): Promo[] => sopivat({ ...a, promot: a.paivanPelit?.pelit ?? [] });
+
 /** Kokoelman pysyvä siirtymä kierrossa. */
 const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0), 0);
 
@@ -44,8 +49,8 @@ const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0
  * Kierron alku riippuu myös kokoelmasta, joten eri kokoelmat näyttävät samana päivänä eri promot (Heikki 24.12.2026).
  * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
-export function paivanPromot(slug: string, a: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
-  const auki = sopivat(a);
+export function paivanPromot(slug: string, a: PromoAsetus, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
+  const auki = sopivat({ ...a, promot: a.promot.filter((p) => !a.paivanPelit?.pelit.includes(p)) });
   const alku = auki.length ? (paiva + siirtyma(slug)) % auki.length : 0;
   const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
   const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));

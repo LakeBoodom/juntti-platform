@@ -23,8 +23,19 @@ Katso `git diff --name-only origin/main...HEAD` (ja työpuun muutokset) ja aja k
 | tulosnäkymä, jako | `scripts/tulos-tarkistus.cjs` | Heikin kone, jos käytössä |
 | kokoelmasivujen otsikot | `scripts/korttisaanto-webkit.cjs` (Safari-moottori) | Heikin kone, jos käytössä |
 | Supabase-data, visatekstit, page_content | `tietomalli-tarkistus.ts`, `kysymysmaara-tarkistus.ts`, `henkilot-vuototarkistus.ts` (tarvitsevat anon-avaimen ja verkon) | Heikin kone tai Supabase MCP -kyselyt |
+| uusi komponentti, kortti, promo, nappi tai kuva näkymässä | **VAROITUS, jos osalla on jo rivi luettelossa** `apps/tietoniekka/HYVAKSYTYT_ESITYSTAVAT.md`: ks. kohta 1b (Heikki 24.12.2026) | `git diff` |
 | merkittävä UI-uudistus (jaettu komponentti, pelimuoto, hubi, näkymän rakenne tai järjestys, navigaatio, CD-paketti) | `apps/tietoniekka/DESIGN_SYSTEM.md` päivitetty samassa haarassa; vanhentunut kohta korjattu; ei ristiriitaa CLAUDE.md:n kanssa (Heikki 16.12.2026) | diff |
 | kantamuutos (migraatio) | `get_advisors` (security + performance) ja `generate_typescript_types` → `packages/db/types.ts` | Supabase MCP |
+
+### 1b. Hyväksytyt esitystavat
+
+1. Listaa uudet osat: `git diff --name-status origin/main...HEAD -- apps/tietoniekka/components apps/tietoniekka/app | grep '^A'`
+   ja diffistä uudet komponentit olemassa olevissa tiedostoissa sekä uudet korttiluokat CSS:ssä.
+2. Vertaa jokaista luetteloon. Jos pelillä tai osalla on jo rivi samassa koossa, varoita: "VAROITUS: <osa> on jo luettelossa
+   (<komponentti>)". Muutos ei ole valmis ennen kuin uusi versio on vaihdettu hyväksyttyyn tai Heikki on hyväksynyt sen
+   ennen–jälkeen-kuvilla.
+3. Raporttiin tulee aina rivi "Uudet visuaaliset osat: ei yhtään" tai lista perusteluineen. Uusi hyväksytty osa lisätään
+   luetteloon samassa haarassa.
 
 `npm run lint` ei ole käytössä (ESLintiä ei ole konfiguroitu). Älä konfiguroi sitä tämän skillin nimissä.
 

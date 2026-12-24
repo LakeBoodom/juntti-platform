@@ -1,7 +1,7 @@
 "use client";
 // KOKOELMARUNKO 3 — pelattu-tieto selaimen muistista (sama tn_played_quizzes ja tn_quiz_results kuin muualla sivustolla).
 // Yksi lukija koko sivulle; kortit ja osiolaskurit saavat tilan kontekstista. Palvelimen HTML näyttää aina "Pelaa →".
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { PELATTU_TAPAHTUMA, luePelatut } from "@/lib/pelatutPelit";
 import { lueTulokset, type VisaTulos } from "@/lib/visaTulokset";
 
@@ -35,6 +35,19 @@ export function KorttiKehote({ id }: { id: string }) {
       <span aria-hidden="true">✓ </span>
       {t ? <><span className="kr3-sr">Pelattu, tulos </span>{t.right}/{t.total}</> : "Pelattu"}
     </span>
+  );
+}
+
+/** Haastepalkki heron koukun alla: osion visat ja niistä pelatut. */
+export function Haastepalkki({ nimi, idt }: { nimi: string; idt: string[] }) {
+  const { pelatut } = useContext(Konteksti);
+  const n = idt.filter((id) => pelatut.has(id)).length;
+  return (
+    <p className="kr3-haaste">
+      <span>{nimi}</span>
+      <span className="kr3-haaste-palkki" aria-hidden="true"><i style={{ "--fill": n / idt.length } as CSSProperties} /></span>
+      <b>{n}/{idt.length}<span className="kr3-sr"> pelattu</span></b>
+    </p>
   );
 }
 
