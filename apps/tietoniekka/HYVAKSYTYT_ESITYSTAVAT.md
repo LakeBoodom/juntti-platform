@@ -32,6 +32,7 @@ Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`
 | Älypelit | `alypelit/AlypelitNosto.tsx`, korttien alla | kokoelmat | 24.12.2026 |
 | Järjestä | `pelikortti/PeliKortti.tsx` | etusivu, kokoelmat | 11.11.2026 |
 | Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
+| Joulupelit (Kaksi totta, Kumpi?, Järjestä) | `pelimuotokortti/PelimuotoKortit.tsx` | visapaketti, jouluvisan tulos, Juhlat | 14.12.2026 |
 | Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
 Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026). Kuvituksessa on presidentit, joten kortti on
@@ -65,6 +66,7 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Osa | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
 | Visakortti | `runko3/Osat.tsx` → `Sisaltoosio` (`.kr3-visa`), kehote `Pelattu.tsx` → `KorttiKehote` | kokoelmarunko 3 | 24.12.2026 |
+| Kuvattoman lasten visan emojipohja | `lapset/LastenKortit.tsx` → `kuvaTaiEmoji` | Lasten visat, Juhlat | 14.12.2026 |
 | Sisäänheittovisa | `runko3/Sisaanheitto.tsx` | kokoelmarunko 3 | 24.12.2026 |
 | Ajankohtaista nyt | `runko3/Osat.tsx` → `Ajankohtaista` | kokoelmarunko 3 | 24.12.2026 |
 | Vuosikymmenvalitsin | `runko3/Osat.tsx` → `Vuosikymmenet` | Nostalgia | 24.12.2026 |
