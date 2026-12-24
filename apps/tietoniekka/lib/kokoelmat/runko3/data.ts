@@ -91,11 +91,10 @@ async function haeVuosikymmenet(vali: Runko3Asetus["vuosikymmenet"]): Promise<Vu
 const paivanAihe = <T,>(aiheet: T[], iso: string): T | undefined => aiheet[paivia(iso) % aiheet.length];
 
 async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3> {
-  const { kumpi = [], jarjesta = [], alypeli, tupla } = a.pelit;
+  const { kumpi = [], jarjesta, alypeli, tupla } = a.pelit;
   const { slug } = a.kokoelma;
   const teema = tupla ? tuplaTeema(tupla) : null;
-  const pakat = jarjesta.flatMap((p) => haePakka(p) ?? []);
-  const pakka = paivanAihe(pakat, iso);
+  const pakka = jarjesta ? haePakka(jarjesta) : null;
   const kumpiAihe = paivanAihe(kumpi, iso);
   const [k, aly] = await Promise.all([
     kumpiAihe ? kerranPaivassa(["kumpi", kumpiAihe, iso], async () => (await kumpiHaaste(kumpiAihe, iso))?.haaste) : null,
@@ -108,10 +107,7 @@ async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3>
     jarjesta: pakka ? { href: aloitaHref(hubPakka(pakka)) } : null,
     alypeli: aly,
     tupla: teema && { aihe: teema.nimi, href: `${TUPLA_SIVU}/${teema.slug}?aloita=1` },
-    loput: [
-      ...(kumpi.length > 1 ? [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }] : []),
-      ...(pakat.length > 1 ? [{ nimi: "Kaikki Järjestä-pelit", href: "/peli/jarjesta" }] : []),
-    ],
+    loput: kumpi.length > 1 ? [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }] : [],
   };
 }
 

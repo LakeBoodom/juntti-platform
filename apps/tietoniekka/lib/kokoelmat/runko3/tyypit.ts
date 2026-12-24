@@ -38,8 +38,8 @@ export type Runko3Asetus = {
     otsikko: string;
     /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakat (slug): kortti avaa yhden, vaihtuu päivittäin. */
-    jarjesta?: string[];
+    /** Järjestä-pakka. Kortin kuvituksen on vastattava aihetta (Heikki 24.12.2026), ja kuvitus on vain presidenteistä. */
+    jarjesta?: "presidentit";
     /** Älypeli ja sen aihe. */
     alypeli?: { peli: AlyPeli; aihe?: string };
     /** Tupla tai kuitti -teema. */
