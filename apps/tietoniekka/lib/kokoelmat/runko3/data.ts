@@ -250,7 +250,7 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
     return null;
   };
   /* Paikat: ennen Ajankohtaista, toisessa osiossa ja viimeisessä osiossa. */
-  const promot = paivanPromot(a, paivia(iso), 3, pakotetutPromot);
+  const promot = paivanPromot(a.kokoelma.slug, a, paivia(iso), 3, pakotetutPromot);
   const mukana = (avain: Promo["avain"]) => promot.some((p) => p.avain === avain);
   const sisaanheitto = await sisaan();
   const sivunVisat = new Set([...osiot.flatMap((o) => o.visat.map((v) => v.id)), ...(sisaanheitto ? [sisaanheitto.id] : [])]);

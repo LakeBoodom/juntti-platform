@@ -13,7 +13,7 @@ export const MUSIIKKI3: Runko3Asetus = {
   koukku: "Biisit, jotka kaikki tuntevat. Tarinat, joita harva tietää.",
   sisaanheitto: "musiikin-sekavisa",
   pelit: {
-    otsikko: "Pelaa musiikilla",
+    otsikko: "Musiikkipelit",
     kumpi: ["musiikki"],
     jarjesta: [{ pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" }],
     tupla: "musiikki",

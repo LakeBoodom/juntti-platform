@@ -8,7 +8,7 @@ export const TV3: Runko3Asetus = {
   koukku: "Sarjat, joita koko Suomi katsoi.",
   sisaanheitto: "tv-sarjojen-sekavisa",
   pelit: {
-    otsikko: "Pelaa tv-sarjoilla",
+    otsikko: "Tv-pelit",
     kumpi: ["tv-sarjat"],
     jarjesta: [
       { pakka: "tv-sarjat-alkamisvuosi", kysymys: "Mikä sarja alkoi ensin?" },

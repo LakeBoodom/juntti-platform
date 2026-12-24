@@ -8,7 +8,7 @@ export const ELOKUVAT3: Runko3Asetus = {
   koukku: "Klassikot, hahmot ja kohtaukset, jotka jäivät mieleen.",
   sisaanheitto: "elokuvien-sekavisa",
   pelit: {
-    otsikko: "Pelaa elokuvilla",
+    otsikko: "Elokuvapelit",
     kumpi: ["elokuvat", "harry-potter"],
     jarjesta: [
       { pakka: "elokuvat-ilmestymisvuosi", kysymys: "Laita elokuvat vanhimmasta uusimpaan" },

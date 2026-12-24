@@ -476,13 +476,13 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
-- **Pelikortit** (`Pelikortit.tsx`) · 1–6 korttia asetuksesta `pelit`: Kumpi?- ja Järjestä-teemat listoina, älypeli (`alypeli`) ja Tupla.
+- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". 1–6 korttia asetuksesta `pelit`: Kumpi?- ja Järjestä-teemat listoina, älypeli (`alypeli`) ja Tupla.
   Uusi teema lisätään asetukseen, ei komponenttiin. Ruudukko seuraa määrää (`data-maara`): 3 ja 6 kolmessa sarakkeessa, 5 = 3 + 2, 4 = 2 + 2
   ja leveällä yksi rivi. Kortissa on pelin oikea tehtävä. Kumpi?-kortin vastaus siirtyy peliin: linkki
   `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta. Tupla tai kuitti on
   kuittipromo (`TuplaPromo.tsx`, CD "Kapea A"), joka on myös mainospaikan muodossa.
 - **Mainospaikka** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
-  Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä): sama promo on sivulla
+  Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), ja kierron alku riippuu kokoelmasta: sama promo on sivulla
   enintään kerran ja käy jokaisessa paikassa. Sama pelimuoto ei ole sivulla
   pelikorttina ja promona: Tupla on promona vain, kun Pelaa-osiossa ei ole Tuplaa, ja silloin kokoelman omalla aiheella (`tuplaPromo`).
   Esikatselussa `?promot=aikamatka,kelikamera` pakottaa promot (ei tuotannossa). Kuvat ovat etusivun

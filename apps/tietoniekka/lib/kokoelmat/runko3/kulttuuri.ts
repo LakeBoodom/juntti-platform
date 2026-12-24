@@ -7,7 +7,7 @@ export const KULTTUURI3: Runko3Asetus = {
   aksentti: "#E8A320",
   koukku: "Kirjat, taide ja tarinat, jotka jokainen tuntee.",
   sisaanheitto: "kulttuurin-sekavisa",
-  pelit: { otsikko: "Pelaa kulttuurilla", kumpi: ["kirjat"], tupla: "kulttuuri" },
+  pelit: { otsikko: "Kulttuuripelit", kumpi: ["kirjat"], tupla: "kulttuuri" },
   ajankohtaista: {
     /* Liputuspäivät. Agricolan ja Kiven päiville ei ole omaa visaa: päivän toinen aihe on suomen kieli ja kirjallisuus. */
     juhlapaivat: [

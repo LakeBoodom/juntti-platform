@@ -35,14 +35,18 @@ function sopivat({ promot, tuplaPromo, pelit }: Pick<Runko3Asetus, "promot" | "t
   });
 }
 
+/** Kokoelman pysyvä siirtymä kierrossa. */
+const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0), 0);
+
 /**
  * Päivän promot sivun mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen promo käy
  * jokaisessa paikassa, sama promo on sivulla enintään kerran ja saman päivän lataukset näyttävät samat promot.
+ * Kierron alku riippuu myös kokoelmasta, joten eri kokoelmat näyttävät samana päivänä eri promot (Heikki 24.12.2026).
  * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
-export function paivanPromot(a: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
+export function paivanPromot(slug: string, a: Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit">, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
   const auki = sopivat(a);
-  const alku = auki.length ? paiva % auki.length : 0;
+  const alku = auki.length ? (paiva + siirtyma(slug)) % auki.length : 0;
   const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
   const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));
   return [...ensin, ...kierto.filter((p) => !ensin.includes(p))].slice(0, paikkoja);

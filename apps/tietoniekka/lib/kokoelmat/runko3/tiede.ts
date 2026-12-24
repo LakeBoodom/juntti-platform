@@ -8,7 +8,7 @@ export const TIEDE3: Runko3Asetus = {
   koukku: "Keho, avaruus ja keksinnöt. Kuinka paljon tiedät?",
   sisaanheitto: "tieteen-sekavisa",
   pelit: {
-    otsikko: "Pelaa tieteellä",
+    otsikko: "Tiedepelit",
     kumpi: ["tiede"],
     jarjesta: [
       { pakka: "keksinnot", kysymys: "Laita keksinnöt vanhimmasta uusimpaan" },
