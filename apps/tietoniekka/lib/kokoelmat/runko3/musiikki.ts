@@ -13,13 +13,13 @@ export const MUSIIKKI3: Runko3Asetus = {
   koukku: "Biisit, jotka kaikki tuntevat. Tarinat, joita harva tietää.",
   sisaanheitto: "musiikin-sekavisa",
   pelit: {
-    otsikko: "Pelaa musiikilla",
-    kumpi: "musiikki",
-    jarjesta: { pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" },
+    otsikko: "Musiikkipelit",
+    kumpi: ["musiikki"],
+    jarjesta: [{ pakka: "euroviisut-voittajat", kysymys: "Laita Euroviisujen voittajat vanhimmasta uusimpaan" }],
     tupla: "musiikki",
   },
   ajankohtaista: {
-    synttarit: ["muusikot"],
+    synttarit: [{ ryhma: "muusikot" }],
     laskennat: [{ pvm: `${umk.y}-${kaksi(umk.m)}-${kaksi(umk.d)}`, teksti: "UMK-finaaliin: lämmittele Euroviisuilla", tanaan: "UMK-finaali: lämmittele Euroviisuilla", href: "/kokoelma/euroviisut" }],
     kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut?aloita=1" }],
   },
@@ -33,6 +33,7 @@ export const MUSIIKKI3: Runko3Asetus = {
     { slug: "rap-hiphop" },
     { slug: "musiikki-ilmiot" },
   ],
+  juontajat: { src: "/20/musiikki/hero-800.webp", pos: "70% 40%" },
   /* Suunnitelman Kummeli on juntti-alustan visa, jota ei voi nostaa kortiksi → Putous. Kolmas kortti on muiden kokoelmien suosituin. */
   suositukset: [
     { visa: "putous-visa-tunnetko-sketsisuosikin" },

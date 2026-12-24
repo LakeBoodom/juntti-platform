@@ -11,7 +11,7 @@ import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
 import { pisinSana } from "@/lib/kokoelmat/data";
 import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
-import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat } from "./Osat";
+import { Ajankohtaista, Muualla, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { PelattuTila } from "./Pelattu";
 import Pelikortit from "./Pelikortit";
 import Sisaanheitto from "./Sisaanheitto";
@@ -40,8 +40,9 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
           )}
         </div>
         {valinta}
+        {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         <Pelikortit otsikko={a.pelit.otsikko} pelit={d.pelit} entry={lahde("pelikortti")} />
-        <div className="kr3-ajan-alue">
+        <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
           {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
         </div>
@@ -51,7 +52,7 @@ export default function KokoelmaRunko3({ d, valinta, sisallys }: { d: Runko3Data
             <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
           ))}
         </div>
-        <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />
+        <Suosittelevat kortit={d.suositukset} kuva={a.juontajat} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />
       </PelattuTila>
     </main>

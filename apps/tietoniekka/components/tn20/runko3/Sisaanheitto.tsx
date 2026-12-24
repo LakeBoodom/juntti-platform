@@ -54,6 +54,8 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
   const [lataa, setLataa] = useState(false);
   const juuri = useRef<HTMLElement>(null);
   const seuraavaRef = useRef<HTMLButtonElement>(null);
+  /** Viimeksi vastattu kysymys (visa:numero). Lukitsee heti, ennen kuin React on piirtänyt vastauksen. */
+  const vastattu = useRef<string | null>(null);
   const { kierros: k, tulos } = t;
 
   const vieSeuraavaan = useCallback(async (tehty: Tulos) => {
@@ -90,6 +92,9 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
 
   const vastaa = (x: string) => {
     if (!k || !kysymys || valinta !== null) return;
+    const avain = `${k.visa.id}:${k.n}`;
+    if (vastattu.current === avain) return;
+    vastattu.current = avain;
     /* Klikkikuuntelija on jo merkinnyt napautuksen lähteeksi tämän kortin; joka vastaus siivoaa sen pois. */
     kirjaaLahteella(lahde, k.n === 0 ? () => kirjaa({ tapahtuma: "aloitus", pelimuoto: "tietovisa", kohde: k.visa.slug, quizId: k.visa.id }, { esikatselussa: true }) : undefined);
     const ok = x === kysymys.oikea;
