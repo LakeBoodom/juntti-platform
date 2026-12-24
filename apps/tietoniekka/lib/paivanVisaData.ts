@@ -44,7 +44,7 @@ export async function rakennaPaivanVisa(
   const quiz = q as PaivanVisaQuiz | null;
   if (!quiz) return null;
 
-  const kokoelma = resolveCollection({ collection: quiz.collection, category: quiz.category, genre: quiz.genre });
+  const kokoelma = resolveCollection({ slug: quiz.slug, collection: quiz.collection, category: quiz.category, genre: quiz.genre });
   const isPerson = quiz.collection === "tunnetut-henkilot";
   /* Kuva kannasta: quizzes.hero_image. Henkilövisan kuva on sankarin
      celebrities.image_url (henkilövisoille ei tallenneta hero_imagea). */

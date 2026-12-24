@@ -51,7 +51,13 @@ export const COLLECTION_HUB: Record<string, string> = {
    kentästä ja ohjataan omille teemasivuilleen. Yleistieto ei ole 2.0:ssa
    omana kokoelmana (Heikki 3) → hub /kokoelmat. ── */
 export type Resolved = { key: string; label: string; hub: string; bg: string; accent: string };
-export function resolveCollection(q: { collection: string | null; category: string | null; genre: string | null }): Resolved {
+/** Nostalgian visat, jotka ovat kannassa yleistietoa ilman nostalgia-tagia (tagi toisi visan kokoelmasivun osioihin toiseen
+ *  kertaan, koska se on jo sivun sisäänheitto). Koti on silti Nostalgia (Heikki 24.12.2026). */
+const NOSTALGIAN_OMAT = new Set(["nostalgiavisa-80-ja-90-luku"]);
+const NOSTALGIA_KOTI: Resolved = { key: "nostalgia", label: "Nostalgia", hub: "/kokoelma/nostalgia", bg: "/20/nostalgia/hero.webp", accent: "#F0A24B" };
+
+export function resolveCollection(q: { slug?: string | null; collection: string | null; category: string | null; genre: string | null }): Resolved {
+  if (q.slug && NOSTALGIAN_OMAT.has(q.slug) && nostalgiaNakyvissa()) return NOSTALGIA_KOTI;
   const collection = q.collection ?? "yleistieto";
   const cat = q.category ?? "", genre = q.genre ?? "";
   /* Megat (category=mega, collection yleistieto tai tv): oma hub /megavisat.
@@ -81,9 +87,9 @@ export function resolveCollection(q: { collection: string | null; category: stri
 
 /** Pelisivun kotikokoelma (Heikki 10.12.2026): Nostalgia-tagin visan paluulinkki, "Pelaa seuraavaksi" ja ristiinnostot
  *  tulevat Nostalgiasta, kun kokoelma on näkyvissä (tuotannossa vasta julkaisun jälkeen). Muuten resolveCollection. */
-export function visanKoti(q: { collection: string | null; category: string | null; genre: string | null; section_tags?: string[] | null }): Resolved {
+export function visanKoti(q: { slug?: string | null; collection: string | null; category: string | null; genre: string | null; section_tags?: string[] | null }): Resolved {
   if (q.section_tags?.includes(NOSTALGIA_TAGI) && nostalgiaNakyvissa())
-    return { key: "nostalgia", label: "Nostalgia", hub: "/kokoelma/nostalgia", bg: "/20/nostalgia/hero.webp", accent: "#F0A24B" };
+    return NOSTALGIA_KOTI;
   return resolveCollection(q);
 }
 

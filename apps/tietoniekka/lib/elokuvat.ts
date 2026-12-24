@@ -39,6 +39,8 @@ const IMG_SLUGS = new Set([
   "james-bond-elokuvat",
   "aki-kaurismaki-tunnetko-mestarisi",
   "harry-potter-elokuvavisa",
+  /* Kokoelmasivun sisäänheittovisa (24.12.2026): kuva on rajaus kokoelman pääkuvasta. */
+  "elokuvien-sekavisa",
 ]);
 
 export function elokuvatImg(slug: string | null | undefined): string | null {
