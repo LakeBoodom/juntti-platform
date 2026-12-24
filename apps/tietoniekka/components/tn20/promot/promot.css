@@ -122,7 +122,6 @@
 .tn20 [data-muoto="mainos"] .tn-pb { grid-template-rows: minmax(0, 1fr) auto; border-radius: 16px; }
 .tn20 [data-muoto="mainos"] .tn-pb .tn-pb-kuva { height: auto; min-height: 0; }
 .tn20 [data-muoto="mainos"] .tn-pb--keli .tn-pb-kuva > img { flex: 1 1 0; aspect-ratio: auto; object-position: 12% 35%; }
-.tn20 [data-muoto="mainos"] .tn-pb-lahde { padding: 3px 14px 0; }
 .tn20 [data-muoto="mainos"] .tn-pb-teksti { gap: 3px; padding: 7px 14px 10px; }
 .tn20 [data-muoto="mainos"] .tn-pb-nimi { font-size: 14px; line-height: 1.2; }
 .tn20 [data-muoto="mainos"] .tn-pb-ots { font-size: 18px; }

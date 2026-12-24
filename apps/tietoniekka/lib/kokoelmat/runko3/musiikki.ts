@@ -11,8 +11,7 @@ export const MUSIIKKI3: Runko3Asetus = {
   kokoelma: MUSIIKKI,
   aksentti: "#FF6FAE",
   koukku: "Osaat laulaa mukana. Tiedätkö myös, kuka laulaa?",
-  /* Paikanpitäjä: Musiikin helppo sekavisa kirjoitetaan erikseen. Vaihda tähän sen slug. */
-  sisaanheitto: "suomirock-80-luvulla",
+  sisaanheitto: "musiikin-sekavisa",
   pelit: {
     otsikko: "Pelaa musiikilla",
     kumpi: "musiikki",

@@ -466,7 +466,8 @@ niitä koskee luku Kokoelmarunko.
   (heti sisäänheiton jälkeen) ja `sisallys` (osioiden edellä).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
-  näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa.
+  näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
+  valittu visa ei näy enää osioissa.
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.

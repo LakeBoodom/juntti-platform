@@ -9,10 +9,10 @@ import type { Runko3Asetus } from "./tyypit";
 
 /** Tunnus on myös mittauksen lähteessä: kokoelma:<slug>:promo:<tunnus>. */
 export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla";
-export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla yksi rivi, enintään 33 merkkiä. */ lause: string; href: string; kuva: string; kuvaPos?: string };
+export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla enintään kaksi riviä; kuva kutistuu toisen rivin verran. */ lause: string; href: string; kuva: string; kuvaPos?: string };
 
 const PROMOT: Record<Exclude<PromoAvain, "tupla">, Omit<Promo, "avain"> & { nakyvissa?: () => boolean }> = {
-  aikamatka: { nimi: "Aikamatka", lause: "Minä vuonna täytit 18?", href: AIKAMATKA_POLKU, kuva: "/20/aikamatka/hero-900.webp", kuvaPos: "50% 0%", nakyvissa: () => aikamatkaNakyvissa() },
+  aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", href: AIKAMATKA_POLKU, kuva: "/20/aikamatka/hero-900.webp", kuvaPos: "50% 0%", nakyvissa: () => aikamatkaNakyvissa() },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna niin, ettei Mikko näe.", href: alyHref("kerrostalokyttaaja"), kuva: "/20/kerrostalo/mikko-kurkkii-800.webp", kuvaPos: "50% 15%", nakyvissa: () => kerrostaloNakyvissa() },
   kelikamera: { nimi: "Kelikamera", lause: "Tunnistatko, missä ollaan?", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
   saaniekka: { nimi: SN_NIMI, lause: "Missä päin Suomea oli kylmintä?", href: SN_SIVU, kuva: "/20/saaniekka/hero-800.webp" },

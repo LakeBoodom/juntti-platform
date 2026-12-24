@@ -1,6 +1,7 @@
 // KELIKAMERAN BANNERI (Heikki 23.12.2026): pelattavana olevan kierroksen aito kamerakuva ja kolme kylttiä: kaksi muuta kuntaa
 // ja sumennettu täyteteksti, joka on aina sama. Oikea paikka ei ole propseissa. Muoto paikan leveydestä (promot.css);
 // muoto="tiivis" = etusivun sivupalsta tietokoneella, muoto="mainos" = kokoelmasivun mainospaikka 300 × 250. Kuvan lähde on kuvan alla, ei kuvan päällä: tienviitat ovat vihjeitä.
+// Mainoksessa ei lähderiviä (Heikki 24.12.2026): lähde on pelisivulla ja sivulla /kuvien-lahteet.
 import type { KkNosto } from "@/lib/kelikamera/data";
 import { KK_KAMEROITA, KK_NIMI } from "@/lib/kelikamera/kelikamera";
 import "@/components/tn20/promot/promot.css";
@@ -21,7 +22,7 @@ export default function KelikameraNosto({ href, src, srcSet, muutPaikat, entry, 
             </span>
             {muutPaikat && <span className="tn-pb-kyltti">{muutPaikat[1]}</span>}
           </div>
-          <span className="tn-pb-lahde">Kuva: Fintraffic, CC BY 4.0</span>
+          {muoto !== "mainos" && <span className="tn-pb-lahde">Kuva: Fintraffic, CC BY 4.0</span>}
         </div>
         <div className="tn-pb-teksti">
           <span className="tn-pb-nimi">{KK_NIMI}</span>

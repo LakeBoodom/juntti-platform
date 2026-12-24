@@ -175,7 +175,8 @@ export async function haeRunko3(a: Runko3Asetus, pakotetutPromot?: string[]): Pr
   const paikka = (slug: string) => { const i = a.osiot.findIndex((o) => o.slug === slug); return i < 0 ? a.osiot.length : i; };
   const osiot: Osio3[] = [...runko.osiot]
     .sort((x, y) => paikka(x.slug) - paikka(y.slug))
-    .map((o) => ({ slug: o.slug, otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title, visat: [...(o.b ? [o.b] : []), ...o.kortit] }));
+    .map((o) => ({ slug: o.slug, otsikko: a.osiot.find((x) => x.slug === o.slug)?.otsikko ?? o.title, visat: [...(o.b ? [o.b] : []), ...o.kortit].filter((v) => v.slug !== a.sisaanheitto) }))
+    .filter((o) => o.visat.length > 0);
 
   /* Tasatilanteessa sivun järjestys (sort on vakaa). */
   const suosituimmat = [...new Map(osiot.flatMap((o) => o.visat).map((v) => [v.id, v])).values()].sort((x, y) => y.playCount - x.playCount);
