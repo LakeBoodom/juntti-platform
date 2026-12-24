@@ -469,9 +469,9 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   (heti sisäänheiton jälkeen) ja `sisallys` (osioiden edellä).
 - **Tunnusosa vuosikymmenet** (`Osat.tsx` `Vuosikymmenet`, asetus `vuosikymmenet: {alku, loppu}`, käytössä Nostalgiassa) · laatat
   Aikamatkan vuosikymmenille. Vain vuosikymmenet, joilta on pelattava vuosi. Lähde `kokoelma:<slug>:vuosikymmen`.
-- **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, data `kartalla.ts`, Maantiedossa "Tänään kartalla") · isot kuvakortit 16:9:
-  Mikä maa? (tutka ja päivän ensimmäinen vihje, ei siluettia), Sääniekka (kartta asemineen, lukema kysymyksessä) ja Kelikamera (kierroksen kuva).
-  Peli, jota ei voi pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
+- **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, Maantiedossa "Tänään kartalla") · samat hyväksytyt
+  300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen. Ei omia korttiversioita. Peli, jota ei voi
+  pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
   näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
