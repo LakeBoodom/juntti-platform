@@ -1,4 +1,4 @@
-// MUSIIKKI uudella rungolla (pilotti 24.12.2026, vain esikatselussa: app/(tn20)/kokoelma/musiikki/page.tsx).
+// MUSIIKKI uudella rungolla (pilotti 24.12.2026: app/(tn20)/kokoelma/musiikki/page.tsx).
 import { JOULUKAUSI } from "@/lib/jouluJulkaisu";
 import { EUROVIISU_LASKURIT } from "../euroviisut";
 import { MUSIIKKI } from "../musiikki";

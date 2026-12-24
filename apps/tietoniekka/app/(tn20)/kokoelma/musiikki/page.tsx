@@ -26,19 +26,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/musiikki" }) };
 }
 
-/** Kokoelmarunko 3:n pilotti (Heikki 24.12.2026): uusi runko vain esikatselussa, tuotannossa nykyinen. */
-const PILOTTI = process.env.VERCEL_ENV !== "production";
+const TUOTANTO = process.env.VERCEL_ENV === "production";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function MusiikkiLanding({ searchParams }: Props) {
-  if (PILOTTI) {
-    /* Vain esikatselussa: ?promot=aikamatka,kerrostalokyttaaja,kelikamera pakottaa mainospaikat. Tuotannossa parametria ei
-       lueta, joten sivu pysyy staattisena. */
-    const { promot } = await searchParams;
-    const d3 = await haeRunko3(MUSIIKKI3, typeof promot === "string" ? promot.split(",") : undefined);
-    if (d3) return <KokoelmaRunko3 d={d3} />;
-  }
+  /* Vain esikatselussa: ?promot=aikamatka,kerrostalokyttaaja,kelikamera pakottaa mainospaikat. Tuotannossa parametria ei
+     lueta, joten sivu pysyy staattisena. */
+  const promot = TUOTANTO ? undefined : (await searchParams).promot;
+  /* Kokoelmarunko 3 (Heikki hyväksyi julkaisun 24.12.2026). Vanha runko on varalla, jos sisäänheittovisaa ei löydy. */
+  const d3 = await haeRunko3(MUSIIKKI3, typeof promot === "string" ? promot.split(",") : undefined);
+  if (d3) return <KokoelmaRunko3 d={d3} />;
   const d = await haeRunkoData(MUSIIKKI);
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   return <KokoelmaRunko d={d} />;

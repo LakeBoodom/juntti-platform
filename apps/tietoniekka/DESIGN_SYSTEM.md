@@ -453,10 +453,10 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (pilotti: Musiikki, 24.12.2026, vain esikatselussa)
+## Kokoelmarunko 3 (pilotti: Musiikki, 24.12.2026)
 
-Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Tuotannossa Musiikki käyttää vielä vanhaa runkoa: ehto on
-`app/(tn20)/kokoelma/musiikki/page.tsx` (`PILOTTI`). Muut kokoelmat siirtyvät vasta Heikin hyväksynnän jälkeen, ja siihen asti
+Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä Musiikissa (`app/(tn20)/kokoelma/musiikki/page.tsx`);
+vanha runko on siellä vain varalla, jos sisäänheittovisaa ei löydy. Muut kokoelmat siirtyvät vasta Heikin hyväksynnän jälkeen, ja siihen asti
 niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
