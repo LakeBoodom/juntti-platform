@@ -10,7 +10,7 @@ const kaksi = (n: number) => String(n).padStart(2, "0");
 export const MUSIIKKI3: Runko3Asetus = {
   kokoelma: MUSIIKKI,
   aksentti: "#FF6FAE",
-  koukku: "Osaat laulaa mukana. Tiedätkö myös, kuka laulaa?",
+  koukku: "Biisit, jotka kaikki tuntevat. Tarinat, joita harva tietää.",
   sisaanheitto: "musiikin-sekavisa",
   pelit: {
     otsikko: "Pelaa musiikilla",

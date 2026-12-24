@@ -101,9 +101,9 @@
 @media (min-width: 1100px) {
   .tn20 [data-muoto="tiivis"] .tn-pb { min-height: 0; grid-template-rows: minmax(172px, 1fr) auto; border-radius: 22px; }
   .tn20 [data-muoto="tiivis"] .tn-pb .tn-pb-kuva { height: auto; }
-  /* Kuva ei saa kasvattaa korttia: absoluuttinen, lähderivin (22 px) yläpuolella. */
+  /* Kuva ei saa kasvattaa korttia: absoluuttinen. */
   .tn20 [data-muoto="tiivis"] .tn-pb--keli .tn-pb-kuva { justify-content: flex-end; }
-  .tn20 [data-muoto="tiivis"] .tn-pb--keli .tn-pb-kuva > img { position: absolute; inset: 0 0 22px; height: calc(100% - 22px); aspect-ratio: auto; }
+  .tn20 [data-muoto="tiivis"] .tn-pb--keli .tn-pb-kuva > img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
   .tn20 [data-muoto="tiivis"] .tn-pb-kartta[data-koko="tiivis"] { display: block; }
   .tn20 [data-muoto="tiivis"] .tn-pb-kartta[data-koko="iso"] { display: none; }
   .tn20 [data-muoto="tiivis"] .tn-pb-teksti { gap: 7px; padding: 14px 16px 16px; }
