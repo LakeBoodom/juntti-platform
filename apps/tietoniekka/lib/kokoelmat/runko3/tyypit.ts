@@ -48,6 +48,8 @@ export type Runko3Asetus = {
     tupla?: string;
     /** Linkki korttien alla: loput pelit. */
     kaikki?: { nimi: string; href: string };
+    /** Ensimmäinen sisältöosio pelien edelle, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
+    osionJalkeen?: boolean;
   };
   ajankohtaista: {
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */

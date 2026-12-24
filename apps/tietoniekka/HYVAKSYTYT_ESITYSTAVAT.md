@@ -34,6 +34,9 @@ Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`
 | Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu, Maantieto | 11.11.2026 |
 | Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu, Vaalit | 11.11.2026 |
 
+Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026): Maantiedossa vuoret, ei presidenttejä.
+Jos aiheelle ei ole omaa kuvitusta, korttia ei näytetä sivulla. Koskee kaikkia kokoelmia.
+
 ## Etusivun nostot
 
 | Peli tai osa | Esitystapa | Koko | Hyväksytty |
@@ -73,11 +76,10 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
+| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit | 24.12.2026 |
+| Aikajana | `runko3/Aikajana.tsx` | Historia | 24.12.2026 |
+| Päivälaskuri herossa | `runko3/KokoelmaRunko3.tsx`, asetus `laskuri` | Vaalit | 24.12.2026 |
 
 ## Odottaa Heikin hyväksyntää
 
-| Osa | Esitystapa | Missä | Haara |
-|---|---|---|---|
-| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit | PR 24 |
-| Aikajana | `runko3/Aikajana.tsx` | Historia | PR 22 |
-| Lähtölaskenta herossa | asetus `laskuri` | Vaalit | PR 24 |
+Ei yhtään.

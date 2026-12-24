@@ -1,6 +1,7 @@
 // KOKOELMARUNKO 3 (CC_BRIEF_KOKOELMARUNKO_MUSIIKKI_PILOTTI, CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026).
 // Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
 // linkit muualle. Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
+// Asetus pelit.osionJalkeen: ensimmäinen sisältöosio ennen pelejä (Maantieto).
 // Tunnusosalle on kaksi paikkaa: `valinta` heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. seuravalitsin) ja
 // osioiden sisällysluettelo heti osioiden yläpuolella (aikajana, asetus `aikajana`).
 // Mittaus: jokaisella lohkolla oma lähde kokoelma:<slug>:<lohko> (data-tn-entry → quiz_plays.entry, peli_tapahtumat.entry).
@@ -32,6 +33,7 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
   const lohkot = osiot.map((o, i) => (
     <Sisaltoosio key={o.slug} osio={o} entry={lahde("osio")} mainos={i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined} />
   ));
+  const osioEnsin = !!a.pelit.osionJalkeen;
   /* Aikajanan osiot ovat ensimmäisinä; nauha pysyy ylhäällä vain niiden ajan. */
   const sirut = osiot.flatMap((o) => (o.siru ? [{ slug: o.slug, ...o.siru }] : []));
   return (
@@ -49,14 +51,15 @@ export default function KokoelmaRunko3({ d, valinta }: { d: Runko3Data; valinta?
         {valinta}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
+        {osioEnsin && <div id="osiot">{lohkot[0]}</div>}
         <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={d.ajankohtaista.length ? undefined : ""}>
           {paikka(0)}
           {d.ajankohtaista.length > 0 && <Ajankohtaista rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />}
         </div>
-        <div id="osiot">
+        <div id={osioEnsin ? undefined : "osiot"}>
           {sirut.length > 0 && <Aikajana sirut={sirut} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
-          {lohkot.slice(sirut.length)}
+          {lohkot.slice(osioEnsin ? 1 : sirut.length)}
         </div>
         <Suosittelevat kortit={d.suositukset} entry={lahde("suositus")} />
         <Muualla {...a.muualla} />
