@@ -258,7 +258,9 @@ export default function AlyPeliClient(p: AlyPeliProps) {
         onKanava={(k, vaihe, tulosMukana) => kirjaaAly(vaihe === "aloitus" ? "jako_kanava" : "jako_vahvistettu", { yritys: yritys.current, kanava: k, tulosMukana })}
       />
       <AlyDialogi auki={vaihto} sulje={() => setVaihto(false)} otsikko={t.peli === "sanasokkelo" || kortteli ? "Valitse taso" : "Valitse aihe"} ala={nimi}>
-        <div className="aly-aihelista">
+        {/* Linkit vasta, kun valikko on auki: niissä on joka sivulla uusi ?k=-siemen, ja palvelimen HTML:ssä ne olivat
+            hakuroboteille loputon osoiteansa (1,3 milj. pyyntöä/vrk, 25.12.2026). Ks. myös robots.txt. */}
+        {vaihto && <div className="aly-aihelista">
           {kortteli
             ? KERROSTALO_TASOT.map((x) => (
                 <a key={x.id} href={alyHref("kerrostalokyttaaja", { taso: x.id, l: "tulos" })} onClick={(e) => { if (p.kerrostalo) { e.preventDefault(); p.kerrostalo.onTaso(x.id); } }}><span>{x.nimi}</span><span>→</span></a>
@@ -272,7 +274,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
                   <span>{a.nimi}</span><span>{"aihe" in t && t.aihe.avain === a.avain ? "Nyt" : "→"}</span>
                 </a>
               ))}
-        </div>
+        </div>}
       </AlyDialogi>
     </>
   );
