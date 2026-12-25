@@ -114,7 +114,7 @@ export async function haeAaniviikko(ryhma: RyhmaMeta): Promise<AaniViikko | null
   return { ryhma, vuosi: rivi.vuosi, viikko: rivi.viikko, kysymykset };
 }
 
-/** Julkaistut ryhmät (Luonnon kortti, suodatin ja etusivun banneri). Tuotannossa ≥ AANIVISA_MIN aktiivista
+/** Julkaistut ryhmät (Luonnon kortti ja suodatin). Tuotannossa ≥ AANIVISA_MIN aktiivista
  *  ääntä; previewssä kaikki rivit lasketaan. Keskeneräisiä ryhmiä ei näytetä (brief §4). */
 export async function julkaistutRyhmat(): Promise<RyhmaMeta[]> {
   const sb = getSupabase();
@@ -130,32 +130,13 @@ export async function julkaistutRyhmat(): Promise<RyhmaMeta[]> {
   return AANI_RYHMAT.filter((r) => (n.get(r.key) ?? 0) >= AANIVISA_MIN);
 }
 
-/** Kortin ja bannerin näyte: viikon 1. ääni (ei nimeä) + viikkonumero. */
+/** Kortin näyte: viikon 1. ääni (ei nimeä) + viikkonumero. */
 export type AaniNayte = { ryhma: RyhmaMeta; vuosi: number; viikko: number; audio: string; sono: string; jakso: number; tauko: number };
 
 export async function haeNayte(ryhma: RyhmaMeta): Promise<AaniNayte | null> {
   const v = await haeAaniviikko(ryhma);
   const k = v?.kysymykset[0];
   return v && k ? { ryhma, vuosi: v.vuosi, viikko: v.viikko, audio: k.audio, sono: k.sono, jakso: k.jakso, tauko: k.tauko } : null;
-}
-
-/** Etusivun banneri: kuluvan viikon pääryhmän kuva ja tekstit (null = ei julkaistua äänivisaa → banneria ei näytetä). */
-export async function haeAaniBanneri() {
-  const ryhmat = await julkaistutRyhmat();
-  if (!ryhmat.length) return null;
-  const ensin = await haeNayte(ryhmat[0]);
-  if (!ensin) return null;
-  const paa = viikonPaaryhma(ryhmat, ensin.viikko) ?? ryhmat[0];
-  const n = paa.key === ensin.ryhma.key ? ensin : await haeNayte(paa);
-  if (!n) return null;
-  const r = n.ryhma;
-  if (!r.hero) return null; // kuvaton ryhmä → ruutana-banneri
-  return { href: `/aanivisa/${r.polku}`, otsikko: r.banneri, ingressi: r.banneriIngressi, levea: r.hero.levea, pysty: r.hero.pysty };
-}
-
-/** Kuluvan viikon pääryhmä, kun ryhmiä on useampi: kiertää ISO-viikon mukaan. */
-export function viikonPaaryhma(ryhmat: RyhmaMeta[], viikko: number): RyhmaMeta | null {
-  return ryhmat.length ? ryhmat[viikko % ryhmat.length] : null;
 }
 
 export type { AaniRyhma };
