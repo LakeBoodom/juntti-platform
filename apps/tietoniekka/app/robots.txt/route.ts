@@ -8,8 +8,12 @@ export const revalidate = 86400;
 
 const AI_BOTIT = ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "OAI-SearchBot"];
 
+/* Älypelien arvotut tehtävät (?k=<siemen>): osoitteita on rajattomasti, ja robotit kiersivät niitä yli miljoona
+   kertaa vuorokaudessa (25.12.2026). Jaetut (?t=) ja päivän tehtävät (?pv=) pysyvät sallittuina. */
+const ARVOTUT = ["Disallow: /peli/alypelit/*?k=", "Disallow: /peli/alypelit/*&k="];
+
 export function GET() {
-  const ryhma = (ua: string) => [`User-Agent: ${ua}`, "Allow: /", "Disallow: /api/", ""];
+  const ryhma = (ua: string) => [`User-Agent: ${ua}`, "Allow: /", "Disallow: /api/", ...ARVOTUT, ""];
   const rivit = [
     `# llms: ${SITE_URL}/llms.txt`,
     "",
