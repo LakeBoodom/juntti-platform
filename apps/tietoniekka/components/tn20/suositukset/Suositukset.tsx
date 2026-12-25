@@ -169,7 +169,9 @@ function jatka(p: Yhteiset, v: Valittu, nahdyt: Set<string>, vastaus?: { kysymys
 
 /* ── Pääkortti ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>> }) {
+/** muoto v3 = visasivun tulosnäkymä (Heikki 25.12.2026): otsikko "Pelaa seuraavaksi" ja sama kysymyskehys kuin kokoelmasivun
+ *  avausvisassa (runko3.css). Valinta, siirtymä ja mittaus ovat samat. */
+export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>>; muoto?: "v3" }) {
   const v = p.valitut.find((x) => x.paikka === PAIKKA.paa) ?? null;
   const [valittu, setValittu] = useState<number | null>(null);
   /* Selaimen paluu välimuistista (bfcache): kortti avautuu uudelleen valittavaksi. */
@@ -243,6 +245,24 @@ export function PaaSuositus({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableR
     ev.preventDefault();
     vastaa(i);
   };
+
+  if (muoto === "v3") return (
+    <section aria-labelledby="sks-osio-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+      <div className="kr3-otsake"><h2 id="sks-osio-h" className="kr3-h2">Pelaa seuraavaksi</h2></div>
+      <div className="kr3-visa-kortti">
+        <div className="kr3-visa-paa"><span>{katko(e.nimi)}</span>{e.pituus ? <span>1/{e.pituus}</span> : null}</div>
+        {e.pituus ? <div className="kr3-askeleet" aria-hidden="true">{Array.from({ length: e.pituus }, (_, i) => <i key={i} data-on={i === 0 || undefined} />)}</div> : null}
+        <h3 id="sks-paa-h" className="kr3-kysymys">{katko(k.teksti)}</h3>
+        <div className="kr3-vaihtoehdot" role="group" aria-labelledby="sks-paa-h">
+          {k.vaihtoehdot.map((t, i) => (
+            <button key={i} type="button" className="kr3-vaihtoehto" onClick={() => vastaa(i)} disabled={valittu != null} data-odottaa={valittu === i || undefined}>
+              <span>{katko(t)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <section className="sks-paa" aria-labelledby="sks-paa-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>

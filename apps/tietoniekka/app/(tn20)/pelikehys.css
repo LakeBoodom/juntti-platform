@@ -65,6 +65,12 @@
   .tn20 .pk-palkki[data-pelissa] .pk-paluu { min-height: 44px; }
 }
 
+/* Tietovisa (Heikki 25.12.2026): nuoli · tunnus keskellä · tyhjä. Pelin nimi ja paluurivi pois. */
+.tn20 .pk-palkki[data-keskella] .pk-palkki-rivi { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0; }
+.tn20 .pk-palkki[data-keskella] .pk-nuoli { display: flex; margin: 0 0 0 -12px; }
+.tn20 .pk-palkki[data-pelissa][data-keskella] .pk-tunnus { display: flex; justify-self: center; font-size: 18px; }
+.tn20 .pk-palkki[data-pelissa][data-keskella] :is(.pk-erotin, .pk-paluu) { display: none; }
+
 /* ── K2 Aloitus ────────────────────────────────────────────────────────────────────── */
 .tn20 .pk-aloitus { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 48px) 40px; box-sizing: border-box; color: var(--pk-ink); }
 /* Riviväli 1 (oli .9, 25.12.2026): monirivisessä otsikossa Ä:n ja Ö:n pisteet osuivat ylemmän rivin kirjaimiin. */

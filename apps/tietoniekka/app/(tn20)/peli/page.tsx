@@ -5,10 +5,10 @@
 // polku; kuvavisoissa pelattu kuvasarja kulkee ?ids=-parametrissa, jotta
 // kaveri saa täsmälleen saman sarjan.
 
-import VisaPromot from "@/components/tn20/promot/VisaPromot";
-import { visanPromo } from "@/lib/visa2/promo";
-import VisaAla from "@/components/tn20/visa2/VisaAla";
-import { koosta } from "@/lib/visa2/koostaja";
+import { pieniKuva } from "@/lib/pieniKuva";
+import { KAISTAN_Y, kaistakuva } from "@/lib/visa3/kuva";
+import { haeSamasta } from "@/lib/visa3/samasta";
+import { lajiAvaimella, visanLaji } from "@/lib/seuraavaksi/urheilu";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
 import { korttinimi } from "@/lib/korttinimi";
@@ -745,6 +745,8 @@ export default async function Peli20({
 
   /* Nostalgia-tagin visa: koti Nostalgia (paluulinkki, ristiinnostot), Heikki 10.12.2026. */
   const resolved = visanKoti(quiz);
+  /* Visasivu 3 (Heikki 25.12.2026): kaikki tietovisat paitsi Päivän visana pelattava ja luonnoskokoelman esikatselu. */
+  const visa3 = !isSankari && !luonnosVisa;
   /* Ristiinnostot (SEO-erä A3): portaittainen, satunnaistettu haku — ks. lib/related.ts. */
   const pakettiLinkki = tulosPakettiLinkki(quiz.section_tags);
   const [{ data: qs }, genreRes, relatedRes, celebRes, mukana, paikka] = await Promise.all([
@@ -756,13 +758,13 @@ export default async function Peli20({
     quiz.genre
       ? sb.from("genres" as never).select("label").eq("collection", quiz.collection ?? "").eq("genre_key", quiz.genre).maybeSingle()
       : Promise.resolve({ data: null }),
-    haeRistiinnostot(sb, quiz, resolved).then((data) => ({ data })),
+    visa3 ? Promise.resolve({ data: [] }) : haeRistiinnostot(sb, quiz, resolved).then((data) => ({ data })),
     /* Henkilövisan kuva tulee celebrities-riviltä (Wikipedia/Wikimedia), ei
        kokoelmakartasta — henkilövisoja on 243 eikä niille ole omia kuvia. */
     quiz.collection === "tunnetut-henkilot"
       ? sb.from("celebrities").select("name, role, image_url, wikipedia_url, nimi_elatiivi, laji, ryhma, suomalainen, politiikka_roolit, death_date" as never).eq("trivia_quiz_id", quiz.id).maybeSingle()
       : Promise.resolve({ data: null }),
-    haeVisassaMukana(sb, quiz.id),
+    visa3 ? Promise.resolve([]) : haeVisassaMukana(sb, quiz.id),
     /* Kaupunkisivut (brief 7.11.2026 §2): saman paikkakunnan visat omana ryhmänään ennen ristiinnostoja. */
     haePaikkakunnanMuutVisat(quiz),
   ]);
@@ -817,7 +819,7 @@ export default async function Peli20({
   if (kumpi && seuraavaksi) seuraavaksi.p2.unshift({ ...kumpi, pelattuAvain: `kumpi:${kumpi.href.split("?")[0].split("/").pop()}` });
   /* Henkilöhaasteen pilotti (12.12.2026): tuloksen alla jatko saman henkilön muihin peleihin ja paluulinkki hänen sivulleen. */
   const haasteSlug = isPerson && celeb ? henkiloSlug(celeb.name) : null;
-  const henkilohaaste = celeb && haasteSlug && onPilotissa(haasteSlug)
+  const henkilohaaste = !visa3 && celeb && haasteSlug && onPilotissa(haasteSlug)
     ? { slug: haasteSlug, nimi: celeb.name, kuva: henkiloKuva(celeb.image_url), visaId: quiz.id, peleja: PILOTTI[haasteSlug].peleja }
     : null;
   /* Suositukset 1.2 (Heikki 15.–16.12.2026): uusi tulosnäkymä (pääsuositus + täsmäsuositukset) kaikissa kokoelmissa.
@@ -995,18 +997,22 @@ export default async function Peli20({
 
   if (game.questions.length === 0) notFound();
 
-  /* Visasivu 2.0 (22.12.2026): Musiikki, TV, jouluvisat ja rallin MM-sarja (lib/visa2/koostaja.ts); ei Päivän visana pelattaessa. Kuva- ja
-     äänikysymyksellä alkava visa pitää tavallisen aloituksen. */
-  const tekstivisa = game.questions.length >= 5 && game.questions.every((q) => !q.image && !q.audio);
-  const v2 = game.isSankari || luonnosVisa || !tekstivisa ? null : await koosta(quiz).catch(() => null);
-  if (v2) {
-    game.heti = true;
-    if (v2.kuva && game.hero) game.hero = { ...game.hero, image: v2.kuva, srcSet: `${v2.kuva} ${v2.kuva.endsWith("-rajattu.webp") ? 1200 : v2.kuva.endsWith("-800.webp") ? 800 : 640}w`, alt: null, focalX: 0.5, focalY: 0.25 };
-    if (v2.kuvaY != null && game.hero) game.hero = { ...game.hero, focalY: v2.kuvaY };
-    game.ala = <VisaAla asetus={v2} slug={quiz.slug!} quizId={quiz.id} />;
-  } else if (!game.isSankari && !luonnosVisa && !henkilohaaste) {
-    /* Muut visat (Heikki 24.12.2026): yksi iso pelibanneri aiheen mukaan ja muut pelit pieninä kortteina. */
-    game.ala = <VisaPromot peli={visanPromo(quiz, celeb?.laji)} lahde="visasivu" />;
+  if (visa3) {
+    const samasta = await haeSamasta({
+      ...quiz, subcollection: quiz.subcollection ?? null, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null, display_title: quiz.display_title ?? null,
+      henkilo: celeb && game.henkilo ? { nimi: celeb.name, href: game.henkilo.href, laji: celeb.laji ?? null, ryhma: celeb.ryhma ?? null, role: celeb.role, suomalainen: celeb.suomalainen } : null,
+      kaupunkisivu: quiz.category === "kaupungit" ? paikka?.kaikki ?? null : null,
+    }).catch(() => null);
+    const kuva = isPerson ? quiz.hero_image ?? henkiloKuva(celeb?.image_url) : (collection === "musiikki" && quiz.hero_image && quiz.slug ? kaistakuva(quiz.slug) : null) ?? quiz.hero_image;
+    const kevyt = pieniKuva(kuva, "640");
+    const kuvaY = KAISTAN_Y[quiz.slug ?? ""] ?? heroFocalY;
+    game.visa3 = {
+      vari: resolved.key === "jalkapallo" && accent === resolved.accent ? "#35D6A0" : accent,
+      aihe: collection === "urheilu" ? lajiAvaimella(visanLaji(quiz).avain).hub.teksti : resolved.label,
+      kuva: kuva ? { muoto: isPerson ? "henkilo" : "kaista", src: kuva, srcSet: kuvanSrcSet(kuva) ?? (kevyt !== kuva ? `${kevyt} 640w, ${kuva} 1280w` : null), pos: `${Math.round(heroFocalX * 100)}% ${Math.round(kuvaY * 100)}%` } : null,
+      samasta,
+      kokoelmaHref: resolved.hub,
+    };
   }
 
   /* Haastetun polku (Tulosnäkymä ja jakaminen, vaihe A, 21.10.2026): /visa/<slug>?tulos=7-10 (middleware → ?tulos=)
@@ -1028,7 +1034,7 @@ export default async function Peli20({
     /* Henkilösivun visanosto (brief 11.12.2026): &valinta=1–4 = vastaus kortin kysymykseen annettiin jo henkilösivulla
        (sama vaihtoehtojärjestys kuin tässä). Oikeellisuus ratkaistaan vasta pelissä; henkilösivun HTML ei tiedä sitä. */
     const v = typeof params.valinta === "string" && /^[1-4]$/.test(params.valinta) ? Number(params.valinta) - 1 : null;
-    if (v != null && game.autoStart && !game.haaste && v < game.questions[0].options.length) game.alkuValinta = v;
+    if (v != null && game.autoStart && v < game.questions[0].options.length) game.alkuValinta = v;
   }
 
   const collectionLabel = resolved.label;
@@ -1051,7 +1057,7 @@ export default async function Peli20({
       {/* Crawlattavat sisäiset linkit: murupolku + ristiinnostot. Ennen näitä
           sivulla oli vain kaksi sisäistä linkkiä mutta neljä ulkoista
           lähdelinkkiä. (SEO_STRATEGIA.md §13.6) */}
-      <nav className="tn-seo-nav tn-seo-ssr" aria-label="Murupolku">
+      {!visa3 && <nav className="tn-seo-nav tn-seo-ssr" aria-label="Murupolku">
         <div className="tn-seo-in">
           <a href="/">Etusivu</a>
           <span aria-hidden="true"> / </span>
@@ -1059,7 +1065,7 @@ export default async function Peli20({
           <span aria-hidden="true"> / </span>
           <span aria-current="page">{quiz.display_title ?? quiz.title}</span>
         </div>
-      </nav>
+      </nav>}
       {/* SEO-erä A9: BreadcrumbList + Quiz (henkilövisalle about: Person + sameAs Wikipedia) */}
       <JsonLd data={breadcrumbLd([{ name: "Etusivu", url: "/" }, { name: collectionLabel, url: hubHref }, { name: quiz.display_title ?? quiz.title }])} />
       <JsonLd
@@ -1080,7 +1086,7 @@ export default async function Peli20({
         }}
       />
 
-      {paikka && (
+      {!visa3 && paikka && (
         <section className="tn-seo-related tn-seo-ssr" data-tn-entry="visasivu:paikkakunta">
           <div className="tn-seo-in">
             <h2>{paikka.otsikko}</h2>

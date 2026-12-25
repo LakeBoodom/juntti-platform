@@ -72,7 +72,8 @@ function sovitaNostot(inner: HTMLElement) {
 }
 
 
-export default function TopBar() {
+/** pakota: visasivu näyttää palkin ennen peliä ja tuloksen jälkeen; pelin aikana sen tilalla on Pelipalkki. */
+export default function TopBar({ pakota = false }: { pakota?: boolean }) {
   const pathname = sivunPolku(usePathname());
   const [open, setOpen] = useState<MenuId | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -175,7 +176,7 @@ export default function TopBar() {
   /* Pelinäkymä on headeriton (pelikuoren logosäännöt, lukittu 1.8.2026).
      /visa/<slug> on pelisivun kanoninen osoite (julkaisu 31.8.2026) → sama sääntö,
      samoin haastelinkki /h/<koodi> (B1, 18.9.2026). */
-  if (isGameRoute(pathname)) return null;
+  if (isGameRoute(pathname) && !pakota) return null;
 
   const home = pathname === "/";
   const joulu = onkoJoulukausi();

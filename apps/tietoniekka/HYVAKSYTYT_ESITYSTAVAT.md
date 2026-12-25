@@ -48,7 +48,7 @@ vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
-| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` | koko leveys | 22.12.2026 |
+| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
@@ -61,6 +61,20 @@ vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 | Päivän karttapeli | `karttapelit/KarttapelitHub.tsx`, `.kp-nosto` | nosto | 17.12.2026 |
 
 Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla karttapelit ovat etusivun pelikortteja.
+
+## Visasivu (`/visa/…`, aikuisten visat)
+
+Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lopullinen hyväksyntä esikatselusta.
+
+| Osa | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku | odottaa, 25.12.2026 |
+| Tuloksen yläosa (tulos, rivi oikein ja väärin, jako, seuraava visa) | `Tulos.tsx` | visan tulos | odottaa, 25.12.2026 |
+| Samasta aiheesta | `JaettuLohko.tsx`, visakortti `.kr3-visa` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tänään Tietoniekassa | `JaettuLohko.tsx` → `Tanaan` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Kokeile jotain muuta: Mikä maa?, Kumpi?, Järjestä | `JaettuLohko.tsx`, kuva `KokeileTaide.tsx` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Kokeile jotain muuta: Kerrostalokyttääjä | `KerrostaloLauta.tsx` → `KerrostaloTaide` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tietokoneen oikea palsta | `visa3.css` → `.v3-palstat` | visasivu, vaakasuuntainen ruutu ≥ 768 px | odottaa, 25.12.2026 |
 
 ## Toistuvat osat
 
@@ -92,4 +106,5 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 
 ## Odottaa Heikin hyväksyntää
 
-Ei mitään.
+Visasivun osat ja etusivun Kerrostalokyttääjä-kortti (25.12.2026). Päivämäärä vaihdetaan hyväksynnän päivään, kun Heikki on katsonut
+esikatselun.

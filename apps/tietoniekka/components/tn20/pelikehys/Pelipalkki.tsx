@@ -18,6 +18,7 @@ export default function Pelipalkki({
   pelissa = false,
   paluuNuoli = false,
   tunnusAina = false,
+  tunnusKeskella = false,
   onPoistu,
 }: {
   peli: string;
@@ -34,11 +35,13 @@ export default function Pelipalkki({
   paluuNuoli?: boolean;
   /** Peli alkaa suoraan ilman aloitusnäkymää eikä palkissa ole tilaa: tunnus näkyy kapeallakin pelin aikana (Älypelit). */
   tunnusAina?: boolean;
+  /** Tietoniekan tunnus keskellä pelin nimen tilalla ja paluu nuolena kaikilla leveyksillä (tietovisa, Heikki 25.12.2026). */
+  tunnusKeskella?: boolean;
   /** Kesken kierroksen: varmistus ennen poistumista (Tietovisa P5, 17.9.2026). preventDefault peruu siirtymän. */
   onPoistu?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   return (
-    <header className="pk-palkki" data-iho={iho} data-pelissa={pelissa || undefined} data-tunnus={tunnusAina || undefined}>
+    <header className="pk-palkki" data-iho={iho} data-pelissa={pelissa || undefined} data-tunnus={tunnusAina || undefined} data-keskella={tunnusKeskella || undefined}>
       <div className="pk-palkki-rivi">
         {paluuNuoli && (
           <a className="pk-nuoli" href={koti.href} aria-label={koti.nimi} onClick={onPoistu}>
@@ -51,15 +54,17 @@ export default function Pelipalkki({
           <span>TIETO</span>NIEKKA
         </a>
         <span className="pk-erotin" aria-hidden="true" />
-        <span className="pk-peli">
-          <span>{peli}</span>
-          {muunnelma && (
-            <span className="pk-muunnelma">
-              <span className="pk-kaksoispiste">: </span>
-              {muunnelma}
-            </span>
-          )}
-        </span>
+        {!tunnusKeskella && (
+          <span className="pk-peli">
+            <span>{peli}</span>
+            {muunnelma && (
+              <span className="pk-muunnelma">
+                <span className="pk-kaksoispiste">: </span>
+                {muunnelma}
+              </span>
+            )}
+          </span>
+        )}
         {tila != null && (
           <span className="pk-tila" role="status" aria-live="polite">
             {tila}
