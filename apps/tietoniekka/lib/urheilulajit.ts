@@ -142,6 +142,7 @@ const TALVI_DARTS_VISAT = [
 
 /** Päivän visa -kortin kuvahaku (etusivu): lajivisan quiz-slug → kuva. */
 const QUIZ_IMG = new Map<string, string>([
+  ["urheilun-sekavisa", ulImg("urheilun-sekavisa")],
   ...UL_LOHKOT.flatMap((l) => l.visat.map((v) => [v.quizSlug, v.img] as const)),
   ...[...PALLOILU_VISAT, ...TALVI_DARTS_VISAT].map((s) => [s, ulImg(s)] as const),
 ]);
@@ -152,7 +153,8 @@ const QUIZ_POS = new Map<string, string>(
 /** Kokoelmasivun (runko) korttikuvan rajauskohta. */
 export const urheilulajitQuizPos = (slug: string) => QUIZ_POS.get(slug);
 /** Kokoelmasivun (runko) korttikuva: 720 px kopio (public/20/urheilulajit/k/, 19.10.2026). */
-export const urheilulajitKorttikuva = (slug: string) => QUIZ_IMG.get(slug)?.replace("/20/urheilulajit/", "/20/urheilulajit/k/") ?? null;
+const KESAKORTIT = new Set(["hangon-regatta-tietovisa", "kuninkuusravit-tietovisa"]); // pääkuva public/20/kesa/, kortissa pieni kopio
+export const urheilulajitKorttikuva = (slug: string) => KESAKORTIT.has(slug) ? `/20/urheilulajit/k/${slug}.webp` : QUIZ_IMG.get(slug)?.replace("/20/urheilulajit/", "/20/urheilulajit/k/") ?? null;
 
 export function urheilulajitQuizImg(slug: string | null | undefined): string | null {
   return slug ? QUIZ_IMG.get(slug) ?? null : null;

@@ -455,10 +455,10 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (kolmetoista kokoelmaa, 25.12.2026)
+## Kokoelmarunko 3 (neljätoista kokoelmaa, 25.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit, Juhlat, Tähdet ja legendat sekä Suomen kaupungit (aalto 2), Historia ja Jääkiekko (aalto 3). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit, Juhlat, Tähdet ja legendat sekä Suomen kaupungit (aalto 2), Historia sekä Jääkiekko ja Urheilu (aalto 3). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
@@ -499,7 +499,10 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   kuin haussa) vaihtavat ryhmää, ja ryhmä on kokoelman osio, joten seurat tulevat datasta. Kortissa on seuran nimi ja kaksivärinen palkki
   (`tiedot`: nimi ja värit visan slugista), ei logoja eikä kuvia. Kortti avaa seuran visan. Seuraosio ei näy enää osioissa, mutta sen visat ovat
   sisäänheiton jatkoissa. Kaikki ryhmät ovat HTML:ssä. Lähde `kokoelma:<slug>:tunnusosa`.
-- **Lajin henkilöt** (asetus `henkilot: {otsikko, lajit}`, Jääkiekossa "Tähdet ja legendat") · lisää `Henkiloosio`n lajin urheilijoista.
+- **Tunnusosa lajivalitsin** (`Lajivalitsin.tsx`, asetus `lajit: {nimi, omatSivut}`, Urheilussa) · heti sisäänheiton alla kuvake (SVG, `KUVAKKEET` osion
+  slugista) ja lajin nimi. Lajit ovat sivun osiot, ja kortti vie osioon; nuoli vain lajilla, jolla on oma kokoelmasivu (`omatSivut`). Valitsimesta avatun
+  osion visat kirjautuvat lähteellä `tunnusosa`. Uusi laji-osio tarvitsee kuvakkeen, muuten se saa mitalin.
+- **Lajin henkilöt** (asetus `henkilot: {otsikko, lajit}`, Jääkiekossa ja Urheilussa "Tähdet ja legendat") · lisää `Henkiloosio`n lajin urheilijoista.
 - **Kortti vie visan aihesivulle** (asetus `kortit`, Kaupungit) · visan id:stä kortin nimi ja osoite. Kaupunkivisan kortti vie kaupunkisivulle; tunturivisalla
   ei ole kaupunkisivua, joten kortti avaa visan. Sisäänheiton jatkot pelaavat silti itse visan, ja sisäänheittovisan kortti pysyy osiossaan.
 - **Kuvakysymys sisäänheitossa** · `sisaanheitto` voi olla funktio, joka antaa valmiin visan (Tähdet: `paivanKasvot`). Kuvallisen kysymyksen

@@ -79,7 +79,7 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
-| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko | 24.12.2026 |
+| Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu | 24.12.2026 |
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |
 | Päivälaskuri herossa | `runko3/KokoelmaRunko3.tsx`, asetus `laskuri` | Vaalit | 24.12.2026 |
@@ -91,3 +91,4 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Osa | Esitystapa | Missä | Tilanne |
 |---|---|---|---|
 | Seuravalitsin (sirut, seuran nimi ja väripalkki) | `runko3/Seuravalitsin.tsx` | Jääkiekko | uusi osa Heikin aallon 3 briefissä 25.12.2026, esikatselu annettu |
+| Lajivalitsin (kuvake ja lajin nimi) | `runko3/Lajivalitsin.tsx` | Urheilu | uusi osa Heikin aallon 3 briefissä 25.12.2026, esikatselu annettu |

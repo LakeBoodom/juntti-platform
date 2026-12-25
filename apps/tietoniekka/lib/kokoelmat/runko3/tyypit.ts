@@ -53,6 +53,9 @@ export type Runko3Asetus = {
   /** Tunnusosa heti sisäänheiton alla: seuravalitsin. Ryhmä = kokoelman osio, jonka visat ovat seuravisoja (jäsenyys kannan
    *  tagista); osio ei silloin ole sivulla toista kertaa kortteina. Nimet ja värit visan slugista. */
   seurat?: { nimi: string; ryhmat: { osio: string; nimi: string }[]; tiedot: (visanSlug: string) => SeuranTiedot | null };
+  /** Tunnusosa heti sisäänheiton alla: lajivalitsin. Lajit = sivun osiot; omatSivut = lajit, joilla on oma kokoelmasivu
+   *  (nuoli, vie sinne). Kuvake slugista (Lajivalitsin.tsx). */
+  lajit?: { nimi: string; omatSivut: { slug: string; nimi: string; href: string }[] };
   /** Viimeinen osio: lajin henkilöt henkilökortteina, tunnetuimmat ensin (sama data kuin Tähdet ja legendat). */
   henkilot?: { otsikko: string; lajit: string[] };
   /** Visan id → kortin nimi ja osoite, kun kortti vie visan omalle aihesivulle (Kaupungit: kaupunkisivu). Sisäänheiton

@@ -119,6 +119,13 @@
 .kr3-seura > span { font: 600 clamp(12px, calc(((100vw - 56px) / 3 - 29px) / (.56 * var(--lw, 8))), 15px)/1.15 Barlow, sans-serif; }
 .kr3-seura > i { flex: none; width: 8px; height: 30px; border-radius: 4px; background: linear-gradient(var(--v1) 50%, var(--v2) 50%); box-shadow: 0 0 0 1px #f4efe140; }
 
+/* Lajivalitsin (tunnusosa). Suunnitelma 14 px, 84 px korkea. Pisin sana "Urheiluhistoria" on sirussa "Historia";
+   "Talviurheilu" 14 px = 82 px, kortissa tilaa 320 px:n ruudulla 81 px → 13 px alle 360 px:n. */
+.kr3-lajit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kr3-laji { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 76px; padding: 8px 4px; border-radius: 12px; background: var(--kr3-pinta); font: 600 14px/1.15 Barlow, sans-serif; text-align: center; }
+.kr3-laji svg { flex: none; color: var(--kr3-k); }
+@media (max-width: 359px) { .kr3-laji { font-size: 13px; } }
+
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kr3-vuosikymmen { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 84px; padding: 10px 12px; overflow: clip; border-radius: 12px; background: var(--kr3-pinta2); font: 700 18px/1.1 var(--kr3-disp); }
@@ -249,6 +256,7 @@
 
 @media (min-width: 600px) {
   .kr3-seurat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kr3-lajit { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .kr3-loput { display: flex; flex-wrap: wrap; }
   .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
   .kr3-pelit { grid-template-columns: 1fr 1fr; }
