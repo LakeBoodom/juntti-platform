@@ -17,10 +17,11 @@ Kerrostalokyttääjä-kortti lisätään kirjastoon, kun visasivun uudistus on m
 
 | Koko kirjastossa | Komponentti | Missä | Hyväksytty |
 |---|---|---|---|
-| leveä | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | odottaa |
-| vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | kokoelmien promokaista ≥ 768 px, aina kaksi rinnakkain; Maantieto: Tänään kartalla | odottaa |
-| pelirivin kortti | `runko3/Pelipohja.tsx`, pelit `runko3/Pelirivi.tsx` ja `tahdet/OmatPelit.tsx` | kokoelmien pelirivi ≥ 768 px | odottaa |
-| megavisan kortti | `runko3/Megakortti.tsx` | kokoelmien pelirivin alla, kaikki leveydet | odottaa |
+| leveä | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | 25.12.2026 |
+| vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | kokoelmien promokaista ≥ 768 px, aina kaksi rinnakkain; Maantieto: Tänään kartalla | 25.12.2026 |
+| pelirivin kortti | `runko3/Pelipohja.tsx`, pelit `runko3/Pelirivi.tsx` ja `tahdet/OmatPelit.tsx` | kokoelmien pelirivi ≥ 768 px | 25.12.2026 |
+| megavisan kortti | `runko3/Megakortti.tsx` | kokoelmien pelirivin alla ≥ 768 px | 25.12.2026 |
+| megavisan kortti puhelimessa | `runko3/Megakortti.tsx`: matala rivi, kuva vasemmalla, enintään noin 120 px | kokoelmien pelien alla puhelimessa | 25.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | pelit puhelimessa, promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
@@ -106,17 +107,14 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Seuravalitsin (sirut, seuran nimi ja väripalkki) | `runko3/Seuravalitsin.tsx` | Jääkiekko, Jalkapallo | 25.12.2026 |
 | Sijoitusnauha (Suomen sijoitukset vuosittain) | `runko3/Sijoitusnauha.tsx` | Euroviisut | 25.12.2026 |
 | Äänikysymys sisäänheitossa (soitin) | `runko3/Soitin.tsx` | Luonto | 25.12.2026 |
+| Promokaista | `runko3/Kaista.tsx`: yksi leveä promo tai kaksi vaakakorttia | kokoelmarunko 3 | 25.12.2026 |
+| Vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | promokaista, Tänään kartalla | 25.12.2026 |
+| Tupla tai kuitti, leveä | `runko3/TuplaLevea.tsx` | promokaista | 25.12.2026 |
+| Visakortin vaakamuoto | `runko3/Osat.tsx` → `Sisaltoosio` (`data-vaaka`), kun rivillä on 1–2 visaa | kokoelmarunko 3 | 25.12.2026 |
+| Megavisan kortti | `runko3/Megakortti.tsx`; puhelimessa matala rivi | Jääkiekko, Jalkapallo, TV, Maantieto, Suomen kaupungit | 25.12.2026 |
+| Pelirivin yhteinen pohja | `runko3/Pelipohja.tsx` | kokoelmarunko 3 | 25.12.2026 |
+| Ajankohtaista nyt -laatikko | `runko3/Osat.tsx` → `Ajankohtaista`, enintään kolme rinnakkain | kokoelmarunko 3 | 25.12.2026 |
 
 ## Odottaa Heikin hyväksyntää
 
-Kokoelmasivujen tietokonenäkymä (25.12.2026, Claude Designin malli ja Heikin brief), kaikki ≥ 768 px paitsi megavisan kortti:
-
-| Osa | Esitystapa | Missä |
-|---|---|---|
-| Promokaista | `runko3/Kaista.tsx`: yksi leveä promo tai kaksi vaakakorttia | kokoelmarunko 3 |
-| Vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | promokaista, Tänään kartalla |
-| Tupla tai kuitti, leveä | `runko3/TuplaLevea.tsx` | promokaista |
-| Visakortin vaakamuoto | `runko3/Osat.tsx` → `Sisaltoosio` (`data-vaaka`), kun rivillä on 1–2 visaa | kokoelmarunko 3 |
-| Megavisan kortti | `runko3/Megakortti.tsx`, myös puhelimessa | Jääkiekko, Jalkapallo, TV, Maantieto, Suomen kaupungit |
-| Pelirivin yhteinen pohja | `runko3/Pelipohja.tsx` | kokoelmarunko 3 |
-| Ajankohtaista nyt -laatikko | `runko3/Osat.tsx` → `Ajankohtaista`, enintään kolme rinnakkain | kokoelmarunko 3 |
+Ei mitään.

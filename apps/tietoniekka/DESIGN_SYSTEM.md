@@ -433,8 +433,8 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
     osiot jakavat rivin omilla otsikoillaan. Kun rivillä on 1–2 visaa, kortti on vaakaan. Kuva enintään 2:1. Yli 300 px leveä kortti hakee
     640 px:n kuvan, muut 360 px:n.
   - **Pelirivi** (`Pelirivi.tsx`, `Pelipohja.tsx`): kaikilla sama pohja, 176 px:n tehtäväalue, nimi ja Pelaa. Yksi kortti on vaakaan.
-  - **Megavisan kortti** (`Megakortti.tsx`, asetus `megavisa`): pelirivin alla, kultareunus, kysymysmäärä datasta. Ainoa osa, joka on uusi
-    myös puhelimessa.
+  - **Megavisan kortti** (`Megakortti.tsx`, asetus `megavisa`): pelirivin alla, kultareunus, kysymysmäärä datasta. Puhelimessa matala rivi:
+    kuva vasemmalla, enintään noin 120 px korkea, jotta visat alkavat ajoissa (Heikki 25.12.2026).
   - **Ajankohtaista nyt**: enintään kolme laatikkoa rinnakkain. `tietokoneellaOsionJalkeen` siirtää sen ensimmäisen osion jälkeen
     (Nostalgia, Juhlat, Tähdet), jotta ensimmäinen visaosio alkaa ajoissa (tavoite noin 1300 px:n kohdalla leveydellä 1440).
   - **Tarkistus**: `scripts/kokoelma-tietokone.cjs` (verify). **Promokirjasto**: `/kirjasto`, `lib/promokirjasto.json`.

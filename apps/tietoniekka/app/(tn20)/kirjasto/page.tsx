@@ -69,7 +69,7 @@ export default async function Kirjasto() {
   return (
     <main className="kr3 kirjasto">
       <h1>Promokirjasto</h1>
-      <p className="kirjasto-kapea">Avaa kirjasto tietokoneella: kortit ovat tietokoneen kokoja.</p>
+      <p className="kirjasto-kapea">Avaa kirjasto tietokoneella: kortit ovat oikeissa mitoissaan vain siellä.</p>
       <Ryhma koko="levea">{koossa("levea").map((p) => <Kortti key={p.avain} peli={p.nimi} koko="levea"><LeveaPromo promo={p} elavat={elavat} iso={iso} entry={LAHDE} /></Kortti>)}</Ryhma>
       <Ryhma koko="vaaka">{koossa("vaaka").map((p) => <Kortti key={p.avain} peli={p.nimi} koko="vaaka"><Vaakakortti promo={p} elavat={elavat} entry={LAHDE} /></Kortti>)}</Ryhma>
       <Ryhma koko="pelirivi">
@@ -86,6 +86,7 @@ export default async function Kirjasto() {
         )}
       </Ryhma>
       {mega && <Ryhma koko="megavisa"><Kortti peli={mega.nimi} koko="megavisa"><Megakortti mega={mega} /></Kortti></Ryhma>}
+      {mega && <Ryhma koko="megavisa-puhelin"><Kortti peli={mega.nimi} koko="megavisa-puhelin"><Megakortti mega={mega} muoto="puhelin" /></Kortti></Ryhma>}
       <Ryhma koko="tiivis">
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}
