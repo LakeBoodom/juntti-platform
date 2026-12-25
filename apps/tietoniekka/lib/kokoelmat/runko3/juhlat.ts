@@ -29,16 +29,16 @@ type Juhlakausi = Tila & {
 export const KAUDET: Juhlakausi[] = [
   {
     juhla: "joulu", ennen: 23, haaste: "Joulun haaste", otsikko: "Joulun visat", aksentti: "#FF6B6B",
-    koukku: "Joulu tulee joka vuosi. Mitä siitä oikeasti tiedät?", sisaanheitto: "joulun-historia-ja-perinteet-visa",
+    koukku: "Joulupukki, kinkku ja kuusi. Kuinka hyvin tunnet joulun?", sisaanheitto: "joulun-historia-ja-perinteet-visa",
     paketti: { slug: "joulu", nimi: "Joulun visapaketti" },
   },
-  { juhla: "uusivuosi", ennen: 4, haaste: "Uudenvuoden haaste", koukku: "Vuosi vaihtuu. Tiedätkö, mistä taiat tulevat?", sisaanheitto: "uudenvuoden-taiat-ja-lupaukset-visa" },
-  { juhla: "loppiainen", ennen: 4, haaste: "Loppiaisen haaste", koukku: "Joulu loppuu loppiaiseen. Vai loppuuko?", sisaanheitto: "loppiainen-ja-nuutinpaiva-visa" },
+  { juhla: "uusivuosi", ennen: 4, haaste: "Uudenvuoden haaste", koukku: "Raketit, tinat ja lupaukset. Kuinka hyvin tunnet uudenvuoden?", sisaanheitto: "uudenvuoden-taiat-ja-lupaukset-visa" },
+  { juhla: "loppiainen", ennen: 4, haaste: "Loppiaisen haaste", koukku: "Itämaan tietäjät ja joulun viimeinen päivä. Kuinka hyvin tunnet loppiaisen?", sisaanheitto: "loppiainen-ja-nuutinpaiva-visa" },
   { juhla: "runebergin-paiva", ennen: 7, haaste: "Runebergin haaste", koukku: "Kansallisrunoilija ja hänen torttunsa. Kuinka hyvin tunnet Runebergin?", sisaanheitto: "runebergin-paiva-ja-porvoo" },
-  { juhla: "laskiainen", ennen: 7, haaste: "Laskiaisen haaste", koukku: "Pulla ja pulkka. Mitä muuta laskiaiseen kuuluu?", sisaanheitto: "laskiainen-perinteet-ja-herkut-visa" },
-  { juhla: "ystavanpaiva", ennen: 7, haaste: "Ystävänpäivän haaste", koukku: "Ruusu vai kortti? Tunnetko ystävänpäivän?", sisaanheitto: "ystavanpaiva-suomessa-ja-maailmalla-visa" },
-  { juhla: "paasiainen", ennen: 14, jalkeen: 1, haaste: "Pääsiäisen haaste", koukku: "Mämmiä ja noitia. Tiedätkö, miksi?", sisaanheitto: "paasiainen-perinteet-ja-herkut-visa" },
-  { juhla: "vappu", ennen: 14, haaste: "Vapun haaste", koukku: "Simaa ja serpentiiniä. Tunnetko vapun?", sisaanheitto: "vappu-perinteet-historia-suomi" },
+  { juhla: "laskiainen", ennen: 7, haaste: "Laskiaisen haaste", koukku: "Laskiaispullat ja pulkkamäki. Kuinka hyvin tunnet laskiaisen?", sisaanheitto: "laskiainen-perinteet-ja-herkut-visa" },
+  { juhla: "ystavanpaiva", ennen: 7, haaste: "Ystävänpäivän haaste", koukku: "Kortit, ruusut ja Pyhä Valentinus. Kuinka hyvin tunnet ystävänpäivän?", sisaanheitto: "ystavanpaiva-suomessa-ja-maailmalla-visa" },
+  { juhla: "paasiainen", ennen: 14, jalkeen: 1, haaste: "Pääsiäisen haaste", koukku: "Mämmi, trullit ja pääsiäismunat. Kuinka hyvin tunnet pääsiäisen?", sisaanheitto: "paasiainen-perinteet-ja-herkut-visa" },
+  { juhla: "vappu", ennen: 14, haaste: "Vapun haaste", koukku: "Sima, munkit ja ylioppilaslakit. Kuinka hyvin tunnet vapun?", sisaanheitto: "vappu-perinteet-historia-suomi" },
 ];
 
 const ARKI: Tila = { koukku: "Vuoden juhlat ja niiden tarinat. Kuinka hyvin tunnet perinteet?", sisaanheitto: "juhlia-maailman-ympari-visa", aksentti: "#C9A0FF" };
