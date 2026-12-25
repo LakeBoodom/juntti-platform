@@ -2,7 +2,7 @@
 // Eduskuntavaalit-visat → Suomen politiikan historia (ristiinlistatut visat muista kokoelmista) → Vallan kasvot
 // (puoluejohtajat, pääministerit, presidentit; kortti vie henkilösivulle). Kohteet tulevat lib/vaalit/data.ts:stä
 // sivun omana tietolähteenä (haeRunkoData(k, ulkoiset)); osioiden sisäinen järjestys säilyy (paikkamäärä,
-// aikajärjestys). V4 = vaalilaskuri (brief §3). Pelit (Vaalipiiriketju, Laita järjestykseen) V6:ssa.
+// aikajärjestys). Sivun muu sisältö (laskuri, pelit): runko3/vaalit.ts.
 import type { Kokoelma } from "./tyypit";
 import { HISTORIA_KORTTIKUVAT } from "./historia";
 import type { UlkoinenKohde } from "./data";
@@ -31,6 +31,8 @@ export const VAALIT: Kokoelma = {
   related: ["historia", "tunnetut-henkilot", "kaupungit"],
   mastery: { name: kokoelmaKortti("vaalit")!.mastery.name, icon: "vaalit" },
   haku: {},
+  /* Sisäänheittovisan kuva on rajaus kokoelman pääkuvasta (24.12.2026). Muiden vaalivisojen kuvat tulevat kannasta. */
+  korttikuva: (slug) => (slug === "eduskuntavaalit-perusasiat-visa" ? `/20/vaalit/visat/${slug}.webp` : null),
 };
 
 /** Hubin data rungon kohteiksi. playCount = käänteinen järjestysnumero, jotta hubin järjestys säilyy. */
@@ -45,7 +47,7 @@ export function vaalitKohteet(d: VaalitHub): UlkoinenKohde[] {
       tagit: [tagi],
       visa: {
         id: v.id,
-        slug: v.href,
+        slug: v.href.match(/^\/visa\/([^/?#]+)$/)?.[1] ?? "",
         nimi: v.otsikko,
         href: v.href,
         // Historian visoilla korttiin Historian 800 px korttikopio (rajattu kortin mittaan; heron Kekkonen- ja

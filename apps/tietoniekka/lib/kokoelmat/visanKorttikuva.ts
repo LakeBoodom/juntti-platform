@@ -14,9 +14,10 @@ import { TIEDE } from "./tiede";
 import { HISTORIA } from "./historia";
 import { KAUPUNGIT_KOKOELMA } from "./kaupungit";
 import { LUONTO } from "./luonto";
+import { VAALIT } from "./vaalit";
 import { nostalgiaKorttikuva } from "@/lib/nostalgiaKuvat";
 
-const KONFIGIT: Kokoelma[] = [TV, ELOKUVAT, MUSIIKKI, MATKAKOHTEET, KULTTUURI, URHEILU, JAAKIEKKO, JALKAPALLO, TIEDE, HISTORIA, KAUPUNGIT_KOKOELMA, LUONTO];
+const KONFIGIT: Kokoelma[] = [TV, ELOKUVAT, MUSIIKKI, MATKAKOHTEET, KULTTUURI, URHEILU, JAAKIEKKO, JALKAPALLO, TIEDE, HISTORIA, KAUPUNGIT_KOKOELMA, LUONTO, VAALIT];
 
 export function visanKorttikuva(r: {
   slug: string | null;

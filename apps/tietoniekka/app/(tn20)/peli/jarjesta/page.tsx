@@ -90,7 +90,7 @@ export default async function JarjestaHub() {
   const pakka = haePakka(ENSIMMAINEN)!;
   const rivi = await haePaivanRivi(ENSIMMAINEN, paivaAvain(), ENSIMMAISEN_NIMET);
   const seuraava = seuraavaPakka(ENSIMMAINEN);
-  const lisaa = kierronPakat().filter((p) => p.slug !== ENSIMMAINEN).map((p) => (p.slug === "paaministerit" ? { ...hubPakka(p), meta: "Ensimmäinen kausi" } : hubPakka(p)));
+  const lisaa = kierronPakat().filter((p) => p.slug !== ENSIMMAINEN).map(hubPakka);
 
   return (
     <PeliKehys iho="tumma">
