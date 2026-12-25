@@ -1,4 +1,4 @@
-// TIEDE JA TEKNOLOGIA — kuvat ja etusivun banneri (CD "Tietoniekka – Tiede ja teknologia -teemasivu",
+// TIEDE JA TEKNOLOGIA — kuvat (CD "Tietoniekka – Tiede ja teknologia -teemasivu",
 // 20.9.2026). Kokoelmasivu on rungolla 19.10.2026 alkaen (lib/kokoelmat/tiede.ts); aihepiirit tulevat
 // section_tags-tagista (= subcollection).
 //
@@ -52,14 +52,4 @@ export const TIEDE_HERO = {
   cta: "Aloita tutkimusmatka",
   /** Toinen luku täydennetään kysymysmäärästä kannassa. */
   meta: ["20 tietovisaa", "satoja kysymyksiä"] as const,
-};
-
-/** Etusivun mainosbanneri (design: "Etusivun mainosbanneri"). */
-export const TIEDE_BANNERI = {
-  kicker: "Uusi kokoelma",
-  title: "Tiede ja teknologia",
-  text: "Maailma on kummallisempi kuin luulet. 20 uutta visaa kehosta avaruuteen.",
-  cta: "Aloita tutkimusmatka",
-  meta: "20 visaa",
-  href: "/kokoelma/tiede",
 };
