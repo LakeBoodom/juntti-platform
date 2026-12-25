@@ -4,6 +4,7 @@
 import type { Kausi } from "@/lib/kausi";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
+import type { SeuranTiedot } from "@/lib/jaakiekko";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
 import type { Kokoelma } from "../tyypit";
@@ -49,6 +50,11 @@ export type Runko3Asetus = {
   sisaanheitto: string | (() => Promise<SisaanheittoVisa | null>);
   /** Tunnusosa heti sisäänheiton alla: haku sivun henkilökorteista (sirut rajaavat ryhmään) tai visakorteista (sirut ovat linkkejä). */
   haku?: { nimi: string; mista: "henkilot" } | { nimi: string; mista: "visat"; linkit: { nimi: string; href: string }[] };
+  /** Tunnusosa heti sisäänheiton alla: seuravalitsin. Ryhmä = kokoelman osio, jonka visat ovat seuravisoja (jäsenyys kannan
+   *  tagista); osio ei silloin ole sivulla toista kertaa kortteina. Nimet ja värit visan slugista. */
+  seurat?: { nimi: string; ryhmat: { osio: string; nimi: string }[]; tiedot: (visanSlug: string) => SeuranTiedot | null };
+  /** Viimeinen osio: lajin henkilöt henkilökortteina, tunnetuimmat ensin (sama data kuin Tähdet ja legendat). */
+  henkilot?: { otsikko: string; lajit: string[] };
   /** Visan id → kortin nimi ja osoite, kun kortti vie visan omalle aihesivulle (Kaupungit: kaupunkisivu). Sisäänheiton
    *  jatkot pelaavat silti itse visan, ja sisäänheittovisan kortti pysyy osiossaan. */
   kortit?: () => Promise<Map<string, { nimi?: string; href: string }>>;

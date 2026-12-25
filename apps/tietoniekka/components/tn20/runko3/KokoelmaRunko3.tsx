@@ -18,6 +18,7 @@ import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosik
 import { Haastepalkki, PelattuTila } from "./Pelattu";
 import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
+import Seuravalitsin from "./Seuravalitsin";
 import Sisaanheitto from "./Sisaanheitto";
 
 export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Sivun omien pelien kortit pelit-osioon. */ omatPelit?: ReactNode }) {
@@ -63,6 +64,7 @@ export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Si
           )}
         </div>
         {a.haku && <Haku {...a.haku} ryhmat={a.haku.mista === "henkilot" ? osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip })) : []} entry={lahde("tunnusosa")} />}
+        {d.seurat.length > 0 && <Seuravalitsin nimi={a.seurat!.nimi} ryhmat={d.seurat} entry={lahde("tunnusosa")} />}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
         {osioEnsin && <div id="osiot">{lohkot[0]}</div>}

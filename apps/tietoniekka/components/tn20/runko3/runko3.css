@@ -111,6 +111,14 @@
 .kr3 .kr3-hakusiru[aria-pressed="true"] { border-color: var(--kr3-teksti); background: var(--kr3-pinta2); }
 .kr3-haku > .kr3-henkilot-paa { margin-top: 10px; }
 
+/* Seuravalitsin (tunnusosa): ryhmäsirut ovat samat kuin haussa. --lw = ryhmän pisin sana. */
+.kr3-seurat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kr3-seurat[hidden] { display: none; }
+.kr3-seura { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 48px; padding: 6px 7px; border-radius: 12px; background: var(--kr3-pinta); }
+/* Suunnitelma 15 px. Kortista jää nimelle (100vw - 56 px) / 3 - 29 px; Barlow 600 on 0,56 em/merkki. */
+.kr3-seura > span { font: 600 clamp(12px, calc(((100vw - 56px) / 3 - 29px) / (.56 * var(--lw, 8))), 15px)/1.15 Barlow, sans-serif; }
+.kr3-seura > i { flex: none; width: 8px; height: 30px; border-radius: 4px; background: linear-gradient(var(--v1) 50%, var(--v2) 50%); box-shadow: 0 0 0 1px #f4efe140; }
+
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kr3-vuosikymmen { position: relative; display: flex; align-items: flex-end; min-width: 0; height: 84px; padding: 10px 12px; overflow: clip; border-radius: 12px; background: var(--kr3-pinta2); font: 700 18px/1.1 var(--kr3-disp); }
@@ -240,6 +248,7 @@
 }
 
 @media (min-width: 600px) {
+  .kr3-seurat { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .kr3-loput { display: flex; flex-wrap: wrap; }
   .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
   .kr3-pelit { grid-template-columns: 1fr 1fr; }
@@ -256,6 +265,9 @@
   .kr3-suositus-kortit { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 900px) {
+  .kr3-seurat { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kr3-seura { min-height: 56px; gap: 12px; padding: 8px 12px; }
+  .kr3-seura > span { font-size: 16px; }
   .kr3-paiva { justify-content: flex-start; }
   /* Sama 1184 px:n sisältölinja kuin yläpalkissa ja murupolussa (.tn-shell). */
   .tn20 .kr3 { --kr3-reuna: max(clamp(16px, 4vw, 48px), calc((100% - 1184px) / 2)); }
