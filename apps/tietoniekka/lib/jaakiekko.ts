@@ -163,7 +163,8 @@ export const JK_MESTIS = ["imatran-kettera", "kiekko-vantaa", "rovaniemen-kiekko
 export type SeuranTiedot = { nimi: string; varit: [string, string] };
 const SEURAT = new Map<string, SeuranTiedot>([
   ...JK_TEAMS.flatMap((t) => (t.quizSlug ? [[t.quizSlug, { nimi: t.name, varit: t.varit }] as const] : [])),
-  ["imatran-kettera", { nimi: "Ketterä", varit: ["#0B3E8F", "#D7142A"] }],
+  /* Neutraali, kunnes seuran värit on vahvistettu (Heikki 25.12.2026). */
+  ["imatran-kettera", { nimi: "Ketterä", varit: ["#8A8577", "#8A8577"] }],
   ["kiekko-vantaa", { nimi: "Kiekko-Vantaa", varit: ["#0B3E8F", "#D7142A"] }],
   ["rovaniemen-kiekko-roki", { nimi: "RoKi", varit: ["#0B3E8F", "#FFD400"] }],
   ["turun-tuto-hockey", { nimi: "TUTO", varit: ["#111111", "#F4EFE1"] }],

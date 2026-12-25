@@ -13,9 +13,12 @@ export { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 /** Laskurit heroon (Heikki 28.11.2026): päivät UMK-finaaliin ja Euroviisujen finaaliin. Päivitä joka syksy, kun Yle ja
  *  EBU julkistavat päivät. Lähteet: yle.fi/a/20-10009660 (UMK27 20.2.2027 Tampere), eurovision.com (Burgas, finaali 15.5.2027). */
 export const EUROVIISU_LASKURIT = [
-  { avain: "umk", teksti: "UMK-finaaliin", pvm: { y: 2027, m: 2, d: 20 }, vkp: "la" },
-  { avain: "esc", teksti: "Euroviisujen finaaliin", pvm: { y: 2027, m: 5, d: 15 }, vkp: "la" },
+  { avain: "umk", teksti: "UMK-finaaliin", tanaan: "Tänään on UMK-finaali", pvm: { y: 2027, m: 2, d: 20 }, vkp: "la" },
+  { avain: "esc", teksti: "Euroviisujen finaaliin", tanaan: "Tänään on Euroviisujen finaali", pvm: { y: 2027, m: 5, d: 15 }, vkp: "la" },
 ] as const;
+
+/** Kisakausi: kokoelmasivun lähtölaskenta kysymyksen yllä näkyy tästä päivästä finaaliin. null = ei näy. Heikki antaa päivän. */
+export const VIISUKAUSI: { alku: string } | null = null;
 
 export const EUROVIISUT: Kokoelma = {
   slug: "euroviisut",

@@ -8,8 +8,9 @@ const LAJIT = ["moottoriurheilu", "talviurheilu", "yleisurheilu", "koripallo", "
 export const URHEILU3: Runko3Asetus = {
   kokoelma: URHEILU,
   aksentti: "#5BE3A1",
-  koukku: "Olympiasankarit, ennätykset ja suuret hetket. Kuinka hyvin tunnet urheilun?",
+  koukku: "Olympiasankarit ja suuret hetket. Kuinka hyvin tunnet urheilun?",
   sisaanheitto: "urheilun-sekavisa",
+  karki: { osio: "talviurheilu" },
   lajit: {
     nimi: "Valitse laji",
     omatSivut: [

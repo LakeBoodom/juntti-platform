@@ -18,12 +18,18 @@ import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { luePelatut, merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaLahteella } from "@/lib/seuranta";
 import { lueTulokset, tallennaTulos } from "@/lib/visaTulokset";
+import Soitin from "./Soitin";
 
 type Tulos = { visa: JatkoVisa & Pick<SisaanheittoVisa, "polku">; /** null = pelattu aiemmin ilman tallennettua tulosta. */ oikein: number | null; yhteensa: number };
 type Kierros = { visa: SisaanheittoVisa; n: number; vastaukset: string[]; putki: number; pisteet: number };
 type Tila = { kierros: Kierros | null; /** Juuri pelattu visa, näkyy seuraavan visan ensimmäisen kysymyksen yllä. */ tulos: Tulos | null };
 
 const uusi = (visa: SisaanheittoVisa): Kierros => ({ visa, n: 0, vastaukset: [], putki: 0, pisteet: 0 });
+/** Pelimuoto ja kohde kirjaukseen: visa, tähtipeli tai äänivisa. */
+const peli = (v: SisaanheittoVisa) =>
+  v.tahtipeli ? { pelimuoto: "tahtivisa", kohde: v.tahtipeli } : v.aanivisa ? { pelimuoto: "aanivisa", kohde: v.aanivisa } : { pelimuoto: "tietovisa", kohde: v.slug, quizId: v.id };
+/** Näin monen epäonnistuneen äänen jälkeen loput kysymykset tulevat suoraan kuvina. */
+const AANIVIRHEITA = 2;
 const oikeita = (k: Kierros) => k.vastaukset.filter((v, i) => v === k.visa.kysymykset[i]?.oikea).length;
 
 /** Seuraava = suosituin visa, jota tämä selain ei ole pelannut. Korttiin sopimaton visa (404) ohitetaan. */
@@ -53,6 +59,8 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
   const muisti = `runko3:${kokoelma}`;
   const [t, setT] = useState<Tila>({ kierros: uusi(visa), tulos: null });
   const [lataa, setLataa] = useState(false);
+  /** Kysymykset, joiden ääni ei käynnistynyt. */
+  const [aanettomat, setAanettomat] = useState<string[]>([]);
   const juuri = useRef<HTMLElement>(null);
   const seuraavaRef = useRef<HTMLButtonElement>(null);
   /** Viimeksi vastattu kysymys (visa:numero). Lukitsee heti, ennen kuin React on piirtänyt vastauksen. */
@@ -90,6 +98,11 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
   /* Seuraava kasvokuva valmiiksi, kun edellinen on näkyvissä. */
   const seuraavaKuva = k?.visa.kysymykset[k.n + 1]?.kuva;
   useEffect(() => { if (seuraavaKuva) new Image().src = seuraavaKuva; }, [seuraavaKuva]);
+  /* Äänikysymys, tai sama kysymys kuvasta, kun ääni ei käynnisty. Vastaus ja pisteet ovat samat. */
+  const aani = kysymys?.aani;
+  const soitin = !!aani && !aanettomat.includes(kysymys.id) && aanettomat.length < AANIVIRHEITA;
+  const vara = soitin ? undefined : aani?.vara;
+  const kuva = kysymys?.kuva ?? vara?.kuva;
   const viimeinen = !!k && k.n + 1 >= k.visa.kysymykset.length;
 
   const lahde = k && k.visa.id !== visa.id ? lahteet.jatko : lahteet.eka;
@@ -100,9 +113,7 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
     if (vastattu.current === avain) return;
     vastattu.current = avain;
     /* Klikkikuuntelija on jo merkinnyt napautuksen lähteeksi tämän kortin; joka vastaus siivoaa sen pois. */
-    kirjaaLahteella(lahde, k.n === 0 ? () => (k.visa.tahtipeli
-      ? kirjaa({ tapahtuma: "aloitus", pelimuoto: "tahtivisa", kohde: k.visa.tahtipeli }, { esikatselussa: true })
-      : kirjaa({ tapahtuma: "aloitus", pelimuoto: "tietovisa", kohde: k.visa.slug, quizId: k.visa.id }, { esikatselussa: true })) : undefined);
+    kirjaaLahteella(lahde, k.n === 0 ? () => kirjaa({ tapahtuma: "aloitus", ...peli(k.visa) }, { esikatselussa: true }) : undefined);
     const ok = x === kysymys.oikea;
     const putki = ok ? k.putki + 1 : 0;
     setT({ tulos, kierros: { ...k, vastaukset: [...k.vastaukset, x], putki, pisteet: k.pisteet + pisteetVastauksesta(ok, putki) } });
@@ -120,7 +131,7 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
     const yhteensa = k.visa.kysymykset.length;
     kirjaaLahteella(lahde, () => (k.visa.tahtipeli
       ? kirjaaTahtipeli({ peli: "tahtivisa", avain: k.visa.tahtipeli, oikein, yhteensa })
-      : kirjaa({ tapahtuma: "valmis", pelimuoto: "tietovisa", kohde: k.visa.slug, oikein, yhteensa, pisteet: k.pisteet, quizId: k.visa.id }, { esikatselussa: true })));
+      : kirjaa({ tapahtuma: "valmis", ...peli(k.visa), oikein, yhteensa, pisteet: k.pisteet }, { esikatselussa: true })));
     tallennaMuisti(muisti, null);
     tallennaTulos(k.visa.id, { right: oikein, total: yhteensa });
     merkitseVisaPelatuksi(k.visa.id);
@@ -139,13 +150,14 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
       {tulos && <TulosOsa key={tulos.visa.id} tulos={tulos} />}
       {k && kysymys ? (
         <div key={k.visa.id} className="kr3-peliosa" data-jatko={tulos ? "" : undefined}>
-          <div className="kr3-visa-paa"><span>{katko(k.visa.nimi)}</span><span>{k.n + 1}/{k.visa.kysymykset.length}</span></div>
+          <div className="kr3-visa-paa"><span>{katko(vara?.nimi ?? k.visa.nimi)}</span><span>{k.n + 1}/{k.visa.kysymykset.length}</span></div>
           <div className="kr3-askeleet" aria-hidden="true">
             {k.visa.kysymykset.map((q, i) => <i key={q.id} data-on={i <= k.n || undefined} />)}
           </div>
+          {soitin && <Soitin key={kysymys.id} src={aani.src} kesto={aani.kesto} onVirhe={() => setAanettomat((x) => [...x, kysymys.id])} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {kysymys.kuva && <img key={kysymys.id} className="kr3-kysymyskuva" src={kysymys.kuva} alt="" style={{ objectPosition: kysymys.kuvaPos }} />}
-          <h2 className="kr3-kysymys" tabIndex={-1}>{katko(kysymys.teksti)}</h2>
+          {kuva && <img key={kysymys.id} className="kr3-kysymyskuva" src={kuva} alt="" data-leve={vara ? "" : undefined} style={{ objectPosition: kysymys.kuvaPos }} />}
+          <h2 className="kr3-kysymys" tabIndex={-1}>{katko(vara?.teksti ?? kysymys.teksti)}</h2>
           <div className="kr3-vaihtoehdot" data-kaksi={kaksiSaraketta(kysymys.vaihtoehdot) || undefined} role="group" aria-label="Vastausvaihtoehdot">
             {kysymys.vaihtoehdot.map((x) => {
               const tila = valinta === null ? undefined : x === kysymys.oikea ? "oikea" : x === valinta ? "vaara" : "muu";

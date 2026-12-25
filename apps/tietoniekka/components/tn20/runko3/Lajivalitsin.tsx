@@ -11,9 +11,10 @@ const KUVAKKEET: Record<string, ReactNode> = {
   talviurheilu: <path d="M8 3l4 22M16 3l4 22M5 9h8M15 9h8" />,
   koripallo: <><circle cx="14" cy="14" r="10" /><path d="M4 14h20M14 4v20M7 7c3 3 3 11 0 14M21 7c-3 3-3 11 0 14" /></>,
   lentopallo: <><circle cx="14" cy="14" r="10" /><path d="M14 14C14 9 11 6 7 6.8M14 14c4.3-2.5 8.5-1.3 9.9 1M14 14c0 5-2.5 8.2-5.5 8.500M14 4.500c4 1 6.5 4 6.8 7.6" /></>,
-  salibandy: <><path d="M20 3l-8 17c-1 2-2.5 3-4.5 3H4" /><circle cx="21" cy="21" r="3.5" /><path d="M20.2 20.500h.01M22 21.700h.01" /></>,
+  /* Reikäpallo; jääpallossa maila ja umpinainen pallo. */
+  salibandy: <><circle cx="14" cy="14" r="10" />{[[14, 14], [14, 8.500], [19, 11.500], [19, 17], [14, 19.500], [9, 17], [9, 11.500]].map(([x, y]) => <circle key={`${x}/${y}`} cx={x} cy={y} r=".9" fill="currentColor" />)}</>,
   kasipallo: <><path d="M4 23V6h20v17" /><path d="M4 11h3M21 11h3M4 17h3M21 17h3M10 6v2M18 6v2" /><circle cx="14" cy="17" r="3.5" /></>,
-  jaapallo: <><path d="M19 3L9 20.500C7.8 22.6 5.6 23 4 22" /><circle cx="20" cy="21" r="3" /></>,
+  jaapallo: <><path d="M19 3L9 20.500C7.8 22.6 5.6 23 4 22" /><circle cx="20" cy="21" r="3" fill="currentColor" /></>,
   f1: <><circle cx="14" cy="14" r="10" /><circle cx="14" cy="14" r="2.5" /><path d="M4.5 12.500h7M16.5 12.500h7M14 16.500V24" /></>,
   darts: <><circle cx="14" cy="14" r="10" /><circle cx="14" cy="14" r="5.5" /><circle cx="14" cy="14" r="1" /><path d="M14 4v4.500M14 19.500V24M4 14h4.500M19.5 14H24" /></>,
   ralli: <path d="M9 25L12 3M19 25L16 3M14 6v3M14 13v3M14 20v3" />,

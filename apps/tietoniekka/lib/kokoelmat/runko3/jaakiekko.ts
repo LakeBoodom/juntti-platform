@@ -8,6 +8,7 @@ export const JAAKIEKKO3: Runko3Asetus = {
   aksentti: "#4FD1F5",
   koukku: "Leijonat, Liiga ja NHL. Kuinka hyvin tunnet jääkiekon?",
   sisaanheitto: "jaakiekon-sekavisa",
+  karki: { osio: "liigan-kohokohdat" },
   seurat: {
     nimi: "Valitse seura",
     /* Kannassa ei ole NHL-seurojen visoja. */

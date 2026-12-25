@@ -43,7 +43,18 @@
 .kr3-kysymyskuva { display: block; width: clamp(150px, 24svh, 260px); aspect-ratio: 1; margin: 12px auto 0; border-radius: 12px; object-fit: cover; background: var(--kr3-pinta2); }
 .tn20 .kr3-kysymyskuva + .kr3-kysymys { text-align: center; }
 .kr3-vaihtoehdot { display: grid; gap: 8px; }
-.kr3-kysymyskuva ~ .kr3-vaihtoehdot { grid-template-columns: 1fr 1fr; }
+.kr3-kysymyskuva[data-leve] { width: 100%; height: clamp(150px, 24svh, 260px); aspect-ratio: auto; object-position: 50% 30%; }
+.tn20 .kr3-kysymyskuva[data-leve] + .kr3-kysymys { text-align: left; }
+:is(.kr3-kysymyskuva, .kr3-soitin) ~ .kr3-vaihtoehdot { grid-template-columns: 1fr 1fr; }
+/* Äänikysymys (Päivän ääni): soitin, 24 palkkia ja aika. Palkit ovat äänen etenemä, eivät liiku. */
+.kr3-soitin { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--kr3-pinta2); }
+.kr3-soita { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--kr3-teksti); color: #131109; cursor: pointer; }
+.kr3-soita svg { width: 18px; height: 18px; }
+.kr3-aalto { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; height: 32px; color: var(--kr3-himmea); }
+.kr3-aalto i { width: 5px; max-width: 2.4%; border-radius: 3px; background: currentColor; }
+.kr3-aalto[data-tila="soitettu"] { color: inherit; }
+.kr3-aalto i[data-on] { background: var(--kr3-kulta); }
+.kr3-aika { flex: none; min-width: 34px; text-align: right; font: 700 15px/1 var(--kr3-cond); letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--kr3-himmea); }
 .kr3-vaihtoehto {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 1px solid var(--kr3-raja); border-radius: 12px;
   background: var(--kr3-pinta2); text-align: left; font: 600 16px/1.2 Barlow, sans-serif; transition: transform var(--dur-fast) var(--ease-standard);
@@ -82,6 +93,7 @@
 .kr3-pelattu { color: #8fe9ae; }
 
 .kr3-pelit { display: grid; gap: 12px; }
+.kr3-pelipalstat { display: grid; gap: 12px; }
 .kr3-peli { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--kr3-pinta); }
 .tn20 .kr3-peli-laji { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-k); }
 .kr3-peli-kysymys { font: 700 18px/1.2 Barlow, sans-serif; }
@@ -146,6 +158,20 @@
 .kr3-siru-vuodet { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .08em; color: var(--kr3-kulta); }
 .kr3 .kr3-aikakaudet > section[id] { scroll-margin-top: 84px; } /* nauha 72 + väli 12 */
 .kr3-aikajana + .kr3-osio { margin-top: 12px; }
+
+/* Sijoitusnauha: aikajanan nauha, uusin vuosi oikeassa reunassa (row-reverse avaa nauhan siitä). Pohja ja nuoli vain
+   vuodella, jolla on visa. Suunnitelma 64 × 72, nuolelle 14 px lisää; "Peruttu" 14 px mahtuu 62 px:iin. */
+.kr3-aikajana.kr3-sijoitukset { position: static; flex-direction: row-reverse; margin-top: 44px; }
+.kr3-sija { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px; width: 66px; min-height: 86px; padding-top: 12px; border: 1px solid var(--kr3-raja); border-radius: 12px; }
+.kr3-sija b { font: 800 24px/1 var(--kr3-disp); }
+.kr3-sija[data-taso="poissa"] b { font-size: 15px; line-height: 24px; color: var(--kr3-himmea); }
+.kr3-sija[data-taso="karki"] { border-color: var(--kr3-kulta); }
+.kr3-sija[data-taso="karki"] b { color: var(--kr3-kulta); }
+.kr3 .kr3-sija[href] { background: var(--kr3-pinta2); }
+.kr3 .kr3-sija[data-taso="voitto"] { border-color: var(--kr3-kulta); background: var(--kr3-kulta); color: #131109; }
+.kr3-sija[data-taso="voitto"] .kr3-siru-vuodet { color: inherit; }
+.kr3-sija-nuoli { font: 700 14px/1 Barlow, sans-serif; }
+.kr3-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Mainospaikka: aina 300 × 250 */
 .kr3-mainos { display: flex; justify-content: center; margin-top: 44px; }
@@ -295,6 +321,10 @@
   .kr3-pelit:has(> [data-leve]) > :not([data-leve]) { grid-column: span 3; }
   .tn20 .kr3 .kr3-pelit > [data-leve] { grid-column: 1 / -1; }
   .tn20 .kr3 .kr3-pelit[data-maara="1"] > * { grid-column: 1 / -1; }
+  /* Valmis pelimuotokortti (Kaksi totta) vasemmalla, muut pelikortit sen vieressä (Luonto). */
+  .kr3-pelipalstat { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .kr3-pelipalstat > .kr3-pelit > * { grid-column: span 3; }
+  .kr3-pelipalstat > .kr3-pelit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .kr3-ajan-alue { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; margin-top: 56px; padding: 0 var(--kr3-reuna); }
   .kr3-ajan-alue > .kr3-osio { margin-top: 0; padding: 0; grid-area: 1 / 1; }
   /* Mainospaikka on järjestyksessä ennen Ajankohtaista (mobiili), tietokoneella sen vieressä oikealla. */

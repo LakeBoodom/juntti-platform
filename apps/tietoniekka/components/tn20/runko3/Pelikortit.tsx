@@ -21,22 +21,24 @@ export default function Pelikortit({ kokoelma, otsikko, pelit, kaikki, linkit: m
   return (
     <section className="kr3-osio" aria-labelledby="kr3-pelit-h" data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id="kr3-pelit-h" className="kr3-h2">{katko(otsikko)}</h2></div>
-      {haasteet.length > 0 && <PelimuotoKortit kortit={haasteet} nimi={otsikko} />}
-      {omat}
-      {maara > 0 && <div className="kr3-pelit" data-maara={maara}>
-        {kuvakortit.map((m) => <PeliKortti key={m.slug} peli={m} sar={maara} />)}
-        {kumpi && (
-          <div className="kr3-peli">
-            <h3 className="kr3-peli-laji">Kumpi?</h3>
-            <p className="kr3-peli-kysymys">{katko(kumpi.kysymys)}</p>
-            <div className="kr3-pari">
-              {kumpi.vaihtoehdot?.map((v) => <a key={v.href} className="kr3-valinta" href={v.href}>{katko(v.teksti)}</a>)}
+      <div className={haasteet.length > 0 && maara > 0 ? "kr3-pelipalstat" : undefined}>
+        {haasteet.length > 0 && <PelimuotoKortit kortit={haasteet} nimi={otsikko} />}
+        {omat}
+        {maara > 0 && <div className="kr3-pelit" data-maara={maara}>
+          {kuvakortit.map((m) => <PeliKortti key={m.slug} peli={m} href={m.osoite} sar={maara} />)}
+          {kumpi && (
+            <div className="kr3-peli">
+              <h3 className="kr3-peli-laji">Kumpi?</h3>
+              <p className="kr3-peli-kysymys">{katko(kumpi.kysymys)}</p>
+              <div className="kr3-pari">
+                {kumpi.vaihtoehdot?.map((v) => <a key={v.href} className="kr3-valinta" href={v.href}>{katko(v.teksti)}</a>)}
+              </div>
             </div>
-          </div>
-        )}
-        {jarjesta && <PeliKortti peli={JARJESTA} href={jarjesta.href} />}
-        {tupla && <TuplaPromo aihe={tupla.aihe} href={tupla.href} muoto="kapea" />}
-      </div>}
+          )}
+          {jarjesta && <PeliKortti peli={JARJESTA} href={jarjesta.href} />}
+          {tupla && <TuplaPromo aihe={tupla.aihe} href={tupla.href} muoto="kapea" />}
+        </div>}
+      </div>
       {linkit.length > 0 && (
         <div className="kr3-loput">
           {linkit.map((l) => <a key={l.href} id={l.id} className="kr3-kaikki" href={l.href}>{l.nimi} <span aria-hidden="true">→</span></a>)}

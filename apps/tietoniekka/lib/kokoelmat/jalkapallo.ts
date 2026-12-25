@@ -2,7 +2,7 @@
 // -teemasivu" 25.8.2026): Valioliigan seurat, Valioliigan yleisvisat, Euroopan suurseurat, Mestarien liiga ja
 // suomalaiset eurokentillä; visat osioihin quizzes.section_tags-tagista (migraatio 20261116_jalkapallo_tagit).
 // Paitaseinä ja suurseurojen maasuodatin pois. Entiset "Pinnalla nyt" -nostot: Arsenal ja Real Madrid
-// osioidensa B-kortteina. Vanhat ?seura=-linkit ohjataan middlewaressa #osio-valioliigan-seurat-ankkuriin.
+// osioidensa B-kortteina. Vanhat ?seura=-linkit ohjataan middlewaressa #seurat-ankkuriin.
 import type { Kokoelma } from "./tyypit";
 import { JP_HERO, jalkapalloQuizImg, jalkapalloQuizPos } from "@/lib/jalkapallo";
 import { kokoelmaKortti } from "./rekisteri";
@@ -21,11 +21,11 @@ export const JALKAPALLO: Kokoelma = {
   sections: [
     // Heikki 15.11.2026: maajoukkueet ensimmäiseksi, Huuhkajat kärkeen; perässä MM-kisavisat.
     {
-      slug: "maajoukkueet", eyebrow: "Maailma", title: "Maajoukkueet", chip: "Maajoukkueet", featured: "huuhkajat-historia",
+      slug: "maajoukkueet", eyebrow: "Maailma", title: "Maajoukkueet", chip: "Maajoukkueet", featured: "huuhkajat-historia", visat: ["italia-1990-mm-kisat"],
       jarjestys: [
         "huuhkajat-historia", "espanja-la-roja-jalkapallomaajoukkue", "argentiina-jalkapallo", "les-bleus-ranskan-jalkapallomaajoukkue",
         "brasilian-maajoukkue-jalkapallo", "englannin-maajoukkue-jalkapallo", "portugali-maajoukkue-jalkapallo", "belgian-punaiset-paholaiset",
-        "norjan-maajoukkue-jalkapallo", "jalkapallon-mm-kisat-2026", "mm-finaalit-jalkapallo",
+        "norjan-maajoukkue-jalkapallo", "jalkapallon-mm-kisat-2026", "mm-finaalit-jalkapallo", "italia-1990-mm-kisat",
       ],
     },
     { slug: "valioliigan-seurat", eyebrow: "Englanti", title: "Valioliigan seurat", chip: "Seurat", featured: "arsenal-fc-legendat" },

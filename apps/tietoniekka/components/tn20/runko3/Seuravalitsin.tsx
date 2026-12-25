@@ -8,7 +8,7 @@ import type { Seuraryhma } from "@/lib/kokoelmat/runko3/data";
 export default function Seuravalitsin({ nimi, ryhmat, entry }: { nimi: string; ryhmat: Seuraryhma[]; entry: string }) {
   const [valittu, setValittu] = useState(ryhmat[0].slug);
   return (
-    <section className="kr3-haku" aria-label={nimi} data-tn-entry={entry}>
+    <section id="seurat" className="kr3-haku" aria-label={nimi} data-tn-entry={entry}>
       {ryhmat.length > 1 && (
         <div className="kr3-hakusirut">
           {ryhmat.map((r) => (

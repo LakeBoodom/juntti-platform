@@ -13,7 +13,7 @@ import { aloitaHref, hubPakka } from "@/lib/jarjesta/hub";
 import { haePakka } from "@/lib/jarjesta/pakat";
 import { haeVisa } from "@/lib/luonto2/data";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
-import { ETUSIVUN_PELIMUODOT, type EtusivunPelimuoto } from "@/lib/pelimuodot";
+import { ETUSIVUN_PELIMUODOT, pelimuotoTanaan, type EtusivunPelimuoto } from "@/lib/pelimuodot";
 import { getSiteId } from "@/lib/queries";
 import { getSupabase, getSupabaseListat } from "@/lib/supabase";
 import { TUPLA_SIVU, teema as tuplaTeema } from "@/lib/tuplaTaiKuitti";
@@ -26,7 +26,7 @@ import { paivanPromot, tunnusosanPelit, type Promo } from "./promot";
 import { kelikameraNosto, type KkNosto } from "@/lib/kelikamera/data";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
-import type { AsetusTaiPaivasta, Juhlapaiva, Runko3Asetus, Suositus, SynttariRyhma } from "./tyypit";
+import type { AsetusTaiPaivasta, Juhlapaiva, Runko3Asetus, Sijoitus, Suositus, SynttariRyhma } from "./tyypit";
 
 /** Visa ilman kysymyksiä: sisäänheiton jatkot (kysymykset haetaan vasta, kun edellinen on pelattu). */
 export type JatkoVisa = { id: string; slug: string; nimi: string };
@@ -36,17 +36,20 @@ export type SisaanheittoVisa = JatkoVisa & {
   polku?: string;
   /** Tähtipelin avain (lib/tahdet/kirjaus): peli ei ole visataulussa, joten se kirjataan pelimuotona. */
   tahtipeli?: string;
+  /** Äänivisan kohde: peli kirjataan pelimuotona aanivisa. */
+  aanivisa?: string;
 };
 export type Osio3 = { slug: string; otsikko: string; visat: RunkoVisa[]; henkilot?: true; /** Ryhmäsirun nimi (tunnusosa haku). */ chip: string; /** Aikajanan siru, kun osio on aikajanalla. */ siru?: { nimi: string; vuodet: string } };
 /** Seuravalitsimen ryhmä. Seurat aakkosissa; varit = väripalkin ylä- ja alaväri. */
 export type Seuraryhma = { slug: string; nimi: string; seurat: { id: string; nimi: string; href: string; varit?: [string, string] }[] };
+export type SijoitusVuosi = Omit<Sijoitus, "visat"> & { href?: string };
 export type LaskuriData = { /** 0 = tänään. */ paivia: number; teksti: string };
 export type AjankohtaistaRivi = { avain: string; merkki: string; /** Lähtölaskennan luku merkin yllä. */ luku?: number; teksti: string; href: string };
 export type Suosituskortti = { avain: string; merkki: string; vari: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
 type Haaste = NonNullable<PelimuotoKortti["haaste"]>;
 /** Yksi kortti pelimuotoa kohti (Heikki 24.12.2026). `loput` = linkit pelimuotoihin, joista kokoelmalla on useita aiheita. */
 export type Pelikortit3 = {
-  kuvakortit: EtusivunPelimuoto[];
+  kuvakortit: (EtusivunPelimuoto & { osoite?: string })[];
   kumpi: Haaste | null;
   jarjesta: { href: string } | null;
   alypeli: Tehtava | null;
@@ -70,6 +73,7 @@ export type Runko3Data = {
   haaste: { nimi: string; idt: string[] } | null;
   vuosikymmenet: VuosikymmenLinkki[];
   seurat: Seuraryhma[];
+  sijoitukset: SijoitusVuosi[];
   /** Tunnusosan pelit promokortteina. */
   paivanPelit: Promo[];
   ajankohtaista: AjankohtaistaRivi[];
@@ -95,7 +99,7 @@ async function kerranPaivassa<T>(avain: string[], hae: () => Promise<T | null | 
       const t = await hae();
       if (t == null) throw new Error(`runko3: tyhjä ${avain.join(":")}`);
       return t;
-    }, ["runko3-v3", ...avain], { revalidate: VUOROKAUSI })();
+    }, ["runko3-v4", ...avain], { revalidate: VUOROKAUSI })();
   } catch {
     return null;
   }
@@ -143,7 +147,11 @@ async function haePelikortit(a: Runko3Asetus, iso: string): Promise<Pelikortit3>
       : null,
   ]);
   return {
-    kuvakortit: (a.pelit.kuvakortit ?? []).flatMap((s) => ETUSIVUN_PELIMUODOT.find((m) => m.slug === s) ?? []),
+    kuvakortit: (a.pelit.kuvakortit ?? []).flatMap((k) => {
+      const [s, osoite] = typeof k === "string" ? [k] : [k.slug, k.href];
+      const m = ETUSIVUN_PELIMUODOT.find((x) => x.slug === s);
+      return m ? [{ ...pelimuotoTanaan(m, iso), osoite }] : [];
+    }),
     kumpi: k?.vaihtoehdot ? k : null,
     jarjesta: pakka ? { href: aloitaHref(hubPakka(pakka)) } : null,
     alypeli: aly,
@@ -220,7 +228,7 @@ export function lahiJuhlapaivat(paivat: Juhlapaiva[], iso: string): (Juhlapaiva 
 export const paivanVuosi = (vuodet: number[], paiva: number): number | null => (vuodet.length ? vuodet[(paiva * 17) % vuodet.length] : null);
 
 async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<AjankohtaistaRivi[]> {
-  const { synttarit, synttariTaso, juhlapaivat = [], aikamatka, laskennat = [], kaudet = [] } = a.ajankohtaista;
+  const { synttarit, synttariTaso, juhlapaivat = [], aikamatka, laskennat = [], kaudet = [], rivit: valmiit = [] } = a.ajankohtaista;
   const henkilot = synttarit?.length ? (await kerranPaivassa(["synttarit", ...(synttariTaso ? [a.kokoelma.slug] : []), ...synttarit.map((s) => `${s.ryhma}/${s.laji ?? ""}`), iso], () => haeSynttarit(synttarit, iso, synttariTaso))) ?? [] : [];
   const juhlat = (await Promise.all(lahiJuhlapaivat(juhlapaivat, iso).map(async (j): Promise<AjankohtaistaRivi[]> =>
     (await haeVisa(j.visa)) ? [{ avain: `juhla-${j.visa}`, merkki: j.merkki, teksti: j.teksti, href: `/visa/${j.visa}?aloita=1` }] : []))).flat();
@@ -238,6 +246,7 @@ async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<Ajankohta
         : { avain: `laskenta-${l.pvm}`, merkki: n === 1 ? "päivä" : "päivää", luku: n, teksti: l.teksti, href: l.href }];
     }),
     ...kaudet.filter((k) => kaudella(k.kausi, iso)).map((k) => ({ avain: `kausi-${k.merkki}`, merkki: k.merkki, teksti: k.teksti, href: k.href })),
+    ...valmiit,
   ].slice(0, AJANKOHTAISTA_MAX);
   const rivit = henkilot.slice(0, AJANKOHTAISTA_MAX - muut.length).map((h) => (
     { avain: `synttari-${h.href}`, merkki: paivamerkki(h.pvm, h.etaisyys), teksti: `${h.nimi} täyttää ${h.ika}`, href: h.href }
@@ -247,7 +256,7 @@ async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<Ajankohta
 
 function laskurinTila({ laskuri }: Runko3Asetus, iso: string): LaskuriData | null {
   const n = laskuri ? paivia(laskuri.pvm) - paivia(iso) : -1;
-  return laskuri && n >= 0 ? { paivia: n, teksti: n === 0 ? laskuri.tanaan : `${n === 1 ? "päivä" : "päivää"} ${laskuri.teksti}` } : null;
+  return laskuri && n >= 0 && iso >= (laskuri.alku ?? iso) ? { paivia: n, teksti: n === 0 ? laskuri.tanaan : `${n === 1 ? "päivä" : "päivää"} ${laskuri.teksti}` } : null;
 }
 
 /** Suositus tulee aina muualta: ei tämän kokoelman visaa (myös kategoriasta tunnistettu, esim. Tiede) eikä sivulla jo olevaa. */
@@ -297,7 +306,8 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
   const [runko, kortit, henkilot] = await Promise.all([Promise.resolve(a.kohteet?.()).then((k) => haeRunkoData(a.kokoelma, k)), a.kortit?.(), henkiloOsio(a)]);
   if (!runko) return null;
 
-  const paikka = (slug: string) => { const i = a.osiot.findIndex((o) => o.slug === slug); return i < 0 ? a.osiot.length : i; };
+  const karki = a.karki && (a.karki.kaudet?.find((k) => kaudella(k.kausi, iso))?.osio ?? a.karki.osio);
+  const paikka = (slug: string) => { if (slug === karki) return -1; const i = a.osiot.findIndex((o) => o.slug === slug); return i < 0 ? a.osiot.length : i; };
   const seurat = seuraryhmat(a, runko.osiot);
   const onSeuraosio = (o: RunkoOsio) => seurat.some((r) => r.slug === o.slug);
   const osiot: Osio3[] = runko.osiot
@@ -338,13 +348,15 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
   const mukana = (avain: Promo["avain"]) => [...paivanPelit, ...promot].some((p) => p.avain === avain);
   const sisaanheitto = await sisaan();
   const sivunVisat = new Set([...[...osiot.flatMap((o) => o.visat), ...seuravisat].map((v) => v.id), ...(sisaanheitto ? [sisaanheitto.id] : [])]);
-  const [pelit, vuosikymmenet, ajankohtaista, suositukset, saaniekka, kelikamera] = await Promise.all([
-    haePelikortit(a, iso), haeVuosikymmenet(a.vuosikymmenet), haeAjankohtaista(a, iso), haeSuositukset(a, sivunVisat),
+  const visanOsoite = new Map(osiot.flatMap((o) => o.visat).map((v) => [v.slug, v.href]));
+  const [pelit, sijoitukset, vuosikymmenet, ajankohtaista, suositukset, saaniekka, kelikamera] = await Promise.all([
+    haePelikortit(a, iso), a.sijoitukset?.hae([...visanOsoite.keys()]).catch(() => []) ?? [], haeVuosikymmenet(a.vuosikymmenet), haeAjankohtaista(a, iso), haeSuositukset(a, sivunVisat),
     mukana("saaniekka") ? saaniekkaNosto().catch(() => null) : null,
     mukana("kelikamera") ? kelikameraNosto(iso, false, true).catch(() => null) : null,
   ]);
   return {
     a, runko, sisaanheitto, seurat,
+    sijoitukset: sijoitukset.map(({ visat, ...s }) => ({ ...s, href: visat.map((v) => visanOsoite.get(v)).find(Boolean) })),
     /* Yhden visan "0/1" ei ole haaste. */
     haaste: a.haaste && haasteenVisat.length > 1 ? { nimi: a.haaste.nimi, idt: haasteenVisat } : null,
     jatkot, pelit, laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit, ajankohtaista, suositukset,

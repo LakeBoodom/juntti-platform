@@ -2,6 +2,7 @@
 import { kuvaTaiEmoji } from "@/components/tn20/lapset/LastenKortit";
 import { LASTEN_AIHEET } from "@/lib/lapset/juontajat";
 import type { ReactNode } from "react";
+import { pieniKuva } from "@/lib/pieniKuva";
 import { katko } from "@/lib/kokoelmat/data";
 import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
 import Henkilokortit from "./Henkilokortit";
@@ -43,7 +44,7 @@ export function Sisaltoosio({ osio, puoli, entry, mainos }: OsioProps) {
               <a key={v.id} className="kr3-visa" href={v.href}>
                 <span className="kr3-kuva">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {v.kuva && <img src={v.kuva} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
+                  {v.kuva && <img src={pieniKuva(v.kuva)} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
                   {/* Kuvaton lasten visa: sama emojipohja kuin Lasten visat -sivulla. */}
                   {!v.kuva && v.lapsille && kuvaTaiEmoji(null, lapset?.emoji ?? "⭐", lapset?.aksentti ?? "#2F6B45")}
                 </span>
@@ -92,6 +93,9 @@ export function Vuosikymmenet({ lista, entry }: { lista: VuosikymmenLinkki[]; en
   );
 }
 
+/** 640 px:n kopio, tai 360 px:n, jos isompaa ei ole tarvittu. */
+const isoKuva = (src: string) => { const iso = pieniKuva(src, "640"); return iso === src ? pieniKuva(src) : iso; };
+
 /** Sama kuva jokaisessa kokoelmassa (Heikki 24.12.2026), siksi vakio eikä asetus. */
 const JUONTAJAT = "/juontajat/molemmat-innostuneet-800.webp";
 
@@ -102,15 +106,16 @@ export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; ent
       <div className="kr3-suositus-sisus">
         <div className="kr3-suositus-paa">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="kr3-juontajat" src={JUONTAJAT} alt="Laura ja Mikko" loading="lazy" decoding="async" />
+          <img className="kr3-juontajat" src={pieniKuva(JUONTAJAT, "640")} alt="Laura ja Mikko" loading="lazy" decoding="async" />
           <h2 id="kr3-suositus-h" className="kr3-suositus-h">Laura ja Mikko suosittelevat</h2>
         </div>
         <div className="kr3-suositus-kortit">
-          {kortit.map((k) => (
+          {kortit.map((k, i) => (
             <a key={k.avain} className="kr3-suosituskortti" href={k.href}>
               <span className="kr3-kuva">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {k.kuva && <img src={k.kuva} alt="" loading="lazy" decoding="async" style={k.kuvaPos ? { objectPosition: k.kuvaPos } : undefined} />}
+                {/* Ensimmäinen kortti on puhelimessa koko ruudun levyinen. */}
+                {k.kuva && <img src={i === 0 ? isoKuva(k.kuva) : pieniKuva(k.kuva)} alt="" loading="lazy" decoding="async" style={k.kuvaPos ? { objectPosition: k.kuvaPos } : undefined} />}
               </span>
               <span className="kr3-suositus-teksti">
                 <span className="kr3-suositus-merkki" style={{ color: k.vari }}>{k.merkki}</span>

@@ -8,7 +8,7 @@ import type { SeuranTiedot } from "@/lib/jaakiekko";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
 import type { Kokoelma } from "../tyypit";
-import type { SisaanheittoVisa } from "./data";
+import type { AjankohtaistaRivi, SisaanheittoVisa } from "./data";
 import type { PromoAvain } from "./promot";
 
 export type Lahtolaskenta = {
@@ -21,7 +21,7 @@ export type Lahtolaskenta = {
   href: string;
 };
 /** Iso laskuri heron koukun alla, esim. vaaleihin. Poistuu, kun päivä on mennyt. */
-export type Laskuri = Pick<Lahtolaskenta, "pvm" | "teksti" | "tanaan">;
+export type Laskuri = Pick<Lahtolaskenta, "pvm" | "teksti" | "tanaan"> & { /** Kauden alku: laskuri näkyy tästä päivästä alkaen. */ alku?: string };
 export type Kausirivi = { kausi: Kausi; /** "Joulu" */ merkki: string; teksti: string; href: string };
 
 /** Joka vuosi samana päivänä toistuva päivä (liputuspäivä). Näkyy 7 päivän ikkunassa ja vie päivään sopivaan visaan. */
@@ -31,6 +31,9 @@ export type SynttariRyhma = { ryhma: RyhmaKey; laji?: string };
 
 /** Laura ja Mikko suosittelevat: visa toisesta kokoelmasta (nimi ja kuva datasta) tai peli. */
 export type Suositus = { visa: string } | { merkki: string; vari: string; nimi: string; href: string; kuva: string; kuvaPos?: string };
+
+/** Sijoitusnauhan vuosi. `arvo` = "11." tai "–", `kuvaus` ruudunlukijalle, `visat` = vuoden visat tärkein ensin (slug). */
+export type Sijoitus = { vuosi: number; arvo: string; kuvaus: string; taso?: "voitto" | "karki" | "poissa"; visat: string[] };
 
 /** Asetus, tai päivästä laskettu asetus (Juhlat: kausi vaihtaa heron, haasteen ja sisäänheiton). null = ei tietokantayhteyttä. */
 export type AsetusTaiPaivasta = Runko3Asetus | ((iso: string) => Promise<Runko3Asetus | null>);
@@ -50,10 +53,13 @@ export type Runko3Asetus = {
   sisaanheitto: string | (() => Promise<SisaanheittoVisa | null>);
   /** Tunnusosa heti sisäänheiton alla: haku sivun henkilökorteista (sirut rajaavat ryhmään) tai visakorteista (sirut ovat linkkejä). */
   haku?: { nimi: string; mista: "henkilot" } | { nimi: string; mista: "visat"; linkit: { nimi: string; href: string }[] };
-  /** Tunnusosa heti sisäänheiton alla: seuravalitsin. Ryhmä = kokoelman osio, jonka visat ovat seuravisoja (jäsenyys kannan
+  /** Kärkiosio heti sisäänheiton alla, ennen valitsinta ja pelejä (Heikki 25.12.2026): sivun ajankohtaisimmat visat kuvina.
+   *  Osio ei näy alempana toista kertaa. `kaudet` vaihtaa osion päivän mukaan itsestään, ensimmäinen osuva voittaa. */
+  karki?: { osio: string; kaudet?: { kausi: Kausi; osio: string }[] };
+  /** Tunnusosa kärkiosion ja pelien välissä: seuravalitsin. Ryhmä = kokoelman osio, jonka visat ovat seuravisoja (jäsenyys kannan
    *  tagista); osio ei silloin ole sivulla toista kertaa kortteina. Nimet ja värit visan slugista. */
   seurat?: { nimi: string; ryhmat: { osio: string; nimi: string }[]; tiedot: (visanSlug: string) => SeuranTiedot | null };
-  /** Tunnusosa heti sisäänheiton alla: lajivalitsin. Lajit = sivun osiot; omatSivut = lajit, joilla on oma kokoelmasivu
+  /** Tunnusosa kärkiosion ja pelien välissä: lajivalitsin. Lajit = sivun osiot; omatSivut = lajit, joilla on oma kokoelmasivu
    *  (nuoli, vie sinne). Kuvake slugista (Lajivalitsin.tsx). */
   lajit?: { nimi: string; omatSivut: { slug: string; nimi: string; href: string }[] };
   /** Viimeinen osio: lajin henkilöt henkilökortteina, tunnetuimmat ensin (sama data kuin Tähdet ja legendat). */
@@ -65,8 +71,8 @@ export type Runko3Asetus = {
     otsikko: string;
     /** Valmiiksi haetut pelit pelimuotokortteina (Juhlat: joulupelit, PelimuotoKortit). */
     haasteet?: PelimuotoKortti[];
-    /** Pelit etusivun pelikortteina (slug: ETUSIVUN_PELIMUODOT), ensimmäisinä. */
-    kuvakortit?: string[];
+    /** Pelit etusivun pelikortteina (slug: ETUSIVUN_PELIMUODOT), ensimmäisinä. href = pelin oma aihe (Mikä maa? Euroviisut). */
+    kuvakortit?: (string | { slug: string; href: string })[];
     /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
     /** Järjestä-pakka. Kortin kuvituksen on vastattava aihetta (Heikki 24.12.2026), ja kuvitus on vain presidenteistä. */
@@ -96,6 +102,8 @@ export type Runko3Asetus = {
     aikamatka?: { alku: number; loppu: number };
     laskennat?: Lahtolaskenta[];
     kaudet?: Kausirivi[];
+    /** Valmiit rivit (Luonto: vuodenajan visat). */
+    rivit?: AjankohtaistaRivi[];
   };
   /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
   vuosikymmenet?: { alku: number; loppu: number };
@@ -104,6 +112,8 @@ export type Runko3Asetus = {
   /** Tunnusosa osioiden yläpuolella: aikajana näistä osioista (sirun nimi ja vuodet kokoelman osiosta: chip, vuodet).
    *  Osiot ovat sivulla ensimmäisinä; muut osiot tulevat perään ilman sirua. */
   aikajana?: string[];
+  /** Tunnusosa osioiden yläpuolella: vuodet ja sijoitukset, uusin ensin. Vuosi, jolla on sisältöä sivulla, on linkki. */
+  sijoitukset?: { nimi: string; hae: (/** Sivun visat. */ slugit: string[]) => Promise<Sijoitus[]> };
   /** Aikajanan nimi ruudunlukijalle, oletus "Aikakaudet". */
   aikajananNimi?: string;
   /** Sisäänheiton jatkot osioiden järjestyksessä (Juhlat: lähin juhla ensin), osion sisällä suosituin ensin. Oletus: koko kokoelman suosituin. */
