@@ -460,7 +460,9 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
 - **Järjestys** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt (tietokoneella vierekkäin) → osiot, joiden
-  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Tunnusosalle kaksi paikkaa: `valinta`
+  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Kun sivulla on jo päivän pelejä (Maantieto), asetus
+  `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
+  linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
 - **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]` ja `aikajananNimi`, käytössä Historiassa ja Juhlissa) · vieritettävä sirunauha: sirussa on
   vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, ja nauha pysyy ruudun

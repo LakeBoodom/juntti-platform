@@ -253,7 +253,9 @@
   .kr3-pelit { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .kr3-pelit > *, .kr3-pelit > :last-child:nth-child(odd) { grid-column: span 2; }
   .kr3-pelit:is([data-maara="2"], [data-maara="4"]) > *, .kr3-pelit[data-maara="5"] > :nth-child(n + 4) { grid-column: span 3; }
-  .kr3-pelit > [data-leve] ~ *, .kr3-pelit > [data-leve] ~ :last-child { grid-column: span 3; }
+  /* Leveä kortti (Junankuljettaja) vie aina koko rivin, muut kaksi vierekkäin. */
+  .kr3-pelit:has(> [data-leve]) > :not([data-leve]) { grid-column: span 3; }
+  .tn20 .kr3 .kr3-pelit > [data-leve] { grid-column: 1 / -1; }
   .tn20 .kr3 .kr3-pelit[data-maara="1"] > * { grid-column: 1 / -1; }
   .kr3-ajan-alue { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; margin-top: 56px; padding: 0 var(--kr3-reuna); }
   .kr3-ajan-alue > .kr3-osio { margin-top: 0; padding: 0; grid-area: 1 / 1; }
