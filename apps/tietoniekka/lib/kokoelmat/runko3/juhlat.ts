@@ -34,14 +34,14 @@ export const KAUDET: Juhlakausi[] = [
   },
   { juhla: "uusivuosi", ennen: 4, haaste: "Uudenvuoden haaste", koukku: "Vuosi vaihtuu. Tiedätkö, mistä taiat tulevat?", sisaanheitto: "uudenvuoden-taiat-ja-lupaukset-visa" },
   { juhla: "loppiainen", ennen: 4, haaste: "Loppiaisen haaste", koukku: "Joulu loppuu loppiaiseen. Vai loppuuko?", sisaanheitto: "loppiainen-ja-nuutinpaiva-visa" },
-  { juhla: "runebergin-paiva", ennen: 7, haaste: "Runebergin haaste", koukku: "Tortun tunnet. Entä runoilijan?", sisaanheitto: "runebergin-paiva-ja-porvoo" },
+  { juhla: "runebergin-paiva", ennen: 7, haaste: "Runebergin haaste", koukku: "Kansallisrunoilija ja hänen torttunsa. Kuinka hyvin tunnet Runebergin?", sisaanheitto: "runebergin-paiva-ja-porvoo" },
   { juhla: "laskiainen", ennen: 7, haaste: "Laskiaisen haaste", koukku: "Pulla ja pulkka. Mitä muuta laskiaiseen kuuluu?", sisaanheitto: "laskiainen-perinteet-ja-herkut-visa" },
   { juhla: "ystavanpaiva", ennen: 7, haaste: "Ystävänpäivän haaste", koukku: "Ruusu vai kortti? Tunnetko ystävänpäivän?", sisaanheitto: "ystavanpaiva-suomessa-ja-maailmalla-visa" },
   { juhla: "paasiainen", ennen: 14, jalkeen: 1, haaste: "Pääsiäisen haaste", koukku: "Mämmiä ja noitia. Tiedätkö, miksi?", sisaanheitto: "paasiainen-perinteet-ja-herkut-visa" },
   { juhla: "vappu", ennen: 14, haaste: "Vapun haaste", koukku: "Simaa ja serpentiiniä. Tunnetko vapun?", sisaanheitto: "vappu-perinteet-historia-suomi" },
 ];
 
-const ARKI: Tila = { koukku: "Vietät niitä joka vuosi. Tiedätkö, miksi?", sisaanheitto: "juhlia-maailman-ympari-visa", aksentti: "#C9A0FF" };
+const ARKI: Tila = { koukku: "Vuoden juhlat ja niiden tarinat. Kuinka hyvin tunnet perinteet?", sisaanheitto: "juhlia-maailman-ympari-visa", aksentti: "#C9A0FF" };
 
 const PAIVA = 864e5;
 const osat = (iso: string) => iso.split("-").map(Number) as [number, number, number];
