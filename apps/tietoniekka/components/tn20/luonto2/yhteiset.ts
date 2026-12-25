@@ -1,33 +1,8 @@
 "use client";
-// LUONTO 2.0 — selaimen yhteiset apurit: yksi ääni kerrallaan, kirjaus, keskeneräisen pelin muisti ja pisteytys.
+// LUONTO 2.0 — selaimen yhteiset apurit: kirjaus, keskeneräisen pelin muisti ja pisteytys.
 import { getSupabase } from "@/lib/supabase";
-import { lisaaPelirivi } from "@/lib/seuranta";
+import { lisaaPelirivi, seurantaKentat } from "@/lib/seuranta";
 import { kirjaaAloitus, kirjaaValmis } from "@/lib/pelimittaus";
-
-/* ─── Ääni: vain yksi soi kerrallaan, ja vain käyttäjän käynnistämänä (ALOITA §3) ─────────────────────────────── */
-
-let nykyinen: HTMLAudioElement | null = null;
-const kuuntelijat = new Set<(src: string | null) => void>();
-
-export function soita(src: string): HTMLAudioElement {
-  if (nykyinen && !nykyinen.paused) nykyinen.pause();
-  const a = new Audio(src);
-  a.preload = "auto";
-  nykyinen = a;
-  const ilmoita = (s: string | null) => kuuntelijat.forEach((f) => f(s));
-  a.addEventListener("ended", () => ilmoita(null));
-  a.addEventListener("pause", () => ilmoita(null));
-  a.addEventListener("play", () => ilmoita(src));
-  void a.play().catch(() => ilmoita(null));
-  return a;
-}
-export function pysayta() {
-  if (nykyinen && !nykyinen.paused) nykyinen.pause();
-}
-export function kuunteleSoitinta(f: (src: string | null) => void) {
-  kuuntelijat.add(f);
-  return () => void kuuntelijat.delete(f);
-}
 
 /* ─── Kirjaus ──────────────────────────────────────────────────────────────────────────────────────────────────
    ALOITA: esikatselun pelejä ei kirjata analytiikkaan eikä tuotantokantaan. Tuotannossa tietovisan valmis kierros
@@ -71,7 +46,7 @@ export function kirjaa(k: Omit<Kirjaus, "t"> & { quizId?: string }, { esikatselu
   const rivi: Kirjaus = { tapahtuma: k.tapahtuma, pelimuoto: k.pelimuoto, kohde: k.kohde, oikein: k.oikein, yhteensa: k.yhteensa, pisteet: k.pisteet, t: Date.now() };
   if (!tuotannossa() && !esikatselussa) return muistiin(rivi);
   if (k.tapahtuma === "aloitus") return kirjaaAloitus(k.pelimuoto, k.quizId ?? k.kohde, { rinnakkain: true });
-  if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa });
+  if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa, ...seurantaKentat() });
   if (k.quizId && k.yhteensa) {
     const sb = getSupabase();
     if (!sb) return;
@@ -104,22 +79,6 @@ export function tallennaMuisti(avain: string, arvo: unknown) {
   } catch {
     /* yksityinen selaus: peli toimii ilman muistia */
   }
-}
-
-/** Esikatselun testiparametrit (?pvm=2026-12-27, ?kausi=kevat). Tuotannossa ei käytössä. */
-export function testiParametri(nimi: "pvm" | "kausi"): string | null {
-  if (tuotannossa()) return null;
-  try {
-    return new URLSearchParams(location.search).get(nimi);
-  } catch {
-    return null;
-  }
-}
-
-export function helsinkiIso(): string {
-  const p = testiParametri("pvm");
-  if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Helsinki" }).format(new Date());
 }
 
 /** Seuraava-nappi näkyviin myös Safarin alapalkin yläpuolelle (scroll-margin-bottom CSS:ssä). */

@@ -147,14 +147,14 @@ export const haeAaniPankki = cache(async (): Promise<AaniLaji[]> => {
   if (!sb) return [];
   const { data } = await sb
     .from("aanivisat")
-    .select("tunniste, laji, audio_url, kuva_url, distractor_pool, fakta")
+    .select("tunniste, laji, audio_url, kesto_s, kuva_url, distractor_pool, fakta")
     .eq("ryhma", "suomen_linnut")
     .eq("active", true)
     .order("tunniste");
-  return ((data ?? []) as Array<{ tunniste: string; laji: string; audio_url: string | null; kuva_url: string | null; distractor_pool: string[] | null; fakta: string | null }>)
+  return ((data ?? []) as Array<{ tunniste: string; laji: string; audio_url: string | null; kesto_s: number | string | null; kuva_url: string | null; distractor_pool: string[] | null; fakta: string | null }>)
     .filter((r) => r.audio_url && r.kuva_url)
     .map((r) => ({
-      tunniste: r.tunniste, laji: r.laji, audio: r.audio_url!, kuva: kevyt(r.kuva_url!, 720),
+      tunniste: r.tunniste, laji: r.laji, audio: r.audio_url!, kesto: Number(r.kesto_s) || null, kuva: kevyt(r.kuva_url!, 720),
       harhauttimet: (r.distractor_pool ?? []).filter((d) => d !== r.laji).slice(0, 3), fakta: r.fakta ?? "",
     }));
 });

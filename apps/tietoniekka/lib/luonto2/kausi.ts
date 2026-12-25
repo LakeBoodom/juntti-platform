@@ -12,6 +12,8 @@ export type Kausi = {
   avain: KausiAvain;
   /** Kausitunnus kortissa (versaalina). */
   tunnus: string;
+  /** Vuodenaika rivin merkkinä (kokoelmarunko 3, Nyt luonnossa). */
+  vuodenaika: string;
   /** Kauden osion otsikko alempana sivulla. */
   osio: string;
   kuukaudet: number[];
@@ -21,7 +23,7 @@ export type Kausi = {
 
 export const KAUDET: Kausi[] = [
   {
-    avain: "sydantalvi", tunnus: "Sydäntalvi", osio: "Talven jäljillä", kuukaudet: [1, 2],
+    avain: "sydantalvi", tunnus: "Sydäntalvi", vuodenaika: "Talvi", osio: "Talven jäljillä", kuukaudet: [1, 2],
     ehdokkaat: [
       { slug: "tiedatko-metsosta-kaiken", nro: 5, alku: "Kovilla pakkasilla metso yöpyy lumen suojassa" },
       { slug: "saimaan-norppa", nro: 7, alku: "Miten saimaannorppa pitää talvella hengitysreiät auki" },
@@ -32,7 +34,7 @@ export const KAUDET: Kausi[] = [
     ],
   },
   {
-    avain: "kevat", tunnus: "Kevät herää", osio: "Kevään merkit", kuukaudet: [3, 4, 5],
+    avain: "kevat", tunnus: "Kevät herää", vuodenaika: "Kevät", osio: "Kevään merkit", kuukaudet: [3, 4, 5],
     ehdokkaat: [
       { slug: "suomen-hyonteiset-pienen-vaen-suuret-temput", nro: 2, alku: "Keväällä kekomuurahaiset kerääntyvät" },
       { slug: "suomen-kasvit-myrkkyja-taikaa-ja-pelastavia-jauhoja", nro: 3, alku: "Leskenlehti kukkii keväällä" },
@@ -40,7 +42,7 @@ export const KAUDET: Kausi[] = [
     ],
   },
   {
-    avain: "kesa", tunnus: "Kesäyö", osio: "Kesäyön elämää", kuukaudet: [6, 7, 8],
+    avain: "kesa", tunnus: "Kesäyö", vuodenaika: "Kesä", osio: "Kesäyön elämää", kuukaudet: [6, 7, 8],
     ehdokkaat: [
       { slug: "kuikka-visa", nro: 1, alku: "Kuikan huuto on suomalaisen kesäyön" },
       { slug: "suomen-hyonteiset-pienen-vaen-suuret-temput", nro: 3, alku: "Miksi kiiltomadon naaras loistaa" },
@@ -48,7 +50,7 @@ export const KAUDET: Kausi[] = [
     ],
   },
   {
-    avain: "syksy", tunnus: "Sienet ja marjat", osio: "Syksyn sato", kuukaudet: [9, 10],
+    avain: "syksy", tunnus: "Sienet ja marjat", vuodenaika: "Syksy", osio: "Syksyn sato", kuukaudet: [9, 10],
     ehdokkaat: [
       { slug: "suomen-sienet-visa", nro: 3, alku: "Maasta poimittu sieni on vain osa eliötä" },
       { slug: "suomen-marjat-visa", nro: 1, alku: "Mikä erottaa luonnonmustikan" },
@@ -56,7 +58,7 @@ export const KAUDET: Kausi[] = [
     ],
   },
   {
-    avain: "talveen", tunnus: "Talveen valmistautujat", osio: "Talveen valmistautujat", kuukaudet: [11, 12],
+    avain: "talveen", tunnus: "Talveen valmistautujat", vuodenaika: "Talvi", osio: "Talveen valmistautujat", kuukaudet: [11, 12],
     ehdokkaat: [
       { slug: "suomen-pollot-yon-aanettomat-mestarit", nro: 9, alku: "Mihin varpuspöllö varastoi saaliitaan" },
       { slug: "suomen-suurpedot-visa-tunnetko-huippupedot", nro: 4, alku: "Mihin karhu tyypillisesti tekee talvipesänsä" },

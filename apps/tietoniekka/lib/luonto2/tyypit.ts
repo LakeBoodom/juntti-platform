@@ -12,6 +12,9 @@ export type Kysymys = {
   /** Kuvakysymys: kuva kysymyksen yläpuolella (kokoelmarunko 3, Kuka kuvassa?). */
   kuva?: string;
   kuvaPos?: string;
+  /** Äänikysymys (kokoelmarunko 3, Päivän ääni): soitin kysymyksen yläpuolella. `vara` = sama kysymys kuvasta, kun ääni ei
+   *  käynnisty. `kesto` sekunteina. */
+  aani?: { src: string; kesto: number | null; vara: { nimi: string; teksti: string; kuva: string } };
   /** Megassa: lähdevisan nimi metariville. */
   visa?: string;
 };
@@ -38,6 +41,8 @@ export type AaniLaji = {
   tunniste: string;
   laji: string;
   audio: string;
+  /** Sekunteina. */
+  kesto: number | null;
   kuva: string;
   harhauttimet: string[];
   fakta: string;

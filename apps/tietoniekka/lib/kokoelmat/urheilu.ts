@@ -33,7 +33,7 @@ export const URHEILU: Kokoelma = {
     { slug: "ralli", eyebrow: "Autourheilu", title: "Ralli" },
     { slug: "golf", eyebrow: "Mailapelit", title: "Golf" },
     { slug: "tennis", eyebrow: "Mailapelit", title: "Tennis", jarjestys: ["atp-tour-historia-huippuhetket-visa", "suomalaiset-atp-wta-kiertueilla-visa", "us-open-tennis-visa"] },
-    { slug: "urheiluhistoria", eyebrow: "Muistot", title: "Urheiluhistoria", chip: "Historia" },
+    { slug: "urheiluhistoria", eyebrow: "Muistot", title: "Urheiluhistoria", chip: "Historia", visat: ["kalevan-kisat-tietovisa"] },
   ],
   related: ["jaakiekko", "jalkapallo", "tunnetut-henkilot"],
   mastery: { name: kokoelmaKortti("urheilu")!.mastery.name, icon: "urheilu" },

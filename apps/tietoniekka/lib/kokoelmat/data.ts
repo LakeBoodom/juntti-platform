@@ -93,7 +93,7 @@ export const pisinSana = (t: string) =>
   Math.min(TAVUTUSRAJA, Math.max(4, ...t.split(/[\s–—-]+/).map((w) => w.replace(/[^\p{L}\d]/gu, "").length)));
 
 /** Sivun oma tietolähde (Kuvavisat: kuvavisaluokat ja niiden muunnelmat), kun kohteet eivät ole quiz_cards-rivejä. */
-export type UlkoinenKohde = { tagit: string[]; visa: RunkoVisa; /** quizzes.collection (osion kokoelmat-rajaus). */ kokoelma?: string | null };
+export type UlkoinenKohde = { tagit: string[]; visa: RunkoVisa; /** quizzes.collection (osion kokoelmat-rajaus). */ kokoelma?: string | null; /** Henkilön laji (jaakiekko), kun kohde on henkilö. */ laji?: string | null };
 
 export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Promise<RunkoData | null> {
   const sb = getSupabase();
@@ -110,7 +110,12 @@ export async function haeRunkoData(k: Kokoelma, ulkoiset?: UlkoinenKohde[]): Pro
     : sb.from("quiz_cards" as never).select(`${KENTAT}, suosio_90pv, question_count`);
   if (k.haku.collection) q = q.eq("collection", k.haku.collection);
   if (k.haku.category) q = q.eq("category", k.haku.category);
-  if (k.haku.sectionTags) q = q.overlaps("section_tags", k.sections.flatMap((s) => s.tagit ?? [s.slug]));
+  if (k.haku.sectionTags) {
+    /* Osiossa nimetty visa kuuluu mukaan, vaikka sillä ei ole kokoelman tagia. */
+    const tagit = k.sections.flatMap((s) => s.tagit ?? [s.slug]);
+    const nimetyt = k.sections.flatMap((s) => s.visat ?? []);
+    q = nimetyt.length ? q.or(`section_tags.ov.{${tagit.join(",")}},slug.in.(${nimetyt.join(",")})`) : q.overlaps("section_tags", tagit);
+  }
   const [{ data }, maarat, paketti, euro] = await Promise.all([q, getCounts(), kokoelmanPaketti(k), euroviisutTila()]);
   const lapsetMukaan = k.lapset && lapsetNakyvissa();
   type Raaka = Rivi & { questions?: Array<{ count: number }> };

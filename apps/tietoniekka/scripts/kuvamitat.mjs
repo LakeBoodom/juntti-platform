@@ -18,7 +18,8 @@ const tiedostot = [];
 const kay = (dir) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) kay(p);
+    /* pieni/ = korttikuvien kopiot (scripts/pienet-kuvat.py), ei pääkuvia. */
+    if (e.isDirectory()) { if (e.name !== "pieni") kay(p); }
     else if (/\.(webp|jpe?g|png|avif)$/i.test(e.name)) tiedostot.push(p);
   }
 };

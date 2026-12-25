@@ -3,6 +3,8 @@
 // poistettiin. Listat ovat yhä kuvien, visamäärien (kokoelmaMaarat) ja pelinäkymän lähde.
 // Kuvat: public/20/jalkapallo/<id>.webp (max 900 px, hero 1600 px).
 
+import type { SeuranTiedot } from "./jaakiekko";
+
 export const jpImg = (id: string) => `/20/jalkapallo/${id}.webp`;
 
 export const JP_HERO = {
@@ -133,4 +135,10 @@ const QUIZ_IMG = new Map<string, string>([
 
 export function jalkapalloQuizImg(slug: string | null | undefined): string | null {
   return slug ? QUIZ_IMG.get(slug) ?? null : null;
+}
+
+/** Seuravalitsimen kortti: nimi ja seuran tunnusväri. */
+export function jalkapalloSeura(slug: string): SeuranTiedot | null {
+  const s = [...JP_CLUBS, ...JP_EURO].find((c) => c.quizSlug === slug);
+  return s ? { nimi: s.name, varit: [s.color, s.color] } : null;
 }

@@ -1,13 +1,10 @@
-// URHEILU yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko ja pelikehys", vaihe 3, 19.10.2026).
-// Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/urheilu.ts, visat osioihin quizzes.section_tags-
-// tagista. Vanha sivukohtainen toteutus (CD "TN Urheilu -teemasivu" 26.8.2026, lohkot + portit) poistettu.
-import "../../runko.css";
+// URHEILU (/kokoelma/urheilu) kokoelmarungolla 3 (Heikki 25.12.2026). Sisältö lib/kokoelmat/runko3/urheilu.ts,
+// visat osioihin quizzes.section_tags-tagista.
 import type { Metadata } from "next";
+import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { URHEILU } from "@/lib/kokoelmat/urheilu";
+import { URHEILU3 } from "@/lib/kokoelmat/runko3/urheilu";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -23,8 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/urheilu" }) };
 }
 
-export default async function UrheiluLanding() {
-  const d = await haeRunkoData(URHEILU);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+export default function UrheiluLanding({ searchParams }: { searchParams: SivunParametrit }) {
+  return <Runko3Sivu asetus={URHEILU3} searchParams={searchParams} />;
 }

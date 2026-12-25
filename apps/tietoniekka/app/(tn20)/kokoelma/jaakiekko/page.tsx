@@ -1,14 +1,10 @@
-// JÄÄKIEKKO yhteisellä rungolla (TOTEUTUSBRIEF "Kokoelmasivun runko ja pelikehys", vaihe 3, 19.10.2026).
-// Sisältö ja ilme tulevat asetuksesta lib/kokoelmat/jaakiekko.ts, visat osioihin quizzes.section_tags-
-// tagista. Vanha sivukohtainen toteutus (CD "TN Jaakiekko -teemasivu" 22.8.2026: kaukalokartta,
-// paitaseinä, erät) poistettu.
-import "../../runko.css";
+// JÄÄKIEKKO (/kokoelma/jaakiekko) kokoelmarungolla 3 (Heikki 25.12.2026). Sisältö lib/kokoelmat/runko3/jaakiekko.ts,
+// visat osioihin quizzes.section_tags-tagista.
 import type { Metadata } from "next";
+import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
-import KokoelmaRunko from "@/components/tn20/runko/KokoelmaRunko";
-import { haeRunkoData } from "@/lib/kokoelmat/data";
-import { JAAKIEKKO } from "@/lib/kokoelmat/jaakiekko";
+import { JAAKIEKKO3 } from "@/lib/kokoelmat/runko3/jaakiekko";
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -24,8 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical }, ...jakoMeta({ title, description, url: canonical, kuva: "/og/kokoelma/jaakiekko" }) };
 }
 
-export default async function JaakiekkoLanding() {
-  const d = await haeRunkoData(JAAKIEKKO);
-  if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
-  return <KokoelmaRunko d={d} />;
+export default function JaakiekkoLanding({ searchParams }: { searchParams: SivunParametrit }) {
+  return <Runko3Sivu asetus={JAAKIEKKO3} searchParams={searchParams} />;
 }

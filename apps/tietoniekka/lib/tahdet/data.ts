@@ -79,6 +79,7 @@ export const haeTahdet = cache(async (): Promise<TahdetData | null> => {
     const visa = r?.trivia_quiz_id ? visat.get(r.trivia_quiz_id) : undefined;
     return {
       tagit: [`henkilot-${h.ryhma}`],
+      laji: h.laji,
       visa: {
         id: visa?.id ?? h.href, slug: visa?.slug ?? "", nimi: h.name, href: h.href, kuva: henkiloKuva(h.image_url), kuvaPos: `50% ${tahdet[r?.slug ?? ""]?.kuvaY ?? 22}%`, meta: "",
         playCount: (4 - taso(r?.slug ?? null)) * TASON_PAINO + (visa?.suosio_90pv ?? 0),

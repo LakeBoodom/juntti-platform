@@ -4,6 +4,7 @@ import { haeKumpiData } from "./data";
 import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teeVanhaKierros, teemanVisat, teePutki } from "./generate";
 import { tarkistaTeema } from "./laatu";
 import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
+import { laajastiTunnettu, tunnettuNimi } from "./tunnetut";
 import type { KumpiKysymys } from "./tyypit";
 
 /** Hubiin otetaan teema vain, jos siitä syntyy vähintään näin monta kelvollista kysymystä (A3). */
@@ -51,15 +52,28 @@ function selvaVoittaja(q: KumpiKysymys): boolean {
   return q.vaihtoehdot.some((v) => Number(v.arvo.match(/\d+/)?.[0] ?? 99) <= NOSTO_PARHAAT);
 }
 
-/** `sopii` = kortin oma ehto (esim. Luonto: vain kysymykset, joihin useimmilla on arvaus); jos mikään ei täytä sitä, ensimmäinen. */
-export async function nostoKysymys(teema: Teema, iso: string, sopii?: (q: KumpiKysymys) => boolean): Promise<{ siemen: string; q: KumpiKysymys } | null> {
-  let vara: { siemen: string; q: KumpiKysymys } | null = null;
-  for (let n = 0; n < (sopii ? 60 : 12); n++) {
+/** Molemmat nimet ovat laajasti tunnettuja (Heikki 25.12.2026). */
+async function tunnettuPari(): Promise<(q: KumpiKysymys) => boolean> {
+  const kohteet = new Map((await haeKumpiData())?.entities.map((e) => [e.id, e]));
+  return (q) => {
+    const pari = q.pari.split("|").slice(1).flatMap((id) => kohteet.get(id) ?? []);
+    return pari.length === 2 ? pari.every(laajastiTunnettu) : q.vaihtoehdot.every((v) => tunnettuNimi(v.nimi));
+  };
+}
+
+/** `sopii` = kortin oma ehto (esim. Luonto: vain kysymykset, joihin useimmilla on arvaus). Jos mikään ei täytä kaikkia
+ *  ehtoja, käytetään eniten ehtoja täyttävää. */
+export async function nostoKysymys(teema: Teema, iso: string, sopii: (q: KumpiKysymys) => boolean = () => true): Promise<{ siemen: string; q: KumpiKysymys } | null> {
+  const tunnettu = await tunnettuPari();
+  let vara: { siemen: string; q: KumpiKysymys; pisteet: number } | null = null;
+  for (let n = 0; n < 80; n++) {
     const siemen = nostoSiemen(teema.slug, n ? `${iso}-${n}` : iso);
-    const k = await arvoKierros(teema, siemen);
-    if (!k) continue;
-    if (!selvaVoittaja(k[0]) && (sopii?.(k[0]) ?? true)) return { siemen, q: k[0] };
-    vara ??= { siemen, q: k[0] };
+    const q = (await arvoKierros(teema, siemen))?.[0];
+    if (!q) continue;
+    const ehdot = [sopii(q), tunnettu(q), !selvaVoittaja(q)];
+    if (ehdot.every(Boolean)) return { siemen, q };
+    const pisteet = Number(ehdot[0]) * 4 + Number(ehdot[1]) * 2 + Number(ehdot[2]);
+    if (!vara || pisteet > vara.pisteet) vara = { siemen, q, pisteet };
   }
   return vara;
 }

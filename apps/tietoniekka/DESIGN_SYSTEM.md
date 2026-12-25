@@ -95,7 +95,7 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 - **V3 osiochipit** · vain kun osioita ≥ 3; jokaisen osion lopussa "↑ <osioiden nimi>".
 - **V4 tunnusosa** · valinnainen, **enintään yksi**. Kolme sallittua tyyppiä:
   1. navigaatio, joka korvaa V3:n (aikajana, nyt vain Kokoelmarunko 3:ssa),
-  2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (Euroviisujen sijoitusnauha, synttärit),
+  2. yhdellä silmäyksellä luettava tieto, jota sivulla ei muuten ole (synttärit; Euroviisujen sijoitusnauha on nyt Kokoelmarunko 3:ssa),
   3. **kokoelman ydinpelin kuvabanneri** (Heikki 20.10.2026), kun banneri kertoo pelimuodosta paremmin kuin
      tavallinen pelikortti. Peli pysyy myös pelihyllyssä (V6). Ei käytössä: Vaalit ja Luonto siirtyivät uusiin runkoihin.
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
@@ -402,63 +402,18 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
   ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
   Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).
 
-## Luonto 2.0 (tuotannossa 22.12.2026, paketti luonto-2.0-1.3, proto 1.2)
+## Luonto 2.0:n osat, jotka ovat yhä käytössä (25.12.2026)
 
-- **Ei käytä `KokoelmaRunko`a** (toinen Kokoelmat 2.0 -kokoelma Tähtien jälkeen). Sivu `app/(tn20)/kokoelma/luonto/page.tsx`,
-  tyylit `luonto2.css` (`.ln-*`), komponentit `components/tn20/luonto2/`, data `lib/luonto2/`. URL, SEO-otsikko, canonical ja
-  jakokuva ennallaan. `lib/kokoelmat/luonto.ts` jää rekisterin ja haun käyttöön.
-- **Järjestys:** murupolku → h1 "Luonto" → sticky osionavigaatio (Äänet, Haasteet, Kuvat, Pikapelit, Megavisa, kauden osio,
-  Eläimet, Metsä, Vedet) → kauden kortti + Päivän ääni → Tarkka katse (Liian läheltä!, Eläinsprintti) → kauden osio → Tunnista
-  kuvasta → Pikapelit → Luonnon megavisa → aiheosiot (Metsän asukkaat, Siivet ja höyhenet, Metsään ja marjaan, Järviltä merelle,
-  Tunturit ja taivas) → Lasten luontovisat (`.lps-saareke`) → Takaisin ylös.
-- **Pelattava kortti (`KorttiVisa`):** jokaisen visakortin ensimmäinen kysymys on kortissa, ja peli jatkuu samassa kortissa
-  (loput kysymykset `/api/luonto/visa` ensimmäisen vastauksen jälkeen). Vastauksen jälkeen palaute + selitys + lime "Seuraava
-  kysymys", joka vieritetään näkyviin (`scroll-margin-bottom: 96px` Safarin alapalkin takia). Tulos: "x/y oikein" → jatko
-  (seuraavan pelaamattoman visan ensimmäinen kysymys; vastaus aloittaa visan **sen omassa kortissa** ja vierittää sinne,
-  rekisteri `LuontoJatko`) → Jaa visa (`JakoIkkuna`), Kertaa vastaukset, Pelaa uudelleen, Visan oma sivu.
-  **Sama visa on sivulla yhdessä pelitilassa:** muisti on visakohtainen (sessionStorage `ln2:visa:<slug>`), joten kortti
-  palauttaa vain oman visansa, eikä jatko aloita toista kopiota. Vaihtoehdot kahteen sarakkeeseen vain, kun sanat ≤ 12
-  merkkiä (`kaksiSaraketta`).
-- **Avauskysymykset (`lib/luonto2/avaukset.ts`):** jokaisen kortissa pelattavan visan (myös toisten kokoelmien nostot) avaus on
-  toimituksen valitsema kiinnostava, yllättävä ja helposti lähestyttävä kysymys (slug + järjestysnumero + tekstin alku; jos
-  teksti ei täsmää, visan ensimmäinen kysymys). Megavisan avaus vaihtuu päivittäin `MEGA_AVAUKSET`-joukosta. Kausikorttien
-  avaukset ovat `kausi.ts`:ssä. Erillisen visan (`/visa/<slug>`) järjestys ei muutu.
-- **Hakukoneiden linkit:** kortin nimi (`.ln-nimilinkki`, osuma-alue ≥ 44 px) on tavallinen `<a href="/visa/<slug>">`,
-  kuvapelien nimi linkki kuvavisaan. Kaikki 1.0-sivun visalinkit säilyvät HTML:ssä (myös piilotetut kauden kopiot).
-- **Vuodenkierto (`lib/luonto2/kausi.ts`):** sydäntalvi 1–2 (myös 27.–31.12.), kevät 3–5, kesä 6–8, syksy 9–10, talveen
-  valmistautujat 11–12. Kauden kysymys viitataan visan slugilla ja järjestysnumerolla, palvelin tarkistaa tekstin alun ja
-  ohittaa vanhentuneen. Kausi valitaan selaimessa Suomen päivästä (sivu on ISR); `KASIN_ASETETTU_KAUSI` ohittaa kalenterin.
-  Esikatselussa `?pvm=2026-12-27` ja `?kausi=kevat`. Kauden visat piilotetaan aiheosioista (`data-ln-slug`), jotta kortti on
-  sivulla kerran. Kausikortti näyttää aina kuluvan kauden pääpelin; edellisen kauden kesken jäänyt visa jatkuu omassa
-  kortissaan aiheosiossa.
-- **Rytmi:** puhelimessa enintään kaksi tavallista visakorttia peräkkäin myös osioiden rajalla (osio alkaa tai päättyy pelillä).
-  Desktopilla (≥ 741 px) kahden kortin rivit vuorottelevat leveiden paikkojen kanssa (`.ln-paikka--levea`: kuvapeli, toisen
-  kokoelman nosto); `grid-auto-flow: dense` estää aukot.
-- **Pelimuotojen tunnistettavuus:** Kaksi totta / Kumpi? / Järjestä jaetuilla pelimuotokorteilla (haaste kortissa, linkki peliin).
-  Liian läheltä! meripihka, sprintti turkoosi (iso 4 s -kello), Päivän ääni minttu, megavisa kulta, toisten kokoelmien nostot
-  paperisävyinä (talvi, siivet, metsä, vesi) ilman kokoelman yleiskuvaa. Lime vain ensisijaiseen nappiin ja oikeaan vastaukseen.
-- **Kuvien rajaukset (`lib/luonto2/rajaukset.ts`):** suhde ja kohta erikseen kapealle ja leveälle paikalle; kuvapelien kuvat
-  aina kokonaisina (`contain`), vain Liian läheltä! rajaa tarkoituksella. Sydäntalven metso omana talvikuvana
-  (`public/20/luonto2/`, krediitti `lib/kuvalahteet.ts`).
-- **Päivän ääni:** 22 lintua viiden äänen sarjoina (5+5+5+5+2) ilman toistoa, talitiainen ensin; eteneminen localStoragessa
-  `ln2-aani`. Yksi ääni soi kerrallaan ja vain painalluksesta. Soivan äänen aalto on sivun ainoa looppi. Kortin yläosassa
-  kauden oksiston lähikuva ja tunnistamaton linnun siluetti (`AaniMaisema`, piirretty SVG: lumi, norkot, kesän lehdet, ruska
-  ja pihlajanmarjat). Puhelimessa matala kaistale (16:6); ≥ 741 px kortti venyy kausikortin korkeuteen ja kuva täyttää tilan.
-- **Suorituskyky (Lighthouse mobiili 21.12.2026):** kausikortin kuva on LCP-elementti (`fetchpriority="high"`, eager), muut
-  kuvat `loading="lazy"`; pitkästä sivusta latautuu alussa vain näkymän lähellä olevat kuvat.
-- **Kirjaus:** tuotannossa valmis tietovisa `quiz_plays`-tauluun (`lisaaPelirivi`), esikatselussa vain selaimeen
-  (`window.__luontoKirjaus`). Aloitus kirjataan kerran ensimmäisestä vastauksesta
-  `peli_tapahtumat`-tauluun (`kirjaaAloitus(..., { rinnakkain: true })`: sivulla voi olla monta kierrosta kesken); megan,
-  kuvapelien ja äänisarjan valmiit `kirjaaValmis`-kutsulla.
-- **Megavisa:** koottu Luonto-pankista (`/api/luonto/mega`, 20 tai 50, sama visa enintään 3/6 kertaa), koska Mega-moottori lukee
-  valmiin `mega_questions`-koosteen.
-- **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
-  linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
+Luonnon kokoelmasivu siirtyi Kokoelmarunkoon 3 (aalto 3). Luonto 2.0:n sivurakennetta ei enää ole, mutta nämä osat elävät muualla:
 
-## Kokoelmarunko 3 (kaksitoista kokoelmaa, 24.12.2026)
+- **Pelattava kortti `KorttiVisa`** (`components/tn20/luonto2/`) · Visasivu 2.0 ja Päivän visa. Sama visa on sivulla yhdessä pelitilassa
+  (sessionStorage `ln2:visa:<slug>`), vaihtoehdot kahteen sarakkeeseen vain, kun sanat ≤ 12 merkkiä (`kaksiSaraketta`).
+- **Kuvapeli `KuvaPeli`** ja reitit `/api/luonto/{visa,kuvat,mega}` · Visasivu 2.0. Sisäänheitto hakee loput kysymykset `/api/luonto/visa`sta.
+
+## Kokoelmarunko 3 (seitsemäntoista kokoelmaa, 25.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit, Juhlat, Tähdet ja legendat sekä Suomen kaupungit (aalto 2) ja Historia. Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit, Juhlat, Tähdet ja legendat sekä Suomen kaupungit (aalto 2), Historia sekä Jääkiekko, Urheilu, Luonto, Euroviisut ja Jalkapallo (aalto 3). Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
@@ -468,6 +423,16 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
   linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
+- **Kärkiosio** (asetus `karki: {osio, kaudet?}`, Heikki 25.12.2026; Jääkiekko, Urheilu, Jalkapallo, Euroviisut) · sivulla, jolla on seura- tai lajivalitsin,
+  sisäänheiton jälkeen tulee ensin yksi kuvallinen visaosio ja vasta sen alle valitsin: sisäänheitto → kärkiosio → valitsin → pelit →
+  mainospaikka → Ajankohtaista nyt → loput osiot. Paikka on toimituksellinen: osio vaihdetaan asetuksesta, ja `kaudet` (`{kausi, osio}`)
+  vaihtaa sen päivän mukaan itsestään. Osio ei näy sivulla toista kertaa alempana. Nyt Jääkiekko `liigan-kohokohdat`, Urheilu `talviurheilu`,
+  Jalkapallo `maajoukkueet`, Euroviisut (ei valitsinta) `euroviisut-suomi-umk`. Ei koske Tähtien ja Kaupunkien hakukenttiä.
+- **Kumpi?-nosto** · parin molemmat nimet ovat laajasti tunnettuja (Heikki 25.12.2026, kaikki kokoelmat). `nostoKysymys` (`lib/kumpi/sivu.ts`)
+  hylkää muut parit listan `lib/kumpi/tunnetut.ts` perusteella. Uusi Kumpi?-teema tarvitsee nimensä listaan. Itse peli käyttää kaikkia pareja.
+- **Pienet kuvat ja sivun paino** · tavoite noin 1 Mt puhelimessa koko sivu vieritettynä. Visakortit, suositukset ja juontajat käyttävät
+  `pieniKuva(src, "360"|"640"|"240")`-kopioita (`public/20/pieni/`). Uuden kuvan jälkeen: `python3 scripts/pienet-kuvat.py http://localhost:3100`
+  sivuston ollessa käynnissä. Kuva ilman kopiota näkyy alkuperäisenä.
 - **Tunnusosa aikajana** (`Aikajana.tsx`, asetus `aikajana: [osioiden slugit]` ja `aikajananNimi`, käytössä Historiassa ja Juhlissa) · vieritettävä sirunauha: sirussa on
   vuosiväli ja nimi, jotka tulevat kokoelman osiosta (`vuodet`, `chip`). Napautus vie osioon, ja nauha pysyy ruudun
   yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio
@@ -495,6 +460,18 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   "Näytä kaikki n" -napista. Nimen alla on sama Pelaa-kehote kuin visakorteissa (Heikki 24.12.2026). Kuvaton henkilö saa nimikirjaimet.
 - **Tunnusosa haku** (`Haku.tsx`, asetus `haku`) · hakukenttä ja sirut heti sisäänheiton alla. `mista: "henkilot"` (Tähdet) etsii henkilökorteista, ja sirut
   rajaavat ryhmään; `mista: "visat"` (Kaupungit) etsii visakorteista, ja sirut ovat linkkejä. Haku etsii sivulla jo olevista korteista, joten se ei tee pyyntöjä.
+- **Tunnusosa seuravalitsin** (`Seuravalitsin.tsx`, asetus `seurat: {nimi, ryhmat, tiedot}`, Jääkiekossa ja Jalkapallossa) · kärkiosion alla. Sirut (sama tyyli
+  kuin haussa) vaihtavat ryhmää, ja ryhmä on kokoelman osio, joten seurat tulevat datasta. Kortissa on seuran nimi ja kaksivärinen palkki
+  (`tiedot`: nimi ja värit visan slugista), ei logoja eikä kuvia. Kortti avaa seuran visan. Seuraosio ei näy enää osioissa, mutta sen visat ovat
+  sisäänheiton jatkoissa. Kaikki ryhmät ovat HTML:ssä. Lähde `kokoelma:<slug>:tunnusosa`.
+- **Tunnusosa lajivalitsin** (`Lajivalitsin.tsx`, asetus `lajit: {nimi, omatSivut}`, Urheilussa) · kärkiosion alla kuvake (SVG, `KUVAKKEET` osion
+  slugista) ja lajin nimi. Lajit ovat sivun osiot, ja kortti vie osioon; nuoli vain lajilla, jolla on oma kokoelmasivu (`omatSivut`). Valitsimesta avatun
+  osion visat kirjautuvat lähteellä `tunnusosa`. Uusi laji-osio tarvitsee kuvakkeen, muuten se saa mitalin.
+- **Tunnusosa sijoitusnauha** (`Sijoitusnauha.tsx`, Euroviisuissa) · Suomen sijoitukset vuosittain datasta (`haeNauha`), vaakaan vieritettävä. Vuosi on
+  linkki, kun edustajalla on henkilösivu tai vuosikymmenellä julkaistu visa. Lähde `kokoelma:<slug>:tunnusosa`.
+  Lähtölaskennan rivejä on Ajankohtaisessa yksi kerrallaan: UMK-finaaliin asti UMK, sen jälkeen Euroviisujen finaali.
+- **Äänikysymys sisäänheitossa** (`Soitin.tsx`, Luonnossa) · soitin kysymyksen yllä. Ääni alkaa vain painalluksesta, ja soiva aalto on sivun ainoa looppi.
+- **Lajin henkilöt** (asetus `henkilot: {otsikko, lajit}`, Jääkiekossa, Jalkapallossa ja Urheilussa "Tähdet ja legendat") · lisää `Henkiloosio`n lajin urheilijoista.
 - **Kortti vie visan aihesivulle** (asetus `kortit`, Kaupungit) · visan id:stä kortin nimi ja osoite. Kaupunkivisan kortti vie kaupunkisivulle; tunturivisalla
   ei ole kaupunkisivua, joten kortti avaa visan. Sisäänheiton jatkot pelaavat silti itse visan, ja sisäänheittovisan kortti pysyy osiossaan.
 - **Kuvakysymys sisäänheitossa** · `sisaanheitto` voi olla funktio, joka antaa valmiin visan (Tähdet: `paivanKasvot`). Kuvallisen kysymyksen
@@ -505,7 +482,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
   näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
   valittu visa ei näy enää osioissa.
-  Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Luonto 2.0 ja Visasivu 2.0. Lähde annetaan
+  Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
 - **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". **Yksi kortti pelimuotoa kohti, aina pelin

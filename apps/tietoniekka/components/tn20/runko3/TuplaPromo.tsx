@@ -1,5 +1,6 @@
 // TUPLA TAI KUITTI -PROMO (CD "Tupla tai kuitti, promot", 24.12.2026): kolikot ja kuitti, josta tuplataan. Kaksi muotoa:
 // "kapea" = CD Kapea A kokoelman Pelaa-osiossa, "mainos" = mainospaikan 300 × 250. Mitat runko3.css (kr3-tupla).
+import { pieniKuva } from "@/lib/pieniKuva";
 import { POTTI } from "@/lib/tuplaTaiKuitti";
 
 const KUITTI = POTTI[7];
@@ -16,7 +17,7 @@ export default function TuplaPromo({ aihe, href, muoto }: { aihe: string; href: 
       <span className="kr3-tupla-teksti">
         <span className="kr3-tupla-rivi">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/20/tupla/logo.webp" alt="Tupla tai kuitti" width={640} height={374} loading="lazy" decoding="async" />
+          <img src={pieniKuva("/20/tupla/logo.webp", "240")} alt="Tupla tai kuitti" width={640} height={374} loading="lazy" decoding="async" />
           <span className="kr3-tupla-aihe">{aihe}</span>
         </span>
         <span className="kr3-tupla-ots">Kuitti nyt vai<br />tuplana <em>{KUITTI * 2}?</em></span>
