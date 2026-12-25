@@ -102,30 +102,6 @@ export const ARVOITUKSET: Arvoitus[] = [
   { slug: "lenita-airisto", aliakset: [], vihjeet: ["Edistin suomalaisen osaamisen vientiä maailmalle.", "Olin koulutukseltani diplomiekonomi.", "Minut valittiin Suomen Neidoksi vuonna 1954.", "Tulin tutuksi Jatkoaika-ohjelmasta.", "Kohua herätti mielipiteeni valkoisista tennissukista puvun kanssa."] },
 ];
 
-/** Kumpi syntyi ensin? — parit; vertailu kannan syntymäpäivistä, tasavuodet hylätään. */
-export const KUMPI_PARIT: Array<[string, string]> = [
-  ["kimi-raikkonen", "mika-hakkinen"],
-  ["taylor-swift", "cristiano-ronaldo-maalitykki-madeiralta"],
-  ["teemu-selanne", "jari-litmanen-lahden-taituri"],
-  ["leonardo-dicaprio", "nicole-kidman"],
-  ["tarja-halonen", "sauli-niinisto"],
-  ["sylvester-stallone", "rowan-atkinson"],
-  ["tarja-turunen", "jenni-vartiainen-suomipopin-tahti"],
-  ["michael-jordan-ilmojen-valtias", "wayne-gretzky-numeron-99-legenda"],
-  ["sofi-oksanen", "sanna-marin"],
-  ["paula-koivuniemi", "dolly-parton-countryn-suurlahjoittaja"],
-  ["lauri-markkanen", "robin-packalen"],
-  ["michael-schumacher", "alexander-stubb-presidentin-tarina"],
-  ["elton-john-kimallusta-ja-pianorokkia", "paul-mccartney"],
-  ["vappu-pimia", "cheek"],
-  ["steve-jobs-autotallista-maailmalle", "renny-harlin-hollywood-ohjaaja"],
-  ["charlie-chaplin-naurua-valkokankaalla", "albert-einstein-fyysikko-ja-viulisti"],
-  ["mikael-granlund-kiekkotaiteilija", "aleksander-barkov"],
-  ["vesa-matti-loiri", "spede-pasanen-savolainen-hauskuuttaja"],
-  ["kaarija", "isac-elliot"],
-  ["matti-nykanen", "ville-peltonen"],
-];
-
 export type Tarina = { slug: string; totta: [string, string]; tarua: string; selitys: string };
 export const TARINAT: Tarina[] = [
   { slug: "kimi-raikkonen", totta: ["Lempinimeni on Iceman.", "Ajoin Formula 1:ssä jo vuonna 2001."], tarua: "Voitin F1-mestaruuden vuonna 2008.", selitys: "Räikkönen voitti mestaruuden vuonna 2007." },
@@ -142,6 +118,9 @@ export const TARINAT: Tarina[] = [
 
 export type TeemaKysymys = { slug: string; kysymys: string; vaihtoehdot: string[]; oikea: string; selitys: string; /** Kuva paljastaisi vastauksen: näytetään vasta vastauksen jälkeen. */ piilota?: boolean; lahde: { question_id: string; quiz_id: string; visa_slug: string } };
 export type Teemavisa = { slug: string; nimi: string; kategoria: string; vari: string; tausta: string; ikoni: string; koukku: string; kuvat: Array<{ slug: string; zoom: number; pos: string }>; kysymykset: TeemaKysymys[] };
+/** Sivun omat pelit avautuvat ankkurista (TahdetKehys). */
+export const teemaPolku = (slug: string) => `#peli-teema-${slug}`;
+export const SPRINTTI_POLKU = "#peli-kuka-kuvassa";
 export const TEEMAVISAT: Teemavisa[] = [
   { slug: "leijonalegendat", nimi: "Leijonalegendat", kategoria: "Jääkiekko", vari: "#82dbff", tausta: "#103650", ikoni: "M3 3l7 16h10v-4h-8M21 3l-5 10M5 18H2v3h4", koukku: "Globenin kultajuhlat ja Granlundin ilmaveivi. Kenen selostus päätyi listahitiksi?",
     kuvat: [{slug:  "mikael-granlund-kiekkotaiteilija", zoom:  1.1, pos:  "55% 22%"}, {slug:  "teemu-selanne", zoom:  1, pos:  "60% 19%"}],
@@ -186,6 +165,3 @@ export const TEEMAVISAT: Teemavisa[] = [
       {slug:  "aku-hirviniemi", kysymys:  "Mikä Aku Hirviniemen Putous-hahmo hoki ”Firman piikkiin”?", vaihtoehdot:  ["Usko Luttinen", "Urmas Viilunk", "Marja Tyrni", "Timo Harjakainen"], oikea:  "Timo Harjakainen", selitys:  "Rakennusmestari Timo Harjakainen hoki Putouksessa ”Firman piikkiin”. Hirviniemen muita Putous-hahmoja ovat Marja Tyrni ja Usko Luttinen.", lahde:  {"question_id": "bdfd39b8-78a3-4398-aab5-d71cd25b6215", "quiz_id": "13e47ff7-6b2f-4896-a2b8-1c28145733b7", "visa_slug": "aku-hirviniemi-tuhannet-hahmot"}},
     ] },
 ];
-
-/** Kuka kuvassa? -kortin kuvanauha. */
-export const SPRINTTI_NAUHA = [{slug:  "leonardo-dicaprio", zoom:  1, pos:  "50% 40%"}, {slug:  "taylor-swift", zoom:  1, pos:  "50% 30%"}, {slug:  "michael-jordan-ilmojen-valtias", zoom:  1, pos:  "50% 38%"}];

@@ -39,7 +39,11 @@
 .kr3-askeleet i { height: 3px; border-radius: 2px; background: var(--kr3-viiva); }
 .kr3-askeleet i[data-on] { background: var(--kr3-kulta); }
 .tn20 .kr3-kysymys { font: 700 19px/1.22 Barlow, sans-serif; letter-spacing: 0; text-transform: none; margin: 10px 0 12px; }
+/* Kuvakysymys (Kuka kuvassa?): neliö, jotta pystykuvan kasvot näkyvät kokonaan. Korkeus mitattu: neljä vaihtoehtoa mahtuu 375 × 667 -näytölle. */
+.kr3-kysymyskuva { display: block; width: clamp(150px, 24svh, 260px); aspect-ratio: 1; margin: 12px auto 0; border-radius: 12px; object-fit: cover; background: var(--kr3-pinta2); }
+.tn20 .kr3-kysymyskuva + .kr3-kysymys { text-align: center; }
 .kr3-vaihtoehdot { display: grid; gap: 8px; }
+.kr3-kysymyskuva ~ .kr3-vaihtoehdot { grid-template-columns: 1fr 1fr; }
 .kr3-vaihtoehto {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 1px solid var(--kr3-raja); border-radius: 12px;
   background: var(--kr3-pinta2); text-align: left; font: 600 16px/1.2 Barlow, sans-serif; transition: transform var(--dur-fast) var(--ease-standard);
@@ -92,6 +96,20 @@
 /* Päivän pelit (tunnusosa): promokortit samassa koossa kuin mainospaikassa */
 .kr3-paiva { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .kr3-paiva > * { flex: none; width: 300px; height: 250px; }
+
+/* Haku ja ryhmäsirut (tunnusosa) */
+.kr3-haku { display: grid; gap: 10px; margin-top: 20px; padding: 0 var(--kr3-reuna); }
+.kr3-haku-kentta { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta); }
+.kr3-haku-kentta svg { flex: none; }
+.kr3-haku-kentta:focus-within { outline: 2px solid var(--kr3-teksti); outline-offset: 2px; }
+.tn20 .kr3 .kr3-haku-kentta input { flex: 1; min-width: 0; min-height: 50px; padding: 0; border: 0; outline: none; background: none; color: inherit; font: 500 17px/1.2 Barlow, sans-serif; }
+.kr3-haku-kentta input::placeholder { color: var(--kr3-himmea); opacity: 1; }
+.kr3-haku-osumat, .kr3-hakusirut { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.kr3-haku-osumat:empty { display: none; }
+.kr3-haku-ei { color: var(--kr3-himmea); }
+.tn20 .kr3 .kr3-hakusiru { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--kr3-raja); border-radius: 22px; background: none; font: 600 15px/1.2 Barlow, sans-serif; }
+.kr3 .kr3-hakusiru[aria-pressed="true"] { border-color: var(--kr3-teksti); background: var(--kr3-pinta2); }
+.kr3-haku > .kr3-henkilot-paa { margin-top: 10px; }
 
 /* Vuosikymmenvalitsin (tunnusosa) */
 .kr3-vuosikymmenet { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

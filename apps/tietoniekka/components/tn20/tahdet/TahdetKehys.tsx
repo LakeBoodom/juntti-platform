@@ -27,7 +27,7 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
   const paluuY = useRef(0);
   /** Tällä sivulla avatut pelit järjestyksessä (silloin "Kaikki pelit" = history.go(-pino)). */
   const pino = useRef<string[]>([]);
-  const ylin = useRef<HTMLDivElement>(null);
+  const ylin = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const paivita = () => {
@@ -37,21 +37,10 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
       else if (q.length >= 2 && q[q.length - 2] === p) q.pop(); // selaimen takaisin pelistä peliin
       setPeli(p);
     };
-    /* Vanhat ryhmäankkurit (#osio-henkilot-<ryhmä>): suljettu ryhmälista auki ja näkyviin. */
-    const avaaRyhma = () => {
-      const el = location.hash.startsWith("#osio-") ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-      if (el instanceof HTMLDetailsElement) {
-        el.open = true;
-        el.scrollIntoView();
-      }
-    };
     paivita();
-    avaaRyhma();
     window.addEventListener("hashchange", paivita);
-    window.addEventListener("hashchange", avaaRyhma);
     return () => {
       window.removeEventListener("hashchange", paivita);
-      window.removeEventListener("hashchange", avaaRyhma);
     };
   }, []);
 
@@ -98,9 +87,9 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
 
   return (
     <Konteksti.Provider value={arvo}>
-      <div ref={ylin} id="tl-peli" className="tl-pelialue" hidden={!peli}>
+      <main ref={ylin} id="tl-peli" className="tl" hidden={!peli}>
         {peli && (
-          <>
+          <div className="tl-in tl-pelialue">
             <div className="tl-paluu">
               <button type="button" onClick={sulje}>← Kaikki pelit</button>
             </div>
@@ -108,10 +97,10 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
             {peli === "kuka-kuvassa" && <KukaKuvassa />}
             {peli === "kaikki-kasvot" && <Kysymyssarja key="kaikki" teema={null} />}
             {peli.startsWith("teema-") && <Kysymyssarja key={peli} teema={peli.slice(6)} />}
-          </>
+          </div>
         )}
-      </div>
-      <div className="tl-koti" hidden={!!peli} onClick={klikki}>
+      </main>
+      <div hidden={!!peli} onClick={klikki}>
         {children}
       </div>
     </Konteksti.Provider>

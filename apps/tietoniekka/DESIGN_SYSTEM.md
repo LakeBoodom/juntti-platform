@@ -350,12 +350,12 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 - **Korvaa Tunnetut henkilöt -kokoelman** samassa osoitteessa `/kokoelma/tunnetut-henkilot` (Heikki 20.12.2026). Näkyvä nimi on kaikkialla "Tähdet ja legendat" (navigaatio, kokoelmarekisteri, murupolut, paluulinkit, OG-eyebrow, llms.txt). URL, slug, SEO-otsikko (page_content) ja A–Ö-sivun oma nimi "Tunnetut henkilöt A–Ö" pysyvät. Ensimmäinen Kokoelmat 2.0 -sukupolven kokoelma.
 
-- **Rakenne:** `/kokoelma/tunnetut-henkilot` ei käytä `KokoelmaRunko`a (poikkeus kokoelmarunkoon, Heikki hyväksyi julkaisun 20.12.2026). Järjestys: haku + "Kaikki henkilöt A–Ö" → Kuka olen? -päiväkortti → Kuka kuvassa? -sprinttikortti → Tähtivisat (3 teemaa) + "Kaikki N kasvoa ilman kelloa" → Lähipäivien synttärit → Pelaa tähdillä (Kumpi syntyi ensin? ja Kaksi totta, yksi tarua) → Tähdet lähikuvassa → Selaa henkilöitä. SEO-otsikko ja -kuvaus ennallaan; vain näkyvä h1 on "Tähdet & legendat".
-- **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu.
+- **Rakenne (24.12.2026):** `/kokoelma/tunnetut-henkilot` on kokoelmarunko 3 (asetus `lib/kokoelmat/runko3/tahdet.ts`). Järjestys: sisäänheitto Kuka kuvassa? (päivän kymmenen kasvoa, ensimmäisenä aina tämän päivän artisti tai urheilija listasta `AVAAJAT`) → haku ja ryhmäsirut → Synttärit tällä viikolla → Tähtipelit → henkilöryhmät → suositukset. Tähtipelit: Kuka olen?, päivän teemavisa, Kaksi totta, yksi tarua ja Kumpi? (teema `ihmiset`), muut teemavisat ja sprintti linkkeinä. SEO-otsikko ja -kuvaus ennallaan.
+- **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu. Pelien kortit: `tahdet/OmatPelit.tsx`.
 - **Ilme:** tyylit rajattu `.tl-*`-luokkiin (`app/(tn20)/tahdet.css`), protot värit ja kuvarajaukset (`kuvaY`, teemojen `zoom`/`pos`). Fontit Archivo + Barlow (proton Georgia ja system-ui korvattu). Lime vain päätoimintoihin.
-- **Näkyvyystaso:** `lib/tahdet/nakyvyys.ts` (paikallinen luokittelu nakyvyys.csv:stä, 385 henkilöä, 1 = A, 2 = B, 3 = C, luokittelematon = C). Taso on sisäinen, sitä ei tulosteta. C-henkilöt näkyvät vain haussa, A–Ö:ssä, Selaa-listassa ja kalenterissa; synttärinostot A ennen B:tä; pelit ja lähikuvat vain A.
+- **Näkyvyystaso:** `lib/tahdet/nakyvyys.ts` (paikallinen luokittelu nakyvyys.csv:stä, 385 henkilöä, 1 = A, 2 = B, 3 = C, luokittelematon = C). Taso on sisäinen, sitä ei tulosteta. C-henkilöt näkyvät vain haussa, A–Ö:ssä, henkilöryhmissä ja kalenterissa; synttärinostot A ennen B:tä; pelit vain A.
 - **Päivän vastaus ei vuoda:** Kuka olen? -päivän henkilö (Helsingin päivä, `arvoitusPaivalle`) on pois sprintistä, kiireettömästä tilasta, minipeleistä ja synttärinostoista.
-- **SEO:** Selaa henkilöitä listaa jokaisen julkaistun henkilön tavallisena `<a href>`-linkkinä suljettavissa `<details id="osio-henkilot-<ryhmä>">`-ryhmissä; vanhat ankkurit avaavat ryhmän. Henkilösivulla kevyt paluu teemaan (`.hs-teemapaluu`, `teemaHenkilolle`: teeman kysymysten henkilöt, jääkiekkoilijat → Leijonalegendat).
+- **SEO:** jokainen julkaistu henkilö on tavallinen `<a href>`-linkki osioissa `osio-henkilot-<ryhmä>`; loput ovat "Näytä kaikki n" -napin takana mutta sivun HTML:ssä. Vanhat ankkurit avaavat ryhmän. Henkilösivulla kevyt paluu teemaan (`.hs-teemapaluu`, `teemaHenkilolle`: teeman kysymysten henkilöt, jääkiekkoilijat → Leijonalegendat).
 - **Kirjaus:** `lib/tahdet/kirjaus.ts` vain tuotannossa; uudet pelimuodot (kuka_olen, kuka_kuvassa, tahtivisa, kumpi_syntyi) lisätty tuotannon CHECKiin migraatiolla `supabase/migrations/20261220_tahdet_pelimuodot.sql` 20.12.2026. visibility_tier-sarake ei ole ajettu (ehdotus `supabase/tahdet/20261219_tahdet_ehdotus.sql`).
 - **Pelaamisen jatkuvuus (Heikki 19.12.2026, koko Tietoniekan periaate):** jokaisen pelin tuloksen alla yksi pääsuositus
   `Jatko` (`components/tn20/tahdet/Jatko.tsx`): kuvat (seuraavan sprintin kolme ensimmäistä kasvoa tai teeman kuvat),
@@ -451,10 +451,10 @@ Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa
 - **Yhteinen kehitystavoite (Heikki 21.12.2026):** Kumpi?, Kaksi totta ja Järjestä pelataan nyt omilla sivuillaan (kortissa haaste ja
   linkki). Tavoite on pelata nekin kokonaan kokoelmasivun sisällä, kuten visat (`KorttiVisa`). Koskee kaikkia Kokoelmat 2.0 -sivuja.
 
-## Kokoelmarunko 3 (kymmenen kokoelmaa, 24.12.2026)
+## Kokoelmarunko 3 (yksitoista kokoelmaa, 24.12.2026)
 
 Uusi kokoelmasivun runko, joka alkaa pelattavalla kysymyksellä. Käytössä: Musiikki (pilotti), Kulttuuri, Nostalgia, Tiede ja teknologia,
-TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit ja Juhlat (aalto 2) sekä Historia. Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
+TV ja suoratoisto, Elokuvat (aalto 1), Maantieto, Vaalit, Juhlat sekä Tähdet ja legendat (aalto 2) ja Historia. Sivu on aina `<Runko3Sivu asetus={…} />` (`components/tn20/runko3/Runko3Sivu.tsx`) ja metatiedot,
 eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain Heikin luvalla, ja siihen asti niitä koskee luku Kokoelmarunko.
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
@@ -489,6 +489,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Henkilökortit** (`Osat.tsx` `Henkiloosio`, osion asetus `henkilot: true`, Vaaleissa) · pyöreä kuva ja nimi, kolme rinnakkain (tietokoneella kuusi), kortti vie
   henkilösivulle. Näkyvissä yksi rivi eli kolme henkilöä (tietokoneella kuusi), loput
   "Näytä kaikki n" -napista. Nimen alla on sama Pelaa-kehote kuin visakorteissa (Heikki 24.12.2026). Kuvaton henkilö saa nimikirjaimet.
+- **Tunnusosa henkilöhaku** (`Henkilohaku.tsx`, asetus `haku`, Tähdissä) · hakukenttä ja henkilöosioiden sirut heti sisäänheiton alla. Haku etsii sivulla
+  jo olevista henkilöistä, joten se ei tee pyyntöjä.
+- **Kuvakysymys sisäänheitossa** · `sisaanheitto` voi olla funktio, joka antaa valmiin visan (Tähdet: `paivanKasvot`). Kuvallisen kysymyksen
+  vaihtoehdot ovat kahdessa sarakkeessa, jotta kaikki mahtuu ruudulle 375 × 667. `henkilojatkot` rajaa jatkovisojen määrän.
+- **Kokoelman omat pelit** · sivu antaa `omatPelit`-kortit ja asetus `pelit.linkit` muut linkit korttien alle. `synttariTaso` rajaa synttärit.
 - **Oma tietolähde** (asetus `kohteet`) · kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt `lib/vaalit/data.ts`).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja

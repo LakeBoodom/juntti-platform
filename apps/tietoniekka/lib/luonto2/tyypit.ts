@@ -9,6 +9,9 @@ export type Kysymys = {
   vaihtoehdot: string[];
   oikea: string;
   selitys: string | null;
+  /** Kuvakysymys: kuva kysymyksen yläpuolella (kokoelmarunko 3, Kuka kuvassa?). */
+  kuva?: string;
+  kuvaPos?: string;
   /** Megassa: lähdevisan nimi metariville. */
   visa?: string;
 };

@@ -15,8 +15,9 @@
   padding-bottom: 56px;
   overflow-x: clip;
 }
-.tn20 .tl .tn-crumbrow { background: transparent; }
-.tn20 .tl .tn-crumbrow .tn-shell { padding: 0; }
+/* Omat pelit kokoelmarungon Tähtipelit-osiossa: Kuka olen? koko leveydellä, teemavisa ja Kaksi totta vierekkäin. */
+.tn20 .tl-omat { display: grid; gap: 12px; margin-bottom: 12px; padding: 0; background: none; font-size: 16px; }
+@media (min-width: 900px) { .tn20 .tl-omat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; } .tn20 .tl-omat > .tl-feature { grid-column: 1 / -1; } }
 .tn20 .tl-in { width: min(1120px, 92%); margin: 0 auto; }
 .tn20 .tl [hidden] { display: none !important; }
 .tn20 .tl :where(h1, h2, h3, p) { margin: 0; }
@@ -26,31 +27,8 @@
 .tn20 .tl a:focus-visible, .tn20 .tl button:focus-visible, .tn20 .tl input:focus-visible, .tn20 .tl summary:focus-visible {
   outline: 3px solid #fff; outline-offset: 3px;
 }
-.tn20 .tl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tn20 .tl-gold { color: var(--tl-gold); }
 .tn20 .tl-muted { color: #d5c6c8; font-size: 14px; }
-
-/* ── 1. Otsikko + haku ─────────────────────────────────────────────── */
-.tn20 .tl-lid { display: flex; align-items: center; gap: 15px; }
-.tn20 .tl-lid::after { content: ""; flex: 1; height: 1px; background: #a9854c66; }
-/* KORTTISÄÄNTÖ: proto Georgia clamp(38px, 6.6vw, 80px); Archivo 900 on leveämpi → clamp(30px, 8.4vw, 72px).
-   Pisin sana "legendat" (8 merkkiä): 320 px:llä tarve ≈ 0,95 × 296 / (0,67 × 8) ≈ 52 px → 27 px mahtuu reilusti. */
-.tn20 .tl-lid h1 {
-  font: 900 clamp(30px, 8.4vw, 72px)/1 var(--tn-font-display);
-  letter-spacing: -0.035em; margin: 22px 0 14px; overflow-wrap: normal; word-break: keep-all;
-}
-.tn20 .tl-lid h1 em { color: var(--tl-gold); font-style: normal; font-weight: 500; }
-
-.tn20 .tl-haku { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 14px; margin: 0 0 16px; }
-.tn20 .tl-haku-rivi input {
-  width: 100%; min-width: 0; min-height: 44px; border: 1px solid #937a86; background: #171116; color: #fff;
-  font: inherit; font-size: 16px; border-radius: 12px; padding: 10px 14px;
-}
-.tn20 .tl-az { color: var(--tl-gold); font-weight: 700; font-size: 15px; white-space: nowrap; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.tn20 .tl-haku-tulokset { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.tn20 .tl-haku-tulokset:empty { display: none; }
-.tn20 .tl-haku-tulokset a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #342c35; border: 1px solid #73606c; text-decoration: none; font-weight: 600; }
-.tn20 .tl-haku-ei { color: #d5c6c8; font-size: 14px; padding: 10px 0; }
 
 /* ── CTA + yleiset rivit ───────────────────────────────────────────── */
 .tn20 .tl-cta {
@@ -70,8 +48,6 @@
   border: 1px solid #73606c; background: #342c35; border-radius: 12px; color: #ffdc91; text-decoration: none; font-weight: 700;
 }
 .tn20 .tl-right { margin-left: auto; }
-.tn20 .tl-section { margin: 34px 0 16px; font: 800 26px/1.15 var(--tn-font-display); letter-spacing: -0.5px; }
-.tn20 .tl-linkki { color: var(--tl-gold); font-weight: 700; font-size: 15px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
 
 /* ── Kuvat ─────────────────────────────────────────────────────────── */
 .tn20 .tl-pic {
@@ -98,23 +74,13 @@
 .tn20 .tl-badge { position: absolute; right: 0; top: 0; width: 44%; height: 100%; }
 .tn20 .tl-badge text { font-family: var(--tn-font-display); }
 
-/* ── 3. Kuka kuvassa? -kortti ──────────────────────────────────────── */
-.tn20 .tl-sprint {
-  display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 20px; overflow: hidden;
-  background: linear-gradient(110deg, #171d34, #363171); border: 1px solid #9189e1; border-radius: 18px; text-decoration: none; color: var(--tl-ink);
-}
 .tn20 .tl-art { display: flex; width: 100%; aspect-ratio: 2.08; gap: 2px; overflow: hidden; background: var(--rim, #35202a); }
 .tn20 .tl-art .tl-pic { height: 100%; background: #342c35; }
-.tn20 .tl-sprint .tl-art { width: 32%; aspect-ratio: 2.45; flex: none; }
 .tn20 .tl-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 19px; flex: 1; min-width: 0; }
-.tn20 .tl-sprint .tl-copy { padding: 18px 24px; }
-.tn20 .tl-sprint .tl-copy small { color: #c3bfff; }
 .tn20 .tl-h3 { display: block; font: 900 clamp(23px, 2vw, 29px)/1.1 var(--tn-font-display); letter-spacing: -0.6px; }
 .tn20 .tl-p { display: block; font-weight: 600; font-size: 16px; color: #f6eeed; }
-.tn20 .tl-sprint .tl-cta { margin: 0 24px 0 0; white-space: nowrap; flex: none; }
 
 /* ── 4. Tähtivisat ─────────────────────────────────────────────────── */
-.tn20 .tl-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .tn20 .tl-tile {
   display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rim); border-radius: 20px; min-width: 0;
   background: linear-gradient(140deg, var(--wash), #1d191e); text-decoration: none; color: var(--tl-ink); scroll-margin-top: 80px;
@@ -124,28 +90,8 @@
 .tn20 .tl-tile .tl-p { margin-bottom: 8px; }
 .tn20 .tl-meta { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 13px; font-weight: 600; color: #d4cbce; }
 .tn20 .tl-meta span { color: var(--rim); font-size: 22px; }
-.tn20 .tl-tiles + .tl-long { margin-top: 8px; }
-
-/* ── 5. Synttärit ──────────────────────────────────────────────────── */
-.tn20 .tl-osio-otsake { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 34px 0 12px; }
-.tn20 .tl-osio-otsake .tl-section { margin: 0; }
-.tn20 .tl-synt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.tn20 .tl-synt a {
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 8px; height: 100%;
-  background: #251f23; border: 1px solid #554341; border-radius: 16px; text-decoration: none;
-}
-.tn20 .tl-synt-kuva {
-  position: relative; width: 84px; height: 84px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; margin-bottom: 6px;
-  background: radial-gradient(ellipse at top, #ab6752, #462034); font: 800 24px var(--tn-font-display); color: #ffdfaa;
-}
-.tn20 .tl-synt-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tn20 .tl-synt-pvm { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--tl-gold); }
-.tn20 .tl-synt-pvm[data-tanaan] { color: var(--tl-lime); }
-.tn20 .tl-synt-nimi { font-weight: 800; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
-.tn20 .tl-synt-ika { font-size: 14px; color: #d5c6c8; }
 
 /* ── 6. Pelaa tähdillä ─────────────────────────────────────────────── */
-.tn20 .tl-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .tn20 .tl-mini {
   --ink: #6de0ff; --faint: #315466; --bg: #122936;
   background: linear-gradient(140deg, var(--bg), #16151d); border: 1px solid var(--faint); border-radius: 18px; padding: clamp(15px, 2vw, 24px);
@@ -154,18 +100,8 @@
 .tn20 .tl-mini small { color: var(--ink); font-size: 13px; }
 .tn20 .tl-count { font-size: 14px; color: #fffb; font-weight: 700; }
 .tn20 .tl-mini h3 { font: 800 clamp(22px, 2vw, 28px)/1.15 var(--tn-font-display); letter-spacing: -0.5px; }
-.tn20 .tl-duel-title { margin: 18px 0 !important; }
-.tn20 .tl-duel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; position: relative; }
-.tn20 .tl-duel::after {
-  content: "VS"; position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%); background: var(--ink); color: #10141d;
-  border: 4px solid var(--bg); border-radius: 100%; padding: 10px; font: 900 15px/1.3 var(--tn-font-display); pointer-events: none;
-}
 .tn20 .tl-mini button:not(.tl-cta) { border-radius: 13px; border: 1px solid var(--faint); background: #ffffff09; overflow: hidden; color: var(--tl-ink); }
 .tn20 .tl-mini button:disabled { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
-.tn20 .tl-duel button { display: flex; flex-direction: column; text-align: center; }
-.tn20 .tl-duel button > * { width: 100%; flex: none; }
-.tn20 .tl-duel .tl-pic { aspect-ratio: 1.15; }
-.tn20 .tl-duel button > span:last-child { padding: 10px 4px; line-height: 1.25; margin: auto; overflow-wrap: anywhere; }
 .tn20 .tl-subject { display: flex; align-items: center; gap: 15px; margin: 14px 0; color: #ffdece; }
 .tn20 .tl-subject .tl-pic { border-radius: 50%; flex: none; width: 74px; height: 74px; }
 .tn20 .tl-subject h3 { margin: 0 0 4px; color: var(--tl-ink); }
@@ -178,30 +114,6 @@
 .tn20 .tl-after { margin-top: 14px; }
 .tn20 .tl-after p { margin: 12px 0 0; }
 .tn20 .tl-after .tl-cta { margin-top: 14px; }
-
-/* ── 7. Tähdet lähikuvassa ─────────────────────────────────────────── */
-.tn20 .tl-solo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-.tn20 .tl-solo-kortti { display: flex; flex-direction: column; background: #251f23; border: 1px solid #554341; border-radius: 16px; overflow: hidden; }
-.tn20 .tl-solo-henkilo { display: flex; flex-direction: column; text-decoration: none; }
-.tn20 .tl-solo-henkilo .tl-pic { aspect-ratio: 1.45; flex: none; }
-.tn20 .tl-solo-nimi { padding: 14px 15px 0; font: 800 20px/1.1 var(--tn-font-display); }
-.tn20 .tl-solo-teksti { padding: 6px 15px 15px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
-.tn20 .tl-solo-teksti p { font-size: 15px; color: #e3d6d4; }
-.tn20 .tl-solo-visa { margin-top: auto; padding-top: 8px; min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; color: var(--tl-gold); font-weight: 700; text-decoration: none; }
-
-/* ── 8. Selaa henkilöitä ───────────────────────────────────────────── */
-.tn20 .tl-chipit { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.tn20 .tl-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid #73606c; background: #342c35; text-decoration: none; font-weight: 600; font-size: 15px; }
-.tn20 .tl-ryhma { border-bottom: 1px solid #ffffff25; scroll-margin-top: 80px; }
-.tn20 .tl-ryhma summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; cursor: pointer; font-weight: 700; font-size: 17px; list-style: none; }
-.tn20 .tl-ryhma summary::-webkit-details-marker { display: none; }
-.tn20 .tl-ryhma summary::after { content: "+"; color: var(--tl-gold); font-size: 22px; margin-left: 12px; }
-.tn20 .tl-ryhma[open] summary::after { content: "−"; }
-.tn20 .tl-ryhma-n { margin-left: auto; color: #cbbcb6; font-size: 14px; font-weight: 600; }
-.tn20 .tl-ryhma ul { list-style: none; margin: 0 0 14px; padding: 0; columns: 2; column-gap: 18px; }
-.tn20 .tl-ryhma li a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #ffe9cd; font-size: 15px; }
-.tn20 .tl-ryhma li a:hover { color: var(--tl-gold); }
-.tn20 .tl-muut-pelit { list-style: none; margin: 14px 0 0; padding: 0; }
 
 /* ── Pelinäkymä ───────────────────────────────────────────────────── */
 .tn20 .tl-pelialue { padding-top: 6px; }
@@ -280,14 +192,7 @@
 
 /* ── Mobiili ──────────────────────────────────────────────────────── */
 @media (max-width: 850px) {
-  .tn20 .tl-games { grid-template-columns: 1fr; }
-  .tn20 .tl-solo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .tn20 .tl-solo-nimi { font-size: 17px; padding: 12px 12px 0; }
-  .tn20 .tl-solo-teksti { padding: 6px 12px 12px; }
-  .tn20 .tl-solo-teksti p { font-size: 14px; }
-  .tn20 .tl-duel .tl-pic { max-height: 230px; }
   .tn20 .tl-mini small { letter-spacing: 1px; }
-  .tn20 .tl-synt { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 740px) {
   .tn20 .tl-feature { display: block; }
@@ -298,21 +203,13 @@
   .tn20 .tl-pitch small { letter-spacing: 1px; }
   .tn20 .tl-quote { font-size: 21px; position: relative; z-index: 2; text-shadow: 0 2px 6px #461426; }
   .tn20 .tl-pitch .tl-cta { margin-top: 16px; }
-  .tn20 .tl-sprint { display: block; }
-  .tn20 .tl-sprint .tl-art { width: 100%; aspect-ratio: 3; }
-  .tn20 .tl-sprint .tl-cta { margin: 0 0 18px 18px; }
-  .tn20 .tl-sprint .tl-copy { padding: 18px; }
-  .tn20 .tl-tiles { grid-template-columns: 1fr; gap: 14px; }
   .tn20 .tl-copy { padding: 16px; }
-  .tn20 .tl-section { font-size: 23px; margin-top: 26px; }
-  .tn20 .tl-haku { grid-template-columns: 1fr; }
   .tn20 .tl-game { padding: 14px; margin: 8px auto 18px; }
   .tn20 .tl-game .tl-pic { height: min(32vh, 275px); margin: 12px auto; }
   .tn20 .tl-options { gap: 7px; }
   .tn20 .tl-options button { font-size: 15px; padding: 10px; }
   .tn20 .tl-quick .tl-options button { padding: 9px 6px; min-height: 59px; }
   .tn20 .tl-quick .tl-pic { height: clamp(100px, 32svh, 275px); }
-  .tn20 .tl-ryhma ul { columns: 1; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .tn20 .tl-quick .tl-pic { float: left; width: 33%; height: 53svh; margin: 0 12px 0 0; }
