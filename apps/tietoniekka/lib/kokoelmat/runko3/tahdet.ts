@@ -14,16 +14,24 @@ import type { Runko3Asetus } from "./tyypit";
 const KASVOJA = 10;
 /** Kasvojen kiertojärjestys: sama kaikille, ja samat kasvot palaavat vasta, kun kaikki on nähty. */
 const KIERTO = sekoitaSiemenella(TAHDET, siemen("kuka-kuvassa"));
+/** Ensimmäinen kasvo on aina tämän päivän laajasti tunnettu artisti tai urheilija, ja vaihtoehdot ovat saman alan nimiä
+ *  (Heikki 25.12.2026). Avaaja vaihtuu päivittäin tässä järjestyksessä. */
+const AVAAJAT = ["kaarija", "lauri-markkanen", "jenni-vartiainen-suomipopin-tahti", "arttu-wiskari", "paula-vesala", "robin-packalen", "isac-elliot"];
 
 /** Kuka kuvassa? — päivän kymmenen kasvoa henkilökuvavisasta "Kaikki kasvot". Päivän Kuka olen? -vastaus ei ole mukana. */
 export async function paivanKasvot(iso: string): Promise<SisaanheittoVisa | null> {
   const d = await haeTahdet();
   if (!d) return null;
   const vastaus = arvoitusPaivalle(iso).slug;
+  const kelpaa = (slug: string) => slug !== vastaus && !!d.tahdet[slug]?.kuva;
   const alku = (paivaIndeksi(iso) * KASVOJA) % KIERTO.length;
-  const kysymykset = [...KIERTO.slice(alku), ...KIERTO.slice(0, alku)]
-    .flatMap((h) => { const kuva = d.tahdet[h.slug]?.kuva; return kuva && h.slug !== vastaus ? [{ h, kuva }] : []; })
-    .slice(0, KASVOJA)
+  const paivan = [...KIERTO.slice(alku), ...KIERTO.slice(0, alku)].filter((h) => kelpaa(h.slug)).slice(0, KASVOJA);
+  const eka = paivaIndeksi(iso) % AVAAJAT.length;
+  const avaaja = TAHDET.find((h) => h.slug === [...AVAAJAT.slice(eka), ...AVAAJAT.slice(0, eka)].find(kelpaa));
+  /* Avaaja kärkeen; kierron oma ensimmäinen kasvo siirtyy päivän viimeiseksi. */
+  const kasvot = avaaja ? [avaaja, ...[...paivan.slice(1), ...paivan.slice(0, 1)].filter((h) => h !== avaaja).slice(-(KASVOJA - 1))] : paivan;
+  const kysymykset = kasvot
+    .map((h) => ({ h, kuva: d.tahdet[h.slug].kuva! }))
     .map(({ h, kuva }, i): Kysymys => ({
       id: h.slug, nro: i + 1, teksti: "Kuka tässä on?", oikea: h.nimi, selitys: h.bio, kuva, kuvaPos: `50% ${h.kuvaY}%`,
       vaihtoehdot: sekoitaSiemenella(h.vaihtoehdot, siemen(`${iso}:${h.slug}`)),
@@ -39,7 +47,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
     kokoelma: HENKILOT,
     kohteet: async () => d.kohteet,
     aksentti: "#C9A0FF",
-    koukku: "Tunnistat kasvot. Muistatko, mistä?",
+    koukku: "Suomen tunnetuimmat kasvot. Kuinka hyvin tunnet heidät?",
     sisaanheitto: () => paivanKasvot(iso),
     henkilojatkot: 20,
     haku: "Etsi tähti",
