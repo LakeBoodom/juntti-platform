@@ -22,6 +22,7 @@ Katso `git diff --name-only origin/main...HEAD` (ja työpuun muutokset) ja aja k
 | pelikehys, aloitusnäkymät | `scripts/pelikehys-tarkistus.cjs` | Heikin kone, jos `device_bash` on käytössä |
 | tulosnäkymä, jako | `scripts/tulos-tarkistus.cjs` | Heikin kone, jos käytössä |
 | kokoelmasivujen otsikot | `scripts/korttisaanto-webkit.cjs` (Safari-moottori) | Heikin kone, jos käytössä |
+| kokoelmasivut tai promot (`components/tn20/runko3/**`, `lib/kokoelmat/runko3/**`, `lib/promokirjasto.json`) | `scripts/kokoelma-tietokone.cjs` leveyksillä 768, 1024 ja 1440, Chromium ja WebKit. Hylkää sivun, jos promo on sallitun leveytensä ulkopuolella tai osion sisällä, visa- tai pelirivi jää yli 120 px vajaaksi tai sama peli on sivulla kahdesti (Heikki 25.12.2026) | kontti (`next build` + `next start`) |
 | Supabase-data, visatekstit, page_content | `tietomalli-tarkistus.ts`, `kysymysmaara-tarkistus.ts`, `henkilot-vuototarkistus.ts` (tarvitsevat anon-avaimen ja verkon) | Heikin kone tai Supabase MCP -kyselyt |
 | uusi komponentti, kortti, promo, nappi tai kuva näkymässä | **VAROITUS, jos osalla on jo rivi luettelossa** `apps/tietoniekka/HYVAKSYTYT_ESITYSTAVAT.md`: ks. kohta 1b (Heikki 24.12.2026) | `git diff` |
 | merkittävä UI-uudistus (jaettu komponentti, pelimuoto, hubi, näkymän rakenne tai järjestys, navigaatio, CD-paketti) | `apps/tietoniekka/DESIGN_SYSTEM.md` päivitetty samassa haarassa; vanhentunut kohta korjattu; ei ristiriitaa CLAUDE.md:n kanssa (Heikki 16.12.2026) | diff |

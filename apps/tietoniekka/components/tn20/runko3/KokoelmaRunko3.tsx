@@ -1,19 +1,23 @@
 // KOKOELMARUNKO 3 (CC_BRIEF_KOKOELMARUNKO_MUSIIKKI_PILOTTI, CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026).
 // Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
-// linkit muualle. Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
+// linkit muualle. Tietokoneella (≥ 768 px, 25.12.2026) promot ovat omilla kaistoillaan osioiden välissä (Kaista.tsx) ja
+// osioiden rivit ovat aina täysiä (lib/kokoelmat/runko3/rivit.ts). Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
 // Asetus pelit.osionJalkeen: ensimmäinen sisältöosio ennen pelejä (Maantieto). Asetus karki: kärkiosio, sen alla valitsin
 // (seurat tai lajit) ja vasta sitten pelit (Jääkiekko, Urheilu, Jalkapallo).
 // Tunnusosalle on kaksi paikkaa: heti sisäänheiton alla (se, minkä takia kävijä tuli, esim. asetus `haku`) ja
 // osioiden sisällysluettelo heti osioiden yläpuolella (aikajana tai sijoitusnauha).
 // Mittaus: jokaisella lohkolla oma lähde kokoelma:<slug>:<lohko> (data-tn-entry → quiz_plays.entry, peli_tapahtumat.entry).
 import "./runko3.css";
-import type { CSSProperties, ReactNode } from "react";
+import "./runko3-tietokone.css";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import { pelienMaara, type Runko3Data } from "@/lib/kokoelmat/runko3/data";
+import { kaistojenPaikat, laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
 import Aikajana from "./Aikajana";
 import Haku from "./Haku";
+import Kaista from "./Kaista";
 import Lajivalitsin from "./Lajivalitsin";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
@@ -24,7 +28,7 @@ import Seuravalitsin from "./Seuravalitsin";
 import Sijoitusnauha from "./Sijoitusnauha";
 import Sisaanheitto from "./Sisaanheitto";
 
-export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Sivun omien pelien kortit pelit-osioon. */ omatPelit?: ReactNode }) {
+export default function KokoelmaRunko3({ d, omatPelit, omatPohjat }: { d: Runko3Data; /** Sivun omien pelien kortit pelit-osioon. */ omatPelit?: ReactNode; /** Samat pelit tietokoneen pelirivillä. */ omatPohjat?: ReactNode[] }) {
   const { a, osiot } = d;
   const k = a.kokoelma;
   const lahde = (lohko: string) => `kokoelma:${k.slug}:${lohko}`;
@@ -36,18 +40,33 @@ export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Si
   };
   const viimeinen = osiot.length - 1;
   const mainos = (i: number) => (i === 1 && i !== viimeinen ? paikka(1) : i === viimeinen ? paikka(2) : undefined);
-  /* Aikajanan peräkkäiset yhden visan osiot tietokoneella pareittain vierekkäin (Juhlat: yksi visa juhlaa kohden). */
-  const yksin = (i: number) => !!osiot[i]?.siru && osiot[i].visat.length === 1 && !mainos(i);
-  const puolet = new Set<number>();
-  osiot.forEach((_, i) => { if (!puolet.has(i) && yksin(i) && yksin(i + 1)) puolet.add(i).add(i + 1); });
-  const lohkot = osiot.map((o, i) => {
-    const Osio = o.henkilot ? Henkiloosio : Sisaltoosio;
-    return <Osio key={o.slug} osio={o} puoli={puolet.has(i)} entry={lahde("osio")} mainos={mainos(i)} />;
-  });
   const osioEnsin = !!a.karki || !!a.pelit.osionJalkeen;
+  const siruja = osiot.filter((o) => o.siru).length;
+  /* Tietokone: kaista osion i jälkeen (−1 = ennen osioita). Rivi ei jatku kaistan, pelien eikä aikajanan lopun yli. */
+  const paikat = kaistojenPaikat(osiot.length, d.kaistat.length);
+  const kaista = (i: number) => {
+    const k = d.kaistat[paikat.indexOf(i)];
+    return paikat.includes(i) && k ? <Kaista kaista={k} elavat={d.elavat} iso={d.iso} lahde={(avain) => lahde(`promo:${avain}`)} /> : null;
+  };
+  let ryhma = 0;
+  const rivit = laskeRivit(osiot.map((o, i) => {
+    if (i > 0 && (paikat.includes(i - 1) || (i === 1 && (osioEnsin || a.ajankohtaista.tietokoneellaOsionJalkeen)) || i === siruja || o.henkilot || osiot[i - 1].henkilot)) ryhma++;
+    return { maara: o.henkilot ? Infinity : o.visat.length, otsikko: o.otsikko, ryhma };
+  }));
+  const ajanSiirto = !!a.ajankohtaista.tietokoneellaOsionJalkeen;
+  const ajan = (luokka?: string) => d.ajankohtaista.length > 0 && <Ajankohtaista otsikko={a.ajankohtaista.otsikko} rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} luokka={luokka} />;
+  const ajankohtaista = ajan(ajanSiirto ? "kr3-puhelin" : undefined);
+  const lohkot = osiot.map((o, i) => (
+    <Fragment key={o.slug}>
+      {o.henkilot
+        ? <Henkiloosio osio={o} entry={lahde("osio")} mainos={mainos(i)} />
+        : <Sisaltoosio osio={o} rivi={rivit[i]} entry={lahde("osio")} mainos={mainos(i)} />}
+      {i === 0 && ajanSiirto && ajan("kr3-tietokone")}
+      {kaista(i)}
+    </Fragment>
+  ));
   /* Aikajanan osiot ovat ensimmäisinä; nauha pysyy ylhäällä vain niiden ajan. */
   const sirut = osiot.flatMap((o) => (o.siru ? [{ slug: o.slug, ...o.siru }] : []));
-  const ajankohtaista = d.ajankohtaista.length > 0 && <Ajankohtaista otsikko={a.ajankohtaista.otsikko} rivit={d.ajankohtaista} entry={lahde("ajankohtaista")} />;
   /* Ennen pelejä omana osionaan, ja jos pelejä ei ole, mainospaikan vieressä (puhelimessa sen yllä). */
   const ajanPaikka = !a.ajankohtaista.ensin ? "perassa" : pelienMaara(d.pelit) || omatPelit ? "yla" : "ensin";
   return (
@@ -69,18 +88,19 @@ export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Si
         {a.haku && <Haku {...a.haku} ryhmat={a.haku.mista === "henkilot" ? osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip })) : []} entry={lahde("tunnusosa")} />}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
-        {osioEnsin && <div id="osiot">{lohkot[0]}</div>}
+        {osioEnsin && <div id="osiot" className="kr3-osiot">{lohkot[0]}</div>}
         {/* Kärkiosio ennen valitsinta (Heikki 25.12.2026): kuvat kertovat heti, mistä sivulla on kyse. */}
         {a.lajit && <Lajivalitsin nimi={a.lajit.nimi} omatSivut={a.lajit.omatSivut} osiot={osiot.filter((o) => !o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip }))} entry={lahde("tunnusosa")} />}
         {d.seurat.length > 0 && <Seuravalitsin nimi={a.seurat!.nimi} ryhmat={d.seurat} entry={lahde("tunnusosa")} />}
         {ajanPaikka === "yla" && ajankohtaista}
-        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} linkit={a.pelit.linkit} omat={omatPelit} entry={lahde("pelikortti")} />
+        <Pelikortit kokoelma={k.slug} otsikko={a.pelit.otsikko} pelit={d.pelit} kaikki={a.pelit.kaikki} linkit={a.pelit.linkit} omat={omatPelit} omatPohjat={omatPohjat} mega={d.megavisa} entry={lahde("pelikortti")} />
         <div className="kr3-ajan-alue" data-tyhja={ajankohtaista && ajanPaikka !== "yla" ? undefined : ""}>
           {ajanPaikka === "ensin" && ajankohtaista}
           {paikka(0)}
           {ajanPaikka === "perassa" && ajankohtaista}
         </div>
-        <div id={osioEnsin ? undefined : "osiot"}>
+        <div id={osioEnsin ? undefined : "osiot"} className="kr3-osiot">
+          {kaista(-1)}
           {sirut.length > 0 && <Aikajana sirut={sirut} nimi={a.aikajananNimi} entry={lahde("tunnusosa")}>{lohkot.slice(0, sirut.length)}</Aikajana>}
           {d.sijoitukset.length > 0 && <Sijoitusnauha nimi={a.sijoitukset!.nimi} vuodet={d.sijoitukset} entry={lahde("tunnusosa")} />}
           {lohkot.slice(osioEnsin ? 1 : sirut.length)}

@@ -29,10 +29,10 @@ export const KAUPUNGIT3: Runko3Asetus = {
     kuvakortit: ["kuntaliitos"],
     kumpi: ["suomi"],
     tupla: "suomen-kaupungit",
-    linkit: [{ nimi: "Megavisa: Suomen kaupungit", href: "/peli?mega=suomen-kaupungit-mega" }],
   },
   ajankohtaista: {},
   /* Kelikameralla on hyväksytty muoto vain promona, ei pelikorttina. */
+  megavisa: "suomen-kaupungit-mega",
   promot: ["kelikamera", "saaniekka", "aikamatka", "kerrostalokyttaaja"],
   osiot: [],
   suositukset: [{ visa: "maantiedon-sekavisa" }, { visa: "historian-sekavisa" }],

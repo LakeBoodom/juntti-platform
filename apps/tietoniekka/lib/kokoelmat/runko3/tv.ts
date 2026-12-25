@@ -13,6 +13,7 @@ export const TV3: Runko3Asetus = {
     tupla: "tv-ja-suoratoisto",
   },
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }] },
+  megavisa: "tv-ja-suoratoisto-mega",
   promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
   osiot: [],
   suositukset: [{ visa: "talvisota-sotaklassikko" }, { visa: "kaija-koo-visa-hitit-ja-ura" }],

@@ -418,11 +418,26 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
-- **Järjestys** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt (tietokoneella vierekkäin) → osiot, joiden
+- **Järjestys puhelimessa** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt → osiot, joiden
   välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Kun sivulla on jo päivän pelejä (Maantieto), asetus
   `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
   linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
+- **Tietokonenäkymä ≥ 768 px** (Heikki 25.12.2026, `runko3-tietokone.css`; puhelimen tyylit `runko3.css`) ·
+  - **Promokaista** (`Kaista.tsx`): koko leveyden kaista osioiden välissä, ei koskaan osion sisällä. Siinä on yksi leveä promo (Sääniekka,
+    Kerrostalokyttääjä, Tupla) tai kaksi vaakakorttia. Paikat laskee `kaistojenPaikat` (`lib/kokoelmat/runko3/rivit.ts`): ensimmäinen
+    kahden ensimmäisen visaosion jälkeen, viimeinen ennen suosituksia. Alle neljän osion sivulla ensimmäinen kaista on pelien jälkeen.
+    Pelit valitsee `paivanKaistat` (`promot.ts`) samasta päivän kierrosta kuin puhelimessa; sama peli on sivulla kerran. Maantiedossa
+    Aikamatkan pari on Kumpi? (`kaistapari`).
+  - **Visarivi on aina täysi** (`laskeRivit`): enintään 6 (≥ 1200), 5 (≥ 1024) tai 4 (≥ 768) korttia, jotka levenevät. Peräkkäiset lyhyet
+    osiot jakavat rivin omilla otsikoillaan. Kun rivillä on 1–2 visaa, kortti on vaakaan. Kuva enintään 2:1. Yli 300 px leveä kortti hakee
+    640 px:n kuvan, muut 360 px:n.
+  - **Pelirivi** (`Pelirivi.tsx`, `Pelipohja.tsx`): kaikilla sama pohja, 176 px:n tehtäväalue, nimi ja Pelaa. Yksi kortti on vaakaan.
+  - **Megavisan kortti** (`Megakortti.tsx`, asetus `megavisa`): pelirivin alla, kultareunus, kysymysmäärä datasta. Puhelimessa matala rivi:
+    kuva vasemmalla, enintään noin 120 px korkea, jotta visat alkavat ajoissa (Heikki 25.12.2026).
+  - **Ajankohtaista nyt**: enintään kolme laatikkoa rinnakkain. `tietokoneellaOsionJalkeen` siirtää sen ensimmäisen osion jälkeen
+    (Nostalgia, Juhlat, Tähdet), jotta ensimmäinen visaosio alkaa ajoissa (tavoite noin 1300 px:n kohdalla leveydellä 1440).
+  - **Tarkistus**: `scripts/kokoelma-tietokone.cjs` (verify). **Promokirjasto**: `/kirjasto`, `lib/promokirjasto.json`.
 - **Kärkiosio** (asetus `karki: {osio, kaudet?}`, Heikki 25.12.2026; Jääkiekko, Urheilu, Jalkapallo, Euroviisut) · sivulla, jolla on seura- tai lajivalitsin,
   sisäänheiton jälkeen tulee ensin yksi kuvallinen visaosio ja vasta sen alle valitsin: sisäänheitto → kärkiosio → valitsin → pelit →
   mainospaikka → Ajankohtaista nyt → loput osiot. Paikka on toimituksellinen: osio vaihdetaan asetuksesta, ja `kaudet` (`{kausi, osio}`)
@@ -438,11 +453,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   yläreunassa (72 px) aikakausiosioiden ajan. Sivuston yläpalkki vierii sivun mukana pois, joten nauha ei jätä sille tilaa. Osio
   korostuu, kun sen otsikko tulee ruudun yläkolmannekseen (Heikki 24.12.2026); napautettu siru pysyy valittuna, kunnes pelaaja vierittää. Osio, joka ei ole
   listassa (Historian teemat), tulee viimeisenä ilman sirua. Sirut ovat ankkurilinkkejä. Sirusta avatun osion visat kirjautuvat lähteellä `tunnusosa`.
-  Aikakausissa on usein 1–3 visaa: yksinäinen kortti on vaakakortti, samoin puhelimessa kolmas ja tietokoneella kaksi korttia vierekkäin.
+  Aikakausissa on usein 1–3 visaa: puhelimessa yksinäinen kortti ja kolmas kortti ovat vaakakortteja.
 - **Tunnusosa vuosikymmenet** (`Osat.tsx` `Vuosikymmenet`, asetus `vuosikymmenet: {alku, loppu}`, käytössä Nostalgiassa) · laatat
   Aikamatkan vuosikymmenille. Vain vuosikymmenet, joilta on pelattava vuosi. Lähde `kokoelma:<slug>:vuosikymmen`.
 - **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, Maantiedossa "Tänään kartalla") · samat hyväksytyt
-  300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen. Ei omia korttiversioita. Peli, jota ei voi
+  300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen (tietokoneella vaakakortit). Ei omia korttiversioita. Peli, jota ei voi
   pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
 - **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
   `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
@@ -451,7 +466,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   päivänä (`lib/juhlat.ts`), joten vuosia ei päivitetä. Poikkeus: joulupelien `JOULUKAUSI` (`lib/jouluJulkaisu.ts`). Esikatselussa `?pvm=2027-04-28`.
 - **Haastepalkki** (asetus `haaste: {nimi, osio}`) · koukun alla nimi, palkki ja "3/13": osion visat ja niistä tässä selaimessa pelatut. Alle kahden
   visan osiosta palkkia ei näytetä.
-- **Yhden visan osiot aikajanalla** ovat tietokoneella pareittain vierekkäin, puhelimessa allekkain vaakakortteina.
+- **Yhden visan osiot aikajanalla** ovat puhelimessa allekkain vaakakortteina, tietokoneella yhteisellä rivillä.
 - **Ajankohtaista** · otsikko asetuksesta (`otsikko`, Juhlat "Seuraavaksi kalenterissa"), ja `ensin` nostaa osion pelien yläpuolelle.
 - **Joulupelit** · `pelit.haasteet`: samat pelimuotokortit (`PelimuotoKortit`) kuin visapaketissa ja jouluvisan tuloksessa. Visapaketti on linkki korttien alla (`kaikki`).
 - **Jatkot** · lasten visa ei tule aikuisten visan perään. `jatkotOsioittain`: lähimmän osion visat ensin.
@@ -500,7 +515,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Sisäänheittovisan kuva ja koti** · kortti- ja jakokuva on rajaus kokoelman pääkuvasta (`<slug>.webp` kokoelman kansiossa). Nostalgian
   sekavisa on kannassa yleistietoa ilman nostalgia-tagia, joten sen koti annetaan koodissa (`NOSTALGIAN_OMAT`, `lib/visanKokoelma.ts`):
   tagi toisi visan sivun osioihin toiseen kertaan.
-- **Mainospaikka** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
+- **Mainospaikka puhelimessa** (`Mainospaikka.tsx`) · aina 300 × 250. Ennen mainoksia oma promo (`promot.ts`): Aikamatka, Kerrostalokyttääjä,
   Kelikamera, Sääniekka ja Mikä maa?. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), ja kierron alku riippuu kokoelmasta: sama promo on sivulla
   enintään kerran ja käy jokaisessa paikassa. Sama pelimuoto ei ole sivulla
   pelikorttina ja promona: Tupla on promona vain, kun Pelaa-osiossa ei ole Tuplaa, ja silloin kokoelman omalla aiheella (`tuplaPromo`).
@@ -509,7 +524,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   ja välimuistilla (`saaniekkaNosto`, `kelikameraNosto`); ilman dataa vakiokuva. Kokoelmasivu ei tee omia hakuja ulkoisiin palveluihin.
 - **Ajankohtaista nyt** · enintään 4 riviä, päivitys kerran vuorokaudessa. Synttärit 7 päivän ikkunassa, vain elossa olevat, ja rivi vie
   henkilön visaan (`?aloita=1`); ilman julkaistua visaa riviä ei ole. Muut rivit asetuksesta: `juhlapaivat` (liputuspäivä + visa, sama ikkuna), `aikamatka` (päivän
-  vuosi: kiertää annetun välin pelattavat vuodet päivä kerrallaan), `laskennat` ja `kaudet`. Tyhjä osio jää pois, ja mainospaikka 1 on silloin keskellä.
+  vuosi: kiertää annetun välin pelattavat vuodet päivä kerrallaan), `laskennat` ja `kaudet`. Tyhjä osio jää pois.
 - **Laura ja Mikko suosittelevat** · Päivän visa, kokoelman käsin valitut (`suositukset`) ja täyttö muista aiheista, yhteensä 4. Oman kokoelman ja
   sivulla jo olevat visat eivät tule mukaan. Kuva on kaikissa kokoelmissa sama iloinen
   `molemmat-innostuneet-800.webp` (Heikki 24.12.2026), ei asetuksessa.

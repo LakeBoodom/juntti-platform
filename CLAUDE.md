@@ -230,6 +230,10 @@ hyväksytty osa ei sovi paikkaan, työ pysähtyy siltä osin ja Heikiltä kysyt�
 
 Luettelo: `apps/tietoniekka/HYVAKSYTYT_ESITYSTAVAT.md`.
 
+**Promokirjasto `/kirjasto`** (Heikki 25.12.2026): uutta promoa tai kokoa ei tehdä, jos kirjastossa on paikkaan sopiva. Uusi koko
+lisätään ensin kirjastoon (`lib/promokirjasto.json` ja `/kirjasto`-sivu) ja Heikki hyväksyy sen ennen käyttöä. Briefeissä ja
+raporteissa promosta käytetään kirjaston nimeä, esim. "Tupla tai kuitti, leveä".
+
 ## V4-SÄÄNTÖ — kokoelmasivun tunnusosa (Heikki 19.–20.10.2026)
 
 Kokoelmasivulla on enintään yksi tunnusosa (V4). Sallitut tyypit: (1) V3:n korvaava navigaatio,
