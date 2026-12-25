@@ -256,7 +256,7 @@ async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<Ajankohta
 
 function laskurinTila({ laskuri }: Runko3Asetus, iso: string): LaskuriData | null {
   const n = laskuri ? paivia(laskuri.pvm) - paivia(iso) : -1;
-  return laskuri && n >= 0 && iso >= (laskuri.alku ?? iso) ? { paivia: n, teksti: n === 0 ? laskuri.tanaan : `${n === 1 ? "päivä" : "päivää"} ${laskuri.teksti}` } : null;
+  return laskuri && n >= 0 ? { paivia: n, teksti: n === 0 ? laskuri.tanaan : `${n === 1 ? "päivä" : "päivää"} ${laskuri.teksti}` } : null;
 }
 
 /** Suositus tulee aina muualta: ei tämän kokoelman visaa (myös kategoriasta tunnistettu, esim. Tiede) eikä sivulla jo olevaa. */

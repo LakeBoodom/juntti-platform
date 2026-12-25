@@ -6,7 +6,7 @@ import type { Runko3Asetus } from "./tyypit";
 export const JALKAPALLO3: Runko3Asetus = {
   kokoelma: JALKAPALLO,
   aksentti: "#35D6A0",
-  koukku: "Huuhkajat, Veikkausliiga ja maailman suurseurat. Kuinka hyvin tunnet jalkapallon?",
+  koukku: "Huuhkajat ja suurseurat. Kuinka hyvin tunnet jalkapallon?",
   sisaanheitto: "jalkapallon-sekavisa",
   karki: { osio: "maajoukkueet" },
   seurat: {

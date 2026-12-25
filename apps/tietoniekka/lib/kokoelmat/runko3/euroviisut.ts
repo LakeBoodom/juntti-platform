@@ -1,9 +1,9 @@
 // EUROVIISUT uudella rungolla (aalto 3, Heikki 25.12.2026). Tunnusosa on Suomen sijoitusnauha. Päivät tulevat kokoelman
-// asetuksesta (EUROVIISU_LASKURIT ja VIISUKAUSI, lib/kokoelmat/euroviisut.ts).
+// asetuksesta (EUROVIISU_LASKURIT, lib/kokoelmat/euroviisut.ts).
 import { kaksiTotta } from "@/lib/luontopelit";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
-import { EUROVIISU_LASKURIT, EUROVIISUT, VIISUKAUSI } from "../euroviisut";
+import { EUROVIISU_LASKURIT, EUROVIISUT } from "../euroviisut";
 import { haeNauha, type NauhaVuosi } from "../euroviisutNauha";
 import type { Runko3Asetus, Sijoitus } from "./tyypit";
 
@@ -40,17 +40,18 @@ function sijoitus(v: NauhaVuosi, slugit: string[]): Sijoitus {
 
 const paiva = ({ y, m, d }: { y: number; m: number; d: number }) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10);
 const [umk, finaali] = EUROVIISU_LASKURIT;
+/* Yksi lähtölaskenta kerrallaan (Heikki 25.12.2026): UMK-finaalin päivään asti UMK, seuraavasta päivästä Euroviisujen finaali. */
+const UMK_RIVI = { pvm: paiva(umk.pvm), teksti: "UMK-finaaliin: tunnetko kilpailun?", tanaan: "UMK-finaali: tunnetko kilpailun?", href: "/visa/umk-uuden-musiikin-kilpailu?aloita=1" };
+const FINAALIRIVI = { pvm: paiva(finaali.pvm), teksti: "Euroviisujen finaaliin: miten Suomi on pärjännyt?", tanaan: "Euroviisujen finaali: miten Suomi on pärjännyt?", href: "/visa/suomi-euroviisuissa?aloita=1" };
 
 export async function euroviisut3(iso: string): Promise<Runko3Asetus> {
   const kaksi = await kaksiTotta(paivaIndeksi(iso), "euroviisut");
-  /* Kaudella laskuri näyttää seuraavan päivän: ensin UMK-finaali, sitten Euroviisujen finaali. */
-  const seuraava = paiva(umk.pvm) >= iso ? umk : finaali;
   return {
     kokoelma: EUROVIISUT,
     aksentti: "#FB7185",
     koukku: "Lordista Käärijään. Kuinka hyvin tunnet Euroviisut?",
-    laskuri: VIISUKAUSI ? { alku: VIISUKAUSI.alku, pvm: paiva(seuraava.pvm), teksti: seuraava.teksti, tanaan: seuraava.tanaan } : undefined,
     sisaanheitto: "euroviisujen-sekavisa",
+    karki: { osio: "euroviisut-suomi-umk" },
     pelit: {
       otsikko: "Viisupelit",
       haasteet: kaksi ? [kaksi] : [],
@@ -61,12 +62,7 @@ export async function euroviisut3(iso: string): Promise<Runko3Asetus> {
         { nimi: "Järjestä: Voittajat", href: "/peli/jarjesta/euroviisut-voittajat" },
       ],
     },
-    ajankohtaista: {
-      laskennat: [
-        { pvm: paiva(umk.pvm), teksti: "UMK-finaaliin: tunnetko kilpailun?", tanaan: "UMK-finaali: tunnetko kilpailun?", href: "/visa/umk-uuden-musiikin-kilpailu?aloita=1" },
-        { pvm: paiva(finaali.pvm), teksti: "Euroviisujen finaaliin: miten Suomi on pärjännyt?", tanaan: "Euroviisujen finaali: miten Suomi on pärjännyt?", href: "/visa/suomi-euroviisuissa?aloita=1" },
-      ],
-    },
+    ajankohtaista: { laskennat: [paiva(umk.pvm) >= iso ? UMK_RIVI : FINAALIRIVI] },
     sijoitukset: { nimi: "Suomen sijoitukset vuosittain", hae: async (slugit) => (await haeNauha()).map((v) => sijoitus(v, slugit)).reverse() },
     promot: ["aikamatka", "kelikamera", "saaniekka", "kerrostalokyttaaja"],
     osiot: [],

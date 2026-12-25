@@ -17,9 +17,6 @@ export const EUROVIISU_LASKURIT = [
   { avain: "esc", teksti: "Euroviisujen finaaliin", tanaan: "Tänään on Euroviisujen finaali", pvm: { y: 2027, m: 5, d: 15 }, vkp: "la" },
 ] as const;
 
-/** Kisakausi: kokoelmasivun lähtölaskenta kysymyksen yllä näkyy tästä päivästä finaaliin. null = ei näy. Heikki antaa päivän. */
-export const VIISUKAUSI: { alku: string } | null = null;
-
 export const EUROVIISUT: Kokoelma = {
   slug: "euroviisut",
   nimi: "Euroviisut",

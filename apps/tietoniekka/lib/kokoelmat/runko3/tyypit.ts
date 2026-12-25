@@ -21,7 +21,7 @@ export type Lahtolaskenta = {
   href: string;
 };
 /** Iso laskuri heron koukun alla, esim. vaaleihin. Poistuu, kun päivä on mennyt. */
-export type Laskuri = Pick<Lahtolaskenta, "pvm" | "teksti" | "tanaan"> & { /** Kauden alku: laskuri näkyy tästä päivästä alkaen. */ alku?: string };
+export type Laskuri = Pick<Lahtolaskenta, "pvm" | "teksti" | "tanaan">;
 export type Kausirivi = { kausi: Kausi; /** "Joulu" */ merkki: string; teksti: string; href: string };
 
 /** Joka vuosi samana päivänä toistuva päivä (liputuspäivä). Näkyy 7 päivän ikkunassa ja vie päivään sopivaan visaan. */

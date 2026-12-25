@@ -423,11 +423,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
   linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
   (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
-- **Kärkiosio** (asetus `karki: {osio, kaudet?}`, Heikki 25.12.2026; Jääkiekko, Urheilu, Jalkapallo) · sivulla, jolla on seura- tai lajivalitsin,
+- **Kärkiosio** (asetus `karki: {osio, kaudet?}`, Heikki 25.12.2026; Jääkiekko, Urheilu, Jalkapallo, Euroviisut) · sivulla, jolla on seura- tai lajivalitsin,
   sisäänheiton jälkeen tulee ensin yksi kuvallinen visaosio ja vasta sen alle valitsin: sisäänheitto → kärkiosio → valitsin → pelit →
   mainospaikka → Ajankohtaista nyt → loput osiot. Paikka on toimituksellinen: osio vaihdetaan asetuksesta, ja `kaudet` (`{kausi, osio}`)
   vaihtaa sen päivän mukaan itsestään. Osio ei näy sivulla toista kertaa alempana. Nyt Jääkiekko `liigan-kohokohdat`, Urheilu `talviurheilu`,
-  Jalkapallo `maajoukkueet`. Ei koske Tähtien ja Kaupunkien hakukenttiä.
+  Jalkapallo `maajoukkueet`, Euroviisut (ei valitsinta) `euroviisut-suomi-umk`. Ei koske Tähtien ja Kaupunkien hakukenttiä.
 - **Kumpi?-nosto** · parin molemmat nimet ovat laajasti tunnettuja (Heikki 25.12.2026, kaikki kokoelmat). `nostoKysymys` (`lib/kumpi/sivu.ts`)
   hylkää muut parit listan `lib/kumpi/tunnetut.ts` perusteella. Uusi Kumpi?-teema tarvitsee nimensä listaan. Itse peli käyttää kaikkia pareja.
 - **Pienet kuvat ja sivun paino** · tavoite noin 1 Mt puhelimessa koko sivu vieritettynä. Visakortit, suositukset ja juontajat käyttävät
@@ -445,8 +445,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen. Ei omia korttiversioita. Peli, jota ei voi
   pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
 - **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
-  `tanaan`, sen jälkeen laskuri poistuu itsestään. `alku` piilottaa laskurin ennen kisakautta
-  (Euroviisut: `VIISUKAUSI` tiedostossa `lib/kokoelmat/euroviisut.ts`, `null` = ei laskuria). Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
+  `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
 - **Kaudet** (`lib/kokoelmat/runko3/juhlat.ts`) · asetus voi olla funktio päivästä (`AsetusTaiPaivasta`). Juhlissa kausi vaihtaa koukun, aksentin,
   haastepalkin, sisäänheiton, pelit ja ensimmäisen osion; kausien välissä arkitila. Kausi alkaa n päivää ennen juhlaa ja loppuu juhlan viimeisenä
   päivänä (`lib/juhlat.ts`), joten vuosia ei päivitetä. Poikkeus: joulupelien `JOULUKAUSI` (`lib/jouluJulkaisu.ts`). Esikatselussa `?pvm=2027-04-28`.
@@ -470,6 +469,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   osion visat kirjautuvat lähteellä `tunnusosa`. Uusi laji-osio tarvitsee kuvakkeen, muuten se saa mitalin.
 - **Tunnusosa sijoitusnauha** (`Sijoitusnauha.tsx`, Euroviisuissa) · Suomen sijoitukset vuosittain datasta (`haeNauha`), vaakaan vieritettävä. Vuosi on
   linkki, kun edustajalla on henkilösivu tai vuosikymmenellä julkaistu visa. Lähde `kokoelma:<slug>:tunnusosa`.
+  Lähtölaskennan rivejä on Ajankohtaisessa yksi kerrallaan: UMK-finaaliin asti UMK, sen jälkeen Euroviisujen finaali.
 - **Äänikysymys sisäänheitossa** (`Soitin.tsx`, Luonnossa) · soitin kysymyksen yllä. Ääni alkaa vain painalluksesta, ja soiva aalto on sivun ainoa looppi.
 - **Lajin henkilöt** (asetus `henkilot: {otsikko, lajit}`, Jääkiekossa, Jalkapallossa ja Urheilussa "Tähdet ja legendat") · lisää `Henkiloosio`n lajin urheilijoista.
 - **Kortti vie visan aihesivulle** (asetus `kortit`, Kaupungit) · visan id:stä kortin nimi ja osoite. Kaupunkivisan kortti vie kaupunkisivulle; tunturivisalla
