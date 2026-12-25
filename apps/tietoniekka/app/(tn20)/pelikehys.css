@@ -67,7 +67,8 @@
 
 /* ── K2 Aloitus ────────────────────────────────────────────────────────────────────── */
 .tn20 .pk-aloitus { container-type: inline-size; display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 48px) 40px; box-sizing: border-box; color: var(--pk-ink); }
-.tn20 .pk-h1 { margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(40px, 11vw, 72px); line-height: .9; text-transform: uppercase; letter-spacing: -.005em; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* Riviväli 1 (oli .9, 25.12.2026): monirivisessä otsikossa Ä:n ja Ö:n pisteet osuivat ylemmän rivin kirjaimiin. */
+.tn20 .pk-h1 { margin: 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(40px, 11vw, 72px); line-height: 1; text-transform: uppercase; letter-spacing: -.005em; overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .tn20 .pk-h1 span { color: var(--pk-acc); }
 /* KORTTISÄÄNTÖ: pitkä sana (Vaalipiiriketju, pakkojen otsikot) pienentää kokoa — 100cqi = aloituksen sisältöleveys,
    Barlow Condensed 800 versaalina leveimmillään ≈ 0,61 em/merkki (RAJANAAPURIT, WebKit 320 px) + 5 % marginaali. */

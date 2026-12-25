@@ -25,7 +25,8 @@ export type Pakka = {
   esikatselu?: boolean;
   /** Kausipakka (joulu): hubissa, "Seuraava rivi" -kierrossa ja sivukartassa vain kauden aikana (lib/kausi.ts). */
   kausi?: Kausi;
-  /** Sivun H1 "Laita järjestykseen: <otsikko>" ja korttien nimi. */
+  /** Aloitussivun H1 (Heikki 25.12.2026): peruste ja suunta näkyvät otsikossa. Aika ja koko: "<Aihe> <mistä> <mihin>"
+   *  ("Tunturit korkeimmasta matalimpaan"), määrä: "<Aihe>: eniten <mitä> ensin". Korttien lyhyt nimi on kortti.otsikko. */
   otsikko: string;
   /** <title> ilman sivuston nimeä. */
   seoTitle: string;
@@ -294,7 +295,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "eduskuntaryhmat",
     julkaistu: true,
-    otsikko: "eduskuntaryhmien koko",
+    otsikko: "Eduskuntaryhmät suurimmasta pienimpään",
     seoTitle: "Laita järjestykseen: eduskuntaryhmät koon mukaan",
     kuvaus: "Laita kahdeksan eduskuntapuoluetta järjestykseen sen mukaan, montako kansanedustajaa niillä on.",
     rajaus: "Istuvan eduskunnan puolueet, kansanedustajien määrä eduskunnan avoimen datan mukaan.",
@@ -321,7 +322,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "puolueet-ika",
     julkaistu: true,
-    otsikko: "puolueiden ikäjärjestys",
+    otsikko: "Puolueet vanhimmasta nuorimpaan",
     seoTitle: "Laita järjestykseen: eduskuntapuolueet perustamisvuoden mukaan",
     kuvaus: "Laita kahdeksan eduskuntapuoluetta järjestykseen perustamisvuoden mukaan.",
     rajaus: "Istuvan eduskunnan puolueet, perustamisvuosi puolueen Wikipedia-artikkelin mukaan.",
@@ -348,7 +349,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "vaalipiirit-paikat",
     julkaistu: true,
-    otsikko: "vaalipiirien paikkamäärät",
+    otsikko: "Vaalipiirit: eniten kansanedustajia ensin",
     seoTitle: "Laita järjestykseen: vaalipiirit kansanedustajapaikkojen mukaan",
     kuvaus: "Laita kahdeksan vaalipiiriä järjestykseen sen mukaan, montako kansanedustajaa niistä valitaan.",
     rajaus: "Eduskuntavaalien 13 vaalipiiriä, paikkamäärät vuoden 2023 paikkajaon mukaan.",
@@ -378,7 +379,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "tunturit-korkeus",
     julkaistu: true,
-    otsikko: "tunturit korkeuden mukaan",
+    otsikko: "Tunturit korkeimmasta matalimpaan",
     seoTitle: "Järjestä: Suomen tunturit korkeuden mukaan",
     kuvaus: "Järjestä kahdeksan Suomen tunturia korkeuden mukaan korkeimmasta matalimpaan.",
     rajaus: "Suomen tunnetuimmat tunturit, korkein huippu metreinä merenpinnasta (Wikidata).",
@@ -408,7 +409,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "vuoret-korkeus",
     julkaistu: true,
-    otsikko: "maailman vuoret korkeuden mukaan",
+    otsikko: "Maailman vuoret korkeimmasta matalimpaan",
     seoTitle: "Järjestä: maailman vuoret korkeuden mukaan",
     kuvaus: "Järjestä kahdeksan maailman tunnettua vuorta korkeuden mukaan korkeimmasta matalimpaan.",
     rajaus: "Tunnettuja vuoria eri mantereilta, korkeus metreinä merenpinnasta (Wikidata).",
@@ -435,7 +436,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "jarvet-pinta-ala",
     julkaistu: true,
-    otsikko: "Suomen järvet pinta-alan mukaan",
+    otsikko: "Suomen järvet suurimmasta pienimpään",
     seoTitle: "Järjestä: Suomen järvet pinta-alan mukaan",
     kuvaus: "Järjestä kahdeksan Suomen järveä pinta-alan mukaan suurimmasta pienimpään.",
     rajaus: "Suomen tunnettuja järviä, pinta-ala neliökilometreinä (km²).",
@@ -465,7 +466,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "kaupungit-asukasluku",
     julkaistu: true,
-    otsikko: "kaupungit asukasluvun mukaan",
+    otsikko: "Kaupungit asukasluvultaan suurimmasta pienimpään",
     seoTitle: "Järjestä: Suomen kaupungit asukasluvun mukaan",
     kuvaus: "Järjestä kahdeksan Suomen kaupunkia asukasluvun mukaan suurimmasta pienimpään.",
     rajaus: "Suomen kaupungit, asukasluku Tilastokeskuksen mukaan 31.12.2025.",
@@ -495,7 +496,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "maakunnat-pinta-ala",
     julkaistu: true,
-    otsikko: "maakunnat pinta-alan mukaan",
+    otsikko: "Maakunnat pinta-alaltaan suurimmasta pienimpään",
     seoTitle: "Järjestä: Suomen maakunnat pinta-alan mukaan",
     kuvaus: "Järjestä kahdeksan Suomen maakuntaa maa-alan mukaan suurimmasta pienimpään.",
     rajaus: "Suomen 19 maakuntaa, maa-ala neliökilometreinä Maanmittauslaitoksen mukaan.",
@@ -523,7 +524,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "kansallispuistot-pinta-ala",
     julkaistu: true,
-    otsikko: "kansallispuistot pinta-alan mukaan",
+    otsikko: "Kansallispuistot suurimmasta pienimpään",
     seoTitle: "Laita järjestykseen: Suomen kansallispuistot pinta-alan mukaan",
     kuvaus: "Järjestä kahdeksan Suomen kansallispuistoa pinta-alan mukaan suurimmasta pienimpään.",
     rajaus: "Kaikki Suomen 41 kansallispuistoa, pinta-ala neliökilometreinä (km²).",
@@ -551,7 +552,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "leijonat-maaottelut",
     julkaistu: false,
-    otsikko: "Leijonien maaotteluennätykset",
+    otsikko: "Leijonat: eniten maaotteluita ensin",
     seoTitle: "Laita järjestykseen: eniten maaotteluita pelanneet Leijonat",
     kuvaus: "Järjestä kymmenen Leijonien pelaajaa maaotteluiden määrän mukaan – eniten pelannut ylimmäksi.",
     rajaus: "Leijonien kaikkien aikojen pistepörssin kärki, 1960 tai myöhemmin syntyneet pelaajat.",
@@ -576,7 +577,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "tappara-pisteet",
     julkaistu: false,
-    otsikko: "Tapparan pistepörssi",
+    otsikko: "Tapparan pelaajat: eniten pisteitä ensin",
     seoTitle: "Laita järjestykseen: Tapparan kaikkien aikojen pistepörssi",
     kuvaus: "Järjestä kymmenen Tapparan pelaajaa SM-liigapisteiden mukaan – eniten pisteitä kerännyt ylimmäksi.",
     rajaus: "SM-liigan runkosarja 1975–, pisteet Tapparan paidassa. 1960 tai myöhemmin syntyneet pelaajat.",
@@ -603,7 +604,7 @@ export const PAKAT: Pakka[] = [
     slug: "euroviisut-suomen-edustajat",
     julkaistu: EUROVIISUT_JULKAISTU,
     esikatselu: true,
-    otsikko: "Suomen euroviisuedustajat",
+    otsikko: "Suomen euroviisuedustajat ensimmäisestä viimeisimpään",
     seoTitle: "Laita järjestykseen: Suomen euroviisuedustajat aikajärjestyksessä",
     kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen sen mukaan, minä vuonna ne edustivat Suomea.",
     rajaus: "Suomen edustajat Euroviisuissa 1961–2026. Vuoden 2020 kilpailu peruttiin.",
@@ -631,7 +632,7 @@ export const PAKAT: Pakka[] = [
     slug: "euroviisut-suomen-sijoitukset",
     julkaistu: EUROVIISUT_JULKAISTU,
     esikatselu: true,
-    otsikko: "Suomen sijoitukset Euroviisujen finaalissa",
+    otsikko: "Suomen euroviisut: paras sijoitus ensin",
     seoTitle: "Laita järjestykseen: Suomen parhaat sijoitukset Euroviisuissa",
     kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen finaalisijoituksen mukaan, paras ylimmäksi.",
     rajaus: "Suomen finaaliin päässeet kappaleet 1961–2026. Semifinaaliin jääneet eivät ole mukana.",
@@ -659,7 +660,7 @@ export const PAKAT: Pakka[] = [
     slug: "euroviisut-voittajat",
     julkaistu: EUROVIISUT_JULKAISTU,
     esikatselu: true,
-    otsikko: "Euroviisujen voittajat",
+    otsikko: "Euroviisujen voittajakappaleet vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: Euroviisujen voittajat aikajärjestyksessä",
     kuvaus: "Laita kahdeksan euroviisuvoittajaa järjestykseen voittovuoden mukaan, vanhin ylimmäksi.",
     rajaus: "Euroviisujen tunnetuimmat voittajakappaleet 1964–2026.",
@@ -689,7 +690,7 @@ export const PAKAT: Pakka[] = [
     slug: "nostalgia-tv-sarjat",
     julkaistu: NOSTALGIA_JULKAISTU,
     esikatselu: true,
-    otsikko: "Kotimaiset tv-sarjat",
+    otsikko: "Kotimaiset tv-sarjat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: kotimaiset tv-sarjat aloitusvuoden mukaan",
     kuvaus: "Laita kahdeksan kotimaista tv-sarjaa järjestykseen sen mukaan, minä vuonna ne alkoivat.",
     rajaus: "Kotimaiset tv-sarjat ja -ohjelmat, jotka alkoivat 1960–2005.",
@@ -718,7 +719,7 @@ export const PAKAT: Pakka[] = [
     slug: "nostalgia-80-ja-90-luvun-suomi",
     julkaistu: NOSTALGIA_JULKAISTU,
     esikatselu: true,
-    otsikko: "80- ja 90-luvun Suomi",
+    otsikko: "80- ja 90-luvun tapahtumat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: 80- ja 90-luvun Suomen tapahtumat aikajärjestyksessä",
     kuvaus: "Laita kahdeksan 1980- ja 1990-luvun Suomen tapahtumaa järjestykseen sen mukaan, minä vuonna ne tapahtuivat.",
     rajaus: "Suomen tunnetuimmat tapahtumat 1980–1999 Aikamatkan vuosikorteista.",
@@ -747,7 +748,7 @@ export const PAKAT: Pakka[] = [
     slug: "nostalgia-suomen-euroviisut",
     julkaistu: NOSTALGIA_JULKAISTU,
     esikatselu: true,
-    otsikko: "Suomen euroviisut 1961–2005",
+    otsikko: "Suomen euroviisut 1961–2005 vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: Suomen euroviisuedustajat 1961–2005",
     kuvaus: "Laita kahdeksan Suomen euroviisukappaletta järjestykseen sen mukaan, minä vuonna ne edustivat Suomea.",
     rajaus: "Suomen edustajat Euroviisuissa 1961–2005, ennen Lordin voittoa.",
@@ -778,7 +779,7 @@ export const PAKAT: Pakka[] = [
     julkaistu: JOULUPELIT_JULKAISTU,
     esikatselu: true,
     kausi: JOULUKAUSI,
-    otsikko: "Joululaulut",
+    otsikko: "Joululaulut vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: joululaulut vanhimmasta uusimpaan",
     kuvaus: "Laita kahdeksan joululaulua järjestykseen julkaisuvuoden mukaan, vanhin ylimmäksi.",
     rajaus: "Suomalaisia ja kansainvälisiä joululauluja.",
@@ -807,7 +808,7 @@ export const PAKAT: Pakka[] = [
     julkaistu: JOULUPELIT_JULKAISTU,
     esikatselu: true,
     kausi: JOULUKAUSI,
-    otsikko: "Jouluelokuvat",
+    otsikko: "Jouluelokuvat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: jouluelokuvat vanhimmasta uusimpaan",
     kuvaus: "Laita kahdeksan jouluelokuvaa järjestykseen ensi-iltavuoden mukaan, vanhin ylimmäksi.",
     rajaus: "Tunnettuja jouluelokuvia 1940-luvulta nykypäivään.",
@@ -863,7 +864,7 @@ export const PAKAT: Pakka[] = [
     julkaistu: JOULUPELIT_JULKAISTU,
     esikatselu: true,
     kausi: JOULUKAUSI,
-    otsikko: "Joulun ja uudenvuoden perinteet",
+    otsikko: "Joulun ja uudenvuoden perinteet vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: joulun ja uudenvuoden perinteet",
     kuvaus: "Laita kuusi joulun ja uudenvuoden perinnettä järjestykseen sen mukaan, mikä alkoi ensin.",
     rajaus: "Joulun ja uudenvuoden perinteitä Suomesta ja maailmalta.",
@@ -891,7 +892,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "tv-sarjat-alkamisvuosi",
     julkaistu: true,
-    otsikko: "TV-sarjat alkamisvuoden mukaan",
+    otsikko: "Tv-sarjat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: tv-sarjojen alkamisvuodet",
     kuvaus: "Laita kahdeksan tv-sarjaa järjestykseen sen mukaan, minä vuonna ne alkoivat.",
     rajaus: "Tunnettuja kotimaisia ja ulkomaisia tv-sarjoja ja -ohjelmia.",
@@ -945,7 +946,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "elokuvat-ilmestymisvuosi",
     julkaistu: true,
-    otsikko: "Elokuvat ilmestymisjärjestykseen",
+    otsikko: "Elokuvat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: elokuvien vuodet",
     kuvaus: "Laita kahdeksan elokuvaa järjestykseen ilmestymisvuoden mukaan, vanhin ylimmäksi.",
     rajaus: "Tunnettuja kotimaisia ja ulkomaisia elokuvia 1930-luvulta nykypäivään.",
@@ -1030,7 +1031,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "keksinnot",
     julkaistu: true,
-    otsikko: "Keksinnöt aikajärjestykseen",
+    otsikko: "Keksinnöt vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: keksintöjen vuodet",
     kuvaus: "Laita kahdeksan keksintöä järjestykseen sen mukaan, minä vuonna ne syntyivät.",
     rajaus: "Tunnettuja keksintöjä ja löytöjä 1700-luvulta 1980-luvulle.",
@@ -1056,7 +1057,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "yritykset-perustamisvuosi",
     julkaistu: true,
-    otsikko: "Yhtiöt perustamisvuoden mukaan",
+    otsikko: "Yhtiöt vanhimmasta nuorimpaan",
     seoTitle: "Laita järjestykseen: yhtiöiden vuodet",
     kuvaus: "Laita kahdeksan yhtiötä järjestykseen perustamisvuoden mukaan, vanhin ylimmäksi.",
     rajaus: "Tunnettuja suomalaisia ja kansainvälisiä yhtiöitä.",
@@ -1077,13 +1078,13 @@ export const PAKAT: Pakka[] = [
     pelilause: "Yhtiöt perustamisvuoden mukaan, vanhin ensin.",
     koukku: { kysymys: "Kumpi on perustettu ensin?", vaihtoehdot: ["Fazer", "Nokia"] },
     ylin: "Vanhin",
-    alin: "Uusin",
+    alin: "Nuorin",
     ryhma: "tiede",
   },
   {
     slug: "tieteen-kaannekohdat",
     julkaistu: true,
-    otsikko: "Tieteen ja teknologian käännekohdat",
+    otsikko: "Tieteen ja teknologian käännekohdat vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: tieteen käännekohdat",
     kuvaus: "Laita kahdeksan tieteen ja teknologian käännekohtaa järjestykseen sen mukaan, minä vuonna ne tapahtuivat.",
     rajaus: "Löytöjä, avaruuslentoja ja teknologian ensimmäisiä hetkiä 1900-luvun alusta nykypäivään.",
@@ -1137,7 +1138,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "f1-voitot",
     julkaistu: true,
-    otsikko: "Formula 1 -voitot",
+    otsikko: "F1-kuljettajat: eniten voittoja ensin",
     seoTitle: "Laita järjestykseen: Formula 1 -voitot",
     kuvaus: "Laita kahdeksan Formula 1 -kuljettajaa järjestykseen osakilpailuvoittojen mukaan, eniten voittoja ylimmäksi.",
     rajaus: "Uransa lopettaneita Formula 1 -kuljettajia. Osakilpailuvoitot, ei mestaruuksia.",
@@ -1165,7 +1166,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "urheiluhetket",
     julkaistu: true,
-    otsikko: "Urheiluhetket aikajärjestykseen",
+    otsikko: "Urheiluhetket vanhimmasta uusimpaan",
     seoTitle: "Laita järjestykseen: urheiluhetket",
     kuvaus: "Laita kahdeksan urheiluhetkeä järjestykseen sen mukaan, minä vuonna ne tapahtuivat.",
     rajaus: "Suomen ja maailman tunnetuimpia urheiluhetkiä 1920-luvulta nykypäivään.",
@@ -1192,7 +1193,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "koripallomestaruudet",
     julkaistu: true,
-    otsikko: "Suomen mestaruudet: koripallo",
+    otsikko: "Koripalloseurat: eniten mestaruuksia ensin",
     seoTitle: "Laita järjestykseen: koripallon mestarit",
     kuvaus: "Laita kuusi seuraa järjestykseen miesten koripallon Suomen mestaruuksien mukaan, eniten mestaruuksia ylimmäksi.",
     rajaus: "Miesten koripallon Suomen mestaruudet seuroittain.",
@@ -1219,7 +1220,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "pesapallomestaruudet",
     julkaistu: true,
-    otsikko: "Suomen mestaruudet: pesäpallo",
+    otsikko: "Pesäpalloseurat: eniten mestaruuksia ensin",
     seoTitle: "Laita järjestykseen: pesäpallon mestarit",
     kuvaus: "Laita kuusi seuraa järjestykseen miesten pesäpallon Suomen mestaruuksien mukaan, eniten mestaruuksia ylimmäksi.",
     rajaus: "Miesten pesäpallon Suomen mestaruudet seuroittain.",
