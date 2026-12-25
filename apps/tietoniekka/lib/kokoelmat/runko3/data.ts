@@ -1,7 +1,7 @@
 // KOKOELMARUNKO 3 — palvelimen data. Visat ja osiot tulevat nykyisestä rungosta (haeRunkoData), pelikorttien esimerkit
 // samoista päivän haasteista kuin visasivulla. Päivittäin vaihtuva sisältö on Next.js:n välimuistissa päivän avaimella,
 // joten sivu ei hae mitään selaimessa kortti kerrallaan. Epäonnistunutta hakua ei tallenneta (heitetään virhe).
-import { unstable_cache } from "next/cache";
+import { kerranPaivassa as paivassa } from "@/lib/paivavalimuisti";
 import { helsinginPaiva } from "@/lib/aika";
 import { aikamatkaNakyvissa, vuosikymmenPolku, vuosiPolku, VUOSIKYMMENET, type Vuosikymmen } from "@/lib/aikamatka";
 import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
@@ -99,20 +99,8 @@ const VKP = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
 const AJANKOHTAISTA_MAX = 4;
 /** Synttärit ja juhlapäivät: tänään ja kuusi seuraavaa päivää. */
 const IKKUNA = 7;
-const VUOROKAUSI = 86_400;
 
-/** Sama kysely kerran päivässä; virheestä tai tyhjästä palautuu null, eikä sitä jätetä välimuistiin. */
-async function kerranPaivassa<T>(avain: string[], hae: () => Promise<T | null | undefined>): Promise<T | null> {
-  try {
-    return await unstable_cache(async () => {
-      const t = await hae();
-      if (t == null) throw new Error(`runko3: tyhjä ${avain.join(":")}`);
-      return t;
-    }, ["runko3-v4", ...avain], { revalidate: VUOROKAUSI })();
-  } catch {
-    return null;
-  }
-}
+const kerranPaivassa = <T,>(avain: string[], hae: () => Promise<T | null | undefined>) => paivassa(["runko3-v4", ...avain], hae);
 
 const osionVisat = (o: RunkoOsio): RunkoVisa[] => [...(o.b ? [o.b] : []), ...o.kortit];
 

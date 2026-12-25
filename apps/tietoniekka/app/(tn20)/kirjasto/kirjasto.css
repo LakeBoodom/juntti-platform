@@ -16,6 +16,8 @@
   [data-ryhma="vaaka"] > .kirjasto-kortit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :is([data-ryhma="pelirivi"], [data-ryhma="mainos"]) > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   [data-ryhma="tiivis"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 420px); }
+  [data-ryhma="etusivu-alypeli"] > .kirjasto-kortit { grid-template-columns: minmax(0, 700px); }
+  [data-ryhma="kokeile"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 350px); }
   [data-ryhma="megavisa-puhelin"] > .kirjasto-kortit { grid-template-columns: 335px; }
   [data-ryhma="kapea"] > .kirjasto-kortit { grid-template-columns: 358px; }
 }

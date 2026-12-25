@@ -12,8 +12,7 @@ hyväksyi sen erikseen.
 
 Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` (ei linkkejä, noindex). Koot, sallitut leveydet ja paikat:
 `lib/promokirjasto.json`. Nimi on "<peli>, <koko>", esim. "Tupla tai kuitti, leveä". Kirjasto yhdeksi tiedostoksi:
-`node scripts/kirjasto-tiedostoksi.cjs <osoite> promokirjasto.html`. Visasivun Kokeile jotain muuta -kortit ja etusivun
-Kerrostalokyttääjä-kortti lisätään kirjastoon, kun visasivun uudistus on mainissa.
+`node scripts/kirjasto-tiedostoksi.cjs <osoite> promokirjasto.html`.
 
 | Koko kirjastossa | Komponentti | Missä | Hyväksytty |
 |---|---|---|---|
@@ -24,6 +23,8 @@ Kerrostalokyttääjä-kortti lisätään kirjastoon, kun visasivun uudistus on m
 | megavisan kortti puhelimessa | `runko3/Megakortti.tsx`: matala rivi, kuva vasemmalla, enintään noin 120 px | kokoelmien pelien alla puhelimessa | 25.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | pelit puhelimessa, promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
+| etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | odottaa, 25.12.2026 |
+| Kokeile jotain muuta | `visa3/JaettuLohko.tsx` → `TietopeliKortti` (Mikä maa?, Kumpi?, Järjestä) ja `KerrostaloKokeile` | visasivu | odottaa, 25.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
 
 ## Promot puhelimessa (kirjaston "mainos 300 × 250")
@@ -66,7 +67,8 @@ vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
-| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` | koko leveys | 22.12.2026 |
+| Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | odottaa, 25.12.2026 |
+| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
@@ -79,6 +81,20 @@ vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 | Päivän karttapeli | `karttapelit/KarttapelitHub.tsx`, `.kp-nosto` | nosto | 17.12.2026 |
 
 Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla karttapelit ovat etusivun pelikortteja.
+
+## Visasivu (`/visa/…`, aikuisten visat)
+
+Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lopullinen hyväksyntä esikatselusta.
+
+| Osa | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku | odottaa, 25.12.2026 |
+| Tuloksen yläosa (tulos, rivi oikein ja väärin, jako, seuraava visa) | `Tulos.tsx` | visan tulos | odottaa, 25.12.2026 |
+| Samasta aiheesta | `JaettuLohko.tsx`, visakortti `.kr3-visa` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tänään Tietoniekassa | `JaettuLohko.tsx` → `Tanaan` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Kokeile jotain muuta: Mikä maa?, Kumpi?, Järjestä | `JaettuLohko.tsx`, kuva `KokeileTaide.tsx` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Kokeile jotain muuta: Kerrostalokyttääjä | `KerrostaloLauta.tsx` → `KerrostaloTaide` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tietokoneen oikea palsta | `visa3.css` → `.v3-palstat` | visasivu, vaakasuuntainen ruutu ≥ 768 px | odottaa, 25.12.2026 |
 
 ## Toistuvat osat
 
@@ -117,4 +133,5 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 
 ## Odottaa Heikin hyväksyntää
 
-Ei mitään.
+Visasivun osat ja etusivun Kerrostalokyttääjä-kortti (25.12.2026). Päivämäärä vaihdetaan hyväksynnän päivään, kun Heikki on katsonut
+esikatselun.

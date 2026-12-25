@@ -8,9 +8,12 @@ kun skripti on ajettu.
 
 Käyttö (apps/tietoniekka-kansiosta, sivusto käynnissä: npx next start -p 3100):
   python3 scripts/pienet-kuvat.py http://localhost:3100
+Visasivun kuvakaista (640) ja Samasta aiheesta -kortit (360): visojen hero_image-kuvat luetaan kannasta, kun ympäristössä on
+NEXT_PUBLIC_SUPABASE_URL ja NEXT_PUBLIC_SUPABASE_ANON_KEY. Ilman niitä entiset kopiot säilyvät listassa.
 """
 import html
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -36,6 +39,15 @@ def sivun_kuvat(osoite: str, slug: str) -> set[str]:
     with urllib.request.urlopen(f"{osoite}/kokoelma/{slug}", timeout=60) as r:
         sivu = r.read().decode()
     return {html.unescape(s) for s in re.findall(r'<img[^>]*?src="(/[^"]+)"', sivu)}
+
+
+def visojen_kuvat() -> set[str]:
+    osoite, avain = os.environ.get("NEXT_PUBLIC_SUPABASE_URL"), os.environ.get("NEXT_PUBLIC_SUPABASE_ANON_KEY")
+    if not osoite or not avain:
+        return set()
+    haku = f"{osoite}/rest/v1/quizzes?select=hero_image&status=eq.published&hero_image=like./*&limit=1000"
+    with urllib.request.urlopen(urllib.request.Request(haku, headers={"apikey": avain}), timeout=60) as r:
+        return {x["hero_image"] for x in json.load(r)}
 
 
 def tee(tyo: tuple[str, int]) -> tuple[int, str] | None:
@@ -66,6 +78,10 @@ def main() -> None:
     vanhat = json.loads(LISTA.read_text()) if LISTA.exists() else {}
     kortit |= set(vanhat.get(str(KORTTI), []))
     isot = {"/" + str(p.relative_to(PUBLIC)) for malli in ISOT for p in PUBLIC.glob(malli)}
+    visat = visojen_kuvat()
+    isot |= visat | set(vanhat.get(str(ISO), []))
+    # Visasivun aihetiilet (lib/kokoelmat/rekisteri.ts).
+    kortit |= {"/" + str(p.relative_to(PUBLIC)) for p in PUBLIC.glob("20/etusivu/aihe-*.webp")}
     kortit = (kortit | isot) - LOGOT - {f for f in isot if f.startswith("/juontajat")}
     with ThreadPoolExecutor(4) as t:
         valmiit = [x for x in t.map(tee, [(k, KORTTI) for k in kortit] + [(k, ISO) for k in isot] + [(k, LOGO) for k in LOGOT]) if x]

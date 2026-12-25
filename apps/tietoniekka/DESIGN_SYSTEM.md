@@ -37,7 +37,8 @@ Komponentit: `components/tn20/tulos/TulosNakyma12.tsx` (tulos, vastaukset, toimi
 toimituksellinen ohjaus `lib/seuraavaksi/toimitus.ts`, mittaus `lib/seuraavaksi/siirto.ts`. Mittarit ja jatkokehitys:
 `docs/SUOSITUKSET_1_2.md`. Tarkistus: `scripts/suositukset-tarkistus.ts`.
 
-- **Käyttö:** kaikki tavalliset tietovisat (`/visa/…`). Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa (lasten visojen jako silti `JakoIkkuna`, ks. Jakoikkuna).
+- **Käyttö:** 25.12.2026 alkaen tavallisten tietovisojen tulos on Visasivu 3 (alla); suosittelu, pääsuositus ja mittaus ovat ennallaan.
+  Tämä näkymä jää visoihin, jotka eivät käytä Visasivu 3:a. Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa (lasten visojen jako silti `JakoIkkuna`, ks. Jakoikkuna).
   Muut pelimuodot pitävät oman tulosnäkymänsä (`PeliTulos` ym.); niiden sovitus on erillinen toimeksianto.
 - **Järjestys:** tulos (x/y) → "Tarkista vastaukset" (kiinni) → toiminnot (Pelaa uudelleen, Jaa visa, oma linkki:
   henkilö, laji, kaupunki tai kokoelma) → pääsuositus → Pelaa seuraavaksi (Lisää aiheesta, Toimituksen valinta, Suosittu nyt).
@@ -376,28 +377,33 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).
 
-## Visasivu 2.0 (tuotannossa 22.12.2026: Musiikki, TV, jouluvisat, rallin MM-sarja; 114 visaa)
+## Visasivu 3 (Heikki 25.12.2026, CD-mallit tietoniekka-visasivu-uudistus ja tietoniekka-kokeile-kortti)
 
-Tavoite: Googlesta yhteen visaan tullut näkee heti, mitä kaikkea Tietoniekassa on.
+Periaate: kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Koskee kaikkia aikuisten visoja (`/visa/…`, `/peli?visa=`);
+lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `components/tn20/visa3/`, tiedot `lib/visa3/`.
 
-- **Aloitus** (`components/tn20/visa2/HetiAloitus.tsx`): kuva, otsikko ja 1. kysymys vaihtoehtoineen. Vastaus aloittaa pelin, ei
-  erillistä "Aloita visa" -nappia. Neljä vaihtoehtoa mahtuu ruudulle 375 × 667 ja 844 × 390.
-- **Alaosa** (`VisaAla.tsx`, palvelimella): sama aloituksen ja tulosnäkymän suositusten alla, ei pelin aikana. Järjestys: saman aiheen
-  visa + Kumpi? + linkkikortti → Päivän visa → kuvapeli + toinen pelimuoto + Älypeli → toisen kokoelman kysymys → kokoelmat.
-- Kortit ovat Luonto 2.0:n pelikortteja; värit `.ln-sivu.vs2`-muuttujista (lämmin tumma, ei vihreää).
-- Työpöydällä lyhyemmän palstan linkkikortin kuva täyttää ylijäävän korkeuden (`.vs2-pino`), ei tyhjiä aukkoja.
-- Visakortti vaihtuu seuraavaan ehdokkaaseen, jos visa on jo pelattu tai tulosnäkymä ehdottaa sitä.
-- Muutos 16.12. linjaukseen "ei nostoja tuloksen alla" koskee vain Visasivu 2.0:n visoja.
-- **Sisältö valitaan automaattisesti** (`lib/visa2/koostaja.ts`): saman osion visat suosion mukaan (`SUOSIO_RAJA`), muut paikat vaihtuvat päivittäin
-  tai viikoittain sivukohtaisesti. Käsin tehty asetus (`lib/visa2/pilotti.ts`) voittaa. Uusi kokoelma = avain `AIHEET`-tauluun.
-- **Joulukausi:** joulun pelit ja uudenvuoden visa nostona; 27.12. uusivuosi ja 2.1. loppiainen ensimmäisenä; kauden jälkeen tavallinen visasivu.
-- **Kuvat:** sumennetun jatkeen sijaan kokoelmakortin rajaus; kasvojen kohta `KUVAN_Y`. Aloituskuva ei saa paljastaa 1. kysymyksen vastausta (Lucia).
+- **Ennen peliä** (`Alku.tsx`): kapea kuvakaista, aihe, otsikko ja 1. kysymys vaihtoehtoineen. Vastaus aloittaa pelin, ei Aloita-nappia.
+  Kolme muotoa: kaista, henkilö (pyöreä kuva) ja kuvaton (aiheen väri). Kysymys ja neljä vaihtoehtoa mahtuvat 375 × 667 -näytölle.
+  Aikainen napautus ennen sivun valmistumista toimii linkkinä (`?aloita=1&k=…`).
+- **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
+- **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, jako → seuraavan visan 1. kysymys → jaettu lohko.
+  Pelaa uudelleen on Katso vastaukset -näkymässä.
+- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Tänään Tietoniekassa → Kokeile jotain muuta →
+  Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Tänään on oikeassa palstassa.
+  - *Samasta aiheesta* (`lib/visa3/samasta.ts`): vain vahva yhteys (sama seura, henkilö, kaupunki, juhla tai alakokoelma → laji tai
+    henkilöryhmä → kokoelma). Ei ehdokkaita = ei osiota.
+  - *Tänään* ja *Kokeile*: `/api/visasivu/paiva` haetaan selaimessa kerran, kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
+    välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset luetaan selaimen muistista.
+  - *Kokeile*: yksi tietopeli (Mikä maa?, Kumpi? tai Järjestä, ei samaa pelimuotoa kahdesti sivulla) ja Kerrostalokyttääjä.
+- **Kerrostalokyttääjän lauta** (`KerrostaloLauta.tsx`) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
+  (talot laudalla), tehty. Moottorin asetuksia ei muuteta kortin takia: muutos vaihtaisi päivän tehtävän. Sama lauta etusivun
+  Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, 358 × 204).
+- **Pelipalkki:** tunnus keskellä visasivulla.
+- **Mittaus:** pelin lähde `visasivu3:<paikka>:alku` tai `:tulos`.
+- **Paino:** puhelimessa enintään noin 1 Mt. Kaistan ja korttien kuvista pienet kopiot (`scripts/pienet-kuvat.py`), ajettava uusien kuvien jälkeen.
 - **Kuva ja 1. kysymys kuuluvat yhteen (Heikki 22.12.2026).** Ne näkyvät vierekkäin, joten kuvassa ei saa olla eri rakennus, eläin tai henkilö
-  kuin se, josta kysytään (Uspenskin katedraalin kuva + Temppeliaukion kysymys = virhe). Tarkista ennen kuin visa saa Visasivu 2.0:n tai pääsee
-  sen kortteihin (`lahi`, `YLLATYKSET`). Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.
-- **Kaupunkivisat:** linkkikorttina kaupungin oma Kuntaliitos-reitti (`lib/kuntaliitos/kaupunkireitit.ts`).
-- **Laajennus (22.12.2026):** 30 päivän pelatuimmista 19 aikuisten visaa taulussa `YKSITTAISET` (koostaja.ts). Samojen kokoelmien muut visat
-  pitävät tavallisen sivun vertailuryhmänä. Henkilövisoissa aloitus on henkilösivulla, joten uusi alaosa näkyy vain tulosnäkymässä.
+  kuin se, josta kysytään, eikä kuva saa paljastaa vastausta. Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.
+- **Visasivu 2.0:n alaosa** (`visa2/VisaAla.tsx`, `lib/visa2/koostaja.ts`) on käytössä enää Sääniekassa ja Kelikamerassa.
 - **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;
   ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
   Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).

@@ -20,6 +20,7 @@ import ReittiNosto from "./ReittiNosto";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { Kuva, KUVA_SIZES, lw, pisin } from "./osat";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
+import KerrostaloKortti from "./KerrostaloKortti";
 import KerrostaloBanneri from "@/components/tn20/alypelit/kerrostalo/KerrostaloBanneri";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
@@ -75,17 +76,21 @@ function PaivanPelit({ d }: { d: D }) {
           {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="tiivis" paivanPeli /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
-      {/* Siirtymävaiheen kapea Synttärit-rivi (Heikki 14.12.2026), samalla rivimallilla kuin juhlan lasten visa. */}
-      {sankari && saa && (
-        <a className="tn-es-ljn tn-es-synr" href={`${sankari.playHref}&aloita=1`} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
-          <span className="tn-es-ljn-kuva"><Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-ljn-img" sizes="96px" /></span>
-          <span className="tn-es-ljn-teksti">
-            <span className="tn-es-ljn-kicker">{sankari.tapaus === "muisto" ? "Muistopäivä" : sankari.tapaus === "pyorea" ? "Pyöreät synttärit" : "Synttärit tänään"}</span>
-            <span className="tn-es-ljn-h">{sankari.nimi}, {sankari.tapaus === "muisto" ? `${sankari.ika} vuotta syntymästä` : `${sankari.ika} vuotta`}</span>
-          </span>
-          <span className="tn-es-ljn-nuoli" aria-hidden="true">→</span>
-        </a>
-      )}
+      <div className="tn-es-pp-ala">
+        {/* Päivän älypeli (Heikki 25.12.2026). */}
+        {kerrostaloNakyvissa(d.today.iso) && <KerrostaloKortti iso={d.today.iso} />}
+        {/* Siirtymävaiheen kapea Synttärit-rivi (Heikki 14.12.2026), samalla rivimallilla kuin juhlan lasten visa. */}
+        {sankari && saa && (
+          <a className="tn-es-ljn tn-es-synr" href={`${sankari.playHref}&aloita=1`} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
+            <span className="tn-es-ljn-kuva"><Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-ljn-img" sizes="96px" /></span>
+            <span className="tn-es-ljn-teksti">
+              <span className="tn-es-ljn-kicker">{sankari.tapaus === "muisto" ? "Muistopäivä" : sankari.tapaus === "pyorea" ? "Pyöreät synttärit" : "Synttärit tänään"}</span>
+              <span className="tn-es-ljn-h">{sankari.nimi}, {sankari.tapaus === "muisto" ? `${sankari.ika} vuotta syntymästä` : `${sankari.ika} vuotta`}</span>
+            </span>
+            <span className="tn-es-ljn-nuoli" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
     </section>
   );
 }

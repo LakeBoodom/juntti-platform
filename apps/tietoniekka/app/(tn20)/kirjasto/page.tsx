@@ -2,15 +2,18 @@
 // paikoilla. Kortit ovat samat komponentit kuin tuotannossa, joten kirjasto ei voi erota sivuista. Sisäinen sivu: ei linkkejä,
 // noindex, ei sivukartassa. Leveydet ja paikat: lib/promokirjasto.json (sama tiedosto on scripts/kokoelma-tietokone.cjs:n
 // raja-arvona). Tallennus yhdeksi tiedostoksi: scripts/kirjasto-tiedostoksi.cjs.
-// Uusi koko tulee ensin tänne ja Heikin hyväksyttäväksi. Visasivun Kokeile jotain muuta -kortit lisätään, kun ne ovat mainissa.
+// Uusi koko tulee ensin tänne ja Heikin hyväksyttäväksi.
 import "../tahdet.css";
 import "@/components/tn20/runko3/runko3.css";
 import "@/components/tn20/runko3/runko3-tietokone.css";
+import "@/components/tn20/visa3/visa3.css";
+import "@/app/(tn20)/etusivu-v5.css";
 import "@/app/(tn20)/peli/alypelit/alypelit.css";
 import "./kirjasto.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import KelikameraNosto from "@/components/tn20/etusivu5/KelikameraNosto";
+import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { LeveaPromo, Vaakakortti } from "@/components/tn20/runko3/Kaista";
 import { Promokortti } from "@/components/tn20/runko3/Mainospaikka";
@@ -19,6 +22,7 @@ import { AlyPohja, HaastePohja, KumpiPohja, KuvaPohja, TuplaPohja } from "@/comp
 import TuplaPromo from "@/components/tn20/runko3/TuplaPromo";
 import { KukaOlenPohja, TeemaPohja } from "@/components/tn20/tahdet/OmatPelit";
 import TahdetKehys from "@/components/tn20/tahdet/TahdetKehys";
+import { KerrostaloKokeile, TietopeliKortti } from "@/components/tn20/visa3/JaettuLohko";
 import { helsinginPaiva } from "@/lib/aika";
 import { vapaaTehtava } from "@/lib/alypelit/paiva";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
@@ -29,6 +33,7 @@ import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
 import { jarjestaHaaste } from "@/lib/visa2/data";
+import { haePaiva3 } from "@/lib/visa3/paiva";
 
 export const revalidate = 86400;
 export const metadata: Metadata = { title: "Promokirjasto", robots: { index: false, follow: false } };
@@ -55,10 +60,10 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
-  const [saaniekka, kelikamera, kumpi, jarjestettava, mega, rivi, tahdet] = await Promise.all([
+  const [saaniekka, kelikamera, kumpi, jarjestettava, mega, rivi, tahdet, visasivu] = await Promise.all([
     saaniekkaNosto().catch(() => null), kelikameraNosto(iso, false, true).catch(() => null),
     haeKaistapari({ kaistapari: { kumpi: "maailma" } }, iso), jarjestaHaaste("tunturit-korkeus", "Laita tunturit järjestykseen", iso).catch(() => null), haeMegavisa("suomen-kaupungit-mega", iso),
-    vapaaTehtava("rakenna-rivi", { aihe: "muistojen-suomi", siemen: iso, iso }).catch(() => null), haeTahdet(),
+    vapaaTehtava("rakenna-rivi", { aihe: "muistojen-suomi", siemen: iso, iso }).catch(() => null), haeTahdet(), haePaiva3(iso).catch(() => null),
   ]);
   const elavat = { saaniekka, kelikamera };
   const promot = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "kelikamera", "mika-maa", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
@@ -90,6 +95,11 @@ export default async function Kirjasto() {
       <Ryhma koko="tiivis">
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}
+      </Ryhma>
+      <Ryhma koko="etusivu-alypeli"><Kortti peli="Kerrostalokyttääjä" koko="etusivu-alypeli"><div className="tn-es"><KerrostaloKortti iso={iso} heti /></div></Kortti></Ryhma>
+      <Ryhma koko="kokeile">
+        {visasivu?.tietopelit.map((p) => <Kortti key={p.laji} peli={p.nimi} koko="kokeile"><TietopeliKortti p={p} entry={LAHDE} /></Kortti>)}
+        <Kortti peli="Kerrostalokyttääjä" koko="kokeile"><KerrostaloKokeile iso={iso} entry={LAHDE} /></Kortti>
       </Ryhma>
       {tupla && <Ryhma koko="kapea"><Kortti peli={tupla.nimi} koko="kapea"><TuplaPromo aihe={tupla.lause} href={tupla.href} muoto="kapea" /></Kortti></Ryhma>}
       <Ryhma koko="mainos">{promot.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="mainos"><div className="kirjasto-mainos"><Promokortti promo={p} elavat={elavat} entry={LAHDE} /></div></Kortti>)}</Ryhma>
