@@ -48,6 +48,7 @@ vain kokoelmissa, joissa se avaa presidentit. Koskee kaikkia kokoelmia.
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
+| Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | odottaa, 25.12.2026 |
 | Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
