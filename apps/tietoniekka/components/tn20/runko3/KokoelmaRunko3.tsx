@@ -12,7 +12,7 @@ import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import { pelienMaara, type Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import Aikajana from "./Aikajana";
-import Henkilohaku from "./Henkilohaku";
+import Haku from "./Haku";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
 import { Haastepalkki, PelattuTila } from "./Pelattu";
@@ -62,7 +62,7 @@ export default function KokoelmaRunko3({ d, omatPelit }: { d: Runko3Data; /** Si
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
         </div>
-        {a.haku && <Henkilohaku nimi={a.haku} ryhmat={osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip }))} entry={lahde("tunnusosa")} />}
+        {a.haku && <Haku {...a.haku} ryhmat={a.haku.mista === "henkilot" ? osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip })) : []} entry={lahde("tunnusosa")} />}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {a.paivanPelit && <PaivanPelit otsikko={a.paivanPelit.otsikko} pelit={d.paivanPelit} elavat={d.elavat} entry={lahde("tunnusosa")} />}
         {osioEnsin && <div id="osiot">{lohkot[0]}</div>}

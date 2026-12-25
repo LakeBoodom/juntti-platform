@@ -83,7 +83,7 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |
 | Päivälaskuri herossa | `runko3/KokoelmaRunko3.tsx`, asetus `laskuri` | Vaalit | 24.12.2026 |
-| Henkilöhaku ja ryhmäsirut | `runko3/Henkilohaku.tsx` | Tähdet ja legendat | 25.12.2026 |
+| Haku ja sirut | `runko3/Haku.tsx` | Tähdet ja legendat, Suomen kaupungit | 25.12.2026 |
 | Kuvakysymys sisäänheitossa | `runko3/Sisaanheitto.tsx`, vaihtoehdot kahdessa sarakkeessa | Tähdet ja legendat | 25.12.2026 |
 
 ## Odottaa Heikin hyväksyntää

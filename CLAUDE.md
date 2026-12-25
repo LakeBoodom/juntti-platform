@@ -237,6 +237,12 @@ Kokoelmasivulla on enintään yksi tunnusosa (V4). Sallitut tyypit: (1) V3:n kor
 kun se kertoo pelimuodosta paremmin kuin pelikortti — peli pysyy myös pelihyllyssä (V6). Kartat eivät ole
 tunnusosia. Tarkemmin `apps/tietoniekka/DESIGN_SYSTEM.md` → Kokoelmarunko.
 
+## KOUKKUOTSIKOT — kokoelmasivut (Heikki 25.12.2026)
+
+Koukkuotsikko on suora: aihe ja kysymys tai lupaus. Ei kaavaa "Tiedät/Tunnistat/Osaat X. Entä Y?" eikä muita sanaleikkejä.
+Hyväksyttyjä malleja: "Kuinka hyvin tunnet eduskuntavaalit?", "Maat, pääkaupungit ja maailman ääret. Kuinka hyvin tunnet
+karttasi?", "Sodat, keksinnöt ja käännekohdat, jotka muuttivat maailman."
+
 ## UI-LAATUSÄÄNNÖT — tietoniekka (UI-laatukatselmus 2026-10-14)
 
 Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelmä.

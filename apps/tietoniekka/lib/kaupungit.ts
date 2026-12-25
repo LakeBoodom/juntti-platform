@@ -79,12 +79,19 @@ export const KAUPUNGIT: Kaupunki[] = [
 ];
 
 export const kaupunkiImg = (id: string) => `/20/kaupungit/${id}.webp`;
+const KAUPUNKI_SLUGISTA = new Map(KAUPUNGIT.map((k) => [k.quizSlug, k]));
+
+/** Kokoelmasivun sisäänheittovisa (Heikki 25.12.2026): ei yhden kaupungin visa, joten se ei ole KAUPUNGIT-listassa.
+ *  Kuva on rajaus kokoelman pääkuvasta. */
+const SEKAVISA = "suomen-kaupunkien-sekavisa";
+export const kaupunkivisanKuva = (slug: string) => {
+  const id = slug === SEKAVISA ? SEKAVISA : KAUPUNKI_SLUGISTA.get(slug)?.id;
+  return id ? kaupunkiImg(id) : null;
+};
+
 export const KAUPUNGIT_HERO_IMG = "/20/kaupungit/hero-laura-mikko.webp";
 
 /** Kokoelmasivun (runko) korttikuva ja rajaus visan slugista: 800 px kopio (public/20/kaupungit/k/, 20.10.2026). */
-const KAUPUNKI_SLUGISTA = new Map(KAUPUNGIT.map((k) => [k.quizSlug, k]));
-export const kaupunkiKorttikuva = (slug: string) => {
-  const k = KAUPUNKI_SLUGISTA.get(slug);
-  return k ? `/20/kaupungit/k/${k.id}.webp` : null;
-};
+export const kaupunkiKorttikuva = (slug: string) =>
+  kaupunkivisanKuva(slug)?.replace("/20/kaupungit/", "/20/kaupungit/k/") ?? null;
 export const kaupunkiKorttiPos = (slug: string) => KAUPUNKI_SLUGISTA.get(slug)?.kuvaPos ?? "center 32%";

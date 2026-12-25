@@ -75,18 +75,16 @@ function RiviC({ v }: { v: RunkoKortti }) {
   );
 }
 
-/** v3Lisa: V3:n yläpuolelle tuleva lisä (Tunnetut henkilöt: henkilöhaku + A–Ö-linkki, brief §3). */
 /** heroLisa: heron tilastorivin alle tuleva lisä (Vaalit: vaalilaskuri, kun V4 on pelibanneri — Heikki 20.10.2026). */
 /** heroPromo (Euroviisut, CD "pelimuotojen bannerit" 8.12.2026): pelin promo kuvan alareunaan; mobiilissa kuva on silloin korkea (460 px) ja otsikko tulee kuvan alle. pelitSisalto: V6:n oma sisältö
  *  (pelibannerit) pelikorttirivin tilalle. */
-export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto, heroPromo, pelitSisalto, pelikortit }: {
+export default function KokoelmaRunko({ d, tunnusosa, heroLisa, sisalto, heroPromo, pelitSisalto, pelikortit }: {
   d: RunkoData;
   heroPromo?: ReactNode;
   pelitSisalto?: ReactNode;
   /** Päivän pelikortit ensimmäisen osion jälkeen (Luonto, Heikki 14.12.2026). */
   pelikortit?: ReactNode;
   tunnusosa?: ReactNode;
-  v3Lisa?: ReactNode;
   heroLisa?: ReactNode;
   /** Sivun oma sisältö V2–V5:n tilalle (Kuvavisat: viikon visa + kategoriaruudukko, P5 21.10.2026; Juhlat 14.12.2026).
    *  Hero (V1), pelit (V6) ja lisää kokoelmia (V7) tulevat rungosta. */
@@ -240,7 +238,6 @@ export default function KokoelmaRunko({ d, tunnusosa, v3Lisa, heroLisa, sisalto,
           ikoni={k.mastery.icon}
           visaIdt={d.jarjestys.map((v) => v.id)}
         />
-        {v3Lisa}
         {naytaV3 && (
           <nav id="osiot" className="rk-v3" aria-label={k.osiotNimi}>
             <div className="rk-chipit">

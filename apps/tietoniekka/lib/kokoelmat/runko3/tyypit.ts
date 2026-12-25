@@ -47,8 +47,11 @@ export type Runko3Asetus = {
   haaste?: { nimi: string; osio: string };
   /** Upotetun visan slug, tai valmis visa, jota ei ole visataulussa (Tähdet: Kuka kuvassa?). */
   sisaanheitto: string | (() => Promise<SisaanheittoVisa | null>);
-  /** Tunnusosa heti sisäänheiton alla: henkilöhaku ja ryhmäsirut; arvo on kentän nimi. */
-  haku?: string;
+  /** Tunnusosa heti sisäänheiton alla: haku sivun henkilökorteista (sirut rajaavat ryhmään) tai visakorteista (sirut ovat linkkejä). */
+  haku?: { nimi: string; mista: "henkilot" } | { nimi: string; mista: "visat"; linkit: { nimi: string; href: string }[] };
+  /** Visan id → kortin nimi ja osoite, kun kortti vie visan omalle aihesivulle (Kaupungit: kaupunkisivu). Sisäänheiton
+   *  jatkot pelaavat silti itse visan, ja sisäänheittovisan kortti pysyy osiossaan. */
+  kortit?: () => Promise<Map<string, { nimi?: string; href: string }>>;
   pelit: {
     otsikko: string;
     /** Valmiiksi haetut pelit pelimuotokortteina (Juhlat: joulupelit, PelimuotoKortit). */
