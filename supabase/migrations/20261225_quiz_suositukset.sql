@@ -1,5 +1,5 @@
 -- VISASIVUN SUOSITUSMOOTTORI, osa 2: pelien aiheet, poikkeukset, pisteytys, vaihtelusääntö ja yöajo
--- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). EI VIELÄ AJETTU KANTAAN (odottaa vahvistusta).
+-- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). Taulut ja 1. versio laskennasta ajettu kantaan 25.12.2026. Alla oleva nopeampi laske_suositukset() odottaa vahvistusta (quiz_suositukset_nopeutus_2).
 -- Pelien nimet, osoitteet ja näkyvyys (kausi, julkaisu) ovat koodissa: apps/tietoniekka/lib/suositukset/pelit.ts.
 
 -- ── Pelien aiheet (kasin). Pelin tunniste = laji:slug. Uusi peli = rivit tähän tauluun + pelit.ts tunnistaa slugin.
@@ -194,126 +194,141 @@ end $$;
 
 -- ── Pisteytys ja vaihtelusääntö ──
 create or replace function public.laske_suositukset() returns integer
-language plpgsql set search_path = '' as $$
+language plpgsql set search_path = '' set enable_nestloop = 'off' as $$
+/* enable_nestloop pois: väliaikaistauluilla on vajaat tilastot, ja sisäkkäiset silmukat veisivät minuutteja. */
 declare
   n_visat numeric; kk int := extract(month from (now() at time zone 'Europe/Helsinki'));
-  v record; e record; kierros int; vaihe int; valittu int; raja int; n integer;
-  lajit jsonb; alat jsonb; pelilajit text[];
+  v record; i int; vaihe int; raja int; n integer; l text; s text;
+  valitut text[]; pelilajit text[]; lajit jsonb; alat jsonb;
 begin
   perform public.laske_johdetut_aiheet();
   perform public.laske_pelien_aiheet();
 
-  drop table if exists pg_temp.s_aihe, pg_temp.s_pari;
+  drop table if exists pg_temp.s_aihe, pg_temp.s_yl, pg_temp.s_pari, pg_temp.s_sija;
   create temp table s_aihe on commit drop as
     select kohde_tyyppi kt, kohde_id kid, aihe_tyyppi t, aihe_avain a, max(paino) p from public.quiz_aiheet group by 1, 2, 3, 4;
-  create index on pg_temp.s_aihe (t, a);
-  create index on pg_temp.s_aihe (kid, t);
   analyze pg_temp.s_aihe;
   select count(distinct kid) into n_visat from pg_temp.s_aihe where kt = 'visa';
-
   /* Yleisyys lasketaan visoista, jotta pelien lisääminen ei muuta visojen keskinäisiä pisteitä. */
+  create temp table s_yl on commit drop as
+    select t, a, ln(n_visat / greatest(1, count(*) filter (where kt = 'visa'))) ln from pg_temp.s_aihe group by 1, 2;
+  analyze pg_temp.s_yl;
+
   create temp table s_pari on commit drop as
-  with yleisyys as (
-    select t, a, ln(n_visat / greatest(1, count(*) filter (where kt = 'visa'))) ln from pg_temp.s_aihe group by 1, 2
-  ), nimet as (
-    select 'henkilo' t, id::text a, name n from public.celebrities union all select 'seura', id::text, name from public.fact_entities where kind = 'team'
-  ), esto as (
+  with esto as (
     select x.quiz_id::text lahto, x.ehdotettu_tyyppi kt, x.ehdotettu_id kid from public.quiz_suositus_poikkeukset x where toiminto = 'esta'
     union select c.trivia_quiz_id::text, 'visa', r.quiz_id::text from public.celebrity_related_quizzes r join public.celebrities c on c.id = r.celebrity_id where r.reason = 'estetty'
     union select r.quiz_id::text, 'visa', c.trivia_quiz_id::text from public.celebrity_related_quizzes r join public.celebrities c on c.id = r.celebrity_id where r.reason = 'estetty'
+  ), kiinni as (
+    select quiz_id::text lahto, ehdotettu_tyyppi kt, ehdotettu_id kid, created_at from public.quiz_suositus_poikkeukset where toiminto = 'kiinnita'
   ), summa as (
     select l.kid lahto, k.kt, k.kid, sum(least(l.p, k.p) * y.ln) pisteet,
       bool_and(l.t = 'kokoelma') vain_kokoelma,
       bool_or(l.t in ('paikkakunta', 'henkilo', 'seura', 'osio')) kulma,
-      bool_or(l.t in ('laji', 'paikkakunta', 'henkilo', 'seura', 'osio')) pelille,
-      jsonb_agg(jsonb_build_object('t', l.t, 'a', l.a, 'n', coalesce(nm.n, l.a), 'p', round(least(l.p, k.p) * y.ln, 1)) order by least(l.p, k.p) * y.ln desc) syyt
+      bool_or(l.t in ('laji', 'paikkakunta', 'henkilo', 'seura', 'osio')) pelille
     from pg_temp.s_aihe l join pg_temp.s_aihe k on k.t = l.t and k.a = l.a and not (k.kt = 'visa' and k.kid = l.kid)
-    join yleisyys y on y.t = l.t and y.a = l.a
-    left join nimet nm on nm.t = l.t and nm.a = l.a
+    join pg_temp.s_yl y on y.t = l.t and y.a = l.a
     where l.kt = 'visa' group by 1, 2, 3
-  ), lajilista as (select kt, kid, array_agg(a) lajit from pg_temp.s_aihe where t = 'laji' group by 1, 2)
-  select s.lahto, s.kt, s.kid, s.vain_kokoelma, s.kulma, s.syyt, kl.lajit, ala.a ala,
-    coalesce(not (ll.lajit && kl.lajit), false) eri_laji,
-    s.pisteet * case when not (ll.lajit && kl.lajit) then 0.3 else 1 end pisteet,
-    coalesce(su.selaimia_90pv, 0) suosio, coalesce(la.pisteet, 0) laatu, 0 pistesija, null::int sija
-  from summa s
-  left join public.quizzes q on s.kt = 'visa' and q.id::text = s.kid
-  left join lajilista ll on ll.kt = 'visa' and ll.kid = s.lahto
-  left join lajilista kl on kl.kt = s.kt and kl.kid = s.kid
-  left join pg_temp.s_aihe ala on ala.kt = s.kt and ala.kid = s.kid and ala.t = 'alakokoelma'
-  left join public.quiz_suosio su on su.quiz_id = q.id
-  left join public.quiz_laatu la on la.quiz_id = q.id
-  where not exists (select 1 from esto where esto.lahto = s.lahto and esto.kt = s.kt and esto.kid = s.kid)
-    and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega'
-      and case q.kausi when 'kesa' then kk between 5 and 8 when 'talvi' then kk >= 11 or kk <= 3 else true end);
-
-  /* Kiinnitetyt mukaan, vaikka yhteistä aihetta ei olisi. */
-  insert into pg_temp.s_pari (lahto, kt, kid, vain_kokoelma, kulma, syyt, eri_laji, pisteet, suosio, laatu, pistesija)
-  select p.quiz_id::text, p.ehdotettu_tyyppi, p.ehdotettu_id, false, true, '[]', false, 0, 0, 0, 0 from public.quiz_suositus_poikkeukset p
-  where p.toiminto = 'kiinnita' and not exists (select 1 from pg_temp.s_pari s where s.lahto = p.quiz_id::text and s.kt = p.ehdotettu_tyyppi and s.kid = p.ehdotettu_id);
-  create index on pg_temp.s_pari (lahto, kt, kid);
-  update pg_temp.s_pari s set pistesija = r.n from (
-    select lahto, kt, kid, row_number() over (partition by lahto, kt order by pisteet desc, suosio desc, laatu desc, kid) n from pg_temp.s_pari
-  ) r where r.lahto = s.lahto and r.kt = s.kt and r.kid = s.kid;
-  delete from pg_temp.s_pari s where s.pistesija > 150 and not exists (
-    select 1 from public.quiz_suositus_poikkeukset p where p.quiz_id::text = s.lahto and p.ehdotettu_tyyppi = s.kt and p.ehdotettu_id = s.kid);
-  create index on pg_temp.s_pari (lahto, kt, pistesija);
+  ), kaikki as (
+    /* Kiinnitetyt mukaan, vaikka yhteistä aihetta ei olisi. */
+    select coalesce(s.lahto, p.lahto) lahto, coalesce(s.kt, p.kt) kt, coalesce(s.kid, p.kid) kid, coalesce(s.pisteet, 0) pisteet,
+      coalesce(s.vain_kokoelma, false) vain_kokoelma, coalesce(s.kulma, true) kulma, coalesce(s.pelille, true) pelille,
+      p.lahto is not null kiinni, p.created_at
+    from summa s full join kiinni p on p.lahto = s.lahto and p.kt = s.kt and p.kid = s.kid
+  ), lajilista as (select kt, kid, array_agg(a) lajit from pg_temp.s_aihe where t = 'laji' group by 1, 2),
+  alalista as (select kt, kid, min(a) ala from pg_temp.s_aihe where t = 'alakokoelma' group by 1, 2),
+  pisteytetty as (
+    select s.lahto, s.kt, s.kid, s.vain_kokoelma, s.kulma, s.kiinni, s.created_at, kl.lajit[1] laji, ala.ala,
+      coalesce(not (ll.lajit && kl.lajit), false) eri_laji,
+      s.pisteet * case when not (ll.lajit && kl.lajit) then 0.3 else 1 end pisteet,
+      coalesce(su.selaimia_90pv, 0) suosio, coalesce(la.pisteet, 0) laatu
+    from kaikki s
+    left join public.quizzes q on s.kt = 'visa' and q.id::text = s.kid
+    left join lajilista ll on ll.kt = 'visa' and ll.kid = s.lahto
+    left join lajilista kl on kl.kt = s.kt and kl.kid = s.kid
+    left join alalista ala on ala.kt = s.kt and ala.kid = s.kid
+    left join public.quiz_suosio su on su.quiz_id = q.id
+    left join public.quiz_laatu la on la.quiz_id = q.id
+    left join esto on esto.lahto = s.lahto and esto.kt = s.kt and esto.kid = s.kid
+    where s.kiinni or esto.lahto is null
+      and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega'
+        and case q.kausi when 'kesa' then kk between 5 and 8 when 'talvi' then kk >= 11 or kk <= 3 else true end)
+  ), jarjestys as (
+    select *, row_number() over (partition by lahto, kt order by pisteet desc, suosio desc, laatu desc, kid) pistesija from pisteytetty
+  )
+  select * from jarjestys where pistesija <= 150 or kiinni;
   analyze pg_temp.s_pari;
+  create temp table s_sija (lahto text, kt text, kid text, sija int) on commit drop;
 
-  for v in select distinct kid from pg_temp.s_aihe where kt = 'visa' loop
-    /* Visat: kiinnitetyt ensin. */
-    update pg_temp.s_pari s set sija = r.n from (
-      select x.kt, x.kid, row_number() over (partition by x.kt order by p.created_at, x.kid) n from pg_temp.s_pari x
-      join public.quiz_suositus_poikkeukset p on p.quiz_id::text = x.lahto and p.ehdotettu_tyyppi = x.kt and p.ehdotettu_id = x.kid and p.toiminto = 'kiinnita'
-      where x.lahto = v.kid
-    ) r where s.lahto = v.kid and s.kt = r.kt and s.kid = r.kid;
-    select count(*) into valittu from pg_temp.s_pari where lahto = v.kid and kt = 'visa' and sija is not null;
-
-    /* Kaksi kierrosta: kuusi näytettävää ja kuusi varalle (pelatut suodatetaan selaimessa). Vaihtelusääntö alkaa alusta varalla.
-       vaihe 1: enintään kolme samasta alakokoelmasta ja lajista; saman lajin yli kolmas kelpaa vain eri kulmasta
-                (sama paikkakunta, henkilö, seura tai osio).
-       vaihe 2: täyttö pisteiden mukaan. */
-    for kierros in 1..2 loop
-      lajit := '{}'; alat := '{}'; raja := kierros * 6;
-      for vaihe in 1..2 loop
-        for e in select * from pg_temp.s_pari where lahto = v.kid and kt = 'visa' and sija is null and not eri_laji and not vain_kokoelma order by pistesija loop
-          exit when valittu >= raja;
-          if vaihe = 1 then
-            if e.ala is not null and coalesce((alat ->> e.ala)::int, 0) >= 3 then continue; end if;
-            if e.lajit is not null and coalesce((lajit ->> e.lajit[1])::int, 0) >= 3 and not e.kulma then continue; end if;
-          end if;
-          valittu := valittu + 1;
-          update pg_temp.s_pari set sija = valittu where lahto = v.kid and kt = 'visa' and kid = e.kid;
-          if e.ala is not null then alat := jsonb_set(alat, array[e.ala], to_jsonb(coalesce((alat ->> e.ala)::int, 0) + 1)); end if;
-          if e.lajit is not null then lajit := jsonb_set(lajit, array[e.lajit[1]], to_jsonb(coalesce((lajit ->> e.lajit[1])::int, 0) + 1)); end if;
+  for v in
+    select lahto, kt,
+      coalesce(array_agg(kid order by created_at, kid) filter (where kiinni), '{}') kiinnitetyt,
+      coalesce(array_agg(kid order by pistesija) filter (where not kiinni and not eri_laji and not vain_kokoelma), '{}') kid,
+      array_agg(laji order by pistesija) filter (where not kiinni and not eri_laji and not vain_kokoelma) laji,
+      array_agg(ala order by pistesija) filter (where not kiinni and not eri_laji and not vain_kokoelma) ala,
+      array_agg(kulma order by pistesija) filter (where not kiinni and not eri_laji and not vain_kokoelma) kulma,
+      coalesce(array_agg(kid order by pistesija) filter (where not kiinni and not eri_laji and vain_kokoelma), '{}') tayte
+    from pg_temp.s_pari group by lahto, kt
+  loop
+    valitut := v.kiinnitetyt;
+    if v.kt = 'visa' then
+      /* Kaksi kierrosta: kuusi näytettävää ja kuusi varalle (pelatut suodatetaan selaimessa). Vaihtelusääntö alkaa alusta varalla.
+         vaihe 1: enintään kolme samasta alakokoelmasta ja lajista; saman lajin yli kolmas kelpaa vain eri kulmasta
+                  (sama paikkakunta, henkilö, seura tai osio).
+         vaihe 2: täyttö pisteiden mukaan. */
+      foreach raja in array array[6, 12] loop
+        lajit := '{}'; alat := '{}';
+        for vaihe in 1..2 loop
+          for i in 1..cardinality(v.kid) loop
+            exit when cardinality(valitut) >= raja;
+            continue when v.kid[i] = any (valitut);
+            l := v.laji[i]; s := v.ala[i];
+            if vaihe = 1 then
+              continue when s is not null and coalesce((alat ->> s)::int, 0) >= 3;
+              continue when l is not null and coalesce((lajit ->> l)::int, 0) >= 3 and not v.kulma[i];
+            end if;
+            valitut := valitut || v.kid[i];
+            if s is not null then alat := jsonb_set(alat, array[s], to_jsonb(coalesce((alat ->> s)::int, 0) + 1)); end if;
+            if l is not null then lajit := jsonb_set(lajit, array[l], to_jsonb(coalesce((lajit ->> l)::int, 0) + 1)); end if;
+          end loop;
         end loop;
       end loop;
-    end loop;
-    /* Alaraja: pelkkä yhteinen kokoelma kelpaa vain, kun muuta ei ole. */
-    if valittu = 0 then
-      update pg_temp.s_pari s set sija = r.n from (
-        select kid, row_number() over (order by pistesija) n from pg_temp.s_pari where lahto = v.kid and kt = 'visa' and vain_kokoelma and not eri_laji
-      ) r where s.lahto = v.kid and s.kt = 'visa' and s.kid = r.kid and r.n <= 12;
+      /* Alaraja: pelkkä yhteinen kokoelma kelpaa vain, kun muuta ei ole. */
+      if cardinality(valitut) = 0 then valitut := v.tayte[1:12]; end if;
+    else
+      /* Pelit: paras ensin, seuraavat mieluummin eri pelimuodoista. Neljä, koska kausipeli voi olla piilossa. */
+      select coalesce(array_agg(split_part(x, ':', 1)), '{}') into pelilajit from unnest(valitut) x;
+      for vaihe in 1..2 loop
+        for i in 1..cardinality(v.kid) loop
+          exit when cardinality(valitut) >= 4;
+          continue when v.kid[i] = any (valitut) or vaihe = 1 and split_part(v.kid[i], ':', 1) = any (pelilajit);
+          valitut := valitut || v.kid[i]; pelilajit := pelilajit || split_part(v.kid[i], ':', 1);
+        end loop;
+      end loop;
     end if;
-
-    /* Pelit: paras ensin, seuraava mieluummin eri pelimuodosta. Neljä, koska kausipeli voi olla piilossa. */
-    select count(*), coalesce(array_agg(split_part(kid, ':', 1)), '{}') into valittu, pelilajit from pg_temp.s_pari where lahto = v.kid and kt = 'peli' and sija is not null;
-    while valittu < 4 loop
-      select * into e from pg_temp.s_pari where lahto = v.kid and kt = 'peli' and sija is null and not eri_laji
-        order by split_part(kid, ':', 1) = any (pelilajit), pistesija limit 1;
-      exit when not found;
-      valittu := valittu + 1; pelilajit := pelilajit || split_part(e.kid, ':', 1);
-      update pg_temp.s_pari set sija = valittu where lahto = v.kid and kt = 'peli' and kid = e.kid;
-    end loop;
+    insert into pg_temp.s_sija select v.lahto, v.kt, x.kid, x.n from unnest(valitut) with ordinality x (kid, n);
   end loop;
+  analyze pg_temp.s_sija;
 
   delete from public.quiz_suositukset where true;
   insert into public.quiz_suositukset (quiz_id, ehdotettu_tyyppi, ehdotettu_id, pistesija, sija, pisteet, laatu, syyt)
-  select s.lahto::uuid, s.kt, s.kid, s.pistesija, s.sija, round(s.pisteet, 2),
-    case when p.quiz_id is not null then 'kiinnitetty' when s.eri_laji then 'eri-laji' when s.vain_kokoelma then 'tayte' else 'normaali' end, s.syyt
-  from pg_temp.s_pari s
-  left join public.quiz_suositus_poikkeukset p on p.quiz_id::text = s.lahto and p.ehdotettu_tyyppi = s.kt and p.ehdotettu_id = s.kid and p.toiminto = 'kiinnita'
-  where s.sija is not null or s.pistesija <= case s.kt when 'visa' then 20 else 8 end;
+  with nimet as (
+    select 'henkilo' t, id::text a, name n from public.celebrities union all select 'seura', id::text, name from public.fact_entities where kind = 'team'
+  ), rivit as (
+    select p.*, j.sija from pg_temp.s_pari p left join pg_temp.s_sija j on j.lahto = p.lahto and j.kt = p.kt and j.kid = p.kid
+    where j.sija is not null or p.pistesija <= case p.kt when 'visa' then 20 else 8 end
+  ), syyt as (
+    select r.lahto, r.kt, r.kid, jsonb_agg(jsonb_build_object('t', a.t, 'a', a.a, 'n', coalesce(nm.n, a.a), 'p', round(least(a.p, b.p) * y.ln, 1))
+      order by least(a.p, b.p) * y.ln desc) syyt
+    from rivit r join pg_temp.s_aihe a on a.kt = 'visa' and a.kid = r.lahto
+    join pg_temp.s_aihe b on b.kt = r.kt and b.kid = r.kid and b.t = a.t and b.a = a.a
+    join pg_temp.s_yl y on y.t = a.t and y.a = a.a
+    left join nimet nm on nm.t = a.t and nm.a = a.a
+    group by 1, 2, 3
+  )
+  select r.lahto::uuid, r.kt, r.kid, r.pistesija, r.sija, round(r.pisteet, 2),
+    case when r.kiinni then 'kiinnitetty' when r.eri_laji then 'eri-laji' when r.vain_kokoelma then 'tayte' else 'normaali' end, coalesce(x.syyt, '[]')
+  from rivit r left join syyt x on x.lahto = r.lahto and x.kt = r.kt and x.kid = r.kid;
   get diagnostics n = row_count;
   return n;
 end $$;
