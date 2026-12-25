@@ -17,8 +17,10 @@ export const MAANTIETO3: Runko3Asetus = {
     kaikki: { nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU },
   },
   ajankohtaista: {},
+  megavisa: "maailman-kolkat-mega",
   promot: ["aikamatka", "kerrostalokyttaaja", "tupla"],
   tuplaPromo: "maantieto",
+  kaistapari: { kumpi: "maailma" },
   osiot: [],
   suositukset: [{ visa: "suomen-suurpedot-visa-tunnetko-huippupedot" }, { visa: "musiikin-sekavisa" }],
   muualla: {

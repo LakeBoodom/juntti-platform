@@ -25,9 +25,10 @@ LISTA = JUURI / "lib" / "pienetKuvat.json"
 KOKOELMAT = """musiikki kulttuuri nostalgia tiede tv elokuvat matkakohteet vaalit juhlat tunnetut-henkilot kaupungit historia
 jaakiekko urheilu luonto euroviisut jalkapallo""".split()
 KORTTI, ISO, LOGO = 360, 640, 240
-# Isossa kortissa (Päivän visa) näkyvät kuvat, joista ei ole korttikokoa, sekä juontajakuva ja promojen kuvat.
+# Isossa kortissa (Päivän visa) näkyvät kuvat, joista ei ole korttikokoa, juontajakuva sekä promojen ja megavisojen kuvat.
 ISOT = ["20/juhlat/*.webp", "20/kesa/*.webp", "20/vaalit/visat/*.webp", "juontajat/molemmat-innostuneet-800.webp",
-        "20/aikamatka/hero-900.webp", "20/kerrostalo/mikko-kurkkii-800.webp", "20/saaniekka/hero-800.webp"]
+        "20/aikamatka/hero-900.webp", "20/kerrostalo/mikko-kurkkii-800.webp", "20/saaniekka/hero-800.webp",
+        "20/megavisat/mega-*.webp"]
 LOGOT = {"/20/tupla/logo.webp"}
 
 

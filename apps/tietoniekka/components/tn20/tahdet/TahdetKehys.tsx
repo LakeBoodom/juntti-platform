@@ -8,9 +8,10 @@ import { Konteksti, useHelsinkiIso, type TahdetAineisto } from "./yhteiset";
 import KukaOlen from "./KukaOlen";
 import KukaKuvassa from "./KukaKuvassa";
 import Kysymyssarja from "./Kysymyssarja";
+import KaksiTotta from "./KaksiTotta";
 import { nollaaHeti } from "./Jatko";
 
-const PELIT = new Set(["kuka-olen", "kuka-kuvassa", "kaikki-kasvot", ...TEEMAVISAT.map((t) => `teema-${t.slug}`)]);
+const PELIT = new Set(["kuka-olen", "kuka-kuvassa", "kaikki-kasvot", "kaksi-totta", ...TEEMAVISAT.map((t) => `teema-${t.slug}`)]);
 const lueHash = () => {
   const h = typeof location === "undefined" ? "" : decodeURIComponent(location.hash);
   const p = h.startsWith("#peli-") ? h.slice(6) : "";
@@ -96,6 +97,7 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
             {peli === "kuka-olen" && <KukaOlen key={iso} />}
             {peli === "kuka-kuvassa" && <KukaKuvassa />}
             {peli === "kaikki-kasvot" && <Kysymyssarja key="kaikki" teema={null} />}
+            {peli === "kaksi-totta" && <KaksiTotta />}
             {peli.startsWith("teema-") && <Kysymyssarja key={peli} teema={peli.slice(6)} />}
           </div>
         )}

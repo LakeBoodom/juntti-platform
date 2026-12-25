@@ -93,6 +93,8 @@ export type Runko3Asetus = {
     otsikko?: string;
     /** Osio ennen pelejä (Juhlat kausien välissä). */
     ensin?: true;
+    /** Tietokoneella ensimmäisen visaosion jälkeen, kun sivun yläosassa on muuten liikaa ennen visoja (visat ≤ 1300 px:n kohdalla, 25.12.2026). */
+    tietokoneellaOsionJalkeen?: true;
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */
     synttarit?: SynttariRyhma[];
     /** Synttärien valinta henkilön slugista: pienin luku ensin, null = ei näytetä. Rivit ovat silti päiväjärjestyksessä. */
@@ -122,6 +124,10 @@ export type Runko3Asetus = {
   henkilojatkot?: number;
   /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
+  /** Tietokoneen promokaistan pari vaakakortille, kun kokoelman omat promot eivät riitä: Kumpi?-teema, jota Pelaa-osiossa ei ole. */
+  kaistapari?: { kumpi: string };
+  /** Kokoelman megavisa (slug listasta MEGA_GRID): oma kortti pelien alla. */
+  megavisa?: string;
   /** Tupla-promon aihe, kun kokoelman Pelaa-osiossa ei ole Tuplaa. Vain kokoelmaan kuuluva aihe. */
   tuplaPromo?: string;
   /** Osioiden järjestys ja otsikot; slug = kokoelman osio. Listaamattomat tulevat perään omilla nimillään. */

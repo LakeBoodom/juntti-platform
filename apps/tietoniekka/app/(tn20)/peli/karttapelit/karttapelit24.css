@@ -124,8 +124,6 @@
 .tn20 .kp-kortti-t span { font-size: 15px; line-height: 1.35; color: var(--kp-heikko); }
 .tn20 .kp-kortti[data-tehty] .kp-kortti-t span { color: var(--kp-lime); font-weight: 700; }
 
-.tn20 .kp-nain { margin-top: 40px; }
-
 /* Karttapassi */
 .tn20 .kp-passi-ikkuna {
   width: min(94%, 520px); max-height: 92dvh; overflow: auto; padding: 0; border: 0; border-radius: 22px; background: #0c2438; color: #fbf6e8;

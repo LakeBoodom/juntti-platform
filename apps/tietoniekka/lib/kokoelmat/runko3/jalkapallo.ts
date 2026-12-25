@@ -25,6 +25,7 @@ export const JALKAPALLO3: Runko3Asetus = {
     ],
   },
   ajankohtaista: { synttarit: [{ ryhma: "urheilijat", laji: "jalkapallo" }] },
+  megavisa: "valioliiga-megavisa",
   promot: ["mika-maa", "aikamatka", "kelikamera", "saaniekka", "kerrostalokyttaaja"],
   osiot: [
     { slug: "maajoukkueet", otsikko: "Maajoukkueet ja MM-kisat" },
