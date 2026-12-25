@@ -17,9 +17,8 @@ export const KAUPUNGIT3: Runko3Asetus = {
   kokoelma: KAUPUNGIT_KOKOELMA,
   kortit: kaupunkikortit,
   aksentti: "#FFA36B",
-  koukku: "Tiedät, missä asut. Tunnetko naapurikaupungin?",
-  /* Kokoelman pelatuin visa 24.12.2026. */
-  sisaanheitto: "oulu-tervan-tuoksua-merikosken-kohinaa",
+  koukku: "Suomen kaupungit Hangosta Rovaniemelle. Kuinka hyvin tunnet ne?",
+  sisaanheitto: "suomen-kaupunkien-sekavisa",
   haku: {
     nimi: "Etsi kaupunki",
     mista: "visat",

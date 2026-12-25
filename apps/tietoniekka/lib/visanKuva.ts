@@ -27,7 +27,7 @@ import { elokuvatImg } from "@/lib/elokuvat";
 import { jalkapalloQuizImg } from "@/lib/jalkapallo";
 import { jaakiekkoQuizImg } from "@/lib/jaakiekko";
 import { urheilulajitQuizImg } from "@/lib/urheilulajit";
-import { KAUPUNGIT, kaupunkiImg } from "@/lib/kaupungit";
+import { kaupunkivisanKuva } from "@/lib/kaupungit";
 
 export function visanOmaKuva(
   collection: string | null | undefined,
@@ -36,8 +36,7 @@ export function visanOmaKuva(
 ): string | null {
   if (!slug) return null;
   if (category === "kaupungit") {
-    const k = KAUPUNGIT.find((c) => c.quizSlug === slug);
-    return k ? kaupunkiImg(k.id) : null;
+    return kaupunkivisanKuva(slug);
   }
   switch (collection) {
     case "kulttuuri": return kulttuuriImg(slug);
