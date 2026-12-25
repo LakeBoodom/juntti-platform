@@ -12,7 +12,8 @@ import { kirjaaAloitus, kirjaaValmis } from "@/lib/pelimittaus";
    selaimen muistiin (window.__luontoKirjaus ja sessionStorage ln2-kirjaus), jotta testit voivat tarkistaa
    ensimmäisen vastauksen kertakirjauksen. */
 
-export type Kirjaus = { tapahtuma: "aloitus" | "valmis"; pelimuoto: string; kohde: string; oikein?: number; yhteensa?: number; pisteet?: number; t: number };
+/** vastaus = toinen ja sitä seuraavat vastaukset: päivittää aloitusrivin etenemisen, ei uutta riviä. */
+export type Kirjaus = { tapahtuma: "aloitus" | "vastaus" | "valmis"; pelimuoto: string; kohde: string; /** Vastatun kysymyksen numero. */ kysymys?: number; oikein?: number; yhteensa?: number; pisteet?: number; t: number };
 
 export const tuotannossa = () => process.env.NEXT_PUBLIC_VERCEL_ENV === "production";
 
@@ -44,15 +45,15 @@ function istunto(): string {
 /** esikatselussa = kirjaa myös esikatselussa kantaan kuten tavallinen visasivu (kokoelmasivun sisäänheitto). */
 export function kirjaa(k: Omit<Kirjaus, "t"> & { quizId?: string }, { esikatselussa = false }: { esikatselussa?: boolean } = {}) {
   const rivi: Kirjaus = { tapahtuma: k.tapahtuma, pelimuoto: k.pelimuoto, kohde: k.kohde, oikein: k.oikein, yhteensa: k.yhteensa, pisteet: k.pisteet, t: Date.now() };
-  if (!tuotannossa() && !esikatselussa) return muistiin(rivi);
-  if (k.tapahtuma === "aloitus") return kirjaaAloitus(k.pelimuoto, k.quizId ?? k.kohde, { rinnakkain: true });
+  if (!tuotannossa() && !esikatselussa) return k.tapahtuma === "vastaus" ? undefined : muistiin(rivi);
+  if (k.tapahtuma !== "valmis") return kirjaaAloitus(k.pelimuoto, k.quizId ?? k.kohde, { rinnakkain: true, kysymys: k.kysymys, kysymyksia: k.yhteensa });
   if (k.pelimuoto !== "tietovisa") return kirjaaValmis(k.pelimuoto, k.kohde, { oikein: k.oikein, yhteensa: k.yhteensa, ...seurantaKentat() });
   if (k.quizId && k.yhteensa) {
     const sb = getSupabase();
     if (!sb) return;
     const max = k.yhteensa * PERUS + ((k.yhteensa * (k.yhteensa - 1)) / 2) * PUTKI;
     void lisaaPelirivi(sb, "quiz_plays", {
-      id: crypto.randomUUID(), quiz_id: k.quizId, platform: "tietoniekka", score: k.pisteet ?? 0, total: max, session_id: istunto(), shared: false,
+      id: crypto.randomUUID(), quiz_id: k.quizId, platform: "tietoniekka", score: k.pisteet ?? 0, total: max, oikein: k.oikein ?? null, kysymyksia: k.yhteensa, session_id: istunto(), shared: false,
     }).catch(() => {});
   }
 }

@@ -9,6 +9,10 @@
 // Kierros: aloitus luo kierros_id:n pelimuodolle, valmis käyttää sitä ja vapauttaa sen. Valmis ilman aloitusta (peli,
 // jolle aloitusta ei vielä kirjata, tai sivulla kesken jäänyt) saa oman kierros_id:n. Yksilöivä indeksi
 // (kierros_id, tapahtuma) estää tuplakirjauksen.
+//
+// Visat (Heikki 25.12.2026): peli kutsuu kirjaaAloitusta joka vastauksesta kysymyksen numerolla. Ensimmäinen kutsu luo
+// aloitusrivin (laite, kysymysten määrä), seuraavat päivittävät sen viimeisin_kysymys-saraketta (kirjaa_eteneminen,
+// migraatio 20261225_visamittaus.sql). Kysymys 0 = Aloita visa painettu, ei vielä vastausta.
 import { onTestiliikenne, vierailu } from "@/lib/seuraavaksi/siirto";
 import { seurantaKentat } from "@/lib/seuranta";
 
@@ -21,7 +25,9 @@ export type MitattuPelimuoto =
   | "junankuljettaja" | "vaalipiiriketju" | "kumpi" | "kuka_olen" | "kuka_kuvassa" | "tahtivisa" | "kumpi_syntyi"
   | "lasten_visa" | `alypeli_${string}` | (string & {});
 
-const kaynnissa = new Map<string, { id: string; t: number }>();
+/** t = viimeisin toiminta, n = viimeisin vastattu kysymys, luotu = aloitusrivin lähetys (päivitys odottaa sitä). */
+type Kierros = { id: string; t: number; kohde: string | null; n?: number; luotu?: Promise<void> };
+const kaynnissa = new Map<string, Kierros>();
 const rinnakkaisAvain = (pelimuoto: string, kohde?: string | null) => `${pelimuoto}|${kohde ?? ""}`;
 const KIERROKSEN_ENIMMAISKESTO = 3 * 60 * 60 * 1000;
 
@@ -46,17 +52,47 @@ function istunto(): string | null {
   }
 }
 
-function laheta(rivi: Record<string, unknown>) {
+/* Sivulle upotettu visa jatkuu istunnossa sivulatauksen yli, joten sen kierros säilyy samoin (sessionStorage). */
+const MUISTI = "tn_kierros:";
+function lueKierros(avain: string): Kierros | undefined {
+  const k = kaynnissa.get(avain);
+  if (k) return k;
+  try {
+    const m = JSON.parse(sessionStorage.getItem(MUISTI + avain) ?? "null") as Kierros | null;
+    return m && typeof m.id === "string" && typeof m.t === "number" ? m : undefined;
+  } catch {
+    return undefined;
+  }
+}
+function talletaKierros(avain: string, k: Kierros | null, pysyva: boolean) {
+  if (k) kaynnissa.set(avain, k);
+  else kaynnissa.delete(avain);
+  if (!pysyva) return;
+  try {
+    if (k) sessionStorage.setItem(MUISTI + avain, JSON.stringify({ id: k.id, t: k.t, kohde: k.kohde, n: k.n }));
+    else sessionStorage.removeItem(MUISTI + avain);
+  } catch {
+    /* estetty tallennus: kierros elää vain tämän sivulatauksen */
+  }
+}
+
+/** Mobiili tai tietokone. iPad ilmoittautuu Maciksi, joten kosketuspisteet ratkaisevat. */
+function laite(): "mobiili" | "tietokone" {
+  const ua = navigator.userAgent;
+  return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "mobiili" : "tietokone";
+}
+
+async function laheta(rivi: Record<string, unknown>, polku = "peli_tapahtumat"): Promise<void> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key || typeof window === "undefined") return;
   try {
-    void fetch(`${url}/rest/v1/peli_tapahtumat`, {
+    await fetch(`${url}/rest/v1/${polku}`, {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=minimal" },
       body: JSON.stringify(rivi),
-    }).catch(() => {});
+    });
   } catch {
     /* mittaus ei saa koskaan rikkoa peliä */
   }
@@ -73,34 +109,60 @@ function perusrivi(pelimuoto: string, kohde: string | null | undefined) {
   };
 }
 
+type AloitusAsetukset = {
+  /** Sivulla voi olla kesken monta saman pelimuodon kierrosta (Luonto 2.0:n kortit): kierros tunnistetaan myös kohteesta. */
+  rinnakkain?: boolean;
+  /** Vastattu kysymys (1 = ensimmäinen), 0 = Aloita-nappi ennen vastausta. Kutsutaan joka vastauksesta. */
+  kysymys?: number;
+  /** Kierroksen kysymysten määrä. */
+  kysymyksia?: number;
+};
+
 /** Kierroksen ensimmäinen vastaus tai siirto. Saman pelimuodon toistuva kutsu samalla kierroksella ei kirjaa uudelleen,
- *  joten pelin voi kutsua tätä jokaisessa vastauksessa. */
-export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null, { rinnakkain = false }: { /** Sivulla voi olla kesken monta saman pelimuodon kierrosta (Luonto 2.0:n kortit): kierros tunnistetaan myös kohteesta. */ rinnakkain?: boolean } = {}) {
+ *  joten pelin voi kutsua tätä jokaisessa vastauksessa. Kysymyksen numerolla kutsuttaessa se päivittää etenemisen. */
+export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null, { rinnakkain = false, kysymys, kysymyksia }: AloitusAsetukset = {}) {
   if (typeof window === "undefined") return;
   const nyt = Date.now();
   const avain = rinnakkain ? rinnakkaisAvain(pelimuoto, kohde) : pelimuoto;
-  const k = kaynnissa.get(avain);
-  if (k && nyt - k.t < KIERROKSEN_ENIMMAISKESTO) return;
+  const k = rinnakkain ? lueKierros(avain) : kaynnissa.get(avain);
+  if (k && nyt - k.t < KIERROKSEN_ENIMMAISKESTO) {
+    if (kysymys === undefined) return;
+    if (k.kohde === (kohde ?? null) && kysymys > (k.n ?? 0)) {
+      talletaKierros(avain, { ...k, n: kysymys, t: nyt }, rinnakkain);
+      const paivitys = () => laheta({ p_kierros_id: k.id, p_kysymys: kysymys }, "rpc/kirjaa_eteneminen");
+      void (k.luotu ? k.luotu.then(paivitys) : paivitys());
+      return;
+    }
+    if (kysymys === 0 && k.n === 0 && k.kohde === (kohde ?? null)) return;
+    /* Toinen visa tai sama visa alusta: edellinen jäi kesken, uusi kierros alkaa. */
+  }
   const id = tunnus();
-  kaynnissa.set(avain, { id, t: nyt });
   const s = seurantaKentatLukematta();
-  laheta({ tapahtuma: "aloitus", kierros_id: id, ...perusrivi(pelimuoto, kohde), ...s });
+  const luotu = laheta({
+    tapahtuma: "aloitus", kierros_id: id, ...perusrivi(pelimuoto, kohde), ...s, laite: laite(),
+    viimeisin_kysymys: kysymys ?? null, yhteensa: kysymyksia && kysymyksia > 0 && kysymyksia <= 1000 ? kysymyksia : null,
+  });
+  talletaKierros(avain, { id, t: nyt, kohde: kohde ?? null, n: kysymys, luotu }, rinnakkain);
 }
 
 /** Kierros pelattu loppuun. oikein/yhteensa valinnaisia (ei kaikissa peleissä mielekkäitä). */
 export function kirjaaValmis(pelimuoto: MitattuPelimuoto, kohde?: string | null, tulos?: { oikein?: number | null; yhteensa?: number | null; entry?: string | null; referrer_host?: string | null; landing_path?: string | null }) {
   if (typeof window === "undefined") return;
   const rinnakkainen = rinnakkaisAvain(pelimuoto, kohde);
-  const avain = kaynnissa.has(rinnakkainen) ? rinnakkainen : pelimuoto;
-  const k = kaynnissa.get(avain);
-  kaynnissa.delete(avain);
+  /* Sama visa voi olla kesken sekä upotettuna että omalla sivullaan: valmistui se, jossa viimeksi vastattiin. */
+  const r = lueKierros(rinnakkainen);
+  const y = kaynnissa.get(pelimuoto);
+  const upotettu = !!r && (!y || r.t >= y.t);
+  const k = upotettu ? r : y;
+  talletaKierros(upotettu ? rinnakkainen : pelimuoto, null, upotettu);
   const oikein = tulos?.oikein ?? null;
   const yhteensa = tulos?.yhteensa ?? null;
-  laheta({
+  void laheta({
     tapahtuma: "valmis",
     kierros_id: k?.id ?? tunnus(),
     ilman_aloitusta: !k,
     ...perusrivi(pelimuoto, kohde),
+    laite: laite(),
     oikein: typeof oikein === "number" && oikein >= 0 && oikein <= 1000 ? Math.round(oikein) : null,
     yhteensa: typeof yhteensa === "number" && yhteensa > 0 && yhteensa <= 1000 ? Math.round(yhteensa) : null,
     entry: tulos?.entry ?? null,
@@ -128,7 +190,7 @@ export function pelimuotoRivista(taulu: string, rivi: Record<string, unknown>): 
   const s = (x: unknown) => (x === null || x === undefined ? null : String(x));
   switch (taulu) {
     case "quiz_plays":
-      return { pelimuoto: "tietovisa", kohde: s(rivi.quiz_id), oikein: null, yhteensa: null };
+      return { pelimuoto: "tietovisa", kohde: s(rivi.quiz_id), oikein: n(rivi.oikein), yhteensa: n(rivi.kysymyksia) };
     case "pelimuoto_pelit":
       return { pelimuoto: s(rivi.pelimuoto) ?? "pelimuoto", kohde: s(rivi.avain), oikein: n(rivi.oikein), yhteensa: n(rivi.yhteensa) };
     case "tupla_pelit":

@@ -167,10 +167,11 @@ export default function KorttiVisa({
     const ok = x === k.oikea;
     const putki = ok ? t.putki + 1 : 0;
     const uusi: Tila = { ...t, vastaukset: [...t.vastaukset, x], putki, pisteet: t.pisteet + pisteetVastauksesta(ok, putki) };
-    if (t.n === 0 && !kirjattu.current) {
+    const eka = t.n === 0 && !kirjattu.current;
+    kirjaa({ tapahtuma: eka ? "aloitus" : "vastaus", pelimuoto: mega ? "mega" : pelimuoto, kohde: t.kortti.slug, quizId: mega ? undefined : t.kortti.id, kysymys: t.n + 1, yhteensa: t.yhteensa });
+    if (eka) {
       /* Ensimmäinen vastaus: kierros alkaa, kirjataan kerran, ja loput kysymykset haetaan taustalla. */
       kirjattu.current = true;
-      kirjaa({ tapahtuma: "aloitus", pelimuoto: mega ? "mega" : pelimuoto, kohde: t.kortti.slug, quizId: mega ? undefined : t.kortti.id });
       if (mega) uusi.siemen = `mega-${Date.now().toString(36)}`;
       setLataa(true);
       void haeLoput(uusi).then((l) => {
@@ -222,7 +223,7 @@ export default function KorttiVisa({
     const putki = ok ? 1 : 0;
     const tila: Tila = { ...uusi, vastaukset: [x], putki, pisteet: pisteetVastauksesta(ok, putki) };
     kirjattu.current = true;
-    kirjaa({ tapahtuma: "aloitus", pelimuoto, kohde: uusi.kortti.slug, quizId: uusi.kortti.id });
+    kirjaa({ tapahtuma: "aloitus", pelimuoto, kohde: uusi.kortti.slug, quizId: uusi.kortti.id, kysymys: 1, yhteensa: uusi.yhteensa });
     setT(tila);
     setLataa(true);
     void haeLoput(tila).then((l) => {
