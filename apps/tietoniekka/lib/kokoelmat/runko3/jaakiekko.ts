@@ -22,6 +22,7 @@ export const JAAKIEKKO3: Runko3Asetus = {
     linkit: [{ nimi: "Kumpi?: Oma seura", href: "/kumpi/seura" }],
   },
   ajankohtaista: { synttarit: [{ ryhma: "urheilijat", laji: "jaakiekko" }] },
+  megavisa: "sm-liiga-megavisa",
   promot: ["kelikamera", "aikamatka", "saaniekka", "kerrostalokyttaaja", "mika-maa"],
   osiot: [
     { slug: "leijonat", otsikko: "Leijonat" },

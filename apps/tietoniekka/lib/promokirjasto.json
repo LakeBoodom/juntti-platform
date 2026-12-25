@@ -1,0 +1,22 @@
+{
+  "koot": {
+    "levea": { "nimi": "leveä", "min": 700, "max": 1184, "paikat": "Kokoelmasivun promokaista (yksin), etusivu ja visasivun promopaikka" },
+    "vaaka": { "nimi": "vaakakortti", "min": 300, "max": 740, "paikat": "Kokoelmasivun promokaista (aina kaksi rinnakkain), Maantiedon Tänään kartalla" },
+    "pelirivi": { "nimi": "pelirivin kortti", "min": 260, "max": 1184, "paikat": "Kokoelmasivun pelirivi, ≥ 768 px" },
+    "kapea": { "nimi": "kapea", "min": 280, "max": 740, "paikat": "Kokoelmasivun pelit puhelimessa ja promokaista 768–1023 px" },
+    "mainos": { "nimi": "mainos 300 × 250", "min": 300, "max": 300, "paikat": "Kokoelmasivun mainospaikka puhelimessa" },
+    "tiivis": { "nimi": "etusivun Päivän pelit", "min": 390, "max": 440, "paikat": "Etusivun Päivän pelit, sivupalsta" },
+    "etusivu-alypeli": { "nimi": "etusivun päivän älypeli", "min": 280, "max": 760, "paikat": "Etusivun Päivän pelit, alarivi" },
+    "kokeile": { "nimi": "Kokeile jotain muuta", "min": 280, "max": 640, "paikat": "Visasivu, ennen peliä ja tuloksen alla" },
+    "megavisa": { "nimi": "megavisan kortti", "min": 700, "max": 1184, "paikat": "Kokoelmasivun pelirivin alla, ≥ 768 px" },
+    "megavisa-puhelin": { "nimi": "megavisan kortti puhelimessa", "min": 280, "max": 740, "paikat": "Kokoelmasivun pelien alla puhelimessa, korkeus enintään noin 120 px" }
+  },
+  "pelit": {
+    "levea": ["saaniekka", "kerrostalokyttaaja", "tupla"],
+    "vaaka": ["kelikamera", "mika-maa", "aikamatka", "kumpi", "jarjesta", "saaniekka", "kerrostalokyttaaja"],
+    "tiivis": ["saaniekka", "kelikamera"],
+    "etusivu-alypeli": ["kerrostalokyttaaja"],
+    "kokeile": ["mika-maa", "kumpi", "jarjesta", "kerrostalokyttaaja"],
+    "kapea": ["tupla"]
+  }
+}

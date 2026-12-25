@@ -12,7 +12,7 @@ import { paivanVisaAvain, type PaivanVisaTulos } from "@/lib/paivanVisa";
 import { PELATTU_TAPAHTUMA, luePelatut } from "@/lib/pelatutPelit";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { lueTulokset } from "@/lib/visaTulokset";
-import type { Paiva3, Paivarivi3, Peli3, Samasta3 } from "@/lib/visa3/tyypit";
+import type { Paiva3, Paivarivi3, Peli3, Samasta3, Tietopeli3 } from "@/lib/visa3/tyypit";
 import { KorttiKehote } from "../runko3/Pelattu";
 import { KerrostaloTaide, paivanHref, useKerrostalo, uusiKortteliHref } from "./KerrostaloLauta";
 import KokeileTaide from "./KokeileTaide";
@@ -132,44 +132,53 @@ export function Tanaan({ visaId, paikka }: { visaId: string; paikka: Paikka3 }) 
 }
 
 /* ── Kokeile jotain muuta: tietopeli ja Kerrostalokyttääjä ── */
+/* Kortit ovat myös promokirjastossa (/kirjasto). */
+export function TietopeliKortti({ p, entry }: { p: Tietopeli3; entry: string }) {
+  return (
+    <a className="v3-kokeile-kortti" href={p.href} data-tn-entry={entry}>
+      <span className="v3-kokeile-kuva"><KokeileTaide p={p} /></span>
+      <span className="v3-kokeile-teksti">
+        <span className="v3-kokeile-k">{p.nimi}</span>
+        <span className="v3-kokeile-t">{katko(p.otsikko)}</span>
+        <span className="v3-nappi">Pelaa <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+  );
+}
+
+export function KerrostaloKokeile({ iso, nyt = true, entry }: { iso: string; nyt?: boolean; entry: string }) {
+  const talo = useKerrostalo(iso, nyt);
+  return (
+    <a
+      className="v3-kokeile-kortti"
+      href={paivanHref(iso)}
+      data-tn-entry={entry}
+      onClick={(e) => {
+        if (talo.ratkaistu) e.currentTarget.href = uusiKortteliHref();
+        kirjaaAly("banneri_klikkaus", { peli: "kerrostalokyttaaja", lahde: "banneri", nappi: "ala-rakentaa" });
+      }}
+    >
+      <span className="v3-kokeile-kuva"><KerrostaloTaide tila={talo} /></span>
+      <span className="v3-kokeile-teksti">
+        <span className="v3-kokeile-k">Kerrostalokyttääjä <span className="v3-merkki">Älypeli · ei vaadi tietoa</span></span>
+        <span className="v3-kokeile-t">Rakenna niin, ettei Mikko näe</span>
+        <span className="v3-nappi">{talo.ratkaistu ? "Arvo uusi kortteli" : talo.talot.length ? "Jatka" : "Pelaa"} <span aria-hidden="true">→</span></span>
+      </span>
+    </a>
+  );
+}
+
 export function Kokeile({ paikka, pois }: { paikka: Paikka3; /** Pelimuoto, joka on jo Samasta aiheesta -rivillä. */ pois: Peli3 | null }) {
   const [ref, lahella] = useLahella<HTMLElement>();
   const paiva = usePaiva(lahella);
-  const talo = useKerrostalo(paiva?.kerrostalo ? paiva.iso : null, lahella);
   const tieto = paiva?.tietopelit.find((p) => p.laji !== pois);
   if (paiva === null || (paiva && !tieto && !paiva.kerrostalo)) return null;
   return (
     <section ref={ref} className="v3-osio v3-kokeile" aria-labelledby="v3-kokeile-h" aria-busy={!paiva || undefined}>
       <div className="kr3-otsake"><h2 id="v3-kokeile-h" className="kr3-h2">Kokeile jotain muuta</h2></div>
       <div className="v3-kokeile-kortit">
-        {tieto && (
-          <a className="v3-kokeile-kortti" href={tieto.href} data-tn-entry={entry(`kokeile-${tieto.laji}`, paikka)}>
-            <span className="v3-kokeile-kuva"><KokeileTaide p={tieto} /></span>
-            <span className="v3-kokeile-teksti">
-              <span className="v3-kokeile-k">{tieto.nimi}</span>
-              <span className="v3-kokeile-t">{katko(tieto.otsikko)}</span>
-              <span className="v3-nappi">Pelaa <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-        )}
-        {paiva?.kerrostalo && (
-          <a
-            className="v3-kokeile-kortti"
-            href={paivanHref(paiva.iso)}
-            data-tn-entry={entry("kokeile-kerrostalokyttaaja", paikka)}
-            onClick={(e) => {
-              if (talo.ratkaistu) e.currentTarget.href = uusiKortteliHref();
-              kirjaaAly("banneri_klikkaus", { peli: "kerrostalokyttaaja", lahde: "banneri", nappi: "ala-rakentaa" });
-            }}
-          >
-            <span className="v3-kokeile-kuva"><KerrostaloTaide tila={talo} /></span>
-            <span className="v3-kokeile-teksti">
-              <span className="v3-kokeile-k">Kerrostalokyttääjä <span className="v3-merkki">Älypeli · ei vaadi tietoa</span></span>
-              <span className="v3-kokeile-t">Rakenna niin, ettei Mikko näe</span>
-              <span className="v3-nappi">{talo.ratkaistu ? "Arvo uusi kortteli" : talo.talot.length ? "Jatka" : "Pelaa"} <span aria-hidden="true">→</span></span>
-            </span>
-          </a>
-        )}
+        {tieto && <TietopeliKortti p={tieto} entry={entry(`kokeile-${tieto.laji}`, paikka)} />}
+        {paiva?.kerrostalo && <KerrostaloKokeile iso={paiva.iso} nyt={lahella} entry={entry("kokeile-kerrostalokyttaaja", paikka)} />}
       </div>
     </section>
   );

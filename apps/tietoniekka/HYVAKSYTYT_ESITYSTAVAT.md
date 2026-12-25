@@ -8,7 +8,26 @@ Lähtötilanne 24.12.2026: tuotannon aallon 1 kokoelmat (Musiikki, Kulttuuri, No
 ja Karttapelit-sivu. Polut alkavat `components/tn20/`. Hyväksytty = päivä, jona osa hyväksyttiin tuotantoon tai Heikki
 hyväksyi sen erikseen.
 
-## Promot (mainospaikka, 300 × 250)
+## Promokirjasto
+
+Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` (ei linkkejä, noindex). Koot, sallitut leveydet ja paikat:
+`lib/promokirjasto.json`. Nimi on "<peli>, <koko>", esim. "Tupla tai kuitti, leveä". Kirjasto yhdeksi tiedostoksi:
+`node scripts/kirjasto-tiedostoksi.cjs <osoite> promokirjasto.html`.
+
+| Koko kirjastossa | Komponentti | Missä | Hyväksytty |
+|---|---|---|---|
+| leveä | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | 25.12.2026 |
+| vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | kokoelmien promokaista ≥ 768 px, aina kaksi rinnakkain; Maantieto: Tänään kartalla | 25.12.2026 |
+| pelirivin kortti | `runko3/Pelipohja.tsx`, pelit `runko3/Pelirivi.tsx` ja `tahdet/OmatPelit.tsx` | kokoelmien pelirivi ≥ 768 px | 25.12.2026 |
+| megavisan kortti | `runko3/Megakortti.tsx` | kokoelmien pelirivin alla ≥ 768 px | 25.12.2026 |
+| megavisan kortti puhelimessa | `runko3/Megakortti.tsx`: matala rivi, kuva vasemmalla, enintään noin 120 px | kokoelmien pelien alla puhelimessa | 25.12.2026 |
+| kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | pelit puhelimessa, promokaista 768–1023 px | 24.12.2026 |
+| mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
+| etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | odottaa, 25.12.2026 |
+| Kokeile jotain muuta | `visa3/JaettuLohko.tsx` → `TietopeliKortti` (Mikä maa?, Kumpi?, Järjestä) ja `KerrostaloKokeile` | visasivu | odottaa, 25.12.2026 |
+| etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
+
+## Promot puhelimessa (kirjaston "mainos 300 × 250")
 
 Kaikki tulevat komponentista `runko3/Mainospaikka.tsx` → `Promokortti`. Tekstit ja kuvat: `lib/kokoelmat/runko3/promot.ts`.
 
@@ -21,7 +40,7 @@ Kaikki tulevat komponentista `runko3/Mainospaikka.tsx` → `Promokortti`. Teksti
 | Kerrostalokyttääjä | `Promokortti`, kuvakortti (`.kr3-promo`) | kokoelmien mainospaikat | 24.12.2026 |
 | Tupla tai kuitti | `runko3/TuplaPromo.tsx`, muoto `mainos` | kokoelmien mainospaikat | 24.12.2026 |
 
-## Pelikortit kokoelmasivun pelit-osiossa
+## Pelikortit kokoelmasivun pelit-osiossa (puhelin; tietokoneella kirjaston "pelirivin kortti")
 
 Osio: `runko3/Pelikortit.tsx`. Kortit asetuksesta `pelit` (`kuvakortit`, `kumpi`, `jarjesta`, `tupla`, `alypeli`). Enintään yksi kortti per pelimuoto, loput linkin takana (`.kr3-loput`).
 
@@ -104,6 +123,13 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Seuravalitsin (sirut, seuran nimi ja väripalkki) | `runko3/Seuravalitsin.tsx` | Jääkiekko, Jalkapallo | 25.12.2026 |
 | Sijoitusnauha (Suomen sijoitukset vuosittain) | `runko3/Sijoitusnauha.tsx` | Euroviisut | 25.12.2026 |
 | Äänikysymys sisäänheitossa (soitin) | `runko3/Soitin.tsx` | Luonto | 25.12.2026 |
+| Promokaista | `runko3/Kaista.tsx`: yksi leveä promo tai kaksi vaakakorttia | kokoelmarunko 3 | 25.12.2026 |
+| Vaakakortti | `runko3/Kaista.tsx` → `Vaakakortti` | promokaista, Tänään kartalla | 25.12.2026 |
+| Tupla tai kuitti, leveä | `runko3/TuplaLevea.tsx` | promokaista | 25.12.2026 |
+| Visakortin vaakamuoto | `runko3/Osat.tsx` → `Sisaltoosio` (`data-vaaka`), kun rivillä on 1–2 visaa | kokoelmarunko 3 | 25.12.2026 |
+| Megavisan kortti | `runko3/Megakortti.tsx`; puhelimessa matala rivi | Jääkiekko, Jalkapallo, TV, Maantieto, Suomen kaupungit | 25.12.2026 |
+| Pelirivin yhteinen pohja | `runko3/Pelipohja.tsx` | kokoelmarunko 3 | 25.12.2026 |
+| Ajankohtaista nyt -laatikko | `runko3/Osat.tsx` → `Ajankohtaista`, enintään kolme rinnakkain | kokoelmarunko 3 | 25.12.2026 |
 
 ## Odottaa Heikin hyväksyntää
 

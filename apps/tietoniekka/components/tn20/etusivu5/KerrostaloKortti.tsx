@@ -6,9 +6,9 @@ import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { LautaRyhma, paivanHref, useKerrostalo } from "@/components/tn20/visa3/KerrostaloLauta";
 import { useLahella } from "@/components/tn20/visa3/nakyviin";
 
-export default function KerrostaloKortti({ iso }: { iso: string }) {
+export default function KerrostaloKortti({ iso, heti = false }: { iso: string; /** Piirrä lauta heti (promokirjasto). */ heti?: boolean }) {
   const [ref, lahella] = useLahella<HTMLAnchorElement>();
-  const tila = useKerrostalo(iso, lahella);
+  const tila = useKerrostalo(iso, heti || lahella);
   const nappi = tila.ratkaistu ? "muut-alypelit" : "ala-rakentaa";
   return (
     <a

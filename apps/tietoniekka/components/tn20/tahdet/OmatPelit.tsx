@@ -3,6 +3,8 @@
 import type { CSSProperties } from "react";
 import { teemaPolku, type Teemavisa } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, paivanTeema } from "@/lib/tahdet/yhteiset";
+import PelimuotoKuvio from "@/components/tn20/pelimuotokortti/PelimuotoKuvio";
+import Pelipohja from "@/components/tn20/runko3/Pelipohja";
 import KaksiTotta from "./KaksiTotta";
 import { Kuva, useTahdet } from "./yhteiset";
 
@@ -70,5 +72,33 @@ export default function OmatPelit({ iso }: { iso: string }) {
       <TeemaKortti teema={paivanTeema(iso)} />
       <KaksiTotta />
     </div>
+  );
+}
+
+/* Samat pelit tietokoneen pelirivillä (≥ 768 px) yhteisellä pohjalla. Kaksi totta avautuu omaan pelinäkymäänsä. */
+export function KukaOlenPohja() {
+  const { iso } = useTahdet();
+  return (
+    <Pelipohja avain="kuka-olen" nimi="Kuka olen?" href="#peli-kuka-olen">
+      <p className="kr3-gk-kysymys">”{arvoitusPaivalle(iso).vihjeet[0]}”</p>
+    </Pelipohja>
+  );
+}
+
+export function TeemaPohja({ iso }: { iso: string }) {
+  const t = paivanTeema(iso);
+  return (
+    <Pelipohja avain="teemavisa" nimi={t.nimi} href={teemaPolku(t.slug)} alue="kuvitus">
+      <span className="tl-art" aria-hidden="true">{t.kuvat.map((k) => <Kuva key={k.slug} {...k} lataa="lazy" />)}</span>
+    </Pelipohja>
+  );
+}
+
+export function KaksiTottaPohja() {
+  return (
+    <Pelipohja avain="kaksi-totta" nimi="Kaksi totta, yksi tarua" href="#peli-kaksi-totta" alue="vari">
+      <span className="kr3-gk-kuvio" data-tyyppi="kaksi-totta" aria-hidden="true"><PelimuotoKuvio tyyppi="kaksi-totta" /></span>
+      <p className="kr3-gk-kysymys">Mikä väitteistä on tarua?</p>
+    </Pelipohja>
   );
 }

@@ -16,7 +16,7 @@ export const NOSTALGIA3: Runko3Asetus = {
     kumpi: ["nostalgia"],
     alypeli: { peli: "rakenna-rivi", aihe: "muistojen-suomi" },
   },
-  ajankohtaista: { aikamatka: VALI },
+  ajankohtaista: { aikamatka: VALI, tietokoneellaOsionJalkeen: true },
   vuosikymmenet: VALI,
   /* Ei Aikamatkaa: se on sivulla jo vuosikymmenvalitsimena ja päivän vuotena. */
   promot: ["kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],

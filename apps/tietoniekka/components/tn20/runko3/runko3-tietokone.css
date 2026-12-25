@@ -1,0 +1,221 @@
+/* KOKOELMARUNKO 3 — tietokone (≥ 768 px, brief "Kokoelmasivujen tietokonenäkymä", Heikki 25.12.2026) ja megavisan kortti.
+   Kaksi periaatetta: promot ovat aina omalla kaistallaan, ja jokainen rivi täyttää leveyden. Puhelin: runko3.css. */
+
+/* Megavisan kortti. Puhelimessa matala rivi (Heikki 25.12.2026, enintään noin 120 px): kuva vasemmalla, tunniste ja nimi,
+   alarivillä kysymysmäärä ja Pelaa. Tietokoneen muoto alempana. Kirjasto näyttää puhelimen muodon myös tietokoneella (data-muoto).
+   KORTTISÄÄNTÖ: nimi mahtuu kahdelle riville. Pisin rivi "Suomen kaupunkien" 184 px (19 px, tilaa 195 px) ja 165 px
+   (17 px, 320 px:n näytöllä tilaa 174 px). */
+.tn20 .kr3-mega { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: 12px; margin-top: 12px; overflow: clip; border: 2px solid var(--kr3-kulta); border-radius: 16px; background: var(--kr3-pinta); }
+.kr3-mega-kuva { position: relative; display: block; grid-row: 1 / 3; background: var(--kr3-pinta2); }
+.kr3-mega-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kr3-mega-teksti { display: contents; }
+.kr3-mega-otsikko { display: flex; flex-direction: column; grid-column: 2 / 4; gap: 3px; min-width: 0; padding: 8px 12px 0 0; }
+.kr3-mega-merkki { font: 700 13px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-kulta); }
+.tn20 .kr3-mega-nimi { font: 700 19px/1.1 var(--kr3-disp); letter-spacing: 0; text-transform: none; color: inherit; }
+.kr3-mega-maara { grid-area: 2 / 2; align-self: center; padding-bottom: 9px; font: 600 14px/1.2 Barlow, sans-serif; color: var(--kr3-himmea); }
+.kr3-mega-nappi { display: flex; grid-area: 2 / 3; align-items: center; justify-content: center; min-height: 32px; margin: 6px 12px 9px 0; padding: 0 12px; border: 1px solid var(--kr3-teksti); border-radius: 10px; font: 700 14px/1 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; }
+@media (max-width: 359px) { .tn20 .kr3-mega { grid-template-columns: 80px minmax(0, 1fr) auto; column-gap: 10px; } .tn20 .kr3-mega-nimi { font-size: 17px; } }
+
+@media (max-width: 767px) {
+  .kr3-kaista, .kr3-pelirivi, .tn20 .kr3 .kr3-tietokone, .kr3-loput[data-vain-tietokone] { display: none; }
+}
+
+@media (min-width: 768px) {
+  .kr3 .kr3-puhelin, .kr3-mainos { display: none; }
+
+  /* ── Promokaista: tausta ja viivat koko ikkunan levyisinä (border-image ei tee vaakavieritystä). ── */
+  .kr3-kaista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; width: 100%; margin-top: 56px; padding: 24px 0; border-image: linear-gradient(var(--kr3-viiva) 1px, var(--kr3-pinta) 1px calc(100% - 1px), var(--kr3-viiva) 0) fill 0 / 0 / 0 100vw; }
+  .kr3-kaista[data-muoto="pari"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kr3-levea { min-width: 0; }
+  .kr3-levea > .kr3-tl { display: none; }
+  /* Kapea A 580 × 164 (CD): isompi kuitti ja teksti kuin puhelimen 358 × 150. */
+  .kr3-levea > .kr3-tupla { min-height: 164px; }
+  .kr3-levea > .kr3-tupla .kr3-kolikot::before, .kr3-levea > .kr3-tupla .kr3-kolikot::after { right: -20px; width: 190px; height: 190px; top: calc(50% - 88px); }
+  .kr3-levea > .kr3-tupla .kr3-kolikot::after { top: calc(50% - 98px); }
+  .kr3-levea > .kr3-tupla .kr3-kuitti { right: 28px; top: calc(50% - 62px); width: 100px; height: 118px; }
+  .kr3-levea > .kr3-tupla .kr3-kuitti span { font-size: 14px; }
+  .kr3-levea > .kr3-tupla .kr3-kuitti b { font-size: 43px; }
+  .kr3-levea > .kr3-tupla .kr3-tupla-teksti { flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: flex-start; gap: 6px 22px; padding: 14px 150px 14px 22px; }
+  .kr3-levea > .kr3-tupla .kr3-tupla-rivi { gap: 22px; width: 100%; }
+  .kr3-levea > .kr3-tupla .kr3-tupla-rivi img { width: 96px; }
+  .kr3-levea > .kr3-tupla .kr3-tupla-aihe, .kr3-levea > .kr3-tupla .kr3-tupla-nappi { font-size: 17px; }
+  .kr3-levea > .kr3-tupla .kr3-tupla-ots { font-size: 31px; }
+
+  /* ── Vaakakortti: kuva 300 px vasemmalla, kapeassa paikassa kuva ylhäällä. ── */
+  .kr3-vk-paikka { display: flex; min-width: 0; container: vk / inline-size; }
+  .kr3-vk { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow: clip; border: 1px solid var(--kr3-raja); border-radius: 16px; background: #131109; }
+  .kr3-vk-kuva { position: relative; display: flex; flex-direction: column; flex: none; height: 170px; overflow: clip; background: var(--kr3-pinta2); }
+  .kr3-vk-kuva > img { flex: 1; min-height: 0; width: 100%; object-fit: cover; }
+  .kr3-vk-teksti { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; padding: 14px; }
+  .kr3-vk-nimi { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-kulta); }
+  .kr3-vk-lause { margin-bottom: 8px; font: 700 18px/1.2 Barlow, sans-serif; text-wrap: balance; }
+  .kr3-vk-nappi { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: auto; border: 1px solid var(--kr3-teksti); border-radius: 12px; font: 700 15px/1 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; }
+  .kr3-vk-saa { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 18px; background: linear-gradient(160deg, #1d3a52, #14212e); font: 700 20px/1.12 var(--kr3-disp); text-wrap: balance; }
+  .kr3-vk-saa b { font: 900 32px/1 var(--kr3-disp); color: #8ccbff; white-space: nowrap; }
+  .kr3-vk-paikat { display: flex; gap: 6px; flex: none; padding: 8px; }
+  .kr3-vk-paikat > * { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 5px 4px; border: 1px solid #6a6247; border-radius: 9px; background: #131109; font: 600 13px/1.1 Barlow, sans-serif; text-align: center; }
+  .kr3-vk-paikat > b { flex: 0 0 34px; background: var(--kr3-kulta); color: #131109; font: 900 16px/1 var(--kr3-disp); }
+  .kr3-vk-pari { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 4px; padding: 12px 16px; text-align: center; }
+  .kr3-vk-pari > span, .kr3-vk-rivi > span { display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 10px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: #131109; font: 700 16px/1.15 Barlow, sans-serif; }
+  .kr3-vk-pari > i { font: 700 13px/1.2 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; color: var(--kr3-himmea); }
+  .kr3-vk-rivi { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 6px; padding: 10px 16px; }
+  .kr3-vk-rivi > span { justify-content: flex-start; gap: 10px; min-height: 38px; }
+  .kr3-vk-rivi i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--kr3-kulta); color: #131109; font: 700 14px/1 Barlow, sans-serif; }
+  @container vk (min-width: 440px) {
+    .kr3-vk { flex-direction: row; }
+    .kr3-vk-kuva { width: min(300px, 52%); height: auto; min-height: 164px; }
+    .kr3-vk-teksti { padding: 16px 18px; }
+  }
+
+  /* ── Osiot riveinä: osion leveys on sen korttien osuus rivistä (--n / --t), joten rivi on aina täysi. ── */
+  .kr3-osiot, .kr3-aikakaudet { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .kr3-osiot { padding: 0 var(--kr3-reuna); }
+  .kr3-osiot > *, .kr3-aikakaudet > * { flex: none; width: 100%; min-width: 0; padding-inline: 0; }
+  .tn20 .kr3 .kr3-aikajana { width: 100%; padding-inline: 0; box-shadow: 0 0 0 100vmax #131109; clip-path: inset(0 -100vmax); }
+  .kr3 .kr3-osiot .kr3-osio { margin-top: 56px; }
+  /* Nauhan alla osion väli on 12 px, myös kun ensimmäisellä rivillä on kaksi osiota. */
+  .kr3-aikajana:not(.kr3-sijoitukset) { margin-bottom: -44px; }
+  .kr3 .kr3-aikajana + .kr3-osio { margin-top: 56px; }
+  .kr3-osio[style] { --n: var(--n4); --t: var(--t4); width: calc((100% - (var(--t) - 1) * 16px) * var(--n) / var(--t) + (var(--n) - 1) * 16px - .05px); }
+  .kr3-osio[style] .kr3-visat { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 24px 16px; }
+  .kr3-visat:not([data-auki]) > :nth-child(n + 5) { display: none; }
+  .tn20 .kr3 :is([data-maara="1"], [data-maara="2"], [data-maara="3"], [data-maara="4"]) > .kr3-kaikki { display: none; }
+  /* Kuvan suhde 16:9, matalimmillaan 150 px: ei koskaan leveämpi kuin 2:1, joten kasvot mahtuvat. */
+  .kr3-osio[style] .kr3-kuva { width: 100%; aspect-ratio: 16 / 9; min-height: 150px; } /* width: Safari laskee muuten leveyden vähimmäiskorkeudesta */
+  .kr3-visa > .kr3-go { margin-top: auto; }
+
+  /* ── Pelirivi: kortit samalla pohjalla, tehtäväalue 176 px. Alue ja tiedot linjassa riveittäin (subgrid). ── */
+  .kr3-pelirivi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .kr3-gk { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; gap: 0; min-width: 0; overflow: clip; border: 1px solid var(--kr3-viiva); border-radius: 16px; background: var(--kr3-pinta); container: gk / inline-size; }
+  .kr3-gk-alue { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; min-height: 176px; padding: 14px; background: var(--kr3-pinta2); }
+  .kr3-gk-tiedot { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; padding: 14px; }
+  /* Pisin nimi "Kerrostalokyttääjä" tavutettuna 10 merkkiä, "Vaalipiiriketju" 15 → 20 px vaatii 201 px, kortissa tilaa 204 px. */
+  .tn20 .kr3-gk-nimi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 700 min(20px, calc((100cqi - 30px) / (.67 * var(--lw, 8))))/1.1 var(--kr3-disp); letter-spacing: 0; text-transform: none; }
+  .kr3-gk-tagi { padding: 2px 9px; border: 1px solid #6a6247; border-radius: 999px; font: 600 13px/1.4 Barlow, sans-serif; white-space: nowrap; }
+  .kr3-gk-nappi { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 28px; border: 1px solid var(--kr3-teksti); border-radius: 12px; font: 700 15px/1 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; }
+  .kr3-gk-nappi::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+  .kr3-gk-kysymys { font: 700 17px/1.2 Barlow, sans-serif; text-align: center; text-wrap: balance; }
+  .kr3-gk-pari { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+  .kr3-gk-pari > a { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 52px; padding: 5px; border: 1px solid #6a6247; border-radius: 12px; background: #131109; text-align: center; font: 700 15px/1.15 Barlow, sans-serif; }
+  .kr3-gk-pari > i { align-self: center; font: 700 13px/1 var(--kr3-cond); letter-spacing: .1em; text-transform: uppercase; color: var(--kr3-himmea); }
+  .kr3-gk-pari[data-pino] { grid-template-columns: minmax(0, 1fr); }
+  .kr3-gk-pari[data-pino] > a { min-height: 44px; }
+  .kr3-gk-pari[data-pino] > i { display: none; }
+  .kr3-gk-alue[data-alue="kuvitus"] { padding: 0; }
+  .kr3-gk-alue[data-alue="kuvitus"] > * { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .tn20 .kr3-gk-alue .tn-es-peli-kuva { position: absolute; height: 100%; }
+  .kr3-gk-alue[data-alue="vari"] { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+  .kr3-gk-alue[data-alue="vari"] .kr3-gk-kysymys { flex: 1; min-width: 0; text-align: left; }
+  .kr3-gk-kuvio { flex: none; display: flex; align-items: center; align-self: stretch; justify-content: center; width: 41%; max-width: 180px; margin: -14px 0 -14px -14px; background: #ff7a59; }
+  .kr3-gk-kuvio[data-tyyppi="jarjesta"] { background: #a78bfa; }
+  .kr3-gk-kuvio svg { width: 88%; height: auto; }
+  .kr3-gk-alue[data-alue="tupla"] { background: #131109; }
+  .kr3-gk-alue[data-alue="tupla"] .kr3-tupla-ots { position: relative; font-size: 22px; }
+  .kr3-gk-tupla { position: absolute; inset: 0; overflow: clip; --leveys: "Archivo Variable", Archivo, sans-serif; }
+  .kr3-gk-alue[data-alue="tupla"] { --leveys: "Archivo Variable", Archivo, sans-serif; }
+
+  @container gk (max-width: 260px) {
+    .kr3-gk-tupla .kr3-kuitti { right: 6px; top: 12px; width: 62px; height: 78px; padding: 7px 6px; }
+    .kr3-gk-tupla .kr3-kuitti b { margin-top: 7px; font-size: 26px; }
+  }
+
+  /* ── Megavisa tietokoneella ── */
+  .tn20 .kr3-mega:not([data-muoto="puhelin"]) { grid-template-columns: minmax(0, 30%) minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 18px; margin-top: 16px; min-height: 168px; }
+  .kr3-mega:not([data-muoto="puhelin"]) > .kr3-mega-kuva { grid-row: auto; align-self: stretch; }
+  .kr3-mega:not([data-muoto="puhelin"]) > .kr3-mega-teksti { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 0; }
+  .kr3-mega:not([data-muoto="puhelin"]) .kr3-mega-otsikko { gap: 8px; padding: 0; }
+  .kr3-mega:not([data-muoto="puhelin"]) .kr3-mega-merkki { font-size: 15px; letter-spacing: .16em; }
+  .tn20 .kr3-mega:not([data-muoto="puhelin"]) .kr3-mega-nimi { font-size: 26px; line-height: 1.08; }
+  .kr3-mega:not([data-muoto="puhelin"]) .kr3-mega-maara { align-self: auto; padding: 0; font-size: 17px; }
+  .kr3-mega:not([data-muoto="puhelin"]) > .kr3-mega-nappi { grid-area: auto; min-height: 52px; margin: 0 18px 0 0; padding: 0 22px; border-radius: 12px; font-size: 16px; }
+
+  /* ── Ajankohtaista: laatikot täyttävät rivin, enintään kolme rinnakkain. ── */
+  .kr3-ajan-alue { display: block; margin-top: 0; }
+  .kr3-ajan { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+  .kr3-ajan-rivi { flex: 1 1 340px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; min-height: 64px; padding: 8px 18px; border: 1px solid var(--kr3-viiva); border-radius: 14px; background: var(--kr3-pinta); }
+  .kr3-ajan[data-maara="4"] > .kr3-ajan-rivi { flex-basis: calc(50% - 8px); }
+  .kr3-ajan-luku { display: inline; }
+
+  /* ── Päivän pelit (Maantieto): vaakakortit täyttävät rivin, pariton viimeinen koko leveydelle. ── */
+  .kr3-paiva-kortit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .kr3-paiva-kortit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Kortti vaakaan, kun rivillä on yksi tai kaksi visaa: kuva vasemmalla, nimi ja kehote oikealla. Sama sääntö kolmelle leveydelle. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-vaaka~="4"] .kr3-visa { display: grid; grid-template-columns: min(46%, 300px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px 18px; overflow: clip; border: 1px solid var(--kr3-viiva); border-radius: 14px; background: var(--kr3-pinta); }
+  .kr3-osio[data-vaaka~="4"] .kr3-kuva { grid-row: 1 / 3; aspect-ratio: auto; min-height: 164px; border-radius: 0; }
+  .kr3-osio[data-yksin~="4"] .kr3-kuva { min-height: 190px; }
+  [data-vaaka~="4"] .kr3-visa-nimi { align-self: end; }
+  [data-vaaka~="4"] .kr3-go { align-self: start; margin-top: 0; }
+}
+
+@media (min-width: 1024px) {
+  .kr3-levea > .kr3-tupla { display: none; }
+  /* Tuplan leveä muoto. CD:n luvut 1120 × 420; leveys säiliöstä, joten sama kortti toimii 942–1184 px. */
+  .tn20 .kr3-levea > .kr3-tl { position: relative; display: grid; grid-template-columns: 43% minmax(0, 1fr); min-height: 384px; overflow: clip; border: 1px solid #3a3120; border-radius: 20px; background: #131109; --leveys: "Archivo Variable", Archivo, sans-serif; }
+  .kr3-tl-kuva { position: relative; }
+  .kr3-tl-kuva::before, .kr3-tl-kuva::after { content: ""; position: absolute; left: 7%; top: 26px; height: 400px; aspect-ratio: 1; border-radius: 50%; background: #b87610; }
+  .kr3-tl-kuva::after { top: 10px; background: #f7ae24; }
+  .kr3-tl-kuva img { position: absolute; z-index: 1; left: 4%; bottom: 0; width: 92%; height: calc(100% - 18px); object-fit: cover; object-position: 50% 0; }
+  .kr3-tl-teksti { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; padding: 26px 36px 28px 12px; }
+  .kr3-tl-paa { display: flex; align-items: center; gap: 20px; }
+  .kr3-tl-paa img { width: 140px; height: auto; }
+  .kr3-tl-aihe { font: 700 18px/1.2 Barlow, sans-serif; color: #f7ae24; }
+  .kr3-tl-ots { font: 800 34px/1.06 var(--leveys); font-variation-settings: "wdth" 80; text-transform: uppercase; }
+  .kr3-tl-valinnat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 16px; }
+  .kr3-tl-kuitti, .kr3-tl-tuplaa { display: flex; flex-direction: column; justify-content: space-between; height: 136px; padding: 12px 14px 14px; }
+  .kr3-tl-kuitti { padding-bottom: 18px; border-radius: 6px 6px 0 0; background: #f3ebd9; color: #131109; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%; }
+  .kr3-tl-tuplaa { border: 2px solid #f7ae24; border-radius: 14px; background: #241b09; }
+  .kr3-tl-valinnat > * > span { padding-bottom: 7px; border-bottom: 2px dashed #a89b80; font: 800 17px/1.2 var(--leveys); font-variation-settings: "wdth" 85; text-transform: uppercase; }
+  .kr3-tl-tuplaa > span { border-color: #6b5220; color: #f7ae24; }
+  .kr3-tl-valinnat b { font: 900 52px/.9 var(--leveys); font-variation-settings: "wdth" 80; }
+  .kr3-tl-tuplaa b { color: #f7ae24; }
+  .kr3-tl-valinnat small { font: 700 15px/1 Barlow, sans-serif; }
+  .kr3-tl-tuplaa small { color: #ff9a84; }
+  .kr3-tl-nappi { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 28px; background: #f7ae24; color: #131109; font: 800 20px/1 var(--leveys); font-variation-settings: "wdth" 85; text-transform: uppercase; }
+
+  .kr3-pelirivi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kr3-pelirivi:is([data-maara="2"], [data-maara="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kr3-paiva-kortit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kr3-paiva-kortit > :last-child:nth-child(odd) { grid-column: auto; }
+  .tn20 .kr3-mega:not([data-muoto="puhelin"]) { grid-template-columns: minmax(0, 34%) minmax(0, 1fr) auto; gap: 28px; }
+  .tn20 .kr3-mega:not([data-muoto="puhelin"]) .kr3-mega-nimi { font-size: 34px; line-height: 1.05; }
+  .kr3-mega:not([data-muoto="puhelin"]) > .kr3-mega-nappi { margin-right: 28px; padding: 0 36px; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .kr3-osio[style] { --n: var(--n5); --t: var(--t5); }
+  .kr3-visat:not([data-auki]) > :nth-child(5) { display: flex; }
+  .tn20 .kr3 [data-maara="5"] > .kr3-kaikki { display: none; }
+  .tn20 .kr3 [data-jaettu~="5"] .kr3-h2 { font-size: 24px; }
+  [data-vaaka~="5"] .kr3-visa { display: grid; grid-template-columns: min(42%, 420px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px 20px; overflow: clip; border: 1px solid var(--kr3-viiva); border-radius: 14px; background: var(--kr3-pinta); }
+  .kr3-osio[data-vaaka~="5"] .kr3-kuva { grid-row: 1 / 3; aspect-ratio: auto; min-height: 164px; border-radius: 0; }
+  .kr3-osio[data-yksin~="5"] .kr3-kuva { min-height: 236px; }
+  [data-vaaka~="5"] .kr3-visa-nimi { align-self: end; }
+  .tn20 .kr3 [data-vaaka~="5"] .kr3-visa-nimi { font-size: 21px; }
+  [data-vaaka~="5"] .kr3-go { align-self: start; margin-top: 0; }
+}
+@media (min-width: 1200px) {
+  .kr3-osio[style] { --n: var(--n6); --t: var(--t6); }
+  .kr3-visat:not([data-auki]) > :is(:nth-child(5), :nth-child(6)) { display: flex; }
+  .tn20 .kr3 :is([data-maara="5"], [data-maara="6"]) > .kr3-kaikki { display: none; }
+  .tn20 .kr3 [data-jaettu~="6"] .kr3-h2 { font-size: 24px; }
+  [data-vaaka~="6"] .kr3-visa { display: grid; grid-template-columns: min(42%, 420px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px 24px; overflow: clip; border: 1px solid var(--kr3-viiva); border-radius: 14px; background: var(--kr3-pinta); }
+  .kr3-osio[data-vaaka~="6"] .kr3-kuva { grid-row: 1 / 3; aspect-ratio: auto; min-height: 164px; border-radius: 0; }
+  .kr3-osio[data-yksin~="6"] .kr3-kuva { min-height: 236px; }
+  [data-vaaka~="6"] .kr3-visa-nimi { align-self: end; }
+  .tn20 .kr3 [data-vaaka~="6"] .kr3-visa-nimi { font-size: 22px; }
+  [data-vaaka~="6"] .kr3-go { align-self: start; margin-top: 0; }
+  .kr3-pelirivi[data-maara="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Yksinäinen pelikortti (rivin ainoa, tai pariton viimeinen 768–1023 px:n näytöllä) vaakaan: alue vasemmalla. */
+@media (min-width: 768px) {
+  .kr3-pelirivi[data-maara="1"] { grid-template-columns: minmax(0, 1fr); }
+  .kr3-pelirivi[data-maara="1"] > .kr3-gk { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto; grid-row: auto; }
+  .kr3-pelirivi[data-maara="1"] .kr3-gk-tiedot { justify-content: center; padding: 14px 24px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .kr3-pelirivi > .kr3-gk:last-child:nth-child(odd) { grid-column: 1 / -1; grid-row: auto; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto; }
+  .kr3-pelirivi > .kr3-gk:last-child:nth-child(odd) .kr3-gk-tiedot { justify-content: center; }
+}

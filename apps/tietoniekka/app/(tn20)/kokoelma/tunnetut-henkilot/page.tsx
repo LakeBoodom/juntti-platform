@@ -4,7 +4,7 @@
 import "../../tahdet.css";
 import type { Metadata } from "next";
 import Runko3Sivu, { type SivunParametrit } from "@/components/tn20/runko3/Runko3Sivu";
-import OmatPelit from "@/components/tn20/tahdet/OmatPelit";
+import OmatPelit, { KaksiTottaPohja, KukaOlenPohja, TeemaPohja } from "@/components/tn20/tahdet/OmatPelit";
 import TahdetKehys from "@/components/tn20/tahdet/TahdetKehys";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { tahdet3 } from "@/lib/kokoelmat/runko3/tahdet";
@@ -28,7 +28,7 @@ export default async function TahdetJaLegendat({ searchParams }: { searchParams:
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   return (
     <TahdetKehys aineisto={{ tahdet: d.tahdet, sukunimet: d.sukunimet, paiva: d.paiva }}>
-      <Runko3Sivu asetus={tahdet3} omatPelit={<OmatPelit iso={d.paiva} />} searchParams={searchParams} />
+      <Runko3Sivu asetus={tahdet3} omatPelit={<OmatPelit iso={d.paiva} />} omatPohjat={[<KukaOlenPohja key="kuka-olen" />, <TeemaPohja key="teema" iso={d.paiva} />, <KaksiTottaPohja key="kaksi-totta" />]} searchParams={searchParams} />
     </TahdetKehys>
   );
 }

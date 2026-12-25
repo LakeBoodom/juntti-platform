@@ -61,6 +61,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
       ],
     },
     ajankohtaista: {
+      tietokoneellaOsionJalkeen: true,
       otsikko: "Synttärit tällä viikolla",
       ensin: true,
       synttarit: RYHMAT.map((r) => ({ ryhma: r.key })),

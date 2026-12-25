@@ -5,13 +5,14 @@ import { alyHref, kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import { SN_NIMI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
+import type { PeliHaaste } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import type { Runko3Asetus } from "./tyypit";
 
 /** Tunnus on myös mittauksen lähteessä: kokoelma:<slug>:promo:<tunnus>. */
-export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla";
-export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla enintään kaksi riviä; kuva kutistuu toisen rivin verran. */ lause: string; href: string; kuva: string; kuvaPos?: string };
+export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla" | "kumpi" | "jarjesta";
+export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla enintään kaksi riviä; kuva kutistuu toisen rivin verran. */ lause: string; href: string; kuva: string; kuvaPos?: string; /** Kumpi? ja Järjestä: kortin kuvana päivän kysymys. */ haaste?: PeliHaaste };
 
-const PROMOT: Record<Exclude<PromoAvain, "tupla">, Omit<Promo, "avain"> & { nakyvissa?: () => boolean }> = {
+const PROMOT: Record<Exclude<PromoAvain, "tupla" | "kumpi" | "jarjesta">, Omit<Promo, "avain"> & { nakyvissa?: () => boolean }> = {
   aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", href: AIKAMATKA_POLKU, kuva: "/20/aikamatka/hero-900.webp", kuvaPos: "50% 0%", nakyvissa: () => aikamatkaNakyvissa() },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna niin, ettei Mikko näe.", href: alyHref("kerrostalokyttaaja"), kuva: "/20/kerrostalo/mikko-kurkkii-800.webp", kuvaPos: "50% 15%", nakyvissa: () => kerrostaloNakyvissa() },
   kelikamera: { nimi: "Kelikamera", lause: "Tunnistatko, missä ollaan?", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
@@ -26,12 +27,13 @@ type PromoAsetus = Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit" | "paiva
  * pelikorttina että promona, eikä Tuplaa mainosteta kokoelmalle vieraalla aiheella. `tuplaPromo` = kokoelmaan sopiva aihe
  * sivulle, jonka Pelaa-osiossa ei ole Tuplaa; ilman sitä Tupla jää pois.
  */
-function sopivat({ promot, tuplaPromo, pelit }: PromoAsetus): Promo[] {
+export function sopivat({ promot, tuplaPromo, pelit }: PromoAsetus): Promo[] {
   return [...new Set(promot)].flatMap((avain): Promo[] => {
     if (avain === "tupla") {
       const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
       return t ? [{ avain, nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" }] : [];
     }
+    if (avain === "kumpi" || avain === "jarjesta") return []; // vain kaistan parina (kaistaPari)
     const { nakyvissa, ...p } = PROMOT[avain];
     return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
   });
@@ -44,15 +46,43 @@ export const tunnusosanPelit = (a: PromoAsetus): Promo[] => sopivat({ ...a, prom
 const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0), 0);
 
 /**
- * Päivän promot sivun mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen promo käy
+ * Päivän promot järjestyksessä: ensimmäiset tulevat mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen promo käy
  * jokaisessa paikassa, sama promo on sivulla enintään kerran ja saman päivän lataukset näyttävät samat promot.
  * Kierron alku riippuu myös kokoelmasta, joten eri kokoelmat näyttävät samana päivänä eri promot (Heikki 24.12.2026).
  * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
-export function paivanPromot(slug: string, a: PromoAsetus, paiva: number, paikkoja: number, pakotetut: string[] = []): Promo[] {
+export function paivanKierto(slug: string, a: PromoAsetus, paiva: number, pakotetut: string[] = []): Promo[] {
   const auki = sopivat({ ...a, promot: a.promot.filter((p) => !a.paivanPelit?.pelit.includes(p)) });
   const alku = auki.length ? (paiva + siirtyma(slug)) % auki.length : 0;
   const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
   const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));
-  return [...ensin, ...kierto.filter((p) => !ensin.includes(p))].slice(0, paikkoja);
+  return [...ensin, ...kierto.filter((p) => !ensin.includes(p))];
+}
+
+/** Leveä promo on olemassa vain näille; muut ovat vaakakortteja, joita kaistalla on aina kaksi (Heikki 25.12.2026). */
+const LEVEAT = new Set<PromoAvain>(["saaniekka", "kerrostalokyttaaja", "tupla"]);
+export type Kaista = { muoto: "levea"; promo: Promo } | { muoto: "pari"; promot: [Promo, Promo] };
+
+/**
+ * Tietokoneen promokaistat samasta kierrosta. Päivän promot pysyvät järjestyksessään; vaakakortti saa parikseen toisen
+ * päivän vaakakortin, muuten kierron seuraavan, muuten `lisa`-promon. Vapautunut paikka täyttyy leveällä promolla. Sama
+ * promo ei ole sivulla kahdesti, ja jos paria ei löydy, kaistaa ei ole: yksi kapea kortti ei jää yksin.
+ */
+export function paivanKaistat(kierto: Promo[], paikkoja: number, lisa: Promo | null = null): Kaista[] {
+  const kaytetyt = new Set<PromoAvain>();
+  const ota = (ehto: (p: Promo) => boolean, lista: (Promo | null)[] = kierto) => {
+    const p = lista.find((x): x is Promo => !!x && !kaytetyt.has(x.avain) && ehto(x));
+    if (p) kaytetyt.add(p.avain);
+    return p;
+  };
+  const vaaka = (p: Promo) => !LEVEAT.has(p.avain);
+  const kaistat: Kaista[] = [];
+  while (kaistat.length < paikkoja) {
+    const promo = ota(() => true);
+    if (!promo) break;
+    if (!vaaka(promo)) { kaistat.push({ muoto: "levea", promo }); continue; }
+    const pari = ota(vaaka) ?? ota(vaaka, [lisa]);
+    if (pari) kaistat.push({ muoto: "pari", promot: [promo, pari] });
+  }
+  return kaistat;
 }
