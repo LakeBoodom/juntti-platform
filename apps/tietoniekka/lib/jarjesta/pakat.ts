@@ -919,7 +919,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "tv-sarjat-kaudet",
     julkaistu: true,
-    otsikko: "Eniten tuotantokausia",
+    otsikko: "Tv-sarjat: eniten tuotantokausia ensin",
     seoTitle: "Laita järjestykseen: tv-sarjojen kaudet",
     kuvaus: "Laita kahdeksan tv-sarjaa järjestykseen tuotantokausien määrän mukaan, eniten kausia ylimmäksi.",
     rajaus: "Tunnettuja ulkomaisia tv-sarjoja, jotka ovat päättyneet.",
@@ -977,7 +977,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "elokuvat-oscarit",
     julkaistu: true,
-    otsikko: "Eniten Oscareita",
+    otsikko: "Elokuvat: eniten Oscareita ensin",
     seoTitle: "Laita järjestykseen: eniten Oscareita",
     kuvaus: "Laita kahdeksan elokuvaa järjestykseen voitettujen Oscarien mukaan, eniten Oscareita ylimmäksi.",
     rajaus: "Tunnettuja ulkomaisia elokuvia. Mukana vain voitetut Oscarit, ei ehdokkuuksia.",
@@ -1110,7 +1110,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "olympiamitalit",
     julkaistu: true,
-    otsikko: "Eniten olympiamitaleita",
+    otsikko: "Urheilijat: eniten olympiamitaleita ensin",
     seoTitle: "Laita järjestykseen: eniten olympiamitaleita",
     kuvaus: "Laita kahdeksan urheilijaa järjestykseen olympiamitalien määrän mukaan, eniten mitaleita ylimmäksi.",
     rajaus: "Uransa lopettaneita suomalaisia ja kansainvälisiä olympiatähtiä. Kaikki mitalit yhteensä.",
@@ -1247,7 +1247,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "jalkapallo-maaottelut",
     julkaistu: true,
-    otsikko: "Eniten maaotteluita",
+    otsikko: "Jalkapalloilijat: eniten maaotteluita ensin",
     seoTitle: "Laita järjestykseen: eniten maaotteluita",
     kuvaus: "Laita kahdeksan jalkapalloilijaa järjestykseen A-maaottelujen määrän mukaan, eniten otteluita ylimmäksi.",
     rajaus: "Suomalaisia ja kansainvälisiä jalkapallotähtiä, joiden maajoukkueura on päättynyt.",
@@ -1275,7 +1275,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "jalkapallo-maaottelumaalit",
     julkaistu: true,
-    otsikko: "Eniten maaottelumaaleja",
+    otsikko: "Jalkapalloilijat: eniten maaottelumaaleja ensin",
     seoTitle: "Laita järjestykseen: eniten maaottelumaaleja",
     kuvaus: "Laita kahdeksan jalkapalloilijaa järjestykseen maaottelumaalien mukaan, eniten maaleja ylimmäksi.",
     rajaus: "Suomalaisia ja kansainvälisiä jalkapallotähtiä, joiden maajoukkueura on päättynyt.",
@@ -1303,7 +1303,7 @@ export const PAKAT: Pakka[] = [
   {
     slug: "jalkapallo-mestaruudet",
     julkaistu: true,
-    otsikko: "Eniten Suomen mestaruuksia",
+    otsikko: "Jalkapalloseurat: eniten mestaruuksia ensin",
     seoTitle: "Laita järjestykseen: jalkapallon mestarit",
     kuvaus: "Laita kuusi seuraa järjestykseen miesten jalkapallon Suomen mestaruuksien mukaan, eniten mestaruuksia ylimmäksi.",
     rajaus: "Miesten jalkapallon Suomen mestaruudet seuroittain.",
