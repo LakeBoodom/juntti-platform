@@ -110,6 +110,10 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
 - **Järjestä-hubin ryhmät** (Heikki 24.12.2026) · Paikat ja luonto, Politiikka, Urheilu, TV ja elokuvat, Tiede ja teknologia
   (`RYHMAT`, `app/(tn20)/peli/jarjesta/page.tsx`; pakan `ryhma`). Uusi pakka: laatuportti `scripts/jarjesta-laatu.ts`, sana yli
   13 merkkiä tavutetaan `lib/jarjesta/rivi.ts`:ssä.
+- **Järjestä-pelin otsikko** (Heikki 25.12.2026, `otsikko`, `lib/jarjesta/pakat.ts`) · peruste ja suunta näkyvät aloitussivun
+  h1:ssä. Aikaan ja kokoon perustuva: "<Aihe> <mistä> <mihin>" ("Tunturit korkeimmasta matalimpaan"). Määrään perustuva:
+  "<Aihe>: eniten <mitä> ensin" ("F1-kuljettajat: eniten voittoja ensin"). Ei "aikajärjestykseen". Hubin ja korttien nimi
+  on lyhyt (`kortti.otsikko`). Uusi otsikko mitataan aloitussivulla (KORTTISÄÄNTÖ, myös WebKit).
 - **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
   ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
   pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.
