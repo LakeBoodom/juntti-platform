@@ -693,7 +693,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       if (!sb) return;
       const playId = crypto.randomUUID();
       const error = await lisaaPelirivi(sb, "quiz_plays", {
-        id: playId, quiz_id: quiz.id, platform: "tietoniekka", score: finalScore, total: maxScore,
+        id: playId, quiz_id: quiz.id, platform: "tietoniekka", score: finalScore, total: maxScore, oikein: right, kysymyksia: total,
         session_id: getOrCreateSessionId(), shared: false,
       });
       if (!error) playIdRef.current = playId;
@@ -807,6 +807,17 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     startGame();
     lock(i, true);
   }
+  /** Yhtenäinen pelimittaus: aloitus ja viimeisin vastattu kysymys (0 = Aloita-nappi ennen vastausta). */
+  function mittaa(kysymys: number) {
+    kirjaaAloitus(
+      quiz.id ? "tietovisa" : quiz.tilasto?.pelimuoto ?? "kuvavisa",
+      quiz.id ?? quiz.tilasto?.avain ?? quiz.kuvavisaSlug ?? null,
+      { kysymys, kysymyksia: total },
+    );
+  }
+  function aloitaNapista() {
+    if (startGame()) mittaa(0);
+  }
   function lock(i: number, aloitus = false) {
     if ((phase !== "play" && !aloitus) || locked || removed.includes(i) || answersLocked || !q) return;
     const ok = q.options[i] === q.correct;
@@ -814,8 +825,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     const gained = ok ? BASE_POINTS + (ns > 1 ? (ns - 1) * STREAK_BONUS : 0) : 0;
     setSel(i);
     setLocked(true);
-    // Yhtenäinen pelimittaus: kierroksen ensimmäinen vastaus (toistuvat kutsut ohitetaan).
-    kirjaaAloitus(quiz.id ? "tietovisa" : quiz.tilasto?.pelimuoto ?? "kuvavisa", quiz.id ?? quiz.tilasto?.avain ?? quiz.kuvavisaSlug ?? null);
+    mittaa(qi + 1);
     if (skRef.current) {
       skVastauksia.current += 1;
       if (skVastauksia.current === 1) kirjaa12("aloitus", skRef.current, quiz.id);
@@ -867,12 +877,13 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     else { setQi(qi + 1); preloadNext(qi + 1); }
   }
   function retryImg() { setBust((b) => ({ ...b, [qi]: (b[qi] ?? 0) + 1 })); }
-  function startGame() {
+  function startGame(): boolean {
     /* Viikkovisa pelattu tällä viikolla → ei uutta yritystä. */
-    if (vk && (viikkoTulos || !viikkoTarkistettu)) return;
+    if (vk && (viikkoTulos || !viikkoTarkistettu)) return false;
     setPhase("play");
     preloadNext(-1);
     try { window.scrollTo(0, 0); } catch { /* no-op */ }
+    return true;
   }
   function restart() {
     if (quiz.reloadOnRestart) {
@@ -920,7 +931,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
         if (i >= 0 && i < (questions[0]?.options.length ?? 0) && window.scrollY < 200) { e.preventDefault(); aloitaVastauksella(i); }
         return;
       }
-      if (phase === "start" && review == null) { if ((e.key === "Enter" || e.key === " ") && !c.control) { e.preventDefault(); startGame(); } return; }
+      if (phase === "start" && review == null) { if ((e.key === "Enter" || e.key === " ") && !c.control) { e.preventDefault(); aloitaNapista(); } return; }
       if (review != null) {
         if (e.key === "Escape") { e.preventDefault(); setReview(null); }
         else if (!c.typing && e.key === "ArrowRight") { e.preventDefault(); setReview(Math.min(total - 1, review + 1)); }
@@ -1146,7 +1157,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             otsikko={quiz.title}
             lause={kehys.lause}
             toiminto={
-              <button type="button" className="pk-nappi" onClick={startGame}>
+              <button type="button" className="pk-nappi" onClick={aloitaNapista}>
                 {kehys.aloita ?? "Aloita mega"}
               </button>
             }
@@ -1544,7 +1555,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                     quiz.teaser && <p className="tng-herop">{quiz.teaser}</p>
                   )}
                   <div className="tng-herorow">
-                    <button type="button" className="tng-herobtn tn-cta-lime" onClick={startGame}>Aloita visa <span aria-hidden>→</span></button>
+                    <button type="button" className="tng-herobtn tn-cta-lime" onClick={aloitaNapista}>Aloita visa <span aria-hidden>→</span></button>
                     <span className="tng-herometa">{countLabel}</span>
                   </div>
                   {quiz.henkilo && <HenkiloRivi h={quiz.henkilo} />}
@@ -1648,7 +1659,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                   </>
                 ) : (
                   <div className="vv-start-row" data-odottaa={viikkoTarkistettu ? undefined : "1"}>
-                    <button type="button" className="vv-btn" onClick={startGame} disabled={!viikkoTarkistettu}>Aloita <span aria-hidden>→</span></button>
+                    <button type="button" className="vv-btn" onClick={aloitaNapista} disabled={!viikkoTarkistettu}>Aloita <span aria-hidden>→</span></button>
                     <span className="vv-start-aika">noin {Math.max(1, Math.round((total * 16) / 60))} min · {vk.jaljellaTeksti}</span>
                   </div>
                 )}
@@ -1692,7 +1703,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               )}
               {quiz.teaser && <p className="tng-start-p">{quiz.teaser}</p>}
               <div className="tng-start-row">
-                <button type="button" className="tng-start-btn tn-cta-lime" onClick={startGame}>Aloita visa <span aria-hidden>→</span></button>
+                <button type="button" className="tng-start-btn tn-cta-lime" onClick={aloitaNapista}>Aloita visa <span aria-hidden>→</span></button>
                 <span className="tng-start-count">{countLabel}</span>
               </div>
               {quiz.henkilo && <HenkiloRivi h={quiz.henkilo} />}

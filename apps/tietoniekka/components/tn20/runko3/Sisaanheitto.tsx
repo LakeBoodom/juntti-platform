@@ -27,7 +27,7 @@ type Tila = { kierros: Kierros | null; /** Juuri pelattu visa, näkyy seuraavan 
 const uusi = (visa: SisaanheittoVisa): Kierros => ({ visa, n: 0, vastaukset: [], putki: 0, pisteet: 0 });
 /** Pelimuoto ja kohde kirjaukseen: visa, tähtipeli tai äänivisa. */
 const peli = (v: SisaanheittoVisa) =>
-  v.tahtipeli ? { pelimuoto: "tahtivisa", kohde: v.tahtipeli } : v.aanivisa ? { pelimuoto: "aanivisa", kohde: v.aanivisa } : { pelimuoto: "tietovisa", kohde: v.slug, quizId: v.id };
+  v.tahtipeli ? { pelimuoto: "tahtivisa", kohde: `tahdet:${v.tahtipeli}` } : v.aanivisa ? { pelimuoto: "aanivisa", kohde: v.aanivisa } : { pelimuoto: "tietovisa", kohde: v.slug, quizId: v.id };
 /** Näin monen epäonnistuneen äänen jälkeen loput kysymykset tulevat suoraan kuvina. */
 const AANIVIRHEITA = 2;
 const oikeita = (k: Kierros) => k.vastaukset.filter((v, i) => v === k.visa.kysymykset[i]?.oikea).length;
@@ -113,7 +113,8 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
     if (vastattu.current === avain) return;
     vastattu.current = avain;
     /* Klikkikuuntelija on jo merkinnyt napautuksen lähteeksi tämän kortin; joka vastaus siivoaa sen pois. */
-    kirjaaLahteella(lahde, k.n === 0 ? () => kirjaa({ tapahtuma: "aloitus", ...peli(k.visa) }, { esikatselussa: true }) : undefined);
+    kirjaaLahteella(lahde, () =>
+      kirjaa({ tapahtuma: k.n === 0 ? "aloitus" : "vastaus", ...peli(k.visa), kysymys: k.n + 1, yhteensa: k.visa.kysymykset.length }, { esikatselussa: true }));
     const ok = x === kysymys.oikea;
     const putki = ok ? k.putki + 1 : 0;
     setT({ tulos, kierros: { ...k, vastaukset: [...k.vastaukset, x], putki, pisteet: k.pisteet + pisteetVastauksesta(ok, putki) } });

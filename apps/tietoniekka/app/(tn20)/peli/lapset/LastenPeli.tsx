@@ -276,7 +276,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
 
   const vastaa = (i: number) => {
     if (!k || vastattu) return;
-    kirjaaAloitus("tietovisa", visa.id);
+    kirjaaAloitus("tietovisa", visa.id, { kysymys: qi + 1, kysymyksia: N });
     if (vaihe === "intro") { setVaihe("peli"); window.scrollTo({ top: 0 }); }
     const ok = k.vastaukset[i]?.oikein ?? false;
     setValittu(i);
@@ -315,7 +315,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
       const id = crypto.randomUUID();
       peliId.current = id;
       await lisaaPelirivi(sb, "quiz_plays", {
-        id, quiz_id: visa.id, platform: "tietoniekka", score: oikein, total: N,
+        id, quiz_id: visa.id, platform: "tietoniekka", score: oikein, total: N, oikein, kysymyksia: N,
         session_id: sessionId(), shared: false,
       });
     } catch { /* best-effort */ }
