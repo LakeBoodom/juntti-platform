@@ -3,6 +3,7 @@
 set -u
 SKRIPTI="$1"
 T=$(mktemp -d); cd "$T"
+export VERCEL_OHITA_ETA="file://$T/repo"
 git init -q -b main repo; cd repo
 git config user.email t@t; git config user.name t
 git config uploadpack.allowReachableSHA1InWant true
@@ -69,13 +70,13 @@ pv preview claude/abc "korjaus [preview]" "9b claude/* preview + [preview] → r
 pv preview claude/abc "[preview] tyhjä" "9c [preview] ilman edellistä julkaisua → rakentaa" 1 apps/tietoniekka "" apps/tietoniekka packages
 pv production main "korjaus" "9d tuotanto mainista → rakentaa" 1 apps/tietoniekka $P6 apps/tietoniekka packages
 pv preview feat/x "korjaus" "9e feat/* preview → rakentaa kuten ennen" 1 apps/tietoniekka $P6 apps/tietoniekka packages
-pv preview claude/abc "korjaus" "9f claude/* preview muussa projektissa → ennallaan" 1 apps/juntti $P6 apps/juntti packages
+pv preview claude/abc "korjaus" "9f haara ei eroa mainista → juntti ohittaa (27.12.2026)" 0 apps/juntti $P6 apps/juntti packages
 # 10. preview vain omista muutoksista (juntti, admin, synttarit): uusi haara, matala klooni kuten Vercelissä
 cd "$T/repo"; git checkout -q -b claude/tn; for _ in 1 2 3 4; do c apps/tietoniekka/a >/dev/null; done
 git checkout -q -b claude/jn main; c apps/juntti/a >/dev/null; c docs/a.md >/dev/null; JN=$(git rev-parse HEAD); c apps/tietoniekka/a >/dev/null
 git checkout -q main; c admin/a >/dev/null
 git checkout -q -b claude/pk main; c packages/db/a >/dev/null; git checkout -q claude/tn; git merge -q -m "main haaraan" main; git checkout -q main
-kl() { cd "$T"; rm -rf "k_$2"; git clone -q --depth="$1" --branch "claude/$2" "file://$T/repo" "k_$2"; cd "k_$2"; }
+kl() { cd "$T"; rm -rf "k_$2"; git clone -q --depth="$1" --branch "claude/$2" "file://$T/repo" "k_$2"; cd "k_$2"; git remote remove origin; }  # Vercelin kloonissa ei ole originia
 kl 2 tn
 pv preview claude/tn "x [preview]" "10 tietoniekan haara → juntti ohittaa" 0 apps/juntti "" apps/juntti packages
 pv preview claude/tn "x [preview]" "10b tietoniekan haara → admin ohittaa (main muutti adminia)" 0 admin "" admin packages
@@ -87,6 +88,6 @@ pv preview claude/jn "x" "10f juntin oma muutos → juntti rakentaa" 1 apps/junt
 pv preview claude/jn "x" "10g juntin muutos jo julkaistu → juntti ohittaa" 0 apps/juntti "$JN" apps/juntti packages
 kl 1 pk
 pv preview claude/pk "x" "10h packages-muutos → admin rakentaa" 1 admin "" admin packages
-git remote set-url origin "file://$T/eiole"; git update-ref -d refs/vercel-ohita/main
+VERCEL_OHITA_ETA="file://$T/eiole"; git update-ref -d refs/vercel-ohita/main
 pv preview claude/pk "x" "10i mainia ei saada → rakentaa" 1 apps/synttarit "" apps/synttarit
 echo "== $ok OK, $fail VIRHETTÄ"; rm -rf "$T"; [ $fail -eq 0 ]

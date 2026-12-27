@@ -71,12 +71,15 @@ if [ "${VERCEL_ENV:-}" = "preview" ] && [ "$edellinen" != "$nyt" ]; then
     [ "$1" = "$polku" ] || continue
     raja=""
     command -v timeout >/dev/null 2>&1 && raja="timeout 60"
-    GIT_TERMINAL_PROMPT=0 $raja git fetch --quiet --no-tags --depth=200 origin \
-      "+refs/heads/main:refs/vercel-ohita/main" "$nyt" >/dev/null 2>&1
+    # Vercelin kloonissa ei ole origin-etärepoa (todettu 27.12.2026), joten haetaan julkisen repon osoitteesta.
+    eta=${VERCEL_OHITA_ETA:-https://github.com/LakeBoodom/juntti-platform.git}
+    GIT_TERMINAL_PROMPT=0 $raja git fetch --quiet --no-tags --depth=200 "$eta" \
+      "+refs/heads/main:refs/vercel-ohita/main" "$nyt" 2>&1 | head -3
     kanta=$(git merge-base refs/vercel-ohita/main "$nyt" 2>/dev/null) || kanta=""
     if [ -n "$kanta" ] && git diff --quiet "$kanta" "$nyt" -- "$@" package.json package-lock.json; then
       ohita "haara ei ole muuttanut projektin polkuja mainiin verrattuna: $*"
     fi
+    [ -n "$kanta" ] || echo "vercel-ohita: eroamiskohtaa mainista ei löytynyt, jatketaan tavalliseen tarkistukseen"
   done
 fi
 
