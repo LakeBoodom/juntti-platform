@@ -1,7 +1,7 @@
 // "PELAA SEURAAVAKSI": PELIKORTIN KUVAUSRIVI (Heikki 11.11.2026, kierros 3 kohta 4). Poikkeus UI-sääntöön 9: vain korteissa,
 // jotka vievät toiseen pelimuotoon (ei tietovisakorteissa), yksi rivi, enintään noin 45 merkkiä, kertoo mitä pelissä tehdään.
 // Luvut tarkistettu pelien koodista 11.11.:
-//   - Tupla tai kuitti: oikea vastaus tuplaa potin 1 → 512, oikean jälkeen kuittaus tai tupla, väärä vie potin (lib/tuplaTaiKuitti).
+//   - Tupla tai kuitti: oikea vastaus tuplaa potin 1 → 512, oikean jälkeen kuittaus tai tupla, väärä päättää pelin, turvassa oleva osa jää (lib/tuplaTaiKuitti).
 //   - Mikä maa?: 6 yritystä (lib/vihjepeli/tyypit ARVAUKSIA). Vihje 1 näkyy heti, siluetti vasta 4. vihjeenä
 //     (VihjepeliClient), joten rivi on "vihjeistä", ei "siluetista".
 //   - Järjestä-pakat: 6 tai 8 korttia (pakan pick). Rivi pakan pelilauseesta ("Leijonat maaottelujen mukaan, …").

@@ -17,8 +17,9 @@ Kerrostalokyttääjä-kortti lisätään kirjastoon, kun visasivun uudistus on m
 
 | Koko kirjastossa | Komponentti | Missä | Hyväksytty |
 |---|---|---|---|
-| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista | odottaa (27.12.2026) |
+| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista | 27.12.2026 |
 | leveä, promokaista | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | 25.12.2026 |
+| pelipromon kuva-alueet (Kumpi?, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts` | pelipromon sisällä | 27.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
@@ -109,10 +110,4 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 
 ## Odottaa Heikin hyväksyntää
 
-Pelipromot (brief ja Claude Designin malli 27.12.2026):
-
-| Osa | Komponentti | Missä |
-|---|---|---|
-| Pelipromo: leveä, vaakakortti, pelirivin kortti | `promo/Pelipromo.tsx`, `promo/pelipromo.css`, data `lib/promo/data.ts` | kokoelmasivut, `/kirjasto`, visasivu (PR 36 kytkee) |
-| Kuva-alueet: Kumpi?, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta | `promo/KuvaAlue.tsx` | pelipromon sisällä |
-| Kumpi?-vaihtoehto: kuva, pelipaita tai tekstilaatta | `promo/KuvaAlue.tsx`, valinta `lib/promo/kumpikuvat.ts` | Kumpi?-pelipromo |
+Ei mitään.
