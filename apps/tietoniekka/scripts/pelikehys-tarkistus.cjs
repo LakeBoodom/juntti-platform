@@ -148,8 +148,8 @@ const TEKSTI = ".pk-h1,.pk-lause,.pk-peli,.pk-tila,.pk-paluu,.pk-nappi,.pk-vaiht
         d.open = true; await new Promise((r) => setTimeout(r, 100));
         d.querySelectorAll(".tng-sum,.tng-ghost").forEach((el) => { if (el.getBoundingClientRect().height < 43.5) out.push(`ruutu ${Math.round(el.getBoundingClientRect().height)} px`); });
       }
-      // K4 (PeliTulos): tulos → läpikäynti → jako → pelin omat linkit → Pelaa seuraavaksi (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
-      const K4 = ["pk-tulos-tulos", "pk-lapikaynti", "pk-tulos-jako", "pk-tulos-linkit", "pk-seuraava"];
+      // K4 (PeliTulos): tulos → läpikäynti → jatko (lime) → Jaa-painike → pelin omat linkit → Pelaa seuraavaksi (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
+      const K4 = ["pk-tulos-tulos", "pk-lapikaynti", "pk-jatka", "sks-toiminto", "pk-tulos-linkit", "pk-seuraava"];
       const jarj = [...t.querySelectorAll(K4.map((k) => "." + k).join(","))].map((e) => K4.find((k) => e.classList.contains(k)));
       if (jarj.join(",") !== K4.join(",")) out.push(`järjestys ${jarj.join(",")}`);
       if (!t.querySelector(".pk-tulos-linkit a, .pk-tulos-linkit button")) out.push("ei omia linkkejä");

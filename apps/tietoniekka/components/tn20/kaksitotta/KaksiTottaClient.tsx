@@ -2,13 +2,13 @@
 // KAKSI TOTTA, YKSI TARUA — kierros (Heikki 5.12.2026, Euroviisut ensin). Kymmenen korttia: aihe ja kolme väitettä,
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
-// Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + Jakoalue (PELINÄKYMÄSÄÄNNÖT).
+// Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
-import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
+import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import type { Pelimuoto } from "@/lib/pelimuodot";
@@ -142,7 +142,7 @@ export default function KaksiTottaClient({
 
   if (vaihe === "tulos") {
     const korttiParam = alkuKortti ? `&kortti=${encodeURIComponent(alkuKortti)}` : "";
-    const url = origin ? `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${korttiParam}&oikein=${oikein}` : null;
+    const url = origin ? `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${korttiParam}` : null;
     const peliNimi = `${NIMI}: ${teema.nimi}`;
     return (
       <PeliKehys iho="tumma" className="kt">
@@ -166,14 +166,16 @@ export default function KaksiTottaClient({
               </ol>
             }
             jako={{
-              teksti: oikein > 0 ? tulosjakoteksti(peliNimi, `sain ${oikein}/${n} oikein`) : jaaPeliTeksti(peliNimi),
+              nimi: peliNimi,
+              tuloslause: tulosjakoteksti(peliNimi, `sain ${oikein}/${n} oikein`),
+              tulosValinta: oikein > 0,
               url,
-              natiiviOtsikko: peliNimi,
+              tulosUrl: url && `${url}&oikein=${oikein}`,
               onJaettu: (kanava) => plausible("kt_share", { kanava, teema: teema.slug }),
             }}
             seuraavat={seuraavat}
+            jatka={{ teksti: "Uusi kierros", href: polku }}
             toiminnot={[
-              { teksti: "Uusi kierros", href: polku },
               { teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href },
             ]}
           />

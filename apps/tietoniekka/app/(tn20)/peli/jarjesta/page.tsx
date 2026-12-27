@@ -11,6 +11,8 @@ import Crumbs from "@/components/tn20/Crumbs";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
+import { esikatselu } from "@/lib/esikatselu";
+import { koukkuTeksti } from "@/lib/koukku";
 import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
 import { kaudella } from "@/lib/kausi";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
@@ -88,6 +90,7 @@ export default async function JarjestaHub() {
     : [];
   const joulu = NAKYVAT.filter((p) => p.collection.slug === "juhlat" && kaudella(p.kausi)).map(hubPakka);
   const pakka = haePakka(ENSIMMAINEN)!;
+  const kortti = esikatselu({ nimi: pakka.kortti.otsikko, muoto: "jarjesta", lause: pakka.pelilause, koukku: koukkuTeksti(pakka.koukku) });
   const rivi = await haePaivanRivi(ENSIMMAINEN, paivaAvain(), ENSIMMAISEN_NIMET);
   const seuraava = seuraavaPakka(ENSIMMAINEN);
   const lisaa = kierronPakat().filter((p) => p.slug !== ENSIMMAINEN).map(hubPakka);
@@ -98,7 +101,7 @@ export default async function JarjestaHub() {
       <Crumbs items={[{ label: "Järjestä" }]} />
       <main className="jh">
         {rivi.length > 0 ? (
-          <JarjestaHero rivi={rivi} slug={pakka.slug} suunta={pakka.direction} href={pakkaHref(pakka)} seuraava={aloitaHref(seuraava)} jakoNimi={pakka.kortti.otsikko} />
+          <JarjestaHero rivi={rivi} slug={pakka.slug} suunta={pakka.direction} href={pakkaHref(pakka)} seuraava={aloitaHref(seuraava)} jakoNimi={pakka.kortti.otsikko} jakokortti={{ otsikko: kortti.title, kuvaus: kortti.description, kuva: `/og/jarjesta/${pakka.slug}` }} />
         ) : (
           <section className="jh-hero" aria-labelledby="jh-h1">
             <header className="jh-intro">

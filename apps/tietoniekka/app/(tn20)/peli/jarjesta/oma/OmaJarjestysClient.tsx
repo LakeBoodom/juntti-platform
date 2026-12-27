@@ -1,7 +1,6 @@
 "use client";
 // Laadullinen järjestyspakka (brief 4.10.2026): sama lauta ja tulos kuin pakkapeleissä (Korjausrivi → RevealSequencer),
 // tasatulokset lib/jarjesta/pisteytys.ts. CD "Järjestä yhtenäinen UX" (Heikki 2.11.2026).
-import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { useMemo, useState } from "react";
 import { RevealSequencer, type RevealItem } from "@/components/tn20/RevealSequencer";
@@ -11,7 +10,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
-import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
+import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
@@ -84,14 +83,8 @@ export default function OmaJarjestysClient({
     };
   });
 
-  /* Jako (K4 v2, 25.10.2026): Jakoalue-komponentti; tulos linkkiin (?tulos=n-total) jotta kaveri saa saman kierroksen
-     ja Facebookin og-kuvaus kertoo tuloksen. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => ({
-    url: (() => { const u = new URL(location.href); u.searchParams.set("tulos", `${tulos.correctCount}-${tulos.totalCount}`); return u.toString(); })(),
-    teksti: kaveri
-      ? vastahaasteteksti(`${tulos.correctCount}/${tulos.totalCount}`, kaveri.lyhyt)
-      : tulosjakoteksti(otsikko, `sain ${tulos.correctCount}/${tulos.totalCount} oikeille paikoille`),
-  });
+  /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
+  const jakoTiedot = () => jarjestaJako({ nimi: otsikko, url: (() => { const u = new URL(location.href); u.searchParams.delete("tulos"); return u.toString(); })(), oikein: tulos.correctCount, kaikki: tulos.totalCount, kaveri });
 
   /* Pelinäkymä 1.5: aiheena sivu, jolta pakka avattiin (henkilö tai kokoelma); ei omaa kuvaa. */
   const lauta = { aihe: takaisin.nimi, lause: `${otsikko}.`, ylin, alin };
@@ -108,7 +101,7 @@ export default function OmaJarjestysClient({
             jatko={
               <RiviJatko
                 uusi={{ teksti: "Yritä uudelleen", onClick: uudelleen }}
-                jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
+                jako={jakoTiedot()}
                 vertailu={kaveri ? { oma: { luku: `${tulos.correctCount}/${tulos.totalCount}`, lyhyt: `${tulos.correctCount}/${tulos.totalCount}`, arvo: tulos.correctCount }, kaveri } : null}
                 alku={haaste ? <HaasteJatko {...haaste} pelattu="jarjesta" /> : null}
                 lisa={<SeuraavaPeli seuraavat={seuraavatPelit("", "tunnetut-henkilot")} />}

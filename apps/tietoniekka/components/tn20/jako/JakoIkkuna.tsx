@@ -8,21 +8,9 @@
 // näytetään valittavana tekstinä. Linkki annetaan vain kerran (jakovalikolle teksti ja osoite erikseen).
 // Peruutus jakovalikossa ei ole jako. Jakoseuranta ennallaan (useJako: ?j=-tunnus, jako_tapahtumat, quiz_plays.share_channel).
 import { useLayoutEffect, useRef, useState } from "react";
-import { useJako, type Jakokanava } from "./Jakoalue";
+import { jakoOtsikko, jakoRivit } from "@/lib/korttinimi";
+import { useJako, type Jakokanava } from "./useJako";
 import "./jakoikkuna.css";
-
-/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; nimi, jossa visa jo on sanana tai sanan lopussa
- *  ("Joulupukin visa lapsille", "Joulun kuvavisa pienille"), tai välimerkkiin päättyvä nimi sellaisenaan. */
-export function jakoOtsikko(nimi: string): string {
-  const n = nimi.trim();
-  if (/visa(?=$|[\s,])/i.test(n) || /[?!.…]$/.test(n)) return n;
-  return /\s/.test(n) ? `${n} -visa` : `${n}-visa`;
-}
-
-/** Jakoviestin rivit ilman linkkiä (linkki lisätään omalle rivilleen). */
-export function jakoRivit(nimi: string, tulos: string | null): string {
-  return tulos ? `${jakoOtsikko(nimi)}\n${tulos}` : jakoOtsikko(nimi);
-}
 
 export default function JakoIkkuna(p: {
   auki: boolean;

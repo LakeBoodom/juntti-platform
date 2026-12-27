@@ -5,7 +5,6 @@
 // Osa C (31.10.2026): Järjestä-hubin pakka; hubista tultaessa (?aloita=1) ensimmäinen kierros tulee valmiina palvelimelta.
 // CD "Järjestä yhtenäinen UX" (Heikki 2.11.2026): yksi rivi paluulinkkinä, Korjaa rivi → Lukitse valintasi → Seuraava rivi.
 
-import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { useEffect, useMemo, useState } from "react";
 import { haeJarjestysKierros } from "@/lib/jarjesta/kierros";
@@ -26,7 +25,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import { jarjestaKortit } from "@/components/tn20/jarjesta/ohjeet";
-import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
+import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { HUB, aloitaHref, seuraavaPakka } from "@/lib/jarjesta/hub";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
@@ -97,14 +96,8 @@ export default function JarjestaClient({
     [arviot, round],
   );
 
-  /* Jako (K4 v2, 25.10.2026): Jakoalue-komponentti; tulos linkkiin (?tulos=n-total) jotta kaveri saa saman kierroksen
-     ja Facebookin og-kuvaus kertoo tuloksen. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => ({
-    url: `${location.origin}${location.pathname}?kohteet=${(round ?? []).map((k) => k.id).join(",")}&tulos=${scoreResult?.correctCount ?? 0}-${scoreResult?.totalCount ?? 0}`,
-    teksti: kaveri
-      ? vastahaasteteksti(`${scoreResult?.correctCount ?? 0}/${scoreResult?.totalCount ?? 0}`, kaveri.lyhyt)
-      : tulosjakoteksti(pakka.kortti.otsikko, `sain ${scoreResult?.correctCount ?? 0}/${scoreResult?.totalCount ?? 0} oikeille paikoille`),
-  });
+  /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
+  const jakoTiedot = () => jarjestaJako({ nimi: pakka.kortti.otsikko, url: `${location.origin}${location.pathname}?kohteet=${(round ?? []).map((k) => k.id).join(",")}`, oikein: scoreResult?.correctCount ?? 0, kaikki: scoreResult?.totalCount ?? 0, kaveri });
 
   async function aloita() {
     /* Tuloksesta "Uusi kierros": tulos pysyy näkyvissä, kunnes uusi rivi on arvottu. */
@@ -198,7 +191,7 @@ export default function JarjestaClient({
               <RiviJatko
                 seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
                 uusi={{ teksti: "Uusi kierros", onClick: aloita, kesken: uusiKesken }}
-                jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
+                jako={jakoTiedot()}
                 vertailu={kaveri ? { oma: { luku: `${scoreResult.correctCount}/${scoreResult.totalCount}`, lyhyt: `${scoreResult.correctCount}/${scoreResult.totalCount}`, arvo: scoreResult.correctCount }, kaveri } : null}
               />
             }

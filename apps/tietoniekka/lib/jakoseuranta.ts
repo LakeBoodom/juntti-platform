@@ -95,12 +95,12 @@ export function kirjaaValmis() {
   if (a) void kirjaa("valmis", a.id, a.polku);
 }
 
-/** Aloitus = ensimmäinen napin painallus pelialueella (<main>), ei jakoalueella. Pelimuotojen aloitustavat
+/** Aloitus = ensimmäinen napin painallus pelialueella (<main>), ei jakoikkunassa. Pelimuotojen aloitustavat
  *  vaihtelevat (Aloita-nappi, ensimmäinen vastaus, kartan valinta), joten yksi kuuntelija kattaa ne kaikki. */
 export function kuunteleAloitus(): () => void {
   const kasittelija = (e: Event) => {
     const el = (e.target as Element | null)?.closest?.("button, [role='button'], [draggable='true']");
-    if (!el || !el.closest("main") || el.closest(".tn-jako, header, nav, footer")) return;
+    if (!el || !el.closest("main") || el.closest(".tn-jakoikkuna, header, nav, footer")) return;
     const a = aktiivinen();
     if (!a || a.aloitettu) return;
     try { sessionStorage.setItem(AKTIIVINEN, JSON.stringify({ ...a, aloitettu: true })); } catch { return; }

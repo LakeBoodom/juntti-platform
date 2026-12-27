@@ -5,14 +5,14 @@
 // napautus kortista → arvot paljastuvat korttiin (✓/✗, ponnahdus/tärähdys) → palaute ja Seuraava-nappi.
 // PELINÄKYMÄ 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Automaattinen eteneminen ja napautus
 // mihin tahansa poistettu: pelaaja etenee omaan tahtiinsa napista, ja faktalause näkyy palautteessa.
-// Tulosnäkymä: tulos → tuloskortti ja jako → pelin linkit → muut pelit. Vastauslista poistettu (Heikki 20.11.2026:
+// Tulosnäkymä: tulos → tuloskortti → pelin linkit ja Jaa peli → muut pelit. Vastauslista poistettu (Heikki 20.11.2026:
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import SeuraavaksiRivi, { type SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
+import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
 import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
@@ -393,7 +393,7 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio 
   useEffect(() => setOrigin(location.origin), []);
   const nimi = paivan ? "Päivän Kumpi?" : `Kumpi? ${teema.nimi}`;
   const kortinNimi = paivan && pvm ? `Päivän peli ${lyhytPvm(pvm)}` : teema.nimi;
-  const url = origin ? (paivan ? `${origin}${polku}?oikein=${oikein}` : `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${versio ? `&v=${versio}` : ""}&oikein=${oikein}`) : null;
+  const url = origin ? (paivan ? `${origin}${polku}` : `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${versio ? `&v=${versio}` : ""}`) : null;
   return (
     /* PeliKehys: pelikehyksen tyylit ja tumma iho "Pelaa seuraavaksi" -korteille (sama kuin muiden pelien tuloksissa). */
     <PeliKehys iho="tumma" className="kp-peli kp-peli--tulos">
@@ -413,16 +413,6 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio 
             ))}
           </div>
         </div>
-        <Jakoalue
-          className="kp-jako"
-          id="kp-jako-h"
-          otsikko="Haasta kaveri"
-          waNappi="Jaa WhatsAppissa"
-          teksti={oikein > 0 ? tulosjakoteksti(nimi, `sain ${oikein}/${n} oikein`) : jaaPeliTeksti(nimi)}
-          url={url}
-          natiiviOtsikko={nimi}
-          onJaettu={(k) => plausible("kumpi_share", { kanava: k, teema: teema.slug, pelitapa })}
-        />
         <nav className="kp-tulos-linkit" aria-label="Kumpi?">
           {/* Päivän Kumpi?:a ei voi pelata uudelleen, joten ensisijaista (lime) nappia ei ole: kaksi kevyttä nappia (Heikki 22.11.). */}
           {paivan ? (
@@ -436,6 +426,14 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio 
               <a className="kp-nappi" href={polku}>Uusi kierros: {teema.nimi}</a>
             </>
           )}
+          <JaaPainike
+            laji="peli"
+            jako={{
+              nimi, url, tulosUrl: url && `${url}${url.includes("?") ? "&" : "?"}oikein=${oikein}`,
+              tuloslause: tulosjakoteksti(nimi, `sain ${oikein}/${n} oikein`), tulosValinta: oikein > 0,
+              onJaettu: (k) => plausible("kumpi_share", { kanava: k, teema: teema.slug, pelitapa }),
+            }}
+          />
         </nav>
         {/* Sama "Pelaa seuraavaksi" -rivi kuin tietovisan tuloksessa (Heikki 20.11.2026). */}
         <SeuraavaksiRivi otsikko="Pelaa seuraavaksi" paikat={seuraavat} meta={{ pilotti: null, nakyma: "tulos", lahde: `kumpi-${paivan ? "paivan" : teema.slug}` }} id="kp-sk" />
@@ -452,7 +450,7 @@ function PutkiTulos({ tulos, seuraavat }: { tulos: { n: number; edellinen: numbe
   const [origin, setOrigin] = useState<string | null>(null);
   useEffect(() => setOrigin(location.origin), []);
   const nimi = "Kumpi? Putki";
-  const url = origin ? `${origin}/kumpi/putki?oikein=${n}` : null;
+  const url = origin ? `${origin}/kumpi/putki` : null;
   return (
     <PeliKehys iho="tumma" className="kp-peli kp-peli--tulos">
       <Palkki teema="Putki" />
@@ -479,20 +477,18 @@ function PutkiTulos({ tulos, seuraavat }: { tulos: { n: number; edellinen: numbe
             )}
           </div>
         ) : null}
-        <Jakoalue
-          className="kp-jako"
-          id="kp-jako-h"
-          otsikko="Haasta kaveri"
-          waNappi="Jaa WhatsAppissa"
-          teksti={n > 0 ? tulosjakoteksti(nimi, `sain ${n} oikein putkeen`) : jaaPeliTeksti(nimi)}
-          url={url}
-          natiiviOtsikko={nimi}
-          onJaettu={(k) => plausible("kumpi_share", { kanava: k, teema: "putki", pelitapa: "putki" })}
-        />
         <nav className="kp-tulos-linkit" aria-label="Kumpi?">
           <a className="tn-cta-lime kp-cta" href="/kumpi/putki">Yritä uudelleen</a>
           <a className="kp-nappi" href="/kumpi/paivan">Päivän Kumpi?</a>
           <a className="kp-nappi" href="/kumpi">Valitse aihe</a>
+          <JaaPainike
+            laji="peli"
+            jako={{
+              nimi, url, tulosUrl: url && `${url}?oikein=${n}`,
+              tuloslause: tulosjakoteksti(nimi, `sain ${n} oikein putkeen`), tulosValinta: n > 0,
+              onJaettu: (k) => plausible("kumpi_share", { kanava: k, teema: "putki", pelitapa: "putki" }),
+            }}
+          />
         </nav>
         <SeuraavaksiRivi otsikko="Pelaa seuraavaksi" paikat={seuraavat} meta={{ pilotti: null, nakyma: "tulos", lahde: "kumpi-putki" }} id="kp-sk" />
       </main>

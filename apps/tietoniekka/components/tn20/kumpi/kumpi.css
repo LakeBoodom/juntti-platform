@@ -86,6 +86,7 @@
 .tn20 .kp-tuloskortti-rivi span.ng { background: transparent; color: var(--kp-teksti); border: 2px solid rgba(244, 237, 224, .35); }
 
 .tn20 .kp-tulos-linkit { display: flex; flex-direction: column; gap: 12px; }
+.tn20 .kp-tulos-linkit .sks-toiminto { align-self: center; }
 .tn20 .kp-tulos-linkit .kp-cta {
   min-height: var(--kp-cta-h); display: flex; align-items: center; justify-content: center;
   font: 900 17px/1.1 var(--tn-font-display); text-transform: uppercase; text-decoration: none;

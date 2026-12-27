@@ -9,14 +9,14 @@
 //   - Kuudennella yrityksellä uusimman vihjeen paikalla "Voit yrittää vielä uudelleen." (Heikki 8.11.).
 //   - Väärä vastaus: etäisyys keskipisteiden välillä, suunta ja lähestymispalkki (lähempänä pidempi ja lämpimämpi).
 //   - Päivän maa kerran päivässä (tulos selaimeen → "jo pelattu"). Arvottu maa (?kohde=, "Arvo uusi maa") ei vaikuta siihen.
-//   - Tulos "Sait oikein 3. yrityksellä" (Heikki 8.11.); jako Jakoalueella tuloksen alla (jakotekstit v4).
+//   - Tulos "Sait oikein 3. yrityksellä" (Heikki 8.11.); jako JakoIkkunassa (jakotekstit v4).
 // Selaimeen tulee vain kevyt maalista ja kierroksen oma maa (siluetti), ei koko aineistoa.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import { PeliJatka, SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
+import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { MM_JAKO_PERUS, mmLinkkikortti, mmTuloslause } from "@/lib/karttapelijako";
 import { maaHaaste } from "@/lib/reittipeli/haaste";
@@ -222,7 +222,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
   const [auki, setAuki] = useState<Set<number>>(new Set());
   const [kaikki, setKaikki] = useState(false);
   const [paivanTulos, setPaivanTulos] = useState<MaaTallenne | null>(null);
-  /* Jaa peli -ikkuna (Karttapelit 2.4 §6, vain karttapelin Mikä maa?; Euroviisut pitää jakoalueen). */
+  /* Jaa peli -ikkuna (Karttapelit 2.4 §6, vain karttapelin Mikä maa?; Euroviisuissa JaaPainike). */
   const [jakoAuki, setJakoAuki] = useState(false);
   const jakoNappi = useRef<HTMLButtonElement>(null);
   /* Päivän maa alkaa aloitussivulta (CD v0.2); arvottu maa ("Arvo uusi maa") suoraan laudalle. */
@@ -435,11 +435,9 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
     const lahin = ratkesi ? null : vaarat.reduce<(Rivi & { maa: MaaKohde }) | null>((a, r) => (r.maa && (!a || r.km < a.km) ? (r as Rivi & { maa: MaaKohde }) : a), null);
     const n = arvaukset.length;
     const jakoTulos = paivanTulos;
-    const jako = jakoTulos && typeof location !== "undefined"
-      ? { teksti: jakoteksti(jakoTulos, peli.nimi), url: `${location.origin}${peli.sivu}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` }
-      : null;
-    /* Tulos (CD 8c/8d): desktopilla vasemmalla tulos, lokerot ja jako, oikealla paljastuskortti; mobiilissa tulos,
-       paljastuskortti, jako. Sen alla yritykset, Pelaa seuraavaksi ja tekstilinkit (Arvo uusi maa ensimmäisenä). */
+    const jakoUrl = typeof location !== "undefined" ? `${location.origin}${peli.sivu}` : null;
+    /* Tulos (CD 8c/8d): desktopilla vasemmalla tulos ja lokerot, oikealla paljastuskortti; mobiilissa tulos ja
+       paljastuskortti. Sen alla yritykset, jatko (Arvo uusi maa, Jaa peli, linkit) ja Pelaa seuraavaksi. */
     return (
       <div className={karttapeli ? "mm kp24" : "mm"} data-iho="tumma" ref={juuri}>
         <Pelipalkki iho="tumma" peli={peli.nimi} koti={peli.koti} />
@@ -484,9 +482,6 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
                   </span>
                 </div>
               </section>
-              {jako && !karttapeli && (
-                <Jakoalue className="pk-tulos-jako mm-jako" id="pk-jako-h" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={peli.nimi} />
-              )}
             </div>
             <section className="mm-polku" aria-labelledby="mm-polku-h">
               <h2 className="mm-pikku" id="mm-polku-h">Yrityksesi</h2>
@@ -534,16 +529,28 @@ export default function VihjepeliClient({ k, peli = MM_PELI }: { k: MaaKierros; 
                 </nav>
               </>
             ) : (
-              <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-                {/* Heikki 8.11.: pelin jälkeen voi pelata toisen maan (98 muuta maata, ei päivän maata). CD 8c: tekstilinkkinä.
-                    Tämän pelin linkit ennen muiden pelimuotojen nostoja (Heikki 8.11. ilta). */}
-                <button type="button" onClick={uusiHarjoitus}>{maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"}</button>
-                <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
-                  {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
-                </button>
-                {(harjoitus || karttapeli) && <a href={peli.sivu}>{karttapeli ? "Vaihda aluetta" : `Päivän maa ${k.paiva}`}</a>}
-                <a href={peli.koti.href}>{karttapeli ? "Takaisin karttapeleihin" : peli.koti.linkki}</a>
-              </nav>
+              /* Heikki 8.11.: pelin jälkeen voi pelata toisen maan. Jatko lime-nappina, Jaa peli ja linkit (17. ja 27.12.2026).
+                 Lisättävä tulos on aina päivän maan. */
+              <div className="pk-tulos-jatko">
+                <PeliJatka teksti={maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"} onClick={uusiHarjoitus} />
+                <JaaPainike
+                  laji="peli"
+                  jako={{
+                    nimi: peli.nimi,
+                    url: jakoUrl,
+                    tulosUrl: jakoUrl && jakoTulos ? `${jakoUrl}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` : jakoUrl,
+                    tuloslause: jakoTulos ? jakoteksti(jakoTulos, peli.nimi) : "",
+                    tulosValinta: !!jakoTulos,
+                  }}
+                />
+                <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+                  <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
+                    {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
+                  </button>
+                  {harjoitus && <a href={peli.sivu}>{`Päivän maa ${k.paiva}`}</a>}
+                  <a href={peli.koti.href}>{peli.koti.linkki}</a>
+                </nav>
+              </div>
             )}
             {kaikki && (
               <section className="mm-kaikki" aria-labelledby="mm-kaikki-h">

@@ -19,7 +19,8 @@ import {
   type AaniKysymys, type AaniTallenne, type AaniViikko, type KuvaKuplat,
 } from "@/lib/aanivisat";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
-import { jakoviesti, tulosjakoteksti } from "@/lib/korttinimi";
+import { visanTuloslause } from "@/lib/korttinimi";
+import JaaVisa from "@/components/tn20/tulos/JaaVisa";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Linkki = { otsikko: string; href: string };
@@ -86,8 +87,6 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
   const [t, setT] = useState(0);
   const [soitettu, setSoitettu] = useState(false);
   const [soivaKortti, setSoivaKortti] = useState<number | null>(null);
-  const [jaettu, setJaettu] = useState<string | null>(null);
-  const [voiJakaa, setVoiJakaa] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ennakkoRef = useRef<HTMLAudioElement | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -109,7 +108,6 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
     } catch { /* ei tallennusta */ }
     setAiempi(lueTulos(ryhma.key, viikko.vuosi, viikko.viikko));
     vahennaLiiketta.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    setVoiJakaa(typeof navigator !== "undefined" && typeof navigator.share === "function");
   }, [ryhma.key, viikko.vuosi, viikko.viikko]);
 
   const pysaytaSeuranta = () => {
@@ -270,21 +268,7 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
     if (!uusi && autoRef.current) window.clearTimeout(autoRef.current);
   };
 
-  /* Jakotekstit v4 (6.11.2026): "Suomen linnut: tunnistin 6/8. Kokeile itse:", osoite omalla rivillään. */
-  const jakoteksti = tulosjakoteksti(ryhma.otsikko, `tunnistin ${oikein}/${N}`);
-  const jakoUrl = typeof window !== "undefined" ? `${window.location.origin}${sivu}` : sivu;
-  const jaa = async () => {
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: ryhma.otsikko, text: jakoteksti, url: jakoUrl });
-        return;
-      }
-    } catch { return; }
-    try {
-      await navigator.clipboard.writeText(jakoviesti(jakoteksti, jakoUrl));
-      setJaettu("Linkki kopioitu");
-    } catch { setJaettu(null); }
-  };
+  const jakoUrl = typeof window !== "undefined" ? `${window.location.origin}${sivu}` : null;
 
   const pipit = useMemo(
     () =>
@@ -433,20 +417,12 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
             </div>
           </section>
 
-          <section className="av-jaa" aria-label="Jaa haaste">
-            <h2>Jaa haaste</h2>
-            <div className="av-jaa-esikatselu">
-              <span className="av-jaa-sono"><MiniSono src={kysymykset[0].sono} /></span>
-              <span>”{jakoteksti}”</span>
-            </div>
-            <a className="av-jaa-wa" href={`https://wa.me/?text=${encodeURIComponent(jakoviesti(jakoteksti, jakoUrl))}`} target="_blank" rel="noopener noreferrer">
-              Haasta WhatsAppissa
-            </a>
-            <div className="av-jaa-rivi">
-              <button type="button" onClick={aloita}>Pelaa uudelleen</button>
-              <button type="button" onClick={jaa}>{voiJakaa ? "Muut jakotavat" : jaettu ?? "Kopioi linkki"}</button>
-            </div>
-          </section>
+          <div className="sks-toiminnot">
+            <button type="button" className="sks-toiminto" onClick={aloita}>Pelaa uudelleen</button>
+            <JaaVisa
+              jako={{ nimi: ryhma.otsikko, kuva: kysymykset.find((q) => q.kuva)?.kuva?.url ?? null, tuloslause: visanTuloslause(oikein, N, true), url: jakoUrl, tulosUrl: jakoUrl }}
+            />
+          </div>
 
           {jatka.length > 0 && (
             <nav className="av-jatka" aria-label="Jatka aiheesta">

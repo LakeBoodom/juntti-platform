@@ -157,12 +157,11 @@
   font-size: 15px; font-weight: 700; color: var(--mm-teksti); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mm-viiva2);
 }
 
-/* ── Tulos (CD 8c/8d) pelikehyksen .pk-tulos-rungossa, tumma iho: sama jakoalue kuin muissa peleissä ── */
+/* ── Tulos (CD 8c/8d) pelikehyksen .pk-tulos-rungossa, tumma iho: jatko kuten muissa peleissä ── */
 .tn20 .pk-tulos.mm-lopetus { display: flex; flex-direction: column; align-items: stretch; gap: 32px; }
 .tn20 .mm-tulos-yla { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "k" "j"; gap: 18px; }
 .tn20 .mm-tulos-otsake { grid-area: t; display: flex; flex-direction: column; gap: 12px; container: mm-otsake / inline-size; }
 .tn20 .mm-tulos-yla > .mm-maakortti { grid-area: k; }
-.tn20 .mm-tulos-yla > .tn-jako { grid-area: j; width: 100%; max-width: none; position: static; }
 .tn20 .mm-eyebrow { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--mm-himmea); }
 .tn20 .mm-iso { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; font-weight: inherit; }
 .tn20 .mm-iso-alku { flex: 1 0 100%; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 28px; line-height: .9; text-transform: uppercase; color: var(--mm-lime); }
@@ -246,7 +245,6 @@
   .tn20 .mm-uusin.mm-viimeinen { font-size: 24px; }
 
   .tn20 .mm-tulos-yla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "t k" "j k"; grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 24px; }
-  .tn20 .mm-tulos-yla > .tn-jako { align-self: end; }
   .tn20 .mm-tulos-otsake { gap: 18px; }
   .tn20 .mm-iso-alku { font-size: 40px; }
   .tn20 .mm-iso-luku { font-size: 150px; }

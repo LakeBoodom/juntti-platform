@@ -20,6 +20,7 @@
 //     vihjeeltä puuttuu äänitiedosto (esim. audio.vihje_mikko tyhjä): kupla heti, juontaja korostuu kuplan mukaan.
 // Väärä vastaus: ei punaista eikä rastia (koskee vain lasten visoja). Valittu himmenee katkoviivaksi,
 // oikea korostuu kultaisena ⭐:llä.
+import { visanTuloslause } from "@/lib/korttinimi";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import LisaaVisoja from "./LisaaVisoja";
 import { pieniKuva } from "@/lib/pienetKuvat";
@@ -29,8 +30,8 @@ import type { LastenHaastekortti, LastenKortti, LastenKysymys, LastenVisa } from
 import { arvoKlippi, valijuontoUrl, VALIJUONNOT, type Juontaja } from "@/lib/lapset/valijuonnot";
 import { IKA_MERKKI, JUONTAJA_ABL, JUONTAJA_NIMI, LASTEN_AIHEET, juontajaKuvat, type Tunnelma } from "@/lib/lapset/juontajat";
 import { getSupabase } from "@/lib/supabase";
-import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
-import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import JakoIkkuna from "@/components/tn20/jako/JakoIkkunaTuloksessa";
+import type { Jakokanava } from "@/components/tn20/jako/useJako";
 import { lastenJakonimi } from "@/lib/lapset/jako";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
@@ -576,7 +577,7 @@ export default function LastenPeli({ visa, muut, takaisin, paketti = null, haast
             sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
             nimi={lastenJakonimi(visa.otsikko)}
             kuva={visa.kuva}
-            tuloslause={`Sain ${oikeita}/${N} oikein.`}
+            tuloslause={visanTuloslause(oikeita, N)}
             url={origin ? `${origin}/visa/${visa.slug}` : null}
             tulosUrl={origin ? `${origin}/visa/${visa.slug}?tulos=${oikeita}-${N}` : null}
             onJaettu={merkitseJaetuksi}

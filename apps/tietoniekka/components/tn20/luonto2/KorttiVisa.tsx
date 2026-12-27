@@ -9,6 +9,7 @@
 // Tulos tiiviisti → heti yksi pelattava jatko (seuraavan visan ensimmäinen kysymys; vastaus aloittaa sen visan omassa
 // kortissa ja vierittää sinne, jottei sama visa näy kahdessa kortissa) → Jaa visa · Kertaa vastaukset · Pelaa uudelleen. Sivua voi selata eteenpäin milloin tahansa.
 // Pisteytys kuten tietovisassa: 100 p + putkibonus 50 p / porras. Megassa näkyy putki ja pisteet, visoissa oikeiden määrä.
+import { visanTuloslause } from "@/lib/korttinimi";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { luePelatut, merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
@@ -342,7 +343,7 @@ export default function KorttiVisa({
               sulje={() => setJako(false)}
               nimi={t.kortti.nimi}
               kuva={t.kortti.kuva}
-              tuloslause={`Sain ${oikein}/${t.yhteensa} oikein.`}
+              tuloslause={visanTuloslause(oikein, t.yhteensa)}
               url={url}
               tulosUrl={`${url}?tulos=${oikein}-${t.yhteensa}`}
             />

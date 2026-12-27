@@ -10,7 +10,6 @@
 // tallennusta pelaajan järjestyksestä — sessionStorage tyhjenee välilehden
 // sulkeutuessa eikä mitään kirjoiteta kantaan pelin aikana.
 
-import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { lukusana } from "@/lib/esikatselu";
 import { useMemo, useState } from "react";
@@ -30,7 +29,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import { jarjestaKortit } from "@/components/tn20/jarjesta/ohjeet";
-import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
+import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { HUB, aloitaHref, seuraavaPakka, type IkaPakka } from "@/lib/jarjesta/hub";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
@@ -94,14 +93,8 @@ export default function IkajarjestysClient({
 
   const correctOrder = useMemo(() => (round ? sortForDirection(round, DEFAULT_DIRECTION) : []), [round]);
 
-  /* Jako (K4 v2, 25.10.2026): sama kierros linkkinä (?henkilot=, sama kuin henkilösivun nosto), tulos linkkiin
-     (?tulos=n-total), jotta Facebookin og-kuvaus kertoo tuloksen. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => ({
-    url: `${location.origin}${pakka.href}?henkilot=${(round ?? []).map((p) => p.id).join(",")}&rivi=1&tulos=${scoreResult?.correctCount ?? 0}-${scoreResult?.totalCount ?? 0}`,
-    teksti: kaveri
-      ? vastahaasteteksti(`${scoreResult?.correctCount ?? 0}/${scoreResult?.totalCount ?? 0}`, kaveri.lyhyt)
-      : tulosjakoteksti(nimi, `sain ${scoreResult?.correctCount ?? 0}/${scoreResult?.totalCount ?? 0} oikeille paikoille`),
-  });
+  /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
+  const jakoTiedot = () => jarjestaJako({ nimi: nimi, url: `${location.origin}${pakka.href}?henkilot=${(round ?? []).map((p) => p.id).join(",")}&rivi=1`, oikein: scoreResult?.correctCount ?? 0, kaikki: scoreResult?.totalCount ?? 0, kaveri });
 
   async function startRound() {
     /* Tuloksesta "Uusi kierros": tulos pysyy näkyvissä, kunnes uusi rivi on arvottu. */
@@ -209,7 +202,7 @@ export default function IkajarjestysClient({
               <RiviJatko
                 seuraava={aloitaHref(seuraavaPakka(pakka.slug))}
                 uusi={{ teksti: "Uusi kierros", onClick: () => startRound(), kesken: uusiKesken }}
-                jako={{ ...jakoTiedot(), natiiviOtsikko: PELI }}
+                jako={jakoTiedot()}
                 vertailu={kaveri && scoreResult ? { oma: { luku: `${scoreResult.correctCount}/${scoreResult.totalCount}`, lyhyt: `${scoreResult.correctCount}/${scoreResult.totalCount}`, arvo: scoreResult.correctCount }, kaveri } : null}
               />
             }

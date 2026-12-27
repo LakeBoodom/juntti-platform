@@ -11,7 +11,7 @@ import { paivanVisaAvain, type PaivanVisaTulos } from "@/lib/paivanVisa";
 import { PELATTU_TAPAHTUMA, luePelatut } from "@/lib/pelatutPelit";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { lueTulokset } from "@/lib/visaTulokset";
-import { NOSTOJA } from "@/lib/suositukset/suosittelee";
+import { NOSTOJA, SUOSITTELEE } from "@/lib/suositukset/suosittelee";
 import type { Paiva3, Paivarivi3, Peli3, Samasta3, Sisar3, Visakortti3 } from "@/lib/visa3/tyypit";
 import KelikameraNosto from "../etusivu5/KelikameraNosto";
 import SaaniekkaKortti from "../etusivu5/SaaniekkaKortti";
@@ -156,16 +156,24 @@ export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string;
   );
 }
 
-/* ── Tietoniekka suosittelee: toimituksen lista (lib/suositukset/suosittelee.ts) pelipromoina ── */
+/* ── Tietoniekka suosittelee: toimituksen lista (lib/suositukset/suosittelee.ts) pelipromoina. Ennen päivän hakua
+   palvelimen HTML:ssä on pelien nimet ja osoitteet linkkeinä (hakukoneet, Heikki 27.12.2026): ei kuvia eikä hakuja. Linkit jäävät,
+   jos haku ei onnistu; hakukoneelta /api/ on kielletty. ── */
 export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
   const [ref, lahella] = useLahella<HTMLElement>();
   const paiva = usePaiva(lahella);
   const nostot = (paiva?.suosittelee ?? []).filter((s) => !(pois as string[]).includes(s.kohde)).slice(0, NOSTOJA);
-  if (paiva === null || (paiva && !nostot.length)) return null;
+  if (paiva && !nostot.length) return null;
+  const linkit = paiva ? [] : SUOSITTELEE.filter((s) => !s.voimassa && !(pois as string[]).includes(s.kohde)).slice(0, NOSTOJA);
   return (
-    <section ref={ref} className="v3-osio v3-kokeile" aria-labelledby="v3-kokeile-h" aria-busy={!paiva || undefined}>
+    <section ref={ref} className="v3-osio v3-kokeile" aria-labelledby="v3-kokeile-h" aria-busy={paiva === undefined || undefined}>
       <div className="kr3-otsake"><h2 id="v3-kokeile-h" className="kr3-h2">Tietoniekka suosittelee</h2></div>
       <div className="v3-kokeile-kortit">
+        {linkit.length > 0 && (
+          <div className="v3-kokeile-linkit">
+            {linkit.map((s) => <a key={s.kohde} className="kr3-kaikki" href={s.href} data-tn-entry={entry(`suosittelee-${s.kohde}`, paikka)}>{`${s.nimi} →`}</a>)}
+          </div>
+        )}
         {paiva && <Promorivi promot={nostot.map((s) => s.promo)} entry={(avain) => entry(`suosittelee-${avain}`, paikka)} />}
       </div>
     </section>

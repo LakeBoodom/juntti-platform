@@ -88,6 +88,9 @@
 /* ── Tietoniekka suosittelee ── */
 /* Kortit ovat pelipromoja (components/tn20/promo), rivit Promorivistä. */
 .v3-kokeile-kortit { padding: 0 20px; }
+/* Linkit ennen kortteja: sama linkkityyli kuin osioiden lopussa. */
+.v3-kokeile-linkit { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.tn20 .kr3.v3 .v3-kokeile-linkit .kr3-kaikki { margin: 0; }
 .v3-kokeile[aria-busy] .v3-kokeile-kortit { min-height: 1590px; }
 
 /* ── Lisää pelattavaa ── */

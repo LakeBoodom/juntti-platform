@@ -27,15 +27,16 @@
 
 /* Pienet toiminnot (toimeksianto Näkymä 2): ≥ 44 px, eivät kilpaile pääsuosituksen kanssa. */
 .tn20 .sks-toiminnot { display: flex; flex-wrap: wrap; gap: 8px; }
-.tn20 .sks-toiminto {
+/* :is(a, button): pelien napinnollaukset (Tuplan .ttk :where(button)) eivät saa muuttaa fonttia. */
+.tn20 :is(a, button).sks-toiminto {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; box-sizing: border-box;
-  border: 1px solid #3a3120; border-radius: 999px; background: transparent; color: var(--tt-ink); font: inherit; font-size: 15px; font-weight: 700;
+  border: 1px solid #3a3120; border-radius: 999px; background: transparent; color: var(--tt-ink, #f5f0e6); font: inherit; font-size: 15px; font-weight: 700;
   text-decoration: none; cursor: pointer; white-space: nowrap;
 }
-.tn20 a.sks-toiminto, .tn20 a.sks-toiminto:hover { color: var(--tt-ink); }
+.tn20 a.sks-toiminto, .tn20 a.sks-toiminto:hover { color: var(--tt-ink, #f5f0e6); }
 .tn20 .sks-toiminto:hover { border-color: #8e8676; }
 .tn20 .sks-toiminto:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
-@media (max-width: 359px) { .tn20 .sks-toiminto { padding: 0 12px; font-size: 14px; } }
+@media (max-width: 359px) { .tn20 :is(a, button).sks-toiminto { padding: 0 12px; font-size: 14px; } }
 
 /* ── Pääsuositus ── */
 .tn20 .sks-paa {
