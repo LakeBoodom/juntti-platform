@@ -7,16 +7,15 @@ const { readdirSync, readFileSync } = require("node:fs");
 const { join, relative } = require("node:path");
 
 const JUURI = join(__dirname, "..");
-const PELI = "app/(tn20)/peli/page.tsx";
 const GAME = "app/(tn20)/peli/GameClient.tsx";
 /** nimi, tunnistus, tiedosto jossa osa on määritelty, sallitut käyttäjät */
 const VANHAT = [
-  { nimi: "TulosNakyma12", malli: /\bTulosNakyma12\b/, oma: "components/tn20/tulos/TulosNakyma12.tsx", sallitut: [GAME], tilalle: "visa3/Tulos" },
+  { nimi: "TulosNakyma12", malli: /\bTulosNakyma12\b/, oma: "components/tn20/tulos/TulosNakyma12.tsx", sallitut: [], tilalle: "visa3/Tulos" },
   { nimi: "TulosNakyma", malli: /<TulosNakyma\b|import TulosNakyma\b/, oma: "components/tn20/tulos/TulosNakyma.tsx", sallitut: [GAME], tilalle: "visa3/Tulos tai PeliTulos" },
-  { nimi: "MuutSuositukset", malli: /\bMuutSuositukset\b/, oma: "components/tn20/suositukset/Suositukset.tsx", sallitut: ["components/tn20/tulos/TulosNakyma12.tsx"], tilalle: "visa3/JaettuLohko" },
-  { nimi: "haeRistiinnostot", malli: /\bhaeRistiinnostot\b/, oma: "lib/related.ts", sallitut: [PELI], tilalle: "suositusmoottori (lib/suositukset)" },
-  { nimi: "haeVisassaMukana", malli: /\bhaeVisassaMukana\b/, oma: null, sallitut: [PELI], tilalle: "suositusmoottori (lib/suositukset)" },
-  { nimi: "tn-seo-related", malli: /\btn-seo-related\b/, oma: null, sallitut: [PELI, "app/(tn20)/aikamatka/[vuosi]/page.tsx"], tilalle: "visa3/JaettuLohko" },
+  { nimi: "MuutSuositukset", malli: /\bMuutSuositukset\b/, oma: "components/tn20/suositukset/Suositukset.tsx", sallitut: [], tilalle: "visa3/JaettuLohko" },
+  { nimi: "haeRistiinnostot", malli: /\bhaeRistiinnostot\b/, oma: "lib/related.ts", sallitut: [], tilalle: "suositusmoottori (lib/suositukset)" },
+  { nimi: "haeVisassaMukana", malli: /\bhaeVisassaMukana\b/, oma: null, sallitut: [], tilalle: "suositusmoottori (lib/suositukset)" },
+  { nimi: "tn-seo-related", malli: /\btn-seo-related\b/, oma: null, sallitut: ["app/(tn20)/aikamatka/[vuosi]/page.tsx"], tilalle: "visa3/JaettuLohko" },
 ];
 
 const tiedostot = (k) => readdirSync(k, { withFileTypes: true }).flatMap((t) => (t.isDirectory() ? tiedostot(join(k, t.name)) : /\.tsx?$/.test(t.name) ? [join(k, t.name)] : []));
