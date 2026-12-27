@@ -85,7 +85,7 @@ export function omaSeuraPromo(iso: string): Pelipromo {
 /** Potti, jossa valinta on tiukin: kahdeksas oikea vastaus. Väärä vastaus jättää turvatason verran. */
 const TUPLAN_OIKEITA = 8;
 export const tuplaPromo = (aihe: string, href: string): Pelipromo => ({
-  avain: "tupla", ...promoTeksti("tupla"), tagi: aihe, href, kuva: { laji: "tupla", potti: POTTI[TUPLAN_OIKEITA - 1], turva: turvassa(TUPLAN_OIKEITA) },
+  avain: "tupla", ...promoTeksti("tupla", POTTI.length), tagi: aihe, href, kuva: { laji: "tupla", potti: POTTI[TUPLAN_OIKEITA - 1], turva: turvassa(TUPLAN_OIKEITA) },
 });
 
 /** Päivän maa: siluetti ja ensimmäinen vihje. */

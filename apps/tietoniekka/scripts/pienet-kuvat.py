@@ -8,7 +8,7 @@ kun skripti on ajettu.
 
 Käyttö (apps/tietoniekka-kansiosta, sivusto käynnissä: npx next start -p 3100):
   python3 scripts/pienet-kuvat.py http://localhost:3100
-Visasivun kuvakaista (640) ja Samasta aiheesta -kortit (360): visojen hero_image-kuvat luetaan kannasta, kun ympäristössä on
+Visasivun kuvakaista (640) ja Pelaa myös nämä -kortit (360): visojen hero_image-kuvat luetaan kannasta, kun ympäristössä on
 NEXT_PUBLIC_SUPABASE_URL ja NEXT_PUBLIC_SUPABASE_ANON_KEY. Ilman niitä entiset kopiot säilyvät listassa.
 """
 import html

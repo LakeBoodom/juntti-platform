@@ -35,6 +35,9 @@
   border: 1.5px solid #f4efe1; border-radius: 12px; font: 700 16px/1.1 "Barlow Condensed", sans-serif; letter-spacing: .1em; text-align: center; text-transform: uppercase;
 }
 
+/* Aikamatkan ja Tupla tai kuitin tietorivi pitää kortit samassa linjassa rivillä; puhelimessa kortit ovat allekkain (Heikki 27.12.2026: puhelin ennallaan). */
+@media (max-width: 767px) { .tn20 :is([data-promo="aikamatka"], [data-promo="tupla"]) .pp-tieto { display: none; } }
+
 /* Kuva-alue */
 .tn20 .pp-alue {
   position: relative; display: flex; flex: 0 0 214px; flex-direction: column; justify-content: center; gap: 10px; box-sizing: border-box; min-width: 0; padding: 14px;

@@ -9,7 +9,7 @@ import { katko } from "@/lib/kokoelmat/data";
 import { pieniKuva } from "@/lib/pieniKuva";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
-import { Aiheet, Ajankohtaista, Samasta, Suosittelee } from "./JaettuLohko";
+import { Aiheet, Ajankohtaista, Samasta, Sisar, Suosittelee } from "./JaettuLohko";
 import "../runko3/runko3.css";
 import "./visa3.css";
 
@@ -35,11 +35,11 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
             <header className="v3-paa" data-muoto={muoto}>
               {v.kuva && (
                 <span className="v3-kuva">
-                  {/* Kaista on matala ja rajattu: puolet ruudun leveydestä riittää terävyyteen, ja kuva pysyy kevyenä. */}
+                  {/* Puhelimessa kaista on matala ja rajattu: puolet ruudun leveydestä riittää terävyyteen, ja kuva pysyy kevyenä. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={v.kuva.muoto === "henkilo" ? pieniKuva(v.kuva.src) : v.kuva.src} srcSet={v.kuva.srcSet ?? undefined}
-                    sizes={v.kuva.srcSet ? (v.kuva.muoto === "henkilo" ? "160px" : "(min-aspect-ratio: 1/1) and (min-width: 768px) 784px, 50vw") : undefined}
+                    sizes={v.kuva.srcSet ? (v.kuva.muoto === "henkilo" ? "(min-width: 768px) 320px, 160px" : "(min-width: 768px) 584px, 50vw") : undefined}
                     alt="" fetchPriority="high" decoding="async" style={{ objectPosition: v.kuva.pos }}
                   />
                 </span>
@@ -47,6 +47,8 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
               {otsikko}
             </header>
             {kaveri && <p className="v3-kaveri">{kaveri}</p>}
+          </div>
+          <div className="v3-oikea">
             <form className="kr3-visa-kortti v3-avaus" action={quiz.challengePath} aria-labelledby="v3-q">
               <input type="hidden" name="aloita" value="1" />
               {q.id && <input type="hidden" name="k" value={q.id} />}
@@ -62,11 +64,10 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
               </div>
             </form>
           </div>
-          <div className="v3-oikea">
-            {v.samasta && <Samasta d={v.samasta} paikka="alku" />}
-            <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="alku" pois={samastaPelit} />
-          </div>
         </div>
+        {v.samasta && <Samasta d={v.samasta} paikka="alku" />}
+        {v.sisar && <Sisar d={v.sisar} paikka="alku" />}
+        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="alku" pois={samastaPelit} />
         <Suosittelee paikka="alku" pois={samastaPelit} />
         <Aiheet paikka="alku" oma={v.kokoelmaHref} />
       </main>

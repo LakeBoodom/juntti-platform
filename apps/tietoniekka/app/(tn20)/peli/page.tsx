@@ -831,7 +831,7 @@ export default async function Peli20({
     id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
     genre: quiz.genre, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
     koti: resolved.key, kotiHub: resolved.hub, seuraavat: seuraavaksi,
-    /* Visasivu 3: "Pelaa seuraavaksi" on Samasta aiheesta -listan ensimmäinen pelaamaton visa. */
+    /* Visasivu 3: "Pelaa seuraavaksi" on Pelaa myös nämä -listan ensimmäinen pelaamaton visa. */
     moottori: visa3 ? (await haeSuosituslista(quiz.id).catch(() => null))?.visat : undefined,
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
@@ -1001,11 +1001,11 @@ export default async function Peli20({
   if (game.questions.length === 0) notFound();
 
   if (visa3) {
-    const samasta = await haeSamasta({
+    const { samasta, sisar } = await haeSamasta({
       ...quiz, subcollection: quiz.subcollection ?? null, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null, display_title: quiz.display_title ?? null,
       henkilo: celeb && game.henkilo ? { nimi: celeb.name, href: game.henkilo.href } : null,
       kaupunkisivu: quiz.category === "kaupungit" ? paikka?.kaikki ?? null : null,
-    }).catch(() => null);
+    }).catch(() => ({ samasta: null, sisar: null }));
     const kuva = isPerson ? quiz.hero_image ?? henkiloKuva(celeb?.image_url) : (collection === "musiikki" && quiz.hero_image && quiz.slug ? kaistakuva(quiz.slug) : null) ?? quiz.hero_image;
     const kevyt = pieniKuva(kuva, "640");
     const kuvaY = KAISTAN_Y[quiz.slug ?? ""] ?? heroFocalY;
@@ -1014,6 +1014,7 @@ export default async function Peli20({
       aihe: collection === "urheilu" ? lajiAvaimella(visanLaji(quiz).avain).hub.teksti : resolved.label,
       kuva: kuva ? { muoto: isPerson ? "henkilo" : "kaista", src: kuva, srcSet: kuvanSrcSet(kuva) ?? (kevyt !== kuva ? `${kevyt} 640w, ${kuva} 1280w` : null), pos: `${Math.round(heroFocalX * 100)}% ${Math.round(kuvaY * 100)}%` } : null,
       samasta,
+      sisar,
       kokoelmaHref: resolved.hub,
     };
   }

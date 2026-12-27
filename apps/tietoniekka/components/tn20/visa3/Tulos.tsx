@@ -10,7 +10,7 @@ import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
-import { Aiheet, Ajankohtaista, Samasta, Suosittelee } from "./JaettuLohko";
+import { Aiheet, Ajankohtaista, Samasta, Sisar, Suosittelee } from "./JaettuLohko";
 import "../runko3/runko3.css";
 import "./visa3.css";
 
@@ -68,13 +68,14 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
                 <Jakoalue className="kr3-jako v3-jako" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={`Tietoniekka · ${quiz.title}`} onJaettu={jako.onJaettu} />
               </div>
             </section>
-            {quiz.suositukset && <Seuraava d={quiz.suositukset} lahtoId={quiz.id} nakymaId={nakymaId} valitut={valitut} />}
           </div>
           <div className="v3-oikea">
-            <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} />
-            {v.samasta && <Samasta d={v.samasta} paikka="tulos" pois={valitut.map((x) => x.e.id)} />}
+            {quiz.suositukset && <Seuraava d={quiz.suositukset} lahtoId={quiz.id} nakymaId={nakymaId} valitut={valitut} />}
           </div>
         </div>
+        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} />
+        {v.samasta && <Samasta d={v.samasta} paikka="tulos" pois={valitut.map((x) => x.e.id)} />}
+        {v.sisar && <Sisar d={v.sisar} paikka="tulos" />}
         <Suosittelee paikka="tulos" pois={samastaPelit} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>

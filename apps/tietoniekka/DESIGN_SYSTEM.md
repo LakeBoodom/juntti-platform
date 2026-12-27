@@ -377,7 +377,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   jotta ne eivät ohita `.tl-cta`-luokkaa (19.12.2026 bugi: valkoinen teksti limellä ja Seuraava-nappi ilman pilleriä).
 - **Mitoitus:** pelin kysymysotsikko `clamp(18px, calc(1.6vw + 13px), 27px)` (KORTTISÄÄNTÖ-kalibrointi tahdet.css:ssä).
 
-## Visasivu 3 (Heikki 25.12.2026, CD-mallit tietoniekka-visasivu-uudistus ja tietoniekka-kokeile-kortti)
+## Visasivu 3 (Heikki 25.12.2026, CD-mallit tietoniekka-visasivu-uudistus ja tietokoneella tietoniekka-visasivu-pitka)
 
 Periaate: kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Koskee kaikkia aikuisten visoja (`/visa/…`, `/peli?visa=`);
 lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `components/tn20/visa3/`, tiedot `lib/visa3/`.
@@ -388,18 +388,26 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, jako → seuraavan visan 1. kysymys → jaettu lohko.
   Pelaa uudelleen on Katso vastaukset -näkymässä.
-- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Ajankohtaista nyt → Tietoniekka suosittelee →
-  Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Ajankohtaista on oikeassa palstassa. Osioiden asettelu on väliaikainen:
-  uusi tulee Claude Designin mallina. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
-  - *Samasta aiheesta*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
+- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
+  Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
+  - *Pelaa myös nämä*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
     Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Maalaukset ja Rakennukset) väistyy
     listan seuraavan tieltä.
+  - *Sisaraiheen visat* ("Muuta urheilua", "Muita kaupunkeja"): neljä suosittua visaa samasta kokoelmasta, eri lajista tai aiheesta.
+    Otsikot `SISAROTSIKOT` (`lib/visa3/samasta.ts`). Vain täysi rivi, ja vain ≥ 768 px: puhelinnäkymä on hyväksytty ilman osiota.
   - *Ajankohtaista nyt* (`lib/visa3/paiva.ts`): päivän visa, päivän synttärit, enintään kaksi tapahtumaa samoista kokoelma-asetuksista kuin
     kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
-    nostoa; peli jää pois, jos se on jo Samasta aiheesta -osiossa. Ei väitä liittyvänsä visaan.
+    nostoa; peli jää pois, jos se on jo Pelaa myös nämä -osiossa. Ei väitä liittyvänsä visaan.
   - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`), kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
     välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
+- **Asettelu ≥ 768 px (Heikki 27.12.2026):** ei sivupalstaa millään leveydellä. Alku on kaksi yhtä korkeaa palstaa koko leveydellä: kuva, aihe
+  ja nimi samalla pinnalla vasemmalla, 1. kysymys oikealla (tuloksessa tulos ja seuraava visa). Muut osiot koko sisältöleveydellä (1184 px)
+  allekkain, väli 112 px. Visat 3 + 3, 5 tai 4 rinnakkain, yksi tai kaksi vaakakortteina: rivi on aina täysi. Aiheen pelit vierekkäin.
+  Ajankohtaista: ≥ 1200 kolme palstaa (kuvarivit, Sääniekka, Kelikamera), 1024 rivit rinnakkain korttien yllä, 768 allekkain.
+  Tietoniekka suosittelee on lämmin kaista reunasta reunaan: kultaviivat, keskitetty kultainen otsikko, neljä promoa rivissä.
+  **Tyhjän tilan sääntö:** ei tyhjää aluetta, joka on korkeampi kuin osioiden väli ja leveämpi kuin yksi korttipalsta. Tarkistus
+  `scripts/visasivu-asettelu.cjs` (verify). Puhelimen näkymä (alle 768 px) on hyväksytty sellaisenaan, eikä sitä muuteta tietokoneen mukana.
 - **Suositusmoottori:** `quiz_aiheet` (visojen ja pelien aiheet painoineen) → `laske_suositukset()` joka yö (pg_cron) → `quiz_suositukset`.
   Sivu vain lukee valmiin listan (`lib/suositukset/lista.ts`). Harvinainen yhteinen aihe painaa eniten, eikä eri lajin visaa tai peliä
   ehdoteta. Seuravisa ei ehdota kilpailijan visaa, pelaajaa eikä peliä (oman seuran derby käy), ja seuran Kumpi? vaatii saman seuran tai

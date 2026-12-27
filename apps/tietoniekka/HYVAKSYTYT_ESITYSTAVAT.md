@@ -22,7 +22,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
 | etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | odottaa, 25.12.2026 |
-| etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
+| etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 
 ## Promot puhelimessa (kirjaston "mainos 300 × 250")
 
@@ -83,12 +83,13 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 
 | Osa | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
-| Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku | odottaa, 25.12.2026 |
+| Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku puhelimessa | 27.12.2026 |
+| Kaksipalstainen alku: kuva ja nimi samalla pinnalla, 1. kysymys vieressä | `Alku.tsx`, `visa3.css` → `.v3-palstat` | visan alku ja tulos ≥ 768 px | odottaa, 27.12.2026 |
 | Tuloksen yläosa (tulos, rivi oikein ja väärin, jako, seuraava visa) | `Tulos.tsx` | visan tulos | odottaa, 25.12.2026 |
-| Samasta aiheesta | `JaettuLohko.tsx`, visakortti `.kr3-visa` | visan alku ja tulos | odottaa, 25.12.2026 |
-| Ajankohtaista nyt (visasivun laatikko) | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | odottaa, 25.12.2026 |
-| Pelit (Samasta aiheesta ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku ja tulos | 27.12.2026 |
-| Tietokoneen oikea palsta | `visa3.css` → `.v3-palstat` | visasivu, vaakasuuntainen ruutu ≥ 768 px | odottaa, 25.12.2026 |
+| Pelaa myös nämä ja sisaraiheen visat (jälkimmäinen vain ≥ 768 px) | `JaettuLohko.tsx` → `Samasta`, `Sisar`, visakortti `.kr3-visa` | visan alku ja tulos | puhelin 27.12.2026, tietokone odottaa |
+| Ajankohtaista nyt: laatikko puhelimessa, kuvarivit ja etusivun Päivän pelit -kortit ≥ 768 px | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | puhelin 27.12.2026, tietokone odottaa |
+| Pelit (Pelaa myös nämä ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku ja tulos | 27.12.2026 |
+| Tietoniekka suosittelee -kaista | `visa3.css` → `.v3-kokeile` | visasivu ≥ 768 px | odottaa, 27.12.2026 |
 
 ## Toistuvat osat
 

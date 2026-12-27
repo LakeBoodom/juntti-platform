@@ -1,8 +1,8 @@
 "use client";
-// JAETTU LOHKO (visasivun uudistus, Heikki 25.12.2026): Samasta aiheesta, Ajankohtaista nyt, Tietoniekka suosittelee ja
-// Selaa aiheittain. Kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Sama lohko ennen peliä ja tuloksen alla;
-// järjestys ja palstat visa3.css:ssä. Päivän tieto haetaan selaimessa kerran (/api/visasivu/paiva), kun lohko on tulossa
-// näkyviin; pelatut ja tulokset luetaan selaimen muistista.
+// JAETTU LOHKO (visasivun uudistus, Heikki 25.12.2026, asettelu 27.12.2026): Pelaa myös nämä, sisaraiheen visat, Ajankohtaista
+// nyt, Tietoniekka suosittelee ja Lisää pelattavaa. Kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Sama lohko ennen
+// peliä ja tuloksen alla; kaikki osiot koko leveydellä, järjestys visa3.css:ssä. Päivän tieto haetaan selaimessa kerran
+// (/api/visasivu/paiva), kun lohko on tulossa näkyviin; pelatut ja tulokset luetaan selaimen muistista.
 import { useEffect, useMemo, useState } from "react";
 import { helsinginPaiva } from "@/lib/aika";
 import { katko } from "@/lib/kokoelmat/data";
@@ -12,9 +12,10 @@ import { PELATTU_TAPAHTUMA, luePelatut } from "@/lib/pelatutPelit";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { lueTulokset } from "@/lib/visaTulokset";
 import { NOSTOJA } from "@/lib/suositukset/suosittelee";
-import type { Paiva3, Paivarivi3, Peli3, Samasta3 } from "@/lib/visa3/tyypit";
+import type { Paiva3, Paivarivi3, Peli3, Samasta3, Sisar3, Visakortti3 } from "@/lib/visa3/tyypit";
+import KelikameraNosto from "../etusivu5/KelikameraNosto";
+import SaaniekkaKortti from "../etusivu5/SaaniekkaKortti";
 import { KorttiKehote } from "../runko3/Pelattu";
-import Pelipromo from "../promo/Pelipromo";
 import Promorivi from "../promo/Promorivi";
 import { useLahella } from "./nakyviin";
 
@@ -41,7 +42,18 @@ function usePaiva(nyt: boolean) {
   return paiva;
 }
 
-/* ── Samasta aiheesta: moottorin lista (lib/visa3/samasta.ts) ── */
+const Visakortti = ({ v }: { v: Visakortti3 }) => (
+  <a className="kr3-visa" href={v.href}>
+    <span className="kr3-kuva">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {v.kuva && <img src={pieniKuva(v.kuva)} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
+    </span>
+    <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
+    <KorttiKehote id={v.id} />
+  </a>
+);
+
+/* ── Pelaa myös nämä: moottorin lista (lib/visa3/samasta.ts) ── */
 const VISOJA = 6;
 export function Samasta({ d, paikka, pois = [] }: { d: Samasta3; paikka: Paikka3; /** Visat, jotka näkyvät sivulla jo muualla. */ pois?: string[] }) {
   const [pelatut, setPelatut] = useState<Set<string>>(new Set());
@@ -55,25 +67,24 @@ export function Samasta({ d, paikka, pois = [] }: { d: Samasta3; paikka: Paikka3
   const visat = d.visat.filter((v) => !pelatut.has(v.id) && !pois.includes(v.id)).slice(0, VISOJA);
   if (!visat.length && !d.pelit.length) return null;
   const visaosa = visat.length > 0 && (
-    <div className="kr3-visat" data-auki="" data-tn-entry={entry("samasta-visa", paikka)}>
-      {visat.map((v) => (
-        <a key={v.id} className="kr3-visa" href={v.href}>
-          <span className="kr3-kuva">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {v.kuva && <img src={pieniKuva(v.kuva)} alt="" loading="lazy" decoding="async" style={v.kuvaPos ? { objectPosition: v.kuvaPos } : undefined} />}
-          </span>
-          <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
-          <KorttiKehote id={v.id} />
-        </a>
-      ))}
-    </div>
+    <div className="kr3-visat" data-auki="" data-maara={visat.length} data-tn-entry={entry("samasta-visa", paikka)}>{visat.map((v) => <Visakortti key={v.id} v={v} />)}</div>
   );
-  const peliosa = d.pelit.map((p) => <Pelipromo key={p.id} promo={p.promo} entry={entry("samasta-peli", paikka)} />);
+  const peliosa = d.pelit.length > 0 && <Promorivi promot={d.pelit.map((p) => p.promo)} entry={() => entry("samasta-peli", paikka)} />;
   return (
     <section className="v3-osio v3-samasta" aria-labelledby="v3-samasta-h">
-      <div className="kr3-otsake"><h2 id="v3-samasta-h" className="kr3-h2">Samasta aiheesta</h2></div>
+      <div className="kr3-otsake"><h2 id="v3-samasta-h" className="kr3-h2">Pelaa myös nämä</h2></div>
       <div className="v3-samasta-sis">{paikka === "tulos" ? <>{peliosa}{visaosa}</> : <>{visaosa}{peliosa}</>}</div>
       <a className="kr3-kaikki" href={d.linkki.href} data-tn-entry={entry("kokoelma", paikka)}>{d.linkki.teksti} <span aria-hidden="true">→</span></a>
+    </section>
+  );
+}
+
+/* ── Sisaraiheen visat, vain tietokoneella (puhelinnäkymä on hyväksytty ilman tätä) ── */
+export function Sisar({ d, paikka }: { d: Sisar3; paikka: Paikka3 }) {
+  return (
+    <section className="v3-osio v3-sisar" aria-labelledby="v3-sisar-h">
+      <div className="kr3-otsake"><h2 id="v3-sisar-h" className="kr3-h2">{d.otsikko}</h2></div>
+      <div className="kr3-visat" data-auki="" data-maara={d.visat.length} data-tn-entry={entry("sisar-visa", paikka)}>{d.visat.map((v) => <Visakortti key={v.id} v={v} />)}</div>
     </section>
   );
 }
@@ -81,6 +92,8 @@ export function Samasta({ d, paikka, pois = [] }: { d: Samasta3; paikka: Paikka3
 /* ── Ajankohtaista nyt: päivän visa, synttärit, tapahtumat ja päivän pelit ── */
 type Rivi = Paivarivi3 & { avain: string; tulos: string | null; laji?: Peli3 };
 const TAPAHTUMIA = 2;
+/** Tietokoneella rivejä on kolme, ja Sääniekka ja Kelikamera ovat etusivun Päivän pelit -kortteja. */
+const KUVARIVEJA = 3;
 
 function paivanRivit(p: Paiva3, visaId: string, polku: string | null): Rivi[] {
   const muisti = <T,>(avain: string): T | null => { try { return JSON.parse(localStorage.getItem(avain) ?? "null") as T | null; } catch { return null; } };
@@ -103,7 +116,7 @@ function paivanRivit(p: Paiva3, visaId: string, polku: string | null): Rivi[] {
   return rivit;
 }
 
-export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string; /** Visan osoite: sivun oma visa ei ole rivinä. */ polku: string | null; paikka: Paikka3; /** Pelit, jotka ovat jo Samasta aiheesta -osiossa. */ pois: Peli3[] }) {
+export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string; /** Visan osoite: sivun oma visa ei ole rivinä. */ polku: string | null; paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
   const [ref, lahella] = useLahella<HTMLElement>();
   const paiva = usePaiva(lahella);
   const [n, setN] = useState(0);
@@ -119,23 +132,32 @@ export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string;
     [paiva, visaId, polku, poissa, n],
   );
   if (paiva === null || (paiva && !rivit.length)) return null;
+  const nakyy = (laji: Peli3) => rivit.some((r) => r.laji === laji);
+  const saa = nakyy("saaniekka") ? paiva?.saa : null, keli = nakyy("kelikamera") ? paiva?.kelikamera : null;
+  const kuvarivit = Math.min(KUVARIVEJA, rivit.filter((r) => !r.laji).length);
   return (
-    <section ref={ref} className="v3-osio v3-tanaan" aria-labelledby="v3-tanaan-h" aria-busy={!paiva || undefined}>
+    <section ref={ref} className="v3-osio v3-tanaan" data-kortteja={Number(Boolean(saa)) + Number(Boolean(keli))} aria-labelledby="v3-tanaan-h" aria-busy={!paiva || undefined}>
       <div className="v3-tanaan-paa"><h2 id="v3-tanaan-h">Ajankohtaista nyt</h2><span>{paiva?.pvm}</span></div>
-      <div className="v3-tanaan-rivit">
-        {rivit.map((r) => (
-          <a key={r.href} className="v3-rivi" href={r.href} data-tn-entry={entry(`ajankohtaista-${r.avain}`, paikka)}>
-            <span><span className="v3-rivi-k">{r.nimi}</span><span className="v3-rivi-t">{katko(r.teksti)}</span></span>
-            {r.tulos ? <span className="kr3-go kr3-pelattu"><span aria-hidden="true">✓ </span><span className="kr3-sr">Pelattu, </span>{r.tulos}</span> : <span className="kr3-go">Pelaa →</span>}
-          </a>
-        ))}
+      <div className="v3-tanaan-sis">
+        <div className="v3-tanaan-rivit" data-maara={kuvarivit}>
+          {rivit.map((r, i) => (
+            <a key={r.href} className="v3-rivi" href={r.href} data-vain-puhelin={r.laji || i >= KUVARIVEJA ? "" : undefined} data-tn-entry={entry(`ajankohtaista-${r.avain}`, paikka)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {r.kuva && <span className="v3-rivi-kuva"><img src={pieniKuva(r.kuva)} alt="" loading="lazy" decoding="async" style={r.kuvaPos ? { objectPosition: r.kuvaPos } : undefined} /></span>}
+              <span className="v3-rivi-teksti"><span className="v3-rivi-k">{r.nimi}</span><span className="v3-rivi-t">{katko(r.teksti)}</span></span>
+              {r.tulos ? <span className="kr3-go kr3-pelattu"><span aria-hidden="true">✓ </span><span className="kr3-sr">Pelattu, </span>{r.tulos}</span> : <span className="kr3-go">Pelaa →</span>}
+            </a>
+          ))}
+        </div>
+        {saa && <SaaniekkaKortti {...saa.kortti} entry={entry("ajankohtaista-saaniekka", paikka)} muoto="tiivis" />}
+        {keli && <KelikameraNosto {...keli.kortti} entry={entry("ajankohtaista-kelikamera", paikka)} muoto="tiivis" />}
       </div>
     </section>
   );
 }
 
 /* ── Tietoniekka suosittelee: toimituksen lista (lib/suositukset/suosittelee.ts) pelipromoina ── */
-export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotka ovat jo Samasta aiheesta -osiossa. */ pois: Peli3[] }) {
+export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
   const [ref, lahella] = useLahella<HTMLElement>();
   const paiva = usePaiva(lahella);
   const nostot = (paiva?.suosittelee ?? []).filter((s) => !(pois as string[]).includes(s.kohde)).slice(0, NOSTOJA);
@@ -150,12 +172,12 @@ export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotk
   );
 }
 
-/* ── Selaa aiheittain: etusivun aihetiilet pienenä ── */
+/* ── Lisää pelattavaa: etusivun aihetiilet pienenä ── */
 export function Aiheet({ paikka, oma }: { paikka: Paikka3; /** Visan oman kokoelman sivu jää pois. */ oma: string }) {
   const aiheet = KOKOELMA_KORTIT.filter((k) => k.avoin !== false && k.href !== oma).slice(0, 6);
   return (
-    <section className="v3-osio" aria-labelledby="v3-aiheet-h" data-tn-entry={entry("aihe", paikka)}>
-      <div className="kr3-otsake"><h2 id="v3-aiheet-h" className="kr3-h2">Selaa aiheittain</h2></div>
+    <section className="v3-osio v3-lisaa" aria-labelledby="v3-aiheet-h" data-tn-entry={entry("aihe", paikka)}>
+      <div className="kr3-otsake"><h2 id="v3-aiheet-h" className="kr3-h2">Lisää pelattavaa</h2></div>
       <div className="v3-aiheet">
         {aiheet.map((k) => (
           <a key={k.slug} className="v3-aihe" href={k.href}>

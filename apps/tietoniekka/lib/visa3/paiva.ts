@@ -9,6 +9,8 @@ import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSupabase, SITE_SLUG } from "@/lib/supabase";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
+import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { haePaivanVisaHeti } from "@/lib/visa2/data";
 import { haeAjankohtaista } from "@/lib/kokoelmat/runko3/data";
 import { juhlat3 } from "@/lib/kokoelmat/runko3/juhlat";
@@ -20,6 +22,7 @@ import { omaPromo } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { voimassaolevat } from "@/lib/suositukset/suosittelee";
 import { paivanKumpi } from "./pelit";
+import { lataaVisat } from "./samasta";
 import type { Paiva3, Paivarivi3, Suosittelu3 } from "./tyypit";
 
 const VKP = ["SU", "MA", "TI", "KE", "TO", "PE", "LA"];
@@ -29,7 +32,7 @@ const PAIVA_MS = 86_400_000;
 const KUMPI_KIERTO = ["liiga-seurat", "musiikki", "maailma", "tunnetut-suomalaiset", "suomi", "elokuvat", "luonto", "tv-sarjat", "suomalaiset-yritykset", "f1"];
 
 async function sankari(iso: string): Promise<Paiva3["sankari"]> {
-  return kerranPaivassa(["visa3-sankari-v1", iso], async () => {
+  return kerranPaivassa(["visa3-sankari-v2", iso], async () => {
     const sb = getSupabase();
     const { data: site } = (await sb?.from("sites").select("id").eq("slug", SITE_SLUG).maybeSingle()) ?? { data: null };
     if (!sb || !site) return null;
@@ -38,8 +41,8 @@ async function sankari(iso: string): Promise<Paiva3["sankari"]> {
     if (!rivi) return null;
     const s = muotoileSankari(rivi);
     return s.tapaus === "muisto"
-      ? { nimi: "Muistopäivä", teksti: `${s.nimi}, ${s.ika} vuotta syntymästä`, href: s.playHref, quizId: s.quizId }
-      : { nimi: "Synttärit", teksti: `${s.nimi} täyttää ${s.ika}`, href: s.playHref, quizId: s.quizId };
+      ? { nimi: "Muistopäivä", teksti: `${s.nimi}, ${s.ika} vuotta syntymästä`, href: s.playHref, quizId: s.quizId, kuva: s.kuva, kuvaPos: s.kuvaPos }
+      : { nimi: "Synttärit", teksti: `${s.nimi} täyttää ${s.ika}`, href: s.playHref, quizId: s.quizId, kuva: s.kuva, kuvaPos: s.kuvaPos };
   });
 }
 
@@ -54,10 +57,22 @@ async function kumpi(iso: string, vuoro: number): Promise<Pelipromo | null> {
 /** Lähtölaskenta on ajankohtainen kaksi viikkoa ennen päivää. */
 const LASKENTA_PV = 14;
 
+/** Tapahtuman kuva: visan korttikuva, muuten sen kokoelman kortti, josta rivi tulee. */
+async function rivinKuva(href: string, kokoelma?: string): Promise<Pick<Paivarivi3, "kuva" | "kuvaPos">> {
+  const [, laji, slug] = href.split(/[?#]/)[0].split("/");
+  const visa = laji === "visa" ? (await lataaVisat()).find((v) => v.slug === slug || v.custom_slug === slug) : null;
+  const omaKuva = visa ? visanKorttikuva(visa) : null;
+  if (omaKuva?.kuva) return omaKuva;
+  const k = kokoelmaKortti((laji === "kokoelma" ? slug : kokoelma) ?? "");
+  return { kuva: k?.img ?? null, kuvaPos: k?.pos };
+}
+
 /** Samat tapahtumat kuin kokoelmasivujen Ajankohtaista nyt -osioissa. Uusi tapahtuma lisätään kokoelman asetukseen. */
 const tapahtumat = async (iso: string): Promise<Paivarivi3[]> =>
-  (await kerranPaivassa(["visa3-tapahtumat-v2", iso], async () => {
-    const lahteet = [await juhlat3(iso), MUSIIKKI3, URHEILU3, KULTTUURI3].flatMap((a) => a?.ajankohtaista ?? []);
+  (await kerranPaivassa(["visa3-tapahtumat-v3", iso], async () => {
+    const asetukset = [await juhlat3(iso), MUSIIKKI3, URHEILU3, KULTTUURI3];
+    const lahteet = asetukset.flatMap((a) => a?.ajankohtaista ?? []);
+    const kokoelma = (href: string) => asetukset.find((a) => JSON.stringify(a?.ajankohtaista ?? null).includes(`"${href}"`))?.kokoelma.slug;
     const raja = Date.parse(`${iso}T00:00:00Z`) + LASKENTA_PV * PAIVA_MS;
     const rivit = await haeAjankohtaista({
       kokoelma: { slug: "visasivu" },
@@ -68,7 +83,7 @@ const tapahtumat = async (iso: string): Promise<Paivarivi3[]> =>
       },
     }, iso);
     /* Käynnissä oleva ennen tulevaa. */
-    return [...rivit.filter((r) => r.luku == null), ...rivit.filter((r) => r.luku != null)].map((r) => ({ nimi: r.luku != null ? `${r.luku} ${r.merkki}` : r.merkki, teksti: r.teksti, href: r.href }));
+    return Promise.all([...rivit.filter((r) => r.luku == null), ...rivit.filter((r) => r.luku != null)].map(async (r) => ({ nimi: r.luku != null ? `${r.luku} ${r.merkki}` : r.merkki, teksti: r.teksti, href: r.href, ...(await rivinKuva(r.href, kokoelma(r.href))) })));
   })) ?? [];
 
 /** Toimituksen lista pelipromoina. Peli, josta ei saada dataa tai joka ei ole nyt auki, jää pois. */
@@ -96,13 +111,13 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
   return {
     iso,
     pvm: `${VKP[new Date(pv * PAIVA_MS).getUTCDay()]} ${p}.${kk}.`,
-    visa: visa && { nimi: "Päivän visa", teksti: visa.koukku ?? visa.nimi, href: visa.href, quizId: visa.quizId },
+    visa: visa && { nimi: "Päivän visa", teksti: visa.koukku ?? visa.nimi, href: visa.href, quizId: visa.quizId, kuva: visa.kuva, kuvaPos: visa.kuvaPos },
     saa: saa && {
-      nimi: `${saa.slotti === "ilta" ? "Illan" : "Aamun"} ${SN_NIMI}`, href: saa.href, tunnus: saa.tunnus,
+      nimi: `${saa.slotti === "ilta" ? "Illan" : "Aamun"} ${SN_NIMI}`, href: saa.href, tunnus: saa.tunnus, kortti: saa,
       teksti: saa.uutinen ? `${saa.uutinen.alku} ${saa.uutinen.lukema}. Missä?` : "Missä päin Suomea oli kylmintä?",
     },
     sankari: synttari,
-    kelikamera: keli && { nimi: KK_NIMI, teksti: "Tunnistatko, missä ollaan?", href: keli.href },
+    kelikamera: keli && { nimi: KK_NIMI, teksti: "Tunnistatko, missä ollaan?", href: keli.href, kortti: keli },
     tapahtumat: tapaht,
     suosittelee,
   };

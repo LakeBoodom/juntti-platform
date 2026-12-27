@@ -1,4 +1,6 @@
 // VISASIVU 3 (Heikki 25.12.2026) — jaetun lohkon tyypit (palvelin + selain).
+import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
+import type { KkNosto } from "@/lib/kelikamera/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import type { Kohde3 } from "@/lib/suositukset/suosittelee";
 
@@ -20,7 +22,11 @@ export type Samasta3 = {
   linkki: { href: string; teksti: string };
 };
 
-export type Paivarivi3 = { nimi: string; teksti: string; href: string };
+/** Sisaraiheen visat ("Muuta urheilua"): saman kokoelman muut aiheet. */
+export type Sisar3 = { otsikko: string; visat: Visakortti3[] };
+
+/** Kuva näkyy vain tietokoneella (≥ 768 px). */
+export type Paivarivi3 = { nimi: string; teksti: string; href: string; kuva?: string | null; kuvaPos?: string };
 
 /** Sama kaikille kävijöille koko päivän (Sääniekka vaihtuu klo 5.30 ja 18.30). */
 export type Paiva3 = {
@@ -28,9 +34,9 @@ export type Paiva3 = {
   /** "PE 25.12." */
   pvm: string;
   visa: (Paivarivi3 & { quizId: string }) | null;
-  saa: (Paivarivi3 & { tunnus: string }) | null;
+  saa: (Paivarivi3 & { tunnus: string; kortti: SaaKorttiData }) | null;
   sankari: (Paivarivi3 & { quizId: string }) | null;
-  kelikamera: Paivarivi3 | null;
+  kelikamera: (Paivarivi3 & { kortti: KkNosto }) | null;
   /** Kokoelmasivujen Ajankohtaista nyt -rivit: juhlat, kaudet ja kahden viikon sisällä olevat lähtölaskennat. */
   tapahtumat: Paivarivi3[];
   /** Toimituksen lista järjestyksessä (lib/suositukset/suosittelee.ts), vain voimassa olevat ja pelattavat. */
@@ -48,6 +54,7 @@ export type Visa3 = {
   /** Vaakakuva kaistana, henkilö pienenä 3:4-kuvana; null = aiheen värinen otsikkopaneeli. */
   kuva: { muoto: "kaista" | "henkilo"; src: string; srcSet: string | null; pos: string } | null;
   samasta: Samasta3 | null;
-  /** Visan oma kokoelma jää pois Selaa aiheittain -tiilistä. */
+  sisar: Sisar3 | null;
+  /** Visan oma kokoelma jää pois Lisää pelattavaa -tiilistä. */
   kokoelmaHref: string;
 };
