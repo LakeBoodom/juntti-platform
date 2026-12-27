@@ -8,8 +8,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { RankingCard, type RankingCardState } from "@/components/tn20/RankingCard";
 import { ReorderableChainList } from "@/components/tn20/ReorderableChainList";
 import { useRiviPaljastus } from "@/components/tn20/RevealSequencer";
-import RiviJatko from "@/components/tn20/jarjesta/RiviJatko";
-import { tulosjakoteksti } from "@/lib/korttinimi";
+import type { Jakokortti } from "@/components/tn20/jako/JaaPainike";
+import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
 import { oikeaJarjestys, type JarjestysKohde } from "@/lib/jarjesta/pakat";
 import { arvioi, pisteet } from "@/lib/jarjesta/pisteytys";
 import { VAIHTO_OHJE, vuosiTaiPaiva } from "@/lib/jarjesta/rivi";
@@ -51,6 +51,7 @@ export default function JarjestaHero({
   href,
   seuraava,
   jakoNimi,
+  jakokortti,
 }: {
   /** Päivän rivi väärässä järjestyksessä (sama kaikille koko päivän). */
   rivi: JarjestysKohde[];
@@ -60,6 +61,8 @@ export default function JarjestaHero({
   href: string;
   seuraava: string;
   jakoNimi: string;
+  /** Pakan sivun esikatselukortti (jaettu linkki vie pakan sivulle, ei hubiin). */
+  jakokortti: Jakokortti;
 }) {
   const [vaihe, setVaihe] = useState<Vaihe>("alku");
   const [order, setOrder] = useState(rivi);
@@ -123,11 +126,8 @@ export default function JarjestaHero({
     if (valmis) lukuRef.current?.focus({ preventScroll: true });
   }, [valmis]);
 
-  const jakoTiedot = () => ({
-    url: `${location.origin}${href}?kohteet=${rivi.map((k) => k.id).join(",")}&tulos=${tulos.correctCount}-${tulos.totalCount}`,
-    teksti: tulosjakoteksti(jakoNimi, `sain ${tulos.correctCount}/${tulos.totalCount} oikeille paikoille`),
-    natiiviOtsikko: "Järjestä",
-  });
+  /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
+  const jakoTiedot = () => jarjestaJako({ nimi: jakoNimi, url: `${location.origin}${href}?kohteet=${rivi.map((k) => k.id).join(",")}`, oikein: tulos.correctCount, kaikki: tulos.totalCount, kortti: jakokortti });
 
   return (
     <section className="jh-hero" aria-labelledby="jh-h1">

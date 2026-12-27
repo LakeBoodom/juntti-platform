@@ -2,9 +2,9 @@
 // HENKILÖHAASTE (pilotti 12.12.2026, CD "henkilohaaste", Suunta D): henkilösivu pelisivuna. Eteneminen, henkilövisan
 // ensimmäinen kysymys, kortissa pelattavat "Kaksi totta, yksi tarua" ja Kumpi?, Järjestä omassa näkymässään.
 // Poikkeamat CD:stä (Heikki 12.12.): ikä ja syntymäpäivä mukana, ei selitysriviä tilassa 0, visakortissa kysymys
-// vastausnappeineen, lime vain visan CTA:ssa, seuraavan pelin kehys kultainen, jako Jakoalueella.
+// vastausnappeineen, lime vain visan CTA:ssa, seuraavan pelin kehys kultainen, jako JaaPainikkeella.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import { henkilohaasteTeksti } from "@/lib/korttinimi";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { merkitseValmis, tallennaPeli, useEteneminen, type PeliTulos } from "@/lib/henkilohaaste/edistyminen";
@@ -288,6 +288,7 @@ export default function HenkiloHaaste({
   useEffect(() => { setOrigin(location.origin); kirjaaHaaste("sivu", slug); }, [slug]);
   useEffect(() => { if (ladattu && suoritettu && merkitseValmis(slug)) kirjaaHaaste("valmis", slug); }, [ladattu, suoritettu, slug]);
 
+  const osoite = origin && `${origin}/henkilo/${encodeURIComponent(slug)}`;
   const pelattu = (peli: HaastePeli) => (o: number, kaikki: number) => {
     if (tallennaPeli(slug, peli, o, kaikki)) kirjaaHaaste(peli, slug);
   };
@@ -322,9 +323,9 @@ export default function HenkiloHaaste({
           <Pokaali taynna />
           <h2 id="hh-valmis-h" className="hh-valmis-h" style={lw("Henkilöhaaste")}>Henkilöhaaste suoritettu!</h2>
           <p className="hh-valmis-n">{pisteet.o}/{pisteet.n} <span>oikein</span></p>
-          <Jakoalue
-            id="hh-jako-h" className="hh-jako" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa"
-            teksti={henkilohaasteTeksti(nimi, pisteet.o, pisteet.n)} url={origin ? `${origin}/henkilo/${encodeURIComponent(slug)}` : null} natiiviOtsikko={nimi}
+          <JaaPainike
+            laji="peli"
+            jako={{ nimi, tuloslause: henkilohaasteTeksti(nimi, pisteet.o, pisteet.n), url: osoite, tulosUrl: osoite, tulosValinta: pisteet.o > 0 }}
           />
           <a className="hh-linkki" href="#seuraavaksi">Kenet tunnet seuraavaksi? <span aria-hidden="true">→</span></a>
         </section>

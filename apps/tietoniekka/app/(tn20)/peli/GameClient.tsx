@@ -38,9 +38,9 @@ import { lueViikkoTulos, tallennaViikkoTulos, type ViikkoInfo, type ViikkoTulos 
 import type { KollaasiKuva } from "../../../lib/kuvavisat2026";
 import { igAvaus, igValmis } from "../../../lib/igMittaus";
 import "../peli2026.css";
-import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
+import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti, visanTuloslause } from "@/lib/korttinimi";
 import { oljenkorretMuutPelimuodot } from "@/lib/oljenkorret";
-import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import type { Jakokanava } from "@/components/tn20/jako/useJako";
 import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
 import type { Joulupelit } from "@/lib/joulupelit";
 import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
@@ -126,6 +126,8 @@ export type GameQuiz = {
   plate?: "vaalea" | "tumma";
   /** Haastelinkin polku (origin lisätään selaimessa). */
   challengePath: string;
+  /** Jaa visa ilman tulosta: kuvavisan lyhyt osoite ilman kuvien tunnuksia (oletus challengePath). */
+  suoraPolku?: string;
   /** Aihekohtaiset tulostasot heikoimmasta parhaaseen, rajat 0/40/60/80/100 %
       (quizzes.fanitasot). Instagram-kierros 4: "Visa kertoo, mille tasolle yllät". */
   fanitasot?: string[] | null;
@@ -1025,6 +1027,16 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     ? vastahaasteteksti(`${right}/${total}`, `${quiz.haaste.oikein}/${quiz.haaste.kysymyksia}`)
     : tulosjakoteksti(jakoNimi, isKuva ? `tunnistin ${right}/${total}` : `sain ${right}/${total} oikein`);
 
+  /* Jako kaikissa tulosnäkymissä (JaaPainike): oletuksena nimi ja linkki, tulos vasta kytkimestä. */
+  const visanJako: VisanJako = {
+    nimi: jakoNimi,
+    kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
+    tuloslause: visanTuloslause(right, total, isKuva),
+    url: linkReady ? `${origin}${quiz.suoraPolku ?? quiz.challengePath}` : null,
+    tulosUrl: jakoUrl,
+    onJaettu: (k) => markShared(k),
+  };
+
   const openReview = (i: number, opener?: HTMLElement | null) => {
     if (review == null) openerRef.current = opener ?? (document.activeElement as HTMLElement | null);
     setReview(Math.max(0, Math.min(total - 1, i)));
@@ -1174,12 +1186,13 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   }
   if (kehys && done) {
     const uusi = quiz.related[0];
+    const aikamatka = quiz.challengePath.startsWith("/aikamatka/");
     return (
       <PeliKehys iho="tumma">
         <div ref={pageRef}>
         <Pelipalkki iho="tumma" peli={kehys.peli} muunnelma={lyhennettyNimi(quiz.title)} koti={kehys.koti} />
         <main>
-          {/* K4 v2 (pelimuotojen kehys 25.10.2026): tulos → läpikäynti → jako (Jakoalue) → seuraava peli → linkit. */}
+          {/* K4 v2 (pelimuotojen kehys 25.10.2026): tulos → läpikäynti → jatko, jako (JaaPainike) ja linkit → seuraava peli → linkit. */}
           <PeliTulos
             luku={`${right}/${total}`}
             yksikko="oikein"
@@ -1195,13 +1208,12 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               </details>
             }
             vertailu={kaveri ? { oma: { luku: `${right}/${total}`, lyhyt: `${right}/${total}`, arvo: right }, kaveri } : null}
-            jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
+            jakolaji={aikamatka ? "peli" : "visa"}
+            jako={aikamatka ? { ...visanJako, tuloslause: shareText } : visanJako}
+            jatka={kehys.jatko ?? (kehys.jatko === undefined && uusi ? { teksti: "Pelaa uusi megavisa", href: uusi.href ?? `/peli?quiz_id=${uusi.id}` } : { teksti: "Pelaa uudelleen", onClick: restart })}
             toiminnot={
-              kehys.jatko !== undefined
-                ? [...(kehys.jatko ? [kehys.jatko] : []), ...(kehys.lisaJatkot ?? []), { teksti: kehys.jatko ? "Pelaa tämä uudestaan" : "Pelaa uudelleen", onClick: restart }]
-                : uusi
-                ? [{ teksti: "Pelaa uusi megavisa", href: uusi.href ?? `/peli?quiz_id=${uusi.id}` }, { teksti: "Pelaa tämä uudestaan", onClick: restart }]
-                : [{ teksti: "Pelaa uudelleen", onClick: restart }]
+              /* Ensisijainen jatko on jatka-propissa; uudelleen pelaaminen linkkinä vain sen rinnalla. */
+              [...(kehys.lisaJatkot ?? []), ...(kehys.jatko || (kehys.jatko === undefined && uusi) ? [{ teksti: "Pelaa tämä uudestaan", onClick: restart }] : [])]
             }
             seuraavat={kehys.seuraavat}
             jalki={kehys.tulosJalki}
@@ -1216,14 +1228,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   /* ── Tulosnäkymä (Tulosnäkymä ja jakaminen, vaihe B, 22.10.2026): pelikehyksen palkki + TulosNakyma.
         HUD, prosentti ja "n oikein, m väärin" -toistot pois; tulos näkyy kerran. ── */
   const v3 = quiz.visa3 ?? null;
-  const visanJako: VisanJako = {
-    nimi: jakoNimi,
-    kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
-    tuloslause: isKuva ? `Tunnistin ${right}/${total}.` : `Sain ${right}/${total} oikein.`,
-    url: linkReady ? `${origin}${quiz.challengePath}` : null,
-    tulosUrl: jakoUrl,
-    onJaettu: (k) => markShared(k),
-  };
   if (v3 && phase === "start") {
     return (
       <div style={accentVars}>
@@ -1289,7 +1293,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               haaste={h}
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}
-              jako={{ teksti: shareText, url: jakoUrl, natiiviOtsikko: `Tietoniekka · ${quiz.title}`, onJaettu: (k) => markShared(k) }}
+              jako={visanJako}
               seuraavat={sk ? [] : kumpiToiseksi([
                 /* Kaupunkisivut: saman paikkakunnan visat ensin ("Lisää Mikkelistä"), sitten ristiinnostot. */
                 ...(quiz.paikka?.visat ?? []).map((r) => ({

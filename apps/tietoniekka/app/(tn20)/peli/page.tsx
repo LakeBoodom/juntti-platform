@@ -337,6 +337,7 @@ export default async function Peli20({
       /* Kuvat tulevat kaikista kortistoista, joten levyn sävy ratkaistaan
          kysymys kerrallaan eikä visan tasolla (ks. GameQuestion.plate). */
       plate: "tumma",
+      suoraPolku: "/kuvavisa/viikko",
       challengePath: `/kuvavisa/viikko?taso=${info.avain}&ids=${rows.map((r) => r.id).join(",")}`,
       /* Yksi yritys viikossa: GameClient ei näytä "Pelaa uudelleen" -nappia
          viikkovisalle lainkaan. */
@@ -680,6 +681,7 @@ export default async function Peli20({
       isSankari: false,
       kind: "kuva",
       plate: levy,
+      suoraPolku: jakoOsoite(`/kuvavisa/${encodeURIComponent(kuvavisa)}`, params, ["taso", "maanosa", "alue"]),
       challengePath: `/kuvavisa/${encodeURIComponent(kuvavisa)}?ids=${rows.map((r) => r.id).join(",")}${alue ? `&alue=${alue.key}` : ""}`,
       /* Haastelinkillä sarja on lukittu → ei uudelleenlatausta "Pelaa uudelleen" -napista. */
       reloadOnRestart: wantedIds.length === 0,

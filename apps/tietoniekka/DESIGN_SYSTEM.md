@@ -183,14 +183,14 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026, Karttapelit 2.4). Ensisijainen
 jatkotoiminto on lime-nappi, joka vie saman pelin seuraavaan kierrokseen ("Uusi reitti · Eurooppa →", "Uusi maa · Oseania
 →", "Arvo uusi vuoro →"). Jako on hillitty "Jaa peli" -painike, joka avaa `JakoIkkuna`n; näkymään ei tule suurta
-jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
+jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Jakoalue` on poistettu koodista.
 
 - **Pelin omat linkit tulevat aina ennen muita pelimuotoja** (Heikki 16.12.2026), myös Megavisassa ja reittipeleissä.
   `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiKierros`,
   `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
 - **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
-  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: karttapeleissä saman pelin seuraava kierros (lime),
-  vanhoissa pelimuodoissa vielä jako (Jakoalue, WhatsApp), tietovisan tulosnäkymä 1.2:ssa seuraavan visan
+  ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: peleissä saman pelin seuraava kierros (lime, `PeliTulos`
+  prop `jatka` tai `PeliJatka`), tietovisan tulosnäkymä 1.2:ssa seuraavan visan
   interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
 - **Kelikamera 1.6 -poikkeus** (Heikki 17.12.2026): "Löysit kameran!" / "Oikea vastaus" → paikka ("Keilaniemi, Espoo")
@@ -198,12 +198,20 @@ jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jak
   Näytä kaikki vihjeet → kartta ja paikan tieto (maakunta, tie, kuvaus, väärät arvaukset, Näytä tarkempi sijainti ↗
   OpenStreetMapiin) → alkuperäinen kuva → lime "Pelaa {kunta}-visa →" vain, kun kaupungilla on julkaistu kaupunkivisa →
   Kaikki karttapelit → arkisto → Pelaa seuraavaksi. Paikka ja tulos kerran (ei "Kamera: …" -riviä, ei tulosvalintaa
-  jakoalueen ulkopuolella). Leveällä (≥ 900 px) tulos ja jatko vasemmalla, kartta ja kuva oikealla.
+  jakoikkunan ulkopuolella). Leveällä (≥ 900 px) tulos ja jatko vasemmalla, kartta ja kuva oikealla.
 
 ### Jakoikkuna (`JakoIkkuna`) — Suositukset 1.2, Kelikamera 1.6, Karttapelit 2.4
 
-**Yhteinen jakokomponentti kaikille uusille pelimuodoille** (Heikki 17.12.2026). CD-paketin oma jakolaatikko korvataan
-"Jaa peli" -painikkeella ja tällä ikkunalla (ei `Jakoalue`tta uusiin näkymiin).
+**Ainoa jakokomponentti kaikissa tulos- ja loppunäkymissä** (Heikki 17.12. ja 27.12.2026). CD-paketin oma jakolaatikko korvataan
+"Jaa peli" -painikkeella ja tällä ikkunalla. Tarkistus: `scripts/jako-tarkistus.cjs`, ei poikkeuslistaa.
+
+- **Painike on `jako/JaaPainike.tsx`** (`laji`, `jako`), ulkoasu `.sks-toiminto`. "Jaa visa": tietovisat, megavisat, kuvavisat,
+  viikkovisa ja äänivisat. "Jaa peli": Kumpi?, Järjestä, Tupla tai kuitti, Kaksi totta, Aikamatka, Mikä maa? Euroviisut,
+  Vaalipiiriketju, henkilöhaaste. Karttapeleillä, Sääniekalla ja Kelikameralla on oma "Jaa peli" -linkkinsä samaan ikkunaan.
+- **Tekstit vain `lib/korttinimi.ts`:stä.** Visa: nimi ja `visanTuloslause`. Peli: `jaaPeliTeksti`, tuloksen kanssa `tulosjakoteksti`,
+  haastetulla `vastahaasteteksti`. Nolla oikein (Kumpi?, Kaksi totta, Tupla) tai pelaamaton päivän peli: ei tuloskytkintä.
+- Pelin linkkikortti luetaan sivun omista og-tiedoista; jos jaettava sivu on toinen (Järjestä-hubi), kortti annetaan propsina.
+- Ikkuna ladataan vasta tulosnäkymässä (`JakoIkkunaTuloksessa`), joten se ei kasvata sivun ensimmäistä latausta.
 
 - Yksi hillitty Jaa-painike avaa ikkunan: viestin esikatselu, "Lisää oma tulokseni" (aina aluksi pois), WhatsApp,
   laitteen jakovalikko (vain tuettu), Kopioi viesti ja linkki. Ei erillistä suurta jakolaatikkoa näkymässä.
@@ -220,10 +228,9 @@ jakolaatikkoa. Uudet ja uudistettavat pelimuodot noudattavat tätä; vanhat `Jak
   myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
 - **PeliTulos-pelit** (Sääniekka 22.12.2026): `PeliTulos` ottaa `jakoNappi`n (hillitty `.kp-jaa` "Jaa peli" omien linkkien
-  alussa) ja peli renderöi `JakoIkkuna`n itse; `jako` (vanha `Jakoalue`) on valinnainen ja jää pois. Sääniekka: viesti
+  alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
-  (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu. Muut PeliTulos-pelit
-  (Tupla, Kaksi totta, Järjestä) siirtyvät, kun niitä muutetaan.
+  (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".
@@ -391,7 +398,7 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, Jaa visa → "Seuraava visa": tunnisterivi (rivikuva 96 × 72, nimi, haaste),
   edistymispalkki ja 1. kysymys → jaettu lohko. Tulos kasvaa ≥ 768 px yhtä korkeaksi kuin seuraavan visan kortti.
   Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin Tulosnäkymä 1.2:ssa ja kokoelmasivun
-  avausvisassa (`JakoIkkuna`), ei `Jakoalue`tta (Heikki 27.12.2026). Tarkistus: `scripts/jako-tarkistus.cjs`.
+  avausvisassa (`JakoIkkuna`, Heikki 27.12.2026). Tarkistus: `scripts/jako-tarkistus.cjs`.
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
   Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
   - *Pelaa myös nämä*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
@@ -412,7 +419,8 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
   ja nimi samalla pinnalla vasemmalla, 1. kysymys oikealla (tuloksessa tulos ja seuraava visa). Muut osiot koko sisältöleveydellä (1184 px)
   allekkain, väli 112 px. Visat 3 + 3, 5 tai 4 rinnakkain, yksi tai kaksi vaakakortteina: rivi on aina täysi. Aiheen pelit vierekkäin.
   Ajankohtaista: ≥ 1200 kolme palstaa (kuvarivit, Sääniekka, Kelikamera), 1024 rivit rinnakkain korttien yllä, 768 allekkain.
-  Tietoniekka suosittelee on lämmin kaista reunasta reunaan: kultaviivat, keskitetty kultainen otsikko, neljä promoa rivissä.
+  Ennen päivän hakua osiossa on neljän pelin nimet ja osoitteet tavallisina linkkeinä palvelimen HTML:ssä (hakukoneet, Heikki 27.12.2026):
+  ei kuvia eikä hakuja. Linkit jäävät, jos haku ei onnistu. Tietoniekka suosittelee on lämmin kaista reunasta reunaan: kultaviivat, keskitetty kultainen otsikko, neljä promoa rivissä.
   **Tyhjän tilan sääntö:** ei tyhjää aluetta, joka on korkeampi kuin osioiden väli ja leveämpi kuin yksi korttipalsta. Tarkistus
   `scripts/visasivu-asettelu.cjs` (verify). Puhelimen näkymä (alle 768 px) on hyväksytty sellaisenaan, eikä sitä muuteta tietokoneen mukana.
 - **Seuran oma Kumpi?** (`kumpi:seura-*`): molemmilla vaihtoehdoilla on seuran paita (`kumpiKohteet`, Heikki 27.12.2026).

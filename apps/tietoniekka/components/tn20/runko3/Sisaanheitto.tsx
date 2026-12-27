@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { kaksiSaraketta } from "@/components/tn20/luonto2/KorttiVisa";
 import JaaVisa from "@/components/tn20/tulos/JaaVisa";
 import { kirjaa, lueMuisti, naytaNappi, pisteetVastauksesta, tallennaMuisti } from "@/components/tn20/luonto2/yhteiset";
+import { visanTuloslause } from "@/lib/korttinimi";
 import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import type { JatkoVisa, SisaanheittoVisa } from "@/lib/kokoelmat/runko3/data";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
@@ -202,7 +203,7 @@ function TulosOsa({ tulos: { visa, oikein, yhteensa } }: { tulos: Tulos }) {
       {oikein != null && <p className="kr3-tulos-luku" tabIndex={-1}>{oikein}/{yhteensa}<span className="kr3-sr"> oikein</span></p>}
       <div className="kr3-jaa">
         <JaaVisa
-          jako={{ nimi: visa.nimi, kuva: null, tuloslause: `Sain ${oikein}/${yhteensa} oikein.`, url, tulosUrl: url && !visa.polku ? `${url}?tulos=${oikein}-${yhteensa}` : url }}
+          jako={{ nimi: visa.nimi, kuva: null, tuloslause: visanTuloslause(oikein ?? 0, yhteensa), url, tulosUrl: url && !visa.polku ? `${url}?tulos=${oikein}-${yhteensa}` : url }}
           tulosValinta={oikein != null}
         />
       </div>

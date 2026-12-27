@@ -23,8 +23,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { getSupabase } from "@/lib/supabase";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
-import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
+import { PeliJatka, SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
+import JaaPainike, { type Jako } from "@/components/tn20/jako/JaaPainike";
 import { vpkTaso } from "@/lib/pelitasot";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { seuraavatPelit } from "@/lib/pelimuodot";
@@ -35,6 +35,7 @@ import {
   tarkista,
   uusiKetjuSiemen,
   VPK_JARJESTETTAVIA,
+  VPK_JAKONIMI,
   VPK_KORTTEJA,
   VPK_NIMI,
   VPK_SIVU,
@@ -329,17 +330,17 @@ export default function VpkClient({
   // Arvotaan vasta painettaessa: renderissä arvottu siemen erottaisi palvelimen ja selaimen HTML:n.
   const uusiKetju = () => location.assign(`${VPK_SIVU}?ketju=${uusiKetjuSiemen()}`);
 
-  /** Jaetaan aina päivän ketjun tulos (myös harjoitusketjun tulosnäkymästä). Jakoalue (K4 v2, 25.10.2026); tulos
-      linkkiin (?tulos=n-total), jotta Facebookin og-kuvaus kertoo sen. Tulos piirretään vain selaimessa. */
-  const jako = paivanTulos && typeof location !== "undefined"
-    ? {
-        teksti: kaveri
-          ? vastahaasteteksti(`${paivanTulos.kortit.filter(Boolean).length}/${VPK_JARJESTETTAVIA}`, kaveri.lyhyt)
-          : jakoteksti(paivanTulos.kortit),
-        /* Päivä linkkiin (&pv=), jotta kaveri saa vertailun vain saman päivän ketjusta (v4 §5). */
-        url: `${location.origin}${VPK_SIVU}?tulos=${paivanTulos.kortit.filter(Boolean).length}-${VPK_JARJESTETTAVIA}&pv=${k.iso}`,
-      }
-    : null;
+  /** Jako (JaaPainike): peli jaetaan ilman tulosta. Lisättävä tulos on aina päivän ketjun, myös harjoitusketjun
+      tulosnäkymässä, ja päivä on linkissä (&pv=), jotta kaveri saa vertailun vain saman päivän ketjusta (v4 §5). */
+  const paivanOikein = paivanTulos ? paivanTulos.kortit.filter(Boolean).length : 0;
+  const jakoUrl = typeof location !== "undefined" ? `${location.origin}${VPK_SIVU}` : null;
+  const jako: Jako = {
+    nimi: VPK_JAKONIMI,
+    url: jakoUrl,
+    tulosUrl: jakoUrl && `${jakoUrl}?tulos=${paivanOikein}-${VPK_JARJESTETTAVIA}&pv=${k.iso}`,
+    tuloslause: !paivanTulos ? "" : kaveri ? vastahaasteteksti(`${paivanOikein}/${VPK_JARJESTETTAVIA}`, kaveri.lyhyt) : jakoteksti(paivanTulos.kortit),
+    tulosValinta: !!paivanTulos,
+  };
 
   // ── Yläpalkin tilanne ──
   const meta = pelissa
@@ -528,6 +529,7 @@ export default function VpkClient({
             setNakyma={setNakyma}
             uusiKetju={uusiKetju}
             jako={jako}
+            paivaPelattu={!!paivanTulos}
             vertailu={kaveri && paivanTulos ? { oma: (() => { const n = paivanTulos.kortit.filter(Boolean).length; return { luku: `${n}/${VPK_JARJESTETTAVIA}`, lyhyt: `${n}/${VPK_JARJESTETTAVIA}`, arvo: n }; })(), kaveri } : null}
           />
         )
@@ -564,7 +566,8 @@ function Tulos(p: {
   nakyma: "oma" | "oikea";
   setNakyma: (n: "oma" | "oikea") => void;
   uusiKetju: () => void;
-  jako: { teksti: string; url: string } | null;
+  jako: Jako;
+  paivaPelattu: boolean;
   vertailu: { oma: OmaTulos; kaveri: KaverinTulos } | null;
 }) {
   const { k, tulos, koko, edustajat, paljastettu, valmis } = p;
@@ -639,26 +642,18 @@ function Tulos(p: {
         <p className="vpk-tuomio">{tuomio}</p>
       </div>
 
-      {/* K4 v2 (pelimuotojen kehys 25.10.2026): jako Jakoalueella, uusi ketju toissijaisena linkkinä (ei lime-nappia). */}
+      {/* K4 v2 (pelimuotojen kehys 25.10.2026): uusi ketju ensisijaisena (Heikki 17.12.2026), Jaa peli toissijaisena. */}
       {valmis && p.vertailu && <div className="vpk-vertailu"><KaveriVertailu oma={p.vertailu.oma} kaveri={p.vertailu.kaveri} taso="h2" /></div>}
 
       {valmis && (
         <div className="vpk-k4">
-          {p.jako && (
-            <Jakoalue
-              className="vpk-jako"
-              id="vpk-jako-h"
-              otsikko={p.vertailu ? "Lähetä vastahaaste" : "Haasta kaveri"}
-              waNappi="Jaa WhatsAppissa"
-              teksti={p.jako.teksti}
-              url={p.jako.url}
-              natiiviOtsikko={`${VPK_NIMI} #${k.numero}`}
-            />
+          <PeliJatka teksti="Pelaa uusi ketju" onClick={p.uusiKetju} />
+          <JaaPainike laji="peli" jako={p.jako} />
+          {!p.paivaPelattu && (
+            <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
+              <a href={VPK_SIVU}>Pelaa päivän ketju #{k.numero}</a>
+            </nav>
           )}
-          <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-            <button type="button" onClick={p.uusiKetju}>Pelaa uusi ketju</button>
-            {!p.jako && <a href={VPK_SIVU}>Pelaa päivän ketju #{k.numero}</a>}
-          </nav>
         </div>
       )}
 

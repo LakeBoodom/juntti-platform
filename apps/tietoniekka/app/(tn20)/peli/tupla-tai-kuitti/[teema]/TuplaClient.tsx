@@ -6,7 +6,7 @@
 // Ei kantaan kirjoittamista vielä; paras tulos muistetaan selaimessa sarjakohtaisesti.
 
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { jaaPeliTeksti, tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
+import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
 import { tuplaTaso } from "@/lib/pelitasot";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -23,6 +23,7 @@ import {
 import { Kasa, Symboli, TuplaSprite, onTorni } from "@/components/tn20/TuplaIkonit";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
+import type { Jako } from "@/components/tn20/jako/JaaPainike";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
@@ -272,15 +273,17 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
     rivi: haasterivi("Vastaa samoihin kysymyksiin", kaverinOikein >= sarja.length, "pääsetkö pidemmälle"),
     luku: String(kaverinOikein), lyhyt: `${kaverinOikein} peräkkäin`, arvo: kaverinOikein,
   };
-  /* Jako (K4 v2, 25.10.2026): Jakoalue-komponentti. Tulos (saalis + lopetuksen syy) linkkiin, jotta kaveri saa saman
-     sarjan ja Facebookin og-kuvaus kertoo tuloksen. Tulos piirretään vain pelin jälkeen selaimessa (ei SSR).
+  /* Jako (JaaPainike, 27.12.2026): linkki avaa saman sarjan. Tulos (saalis + lopetuksen syy) tulee linkkiin vain, kun pelaaja
+     lisää sen. Tulos piirretään vain pelin jälkeen selaimessa (ei SSR).
      Jakotekstit v4 (6.11.2026): oikeiden vastausten määrä, ei kiekkoja; nollalla jaetaan peli, ei tulosta. */
-  const jako = loppu
+  const jakoUrl = `${typeof location !== "undefined" ? location.origin : ""}/peli/tupla-tai-kuitti/${t.slug}?sarja=${encodeURIComponent(siemen)}`;
+  const jako: Jako | null = loppu
     ? {
-        url: `${typeof location !== "undefined" ? location.origin : "https://tietoniekka.fi"}/peli/tupla-tai-kuitti/${t.slug}?sarja=${encodeURIComponent(siemen)}&tulos=${loppu.saalis}&syy=${loppu.syy}&oikein=${loppu.oikein}`,
-        teksti: kaveri
-          ? vastahaasteteksti(`${loppu.oikein} peräkkäin`, kaveri.lyhyt)
-          : loppu.oikein > 0 ? tulosjakoteksti(t.nimi, `sain ${loppu.oikein} oikein peräkkäin`) : jaaPeliTeksti(t.nimi),
+        nimi: t.nimi,
+        url: jakoUrl,
+        tulosUrl: `${jakoUrl}&tulos=${loppu.saalis}&syy=${loppu.syy}&oikein=${loppu.oikein}`,
+        tuloslause: kaveri ? vastahaasteteksti(`${loppu.oikein} peräkkäin`, kaveri.lyhyt) : tulosjakoteksti(t.nimi, `sain ${loppu.oikein} oikein peräkkäin`),
+        tulosValinta: !!kaveri || loppu.oikein > 0,
       }
     : null;
 
@@ -491,7 +494,7 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
 }
 
 function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
-  t: TuplaTeema; loppu: Loppu; paras: number | null; jako: { url: string; teksti: string };
+  t: TuplaTeema; loppu: Loppu; paras: number | null; jako: Jako;
   alusta: () => void; arvoUusi: () => void; tyyli: CSSProperties; kaveri: KaverinTulos | null;
 }) {
   const p = t.palkinto;
@@ -508,7 +511,7 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
   // Kasan korkeus kertoo matkan (jäähyllä turvatun osan korkeus)
   const kasaN = syy === "taydet" ? 10 : syy === "jaahy" ? (saalis >= POTTI[TURVAT[1] - 1] ? TURVAT[1] : saalis > 0 ? TURVAT[0] : 0) : oikein;
   const ladTila: LadTila = syy === "taydet" ? "taydet" : syy === "jaahy" ? "hukka" : "kuitti";
-  /* K4 (pelikehys §4): 1 tulos → (2 metapeli, lipun takana) → 3 "Pelaa uusi kierros" → 4 Haasta kaveri → 5 seuraava peli. */
+  /* K4 (pelikehys §4): 1 tulos → (2 metapeli, lipun takana) → 3 "Pelaa uusi kierros", Jaa peli ja omat linkit → 4 seuraava peli. */
   const peliSlug = `tupla-${t.slug}`;
   const koti = PELIMUODOT.find((x) => x.slug === peliSlug)?.serves[0];
   return (
@@ -546,9 +549,9 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
             </div>
           }
           vertailu={kaveri ? { oma: { luku: String(oikein), lyhyt: `${oikein} peräkkäin`, arvo: oikein }, kaveri } : null}
-          jako={{ ...jako, natiiviOtsikko: `Tupla tai kuitti: ${t.nimi}` }}
+          jako={jako}
+          jatka={{ teksti: "Pelaa uusi kierros", onClick: arvoUusi }}
           toiminnot={[
-            { teksti: "Pelaa uusi kierros", onClick: arvoUusi },
             { teksti: "Pelaa sama sarja uudelleen", onClick: alusta },
           ]}
           seuraavat={seuraavatPelit(peliSlug, koti)}

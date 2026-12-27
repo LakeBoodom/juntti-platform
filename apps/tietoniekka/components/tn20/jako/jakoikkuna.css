@@ -1,11 +1,11 @@
 /* JAKOIKKUNA (Suositukset 1.2, 16.12.2026) — components/tn20/jako/JakoIkkuna.tsx. Natiivi <dialog> (showModal: kohdistus pysyy
    ikkunassa, Esc sulkee). Puhelimessa alareunan arkki, ≥ 768 keskitetty ikkuna. Liike vain transform/opacity (UI-sääntö 1).
-   Kosketuskohteet ≥ 48 px. Tekstit ≥ 13 px. Värit pelikehyksen tummasta ihosta (jakoalue.css). */
+   Kosketuskohteet ≥ 48 px. Tekstit ≥ 13 px. Värit pelikehyksen tummasta ihosta (pelikehys.css). */
 .tn20 .tn-jakoikkuna {
   --ji-ink: #f5f0e6; --ji-soft: #cfc7b6; --ji-muted: #a79e8c; --ji-line: #2c2517; --ji-card: #1f1b14; --ji-raja: #3a3120;
   box-sizing: border-box; width: 100%; max-width: 480px; max-height: calc(100dvh - 24px); margin: auto auto 0; padding: 0;
   border: 1px solid var(--ji-line); border-radius: 20px 20px 0 0; background: var(--ji-card); color: var(--ji-ink); overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: contain; text-align: left; /* näkymän keskitys ei periydy */
 }
 .tn20 .tn-jakoikkuna::backdrop { background: rgba(8, 7, 4, .72); }
 .tn20 .tn-jakoikkuna[open] { animation: tn-ji-sisaan var(--dur-base, 240ms) var(--ease-emphasized, cubic-bezier(.2, 0, 0, 1)); }
@@ -59,7 +59,7 @@
 @media (prefers-reduced-motion: reduce) { .tn20 .tn-ji-kytkin-nuppi { transition: none; } }
 
 .tn20 .tn-ji-kanavat { display: flex; flex-direction: column; gap: 8px; }
-/* WhatsAppin vihreä #25D366; tumma teksti #0B1F12 (kontrasti ≈ 9,6:1), kuten Jakoalueessa. */
+/* WhatsAppin vihreä #25D366; tumma teksti #0B1F12 (kontrasti ≈ 9,6:1). */
 .tn20 .tn-jakoikkuna a.tn-ji-wa {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 999px;
   background: #25d366; color: #0b1f12; text-decoration: none;

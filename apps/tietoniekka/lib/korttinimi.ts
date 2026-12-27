@@ -15,7 +15,7 @@ export const korttinimi = (q: { korttinimi?: string | null; title: string }) => 
    JAKOTEKSTIT v4 (6.11.2026, Heikki): koko Tietoniekassa kolme jakotekstiä, jotka kuulostavat ihmisen kirjoittamilta.
    Pelin esittely, pelityyppi ja koukku ovat esikatselukortin tehtävä, eivät viestin. Säännöt: korttinimi alussa
    (ei taivutusta, ei "visa"-häntää), ei emojeita, huutomerkkejä, tasonimiä, "Pystytkö parempaan?"-kehotusta eikä
-   sanaa Tietoniekka; ilman osoitetta enintään 120 merkkiä. Osoite lisätään omalle rivilleen (Jakoalue / jakoviesti). */
+   sanaa Tietoniekka; ilman osoitetta enintään 120 merkkiä. Osoite lisätään omalle rivilleen (jakoviesti). */
 
 /** Jaa peli: "Suomen majakat – kokeile tätä:" */
 export const jaaPeliTeksti = (nimi: string) => `${nimi} – kokeile tätä:`;
@@ -28,6 +28,23 @@ export const henkilohaasteTeksti = (nimi: string, oikein: number, kaikki: number
 
 /** Vastahaaste lyhyillä tuloksilla ilman verbiä: "Minä 4/5, sinä 3/5. Uusi kierros?" */
 export const vastahaasteteksti = (oma: string, kaveri: string) => `Minä ${oma}, sinä ${kaveri}. Uusi kierros?`;
+
+/* TIETOVISAN JAKO (Suositukset 1.2, 15.12.2026): visan nimi, ja pyynnöstä tulos omalla rivillään. */
+/** "Suomen linnut" → "Suomen linnut -visa", "Kuikka" → "Kuikka-visa"; nimi, jossa visa jo on sanana tai sanan lopussa
+ *  ("Joulupukin visa lapsille", "Joulun kuvavisa pienille"), tai välimerkkiin päättyvä nimi sellaisenaan. */
+export function jakoOtsikko(nimi: string): string {
+  const n = nimi.trim();
+  if (/visa(?=$|[\s,])/i.test(n) || /[?!.…]$/.test(n)) return n;
+  return /\s/.test(n) ? `${n} -visa` : `${n}-visa`;
+}
+
+/** Jakoviestin rivit ilman linkkiä (linkki lisätään omalle rivilleen). */
+export function jakoRivit(nimi: string, tulos: string | null): string {
+  return tulos ? `${jakoOtsikko(nimi)}\n${tulos}` : jakoOtsikko(nimi);
+}
+
+/** Visan tuloslause jakoikkunaan: "Sain 8/10 oikein.", kuva- ja äänivisassa "Tunnistin 8/10." */
+export const visanTuloslause = (oikein: number, kaikki: number, tunnistus = false) => (tunnistus ? `Tunnistin ${oikein}/${kaikki}.` : `Sain ${oikein}/${kaikki} oikein.`);
 
 /** Viesti osoitteineen: osoite omalla rivillään. */
 export const jakoviesti = (teksti: string, url: string) => `${teksti}\n${url}`;

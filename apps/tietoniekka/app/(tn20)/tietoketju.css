@@ -158,6 +158,7 @@
 .tn20 .tk-reveal-row--revealed { opacity: 1; transform: none; }
 .tn20 .jr-jatko { display: flex; flex-direction: column; gap: 12px; animation: jr-tulo var(--dur-base) var(--ease-emphasized) both; }
 @keyframes jr-tulo { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tn20 .jr-jaa { display: flex; justify-content: center; }
 .tn20 .jr-alaviite { margin: 0; font-size: 12px; line-height: 1.4; color: var(--tk-text-muted); }
 
 @media (min-width: 900px) {

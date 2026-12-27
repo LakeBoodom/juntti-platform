@@ -269,7 +269,7 @@
 
 .tn20 .av-kortisto { display: flex; flex-direction: column; gap: 12px; }
 .tn20 .av-kortisto-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.tn20 .av-kortisto-head h2, .tn20 .av-jatka h2, .tn20 .av-jaa h2 {
+.tn20 .av-kortisto-head h2, .tn20 .av-jatka h2 {
   margin: 0; font-family: var(--av-display); font-weight: 900; font-variation-settings: "wdth" 76; font-size: 22px; text-transform: uppercase; color: var(--av-teksti);
 }
 .tn20 .av-kortisto-head span { font-size: 13px; color: #A79E8C; }
@@ -296,21 +296,6 @@
 .tn20 .av-aanikortti-tila { color: #ffa88f; }
 .tn20 .av-aanikortti[data-ok] .av-aanikortti-tila { color: #CBFF75; }
 
-.tn20 .av-jaa { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; border: 1px solid var(--av-reuna); background: var(--av-pohja); }
-.tn20 .av-jaa h2 { font-size: 18px; }
-.tn20 .av-jaa-esikatselu { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: #0A0905; border: 1px solid #241E13; font-size: 14px; line-height: 1.4; color: #DED5C2; }
-.tn20 .av-jaa-sono { flex: none; width: 64px; height: 40px; border-radius: 6px; overflow: hidden; background: #0F0D07; }
-.tn20 .av-jaa-wa {
-  display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; background: #1EBE5D; color: #04220F;
-  font-weight: 800; font-size: 16px; text-decoration: none;
-}
-.tn20 .av-jaa-wa:hover { color: #04220F; filter: brightness(1.06); }
-.tn20 .av-jaa-rivi { display: flex; gap: 8px; }
-.tn20 .av-jaa-rivi button {
-  flex: 1; min-height: 46px; border-radius: 12px; border: 1px solid #6B5A36; background: transparent; color: #F4EEE0;
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-}
-.tn20 .av-jaa-rivi button:hover { border-color: #E8A320; }
 .tn20 .av-jatka { display: flex; flex-direction: column; gap: 10px; }
 .tn20 .av-jatka h2 { font-size: 20px; }
 .tn20 .av-jatka a {

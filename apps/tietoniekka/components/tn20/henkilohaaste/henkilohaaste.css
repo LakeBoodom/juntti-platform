@@ -125,7 +125,6 @@
 .tn20 .hh-valmis-h { font-family: var(--tn-font-display); font-weight: 900; font-size: min(40px, calc(100cqw / (var(--hh-lw, 10) * .78))); line-height: 1; text-transform: uppercase; color: #e8a320; overflow-wrap: normal; word-break: keep-all; }
 .tn20 .hh-valmis-n { font-family: var(--tn-font-display); font-weight: 900; font-size: clamp(40px, 12cqw, 60px); line-height: 1; }
 .tn20 .hh-valmis-n span { font-size: .4em; text-transform: uppercase; }
-.tn20 .hh .hh-jako { width: 100%; max-width: 460px; border: 0; background: none; padding: 4px 0 0; }
 .tn20 .hh-linkki { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #e8a320; font-weight: 700; font-size: 17px; text-decoration: none; }
 
 /* ── Alaosat ── */

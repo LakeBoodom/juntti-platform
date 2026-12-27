@@ -109,8 +109,8 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
-| Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
-| Jaa visa | `tulos/JaaVisa.tsx` → `jako/JakoIkkuna.tsx` | visojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
+| Jaa peli | `jako/JaaPainike.tsx` (`laji="peli"`) → `jako/JakoIkkuna.tsx` | kaikkien pelien tulos | 17.12.2026, laajennettu 27.12.2026 |
+| Jaa visa | `tulos/JaaVisa.tsx` → `jako/JaaPainike.tsx` → `jako/JakoIkkuna.tsx` | visojen, megavisojen, kuvavisojen, viikkovisan ja äänivisojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |

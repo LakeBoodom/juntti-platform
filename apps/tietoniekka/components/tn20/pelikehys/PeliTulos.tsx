@@ -1,14 +1,13 @@
 // K4 v2 TULOS (pelimuotojen kehys ja jako, Heikki 25.10.2026; CD "TN Pelimuodot – kehys ja jako" 2a–2r).
 // Järjestys: 1 tulos (iso luku + yksikkö, tasonimi, yksi lause) → pelin oma tulosvisuaali → (2 metapeli, lipun takana)
-// → 3 jakoalue (sama Jakoalue kuin tietovisassa; kermaisella iholla vaalea) → 4 pelin omat linkit (toissijaisia) → 5 seuraava
-// peli (muut pelimuodot). Omat linkit aina ennen muita pelimuotoja (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.12.2026).
-// Tulosnäkymässä ei ole lime-painiketta: päätoiminto on WhatsApp-jako, uusi kierros on toissijainen linkki.
-// Desktopilla (≥ 1024 px) tulos ja visuaali vasemmalla, jako oikealla; seuraava peli ja linkit koko leveydellä.
+// → 3 jatko: saman pelin seuraava kierros lime-nappina, hillitty "Jaa peli" (JakoIkkuna) ja pelin omat linkit → 4 seuraava
+// peli (muut pelimuodot). Omat linkit aina ennen muita pelimuotoja (PELINÄKYMÄSÄÄNNÖT 5, Heikki 16.–17.12.2026).
+// Leveällä (sisältö ≥ 900 px) tulos ja visuaali vasemmalla, jatko oikealla; seuraava peli koko leveydellä.
 // Pelin ja muunnelman nimi on pelipalkissa ("Laita järjestykseen: Presidentit"), ei yläotsikkona (UI-sääntö 9).
 import type { CSSProperties, ReactNode } from "react";
 import type { Pelimuoto } from "@/lib/pelimuodot";
 import { PeliIkoniSvg } from "@/components/tn20/runko/PeliIkoni";
-import Jakoalue, { type Jakokanava } from "@/components/tn20/jako/Jakoalue";
+import JaaPainike, { type Jako } from "@/components/tn20/jako/JaaPainike";
 import { KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import SkMittari from "@/components/tn20/seuraavaksi/SkMittari";
 import type { KaverinTulos, OmaTulos } from "@/lib/kaveri";
@@ -22,6 +21,8 @@ export default function PeliTulos({
   lause,
   lisa,
   jako,
+  jakolaji = "peli",
+  jatka,
   seuraavat,
   toiminnot,
   vertailu,
@@ -38,9 +39,12 @@ export default function PeliTulos({
   lause?: ReactNode;
   /** Pelin oma tulosvisuaali (tikapuut, reitti kartalla, ketju, vastausten läpikäynti). */
   lisa?: ReactNode;
-  /** Vanha jakoalue (Jakoalue): jakoteksti ilman osoitetta + jaettava osoite (null = ei vielä valmis). Siirtymässä
-   *  pois: uusi malli on jakoNappi + pelin oma JakoIkkuna (CLAUDE.md PELINÄKYMÄSÄÄNNÖT 1, Heikki 17.12.2026). */
-  jako?: { teksti: string; url: string | null; onJaettu?: (k: Jakokanava) => void | Promise<unknown>; natiiviOtsikko?: string };
+  /** Yhteinen jako (JaaPainike → JakoIkkuna). */
+  jako?: Jako;
+  /** Megavisassa "visa", muuten "peli". */
+  jakolaji?: "peli" | "visa";
+  /** Ensisijainen jatko lime-nappina: saman pelin seuraava kierros. */
+  jatka?: PeliToiminto;
   seuraavat: Pelimuoto[];
   /** Toissijaiset toiminnot linkkeinä: "Pelaa uusi kierros", "Pelaa sama sarja uudelleen". */
   toiminnot: PeliToiminto[];
@@ -48,8 +52,7 @@ export default function PeliTulos({
   vertailu?: { oma: OmaTulos; kaveri: KaverinTulos } | null;
   /** Pelin oma sisältö omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
   jalki?: ReactNode;
-  /** Uusi jakomalli: hillitty "Jaa peli" -painike omien linkkien alussa; peli renderöi JakoIkkunan itse.
-   *  Korvaa jakoalueen (Sääniekka 22.12.2026). */
+  /** Karttapelien jako omilla teksteillään: painike omien linkkien alussa, peli renderöi JakoIkkunan itse (Sääniekka 22.12.2026). */
   jakoNappi?: ReactNode;
 }) {
   const linkit = toiminnot.length > 0 || jakoNappi ? (
@@ -94,22 +97,27 @@ export default function PeliTulos({
         {lisa && <div className="pk-tulos-lisa">{lisa}</div>}
         {/* 2 · Metapelilohko: METAPELI_ENABLED-lipun takana (ei vielä toteutettu, ei jätä aukkoa). */}
       </div>
-      {jako && <Jakoalue
-        className="pk-tulos-jako"
-        id="pk-jako-h"
-        otsikko={vertailu ? "Lähetä vastahaaste" : "Haasta kaveri"}
-        waNappi="Jaa WhatsAppissa"
-        teksti={jako.teksti}
-        url={jako.url}
-        natiiviOtsikko={jako.natiiviOtsikko}
-        onJaettu={jako.onJaettu}
-      />}
-      {linkit}
+      {jako ? (
+        <div className="pk-tulos-jatko">
+          {jatka && <PeliJatka {...jatka} />}
+          <JaaPainike laji={jakolaji} jako={jako} />
+          {linkit}
+        </div>
+      ) : linkit}
       {jalki && <div className="pk-tulos-jalki">{jalki}</div>}
       <SeuraavaPeli seuraavat={seuraavat} />
     </div>
     </div>
   );
+}
+
+/** Ensisijainen jatko: saman pelin seuraava kierros jaettuna lime-nappina (UI-sääntö 5). */
+export function PeliJatka({ teksti, href, onClick }: PeliToiminto) {
+  const t = teksti.replace(/\s*→$/, "");
+  const sisus = <>{t} <span aria-hidden="true">→</span></>;
+  return href
+    ? <a className="tn-cta-lime pk-jatka" href={href}>{sisus}</a>
+    : <button type="button" className="tn-cta-lime pk-jatka" onClick={onClick}>{sisus}</button>;
 }
 
 /** K4:n viides osa erikseen pelien omiin tulosnäkymiin (Vaalipiiriketju): 2–3 peliä rekisteristä. */
