@@ -92,22 +92,9 @@
 .kr3-go--loppu { margin-top: auto; align-self: flex-end; }
 .kr3-pelattu { color: #8fe9ae; }
 
-.kr3-pelit { display: grid; gap: 12px; }
-.kr3-pelipalstat { display: grid; gap: 12px; }
-.kr3-peli { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--kr3-pinta); }
-.tn20 .kr3-peli-laji { font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .14em; text-transform: uppercase; color: var(--kr3-k); }
-.kr3-peli-kysymys { font: 700 18px/1.2 Barlow, sans-serif; }
-/* Vaihtoehdot täyttävät kortin, kun viereinen kuvakortti on korkeampi. */
-.kr3-pari { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.kr3-valinta { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta2); text-align: center; font: 600 15px/1.2 Barlow, sans-serif; }
-/* Linkit pelimuotoihin, joista kokoelmalla on useita aiheita */
+/* Listalinkit pelirivin alla */
 .kr3-loput { display: grid; gap: 10px; margin-top: 12px; }
 .tn20 .kr3 .kr3-loput > .kr3-kaikki { margin-top: 0; }
-.tn20 .kr3 .aly-nostopaikka { margin: 24px 0 0; }
-
-/* Päivän pelit (tunnusosa): promokortit samassa koossa kuin mainospaikassa */
-.kr3-paiva { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
-.kr3-paiva > * { flex: none; width: 300px; height: 250px; }
 
 /* Haku ja ryhmäsirut (tunnusosa) */
 .kr3-haku { display: grid; gap: 10px; margin-top: 20px; padding: 0 var(--kr3-reuna); }
@@ -285,11 +272,6 @@
   .kr3-lajit { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .kr3-loput { display: flex; flex-wrap: wrap; }
   .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
-  .kr3-pelit { grid-template-columns: 1fr 1fr; }
-  .kr3-pelit > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* Koko rivin kortti (Junankuljettaja) välissä: kortit täyttävät rivit sen ympärillä. */
-  .kr3-pelit:has(> [data-leve]) { grid-auto-flow: dense; }
-  .kr3-pelit > [data-leve] ~ :last-child { grid-column: 1 / -1; }
   .kr3-vuosikymmenet { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
   .kr3-vuosikymmen, .kr3-vuosikymmen:last-child:nth-child(odd) { grid-column: auto; height: 120px; }
   .tn20 .kr3-h1 { font-size: min(36px, calc((100vw - 40px) * .95 / (.67 * var(--lw, 8)))); }

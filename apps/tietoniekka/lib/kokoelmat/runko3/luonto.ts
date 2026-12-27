@@ -62,15 +62,10 @@ export async function luonto3(iso: string): Promise<Runko3Asetus> {
       otsikko: "Luontopelit",
       osionJalkeen: true,
       haasteet: kaksi ? [kaksi] : [],
-      kuvakortit: ["kuvavisat"],
+      kuvavisat: ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit"],
+      jarjesta: ["tunturit-korkeus"],
       kumpi: ["luonto"],
       tupla: "luonto",
-      linkit: [
-        { nimi: "Kuvavisa: Linnut", href: "/kuvavisa/linnut" },
-        { nimi: "Kuvavisa: Eläimet", href: "/kuvavisa/elaimet?alue=suomi" },
-        { nimi: "Kuvavisa: Kasvit ja puut", href: "/kuvavisa/kasvit" },
-        { nimi: "Järjestä: Tunturit", href: "/peli/jarjesta/tunturit-korkeus" },
-      ],
     },
     ajankohtaista: {
       otsikko: "Nyt luonnossa",

@@ -12,9 +12,8 @@ export const MAANTIETO3: Runko3Asetus = {
   pelit: {
     otsikko: "Karttapelit",
     osionJalkeen: true,
-    /* Enintään kolme korttia, loput linkistä (Heikki 24.12.2026). */
-    kuvakortit: ["rajanaapurit", "kuntaliitos", "junankuljettaja"],
-    kaikki: { nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU },
+    karttapelit: ["rajanaapurit", "kuntaliitos", "junankuljettaja"],
+    linkit: [{ nimi: "Kaikki karttapelit", href: KARTTAPELIT_SIVU }],
   },
   ajankohtaista: {},
   megavisa: "maailman-kolkat-mega",

@@ -45,6 +45,13 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
     };
   }, []);
 
+  /* Linkki teemavisan korttiin (#leijonalegendat): puhelimessa näkyy kortin toinen kopio, jolla id:tä ei voi olla. */
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || document.getElementById(id)?.offsetParent) return;
+    [...document.querySelectorAll<HTMLElement>("[data-ankkuri]")].find((k) => k.dataset.ankkuri === id && k.offsetParent)?.scrollIntoView();
+  }, []);
+
   /* Pelin avaus: ylös pelin alkuun; sulkeminen: takaisin samaan kohtaan. */
   const edellinen = useRef<string | null>(null);
   useEffect(() => {

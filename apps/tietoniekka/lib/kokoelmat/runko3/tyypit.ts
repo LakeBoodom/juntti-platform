@@ -7,6 +7,8 @@ import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { SeuranTiedot } from "@/lib/jaakiekko";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
+import type { Karttapeli, KuvavisaAvain } from "@/lib/promo/data";
+import type { Pelipromo } from "@/lib/promo/tyypit";
 import type { Kokoelma } from "../tyypit";
 import type { AjankohtaistaRivi, SisaanheittoVisa } from "./data";
 import type { PromoAvain } from "./promot";
@@ -69,24 +71,31 @@ export type Runko3Asetus = {
   kortit?: () => Promise<Map<string, { nimi?: string; href: string }>>;
   pelit: {
     otsikko: string;
-    /** Valmiiksi haetut pelit pelimuotokortteina (Juhlat: joulupelit, PelimuotoKortit). */
+    /* Pelirivin pelit (brief 27.12.2026). Jokainen yksittäinen peli on kortti (lib/promo/data.ts); järjestys rivillä on tämä. */
+    /** Sivun omat pelit valmiina promoina (Tähdet). */
+    omat?: Pelipromo[];
+    /** Valmiiksi haetut päivän haasteet (Juhlat: joulupelit). */
     haasteet?: PelimuotoKortti[];
-    /** Pelit etusivun pelikortteina (slug: ETUSIVUN_PELIMUODOT), ensimmäisinä. href = pelin oma aihe (Mikä maa? Euroviisut). */
-    kuvakortit?: (string | { slug: string; href: string })[];
+    /** Mikä maa? kokoelman omasta aiheesta. */
+    mikaMaa?: "euroviisut";
+    karttapelit?: Karttapeli[];
     /** Kumpi?-teemat: kortissa yksi, vaihtuu päivittäin. */
     kumpi?: string[];
-    /** Järjestä-pakka. Kortin kuvituksen on vastattava aihetta (Heikki 24.12.2026), ja kuvitus on vain presidenteistä. */
-    jarjesta?: "presidentit";
-    /** Älypeli ja sen aihe. */
-    alypeli?: { peli: AlyPeli; aihe?: string };
+    /** Järjestä-pakat, joista jokainen on kortti. */
+    jarjesta?: string[];
     /** Tupla tai kuitti -teema. */
     tupla?: string;
-    /** Linkki korttien alla: loput pelit. */
-    kaikki?: { nimi: string; href: string };
-    /** Ensimmäinen sisältöosio pelien edelle, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
+    /** Älypeli ja sen aihe. */
+    alypeli?: { peli: AlyPeli; aihe?: string };
+    /** Kumpi? omasta seurasta (seuravalinta). */
+    omaSeura?: true;
+    kuvavisat?: KuvavisaAvain[];
+    /** Kauden visapaketti. */
+    visapaketti?: { nimi: string; href: string };
+    /** Listalinkit korttien alla ("Kaikki karttapelit"). Yksittäinen peli ei ole koskaan linkkinä. */
+    linkit?: { nimi: string; href: string }[];
+    /** Ensimmäinen sisältöosio pelien edelle myös tietokoneella, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
     osionJalkeen?: boolean;
-    /** Muut linkit korttien alla. id = sivulle muualta tuleva ankkuri. */
-    linkit?: { nimi: string; href: string; id?: string }[];
   };
   ajankohtaista: {
     /** Oletus "Ajankohtaista nyt". */
