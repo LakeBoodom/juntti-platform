@@ -71,7 +71,7 @@ export const CATEGORY_CHIPS = [
 ];
 
 /* Lippuvisa-hero (ETUSIVU_HERO) poistettu 18.9.2026: etusivun yläosan korvasi
-   Kuvavisat-banneri (components/tn20/EtusivunBannerit.tsx, Design kierros 12A). */
+   Kuvavisat-banneri (Design kierros 12A), joka on sittemmin poistettu. */
 
 /** alt: kuvan sisältö (SEO 16.10.2026: Google käyttää alt-tekstiä kuvan tunnistamiseen). */
 export type CollectionCard = { key: string; title: string; href: string; img: string; pos: string; desc?: string; alt?: string };

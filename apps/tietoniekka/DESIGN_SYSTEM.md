@@ -81,9 +81,10 @@ Vaalipiiriketju — `components/tn20/vaalipiiriketju/VpkClient.tsx`) malli. Kaik
 
 ## Kokoelmarunko (19.10.2026)
 
-Kokoelmasivut siirtyvät yhteiselle rungolle (`components/tn20/runko/KokoelmaRunko.tsx`, tyylit
-`app/(tn20)/runko.css`). Kokoelma on asetus `lib/kokoelmat/<slug>.ts` (tyyppi `lib/kokoelmat/tyypit.ts`),
-visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponenttia.
+Sivut piirtää nykyään **Kokoelmarunko 3** (oma lukunsa alempana). Ensimmäisen rungon komponentit (`components/tn20/runko/KokoelmaRunko.tsx`,
+`runko.css`) poistettiin 27.12.2026, joten alla V1–V7 ovat taustaa: jos ne ja Kokoelmarunko 3 eroavat, Kokoelmarunko 3 voittaa. Voimassa ovat
+yhä datakerros ja asetukset: kokoelma on asetus `lib/kokoelmat/<slug>.ts` (tyyppi `lib/kokoelmat/tyypit.ts`), visat tulevat osioihin
+`quizzes.section_tags`-tagista (`haeRunkoData`, `lib/kokoelmat/data.ts`). Ei sivukohtaista komponenttia.
 
 - **V1 hero** · eyebrow → h1 (koko pisimmästä sanasta, riviväli 1.04, jotta ääkkösten pisteet eivät osu ylempään riviin) → ingressi (≤ 2 riviä) → tilastorivi → yksi
   `.tn-cta-lime` "Pelaa: <visan lyhyt nimi>" (ajatusviivaa edeltävä osa, enintään 2 riviä 390 px:ssä) ja sen selite napin oikealla puolella pystykeskitettynä.
@@ -127,7 +128,7 @@ visat tulevat osioihin `quizzes.section_tags`-tagista. Ei sivukohtaista komponen
   #FFFAF0, 2 px #E2D6BF, pyöristys 20 px, teksti #0F1520.
 - **V7 lisää kokoelmia** · `related` tai automaattisesti (sama pääteema, sitten suosituimmat; `lib/kokoelmat/rekisteri.ts`).
 - **Teemaväri** · `accent` = mestaruuden väri rekisteristä. Isot tekstit (h1-korostus, eyebrow) käyttävät sitä
-  sellaisenaan; korttikehote `.tn-card-cta` saa vaalennetun version (`color-mix(… 85 %, #fff)`, runko.css),
+  sellaisenaan; korttikehote `.tn-card-cta` saa vaalennetun version (`color-mix(… 85 %, #fff)`),
   koska tummimmat teemavärit (Musiikin violetti) jäivät korttipinnalla alle 4,5:1:n.
 - **Siirto rungolle** (vaihe 3) · osiotagit migraatiolla nykyisistä käsilistoista, visamäärä tarkistetaan
   ennen/jälkeen; entiset "Tietoniekka suosittelee" -nostot osioiden `featured`-B-korteiksi; vanhat

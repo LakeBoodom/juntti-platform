@@ -8,8 +8,7 @@
    pohjalla ≈ 10:1. Aksentti on merkki, hairline, hehku ja ääriviivanappi —
    täytetty nappi on aina lime (sivuston toimintoväri).
 
-   FONTTI: sama variable-Archivo kuin kuvavisat.css:n --kv-display (ks. sen
-   kommentti). Designin wdth-arvot toimivat vain tällä perheellä; staattisella
+   FONTTI: variable-Archivo (--vv-display, ladataan layoutissa). Designin wdth-arvot toimivat vain tällä perheellä; staattisella
    Archivolla glyyfit olisivat ~15–20 % leveämpiä ja KORTTISÄÄNTÖ rikkoutuisi.
    ============================================================ */
 
