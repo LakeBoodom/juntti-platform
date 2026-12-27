@@ -1,14 +1,20 @@
 // VISASIVU 3 (Heikki 25.12.2026) — jaetun lohkon tyypit (palvelin + selain).
+import type { Promo } from "@/lib/kokoelmat/runko3/promot";
 
 export type Visakortti3 = { id: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
 
-/** Pelimuoto Kokeile-korteissa ja Samasta aiheesta -rivillä: sama peli ei näy sivulla kahdesti. */
-export type Peli3 = "kumpi" | "jarjesta" | "mika-maa" | "kaksi-totta" | "kartta";
+/** Pelimuoto: sama peli ei näy sivulla kahdessa osiossa. */
+export type Peli3 =
+  | "kumpi" | "jarjesta" | "kaksi-totta" | "mega" | "kuvavisa"
+  | "mika-maa" | "mika-maa-euroviisut" | "rajanaapurit" | "kuntaliitos" | "kelikamera" | "junankuljettaja" | "saaniekka" | "vaalipiiriketju";
+/** `id` = pelin tunniste moottorissa (lib/suositukset/pelit.ts). */
+export type Samastapeli3 = { id: string; laji: Peli3; nimi: string; teksti: string; href: string };
 
 export type Samasta3 = {
-  /** Vahvin yhteys ensin. Selain näyttää kaksi ensimmäistä pelaamatonta. */
+  /** Moottorin järjestys, enintään 12. Selain näyttää kuusi ensimmäistä pelaamatonta. */
   visat: Visakortti3[];
-  peli: { laji: Peli3; nimi: string; teksti: string; href: string } | null;
+  /** Yksi tai kaksi. */
+  pelit: Samastapeli3[];
   /** Kokoelma, henkilösivu tai kaupunkisivu. */
   linkki: { href: string; teksti: string };
 };
@@ -25,11 +31,18 @@ export type Paiva3 = {
   saa: (Paivarivi3 & { tunnus: string }) | null;
   sankari: (Paivarivi3 & { quizId: string }) | null;
   kelikamera: Paivarivi3 | null;
-  /** Tietopelit päivän järjestyksessä: kortiksi tulee ensimmäinen, jota sivulla ei vielä ole. */
+  /** Kokoelmasivujen Ajankohtaista nyt -rivit: juhlat, kaudet ja kahden viikon sisällä olevat lähtölaskennat. */
+  tapahtumat: Paivarivi3[];
+  /** Kaikki kolme tietopelikorttia (promokirjasto). */
   tietopelit: Tietopeli3[];
-  /** Kerrostalokyttääjä on julkaistu. */
-  kerrostalo: boolean;
+  /** Toimituksen lista järjestyksessä (lib/suositukset/suosittelee.ts), vain voimassa olevat ja pelattavat. */
+  suosittelee: Suosittelu3[];
 };
+
+export type Suosittelu3 =
+  | { kohde: "aikamatka" | "tupla"; promo: Promo }
+  | { kohde: "mika-maa" | "kumpi"; peli: Tietopeli3 }
+  | { kohde: "kerrostalokyttaaja" };
 
 export type Tietopeli3 =
   | { laji: "mika-maa"; nimi: string; otsikko: string; href: string; siluetti: string; laatikko: [number, number, number, number]; vihje: string }

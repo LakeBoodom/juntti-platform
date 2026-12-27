@@ -1,4 +1,4 @@
-// VISASIVU 3 — päivän tieto jaettuun lohkoon: Tänään Tietoniekassa ja Kokeile jotain muuta -kortin tietopeli. Sama kaikille
+// VISASIVU 3 — päivän tieto jaettuun lohkoon: Ajankohtaista nyt ja Tietoniekka suosittelee. Sama kaikille
 // kävijöille. Selain hakee tämän yhdestä kevyestä osoitteesta (app/api/visasivu/paiva), koska visasivun oma
 // välimuistiversio voi olla eiliseltä.
 import { helsinginPaiva } from "@/lib/aika";
@@ -13,8 +13,15 @@ import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSupabase, SITE_SLUG } from "@/lib/supabase";
 import { maaKierros } from "@/lib/vihjepeli/data";
 import { haePaivanVisaHeti } from "@/lib/visa2/data";
+import { haeAjankohtaista } from "@/lib/kokoelmat/runko3/data";
+import { juhlat3 } from "@/lib/kokoelmat/runko3/juhlat";
+import { KULTTUURI3 } from "@/lib/kokoelmat/runko3/kulttuuri";
+import { MUSIIKKI3 } from "@/lib/kokoelmat/runko3/musiikki";
+import { sopivat } from "@/lib/kokoelmat/runko3/promot";
+import { URHEILU3 } from "@/lib/kokoelmat/runko3/urheilu";
+import { voimassaolevat } from "@/lib/suositukset/suosittelee";
 import { paivanKumpi, paivanPakka } from "./pelit";
-import type { Paiva3, Tietopeli3 } from "./tyypit";
+import type { Paiva3, Paivarivi3, Suosittelu3, Tietopeli3 } from "./tyypit";
 
 const VKP = ["SU", "MA", "TI", "KE", "TO", "PE", "LA"];
 const PAIVA_MS = 86_400_000;
@@ -62,20 +69,49 @@ async function jarjesta(iso: string, vuoro: number): Promise<Tietopeli3 | null> 
   return null;
 }
 
+/** Lähtölaskenta on ajankohtainen kaksi viikkoa ennen päivää. */
+const LASKENTA_PV = 14;
+
+/** Samat tapahtumat kuin kokoelmasivujen Ajankohtaista nyt -osioissa. Uusi tapahtuma lisätään kokoelman asetukseen. */
+const tapahtumat = async (iso: string): Promise<Paivarivi3[]> =>
+  (await kerranPaivassa(["visa3-tapahtumat-v2", iso], async () => {
+    const lahteet = [await juhlat3(iso), MUSIIKKI3, URHEILU3, KULTTUURI3].flatMap((a) => a?.ajankohtaista ?? []);
+    const raja = Date.parse(`${iso}T00:00:00Z`) + LASKENTA_PV * PAIVA_MS;
+    const rivit = await haeAjankohtaista({
+      kokoelma: { slug: "visasivu" },
+      ajankohtaista: {
+        juhlapaivat: lahteet.flatMap((a) => a.juhlapaivat ?? []),
+        laskennat: lahteet.flatMap((a) => a.laskennat ?? []).filter((l) => Date.parse(`${l.pvm}T00:00:00Z`) <= raja).sort((x, y) => x.pvm.localeCompare(y.pvm)),
+        kaudet: lahteet.flatMap((a) => a.kaudet ?? []),
+      },
+    }, iso);
+    /* Käynnissä oleva ennen tulevaa. */
+    return [...rivit.filter((r) => r.luku == null), ...rivit.filter((r) => r.luku != null)].map((r) => ({ nimi: r.luku != null ? `${r.luku} ${r.merkki}` : r.merkki, teksti: r.teksti, href: r.href }));
+  })) ?? [];
+
+function suosittelut(iso: string, pelit: (Tietopeli3 | null)[]): Suosittelu3[] {
+  return voimassaolevat(iso).flatMap(({ kohde, aihe }): Suosittelu3[] => {
+    if (kohde === "kerrostalokyttaaja") return kerrostaloNakyvissa(iso) ? [{ kohde }] : [];
+    if (kohde === "aikamatka" || kohde === "tupla") return sopivat({ promot: [kohde], tuplaPromo: aihe, pelit: { otsikko: "" } }).map((promo) => ({ kohde, promo }));
+    const peli = pelit.find((p) => p?.laji === kohde);
+    return peli ? [{ kohde, peli }] : [];
+  });
+}
+
 export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
   const pv = Math.round(Date.parse(`${iso}T00:00:00Z`) / PAIVA_MS);
   const [, kk, p] = iso.split("-").map(Number);
   const ei = () => null;
-  const [visa, saa, synttari, keli, ...pelit] = await Promise.all([
+  const [visa, saa, synttari, keli, tapaht, ...pelit] = await Promise.all([
     haePaivanVisaHeti().catch(ei),
     saaniekkaNosto().catch(ei),
     sankari(iso),
     kelikameraNosto(iso, false, true).catch(ei),
+    tapahtumat(iso).catch(() => []),
     mikaMaa(iso).catch(ei),
     kumpi(iso, Math.floor(pv / 3)).catch(ei),
     jarjesta(iso, Math.floor(pv / 3)).catch(ei),
   ]);
-  const alku = pv % pelit.length;
   return {
     iso,
     pvm: `${VKP[new Date(pv * PAIVA_MS).getUTCDay()]} ${p}.${kk}.`,
@@ -86,7 +122,8 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
     },
     sankari: synttari,
     kelikamera: keli && { nimi: KK_NIMI, teksti: "Tunnistatko, missä ollaan?", href: keli.href },
-    tietopelit: [...pelit.slice(alku), ...pelit.slice(0, alku)].flatMap((x) => x ?? []),
-    kerrostalo: kerrostaloNakyvissa(iso),
+    tapahtumat: tapaht,
+    tietopelit: pelit.flatMap((x) => x ?? []),
+    suosittelee: suosittelut(iso, pelit),
   };
 }

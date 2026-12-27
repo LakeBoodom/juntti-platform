@@ -388,18 +388,26 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, jako → seuraavan visan 1. kysymys → jaettu lohko.
   Pelaa uudelleen on Katso vastaukset -näkymässä.
-- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Tänään Tietoniekassa → Kokeile jotain muuta →
-  Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Tänään on oikeassa palstassa.
-  - *Samasta aiheesta* (`lib/visa3/samasta.ts`): vain vahva yhteys (sama seura, henkilö, kaupunki, juhla tai alakokoelma → laji tai
-    henkilöryhmä → kokoelma). Ei ehdokkaita = ei osiota.
-  - *Tänään* ja *Kokeile*: `/api/visasivu/paiva` haetaan selaimessa kerran, kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
-    välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset luetaan selaimen muistista.
-  - *Kokeile*: yksi tietopeli (Mikä maa?, Kumpi? tai Järjestä, ei samaa pelimuotoa kahdesti sivulla) ja Kerrostalokyttääjä.
+- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Ajankohtaista nyt → Tietoniekka suosittelee →
+  Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Ajankohtaista on oikeassa palstassa. Osioiden asettelu on väliaikainen:
+  uusi tulee Claude Designin mallina, ja pelikortit vaihtuvat yhteiseen pelipromokomponenttiin.
+  - *Samasta aiheesta*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja kaksi peliä. Ei ehdokkaita = ei osiota.
+  - *Ajankohtaista nyt* (`lib/visa3/paiva.ts`): päivän visa, päivän synttärit, enintään kaksi tapahtumaa samoista kokoelma-asetuksista kuin
+    kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
+  - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
+    nostoa; peli jää pois, jos se on jo Samasta aiheesta -osiossa. Ei väitä liittyvänsä visaan.
+  - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`), kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
+    välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
+- **Suositusmoottori:** `quiz_aiheet` (visojen ja pelien aiheet painoineen) → `laske_suositukset()` joka yö (pg_cron) → `quiz_suositukset`.
+  Sivu vain lukee valmiin listan (`lib/suositukset/lista.ts`). Harvinainen yhteinen aihe painaa eniten, eikä eri lajin visaa tai peliä
+  ehdoteta. Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
+  `quiz_suositus_poikkeukset`. Uusi peli = aiherivit kantaan ja tunniste tiedostoon `lib/suositukset/pelit.ts`.
+  Tarkistus: `/kirjasto/suositukset` (sisäinen, noindex).
 - **Kerrostalokyttääjän lauta** (`KerrostaloLauta.tsx`) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
   (talot laudalla), tehty. Moottorin asetuksia ei muuteta kortin takia: muutos vaihtaisi päivän tehtävän. Sama lauta etusivun
   Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, 358 × 204).
 - **Pelipalkki:** tunnus keskellä visasivulla.
-- **Mittaus:** pelin lähde `visasivu3:<paikka>:alku` tai `:tulos`.
+- **Mittaus:** pelin lähde `visasivu3:<osio>:alku` tai `:tulos`, osiot `samasta-visa`, `samasta-peli`, `ajankohtaista-<kohde>`, `suosittelee-<kohde>`; seuraava visa `tulos:seuraava`.
 - **Paino:** puhelimessa enintään noin 1 Mt. Kaistan ja korttien kuvista pienet kopiot (`scripts/pienet-kuvat.py`), ajettava uusien kuvien jälkeen.
 - **Kuva ja 1. kysymys kuuluvat yhteen (Heikki 22.12.2026).** Ne näkyvät vierekkäin, joten kuvassa ei saa olla eri rakennus, eläin tai henkilö
   kuin se, josta kysytään, eikä kuva saa paljastaa vastausta. Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.

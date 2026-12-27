@@ -10,7 +10,7 @@ import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
-import { Aiheet, Kokeile, Samasta, Tanaan } from "./JaettuLohko";
+import { Aiheet, Ajankohtaista, Samasta, Suosittelee } from "./JaettuLohko";
 import "../runko3/runko3.css";
 import "./visa3.css";
 
@@ -41,6 +41,7 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
   const kaikki = useSuositukset(quiz.suositukset ?? TYHJA, quiz.id);
   const valitut = kaikki.filter((x) => x.paikka === PAIKKA.paa);
   const ensimmainenVaarin = Math.max(0, vastaukset.findIndex((x) => x === "bad"));
+  const samastaPelit = (v.samasta?.pelit ?? []).map((p) => p.laji);
   return (
     <PelattuTila>
       <TopBar pakota />
@@ -70,11 +71,11 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
             {quiz.suositukset && <Seuraava d={quiz.suositukset} lahtoId={quiz.id} nakymaId={nakymaId} valitut={valitut} />}
           </div>
           <div className="v3-oikea">
-            <Tanaan visaId={quiz.id} paikka="tulos" />
+            <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} />
             {v.samasta && <Samasta d={v.samasta} paikka="tulos" pois={valitut.map((x) => x.e.id)} />}
           </div>
         </div>
-        <Kokeile paikka="tulos" pois={v.samasta?.peli?.laji ?? null} />
+        <Suosittelee paikka="tulos" pois={samastaPelit} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>
     </PelattuTila>

@@ -91,9 +91,10 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku | odottaa, 25.12.2026 |
 | Tuloksen yläosa (tulos, rivi oikein ja väärin, jako, seuraava visa) | `Tulos.tsx` | visan tulos | odottaa, 25.12.2026 |
 | Samasta aiheesta | `JaettuLohko.tsx`, visakortti `.kr3-visa` | visan alku ja tulos | odottaa, 25.12.2026 |
-| Tänään Tietoniekassa | `JaettuLohko.tsx` → `Tanaan` | visan alku ja tulos | odottaa, 25.12.2026 |
-| Kokeile jotain muuta: Mikä maa?, Kumpi?, Järjestä | `JaettuLohko.tsx`, kuva `KokeileTaide.tsx` | visan alku ja tulos | odottaa, 25.12.2026 |
-| Kokeile jotain muuta: Kerrostalokyttääjä | `KerrostaloLauta.tsx` → `KerrostaloTaide` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Ajankohtaista nyt (visasivun laatikko) | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tietoniekka suosittelee: Mikä maa?, Kumpi? | `JaettuLohko.tsx` → `TietopeliKortti`, kuva `KokeileTaide.tsx` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tietoniekka suosittelee: Kerrostalokyttääjä | `KerrostaloLauta.tsx` → `KerrostaloTaide` | visan alku ja tulos | odottaa, 25.12.2026 |
+| Tietoniekka suosittelee: Aikamatka (mainos 300 × 250) ja Tupla tai kuitti (kapea) | promokirjaston kortit, `JaettuLohko.tsx` → `Nosto` | visan alku ja tulos | 24.12.2026 (kortit) |
 | Tietokoneen oikea palsta | `visa3.css` → `.v3-palstat` | visasivu, vaakasuuntainen ruutu ≥ 768 px | odottaa, 25.12.2026 |
 
 ## Toistuvat osat

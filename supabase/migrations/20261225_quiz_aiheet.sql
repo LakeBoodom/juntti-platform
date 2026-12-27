@@ -72,7 +72,7 @@ begin
     union all select id, 'laji', public.aihe_avain(genre), 5 from v where genre is not null
     union all select v.id, 'laji', l.laji, 5 from v join lajitagi l on l.tag = any (v.section_tags) where v.genre is null and v.collection = 'urheilu'
     union all select quiz_id, 'laji', public.aihe_avain(laji), 3 from h where laji is not null
-    union all select v.id, 'osio', public.aihe_avain(t), 3 from v, unnest(v.section_tags) t
+    union all select v.id, 'osio', public.aihe_avain(t), case when t like 'kaupungit-%' then 2 else 3 end from v, unnest(v.section_tags) t
     union all select v.id, 'paikkakunta', public.aihe_avain(p), 5 from v, unnest(v.paikkakunnat) p
     union all select v.id, 'paikkakunta', k.slug, 7 from v join public.kaupungit k on k.kaupunkivisa_quiz_id = v.id
     -- birth_place on taivutettu ("Helsingissä, Suomi"): kaupungin inessiivistä saadaan sama avain kuin visoilla (helsinki).

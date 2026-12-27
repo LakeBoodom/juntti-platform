@@ -224,7 +224,8 @@ export function lahiJuhlapaivat(paivat: Juhlapaiva[], iso: string): (Juhlapaiva 
 /** Päivän vuosi: askel on alkuluku, joten jokainen vuosi tulee vuorollaan ja peräkkäiset päivät ovat eri vuosikymmeniltä. */
 export const paivanVuosi = (vuodet: number[], paiva: number): number | null => (vuodet.length ? vuodet[(paiva * 17) % vuodet.length] : null);
 
-async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<AjankohtaistaRivi[]> {
+/** Myös visasivun Ajankohtaista nyt (lib/visa3/paiva.ts). */
+export async function haeAjankohtaista(a: { kokoelma: Pick<Runko3Asetus["kokoelma"], "slug">; ajankohtaista: Runko3Asetus["ajankohtaista"] }, iso: string): Promise<AjankohtaistaRivi[]> {
   const { synttarit, synttariTaso, juhlapaivat = [], aikamatka, laskennat = [], kaudet = [], rivit: valmiit = [] } = a.ajankohtaista;
   const henkilot = synttarit?.length ? (await kerranPaivassa(["synttarit", ...(synttariTaso ? [a.kokoelma.slug] : []), ...synttarit.map((s) => `${s.ryhma}/${s.laji ?? ""}`), iso], () => haeSynttarit(synttarit, iso, synttariTaso))) ?? [] : [];
   const juhlat = (await Promise.all(lahiJuhlapaivat(juhlapaivat, iso).map(async (j): Promise<AjankohtaistaRivi[]> =>

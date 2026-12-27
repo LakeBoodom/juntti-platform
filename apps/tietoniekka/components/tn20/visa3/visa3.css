@@ -70,11 +70,12 @@
 .v3-tanaan .v3-rivi + .v3-rivi { border-top: 1px solid var(--kr3-viiva); }
 .tn20 .kr3 .v3-tanaan .v3-rivi:focus-visible { outline-offset: -3px; }
 /* Tila varataan ennen kuin päivän tieto on haettu, ettei sivu hypi. */
-.v3-tanaan[aria-busy] .v3-tanaan-rivit { min-height: 180px; }
+.v3-tanaan[aria-busy] .v3-tanaan-rivit { min-height: 300px; }
 
-/* ── Kokeile jotain muuta ── */
+/* ── Tietoniekka suosittelee ── */
 .v3-kokeile-kortit { display: grid; gap: 12px; padding: 0 20px; }
-.v3-kokeile[aria-busy] .v3-kokeile-kortit { min-height: 588px; }
+.v3-kokeile[aria-busy] .v3-kokeile-kortit { min-height: 1060px; }
+.v3-kokeile-kortit > .v3-mainos { margin: 0; }
 .v3-kokeile-kortti { display: flex; flex-direction: column; min-width: 0; overflow: clip; border-radius: 16px; background: var(--kr3-pinta); }
 .v3-kokeile-kuva { display: block; min-height: 0; container-type: inline-size; aspect-ratio: 350 / 170; background: var(--kr3-pinta2); }
 .v3-taide { display: block; width: 100%; height: 100%; }

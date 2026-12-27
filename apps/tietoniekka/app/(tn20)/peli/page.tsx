@@ -7,6 +7,7 @@
 
 import { pieniKuva } from "@/lib/pieniKuva";
 import { KAISTAN_Y, kaistakuva } from "@/lib/visa3/kuva";
+import { haeSuosituslista } from "@/lib/suositukset/lista";
 import { haeSamasta } from "@/lib/visa3/samasta";
 import { lajiAvaimella, visanLaji } from "@/lib/seuraavaksi/urheilu";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
@@ -830,6 +831,8 @@ export default async function Peli20({
     id: quiz.id, slug: quiz.slug, collection: quiz.collection, category: quiz.category, subcollection: quiz.subcollection ?? null,
     genre: quiz.genre, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null,
     koti: resolved.key, kotiHub: resolved.hub, seuraavat: seuraavaksi,
+    /* Visasivu 3: "Pelaa seuraavaksi" on Samasta aiheesta -listan ensimmäinen pelaamaton visa. */
+    moottori: visa3 ? (await haeSuosituslista(quiz.id).catch(() => null))?.visat : undefined,
     testipaiva: process.env.VERCEL_ENV !== "production" && typeof params.sk_pvm === "string" && /^\d{4}-\d{2}-\d{2}$/.test(params.sk_pvm) ? params.sk_pvm : null,
   }).catch(() => null);
   /* Wikimedian thumb-osoitteessa leveys on polussa (".../330px-Tiedosto.jpg").
@@ -1000,7 +1003,7 @@ export default async function Peli20({
   if (visa3) {
     const samasta = await haeSamasta({
       ...quiz, subcollection: quiz.subcollection ?? null, paikkakunnat: quiz.paikkakunnat ?? null, section_tags: quiz.section_tags ?? null, display_title: quiz.display_title ?? null,
-      henkilo: celeb && game.henkilo ? { nimi: celeb.name, href: game.henkilo.href, laji: celeb.laji ?? null, ryhma: celeb.ryhma ?? null, role: celeb.role, suomalainen: celeb.suomalainen } : null,
+      henkilo: celeb && game.henkilo ? { nimi: celeb.name, href: game.henkilo.href } : null,
       kaupunkisivu: quiz.category === "kaupungit" ? paikka?.kaikki ?? null : null,
     }).catch(() => null);
     const kuva = isPerson ? quiz.hero_image ?? henkiloKuva(celeb?.image_url) : (collection === "musiikki" && quiz.hero_image && quiz.slug ? kaistakuva(quiz.slug) : null) ?? quiz.hero_image;

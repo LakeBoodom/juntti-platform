@@ -9,7 +9,7 @@ import { katko } from "@/lib/kokoelmat/data";
 import { pieniKuva } from "@/lib/pieniKuva";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
-import { Aiheet, Kokeile, Samasta, Tanaan } from "./JaettuLohko";
+import { Aiheet, Ajankohtaista, Samasta, Suosittelee } from "./JaettuLohko";
 import "../runko3/runko3.css";
 import "./visa3.css";
 
@@ -25,6 +25,7 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
       <h1 className="v3-h1" style={lw(quiz.title)}>{katko(quiz.title)}</h1>
     </div>
   );
+  const samastaPelit = (v.samasta?.pelit ?? []).map((p) => p.laji);
   return (
     <PelattuTila>
       <TopBar pakota />
@@ -63,10 +64,10 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
           </div>
           <div className="v3-oikea">
             {v.samasta && <Samasta d={v.samasta} paikka="alku" />}
-            <Tanaan visaId={quiz.id} paikka="alku" />
+            <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="alku" pois={samastaPelit} />
           </div>
         </div>
-        <Kokeile paikka="alku" pois={v.samasta?.peli?.laji ?? null} />
+        <Suosittelee paikka="alku" pois={samastaPelit} />
         <Aiheet paikka="alku" oma={v.kokoelmaHref} />
       </main>
     </PelattuTila>

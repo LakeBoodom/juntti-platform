@@ -1,5 +1,5 @@
 -- VISASIVUN SUOSITUSMOOTTORI, osa 2: pelien aiheet, poikkeukset, pisteytys, vaihtelusääntö ja yöajo
--- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). Taulut ja 1. versio laskennasta ajettu kantaan 25.12.2026. Alla oleva nopeampi laske_suositukset() odottaa vahvistusta (quiz_suositukset_nopeutus_2).
+-- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). Ajettu kantaan 25.–27.12.2026 (MCP-migraatiot quiz_suositukset, _nopeutus, _nopeutus_2, _viritys; tässä lopputulos).
 -- Pelien nimet, osoitteet ja näkyvyys (kausi, julkaisu) ovat koodissa: apps/tietoniekka/lib/suositukset/pelit.ts.
 
 -- ── Pelien aiheet (kasin). Pelin tunniste = laji:slug. Uusi peli = rivit tähän tauluun + pelit.ts tunnistaa slugin.
@@ -183,7 +183,7 @@ begin
     union all select m.peli, 'seura', e.id::text, m.paino from mittari m
       join public.fact_attributes a on a.attr_key = m.attr join public.fact_entities e on e.id = a.entity_id where e.kind = 'team'
     union all select 'kumpi:seura-' || public.aihe_avain(name), 'seura', id::text, 6 from public.fact_entities where kind = 'team' and group_key = 'liiga'
-    union all select 'kumpi:ihmiset', 'henkilo', id::text, 1 from public.celebrities where suomalainen and trivia_quiz_id is not null
+    union all select 'kumpi:ihmiset', 'henkilo', id::text, 0.3 from public.celebrities where suomalainen and trivia_quiz_id is not null
     union all select 'kumpi:suomi', 'paikkakunta', slug, 1 from public.kaupungit
     union all select 'jarjesta:kaupungit-asukasluku', 'paikkakunta', slug, 0.8 from public.kaupungit
   )
@@ -197,7 +197,7 @@ create or replace function public.laske_suositukset() returns integer
 language plpgsql set search_path = '' set enable_nestloop = 'off' as $$
 /* enable_nestloop pois: väliaikaistauluilla on vajaat tilastot, ja sisäkkäiset silmukat veisivät minuutteja. */
 declare
-  n_visat numeric; kk int := extract(month from (now() at time zone 'Europe/Helsinki'));
+  n_visat numeric;
   v record; i int; vaihe int; raja int; n integer; l text; s text;
   valitut text[]; pelilajit text[]; lajit jsonb; alat jsonb;
 begin
@@ -251,8 +251,7 @@ begin
     left join public.quiz_laatu la on la.quiz_id = q.id
     left join esto on esto.lahto = s.lahto and esto.kt = s.kt and esto.kid = s.kid
     where s.kiinni or esto.lahto is null
-      and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega'
-        and case q.kausi when 'kesa' then kk between 5 and 8 when 'talvi' then kk >= 11 or kk <= 3 else true end)
+      and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega')
   ), jarjestys as (
     select *, row_number() over (partition by lahto, kt order by pisteet desc, suosio desc, laatu desc, kid) pistesija from pisteytetty
   )

@@ -42,6 +42,102 @@ export type Database = {
         }
         Relationships: []
       }
+      _audit_backup_20261219: {
+        Row: {
+          answers: Json | null
+          backed_up_at: string | null
+          explanation: string | null
+          id: string | null
+          question_text: string | null
+          quiz_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+        }
+        Update: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+        }
+        Relationships: []
+      }
+      _audit_backup_20261226: {
+        Row: {
+          answers: Json | null
+          backed_up_at: string | null
+          explanation: string | null
+          id: string | null
+          question_text: string | null
+          quiz_id: string | null
+          quiz_title: string | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+          quiz_title?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+          quiz_title?: string | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
+      _audit_backup_20261226_b: {
+        Row: {
+          answers: Json | null
+          backed_up_at: string | null
+          explanation: string | null
+          id: string | null
+          question_text: string | null
+          quiz_id: string | null
+          quiz_title: string | null
+          sort_order: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+          quiz_title?: string | null
+          sort_order?: number | null
+        }
+        Update: {
+          answers?: Json | null
+          backed_up_at?: string | null
+          explanation?: string | null
+          id?: string | null
+          question_text?: string | null
+          quiz_id?: string | null
+          quiz_title?: string | null
+          sort_order?: number | null
+        }
+        Relationships: []
+      }
       _audit_vko49_q_backup_20261206: {
         Row: {
           animal_sound: Json | null
@@ -213,6 +309,233 @@ export type Database = {
           taso?: number | null
           vihje_laura?: string | null
           vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _bieber_yhdistys_q_backup_20261219: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          backed_up_at: string | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _bieber_yhdistys_quiz_backup_20261219: {
+        Row: {
+          backed_up_at: string | null
+          category: string | null
+          collection: string | null
+          created_at: string | null
+          created_by: string | null
+          custom_slug: string | null
+          description: string | null
+          difficulty: string | null
+          display_title: string | null
+          emoji_hint: string | null
+          era: string | null
+          fanitasot: Json | null
+          featured_in_category: boolean | null
+          game_mode: string | null
+          genre: string | null
+          hero_alt: string | null
+          hero_focal_x: number | null
+          hero_focal_y: number | null
+          hero_image: string | null
+          hero_side: string | null
+          id: string | null
+          ig_tilit: string[] | null
+          image_url: string | null
+          is_daily: boolean | null
+          kausi: string | null
+          korttinimi: string | null
+          lasten_aihe: string | null
+          learn: Json | null
+          lukija: string | null
+          paikkakunnat: string[] | null
+          platform: string | null
+          play_count: number | null
+          published_at: string | null
+          scheduled_for: string | null
+          section_tags: string[] | null
+          seo_description: string | null
+          seo_title: string | null
+          site_id: string | null
+          slug: string | null
+          status: string | null
+          subcollection: string | null
+          tags: string[] | null
+          target_age: string | null
+          teaser: string | null
+          title: string | null
+          tone: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          backed_up_at?: string | null
+          category?: string | null
+          collection?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          custom_slug?: string | null
+          description?: string | null
+          difficulty?: string | null
+          display_title?: string | null
+          emoji_hint?: string | null
+          era?: string | null
+          fanitasot?: Json | null
+          featured_in_category?: boolean | null
+          game_mode?: string | null
+          genre?: string | null
+          hero_alt?: string | null
+          hero_focal_x?: number | null
+          hero_focal_y?: number | null
+          hero_image?: string | null
+          hero_side?: string | null
+          id?: string | null
+          ig_tilit?: string[] | null
+          image_url?: string | null
+          is_daily?: boolean | null
+          kausi?: string | null
+          korttinimi?: string | null
+          lasten_aihe?: string | null
+          learn?: Json | null
+          lukija?: string | null
+          paikkakunnat?: string[] | null
+          platform?: string | null
+          play_count?: number | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          section_tags?: string[] | null
+          seo_description?: string | null
+          seo_title?: string | null
+          site_id?: string | null
+          slug?: string | null
+          status?: string | null
+          subcollection?: string | null
+          tags?: string[] | null
+          target_age?: string | null
+          teaser?: string | null
+          title?: string | null
+          tone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          backed_up_at?: string | null
+          category?: string | null
+          collection?: string | null
+          created_at?: string | null
+          created_by?: string | null
+          custom_slug?: string | null
+          description?: string | null
+          difficulty?: string | null
+          display_title?: string | null
+          emoji_hint?: string | null
+          era?: string | null
+          fanitasot?: Json | null
+          featured_in_category?: boolean | null
+          game_mode?: string | null
+          genre?: string | null
+          hero_alt?: string | null
+          hero_focal_x?: number | null
+          hero_focal_y?: number | null
+          hero_image?: string | null
+          hero_side?: string | null
+          id?: string | null
+          ig_tilit?: string[] | null
+          image_url?: string | null
+          is_daily?: boolean | null
+          kausi?: string | null
+          korttinimi?: string | null
+          lasten_aihe?: string | null
+          learn?: Json | null
+          lukija?: string | null
+          paikkakunnat?: string[] | null
+          platform?: string | null
+          play_count?: number | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          section_tags?: string[] | null
+          seo_description?: string | null
+          seo_title?: string | null
+          site_id?: string | null
+          slug?: string | null
+          status?: string | null
+          subcollection?: string | null
+          tags?: string[] | null
+          target_age?: string | null
+          teaser?: string | null
+          title?: string | null
+          tone?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1958,7 +2281,99 @@ export type Database = {
         }
         Relationships: []
       }
+      _fact_attr_backup_kuolleet_ika_20261220: {
+        Row: {
+          as_of: string | null
+          attr_key: string | null
+          display_value: string | null
+          entity_id: string | null
+          metric: string | null
+          next_review_at: string | null
+          num_value: number | null
+          scope: string | null
+          source: string | null
+          text_value: string | null
+          verified_at: string | null
+          volatility: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          as_of?: string | null
+          attr_key?: string | null
+          display_value?: string | null
+          entity_id?: string | null
+          metric?: string | null
+          next_review_at?: string | null
+          num_value?: number | null
+          scope?: string | null
+          source?: string | null
+          text_value?: string | null
+          verified_at?: string | null
+          volatility?: string | null
+        }
+        Update: {
+          as_of?: string | null
+          attr_key?: string | null
+          display_value?: string | null
+          entity_id?: string | null
+          metric?: string | null
+          next_review_at?: string | null
+          num_value?: number | null
+          scope?: string | null
+          source?: string | null
+          text_value?: string | null
+          verified_at?: string | null
+          volatility?: string | null
+        }
+        Relationships: []
+      }
       _fact_attr_backup_maat_20261126: {
+        Row: {
+          as_of: string | null
+          attr_key: string | null
+          display_value: string | null
+          entity_id: string | null
+          metric: string | null
+          next_review_at: string | null
+          num_value: number | null
+          scope: string | null
+          source: string | null
+          text_value: string | null
+          verified_at: string | null
+          volatility: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          as_of?: string | null
+          attr_key?: string | null
+          display_value?: string | null
+          entity_id?: string | null
+          metric?: string | null
+          next_review_at?: string | null
+          num_value?: number | null
+          scope?: string | null
+          source?: string | null
+          text_value?: string | null
+          verified_at?: string | null
+          volatility?: string | null
+        }
+        Update: {
+          as_of?: string | null
+          attr_key?: string | null
+          display_value?: string | null
+          entity_id?: string | null
+          metric?: string | null
+          next_review_at?: string | null
+          num_value?: number | null
+          scope?: string | null
+          source?: string | null
+          text_value?: string | null
+          verified_at?: string | null
+          volatility?: string | null
+        }
+        Relationships: []
+      }
+      _fact_attr_backup_niemi_20261220: {
         Row: {
           as_of: string | null
           attr_key: string | null
@@ -12347,6 +12762,626 @@ export type Database = {
         }
         Relationships: []
       }
+      _questions_backup_20261217: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261217_k2: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261217_k3: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+          visa_description: string | null
+          visa_title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_title?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_title?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261217_k4: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+          visa_description: string | null
+          visa_slug: string | null
+          visa_title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_slug?: string | null
+          visa_title?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_slug?: string | null
+          visa_title?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261217_k5: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+          visa_description: string | null
+          visa_slug: string | null
+          visa_teaser: string | null
+          visa_title: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_slug?: string | null
+          visa_teaser?: string | null
+          visa_title?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_description?: string | null
+          visa_slug?: string | null
+          visa_teaser?: string | null
+          visa_title?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261218_k5: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+          visa_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_slug?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_slug?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261218_k6: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+          visa_slug: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_slug?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+          visa_slug?: string | null
+        }
+        Relationships: []
+      }
+      _questions_backup_20261225_vaikeusaudit: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          varmuuskopioitu: string | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          varmuuskopioitu?: string | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          varmuuskopioitu?: string | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
       _rinne_korjaus_celeb_20261211: {
         Row: {
           bio_intro: string | null
@@ -15382,6 +16417,234 @@ export type Database = {
         }
         Relationships: []
       }
+      _vaikeus_backup_20261219: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          backed_up_at: string | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _vaikeus_kalenteri_backup_20261219: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          backed_up_at: string | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
+      _vaikeus_luonto_backup_20261219: {
+        Row: {
+          animal_sound: Json | null
+          answers: Json | null
+          audio: Json | null
+          backed_up_at: string | null
+          created_at: string | null
+          explanation: string | null
+          hook: boolean | null
+          hook_alkaa: string | null
+          hook_paattyy: string | null
+          hook_teema: string | null
+          id: string | null
+          image_credit: string | null
+          image_license_note: string | null
+          image_position: string | null
+          image_url: string | null
+          question_text: string | null
+          question_type: string | null
+          quiz_id: string | null
+          sort_order: number | null
+          taso: number | null
+          vihje_laura: string | null
+          vihje_mikko: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Update: {
+          animal_sound?: Json | null
+          answers?: Json | null
+          audio?: Json | null
+          backed_up_at?: string | null
+          created_at?: string | null
+          explanation?: string | null
+          hook?: boolean | null
+          hook_alkaa?: string | null
+          hook_paattyy?: string | null
+          hook_teema?: string | null
+          id?: string | null
+          image_credit?: string | null
+          image_license_note?: string | null
+          image_position?: string | null
+          image_url?: string | null
+          question_text?: string | null
+          question_type?: string | null
+          quiz_id?: string | null
+          sort_order?: number | null
+          taso?: number | null
+          vihje_laura?: string | null
+          vihje_mikko?: string | null
+        }
+        Relationships: []
+      }
       _vanhat_korjaukset_backup_20261109: {
         Row: {
           animal_sound: Json | null
@@ -15604,6 +16867,85 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      alypelit_tapahtumat: {
+        Row: {
+          aihe: string | null
+          created_at: string
+          haaste_paiva: string | null
+          id: number
+          kanava: string | null
+          kesto_s: number | null
+          kokoelma: string | null
+          kuva: string | null
+          lahde: string | null
+          max: number | null
+          nappi: string | null
+          passi: number | null
+          peli: string | null
+          pisteet: number | null
+          tapahtuma: string
+          taso: string | null
+          tehtava: string | null
+          testi: boolean
+          tulos_mukana: boolean | null
+          versio: number | null
+          vierailu_id: string | null
+          vihjeet: number | null
+          yritys_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aihe?: string | null
+          created_at?: string
+          haaste_paiva?: string | null
+          id?: never
+          kanava?: string | null
+          kesto_s?: number | null
+          kokoelma?: string | null
+          kuva?: string | null
+          lahde?: string | null
+          max?: number | null
+          nappi?: string | null
+          passi?: number | null
+          peli?: string | null
+          pisteet?: number | null
+          tapahtuma: string
+          taso?: string | null
+          tehtava?: string | null
+          testi?: boolean
+          tulos_mukana?: boolean | null
+          versio?: number | null
+          vierailu_id?: string | null
+          vihjeet?: number | null
+          yritys_id?: string | null
+        }
+        Update: {
+          aihe?: string | null
+          created_at?: string
+          haaste_paiva?: string | null
+          id?: never
+          kanava?: string | null
+          kesto_s?: number | null
+          kokoelma?: string | null
+          kuva?: string | null
+          lahde?: string | null
+          max?: number | null
+          nappi?: string | null
+          passi?: number | null
+          peli?: string | null
+          pisteet?: number | null
+          tapahtuma?: string
+          taso?: string | null
+          tehtava?: string | null
+          testi?: boolean
+          tulos_mukana?: boolean | null
+          versio?: number | null
+          vierailu_id?: string | null
+          vihjeet?: number | null
+          yritys_id?: string | null
+        }
+        Relationships: []
       }
       areyoou_daily_picks: {
         Row: {
@@ -18218,6 +19560,183 @@ export type Database = {
         }
         Relationships: []
       }
+      kahvitauko_ajot: {
+        Row: {
+          aineisto: string
+          alkoi: string
+          hakuja: number
+          hinta_usd: number | null
+          hintatieto_pvm: string | null
+          id: string
+          kesto_ms: number | null
+          kutsuja: number
+          malli: string | null
+          paattyi: string | null
+          pvm: string
+          syote_tokenit: number
+          tiedot: NonNullable<Json>
+          tila: string
+          tuotos_tokenit: number
+          tyyppi: string
+          virhe: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aineisto?: string
+          alkoi?: string
+          hakuja?: number
+          hinta_usd?: number | null
+          hintatieto_pvm?: string | null
+          id?: string
+          kesto_ms?: number | null
+          kutsuja?: number
+          malli?: string | null
+          paattyi?: string | null
+          pvm: string
+          syote_tokenit?: number
+          tiedot?: NonNullable<Json>
+          tila?: string
+          tuotos_tokenit?: number
+          tyyppi: string
+          virhe?: string | null
+        }
+        Update: {
+          aineisto?: string
+          alkoi?: string
+          hakuja?: number
+          hinta_usd?: number | null
+          hintatieto_pvm?: string | null
+          id?: string
+          kesto_ms?: number | null
+          kutsuja?: number
+          malli?: string | null
+          paattyi?: string | null
+          pvm?: string
+          syote_tokenit?: number
+          tiedot?: NonNullable<Json>
+          tila?: string
+          tuotos_tokenit?: number
+          tyyppi?: string
+          virhe?: string | null
+        }
+        Relationships: []
+      }
+      kahvitauko_ehdotukset: {
+        Row: {
+          ajo_id: string | null
+          created_at: string
+          hylkays: string | null
+          id: string
+          kansi_muutos: Json | null
+          lahteet: NonNullable<Json>
+          nro: number
+          pisteet: number | null
+          pvm: string
+          riippumattomia: number
+          sisalto: NonNullable<Json>
+          tarkistukset: NonNullable<Json>
+          tila: string
+          vieja: string | null
+          viety_at: string | null
+          yhdistelma: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ajo_id?: string | null
+          created_at?: string
+          hylkays?: string | null
+          id?: string
+          kansi_muutos?: Json | null
+          lahteet?: NonNullable<Json>
+          nro: number
+          pisteet?: number | null
+          pvm: string
+          riippumattomia?: number
+          sisalto: NonNullable<Json>
+          tarkistukset?: NonNullable<Json>
+          tila?: string
+          vieja?: string | null
+          viety_at?: string | null
+          yhdistelma?: string | null
+        }
+        Update: {
+          ajo_id?: string | null
+          created_at?: string
+          hylkays?: string | null
+          id?: string
+          kansi_muutos?: Json | null
+          lahteet?: NonNullable<Json>
+          nro?: number
+          pisteet?: number | null
+          pvm?: string
+          riippumattomia?: number
+          sisalto?: NonNullable<Json>
+          tarkistukset?: NonNullable<Json>
+          tila?: string
+          vieja?: string | null
+          viety_at?: string | null
+          yhdistelma?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kahvitauko_ehdotukset_ajo_id_fkey"
+            columns: ["ajo_id"]
+            isOneToOne: false
+            referencedRelation: "kahvitauko_ajot"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kahvitauko_kytkimet: {
+        Row: {
+          avain: string
+          muutettu_at: string
+          muuttaja: string | null
+          paalla: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          avain: string
+          muutettu_at?: string
+          muuttaja?: string | null
+          paalla?: boolean
+        }
+        Update: {
+          avain?: string
+          muutettu_at?: string
+          muuttaja?: string | null
+          paalla?: boolean
+        }
+        Relationships: []
+      }
+      kahvitauko_tapahtumat: {
+        Row: {
+          at: string
+          id: number
+          kuitattu_at: string | null
+          pvm: string
+          tyyppi: string
+          viesti: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: never
+          kuitattu_at?: string | null
+          pvm: string
+          tyyppi: string
+          viesti?: string | null
+        }
+        Update: {
+          at?: string
+          id?: never
+          kuitattu_at?: string | null
+          pvm?: string
+          tyyppi?: string
+          viesti?: string | null
+        }
+        Relationships: []
+      }
       karttapelit_tapahtumat: {
         Row: {
           alue: string | null
@@ -19751,6 +21270,7 @@ export type Database = {
           lahde_nimi: string | null
           lahde_tyyppi: string | null
           lahde_url: string | null
+          lukittu: boolean
           nro: number
           oikea: number | null
           paikka: string
@@ -19779,6 +21299,7 @@ export type Database = {
           lahde_nimi?: string | null
           lahde_tyyppi?: string | null
           lahde_url?: string | null
+          lukittu?: boolean
           nro: number
           oikea?: number | null
           paikka: string
@@ -19806,6 +21327,7 @@ export type Database = {
           lahde_nimi?: string | null
           lahde_tyyppi?: string | null
           lahde_url?: string | null
+          lukittu?: boolean
           nro?: number
           oikea?: number | null
           paikka?: string
@@ -19859,7 +21381,9 @@ export type Database = {
           juhla: string | null
           julkaistu_at: string | null
           kansi: Json | null
+          korvaukset_estetty: boolean
           loppi: string[]
+          painos: string | null
           pvm: string
           tila: string
           updated_at: string
@@ -19871,7 +21395,9 @@ export type Database = {
           juhla?: string | null
           julkaistu_at?: string | null
           kansi?: Json | null
+          korvaukset_estetty?: boolean
           loppi?: string[]
+          painos?: string | null
           pvm: string
           tila?: string
           updated_at?: string
@@ -19882,7 +21408,9 @@ export type Database = {
           juhla?: string | null
           julkaistu_at?: string | null
           kansi?: Json | null
+          korvaukset_estetty?: boolean
           loppi?: string[]
+          painos?: string | null
           pvm?: string
           tila?: string
           updated_at?: string
@@ -19920,6 +21448,67 @@ export type Database = {
           session_id?: string
           valinta?: number | null
           versio?: number
+        }
+        Relationships: []
+      }
+      peli_tapahtumat: {
+        Row: {
+          created_at: string
+          entry: string | null
+          id: number
+          ilman_aloitusta: boolean | null
+          kierros_id: string
+          kohde: string | null
+          laite: string | null
+          landing_path: string | null
+          oikein: number | null
+          pelimuoto: string
+          referrer_host: string | null
+          session_id: string | null
+          tapahtuma: string
+          testi: boolean
+          vierailu_id: string | null
+          viimeisin_kysymys: number | null
+          yhteensa: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry?: string | null
+          id?: never
+          ilman_aloitusta?: boolean | null
+          kierros_id: string
+          kohde?: string | null
+          laite?: string | null
+          landing_path?: string | null
+          oikein?: number | null
+          pelimuoto: string
+          referrer_host?: string | null
+          session_id?: string | null
+          tapahtuma: string
+          testi?: boolean
+          vierailu_id?: string | null
+          viimeisin_kysymys?: number | null
+          yhteensa?: number | null
+        }
+        Update: {
+          created_at?: string
+          entry?: string | null
+          id?: never
+          ilman_aloitusta?: boolean | null
+          kierros_id?: string
+          kohde?: string | null
+          laite?: string | null
+          landing_path?: string | null
+          oikein?: number | null
+          pelimuoto?: string
+          referrer_host?: string | null
+          session_id?: string | null
+          tapahtuma?: string
+          testi?: boolean
+          vierailu_id?: string | null
+          viimeisin_kysymys?: number | null
+          yhteensa?: number | null
         }
         Relationships: []
       }
@@ -20361,6 +21950,37 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_aiheet: {
+        Row: {
+          aihe_avain: string
+          aihe_tyyppi: string
+          created_at: string
+          kohde_id: string
+          kohde_tyyppi: string
+          lahde: string
+          paino: number
+        }
+        ComputedFields: never
+        Insert: {
+          aihe_avain: string
+          aihe_tyyppi: string
+          created_at?: string
+          kohde_id: string
+          kohde_tyyppi: string
+          lahde?: string
+          paino: number
+        }
+        Update: {
+          aihe_avain?: string
+          aihe_tyyppi?: string
+          created_at?: string
+          kohde_id?: string
+          kohde_tyyppi?: string
+          lahde?: string
+          paino?: number
+        }
+        Relationships: []
+      }
       quiz_laatu: {
         Row: {
           arvioija: string
@@ -20647,7 +22267,9 @@ export type Database = {
           entry: string | null
           feedback: number | null
           id: string
+          kysymyksia: number | null
           landing_path: string | null
+          oikein: number | null
           platform: string
           played_at: string | null
           quiz_id: string | null
@@ -20663,7 +22285,9 @@ export type Database = {
           entry?: string | null
           feedback?: number | null
           id?: string
+          kysymyksia?: number | null
           landing_path?: string | null
+          oikein?: number | null
           platform: string
           played_at?: string | null
           quiz_id?: string | null
@@ -20678,7 +22302,9 @@ export type Database = {
           entry?: string | null
           feedback?: number | null
           id?: string
+          kysymyksia?: number | null
           landing_path?: string | null
+          oikein?: number | null
           platform?: string
           played_at?: string | null
           quiz_id?: string | null
@@ -20735,6 +22361,101 @@ export type Database = {
             foreignKeyName: "quiz_suosio_quiz_id_fkey"
             columns: ["quiz_id"]
             isOneToOne: true
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_suositukset: {
+        Row: {
+          ehdotettu_id: string
+          ehdotettu_tyyppi: string
+          laatu: string
+          laskettu: string
+          pisteet: number
+          pistesija: number | null
+          quiz_id: string
+          sija: number | null
+          syyt: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          ehdotettu_id: string
+          ehdotettu_tyyppi: string
+          laatu: string
+          laskettu?: string
+          pisteet: number
+          pistesija?: number | null
+          quiz_id: string
+          sija?: number | null
+          syyt?: NonNullable<Json>
+        }
+        Update: {
+          ehdotettu_id?: string
+          ehdotettu_tyyppi?: string
+          laatu?: string
+          laskettu?: string
+          pisteet?: number
+          pistesija?: number | null
+          quiz_id?: string
+          sija?: number | null
+          syyt?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_suositukset_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_suositukset_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quiz_suositus_poikkeukset: {
+        Row: {
+          created_at: string
+          ehdotettu_id: string
+          ehdotettu_tyyppi: string
+          huomio: string | null
+          quiz_id: string
+          toiminto: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ehdotettu_id: string
+          ehdotettu_tyyppi: string
+          huomio?: string | null
+          quiz_id: string
+          toiminto: string
+        }
+        Update: {
+          created_at?: string
+          ehdotettu_id?: string
+          ehdotettu_tyyppi?: string
+          huomio?: string | null
+          quiz_id?: string
+          toiminto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_suositus_poikkeukset_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "quiz_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quiz_suositus_poikkeukset_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
             referencedRelation: "quizzes"
             referencedColumns: ["id"]
           },
@@ -21808,6 +23529,25 @@ export type Database = {
         }
         Relationships: []
       }
+      testiselaimet: {
+        Row: {
+          lisatty: string
+          nimi: string | null
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lisatty?: string
+          nimi?: string | null
+          session_id: string
+        }
+        Update: {
+          lisatty?: string
+          nimi?: string | null
+          session_id?: string
+        }
+        Relationships: []
+      }
       tmp_kuvavisat_2026_aktivointi: {
         Row: {
           id: string | null
@@ -22099,6 +23839,98 @@ export type Database = {
       }
     }
     Views: {
+      alypelit_lapaisy: {
+        Row: {
+          aihe: string | null
+          aloitetut: number | null
+          aloituspaiva: string | null
+          kokoelma: string | null
+          lahde: string | null
+          lapaisy_pct: number | null
+          loppuun: number | null
+          luovutetut: number | null
+          paivan_haaste: boolean | null
+          peli: string | null
+          taso: string | null
+          tulos_ka: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      alypelit_mittarit: {
+        Row: {
+          kanava: string | null
+          lahde: string | null
+          maara: number | null
+          paiva: string | null
+          peli: string | null
+          tapahtuma: string | null
+          tulos_mukana: boolean | null
+          vierailuja: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      alypelit_paivaraportti: {
+        Row: {
+          aloitetut: number | null
+          kesto_s_mediaani: number | null
+          lahde: string | null
+          luovutetut: number | null
+          paiva: string | null
+          paivan_haaste: boolean | null
+          peli: string | null
+          ratkaistut: number | null
+          ratkaisu_pct: number | null
+          taso: string | null
+          vihjeita_ka: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      alypelit_passi_ja_banneri: {
+        Row: {
+          ala_rakentaa_laura: number | null
+          ala_rakentaa_mikko: number | null
+          kaikki_alypelit_laura: number | null
+          kaikki_alypelit_mikko: number | null
+          muut_alypelit: number | null
+          paiva: string | null
+          passeja_taynna: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      alypelit_vierailut: {
+        Row: {
+          loppuun_peleja_ka: number | null
+          osuus_2plus_pct: number | null
+          paiva: string | null
+          vierailut_2plus: number | null
+          vierailut_aloitus: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      alypelit_yritykset: {
+        Row: {
+          aihe: string | null
+          aloituspaiva: string | null
+          kokoelma: string | null
+          lahde: string | null
+          luovutus: boolean | null
+          max: number | null
+          paivan_haaste: boolean | null
+          peli: string | null
+          pisteet: number | null
+          taso: string | null
+          valmis: boolean | null
+          vierailu_id: string | null
+          yritys_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       celebrity_vote_counts: {
         Row: {
           celebrity_id: string | null
@@ -22184,6 +24016,62 @@ export type Database = {
           pelimuoto: string | null
           valmiit_kierrokset: number | null
           variantti: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      jatkuvuus_pelit: {
+        Row: {
+          aika: string | null
+          entry: string | null
+          lahde: string | null
+          pelimuoto: string | null
+          session_id: string | null
+          tapahtuma: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      jatkuvuus_vierailut: {
+        Row: {
+          alku: string | null
+          aloitetut: number | null
+          ensimmainen_pelimuoto: string | null
+          entry: string | null
+          eri_muotoja: number | null
+          eri_muotoja_valmiit: number | null
+          loppu: string | null
+          mitattu: boolean | null
+          paiva: string | null
+          palaava: boolean | null
+          session_id: string | null
+          suora: boolean | null
+          valmiit: number | null
+          vierailu_nro: number | null
+          viikko: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      jatkuvuus_viikko: {
+        Row: {
+          aloitetut: number | null
+          kokonaan_mitattu: boolean | null
+          lapaisy_pct: number | null
+          muoto_vaihtui_pct: number | null
+          palaavat_pct: number | null
+          palaavat_pelaajat: number | null
+          pelaajat: number | null
+          pelaavat_vierailut: number | null
+          suorat_vah2_pct: number | null
+          suorat_vierailut: number | null
+          vah2_pct: number | null
+          vah3_pct: number | null
+          vah5_pct: number | null
+          valmiit: number | null
+          valmiit_ka: number | null
+          vierailut: number | null
+          viikko: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -22305,6 +24193,22 @@ export type Database = {
           pvm: string | null
           vastauksia: number | null
           versio: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      quiz_aiheet_nimet: {
+        Row: {
+          aihe_avain: string | null
+          aihe_nimi: string | null
+          aihe_tyyppi: string | null
+          created_at: string | null
+          kohde_id: string | null
+          kohde_nimi: string | null
+          kohde_tyyppi: string | null
+          lahde: string | null
+          paino: number | null
+          slug: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -22535,6 +24439,15 @@ export type Database = {
       }
     }
     Functions: {
+      _widget_muodot: {
+        Args: { a: string; b: string }
+        Returns: {
+          avain: string
+          pelit: number
+          pv: string
+        }[]
+      }
+      _widget_pelit: { Args: { a: string; b: string }; Returns: number }
       aanivisa_arvo_setti: {
         Args: {
           p_edelliset: string[]
@@ -22567,6 +24480,7 @@ export type Database = {
           quiz_id: string
         }[]
       }
+      aihe_avain: { Args: { t: string }; Returns: string }
       areyoou_daily_test: { Args: { p_edition: string }; Returns: string }
       areyoou_home: {
         Args: { p_edition: string; p_key?: string }
@@ -22618,6 +24532,15 @@ export type Database = {
           slotti: string
         }[]
       }
+      kahvitauko_julkinen_kytkin: { Args: { k: string }; Returns: boolean }
+      kahvitauko_kirjaa_varapainos: {
+        Args: { naytetty: string; p: string }
+        Returns: undefined
+      }
+      kirjaa_eteneminen: {
+        Args: { p_kierros_id: string; p_kysymys: number }
+        Returns: undefined
+      }
       kirjaa_ig: {
         Args: { p_julkaisu?: string; p_tapahtuma: string }
         Returns: undefined
@@ -22630,6 +24553,11 @@ export type Database = {
           p_slotti: string
           p_tapahtuma: string
         }
+        Returns: undefined
+      }
+      kt_kohdistuksen_virheet: { Args: { k: Json }; Returns: string[] }
+      kt_vie_ehdotus: {
+        Args: { ehdotus: string; vieja: string }
         Returns: undefined
       }
       kuvavisa_haaste_luo: {
@@ -22653,6 +24581,12 @@ export type Database = {
           vuosi: number
         }[]
       }
+      laske_johdetut_aiheet: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      laske_pelien_aiheet: { Args: Record<PropertyKey, never>; Returns: number }
+      laske_suositukset: { Args: Record<PropertyKey, never>; Returns: number }
       merkitse_jaetuksi: {
         Args: { p_id: string; p_kanava: string }
         Returns: undefined
@@ -22865,6 +24799,7 @@ export type Database = {
           quiz_id: string
         }[]
       }
+      widget_tilanne: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
