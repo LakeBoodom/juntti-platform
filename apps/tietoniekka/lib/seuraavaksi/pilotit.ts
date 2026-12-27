@@ -53,6 +53,8 @@ export type Lahde12 = {
   kotiHub: string;
   /** Urheilun ja henkilöiden nykyiset erityissäännöt (lib/seuraavaksi/hae.ts): p1 lähin sama, p2 toinen pelimuoto, p3 tänään. */
   seuraavat?: Seuraavat | null;
+  /** Suositusmoottorin visat järjestyksessä (lib/suositukset/lista.ts). Korvaa pääsuosituksen ehdokkaat, jos niitä on. */
+  moottori?: string[];
   /** Vain esikatselu (?sk_pvm=): päivä, jonka mukaan kausi ja toimituksen jono valitaan. */
   testipaiva?: string | null;
 };
@@ -190,13 +192,14 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   ]);
   type S = { quiz_id: string; pelit: number; pelaajat: number; jakso_alku: string; jakso_loppu: string };
   const suositut = (suosio.error ? [] : (suosio.data ?? [])) as S[];
-  const [{ data: sRivit }, { data: jRivit }] = await Promise.all([
+  const [{ data: sRivit }, { data: jRivit }, { data: mRivit }] = await Promise.all([
     suositut.length ? lista.from("quiz_cards" as never).select(SEL).in("id", suositut.map((s) => s.quiz_id)) : Promise.resolve({ data: [] }),
     jatko ? lista.from("quiz_cards" as never).select(SEL).in("slug", [...jatko.paa, ...(jatko.lisaa ?? [])].filter((s) => !s.startsWith("/"))) : Promise.resolve({ data: [] }),
+    l.moottori?.length ? lista.from("quiz_cards" as never).select(SEL).in("id", l.moottori) : Promise.resolve({ data: [] }),
   ]);
 
   const kaikki = new Map<string, Rivi>();
-  for (const r of [...(omat ?? []), ...(nost ?? []), ...(kaupunki ?? []), ...(toim ?? []), ...(sRivit ?? []), ...(jRivit ?? [])] as Rivi[]) kaikki.set(r.id, r);
+  for (const r of [...(omat ?? []), ...(nost ?? []), ...(kaupunki ?? []), ...(toim ?? []), ...(sRivit ?? []), ...(jRivit ?? []), ...(mRivit ?? [])] as Rivi[]) kaikki.set(r.id, r);
   const ok = (r: Rivi | undefined): r is Rivi => !!r && r.id !== l.id && kelpaa(r) && ajankohtainen(r);
   const slugilla = new Map([...kaikki.values()].map((r) => [r.slug ?? "", r]));
 
@@ -228,15 +231,20 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
     : pilotti === "kaupungit" ? kaupungit(l, (kaupunki ?? []) as Rivi[], ok, kortti)
     : yleinen(l, [...((omat ?? []) as Rivi[]), ...((nost ?? []) as Rivi[])], ok, kortti, kumpi);
 
-  const paa = [...jatkoPaa.map((r) => kortti(r, "", `paa.toimitus:${jatko!.syy}`, "")), ...listat.paa];
+  const moottori = (l.moottori ?? []).flatMap((id): Ehdokas[] => { const r = kaikki.get(id); return r && kelpaa(r) ? [kortti(r, "", "paa.moottori", "")] : []; });
+  const paa = moottori.length ? moottori : [...jatkoPaa.map((r) => kortti(r, "", `paa.toimitus:${jatko!.syy}`, "")), ...listat.paa];
   /* Lisää aiheesta -paikan merkki on aina "Lisää aiheesta" (lähiseutu omana). */
   const lisaa = [...jatkoLisaa, ...listat.lisaa].map((e) => (e.merkki === "Lähiseutu" ? e : { ...e, merkki: "Lisää aiheesta" }));
   if (kumpi && pilotti !== "yleinen") lisaa.push(kumpi);
 
-  /* Pääkortin ensimmäinen kysymys: enintään 10 ensimmäiselle visaehdokkaalle. */
+  /* Pääkortin ensimmäinen kysymys ja haaste: enintään 10 ensimmäiselle visaehdokkaalle. */
   const paaVisat = paa.filter((e) => e.tyyppi === "visa").slice(0, 10).map((e) => e.id);
   if (paaVisat.length) {
-    const { data: qs } = await lista.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000);
+    const [{ data: qs }, { data: hs }] = await Promise.all([
+      lista.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000),
+      lista.from("quizzes").select("id, haaste").in("id", paaVisat).not("haaste", "is", null),
+    ]);
+    const haasteet = new Map(((hs ?? []) as Array<{ id: string; haaste: string | null }>).map((h) => [h.id, h.haaste?.trim() || null]));
     const visoittain = new Map<string, Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>>();
     for (const q of (qs ?? []) as Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>) {
       visoittain.set(q.quiz_id, [...(visoittain.get(q.quiz_id) ?? []), q]);
@@ -245,6 +253,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
       const k = visoittain.get(e.id);
       const pk = k ? paaKysymys(k) : null;
       if (pk) e.kysymys = pk;
+      e.haaste = haasteet.get(e.id) ?? null;
       if (k && !e.pituus) e.pituus = k.length;
     }
   }

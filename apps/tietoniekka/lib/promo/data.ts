@@ -10,6 +10,7 @@ import { haePakka } from "@/lib/jarjesta/pakat";
 import { sekoitaSiemenella, siemen as siemenLuku } from "@/lib/jarjesta/siemen";
 import { KIERROS as KAKSI_TOTTA_KIERROS } from "@/lib/kaksitotta/arvonta";
 import { ktTeema } from "@/lib/kaksitotta/teemat";
+import { kaksiKysymykset, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import type { KkNosto } from "@/lib/kelikamera/data";
 import type { Megavisa } from "@/lib/kokoelmat/runko3/data";
 import type { Promo } from "@/lib/kokoelmat/runko3/promot";
@@ -36,7 +37,7 @@ const KORTTEJA = 4;
 const nakyvatKortit = (rivi: string[]) => { const lyhyet = [...rivi].sort((a, b) => a.length - b.length).slice(0, KORTTEJA); return rivi.filter((n) => lyhyet.includes(n)); };
 const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
-const viimeinen = (polku: string) => polku.split("?")[0].split("/").pop()!;
+const viimeinen = (polku: string) => polku.split("?")[0].replace("/kumpi/seura/", "/kumpi/seura-").split("/").pop()!;
 
 /** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */
 export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Promise<Pelipromo | null> {
@@ -48,7 +49,7 @@ export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Pr
     const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;
     if (!teema || !q) return null;
     const pareja = KIERROS_KAAVA.length;
-    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q), nro: `1/${pareja}` } };
+    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q, teema.pooli.tapa === "seura" ? teema.pooli.seura : undefined), nro: `1/${pareja}` } };
   }
   if (tyyppi === "jarjesta") {
     const pakka = haePakka(aihe);
@@ -59,6 +60,17 @@ export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Pr
   const vaitteet = haaste.vaihtoehdot?.map((v) => v.teksti) ?? [];
   if (vaitteet.length !== 3) return null;
   return { avain: "kaksi-totta", ...promoTeksti("kaksi-totta", KAKSI_TOTTA_KIERROS), tagi: ktTeema(aihe)?.nimi, href: haaste.href, kuva: { laji: "kaksi-totta", vaitteet } };
+}
+/** Henkilösivun Kaksi totta, yksi tarua. Kuvassa se kysymys, jonka pisin väite on lyhin. */
+export function henkilonKaksiTottaPromo(slug: string, nimi: string, href: string, iso: string): Pelipromo | null {
+  if (!onPilotissa(slug)) return null;
+  const kysymykset = kaksiKysymykset(slug).map((k) => [...k.todet, k.taru.teksti]);
+  const pisin = (v: string[]) => Math.max(...v.map((t) => t.length));
+  const [vaitteet] = [...kysymykset].sort((a, b) => pisin(a) - pisin(b));
+  return {
+    avain: "kaksi-totta", ...promoTeksti("kaksi-totta", kysymykset.length), ...(kysymykset.length === 1 && { tieto: undefined }), tagi: nimi, href,
+    kuva: { laji: "kaksi-totta", vaitteet: sekoitaSiemenella(vaitteet, siemenLuku(`henkilo:${slug}:${iso}`)) },
+  };
 }
 /** Aihetunniste, kun pakan kortti.otsikko on pitkä kysymys. */
 const PAKAN_TAGI: Record<string, string> = { "uusi-vuosi-alkaa": "Uusivuosi" };
@@ -73,7 +85,7 @@ export function omaSeuraPromo(iso: string): Pelipromo {
 /** Potti, jossa valinta on tiukin: kahdeksas oikea vastaus. Väärä vastaus jättää turvatason verran. */
 const TUPLAN_OIKEITA = 8;
 export const tuplaPromo = (aihe: string, href: string): Pelipromo => ({
-  avain: "tupla", ...promoTeksti("tupla"), tagi: aihe, href, kuva: { laji: "tupla", potti: POTTI[TUPLAN_OIKEITA - 1], turva: turvassa(TUPLAN_OIKEITA) },
+  avain: "tupla", ...promoTeksti("tupla", POTTI.length), tagi: aihe, href, kuva: { laji: "tupla", potti: POTTI[TUPLAN_OIKEITA - 1], turva: turvassa(TUPLAN_OIKEITA) },
 });
 
 /** Päivän maa: siluetti ja ensimmäinen vihje. */
@@ -94,11 +106,14 @@ export const megavisaPromo = (m: Megavisa): Pelipromo => ({
 export const visapakettiPromo = (nimi: string, href: string): Pelipromo => ({ avain: "visapaketti", ...promoTeksti("visapaketti"), nimi, href, kuva: { laji: "visapaketti", nimi } });
 
 const LAJI = (nimi: string) => `/20/promo/lajit/${nimi}.webp`;
+const KOHDE = (nimi: string) => `/20/promo/kuvavisat/${nimi}.webp`;
 const KUVAVISAT = {
   kuvavisat: { tagi: undefined, href: "/kokoelma/kuvavisat", kuvat: ["/20/kuvavisat/k/liput.webp", "/20/promo/vaakuna.webp", LAJI("punatulkku")] },
   "kuvavisa-linnut": { tagi: "Linnut", href: "/kuvavisa/linnut", kuvat: [LAJI("laulujoutsen"), LAJI("huuhkaja"), LAJI("talitiainen")] },
   "kuvavisa-elaimet": { tagi: "Eläimet", href: "/kuvavisa/elaimet?alue=suomi", kuvat: [LAJI("ilves"), LAJI("hirvi"), LAJI("orava")] },
   "kuvavisa-kasvit": { tagi: "Kasvit ja puut", href: "/kuvavisa/kasvit", kuvat: [LAJI("mustikka"), LAJI("kielo"), LAJI("manty")] },
+  "kuvavisa-maalaukset": { tagi: "Maalaukset", href: "/kuvavisa/maalaukset", kuvat: [KOHDE("mona-lisa"), KOHDE("haavoittunut-enkeli"), KOHDE("huuto")] },
+  "kuvavisa-rakennukset": { tagi: "Rakennukset", href: "/kuvavisa/rakennukset", kuvat: [KOHDE("eiffel-torni"), KOHDE("colosseum"), KOHDE("big-ben")] },
 } satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; kuvat: string[] }>>;
 export type KuvavisaAvain = keyof typeof KUVAVISAT;
 export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {
@@ -107,7 +122,7 @@ export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {
 };
 
 /** Karttapelien kuva-alue: samat reitin palat kuin etusivun pelikortin kuvituksessa (PeliKuvitus.tsx). */
-const KETJUT = {
+export const KETJUT = {
   kuntaliitos: { ketju: ["Kotka", "Kouvola", "Mikkeli"], irto: ["Mäntyharju", "Hamina"] },
   rajanaapurit: { ketju: ["Viro", "Latvia", "Puola"], irto: ["Liettua", "Saksa"] },
   vaalipiiriketju: { ketju: ["Helsinki", "Uusimaa", "Pirkanmaa"], irto: ["Häme", "Satakunta"] },

@@ -171,6 +171,23 @@
 /* 320 px: kuva 132 → 112 px, jotta iälle ja nimelle jää tilaa (nappi rivittyy, mitattu 31.10.: 0 ylivuotoa Chromium + WebKit). */
 @media (max-width: 359px) { .tn20 .tn-es-synt { grid-template-columns: 112px minmax(0, 1fr); } }
 
+/* Päivän älypeli (KerrostaloKortti): lauta vasemmalla, kortin korkeus sama kuin Synttärit-kortissa (204 px). Kuvapalsta on
+   mallin 156 px, koska 140 px:n lauta ei mahdu muiden korttien 132 px:iin. Otsikko: malli 21 px. */
+.tn20 .tn-es-pp-ala { display: flex; flex-direction: column; gap: 12px; }
+.tn20 .tn-es-pp-ala:empty { display: none; }
+.tn20 .tn-es-krt { display: grid; grid-template-columns: 156px minmax(0, 1fr); min-height: 204px; border: 1px solid var(--es-viiva); border-radius: 18px; background: var(--es-kortti); overflow: hidden; }
+.tn20 .tn-es-krt-kuva { display: grid; place-items: center; background: #2A261A; }
+.tn20 .tn-es-krt-kuva svg { width: 140px; height: 140px; }
+.tn20 .tn-es-krt-teksti { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; padding: 16px; container-type: inline-size; }
+.tn20 .tn-es-krt-yla { display: flex; flex-direction: column; gap: 6px; }
+.tn20 .tn-es-krt-kicker { font: 700 14px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--es-kulta); }
+.tn20 .tn-es-krt-kicker[data-tehty] { color: #5be08f; }
+.tn20 .tn-es-krt-h { font: 900 min(21px, calc(100cqw / 7.6))/1.05 var(--es-display); font-variation-settings: "wdth" 76; text-transform: uppercase; hyphens: manual; }
+.tn20 .tn-es-krt-nappi { align-self: stretch; padding: 8px 10px; border: 1.5px solid var(--es-teksti); white-space: normal; text-align: center; line-height: 1.1; }
+.tn20 .tn-es-krt:focus-visible { outline: 2px solid var(--es-teksti); outline-offset: 2px; }
+@media (hover: hover) { .tn20 .tn-es-krt:hover { border-color: var(--es-viiva2); } }
+@media (max-width: 359px) { .tn20 .tn-es-krt { grid-template-columns: 124px minmax(0, 1fr); } .tn20 .tn-es-krt-kuva svg { width: 112px; height: 112px; } }
+
 /* Suomi yötaivaalla: pelikortin kuvitus (SaaSuomi). */
 .tn20 .tn-es-saa-suomi { position: absolute; inset: 14px 6px; display: block; }
 .tn20 .tn-es-saa-suomi > :is(img, svg) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -496,6 +513,14 @@
   .tn20 .tn-es-pp-pisteet i { width: 10px; height: 10px; }
   .tn20 .tn-es-pp-ruudukko { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; }
   .tn20 .tn-es-pp-sivu { display: grid; grid-template-rows: 1fr 1fr; gap: 22px; }
+  /* Alarivi samoissa palstoissa kuin ruudukko: Päivän älypeli ja Synttärit yhtä korkeina. */
+  .tn20 .tn-es-pp-ala { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; }
+  .tn20 .tn-es-pp-ala > :only-child { grid-column: 1 / -1; }
+  .tn20 .tn-es-krt { grid-template-columns: 236px minmax(0, 1fr); border-radius: 22px; }
+  .tn20 .tn-es-krt-kuva svg { width: 172px; height: 172px; }
+  .tn20 .tn-es-krt-teksti { justify-content: center; gap: 20px; padding: 24px 32px; }
+  .tn20 .tn-es-krt-h { font-size: min(32px, calc(100cqw / 7.6)); }
+  .tn20 .tn-es-krt-nappi { align-self: flex-start; padding: 0 28px; }
   .tn20 .tn-es-pp-sivu[data-yksi] { grid-template-rows: 1fr; }
   /* Päivän visa desktop: sama kuvakortti, korkeampi; koukku 60 px, CTA vasemmalle. */
   .tn20 .tn-es-pv { min-height: 460px; border-radius: 24px; }

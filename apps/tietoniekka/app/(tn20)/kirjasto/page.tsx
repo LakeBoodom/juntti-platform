@@ -6,10 +6,13 @@
 // Uusi koko tulee ensin tänne ja Heikin hyväksyttäväksi.
 import "@/components/tn20/runko3/runko3.css";
 import "@/components/tn20/runko3/runko3-tietokone.css";
+import "@/app/(tn20)/etusivu-v5.css";
+import "@/app/(tn20)/peli/alypelit/alypelit.css";
 import "./kirjasto.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import KelikameraNosto from "@/components/tn20/etusivu5/KelikameraNosto";
+import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
 import { LeveaPromo } from "@/components/tn20/runko3/Kaista";
@@ -36,7 +39,7 @@ const TEEMA = "maantieto";
 /** Kumpi?-vaihtoehdon neljä muotoa: henkilö, pelipaita, tunnus ja tekstilaatta. */
 const KUMPI_TEEMAT = ["politiikka", "liiga", "maailma", "elokuvat"];
 const KARTTAPELIT: Karttapeli[] = ["rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju"];
-const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit"];
+const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset"];
 
 type Koko = keyof typeof kirjasto.koot;
 
@@ -85,6 +88,7 @@ export default async function Kirjasto() {
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}
       </Ryhma>
+      <Ryhma koko="etusivu-alypeli"><Kortti peli="Kerrostalokyttääjä" koko="etusivu-alypeli"><div className="tn-es"><KerrostaloKortti iso={iso} heti /></div></Kortti></Ryhma>
       {tupla && <Ryhma koko="kapea"><Kortti peli={tupla.nimi} koko="kapea"><TuplaPromo aihe={tupla.lause} href={tupla.href} muoto="kapea" /></Kortti></Ryhma>}
       <Ryhma koko="mainos">{omat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="mainos"><div className="kirjasto-mainos"><Promokortti promo={p} elavat={elavat} entry={LAHDE} /></div></Kortti>)}</Ryhma>
     </main>

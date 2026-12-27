@@ -30,6 +30,8 @@ export type Ehdokas = {
   pituus?: number;
   /** Pääsuositus (Suositukset 1.2): visan ensimmäinen kysymys ja vaihtoehdot pelin järjestyksessä. Ei oikeaa vastausta. */
   kysymys?: PaaKysymys;
+  /** Pääkortin tunnisterivi: quizzes.haaste, enintään 40 merkkiä (Heikki 27.12.2026). */
+  haaste?: string | null;
   /** Visan oma polku (/visa/<slug>), kun kortin linkki vie muualle (henkilövisa → henkilösivu). Pääkortin kysymys
    *  aloittaa visan tästä osoitteesta. */
   visaPolku?: string;

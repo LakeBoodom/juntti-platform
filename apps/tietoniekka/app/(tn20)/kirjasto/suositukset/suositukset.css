@@ -1,0 +1,17 @@
+/* SUOSITUSTEN TARKISTUS: sisäinen työkalu, vain luettavuus. */
+.suos { max-width: 1100px; margin-inline: auto; font: 400 16px/1.45 Barlow, sans-serif; }
+.tn20 .suos a { text-decoration: underline; text-underline-offset: 3px; }
+.suos form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 24px 0; }
+.suos label { flex-basis: 100%; font-weight: 600; }
+.suos input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: var(--kr3-pinta); font-size: 16px; color: var(--kr3-teksti); }
+.tn20 .suos button { min-height: 44px; padding: 0 20px; border: 1px solid var(--kr3-teksti); border-radius: 12px; background: none; font-weight: 600; color: var(--kr3-teksti); }
+.suos :is(ol, ul) { padding-left: 28px; list-style: revert; }
+.suos li { padding: 5px 0; }
+.suos li[data-vara], .suos tr[data-pois] { color: var(--kr3-himmea); }
+.tn20 .suos h2 { margin: 32px 0 8px; font: 700 28px/1.15 var(--kr3-disp); text-transform: none; }
+.tn20 .suos h3 { font: 700 18px/1.3 Barlow, sans-serif; }
+.suos-lopulliset { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; margin: 16px 0; }
+.suos-taulu { margin-top: 28px; overflow-x: auto; }
+.suos table { width: 100%; border-collapse: collapse; }
+.suos caption { padding-bottom: 8px; font-weight: 700; text-align: left; }
+.suos :is(th, td) { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--kr3-viiva); text-align: left; vertical-align: top; }

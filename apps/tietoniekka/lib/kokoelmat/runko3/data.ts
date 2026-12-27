@@ -1,7 +1,7 @@
 // KOKOELMARUNKO 3 — palvelimen data. Visat ja osiot tulevat nykyisestä rungosta (haeRunkoData), pelikorttien esimerkit
 // samoista päivän haasteista kuin visasivulla. Päivittäin vaihtuva sisältö on Next.js:n välimuistissa päivän avaimella,
 // joten sivu ei hae mitään selaimessa kortti kerrallaan. Epäonnistunutta hakua ei tallenneta (heitetään virhe).
-import { unstable_cache } from "next/cache";
+import { kerranPaivassa as paivassa } from "@/lib/paivavalimuisti";
 import { helsinginPaiva } from "@/lib/aika";
 import { aikamatkaNakyvissa, vuosikymmenPolku, vuosiPolku, VUOSIKYMMENET, type Vuosikymmen } from "@/lib/aikamatka";
 import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
@@ -86,20 +86,8 @@ const VKP = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
 const AJANKOHTAISTA_MAX = 4;
 /** Synttärit ja juhlapäivät: tänään ja kuusi seuraavaa päivää. */
 const IKKUNA = 7;
-const VUOROKAUSI = 86_400;
 
-/** Sama kysely kerran päivässä; virheestä tai tyhjästä palautuu null, eikä sitä jätetä välimuistiin. */
-async function kerranPaivassa<T>(avain: string[], hae: () => Promise<T | null | undefined>): Promise<T | null> {
-  try {
-    return await unstable_cache(async () => {
-      const t = await hae();
-      if (t == null) throw new Error(`runko3: tyhjä ${avain.join(":")}`);
-      return t;
-    }, ["runko3-v5", ...avain], { revalidate: VUOROKAUSI })();
-  } catch {
-    return null;
-  }
-}
+const kerranPaivassa = <T,>(avain: string[], hae: () => Promise<T | null | undefined>) => paivassa(["runko3-v5", ...avain], hae);
 
 const osionVisat = (o: RunkoOsio): RunkoVisa[] => [...(o.b ? [o.b] : []), ...o.kortit];
 
@@ -229,7 +217,8 @@ export function lahiJuhlapaivat(paivat: Juhlapaiva[], iso: string): (Juhlapaiva 
 /** Päivän vuosi: askel on alkuluku, joten jokainen vuosi tulee vuorollaan ja peräkkäiset päivät ovat eri vuosikymmeniltä. */
 export const paivanVuosi = (vuodet: number[], paiva: number): number | null => (vuodet.length ? vuodet[(paiva * 17) % vuodet.length] : null);
 
-async function haeAjankohtaista(a: Runko3Asetus, iso: string): Promise<AjankohtaistaRivi[]> {
+/** Myös visasivun Ajankohtaista nyt (lib/visa3/paiva.ts). */
+export async function haeAjankohtaista(a: { kokoelma: Pick<Runko3Asetus["kokoelma"], "slug">; ajankohtaista: Runko3Asetus["ajankohtaista"] }, iso: string): Promise<AjankohtaistaRivi[]> {
   const { synttarit, synttariTaso, juhlapaivat = [], aikamatka, laskennat = [], kaudet = [], rivit: valmiit = [] } = a.ajankohtaista;
   const henkilot = synttarit?.length ? (await kerranPaivassa(["synttarit", ...(synttariTaso ? [a.kokoelma.slug] : []), ...synttarit.map((s) => `${s.ryhma}/${s.laji ?? ""}`), iso], () => haeSynttarit(synttarit, iso, synttariTaso))) ?? [] : [];
   const juhlat = (await Promise.all(lahiJuhlapaivat(juhlapaivat, iso).map(async (j): Promise<AjankohtaistaRivi[]> =>

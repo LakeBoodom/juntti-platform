@@ -19,7 +19,7 @@ export const PROMOTEKSTIT = {
   "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Montako paria saat oikein?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
   jarjesta: { nimi: "Järjestä", lause: "Siirrä kortit oikeille paikoille ja katso, montako osui kohdalleen.", tieto: (n) => `${n} korttia`, kehote: "Laita järjestykseen" },
   "kaksi-totta": { nimi: "Kaksi totta, yksi tarua", lause: "Kolme väitettä, joista yksi on keksitty. Huomaatko, mikä?", tieto: (n) => `${n} kierrosta`, kehote: "Etsi taru" },
-  tupla: { nimi: "Tupla tai kuitti", lause: "Tuplaatko vielä kerran vai otatko kuitin ja pidät pisteesi?", kehote: "Aloita tuplaus" },
+  tupla: { nimi: "Tupla tai kuitti", lause: "Tuplaatko vielä kerran vai otatko kuitin ja pidät pisteesi?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita tuplaus" },
   "mika-maa": { nimi: "Mikä maa?", lause: "Kuusi vihjettä, yksi maa. Mitä vähemmällä arvaat, sitä parempi tulos.", tieto: (n) => `${n} yritystä · uusi maa joka päivä`, kehote: "Arvaa maa" },
   /* Nimi = megavisan tai visapaketin oma nimi. */
   megavisa: { nimi: "Megavisa", lause: "Pitkä visa yhdestä aiheesta. Kuinka pitkälle tietosi riittävät?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita megavisa" },
@@ -30,6 +30,8 @@ export const PROMOTEKSTIT = {
   "kuvavisa-linnut": { nimi: "Kuvavisa", lause: "Tunnista Suomen lintu pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista linnut" },
   "kuvavisa-elaimet": { nimi: "Kuvavisa", lause: "Tunnista Suomen eläin pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista eläimet" },
   "kuvavisa-kasvit": { nimi: "Kuvavisa", lause: "Tunnista kasvi tai puu pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista kasvit" },
+  "kuvavisa-maalaukset": { nimi: "Kuvavisa", lause: "Tunnista maalaus pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista maalaukset" },
+  "kuvavisa-rakennukset": { nimi: "Kuvavisa", lause: "Tunnista rakennus pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista rakennukset" },
   /* Teemavisoissa kysytään henkilöiden urasta, ei nimeä, joten mallin "Muistatko myös nimen?" ei pidä paikkaansa. */
   leijonalegendat: { nimi: "Leijonalegendat", lause: "Kasvot ovat tutut kaukalosta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "suomipopin-tahdet": { nimi: "Suomipopin tähdet", lause: "Kasvot ovat tutut lavoilta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
@@ -37,7 +39,7 @@ export const PROMOTEKSTIT = {
   "kuka-kuvassa": { nimi: "Kuka kuvassa? -sprintti", lause: "Tunnista niin monta tähteä kuin ehdit, kun kello käy.", tieto: (n) => `${n} tähteä`, kehote: "Aloita sprintti" },
   "rakenna-rivi": { nimi: "Rakenna rivi", lause: "Sijoita tapahtumat aikajanalle oikeaan kohtaan. Rivi kasvaa joka osumalla.", kehote: "Rakenna rivi" },
   ketju: { nimi: "Karttapeli", lause: "Kulje lähdöstä maaliin naapurista naapuriin. Löydätkö reitin?", kehote: "Rakenna reitti" },
-  aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", kehote: "Valitse vuosi" },
+  aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", tieto: () => "Valitse oma vuotesi", kehote: "Valitse vuosi" },
   saaniekka: { nimi: SN_NIMI, lause: "Aito säädata Ilmatieteen laitokselta. Päättele, missä päin Suomea mitattiin.", tieto: () => "Uusi kierros aamuin illoin", kehote: "Arvaa paikka" },
   kelikamera: { nimi: "Kelikamera", lause: `Yksi Suomen yli ${KK_KAMEROITA} kelikamerasta. Tunnistatko, missä ollaan?`, kehote: "Tunnista paikka" },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna talo jokaisen pihan viereen niin, etteivät naapurit näe toisiaan.", tieto: () => "Älypeli · uusi pulma joka päivä", kehote: "Ala rakentaa" },

@@ -6,12 +6,11 @@
 //   paluu kokoelmaan) | pääsuositus (seuraavan visan 1. kysymys) → alempana enintään kolme täsmäsuositusta.
 // Puhelimessa allekkain, ≥ 1024 tulos ja pääsuositus vierekkäin, täsmäsuositukset koko leveydeltä.
 // Ei automaattisia kehuja. Pitkissä visoissa (> 15 kysymystä) onnistumiset tiivistetään lukuina.
-// Jaa visa avaa jakoikkunan (JakoIkkuna): oletuksena nimi + linkki, tulos vain pyynnöstä.
-import { useRef, useState } from "react";
-import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
-import type { Jakokanava } from "@/components/tn20/jako/Jakoalue";
+// Jaa visa (JaaVisa) avaa jakoikkunan: oletuksena nimi + linkki, tulos vain pyynnöstä.
+import { useRef } from "react";
 import type { Suositukset } from "@/lib/seuraavaksi/tyypit";
 import { MuutSuositukset, PaaSuositus, useNakymaId, useSuositukset, useSuositusMittaus } from "@/components/tn20/suositukset/Suositukset";
+import JaaVisa, { type VisanJako } from "./JaaVisa";
 import type { TulosVastaus } from "./TulosNakyma";
 import "@/app/(tn20)/tulosnakyma.css";
 import "@/components/tn20/suositukset/suositukset.css";
@@ -25,15 +24,13 @@ export default function TulosNakyma12(p: {
   haaste?: { oikein: number; kysymyksia: number } | null;
   vastaukset: TulosVastaus[];
   avaaVastaukset: (i: number, el: HTMLElement) => void;
-  jako: { nimi: string; kuva: string | null; tuloslause: string; url: string | null; tulosUrl: string | null; onJaettu?: (k: Jakokanava) => void | Promise<unknown> };
+  jako: VisanJako;
   pelaaUudelleen: (() => void) | null;
   kokoelma: { href: string; teksti: string };
   lisaLinkki?: { href: string; teksti: string } | null;
   suositukset: Suositukset;
   lahtoId: string;
 }) {
-  const [jakoAuki, setJakoAuki] = useState(false);
-  const jakoNappi = useRef<HTMLButtonElement>(null);
   const juuri = useRef<HTMLDivElement>(null);
   const nakymaId = useNakymaId();
   const valitut = useSuositukset(p.suositukset, p.lahtoId);
@@ -116,10 +113,7 @@ export default function TulosNakyma12(p: {
               <span aria-hidden="true">↻</span> Pelaa uudelleen
             </button>
           )}
-          <button ref={jakoNappi} type="button" className="sks-toiminto" onClick={() => setJakoAuki(true)} aria-haspopup="dialog">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
-            Jaa visa
-          </button>
+          <JaaVisa jako={p.jako} />
           <a className="sks-toiminto" href={p.kokoelma.href}>
             {p.kokoelma.teksti} <span aria-hidden="true">→</span>
           </a>
@@ -133,17 +127,6 @@ export default function TulosNakyma12(p: {
       <div className="sks-tulos-ala">
         <MuutSuositukset p={yhteiset} nahdyt={nahdyt} />
       </div>
-
-      <JakoIkkuna
-        auki={jakoAuki}
-        sulje={() => { setJakoAuki(false); jakoNappi.current?.focus(); }}
-        nimi={p.jako.nimi}
-        kuva={p.jako.kuva}
-        tuloslause={p.jako.tuloslause}
-        url={p.jako.url}
-        tulosUrl={p.jako.tulosUrl}
-        onJaettu={p.jako.onJaettu}
-      />
     </div>
   );
 }

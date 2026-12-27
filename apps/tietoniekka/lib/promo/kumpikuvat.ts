@@ -80,8 +80,10 @@ function laatta(nimi: string, esittajalla: boolean): KumpiKohde {
   return i > 0 ? { nimi: nimi.slice(i + 2), lisa: nimi.slice(0, i) } : { nimi };
 }
 
-/** Parin vaihtoehdot kuvina tai tekstilaattoina. Visakysymyksellä ei ole kohteita kannassa, joten se on aina laattoina. */
-export async function kumpiKohteet(q: KumpiKysymys): Promise<[KumpiKohde, KumpiKohde]> {
+/** Parin vaihtoehdot kuvina tai tekstilaattoina. `seura` = seuran oma peli: molemmilla on sen paita (Heikki 27.12.2026). Visakysymyksellä ei ole kohteita kannassa, joten se on aina laattoina. */
+export async function kumpiKohteet(q: KumpiKysymys, seura?: string): Promise<[KumpiKohde, KumpiKohde]> {
+  const paita = seura && LIIGA.get(seura);
+  if (paita) return [{ nimi: q.vaihtoehdot[0].nimi, paita }, { nimi: q.vaihtoehdot[1].nimi, paita }];
   const data = await haeKumpiData();
   const kohteet = new Map(data?.entities.map((e) => [e.id, e]));
   const pari = q.pari.split("|").slice(1).flatMap((id) => kohteet.get(id) ?? []);

@@ -7,12 +7,11 @@
 // pisteetVastauksesta, /api/luonto/visa). Ensimmäisen visan kysymykset tulevat sivun mukana, seuraavan vasta sitten,
 // kun edellinen on pelattu. Kesken jäänyt visa säilyy istunnon muistissa.
 import { useCallback, useEffect, useRef, useState } from "react";
-import Jakoalue from "@/components/tn20/jako/Jakoalue";
 import { kaksiSaraketta } from "@/components/tn20/luonto2/KorttiVisa";
+import JaaVisa from "@/components/tn20/tulos/JaaVisa";
 import { kirjaa, lueMuisti, naytaNappi, pisteetVastauksesta, tallennaMuisti } from "@/components/tn20/luonto2/yhteiset";
-import { katko } from "@/lib/kokoelmat/data";
+import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import type { JatkoVisa, SisaanheittoVisa } from "@/lib/kokoelmat/runko3/data";
-import { jaaPeliTeksti, tulosjakoteksti } from "@/lib/korttinimi";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
 import { luePelatut, merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
@@ -158,7 +157,7 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
           {soitin && <Soitin key={kysymys.id} src={aani.src} kesto={aani.kesto} onVirhe={() => setAanettomat((x) => [...x, kysymys.id])} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {kuva && <img key={kysymys.id} className="kr3-kysymyskuva" src={kuva} alt="" data-leve={vara ? "" : undefined} style={{ objectPosition: kysymys.kuvaPos }} />}
-          <h2 className="kr3-kysymys" tabIndex={-1}>{katko(vara?.teksti ?? kysymys.teksti)}</h2>
+          <h2 className="kr3-kysymys" tabIndex={-1}>{katkoKysymys(vara?.teksti ?? kysymys.teksti)}</h2>
           <div className="kr3-vaihtoehdot" data-kaksi={kaksiSaraketta(kysymys.vaihtoehdot) || undefined} role="group" aria-label="Vastausvaihtoehdot">
             {kysymys.vaihtoehdot.map((x) => {
               const tila = valinta === null ? undefined : x === kysymys.oikea ? "oikea" : x === valinta ? "vaara" : "muu";
@@ -193,18 +192,20 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
 }
 
 function TulosOsa({ tulos: { visa, oikein, yhteensa } }: { tulos: Tulos }) {
-  /* Osoite selaimessa: jaettu linkki on täysi osoite tuloksineen (sama ?tulos= kuin visasivulla). */
+  /* Osoite selaimessa. Oma tulos kulkee linkissä (sama ?tulos= kuin visasivulla) vain, kun pelaaja valitsee sen jakoikkunassa. */
   const [juuri, setJuuri] = useState<string | null>(null);
   useEffect(() => setJuuri(location.origin), []);
-  const url = juuri && juuri + (visa.polku ?? `/visa/${visa.slug}${oikein != null ? `?tulos=${oikein}-${yhteensa}` : ""}`);
+  const url = juuri && juuri + (visa.polku ?? `/visa/${visa.slug}`);
   return (
     <div className="kr3-tulos">
       <div className="kr3-visa-paa"><span>{katko(visa.nimi)}</span><span>Pelattu</span></div>
       {oikein != null && <p className="kr3-tulos-luku" tabIndex={-1}>{oikein}/{yhteensa}<span className="kr3-sr"> oikein</span></p>}
-      <Jakoalue
-        className="kr3-jako" id="kr3-jako-h" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" natiiviOtsikko={visa.nimi} url={url}
-        teksti={oikein ? tulosjakoteksti(visa.nimi, `sain ${oikein}/${yhteensa} oikein`) : jaaPeliTeksti(visa.nimi)}
-      />
+      <div className="kr3-jaa">
+        <JaaVisa
+          jako={{ nimi: visa.nimi, kuva: null, tuloslause: `Sain ${oikein}/${yhteensa} oikein.`, url, tulosUrl: url && !visa.polku ? `${url}?tulos=${oikein}-${yhteensa}` : url }}
+          tulosValinta={oikein != null}
+        />
+      </div>
     </div>
   );
 }

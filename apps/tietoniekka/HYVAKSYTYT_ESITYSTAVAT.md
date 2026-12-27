@@ -12,17 +12,17 @@ hyväksyi sen erikseen.
 
 Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` (ei linkkejä, noindex). Koot, sallitut leveydet ja paikat:
 `lib/promokirjasto.json`. Nimi on "<peli>, <koko>", esim. "Tupla tai kuitti, leveä". Kirjasto yhdeksi tiedostoksi:
-`node scripts/kirjasto-tiedostoksi.cjs <osoite> promokirjasto.html`. Visasivun Kokeile jotain muuta -kortit ja etusivun
-Kerrostalokyttääjä-kortti lisätään kirjastoon, kun visasivun uudistus on mainissa.
+`node scripts/kirjasto-tiedostoksi.cjs <osoite> promokirjasto.html`.
 
 | Koko kirjastossa | Komponentti | Missä | Hyväksytty |
 |---|---|---|---|
-| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista | 27.12.2026 |
+| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista, visasivun pelit | 27.12.2026 |
 | leveä, promokaista | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | 25.12.2026 |
 | pelipromon kuva-alueet (Kumpi?, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts` | pelipromon sisällä | 27.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
-| etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu | 23.12.2026 |
+| etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | odottaa, 25.12.2026 |
+| etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 
 ## Promot puhelimessa (kirjaston "mainos 300 × 250")
 
@@ -62,7 +62,8 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
-| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` | koko leveys | 22.12.2026 |
+| Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | odottaa, 25.12.2026 |
+| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
@@ -75,6 +76,22 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Päivän karttapeli | `karttapelit/KarttapelitHub.tsx`, `.kp-nosto` | nosto | 17.12.2026 |
 
 Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla karttapelit ovat etusivun pelikortteja.
+
+## Visasivu (`/visa/…`, aikuisten visat)
+
+Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lopullinen hyväksyntä esikatselusta.
+
+| Osa | Esitystapa | Missä | Hyväksytty |
+|---|---|---|---|
+| Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku puhelimessa | 27.12.2026 |
+| Kaksipalstainen alku: kuva ja nimi samalla pinnalla, 1. kysymys vieressä | `Alku.tsx`, `visa3.css` → `.v3-palstat` | visan alku ja tulos ≥ 768 px | 27.12.2026 |
+| Haaste (`quizzes.haaste`): ≥ 768 px iso teksti ja sen yllä "AIHE · visan nimi", puhelimessa yksi rivi visan nimen alla | `Alku.tsx`, `visa3.css` → `.v3-haaste` | visan alku | 27.12.2026 |
+| Tuloksen yläosa (tulos, rivi oikein ja väärin, Katso vastaukset ja Jaa visa, seuraava visa) | `Tulos.tsx` | visan tulos | 27.12.2026 |
+| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos | 27.12.2026 |
+| Pelaa myös nämä ja sisaraiheen visat (jälkimmäinen vain ≥ 768 px) | `JaettuLohko.tsx` → `Samasta`, `Sisar`, visakortti `.kr3-visa` | visan alku ja tulos | 27.12.2026 |
+| Ajankohtaista nyt: laatikko puhelimessa, kuvarivit ja etusivun Päivän pelit -kortit ≥ 768 px | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | 27.12.2026 |
+| Pelit (Pelaa myös nämä ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku ja tulos | 27.12.2026 |
+| Tietoniekka suosittelee -kaista | `visa3.css` → `.v3-kokeile` | visasivu ≥ 768 px | 27.12.2026 |
 
 ## Toistuvat osat
 
@@ -93,6 +110,7 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
+| Jaa visa | `tulos/JaaVisa.tsx` → `jako/JakoIkkuna.tsx` | visojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |
@@ -110,4 +128,5 @@ Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla 
 
 ## Odottaa Heikin hyväksyntää
 
-Ei mitään.
+Visasivun osat ja etusivun Kerrostalokyttääjä-kortti (25.12.2026). Päivämäärä vaihdetaan hyväksynnän päivään, kun Heikki on katsonut
+esikatselun.
