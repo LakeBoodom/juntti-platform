@@ -279,6 +279,9 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    **Poikkeus (Heikki 12.11.2026): pelimuodon hub-sivun herossa intro sallittu** — Tupla tai kuitti, Megavisat ja
    Karttapelit: kuva + nimi (h1) + 2–4 lausetta, ensimmäinen korostettuna, teksti omalla pohjallaan (ei kuvan päällä).
    Kokoelmat ja tavalliset tietovisasivut: enintään yksi rivi. Ei kovakoodattuja lukuja, määrät datasta.
+   **Poikkeus (Heikki 25.–27.12.2026): pelipromot ja mainoskortit.** Pelipromoissa ja mainoskorteissa selitetekstit ovat sallittuja ja
+   toivottuja. Promon pitää kertoa tuntemattomalle kävijälle, mitä pelissä tehdään ja miksi se kannattaa avata: arvolupaus, tietorivi ja
+   pelikohtainen kehote. Kielto koskee edelleen näkymien omia taglineja ja aputekstejä.
 
 ## HUB-RUNKO — pelimuotojen ja kokoelmien hub-sivut (Heikki 12.11.2026)
 

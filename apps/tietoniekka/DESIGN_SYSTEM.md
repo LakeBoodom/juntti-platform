@@ -355,8 +355,8 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 - **Korvaa Tunnetut henkilöt -kokoelman** samassa osoitteessa `/kokoelma/tunnetut-henkilot` (Heikki 20.12.2026). Näkyvä nimi on kaikkialla "Tähdet ja legendat" (navigaatio, kokoelmarekisteri, murupolut, paluulinkit, OG-eyebrow, llms.txt). URL, slug, SEO-otsikko (page_content) ja A–Ö-sivun oma nimi "Tunnetut henkilöt A–Ö" pysyvät. Ensimmäinen Kokoelmat 2.0 -sukupolven kokoelma.
 
-- **Rakenne (24.12.2026):** `/kokoelma/tunnetut-henkilot` on kokoelmarunko 3 (asetus `lib/kokoelmat/runko3/tahdet.ts`). Järjestys: sisäänheitto Kuka kuvassa? (päivän kymmenen kasvoa, ensimmäisenä aina tämän päivän artisti tai urheilija listasta `AVAAJAT`) → haku ja ryhmäsirut → Synttärit tällä viikolla → Tähtipelit → henkilöryhmät → suositukset. Tähtipelit: Kuka olen?, päivän teemavisa, Kaksi totta, yksi tarua ja Kumpi? (teema `ihmiset`), muut teemavisat ja sprintti linkkeinä. SEO-otsikko ja -kuvaus ennallaan.
-- **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu. Pelien kortit: `tahdet/OmatPelit.tsx`.
+- **Rakenne (24.12.2026):** `/kokoelma/tunnetut-henkilot` on kokoelmarunko 3 (asetus `lib/kokoelmat/runko3/tahdet.ts`). Järjestys: sisäänheitto Kuka kuvassa? (päivän kymmenen kasvoa, ensimmäisenä aina tämän päivän artisti tai urheilija listasta `AVAAJAT`) → haku ja ryhmäsirut → Synttärit tällä viikolla → Tähtipelit → henkilöryhmät → suositukset. Tähtipelit: Kuka olen?, päivän teemavisa, Kaksi totta, yksi tarua ja Kumpi? (teema `ihmiset`), kaksi muuta teemavisaa ja sprintti, kaikki pelipromoina. SEO-otsikko ja -kuvaus ennallaan.
+- **Pelit sivun sisällä:** `TahdetKehys` avaa pelin hash-osoitteella `#peli-<nimi>` (kuka-olen, kuka-kuvassa, kaikki-kasvot, teema-<slug>). Takaisin-nappi ja selaimen paluu palaavat samaan vierityskohtaan. Pelinäkymässä oma "← Kaikki pelit" -rivi, ei `Pelipalkki`a, ettei yläpalkki tuplaannu. Pelien kortit: `tahtiPromot` (`lib/promo/data.ts`).
 - **Ilme:** tyylit rajattu `.tl-*`-luokkiin (`app/(tn20)/tahdet.css`), protot värit ja kuvarajaukset (`kuvaY`, teemojen `zoom`/`pos`). Fontit Archivo + Barlow (proton Georgia ja system-ui korvattu). Lime vain päätoimintoihin.
 - **Näkyvyystaso:** `lib/tahdet/nakyvyys.ts` (paikallinen luokittelu nakyvyys.csv:stä, 385 henkilöä, 1 = A, 2 = B, 3 = C, luokittelematon = C). Taso on sisäinen, sitä ei tulosteta. C-henkilöt näkyvät vain haussa, A–Ö:ssä, henkilöryhmissä ja kalenterissa; synttärinostot A ennen B:tä; pelit vain A.
 - **Päivän vastaus ei vuoda:** Kuka olen? -päivän henkilö (Helsingin päivä, `arvoitusPaivalle`) on pois sprintistä, kiireettömästä tilasta, minipeleistä ja synttärinostoista.
@@ -390,8 +390,10 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
   Pelaa uudelleen on Katso vastaukset -näkymässä.
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Ajankohtaista nyt → Tietoniekka suosittelee →
   Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Ajankohtaista on oikeassa palstassa. Osioiden asettelu on väliaikainen:
-  uusi tulee Claude Designin mallina, ja pelikortit vaihtuvat yhteiseen pelipromokomponenttiin.
+  uusi tulee Claude Designin mallina. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
   - *Samasta aiheesta*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja kaksi peliä. Ei ehdokkaita = ei osiota.
+    Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Maalaukset ja Rakennukset) väistyy
+    listan seuraavan tieltä.
   - *Ajankohtaista nyt* (`lib/visa3/paiva.ts`): päivän visa, päivän synttärit, enintään kaksi tapahtumaa samoista kokoelma-asetuksista kuin
     kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
@@ -405,9 +407,8 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
   tai kausi ensin; täytettä samasta kokoelmasta tulee vain, kun omia ehdotuksia ei ole yhtään (Heikki 27.12.2026). Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
   `quiz_suositus_poikkeukset`. Uusi peli = aiherivit kantaan ja tunniste tiedostoon `lib/suositukset/pelit.ts`.
   Tarkistus: `/kirjasto/suositukset` (sisäinen, noindex).
-- **Kerrostalokyttääjän lauta** (`KerrostaloLauta.tsx`) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
-  (talot laudalla), tehty. Moottorin asetuksia ei muuteta kortin takia: muutos vaihtaisi päivän tehtävän. Sama lauta etusivun
-  Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, 358 × 204).
+- **Kerrostalokyttääjän lauta** etusivun Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, `visa3/KerrostaloLauta.tsx`, 358 × 204) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
+  (talot laudalla), tehty. Moottorin asetuksia ei muuteta kortin takia: muutos vaihtaisi päivän tehtävän.
 - **Pelipalkki:** tunnus keskellä visasivulla.
 - **Mittaus:** pelin lähde `visasivu3:<osio>:alku` tai `:tulos`, osiot `samasta-visa`, `samasta-peli`, `ajankohtaista-<kohde>`, `suosittelee-<kohde>`; seuraava visa `tulos:seuraava`.
 - **Paino:** puhelimessa enintään noin 1 Mt. Kaistan ja korttien kuvista pienet kopiot (`scripts/pienet-kuvat.py`), ajettava uusien kuvien jälkeen.
@@ -448,9 +449,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   - **Visarivi on aina täysi** (`laskeRivit`): enintään 6 (≥ 1200), 5 (≥ 1024) tai 4 (≥ 768) korttia, jotka levenevät. Peräkkäiset lyhyet
     osiot jakavat rivin omilla otsikoillaan. Kun rivillä on 1–2 visaa, kortti on vaakaan. Kuva enintään 2:1. Yli 300 px leveä kortti hakee
     640 px:n kuvan, muut 360 px:n.
-  - **Pelirivi** (`Pelirivi.tsx`, `Pelipohja.tsx`): kaikilla sama pohja, 176 px:n tehtäväalue, nimi ja Pelaa. Yksi kortti on vaakaan.
-  - **Megavisan kortti** (`Megakortti.tsx`, asetus `megavisa`): pelirivin alla, kultareunus, kysymysmäärä datasta. Puhelimessa matala rivi:
-    kuva vasemmalla, enintään noin 120 px korkea, jotta visat alkavat ajoissa (Heikki 25.12.2026).
+  - **Pelirivi**: yhteinen pelipromo, ks. Pelikortit alla. Megavisa on rivillä kortti muiden joukossa.
   - **Ajankohtaista nyt**: enintään kolme laatikkoa rinnakkain. `tietokoneellaOsionJalkeen` siirtää sen ensimmäisen osion jälkeen
     (Nostalgia, Juhlat, Tähdet), jotta ensimmäinen visaosio alkaa ajoissa (tavoite noin 1300 px:n kohdalla leveydellä 1440).
   - **Tarkistus**: `scripts/kokoelma-tietokone.cjs` (verify). **Promokirjasto**: `/kirjasto`, `lib/promokirjasto.json`.
@@ -516,15 +515,19 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
   Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
-- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". **Yksi kortti pelimuotoa kohti, aina pelin
-  hyväksytty kortti** (Heikki 24.12.2026): Kumpi? vastattavana korttina, Järjestä etusivun kuvakorttina (`PeliKortti`), Tupla kuittipromona
-  (`TuplaPromo.tsx`, CD "Kapea A", sama osa on myös mainospaikan muodossa) ja älypeli Älypelien omana nostona (`AlypelitNosto`) muiden alla.
-  Muut pelit (karttapelit, Vaalipiiriketju) annetaan listana `kuvakortit` ja näkyvät etusivun pelikortteina ensimmäisinä. `kaikki` = linkki
-  pelimuodon hubiin korttien alla.
-  Aiheet tulevat asetuksesta `pelit`. Kun Kumpi?-aiheita on useita, kortin aihe vaihtuu päivittäin ja korttien alla on linkki hubiin.
-  **Järjestä-kortin kuvituksen on vastattava aihetta, jonka kortti avaa** (Heikki 24.12.2026): kuvituksessa on presidentit, joten kortti on
-  vain kokoelmissa, joiden aihe on presidentit. Ruudukko seuraa määrää (`data-maara`). Kumpi?-kortin vastaus siirtyy peliin: linkki
-  `/kumpi/<teema>?sarja=…&valinta=1|2`, ja peli alkaa vastauksen paljastuksesta.
+- **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". Jokainen peli on **pelipromo**
+  (`components/tn20/promo/Pelipromo.tsx`, `pelipromo.css`, Heikki 27.12.2026): kuva-alue (pelin ydinhetki), nimi ja aihetunniste, arvolupaus,
+  tietorivi ja pelikohtainen kehote. Koko kortti on yksi linkki, kehote on reunaviivalla (ei limeä).
+  - **Koko tulee kortin omasta leveydestä** (container query): pinottu < 440 px, vaaka 440–699, leveä ≥ 700.
+  - **Rivi** (`Promorivi.tsx`): yksi peli = leveä, kaksi = vaakakortit, 3–4 = pelirivin kortit, useampi jaetaan tasan riveihin samalla
+    säännöllä (7 = 4 + 3). Pelirivin kortti on enintään 400 px, ja rivin kortit ovat keskenään samankokoiset. Puhelimessa allekkain.
+  - **Tekstit** `lib/promo/tekstit.ts`, **data** `lib/promo/data.ts` (`haastePromo`, `tuplaPromo` …). Luvut datasta tai pelin vakioista.
+    Yksittäisellä pelillä ei ole tekstinappia: vain "Kaikki …-pelit" -hubilinkit ovat rivin alla.
+  - **Kumpi?-pari** (`lib/promo/kumpikuvat.ts`): molemmista kuva, molemmista pelipaita tai molemmista tekstilaatta, ei koskaan sekaisin. Kuva on
+    henkilön, kohteen tai lajin oma kopio. Elokuvien ja sarjojen julisteita ei käytetä.
+  - **Järjestys puhelimessa** (Heikki 27.12.2026): ensimmäinen visaosio ennen pelejä. Tietokoneella pelit ovat entisellä paikallaan.
+    Pelit ovat siksi sivulla kahtena kopiona, joista toinen on piilossa (`kopio`, `data-ankkuri`).
+  - **Pikkukuvat**: `scripts/promo-kuvat.py` → `public/20/promo/`.
 - **Pelikortti** (`components/tn20/pelikortti/PeliKortti.tsx`, `pelikortti.css`) · etusivun Valitse peli -kortti jaettuna osana. Ottaa minkä
   tahansa pelimuodon rekisteristä `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), ja `href` vie kortista tiettyyn aiheeseen. Kuva, laji, nimi ja
   kuvausrivi tulevat aina rekisteristä. Kortti täyttää paikkansa ruudukossa, ja kuvitus sovittuu kortin leveyteen.

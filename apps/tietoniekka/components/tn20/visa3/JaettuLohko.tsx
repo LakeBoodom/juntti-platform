@@ -5,7 +5,6 @@
 // näkyviin; pelatut ja tulokset luetaan selaimen muistista.
 import { useEffect, useMemo, useState } from "react";
 import { helsinginPaiva } from "@/lib/aika";
-import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { katko } from "@/lib/kokoelmat/data";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
 import { paivanVisaAvain, type PaivanVisaTulos } from "@/lib/paivanVisa";
@@ -13,12 +12,10 @@ import { PELATTU_TAPAHTUMA, luePelatut } from "@/lib/pelatutPelit";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { lueTulokset } from "@/lib/visaTulokset";
 import { NOSTOJA } from "@/lib/suositukset/suosittelee";
-import type { Paiva3, Paivarivi3, Peli3, Samasta3, Suosittelu3, Tietopeli3 } from "@/lib/visa3/tyypit";
+import type { Paiva3, Paivarivi3, Peli3, Samasta3 } from "@/lib/visa3/tyypit";
 import { KorttiKehote } from "../runko3/Pelattu";
-import { Promokortti } from "../runko3/Mainospaikka";
-import TuplaPromo from "../runko3/TuplaPromo";
-import { KerrostaloTaide, paivanHref, useKerrostalo, uusiKortteliHref } from "./KerrostaloLauta";
-import KokeileTaide from "./KokeileTaide";
+import Pelipromo from "../promo/Pelipromo";
+import Promorivi from "../promo/Promorivi";
 import { useLahella } from "./nakyviin";
 
 export type Paikka3 = "alku" | "tulos";
@@ -71,12 +68,7 @@ export function Samasta({ d, paikka, pois = [] }: { d: Samasta3; paikka: Paikka3
       ))}
     </div>
   );
-  const peliosa = d.pelit.map((p) => (
-    <a key={p.id} className="v3-rivi v3-rivi--peli" href={p.href} data-tn-entry={entry("samasta-peli", paikka)}>
-      <span><span className="v3-rivi-k">{p.nimi}</span><span className="v3-rivi-t">{katko(p.teksti)}</span></span>
-      <span className="kr3-go">Pelaa →</span>
-    </a>
-  ));
+  const peliosa = d.pelit.map((p) => <Pelipromo key={p.id} promo={p.promo} entry={entry("samasta-peli", paikka)} />);
   return (
     <section className="v3-osio v3-samasta" aria-labelledby="v3-samasta-h">
       <div className="kr3-otsake"><h2 id="v3-samasta-h" className="kr3-h2">Samasta aiheesta</h2></div>
@@ -142,54 +134,7 @@ export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string;
   );
 }
 
-/* ── Tietoniekka suosittelee: toimituksen lista (lib/suositukset/suosittelee.ts) promokirjaston korteilla ── */
-/* Kortit ovat myös promokirjastossa (/kirjasto). */
-export function TietopeliKortti({ p, entry }: { p: Tietopeli3; entry: string }) {
-  return (
-    <a className="v3-kokeile-kortti" href={p.href} data-tn-entry={entry}>
-      <span className="v3-kokeile-kuva"><KokeileTaide p={p} /></span>
-      <span className="v3-kokeile-teksti">
-        <span className="v3-kokeile-k">{p.nimi}</span>
-        <span className="v3-kokeile-t">{katko(p.otsikko)}</span>
-        <span className="v3-nappi">Pelaa <span aria-hidden="true">→</span></span>
-      </span>
-    </a>
-  );
-}
-
-export function KerrostaloKokeile({ iso, nyt = true, entry }: { iso: string; nyt?: boolean; entry: string }) {
-  const talo = useKerrostalo(iso, nyt);
-  return (
-    <a
-      className="v3-kokeile-kortti"
-      href={paivanHref(iso)}
-      data-tn-entry={entry}
-      onClick={(e) => {
-        if (talo.ratkaistu) e.currentTarget.href = uusiKortteliHref();
-        kirjaaAly("banneri_klikkaus", { peli: "kerrostalokyttaaja", lahde: "banneri", nappi: "ala-rakentaa" });
-      }}
-    >
-      <span className="v3-kokeile-kuva"><KerrostaloTaide tila={talo} /></span>
-      <span className="v3-kokeile-teksti">
-        <span className="v3-kokeile-k">Kerrostalokyttääjä <span className="v3-merkki">Älypeli · ei vaadi tietoa</span></span>
-        <span className="v3-kokeile-t">Rakenna niin, ettei Mikko näe</span>
-        <span className="v3-nappi">{talo.ratkaistu ? "Arvo uusi kortteli" : talo.talot.length ? "Jatka" : "Pelaa"} <span aria-hidden="true">→</span></span>
-      </span>
-    </a>
-  );
-}
-
-const EI_ELAVIA = { saaniekka: null, kelikamera: null };
-
-function Nosto({ s, iso, nyt, lahde }: { s: Suosittelu3; iso: string; nyt: boolean; lahde: string }) {
-  switch (s.kohde) {
-    case "aikamatka": return <div className="kr3-mainos v3-mainos" data-tn-entry={lahde}><Promokortti promo={s.promo} elavat={EI_ELAVIA} entry={lahde} /></div>;
-    case "tupla": return <div className="v3-tupla" data-tn-entry={lahde}><TuplaPromo aihe={s.promo.lause} href={s.promo.href} muoto="kapea" /></div>;
-    case "kerrostalokyttaaja": return <KerrostaloKokeile iso={iso} nyt={nyt} entry={lahde} />;
-    default: return <TietopeliKortti p={s.peli} entry={lahde} />;
-  }
-}
-
+/* ── Tietoniekka suosittelee: toimituksen lista (lib/suositukset/suosittelee.ts) pelipromoina ── */
 export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotka ovat jo Samasta aiheesta -osiossa. */ pois: Peli3[] }) {
   const [ref, lahella] = useLahella<HTMLElement>();
   const paiva = usePaiva(lahella);
@@ -199,7 +144,7 @@ export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotk
     <section ref={ref} className="v3-osio v3-kokeile" aria-labelledby="v3-kokeile-h" aria-busy={!paiva || undefined}>
       <div className="kr3-otsake"><h2 id="v3-kokeile-h" className="kr3-h2">Tietoniekka suosittelee</h2></div>
       <div className="v3-kokeile-kortit">
-        {paiva && nostot.map((s) => <Nosto key={s.kohde} s={s} iso={paiva.iso} nyt={lahella} lahde={entry(`suosittelee-${s.kohde}`, paikka)} />)}
+        {paiva && <Promorivi promot={nostot.map((s) => s.promo)} entry={(avain) => entry(`suosittelee-${avain}`, paikka)} />}
       </div>
     </section>
   );

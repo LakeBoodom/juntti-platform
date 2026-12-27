@@ -1,5 +1,6 @@
 // VISASIVU 3 (Heikki 25.12.2026) — jaetun lohkon tyypit (palvelin + selain).
-import type { Promo } from "@/lib/kokoelmat/runko3/promot";
+import type { Pelipromo } from "@/lib/promo/tyypit";
+import type { Kohde3 } from "@/lib/suositukset/suosittelee";
 
 export type Visakortti3 = { id: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
 
@@ -8,7 +9,7 @@ export type Peli3 =
   | "kumpi" | "jarjesta" | "kaksi-totta" | "mega" | "kuvavisa"
   | "mika-maa" | "mika-maa-euroviisut" | "rajanaapurit" | "kuntaliitos" | "kelikamera" | "junankuljettaja" | "saaniekka" | "vaalipiiriketju";
 /** `id` = pelin tunniste moottorissa (lib/suositukset/pelit.ts). */
-export type Samastapeli3 = { id: string; laji: Peli3; nimi: string; teksti: string; href: string };
+export type Samastapeli3 = { id: string; laji: Peli3; promo: Pelipromo };
 
 export type Samasta3 = {
   /** Moottorin järjestys, enintään 12. Selain näyttää kuusi ensimmäistä pelaamatonta. */
@@ -19,7 +20,6 @@ export type Samasta3 = {
   linkki: { href: string; teksti: string };
 };
 
-export type Vaihtoehto3 = { nimi: string; kuva: string | null; varit: [string, string] | null };
 export type Paivarivi3 = { nimi: string; teksti: string; href: string };
 
 /** Sama kaikille kävijöille koko päivän (Sääniekka vaihtuu klo 5.30 ja 18.30). */
@@ -33,21 +33,11 @@ export type Paiva3 = {
   kelikamera: Paivarivi3 | null;
   /** Kokoelmasivujen Ajankohtaista nyt -rivit: juhlat, kaudet ja kahden viikon sisällä olevat lähtölaskennat. */
   tapahtumat: Paivarivi3[];
-  /** Kaikki kolme tietopelikorttia (promokirjasto). */
-  tietopelit: Tietopeli3[];
   /** Toimituksen lista järjestyksessä (lib/suositukset/suosittelee.ts), vain voimassa olevat ja pelattavat. */
   suosittelee: Suosittelu3[];
 };
 
-export type Suosittelu3 =
-  | { kohde: "aikamatka" | "tupla"; promo: Promo }
-  | { kohde: "mika-maa" | "kumpi"; peli: Tietopeli3 }
-  | { kohde: "kerrostalokyttaaja" };
-
-export type Tietopeli3 =
-  | { laji: "mika-maa"; nimi: string; otsikko: string; href: string; siluetti: string; laatikko: [number, number, number, number]; vihje: string }
-  | { laji: "kumpi"; nimi: string; otsikko: string; href: string; kysymys: string; vaihtoehdot: [Vaihtoehto3, Vaihtoehto3] }
-  | { laji: "jarjesta"; nimi: string; otsikko: string; href: string; kortit: string[] };
+export type Suosittelu3 = { kohde: Kohde3; promo: Pelipromo };
 
 /** Visasivun näkymät ennen peliä ja tuloksen jälkeen (GameQuiz.visa3). */
 export type Visa3 = {

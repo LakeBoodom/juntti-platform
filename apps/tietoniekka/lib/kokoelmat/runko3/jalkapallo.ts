@@ -1,5 +1,6 @@
 // JALKAPALLO uudella rungolla (aalto 3, Heikki 25.12.2026). Seuravisat ovat seuravalitsimessa, muut osioissa.
 import { jalkapalloSeura } from "@/lib/jalkapallo";
+import { HUB_HREF } from "@/lib/jarjesta/hub";
 import { JALKAPALLO } from "../jalkapallo";
 import type { Runko3Asetus } from "./tyypit";
 
@@ -18,11 +19,8 @@ export const JALKAPALLO3: Runko3Asetus = {
   pelit: {
     otsikko: "Jalkapallopelit",
     kumpi: ["jalkapallo"],
-    kaikki: { nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" },
-    linkit: [
-      { nimi: "Järjestä: Maaottelut", href: "/peli/jarjesta/jalkapallo-maaottelut" },
-      { nimi: "Järjestä: Maaottelumaalit", href: "/peli/jarjesta/jalkapallo-maaottelumaalit" },
-    ],
+    jarjesta: ["jalkapallo-maaottelut", "jalkapallo-maaottelumaalit"],
+    linkit: [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }, { nimi: "Kaikki Järjestä-pelit", href: HUB_HREF }],
   },
   ajankohtaista: { synttarit: [{ ryhma: "urheilijat", laji: "jalkapallo" }] },
   megavisa: "valioliiga-megavisa",

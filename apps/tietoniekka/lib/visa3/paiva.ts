@@ -2,8 +2,6 @@
 // kävijöille. Selain hakee tämän yhdestä kevyestä osoitteesta (app/api/visasivu/paiva), koska visasivun oma
 // välimuistiversio voi olla eiliseltä.
 import { helsinginPaiva } from "@/lib/aika";
-import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
-import { kierronPakat } from "@/lib/jarjesta/hub";
 import { KK_NIMI } from "@/lib/kelikamera/kelikamera";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { muotoileSankari, type SankariRivi } from "@/lib/paivanSankari";
@@ -11,7 +9,6 @@ import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSupabase, SITE_SLUG } from "@/lib/supabase";
-import { maaKierros } from "@/lib/vihjepeli/data";
 import { haePaivanVisaHeti } from "@/lib/visa2/data";
 import { haeAjankohtaista } from "@/lib/kokoelmat/runko3/data";
 import { juhlat3 } from "@/lib/kokoelmat/runko3/juhlat";
@@ -19,17 +16,17 @@ import { KULTTUURI3 } from "@/lib/kokoelmat/runko3/kulttuuri";
 import { MUSIIKKI3 } from "@/lib/kokoelmat/runko3/musiikki";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { URHEILU3 } from "@/lib/kokoelmat/runko3/urheilu";
+import { omaPromo } from "@/lib/promo/data";
+import type { Pelipromo } from "@/lib/promo/tyypit";
 import { voimassaolevat } from "@/lib/suositukset/suosittelee";
-import { paivanKumpi, paivanPakka } from "./pelit";
-import type { Paiva3, Paivarivi3, Suosittelu3, Tietopeli3 } from "./tyypit";
+import { paivanKumpi } from "./pelit";
+import type { Paiva3, Paivarivi3, Suosittelu3 } from "./tyypit";
 
 const VKP = ["SU", "MA", "TI", "KE", "TO", "PE", "LA"];
 const PAIVA_MS = 86_400_000;
 
 /** Päivän Kumpi?-teemat: tutuimmat aiheet vuorotellen. */
 const KUMPI_KIERTO = ["liiga-seurat", "musiikki", "maailma", "tunnetut-suomalaiset", "suomi", "elokuvat", "luonto", "tv-sarjat", "suomalaiset-yritykset", "f1"];
-/** Neljän kortin rivissä sana mahtuu, kun se on enintään näin pitkä. */
-const KORTIN_SANA = 14;
 
 async function sankari(iso: string): Promise<Paiva3["sankari"]> {
   return kerranPaivassa(["visa3-sankari-v1", iso], async () => {
@@ -46,25 +43,10 @@ async function sankari(iso: string): Promise<Paiva3["sankari"]> {
   });
 }
 
-async function mikaMaa(iso: string): Promise<Tietopeli3 | null> {
-  const k = await maaKierros(iso, null);
-  return k && { laji: "mika-maa", nimi: "Mikä maa?", otsikko: "Tunnista maa kuudesta vihjeestä", href: "/peli/mika-maa", siluetti: k.oikea.siluetti, laatikko: k.oikea.laatikko, vihje: k.vihjeet[0] };
-}
-
-async function kumpi(iso: string, vuoro: number): Promise<Tietopeli3 | null> {
+async function kumpi(iso: string, vuoro: number): Promise<Pelipromo | null> {
   for (let n = 0; n < 3; n++) {
-    const q = await paivanKumpi(KUMPI_KIERTO[(vuoro + n) % KUMPI_KIERTO.length], iso);
-    if (q) return { laji: "kumpi", nimi: "Kumpi?", otsikko: q.teema, href: q.href, kysymys: q.kysymys, vaihtoehdot: q.vaihtoehdot };
-  }
-  return null;
-}
-
-async function jarjesta(iso: string, vuoro: number): Promise<Tietopeli3 | null> {
-  const pakat = kierronPakat();
-  for (let n = 0; n < Math.min(4, pakat.length); n++) {
-    const p = await paivanPakka(pakat[(vuoro + n) % pakat.length].slug, iso);
-    const kortit = p?.kortit.filter((k) => k.split(/[\s-]+/).every((s) => s.length <= KORTIN_SANA)).slice(0, 4) ?? [];
-    if (p && kortit.length === 4) return { laji: "jarjesta", nimi: "Järjestä", otsikko: p.otsikko, href: p.href, kortit };
+    const p = await paivanKumpi(KUMPI_KIERTO[(vuoro + n) % KUMPI_KIERTO.length], iso);
+    if (p) return p;
   }
   return null;
 }
@@ -89,28 +71,27 @@ const tapahtumat = async (iso: string): Promise<Paivarivi3[]> =>
     return [...rivit.filter((r) => r.luku == null), ...rivit.filter((r) => r.luku != null)].map((r) => ({ nimi: r.luku != null ? `${r.luku} ${r.merkki}` : r.merkki, teksti: r.teksti, href: r.href }));
   })) ?? [];
 
-function suosittelut(iso: string, pelit: (Tietopeli3 | null)[]): Suosittelu3[] {
-  return voimassaolevat(iso).flatMap(({ kohde, aihe }): Suosittelu3[] => {
-    if (kohde === "kerrostalokyttaaja") return kerrostaloNakyvissa(iso) ? [{ kohde }] : [];
-    if (kohde === "aikamatka" || kohde === "tupla") return sopivat({ promot: [kohde], tuplaPromo: aihe, pelit: { otsikko: "" } }).map((promo) => ({ kohde, promo }));
-    const peli = pelit.find((p) => p?.laji === kohde);
-    return peli ? [{ kohde, peli }] : [];
-  });
+/** Toimituksen lista pelipromoina. Peli, josta ei saada dataa tai joka ei ole nyt auki, jää pois. */
+async function suosittelut(iso: string, pv: number): Promise<Suosittelu3[]> {
+  const nostot = await Promise.all(voimassaolevat(iso).map(async ({ kohde, aihe }): Promise<Suosittelu3[]> => {
+    const [oma] = kohde === "kumpi" ? [] : sopivat({ promot: [kohde], tuplaPromo: aihe, pelit: { otsikko: "" } });
+    const promo = await (kohde === "kumpi" ? kumpi(iso, Math.floor(pv / 3)) : oma ? omaPromo(oma, { saaniekka: null, kelikamera: null }, iso) : null)?.catch(() => null);
+    return promo ? [{ kohde, promo }] : [];
+  }));
+  return nostot.flat();
 }
 
 export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
   const pv = Math.round(Date.parse(`${iso}T00:00:00Z`) / PAIVA_MS);
   const [, kk, p] = iso.split("-").map(Number);
   const ei = () => null;
-  const [visa, saa, synttari, keli, tapaht, ...pelit] = await Promise.all([
+  const [visa, saa, synttari, keli, tapaht, suosittelee] = await Promise.all([
     haePaivanVisaHeti().catch(ei),
     saaniekkaNosto().catch(ei),
     sankari(iso),
     kelikameraNosto(iso, false, true).catch(ei),
     tapahtumat(iso).catch(() => []),
-    mikaMaa(iso).catch(ei),
-    kumpi(iso, Math.floor(pv / 3)).catch(ei),
-    jarjesta(iso, Math.floor(pv / 3)).catch(ei),
+    suosittelut(iso, pv),
   ]);
   return {
     iso,
@@ -123,7 +104,6 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
     sankari: synttari,
     kelikamera: keli && { nimi: KK_NIMI, teksti: "Tunnistatko, missä ollaan?", href: keli.href },
     tapahtumat: tapaht,
-    tietopelit: pelit.flatMap((x) => x ?? []),
-    suosittelee: suosittelut(iso, pelit),
+    suosittelee,
   };
 }

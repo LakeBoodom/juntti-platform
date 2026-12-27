@@ -1,6 +1,6 @@
 // TUPLA TAI KUITTI — ohjeet: Näin pelaat -kortit (TUPLA_KORTIT, auki) ja avattava "Pelin tausta", yhteiset aihesivulle ja
 // aiheen pelisivulle (pelikehys, 20.10.2026). Tekstit uusittu 12.11.2026 (Heikki).
-import { POTTI, TURVAT } from "@/lib/tuplaTaiKuitti";
+import { POTTI, TURVAT, turvassa } from "@/lib/tuplaTaiKuitti";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 
 /* Heikki 12.11.2026: "Näin pelaat" = pelin ohjeet (enintään 3 kohtaa, kokonaisin lausein); "Pelin tausta" = vain formaatin
@@ -9,7 +9,10 @@ import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 const KYSYMYKSIA = POTTI.length;
 const T1 = POTTI[TURVAT[0] - 1];
 const T2 = POTTI[TURVAT[1] - 1];
+/** Esimerkki on sama kuin pelipromossa ja leveässä promossa (kahdeksan oikein): "Väärin: jää 32" (Heikki 27.12.2026). */
+const ESIM = 8;
 const LUKU = ["", "ensimmäisen", "toisen", "kolmannen", "neljännen", "viidennen", "kuudennen", "seitsemännen", "kahdeksannen", "yhdeksännen"];
+const ISO = (t: string) => t[0].toUpperCase() + t.slice(1);
 
 export const TUPLA_SAANNOT = [
   {
@@ -21,8 +24,8 @@ export const TUPLA_SAANNOT = [
     s: `Jokainen oikea vastaus tuplaa pottisi: ensimmäisestä saat ${POTTI[0]}, viimeisestä ${POTTI[KYSYMYKSIA - 1]}. Oikean vastauksen jälkeen päätät itse, otatko kuitin ja pidät voittosi vai jatkatko vaikeampaan kysymykseen.`,
   },
   {
-    h: "Väärä vastaus vie potin",
-    s: `Jos vastaat väärin, potti menee. Turvatasot pelastavat osan: ${LUKU[TURVAT[0]]} oikean vastauksen jälkeen sinulle jää varmasti ${T1}, ${LUKU[TURVAT[1]]} jälkeen ${T2}.`,
+    h: "Väärä vastaus päättää pelin",
+    s: `${ISO(LUKU[TURVAT[0]])} oikean vastauksen jälkeen turvassa on ${T1} ja ${LUKU[TURVAT[1]]} jälkeen ${T2}: jos potissa on ${POTTI[ESIM - 1]} ja vastaat väärin, sinulle jää ${turvassa(ESIM)}. Ennen ensimmäistä turvatasoa menetät koko potin.`,
   },
 ];
 

@@ -10,7 +10,7 @@ import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 
 /* Intro: Heikin hyväksymä suunta 12.11.2026 (sanoja voi vielä hioa). Tarkistettu pelilogiikkaa vasten (lib/tuplaTaiKuitti.ts):
-   potti tuplaantuu 1 → 512, väärä vastaus vie potin (turvatasot kerrotaan Näin pelaat -kohdassa), kuittaus/tuplaus
+   potti tuplaantuu 1 → 512, väärä vastaus päättää pelin ja jäljelle jää turvassa oleva osa (turvatasot kerrotaan Näin pelaat -kohdassa), kuittaus/tuplaus
    jokaisen oikean jälkeen paitsi kymmenennen, jolloin peli päättyy täyteen pottiin. */
 /* Hero-tekstit 13.11.2026: CC-brief "Hub-sivujen hero-tekstien yhtenäistys" (Heikki hyväksyi). */
 const KOROSTUS = "Tuplaatko vai otatko kuitin?";

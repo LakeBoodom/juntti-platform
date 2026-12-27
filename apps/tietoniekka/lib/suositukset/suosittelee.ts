@@ -6,8 +6,6 @@ import { kaudella } from "@/lib/kausi";
 export type Kohde3 = "aikamatka" | "kerrostalokyttaaja" | "mika-maa" | "tupla" | "kumpi";
 export type Suosittelurivi = {
   kohde: Kohde3;
-  /** Kortin nimi promokirjastossa (/kirjasto). */
-  kortti: string;
   /** Voimassaolo, mukaan lukien päätepäivät. Ilman sitä aina. */
   voimassa?: { alku: string; loppu: string };
   /** Tupla tai kuitti: aihe (lib/tuplaTaiKuitti.ts). */
@@ -17,11 +15,11 @@ export type Suosittelurivi = {
 export const NOSTOJA = 4;
 
 export const SUOSITTELEE: Suosittelurivi[] = [
-  { kohde: "aikamatka", kortti: "Aikamatka, mainos 300 × 250" },
-  { kohde: "kerrostalokyttaaja", kortti: "Kerrostalokyttääjä, Kokeile jotain muuta" },
-  { kohde: "kumpi", kortti: "Kumpi?, Kokeile jotain muuta" },
-  { kohde: "mika-maa", kortti: "Mikä maa?, Kokeile jotain muuta" },
-  { kohde: "tupla", kortti: "Tupla tai kuitti, kapea", aihe: "musiikki" },
+  { kohde: "aikamatka" },
+  { kohde: "kerrostalokyttaaja" },
+  { kohde: "kumpi" },
+  { kohde: "mika-maa" },
+  { kohde: "tupla", aihe: "musiikki" },
 ];
 
 export const voimassaolevat = (iso: string) => SUOSITTELEE.filter((s) => kaudella(s.voimassa, iso));

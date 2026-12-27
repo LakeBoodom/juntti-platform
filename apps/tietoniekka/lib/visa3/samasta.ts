@@ -64,7 +64,8 @@ export async function haeSamasta(l: VisanTiedot): Promise<Samasta3 | null> {
     const h = hlot.get(id);
     return [{
       id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv),
-      ...(h && !r.hero_image ? { kuva: henkiloKuva(h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
+      /* Wikimedian osoite → oma kopio, ei hotlinkkiä. */
+      ...(h && !r.hero_image?.startsWith("/") ? { kuva: henkiloKuva(r.hero_image ?? h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
     }];
   });
   const pelit = await pelikortit(lista.pelit, hlot);

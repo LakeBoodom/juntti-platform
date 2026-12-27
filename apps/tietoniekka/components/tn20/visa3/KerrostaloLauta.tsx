@@ -40,9 +40,8 @@ export function useKerrostalo(iso: string | null, nyt: boolean): KerrostaloTila 
   return { lauta, talot: valmis && lauta ? lauta.sol : talot(omat), ratkaistu: valmis };
 }
 
-/** Päivän tehtävä samalla laudalla, tai uusi arvottu kortteli. */
+/** Päivän tehtävä samalla laudalla. */
 export const paivanHref = (iso: string) => alyHref("kerrostalokyttaaja", { pv: iso, taso: TASO, l: "banneri" });
-export const uusiKortteliHref = () => alyHref("kerrostalokyttaaja", { t: kerrostaloTunniste(TASO, Math.floor(Math.random() * 0x7fffffff)), l: "banneri" });
 
 const AUTOT = ["#B5452F", "#5F8F8B", "#D9912B"];
 
@@ -99,34 +98,6 @@ export function LautaRyhma({ tila, x, y, sivu }: { tila: KerrostaloTila; x: numb
           <rect key={q.i} transform={t} x={6.2} y={6.2} width={15.7} height={15.7} rx={3.9} fill="none" stroke="#FFF4DC" strokeWidth={2} strokeDasharray="4.5 3.6" opacity={kelpaa(q.i) ? 0.95 : 0.28} />
         );
         return null;
-      })}
-    </svg>
-  );
-}
-
-/** Kokeile jotain muuta -kortin kuva: lauta, laskuri ja talorivi. */
-export function KerrostaloTaide({ tila }: { tila: KerrostaloTila }) {
-  const kaikki = tila.lauta?.cand.length ?? 3, tehty = tila.talot.length;
-  return (
-    <svg className="v3-taide" viewBox="0 0 350 170" aria-hidden="true">
-      <LautaRyhma tila={tila} x={44} y={10} sivu={150} />
-      {tila.ratkaistu ? (
-        <>
-          <circle cx={263} cy={46} r={26} fill="#16301F" stroke="#5BE08F" strokeWidth={2} />
-          <path d="M252.1 46.5l7.8 7.8 14.6-16.1" fill="none" stroke="#5BE08F" strokeWidth={4.2} strokeLinecap="round" strokeLinejoin="round" />
-          <text x={263} y={98} textAnchor="middle" fontFamily="Barlow, sans-serif" fontWeight={700} fontSize={15} fill="#5BE08F">Tehty tänään</text>
-        </>
-      ) : (
-        <text x={263} y={78} textAnchor="middle" fontFamily="Archivo, sans-serif" fontWeight={700} fontSize={44} fill="#F4EFE1">{tehty}/{kaikki}</text>
-      )}
-      {Array.from({ length: kaikki }, (_, i) => {
-        const on = tila.ratkaistu || i < tehty;
-        return (
-          <g key={i} transform={`translate(${263 - (kaikki * 28 - 10) / 2 + i * 28} 112)`} opacity={on ? 1 : 0.35}>
-            <rect width={18} height={24} rx={2} fill="#EADCC2" /><rect x={-1} y={-2} width={20} height={5} fill="#5A3322" />
-            {[[3, 6], [3, 14], [10, 6], [10, 14]].map(([a, b]) => <rect key={`${a}${b}`} x={a} y={b} width={5} height={5} fill={on ? "#FFD766" : "#80685B"} />)}
-          </g>
-        );
       })}
     </svg>
   );

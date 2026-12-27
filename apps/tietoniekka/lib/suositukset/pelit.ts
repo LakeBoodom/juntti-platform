@@ -1,18 +1,29 @@
-// SUOSITUSMOOTTORI — pelin tunniste (quiz_aiheet ja quiz_suositukset, laji:slug) → nimi, teksti ja osoite. Moottori laskee
+// SUOSITUSMOOTTORI — pelin tunniste (quiz_aiheet ja quiz_suositukset, laji:slug) → pelipromo. Moottori laskee
 // yöllä, mikä peli sopii visaan; tämä kertoo, miten peli näytetään ja onko se nyt pelattavissa (kausi, julkaisu).
 // null = ei näytetä, jolloin listan seuraava peli tulee tilalle.
 import { helsinginPaiva } from "@/lib/aika";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
-import { haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
+import { haePakka } from "@/lib/jarjesta/pakat";
 import { mikaTahansaTeema, teemaNakyvissa } from "@/lib/kumpi/teemat";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { MEGA_GRID } from "@/lib/megavisat";
 import { PELIMUODOT } from "@/lib/pelimuodot";
+import { kelikameraNosto } from "@/lib/kelikamera/data";
+import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
+import { sopivat } from "@/lib/kokoelmat/runko3/promot";
+import { kaksiTotta } from "@/lib/luontopelit";
+import { haastePromo, henkilonKaksiTottaPromo, karttapeliPromo, KETJUT, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import type { Pelipromo } from "@/lib/promo/tyypit";
+import { saaniekkaNosto } from "@/lib/saaniekka/data";
+import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
+import { jouluKortit } from "@/lib/visa2/data";
 import { paivanKumpi, paivanPakka } from "@/lib/visa3/pelit";
 import type { Peli3, Samastapeli3 } from "@/lib/visa3/tyypit";
 
+/** Kuvavisat, joilla on pelipromo (lib/promo/tekstit.ts). Muut (maalaukset, rakennukset, liput, vaakunat) väistyvät listan seuraavan pelin tieltä. */
+const KUVAVISAT = new Set(["linnut", "elaimet", "kasvit"]);
 /** Karttapelin tunniste → pelimuotorekisterin slug. */
 const kartta = (slug: string) => PELIMUODOT.find((p) => p.slug === slug && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
 const jaa = (tunniste: string) => { const i = tunniste.indexOf(":"); return [tunniste.slice(0, i), tunniste.slice(i + 1)] as const; };
@@ -33,41 +44,43 @@ export function pelinNimi(tunniste: string): string {
 
 /** `henkilot` = henkilön osoitteen slug → nimi (Kaksi totta henkilöstä pelataan henkilösivulla). */
 export async function pelinKortti(tunniste: string, henkilot: Map<string, string>): Promise<Samastapeli3 | null> {
+  const promo = await pelinPromo(tunniste, henkilot);
+  return promo && { id: tunniste, laji: pelilaji(tunniste), promo };
+}
+
+async function pelinPromo(tunniste: string, henkilot: Map<string, string>): Promise<Pelipromo | null> {
   const [tyyppi, slug] = jaa(tunniste);
-  const p = { id: tunniste, laji: pelilaji(tunniste) };
+  const { iso } = helsinginPaiva();
   switch (tyyppi) {
     case "kumpi": {
       const t = mikaTahansaTeema(slug);
-      if (!t || !teemaNakyvissa(t) || !kaudella(t.kausi)) return null;
-      const q = await paivanKumpi(slug);
-      return q && { ...p, nimi: "Kumpi?", teksti: `${q.kysymys.replace(/\?$/, "")}: ${q.vaihtoehdot[0].nimi} vai ${q.vaihtoehdot[1].nimi}?`, href: q.href };
+      return t && teemaNakyvissa(t) && kaudella(t.kausi) ? paivanKumpi(slug) : null;
     }
     case "jarjesta": {
       const pakka = haePakka(slug);
-      if (!pakka || !kaudella(pakka.kausi)) return null;
-      const j = await paivanPakka(slug);
-      return { ...p, nimi: "Järjestä", teksti: pakka.otsikko, href: j?.href ?? pakkaHref(pakka) };
+      return pakka && kaudella(pakka.kausi) ? paivanPakka(slug) : null;
     }
     case "mega": {
-      const m = MEGA_GRID.find((x) => x.slug === slug);
-      return m ? { ...p, nimi: "Megavisa", teksti: m.desc, href: `/peli?mega=${m.slug}` } : null;
+      const m = await haeMegavisa(slug, iso);
+      return m && megavisaPromo(m);
     }
-    case "kuvavisa": {
-      const k = KATEGORIAT.find((x) => x.type === slug);
-      return k ? { ...p, nimi: "Kuvavisa", teksti: k.otsikko, href: `/kuvavisa/${slug}${slug === "elaimet" ? "?alue=suomi" : ""}` } : null;
-    }
+    case "kuvavisa": return KUVAVISAT.has(slug) ? kuvavisaPromo(`kuvavisa-${slug}` as KuvavisaAvain) : null;
     case "kaksi-totta": {
       if (slug.startsWith("henkilo-")) {
-        const nimi = henkilot.get(slug.slice(8));
-        return nimi ? { ...p, nimi: KT_NIMI, teksti: `Kolme väitettä: ${nimi}`, href: henkiloHref(nimi) } : null;
+        const h = slug.slice(8), nimi = henkilot.get(h);
+        return nimi ? henkilonKaksiTottaPromo(h, nimi, henkiloHref(nimi), iso) : null;
       }
       const t = ktTeema(slug);
-      if (!t?.julkaistu || !kaudella(t.kausi, helsinginPaiva().iso)) return null;
-      return { ...p, nimi: KT_NIMI, teksti: PELIMUODOT.find((x) => x.slug === t.pelimuoto)?.kuvaus ?? t.nimi, href: `/peli/kaksi-totta/${slug}` };
+      if (!t?.julkaistu || !kaudella(t.kausi, iso)) return null;
+      const kortti = slug === "joulu" ? (await jouluKortit(iso)).kaksiTotta : slug === "luonto" || slug === "euroviisut" ? await kaksiTotta(paivaIndeksi(iso), slug) : null;
+      return kortti && haastePromo(kortti);
     }
     case "kartta": {
-      const k = kartta(slug);
-      return k ? { ...p, nimi: k.nimi, teksti: k.kuvaus, href: k.href } : null;
+      if (!kartta(slug)) return null;
+      if (slug in KETJUT) return karttapeliPromo(slug as Karttapeli);
+      if (slug === "mika-maa" || slug === "mika-maa-euroviisut") return mikaMaaPromo(iso, slug !== "mika-maa");
+      const [oma] = slug === "saaniekka" || slug === "kelikamera" ? sopivat({ promot: [slug], pelit: { otsikko: "" } }) : [];
+      return oma ? omaPromo(oma, { saaniekka: slug === "saaniekka" ? await saaniekkaNosto() : null, kelikamera: slug === "kelikamera" ? await kelikameraNosto(iso, false, true) : null }, iso) : null;
     }
   }
   return null;

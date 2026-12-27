@@ -15,9 +15,6 @@
   padding-bottom: 56px;
   overflow-x: clip;
 }
-/* Omat pelit kokoelmarungon Tähtipelit-osiossa: Kuka olen? koko leveydellä, teemavisa ja Kaksi totta vierekkäin. */
-.tn20 .tl-omat { display: grid; gap: 12px; margin-bottom: 12px; padding: 0; background: none; font-size: 16px; }
-@media (min-width: 900px) { .tn20 .tl-omat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; } .tn20 .tl-omat > .tl-feature { grid-column: 1 / -1; } }
 .tn20 .tl-in { width: min(1120px, 92%); margin: 0 auto; }
 .tn20 .tl [hidden] { display: none !important; }
 .tn20 .tl :where(h1, h2, h3, p) { margin: 0; }
@@ -60,36 +57,6 @@
 }
 .tn20 .tl-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 78%, #16081166); pointer-events: none; }
 .tn20 .tl-henkilo { margin-top: 24px; color: var(--tl-gold); }
-
-/* ── 2. Kuka olen? -kortti ─────────────────────────────────────────── */
-.tn20 .tl-feature {
-  display: grid; grid-template-columns: 58% 42%; align-items: center; position: relative; overflow: hidden; width: 100%;
-  background: radial-gradient(ellipse at 80% 60%, #95482c, transparent 55%), linear-gradient(125deg, #391622, #5e1b31);
-  border: 1px solid #ba7954; border-radius: 22px; text-decoration: none; color: var(--tl-ink);
-}
-.tn20 .tl-pitch { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(22px, 3.8vw, 48px); z-index: 1; }
-/* KORTTISÄÄNTÖ: proto clamp(42px, 5.6vw, 78px); mobiilissa clamp(30px, 8.2vw, 48px). "Kuka olen?" pisin sana 5 merkkiä. */
-.tn20 .tl-feature-h { font: 900 clamp(40px, 5.4vw, 74px)/1 var(--tn-font-display); letter-spacing: -0.04em; margin: 14px 0; }
-.tn20 .tl-quote { font-style: italic; font-weight: 500; font-size: clamp(21px, 2.1vw, 30px); line-height: 1.22; max-width: 510px; text-wrap: pretty; }
-.tn20 .tl-badge { position: absolute; right: 0; top: 0; width: 44%; height: 100%; }
-.tn20 .tl-badge text { font-family: var(--tn-font-display); }
-
-.tn20 .tl-art { display: flex; width: 100%; aspect-ratio: 2.08; gap: 2px; overflow: hidden; background: var(--rim, #35202a); }
-.tn20 .tl-art .tl-pic { height: 100%; background: #342c35; }
-.tn20 .tl-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 19px; flex: 1; min-width: 0; }
-.tn20 .tl-h3 { display: block; font: 900 clamp(23px, 2vw, 29px)/1.1 var(--tn-font-display); letter-spacing: -0.6px; }
-.tn20 .tl-p { display: block; font-weight: 600; font-size: 16px; color: #f6eeed; }
-
-/* ── 4. Tähtivisat ─────────────────────────────────────────────────── */
-.tn20 .tl-tile {
-  display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rim); border-radius: 20px; min-width: 0;
-  background: linear-gradient(140deg, var(--wash), #1d191e); text-decoration: none; color: var(--tl-ink); scroll-margin-top: 80px;
-}
-.tn20 .tl-tile small { color: var(--rim); display: flex; align-items: center; gap: 7px; }
-.tn20 .tl-tile svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tn20 .tl-tile .tl-p { margin-bottom: 8px; }
-.tn20 .tl-meta { margin-top: auto; display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 13px; font-weight: 600; color: #d4cbce; }
-.tn20 .tl-meta span { color: var(--rim); font-size: 22px; }
 
 /* ── 6. Pelaa tähdillä ─────────────────────────────────────────────── */
 .tn20 .tl-mini {
@@ -195,15 +162,6 @@
   .tn20 .tl-mini small { letter-spacing: 1px; }
 }
 @media (max-width: 740px) {
-  .tn20 .tl-feature { display: block; }
-  .tn20 .tl-badge { width: 45%; height: 150px; right: -4%; top: 0; }
-  .tn20 .tl-pitch { padding: 21px 17px; position: relative; }
-  /* KORTTISÄÄNTÖ: proto clamp(30px, 8.2vw, 48px); mitattu 320 px: "Kuka olen?" mahtuu (pisin sana 5 merkkiä). */
-  .tn20 .tl-feature-h { font-size: clamp(30px, 8.2vw, 48px); margin: 16px 0 37px; }
-  .tn20 .tl-pitch small { letter-spacing: 1px; }
-  .tn20 .tl-quote { font-size: 21px; position: relative; z-index: 2; text-shadow: 0 2px 6px #461426; }
-  .tn20 .tl-pitch .tl-cta { margin-top: 16px; }
-  .tn20 .tl-copy { padding: 16px; }
   .tn20 .tl-game { padding: 14px; margin: 8px auto 18px; }
   .tn20 .tl-game .tl-pic { height: min(32vh, 275px); margin: 12px auto; }
   .tn20 .tl-options { gap: 7px; }
