@@ -57,6 +57,8 @@ export type Visa3 = {
   kuva: { muoto: "kaista" | "henkilo"; src: string; srcSet: string | null; pos: string } | null;
   samasta: Samasta3 | null;
   sisar: Sisar3 | null;
+  /** Ajankohtaista nyt -osion rivit sivun luontihetkellä: korkeus varataan ennen selaimen hakua. */
+  tanaanRiveja: number;
   /** Visan oma kokoelma jää pois Lisää pelattavaa -tiilistä. */
   kokoelmaHref: string;
 };

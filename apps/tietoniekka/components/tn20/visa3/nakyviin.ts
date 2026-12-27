@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** Tosi, kun elementti on tulossa näkyviin (600 px ennen). Lohkon haut, kuvat ja laudan arvonta odottavat sitä. */
+/** Tosi, kun elementti on tulossa näkyviin (600 px ennen). Kuvat ja laudan arvonta odottavat sitä. */
 export function useLahella<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [lahella, setLahella] = useState(false);
@@ -14,4 +14,17 @@ export function useLahella<T extends HTMLElement>() {
     return () => io.disconnect();
   }, [lahella]);
   return [ref, lahella] as const;
+}
+
+/** Tosi puhelimen leveydellä (alle 768 px, sama raja kuin visa3.css:ssä). Palvelimella ja ensimmäisessä piirrossa epätosi. */
+export function useKapea() {
+  const [kapea, setKapea] = useState(false);
+  useEffect(() => {
+    const m = matchMedia("(max-width: 767.98px)");
+    const lue = () => setKapea(m.matches);
+    lue();
+    m.addEventListener("change", lue);
+    return () => m.removeEventListener("change", lue);
+  }, []);
+  return kapea;
 }
