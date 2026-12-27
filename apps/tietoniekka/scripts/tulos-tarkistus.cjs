@@ -1,7 +1,7 @@
 // TULOSNÄKYMÄN tarkistus (Tulosnäkymä ja jakaminen, vaiheet B–C, 22.10.2026): pelaa visan läpi kerran ja mittaa
 // tulosnäkymän leveyksillä 320/390/768/1024/1440/1920/2450 (KORTTISÄÄNTÖ, Range-mittaus):
 //   - otsikoiden ja tekstien ylivuoto, vaakavieritys, teksti ≥ 12 px, kosketuskohteet ≥ 44 px
-//   - 390 × 844: tulos ja WhatsApp-painike ilman vieritystä; 1440 × 900: tulos, jako ja seuraava visa
+//   - 390 × 844: tulos ja Jaa visa ilman vieritystä; 1440 × 900: tulos, Jaa visa ja seuraava visa
 // Testipelaus kirjautuu quiz_plays-tauluun session_id:llä "testi-claude-tulos" → poista testin jälkeen.
 // Kuvavisan haastetunnuksen luonti estetään (ei testirivejä kuvavisa_haasteet-tauluun).
 // Käyttö: NODE_PATH=…/node_modules node apps/tietoniekka/scripts/tulos-tarkistus.cjs <URL> [webkit|chromium] [polku…]
@@ -12,7 +12,7 @@ const POLUT = process.argv.slice(4).length ? process.argv.slice(4) : ["/peli?vis
 // 1440 ensin: mitataan tuoreesta latauksesta (WebKit ei asettele leveää ruudukkoa täysin uudelleen 390 → 1440 -koonmuutoksessa).
 const VASTAUS = ".tg-vaihtoehto:not([disabled]):not([aria-disabled=\"true\"])";
 const LEVEYDET = [1440, 2450, 1920, 1024, 768, 390, 320];
-const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-lause,.tn-tulos-pikku,.tn-tulos-nayta,.tn-jako-wa,.tn-jako-linkki,.tn-jako-kanava,.tn-tulos-kortti-nimi,.tn-tulos-kortti-ala,.tn-tulos-kortti-cta,.tn-tulos-linkit a,.tn-tulos-linkit button,.pk-peli,.pk-paluu";
+const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-lause,.tn-tulos-pikku,.tn-tulos-nayta,.sks-toiminto,.tn-tulos-kortti-nimi,.tn-tulos-kortti-ala,.tn-tulos-kortti-cta,.pk-peli,.pk-paluu";
 (async () => {
   const b = MOOTTORI === "chromium"
     ? await pw.chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" })
@@ -34,24 +34,17 @@ const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-
       const n = await p.$(".tg-jatko"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
     }
     if (!(await p.$(".tn-tulos"))) { console.log(MOOTTORI, polku, "EI TULOSNÄKYMÄÄ"); virheita++; await ctx.close(); continue; }
-    // Jakotekstit v4 (6.11.2026): "{nimi}: sain 7/10 oikein. Kokeile itse:" (kuvavisa "tunnistin 7/10") tai vastahaaste
-    // "Minä 7/10, sinä 6/10. Uusi kierros?"; ei emojeita, huutomerkkejä eikä Tietoniekkaa, ≤ 120 merkkiä, osoite omalla rivillään.
+    // Visan nimi ja tulos omilla riveillään (kuvavisa "Tunnistin 7/10."); ei emojeita, huutomerkkejä eikä Tietoniekkaa, ≤ 120 merkkiä, osoite omalla rivillään.
     // Tulosnäkymä 1.2 (Heikki 15.–16.12.2026): jako avautuu ikkunaan (Jaa visa → JakoIkkuna). Tarkistetaan sama teksti
-    // tuloksen kanssa (kytkin "Lisää oma tulokseni" päälle), sitten ikkuna kiinni. Vanha näkymä: inline .tn-jako-wa.
-    let ikkuna = false;
-    if (await p.$(".sks-tulos")) {
-      ikkuna = true;
-      await p.locator(".sks-toiminto", { hasText: "Jaa visa" }).click();
-      await p.waitForSelector(".tn-ji-wa", { timeout: 10000 });
-      if ((await p.getAttribute(".tn-ji-kytkin", "aria-checked")) !== "true") await p.click(".tn-ji-kytkin");
-      await p.waitForTimeout(300);
-    }
-    const jako = await p.evaluate((sel) => ({ wa: document.querySelector(sel)?.getAttribute("href") ?? "" }), ikkuna ? ".tn-ji-wa" : ".tn-jako-wa");
-    if (ikkuna) { await p.click(".tn-ji-sulje"); await p.waitForTimeout(300); }
+    // tuloksen kanssa (kytkin "Lisää oma tulokseni" päälle), sitten ikkuna kiinni.
+    await p.locator(".sks-toiminto", { hasText: "Jaa visa" }).click();
+    await p.waitForSelector(".tn-ji-wa", { timeout: 10000 });
+    if ((await p.getAttribute(".tn-ji-kytkin", "aria-checked")) !== "true") await p.click(".tn-ji-kytkin");
+    await p.waitForTimeout(300);
+    const jako = await p.evaluate(() => ({ wa: document.querySelector(".tn-ji-wa")?.getAttribute("href") ?? "" }));
+    await p.click(".tn-ji-sulje"); await p.waitForTimeout(300);
     // Jakoikkuna (tulosnäkymä 1.2, Heikki 15.12.2026): "{Visan nimi}\nSain 7/10 oikein." ja linkki omalla rivillään.
-    const muoto = ikkuna
-      ? /^[^\n]+\nSain \d+\/\d+ oikein\.$/u
-      : /^[^:]+: (sain \d+\/\d+ oikein|tunnistin \d+\/\d+)\. Kokeile itse:$|^Minä \d+\/\d+, sinä \d+\/\d+\. Uusi kierros\?$/u;
+    const muoto = /^[^\n]+\n(Sain \d+\/\d+ oikein|Tunnistin \d+\/\d+)\.$/u;
     const emoji = /\p{Extended_Pictographic}|!|Tietoniek/u;
     const waT = decodeURIComponent(jako.wa.replace(/^https:\/\/wa\.me\/\?text=/, ""));
     jako.t = waT.replace(/\nhttps?:\/\/\S+$/, "");
@@ -76,8 +69,8 @@ const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-
         });
         const hs = document.documentElement.scrollWidth - innerWidth; if (hs > 0) out.push(`vaakavieritys ${hs}`);
         const ala = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().bottom + scrollY) : null; };
-        if (w === 390) { if (ala(".tn-jako-wa") > 844) out.push(`WhatsApp ${ala(".tn-jako-wa")} > 844`); if (ala(".tn-tulos-tulos") > 844) out.push("tulos > 844"); }
-        if (w === 1440) for (const s of [".tn-tulos-tulos", ".tn-jako", ".tn-tulos-seuraava"]) if (ala(s) > 900) out.push(`${s} ${ala(s)} > 900`);
+        if (w === 390) { if (ala("[aria-haspopup=dialog].sks-toiminto") > 844) out.push(`Jaa visa ${ala("[aria-haspopup=dialog].sks-toiminto")} > 844`); if (ala(".tn-tulos-tulos") > 844) out.push("tulos > 844"); }
+        if (w === 1440) for (const s of [".tn-tulos-tulos", "[aria-haspopup=dialog].sks-toiminto", ".tn-tulos-seuraava"]) if (ala(s) > 900) out.push(`${s} ${ala(s)} > 900`);
         return out;
       }, [TEKSTI, w]);
       virheita += v.length;
