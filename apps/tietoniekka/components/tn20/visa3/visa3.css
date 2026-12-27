@@ -150,8 +150,9 @@
   .tn20 .kr3 .v3-avaus .kr3-kysymys, .tn20 .kr3 .v3-seuraava .kr3-kysymys { font-size: clamp(20px, 2vw, 24px); }
   .kr3.v3 .v3-palstat .kr3-vaihtoehto { min-height: 52px; font-size: 18px; }
 
-  /* Tulos: pinta täyttää palstan, kun seuraavan visan kysymys on tulosta korkeampi. */
-  .v3-tulos { display: flex; flex-direction: column; justify-content: center; padding: 28px; border-radius: 16px; background: var(--kr3-pinta); }
+  /* Tulos: pinta täyttää palstan, kun seuraavan visan kysymys on tulosta korkeampi. Ylimääräinen korkeus jaetaan tasan rivien
+     väleihin, jottei kortin alaosaan jää yhtä tyhjää aluetta (Heikki 27.12.2026, leveys 1024). */
+  .v3-tulos { display: flex; flex-direction: column; justify-content: space-evenly; padding: 28px; border-radius: 16px; background: var(--kr3-pinta); }
   .tn20 .kr3 .v3-tulos-rivi { font-size: clamp(24px, 5.6cqw, 32px); }
   /* Tunnisterivi kasvattaa viereistä korttia noin 70 px; tulos kasvaa saman verran, jotta tyhjä tila ei lisäänny (Heikki 27.12.2026). */
   .v3-tulos-rivi b { font-size: clamp(88px, 22cqw, 112px); }
