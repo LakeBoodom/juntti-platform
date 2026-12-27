@@ -128,5 +128,4 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 
 ## Odottaa Heikin hyväksyntää
 
-Visasivun osat ja etusivun Kerrostalokyttääjä-kortti (25.12.2026). Päivämäärä vaihdetaan hyväksynnän päivään, kun Heikki on katsonut
-esikatselun.
+Ei mitään. Visasivun osat ja etusivun Kerrostalokyttääjä-kortti hyväksyttiin 27.12.2026.
