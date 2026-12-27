@@ -8,14 +8,12 @@ import "@fontsource/archivo/500.css";
 import "@fontsource/archivo/700.css";
 import "@fontsource/archivo/900.css";
 /* KUVAVISAT 2.0 (17.9.2026): variable-Archivo leveysakselilla (wdth 62–125).
-   Käytössä VAIN kuvavisat.css:n --kv-display-tokenin kautta — muu sivusto jää
-   staattiseen Archivoon, ks. kuvavisat.css:n fonttikommentti. */
+   Käytössä vain siellä, missä tyyli nimeää sen ("Archivo Variable"): muu sivusto jää
+   staattiseen Archivoon. */
 import "@fontsource-variable/archivo/wdth.css";
 import "./tn20.css";
 import "./tietoketju.css";
-import "./kuvavisat.css";
 import "./viikkovisa.css";
-import "./mobiilisankari.css";
 import TopBar from "@/components/tn20/TopBar";
 import SiteFooter from "@/components/tn20/SiteFooter";
 import Seuranta from "@/components/tn20/Seuranta";
