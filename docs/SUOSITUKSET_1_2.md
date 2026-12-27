@@ -1,7 +1,7 @@
 # Suositukset 1.2: mittarit ja jatkokehitys (Heikki 15.–16.12.2026)
 
 Tietovisan uusi tulosnäkymä: pääsuositus alkaa seuraavan visan ensimmäisestä kysymyksestä, alla Lisää aiheesta,
-Toimituksen valinta ja Suosittu nyt. Käyttöliittymä: `apps/tietoniekka/DESIGN_SYSTEM.md` → Tietovisan tulosnäkymä 1.2.
+Toimituksen valinta ja Suosittu nyt. Käyttöliittymä: `apps/tietoniekka/DESIGN_SYSTEM.md` → Tietovisan suositukset.
 
 ## Suosittelu
 

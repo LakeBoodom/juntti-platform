@@ -51,7 +51,7 @@
 .v3-vastaukset li { display: grid; place-items: center; height: 30px; border-radius: 8px; background: var(--kr3-pinta2); color: var(--kr3-himmea); font: 700 15px/1 Barlow, sans-serif; }
 .v3-vastaukset [data-tila="ok"] { background: #16301f; color: #8fe9ae; }
 .v3-vastaukset [data-tila="bad"] { background: #3a1f1c; color: #ffb9ae; }
-/* Painikkeet ovat Tulosnäkymä 1.2:n (.sks-toiminto), jako yhteinen JakoIkkuna. */
+/* Painikkeet ovat yhteiset (.sks-toiminto, suositukset.css), jako yhteinen JakoIkkuna. */
 .v3-toiminnot { margin-top: 14px; }
 .tn20 .kr3 .v3-seuraava { margin: 44px 0 0; padding: 0; }
 .tn20 .kr3 .v3-seuraava .kr3-visa-kortti { margin: 0 20px; }

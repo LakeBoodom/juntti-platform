@@ -80,7 +80,7 @@
 .tn20 .sks-valinta-nuoli { flex: none; font-size: 20px; color: #e8a320; }
 .tn20 .sks-paa--valinta { padding: 0; border: 0; background: none; }
 
-/* Vastausten tarkistuksen virhesuodatin (GameClient tarkastelu, vain pilottien tulosnäkymä 1.2). Painike ≥ 44 px, aria-pressed. */
+/* Vastausten tarkistuksen virhesuodatin (GameClient tarkastelu, Visasivu 3). Painike ≥ 44 px, aria-pressed. */
 .tn20 .tng-suodatin-rivi { display: flex; padding: 0 18px; }
 .tn20 .tng-suodatin {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #3a3120; border-radius: 999px;
