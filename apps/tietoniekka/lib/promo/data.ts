@@ -28,7 +28,7 @@ import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { kumpiKohteet } from "./kumpikuvat";
-import { jarjestaOtsikko, promoTeksti, PROMOTEKSTIT, SEURAKYSYMYS, type PromoTekstiAvain } from "./tekstit";
+import { jarjestaOtsikko, promoTeksti, PROMOTEKSTIT, REITTILAUSEET, SEURAKYSYMYS, type PromoTekstiAvain } from "./tekstit";
 import type { KuvaTiedot, Pelipromo } from "./tyypit";
 
 /** Järjestä-kortin kuva-alueella näkyvät kortit: rivin neljä lyhyintä nimeä, loput numeroituina paikkoina. */
@@ -117,7 +117,7 @@ export type Karttapeli = keyof typeof KETJUT;
 export function karttapeliPromo(slug: Karttapeli): Pelipromo | null {
   const m = ETUSIVUN_PELIMUODOT.find((p) => p.slug === slug);
   const { nimi: tagi, ...teksti } = promoTeksti("ketju");
-  return m ? { avain: slug, ...teksti, nimi: m.nimi, tagi, href: m.href, kuva: { laji: "ketju", ...KETJUT[slug] } } : null;
+  return m ? { avain: slug, ...teksti, lause: REITTILAUSEET[slug], nimi: m.nimi, tagi, href: m.href, kuva: { laji: "ketju", ...KETJUT[slug] } } : null;
 }
 
 /** Rakenna rivi: kaksi vuotta rivillä ja seuraava sijoitettava kortti. */
