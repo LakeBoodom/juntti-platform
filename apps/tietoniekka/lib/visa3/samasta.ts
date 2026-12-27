@@ -7,7 +7,7 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { lajiAvaimella, visanLaji } from "@/lib/seuraavaksi/urheilu";
 import { haeSuosituslista } from "@/lib/suositukset/lista";
-import { pelinKortti } from "@/lib/suositukset/pelit";
+import { pelilaji, pelinKortti } from "@/lib/suositukset/pelit";
 import { getSupabaseListat } from "@/lib/supabase";
 import { visanKoti } from "@/lib/visanKokoelma";
 import type { Samasta3, Samastapeli3, Visakortti3 } from "./tyypit";
@@ -43,14 +43,16 @@ async function lataaHenkilot(): Promise<Map<string, Hlo>> {
   return new Map(((data ?? []) as unknown as Hlo[]).map((h) => [h.trivia_quiz_id, h]));
 }
 
-/** Pelit, jotka ovat nyt pelattavissa. Päivän tehtävä haetaan vain näytettäviin. */
+/** Pelit, jotka ovat nyt pelattavissa, enintään yksi kortti per pelimuoto kuten kokoelmasivuilla. Päivän tehtävä haetaan vain näytettäviin. */
 async function pelikortit(tunnisteet: string[], hlot: Map<string, Hlo>): Promise<Samastapeli3[]> {
   const nimet = new Map([...hlot.values()].map((h) => [henkiloSlug(h.name), h.name]));
-  const kortit: Samastapeli3[] = [];
+  const kortit: Samastapeli3[] = [], lajit = new Set<string>();
   for (const t of tunnisteet) {
     if (kortit.length === PELEJA) break;
+    const laji = pelilaji(t);
+    if (lajit.has(laji)) continue;
     const k = await pelinKortti(t, nimet).catch(() => null);
-    if (k) kortit.push(k);
+    if (k) { kortit.push(k); lajit.add(laji); }
   }
   return kortit;
 }

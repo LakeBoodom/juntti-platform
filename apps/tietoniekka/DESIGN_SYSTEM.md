@@ -391,7 +391,7 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Samasta aiheesta → Ajankohtaista nyt → Tietoniekka suosittelee →
   Selaa aiheittain. Tietokoneella (vaakasuuntainen, ≥ 768 px) Ajankohtaista on oikeassa palstassa. Osioiden asettelu on väliaikainen:
   uusi tulee Claude Designin mallina. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
-  - *Samasta aiheesta*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja kaksi peliä. Ei ehdokkaita = ei osiota.
+  - *Samasta aiheesta*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
     Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Maalaukset ja Rakennukset) väistyy
     listan seuraavan tieltä.
   - *Ajankohtaista nyt* (`lib/visa3/paiva.ts`): päivän visa, päivän synttärit, enintään kaksi tapahtumaa samoista kokoelma-asetuksista kuin
