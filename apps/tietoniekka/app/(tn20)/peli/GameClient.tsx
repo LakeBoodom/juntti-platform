@@ -48,6 +48,7 @@ import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNa
 import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import type { Seuraavat, Suositukset } from "@/lib/seuraavaksi/tyypit";
 import Alku3 from "@/components/tn20/visa3/Alku";
+import type { VisanJako } from "@/components/tn20/tulos/JaaVisa";
 import Tulos3 from "@/components/tn20/visa3/Tulos";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import TulosNakyma12 from "@/components/tn20/tulos/TulosNakyma12";
@@ -1215,6 +1216,14 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   /* ── Tulosnäkymä (Tulosnäkymä ja jakaminen, vaihe B, 22.10.2026): pelikehyksen palkki + TulosNakyma.
         HUD, prosentti ja "n oikein, m väärin" -toistot pois; tulos näkyy kerran. ── */
   const v3 = quiz.visa3 ?? null;
+  const visanJako: VisanJako = {
+    nimi: jakoNimi,
+    kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
+    tuloslause: isKuva ? `Tunnistin ${right}/${total}.` : `Sain ${right}/${total} oikein.`,
+    url: linkReady ? `${origin}${quiz.challengePath}` : null,
+    tulosUrl: jakoUrl,
+    onJaettu: (k) => markShared(k),
+  };
   if (v3 && phase === "start") {
     return (
       <div style={accentVars}>
@@ -1232,7 +1241,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             quiz={quiz} v={v3} right={right} total={total} taso={taso}
             vastaukset={questions.map((_, i) => hist[i])}
             avaaVastaukset={(i, el) => openReview(i, el)}
-            jako={{ teksti: shareText, url: jakoUrl, onJaettu: (k) => markShared(k) }}
+            jako={visanJako}
           />
         </div>
         {tarkastelu}
@@ -1257,14 +1266,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                 haaste={h}
                 vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
                 avaaVastaukset={(i, el) => openReview(i, el)}
-                jako={{
-                  nimi: jakoNimi,
-                  kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
-                  tuloslause: isKuva ? `Tunnistin ${right}/${total}.` : `Sain ${right}/${total} oikein.`,
-                  url: linkReady ? `${origin}${quiz.challengePath}` : null,
-                  tulosUrl: jakoUrl,
-                  onJaettu: (k) => markShared(k),
-                }}
+                jako={visanJako}
                 pelaaUudelleen={vk ? null : restart}
                 /* Toissijainen linkki: henkilön sivu, laji (urheilu), kaupunki tai kokoelma. Kampanjanostot (visapaketit) eivät
                    kuulu uuteen näkymään, koska ne kilpailevat suositusten kanssa (Heikki 16.12.2026). */

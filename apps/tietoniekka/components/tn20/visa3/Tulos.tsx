@@ -4,8 +4,8 @@
 import { useRef, type CSSProperties } from "react";
 import type { GameQuiz } from "@/app/(tn20)/peli/GameClient";
 import TopBar from "@/components/tn20/TopBar";
-import Jakoalue, { type Jakokanava } from "@/components/tn20/jako/Jakoalue";
 import { PaaSuositus, useNakymaId, useSuositukset, useSuositusMittaus } from "@/components/tn20/suositukset/Suositukset";
+import JaaVisa, { type VisanJako } from "@/components/tn20/tulos/JaaVisa";
 import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
@@ -34,7 +34,7 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
   taso: string;
   vastaukset: TulosVastaus[];
   avaaVastaukset: (i: number, el: HTMLElement) => void;
-  jako: { teksti: string; url: string | null; onJaettu: (k: Jakokanava) => void | Promise<unknown> };
+  jako: VisanJako;
 }) {
   const h = quiz.haaste ?? null;
   const nakymaId = useNakymaId();
@@ -63,9 +63,9 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
                   </li>
                 ))}
               </ol>
-              <div className="v3-toiminnot">
-                <button type="button" className="v3-toiminto" onClick={(e) => avaaVastaukset(ensimmainenVaarin, e.currentTarget)}>Katso vastaukset</button>
-                <Jakoalue className="kr3-jako v3-jako" otsikko="Haasta kaveri" waNappi="Jaa WhatsAppissa" teksti={jako.teksti} url={jako.url} natiiviOtsikko={`Tietoniekka · ${quiz.title}`} onJaettu={jako.onJaettu} />
+              <div className="sks-toiminnot v3-toiminnot">
+                <button type="button" className="sks-toiminto" onClick={(e) => avaaVastaukset(ensimmainenVaarin, e.currentTarget)}>Katso vastaukset</button>
+                <JaaVisa jako={jako} />
               </div>
             </section>
           </div>

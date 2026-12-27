@@ -388,8 +388,9 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
   nimi", puhelimessa yksi rivi visan nimen alla. H1 ja title ovat aina visan nimi. Tyhjänä näkymä on sama kuin ilman kenttää.
   Aikainen napautus ennen sivun valmistumista toimii linkkinä (`?aloita=1&k=…`).
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
-- **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, jako → seuraavan visan 1. kysymys → jaettu lohko.
-  Pelaa uudelleen on Katso vastaukset -näkymässä.
+- **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, Jaa visa → seuraavan visan 1. kysymys → jaettu lohko.
+  Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin Tulosnäkymä 1.2:ssa (`JakoIkkuna`), ei
+  `Jakoalue`tta (Heikki 27.12.2026).
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
   Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
   - *Pelaa myös nämä*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.

@@ -1,5 +1,5 @@
 /* VISASIVU 3 (Heikki 25.12.2026, CD-mallit tietoniekka-visasivu-uudistus.html, tietokoneella tietoniekka-visasivu-pitka.html). Kysymyskehys,
-   visakortit, osio-otsikot ja jakoalue tulevat kokoelmarungosta (runko3.css). Puhelimen näkymä (alle 768 px) on Heikin
+   visakortit ja osio-otsikot tulevat kokoelmarungosta (runko3.css). Puhelimen näkymä (alle 768 px) on Heikin
    hyväksymä sellaisenaan (27.12.2026). Vähintään 768 px: alku kahtena palstana, muut osiot koko leveydellä allekkain, ei sivupalstaa.
    KORTTISÄÄNTÖ: Archivo on staattinen (500/700/900), joten mallin 800 → 700. Otsikon koko rajataan pisimmän sanan mukaan (--lw). */
 .tn20 .kr3.v3 { --kr3-k: var(--kr3-kulta); --v3-leveys: calc(100vw - 40px); display: block; padding-bottom: 56px; }
@@ -51,11 +51,8 @@
 .v3-vastaukset li { display: grid; place-items: center; height: 30px; border-radius: 8px; background: var(--kr3-pinta2); color: var(--kr3-himmea); font: 700 15px/1 Barlow, sans-serif; }
 .v3-vastaukset [data-tila="ok"] { background: #16301f; color: #8fe9ae; }
 .v3-vastaukset [data-tila="bad"] { background: #3a1f1c; color: #ffb9ae; }
-.v3-toiminnot { display: grid; gap: 8px; margin-top: 14px; }
-.tn20 .kr3 .v3-toiminto {
-  min-height: 44px; padding: 0 18px; border: 1px solid var(--kr3-raja); border-radius: 12px; background: none; font: 700 15px/1 var(--kr3-cond); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
-}
-.tn20 .kr3 .kr3-jako.v3-jako { margin-top: 0; }
+/* Painikkeet ovat Tulosnäkymä 1.2:n (.sks-toiminto), jako yhteinen JakoIkkuna. */
+.v3-toiminnot { margin-top: 14px; }
 .tn20 .kr3 .v3-seuraava { margin: 44px 0 0; padding: 0; }
 .tn20 .kr3 .v3-seuraava .kr3-visa-kortti { margin: 0 20px; }
 
@@ -96,7 +93,6 @@
   .tn20 .kr3.v3 > .v3-tanaan { width: calc(100% - 40px); max-width: 640px; }
   .v3-paa[data-muoto="kaista"] .v3-kuva { height: 160px; margin: 0 20px; border-radius: 0 0 16px 16px; }
   .tn20 .kr3 .v3-h1, .tn20 .kr3 [data-muoto="henkilo"] .v3-h1 { --v3-koko: 30px; --v3-leveys: min(100vw - 126px, 500px); }
-  .v3-toiminnot { grid-template-columns: auto minmax(0, 1fr); }
 }
 
 /* ── Tietokone ja tabletti ── */
