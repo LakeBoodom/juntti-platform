@@ -5,7 +5,7 @@
 import type { CSSProperties } from "react";
 import type { GameQuiz } from "@/app/(tn20)/peli/GameClient";
 import TopBar from "@/components/tn20/TopBar";
-import { katko } from "@/lib/kokoelmat/data";
+import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import { pieniKuva } from "@/lib/pieniKuva";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
@@ -55,7 +55,7 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
               {q.id && <input type="hidden" name="k" value={q.id} />}
               {quiz.haaste && <input type="hidden" name="tulos" value={`${quiz.haaste.oikein}-${quiz.haaste.kysymyksia}`} />}
               <div className="kr3-askeleet" aria-hidden="true">{quiz.questions.map((x, i) => <i key={x.id ?? i} data-on={i === 0 || undefined} />)}</div>
-              <h2 id="v3-q" className="kr3-kysymys">{katko(q.question)}</h2>
+              <h2 id="v3-q" className="kr3-kysymys">{katkoKysymys(q.question)}</h2>
               <div className="kr3-vaihtoehdot" role="group" aria-label="Vastausvaihtoehdot">
                 {q.options.map((o, i) => (
                   <button key={o} type="submit" name="valinta" value={i + 1} className="kr3-vaihtoehto" onClick={(e) => { e.preventDefault(); vastaa(i); }}>

@@ -67,18 +67,35 @@ type Rivi = {
     tavutuskohdat eivät riipu kirjainkoosta. versaali-parametri jää kutsujien yhteensopivuuden vuoksi. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 /*  2.11.2026: sitova v\u00E4li ajatusviivan eteen, jottei viiva j\u00E4\u00E4 rivin alkuun ("Veljekset / \u2013 lentopallomiehet"). */
-export const katko = (t: string, versaali = false) =>
+export const katko = (t: string, versaali = false, raja = 14) =>
   t
     .replace(/ ([\u2013\u2014]) /g, "\u00A0$1 ")
     .replace(/(?<=\p{L})-(?=\p{L})/gu, "-\u200B")
-    .replace(new RegExp(`\\p{L}{${TAVUTUSRAJA + 1},}`, "gu"), (w) => tavuta(w));
+    .replace(new RegExp(`\\p{L}{${raja + 1},}`, "gu"), (w) => tavuta(w));
+
+/** Kysymysteksti: sana tavutetaan vasta, kun se ei mahdu riville 320 px:n puhelimessa (Heikki 27.12.2026). */
+export const katkoKysymys = (t: string) => katko(t, false, 21);
 
 /** Sanat, joita pidemmät tavutetaan; KORTTISÄÄNTÖ-koko lasketaan enintään tämän mittaisesta sanasta. */
 export const TAVUTUSRAJA = 14;
+/** Yleiset yhdyssanan alkuosat, pisin ensin. Johtimet (jalkapalloilija, suomalaisuus) eivät ole osan raja. */
+const ALKUOSAT = new RegExp(`^(?:${[
+  "ampumahiihto", "dinosaurus", "eduskunta", "elokuva", "erityis", "eteläkorealais", "euroviisu", "hampurilais", "hiekkamoottori", "hiihto", "hyväntekeväisyys",
+  "irlantilais", "itsenäisyys", "jalkapallo", "joukkue", "joulu", "jälleenrakennus", "jääkiekko", "kansanedustaja", "kansallis", "kesä", "kiinteistö", "kilpa",
+  "koripallo", "kosmetiikka", "kulttuuri", "kuukausi", "käsipallo", "lentopallo", "maailman", "maaottelu", "matkapuhelin", "moottoriurheilu", "musiikki", "olympia",
+  "presidentin", "presidentti", "pudotuspeli", "pääministeri", "rangaistuspotku", "ravintola", "satelliitti", "sateenkaari", "sotakorvaus", "suomalais",
+  "supersankari", "talvi", "teatteri", "toimitusjohtaja", "tulivuoren", "ulkomaalais", "uudenvuoden", "urheilu", "valtiovarain", "voitto", "vuotis", "yhdysvaltalais", "yliopisto",
+].sort((x, y) => y.length - x.length).join("|")})(?!uu|il|in|([^aeiouyäöå])\\1)(?=\\p{L}{4})`, "iu");
 const VOKAALI = /[aeiouyäöå]/i;
 /** Suomen tavusääntö (yksinkertaistettu): tavuraja konsonantin eteen, kun konsonanttia seuraa vokaali
  *  ("ul-ko-maa-lais-vah-vis-tuk-set"). Vähintään 3 kirjainta tavuviivan kummallekin puolelle. */
 export function tavuta(sana: string): string {
+  /* Yhdyssana katkeaa ensin osien rajasta: "Talvi-klassikossa", ei "Talviklas-sikossa" (Heikki 27.12.2026). */
+  const osa = ALKUOSAT.exec(sana)?.[0];
+  if (osa) {
+    const loppu = sana.slice(osa.length);
+    return `${osa}\u00AD${loppu.length > TAVUTUSRAJA ? tavuta(loppu) : loppu}`;
+  }
   const k = [...sana];
   let out = "";
   k.forEach((c, i) => {

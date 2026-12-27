@@ -403,8 +403,11 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
     kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
     nostoa; peli jää pois, jos se on jo Pelaa myös nämä -osiossa. Ei väitä liittyvänsä visaan.
+  - Tuloksessa sama järjestys kuin ennen peliä, myös puhelimessa: Ajankohtaista nyt tulee Pelaa myös nämä -osion jälkeen (Heikki 27.12.2026).
   - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`), kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
     välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
+- **Tavutus** (`lib/kokoelmat/data.ts`, Heikki 27.12.2026): kysymysteksti `katkoKysymys` tavutetaan vasta yli 21 kirjaimen sanoista, muut tekstit
+  `katko` yli 14 kirjaimen sanoista. Yhdyssana katkeaa ensin osien rajasta (Talvi-klassikossa). Uusi alkuosa lisätään `ALKUOSAT`-listaan.
 - **Asettelu ≥ 768 px (Heikki 27.12.2026):** ei sivupalstaa millään leveydellä. Alku on kaksi yhtä korkeaa palstaa koko leveydellä: kuva, aihe
   ja nimi samalla pinnalla vasemmalla, 1. kysymys oikealla (tuloksessa tulos ja seuraava visa). Muut osiot koko sisältöleveydellä (1184 px)
   allekkain, väli 112 px. Visat 3 + 3, 5 tai 4 rinnakkain, yksi tai kaksi vaakakortteina: rivi on aina täysi. Aiheen pelit vierekkäin.

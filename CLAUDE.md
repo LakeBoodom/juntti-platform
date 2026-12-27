@@ -313,7 +313,9 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    Heikille lauseella kustakin.
    - CD:n oma jakolaatikko → hillitty "Jaa peli" -painike ja jaettu `JakoIkkuna`
      (`components/tn20/jako/JakoIkkuna.tsx`, Heikki 17.12.2026). Tulos vain, kun pelaaja valitsee
-     "Lisää oma tulokseni". Vanhat `Jakoalue`-pelit siirtyvät, kun niitä muutetaan.
+     "Lisää oma tulokseni". Visoissa sama ikkuna avautuu "Jaa visa" -painikkeesta (`tulos/JaaVisa.tsx`).
+     **`Jakoalue` on vanha jako:** sitä ei tuoda uusiin eikä muutettaviin näkymiin (Heikki 27.12.2026), ja
+     `scripts/jako-tarkistus.cjs` hylkää uudet käyttöpaikat. Vanhat pelit siirtyvät omana eränään.
    - Aputekstit, vinkit, "Tiesitkö?"-faktat ja alaotsikot pois.
    - Fonttikoot kalibroidaan mittaamalla (KORTTISÄÄNTÖ). Lime vain ensisijaiseen CTA:han.
    - "Harjoittele" → "Arvo uusi …". Karttasiluetti aina pohjoinen ylöspäin, ei kiertoa.

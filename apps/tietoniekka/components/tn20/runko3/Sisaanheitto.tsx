@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { kaksiSaraketta } from "@/components/tn20/luonto2/KorttiVisa";
 import JaaVisa from "@/components/tn20/tulos/JaaVisa";
 import { kirjaa, lueMuisti, naytaNappi, pisteetVastauksesta, tallennaMuisti } from "@/components/tn20/luonto2/yhteiset";
-import { katko } from "@/lib/kokoelmat/data";
+import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import type { JatkoVisa, SisaanheittoVisa } from "@/lib/kokoelmat/runko3/data";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
@@ -157,7 +157,7 @@ export default function Sisaanheitto({ kokoelma, visa, jatkot, lahteet }: {
           {soitin && <Soitin key={kysymys.id} src={aani.src} kesto={aani.kesto} onVirhe={() => setAanettomat((x) => [...x, kysymys.id])} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {kuva && <img key={kysymys.id} className="kr3-kysymyskuva" src={kuva} alt="" data-leve={vara ? "" : undefined} style={{ objectPosition: kysymys.kuvaPos }} />}
-          <h2 className="kr3-kysymys" tabIndex={-1}>{katko(vara?.teksti ?? kysymys.teksti)}</h2>
+          <h2 className="kr3-kysymys" tabIndex={-1}>{katkoKysymys(vara?.teksti ?? kysymys.teksti)}</h2>
           <div className="kr3-vaihtoehdot" data-kaksi={kaksiSaraketta(kysymys.vaihtoehdot) || undefined} role="group" aria-label="Vastausvaihtoehdot">
             {kysymys.vaihtoehdot.map((x) => {
               const tila = valinta === null ? undefined : x === kysymys.oikea ? "oikea" : x === valinta ? "vaara" : "muu";

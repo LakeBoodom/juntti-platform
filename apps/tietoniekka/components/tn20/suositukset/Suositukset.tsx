@@ -22,7 +22,7 @@ import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
 import { kirjaa12, luoSiirto, polkuHrefista, uusiTunnus, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { kirjaaJatko, lueOhitukset, ohituskokeiluPaalla, onSiirretty } from "@/lib/seuraavaksi/ohitus";
 import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
-import { katko } from "@/lib/kokoelmat/data";
+import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import { pieniKuva } from "@/lib/pieniKuva";
 import "./suositukset.css";
 
@@ -271,7 +271,7 @@ export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.M
             <span>1/{e.pituus}</span>
           </div>
         ) : null}
-        <h3 id="sks-paa-h" className="kr3-kysymys">{katko(k.teksti)}</h3>
+        <h3 id="sks-paa-h" className="kr3-kysymys">{katkoKysymys(k.teksti)}</h3>
         <div className="kr3-vaihtoehdot" role="group" aria-labelledby="sks-paa-h">
           {k.vaihtoehdot.map((t, i) => (
             <button key={i} type="button" className="kr3-vaihtoehto" onClick={() => vastaa(i)} disabled={valittu != null} data-odottaa={valittu === i || undefined}>
