@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pelipromojen pienet kuvat (brief 27.12.2026): Kumpi?-luontokysymysten lajit ja Kuvavisa-korttien kolme kuvaa.
+"""Pelipromojen pienet kuvat (brief 27.12.2026): Kumpi?-luontokysymysten lajit ja Kuvavisa-korttien kolme kuvaa (lajit, maalaukset ja rakennukset).
 
 Kuvat ovat kuvavisojen (omat tiedostot ja oma Supabase-varasto) ja Luonto-sivun omia kuvia (lähteet /kuvien-lahteet), tästä vain 240 px:n kopiot kansioon
 public/20/promo/lajit/ ja lista lib/promo/lajikuvat.json (lajin nimi -> tiedosto). Laji, jolla ei ole omaa kuvaa, jää
@@ -19,10 +19,13 @@ from PIL import Image
 JUURI = Path(__file__).resolve().parent.parent
 PUBLIC = JUURI / "public"
 ULOS = PUBLIC / "20" / "promo" / "lajit"
+KOHDEULOS = PUBLIC / "20" / "promo" / "kuvavisat"
 LISTA = JUURI / "lib" / "promo" / "lajikuvat.json"
 LEVEYS = 240  # suurin näyttökoko 140 px (leveä promo)
 # Kuvavisa-korttien lajit (lib/promo/data.ts KUVAVISAT), jos ne eivät ole Kumpi?-pelin lajeja.
 LISAKSI = {"Mustikka", "Kielo", "Mänty"}
+# Maalaukset- ja Rakennukset-korttien kohteet (kuvavisan oikea vastaus) kansioon public/20/promo/kuvavisat/.
+KOHTEET = {"maalaukset": ["Mona Lisa", "Haavoittunut enkeli", "Huuto"], "rakennukset": ["Eiffel-torni", "Colosseum", "Big Ben"]}
 # Kuvavisat-kortin vaakuna on sama kuva kuin kuvavisojen kokoelmassa, pienempänä.
 VAAKUNA = ("20/kuvavisat/k/vaakunat.webp", "20/promo/vaakuna.webp")
 # Lajit, joiden kuva on Luonto-sivulla eikä kuvavisoissa.
@@ -61,6 +64,7 @@ def main() -> None:
     lajit = {r["name"] for r in hae("fact_entities?kind=eq.species&select=name&limit=1000")}
     kuvat = {r["correct_option"]: r["image_url"] for r in hae("kuvavisas?active=eq.true&type=in.(linnut,elaimet,kasvit)&select=correct_option,image_url&order=id&limit=1000")}
     ULOS.mkdir(parents=True, exist_ok=True)
+    KOHDEULOS.mkdir(parents=True, exist_ok=True)
     pienenna(Image.open(PUBLIC / VAAKUNA[0]).convert("RGB")).save(PUBLIC / VAAKUNA[1], "WEBP", quality=70, method=6)
     lista: dict[str, str] = {}
     for nimi in sorted(lajit | LISAKSI):
@@ -70,6 +74,10 @@ def main() -> None:
             continue
         pienenna(im).save(ULOS / f"{slug(nimi)}.webp", "WEBP", quality=62, method=6)
         lista[nimi] = f"/20/promo/lajit/{slug(nimi)}.webp"
+    for tyyppi, nimet in KOHTEET.items():
+        rivit = {r["correct_option"]: r["image_url"] for r in hae(f"kuvavisas?active=eq.true&type=eq.{tyyppi}&select=correct_option,image_url&order=sort_order.desc&limit=1000")}
+        for nimi in nimet:
+            pienenna(lataa(rivit[nimi])).save(KOHDEULOS / f"{slug(nimi)}.webp", "WEBP", quality=70, method=6)
     LISTA.write_text(json.dumps(lista, ensure_ascii=False, indent=0) + "\n")
     print(f"{len(lista)} kuvaa, {sum(f.stat().st_size for f in ULOS.iterdir()) // 1024} kt. Ilman kuvaa: {', '.join(sorted(lajit - lista.keys()))}")
 

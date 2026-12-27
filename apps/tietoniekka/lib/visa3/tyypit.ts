@@ -51,6 +51,8 @@ export type Visa3 = {
   vari: string;
   /** Otsikon yläpuolinen aihe ("Jääkiekko"). */
   aihe: string;
+  /** Haaste visan nimen rinnalla ("Testaa IFK-tietosi", quizzes.haaste). Eri asia kuin kaverin tulos (GameQuiz.haaste). */
+  haaste: string | null;
   /** Vaakakuva kaistana, henkilö pienenä 3:4-kuvana; null = aiheen värinen otsikkopaneeli. */
   kuva: { muoto: "kaista" | "henkilo"; src: string; srcSet: string | null; pos: string } | null;
   samasta: Samasta3 | null;

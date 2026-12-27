@@ -39,7 +39,7 @@ const TEEMA = "maantieto";
 /** Kumpi?-vaihtoehdon neljä muotoa: henkilö, pelipaita, tunnus ja tekstilaatta. */
 const KUMPI_TEEMAT = ["politiikka", "liiga", "maailma", "elokuvat"];
 const KARTTAPELIT: Karttapeli[] = ["rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju"];
-const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit"];
+const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset"];
 
 type Koko = keyof typeof kirjasto.koot;
 

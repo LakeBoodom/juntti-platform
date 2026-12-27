@@ -13,7 +13,7 @@ import type { Pelipromo } from "@/lib/promo/tyypit";
 const LAUSE_MAX = 60, NIMI_MAX = 24;
 
 export const paivanKumpi = (slug: string, iso = helsinginPaiva().iso): Promise<Pelipromo | null> =>
-  kerranPaivassa(["visa3-kumpi-v2", slug, iso], async () => {
+  kerranPaivassa(["visa3-kumpi-v3", slug, iso], async () => {
     const t = mikaTahansaTeema(slug);
     const n = t && (await nostoKysymys(t, iso, (q) => q.lause.length <= LAUSE_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= NIMI_MAX)));
     if (!n) return null;

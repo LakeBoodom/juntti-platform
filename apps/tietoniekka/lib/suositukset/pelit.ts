@@ -22,8 +22,8 @@ import { jouluKortit } from "@/lib/visa2/data";
 import { paivanKumpi, paivanPakka } from "@/lib/visa3/pelit";
 import type { Peli3, Samastapeli3 } from "@/lib/visa3/tyypit";
 
-/** Kuvavisat, joilla on pelipromo (lib/promo/tekstit.ts). Muut (maalaukset, rakennukset, liput, vaakunat) väistyvät listan seuraavan pelin tieltä. */
-const KUVAVISAT = new Set(["linnut", "elaimet", "kasvit"]);
+/** Kuvavisat, joilla on pelipromo (lib/promo/tekstit.ts). Muut (liput, vaakunat, henkilöt) väistyvät listan seuraavan pelin tieltä. */
+const KUVAVISAT = new Set(["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset"]);
 /** Karttapelin tunniste → pelimuotorekisterin slug. */
 const kartta = (slug: string) => PELIMUODOT.find((p) => p.slug === slug && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
 const jaa = (tunniste: string) => { const i = tunniste.indexOf(":"); return [tunniste.slice(0, i), tunniste.slice(i + 1)] as const; };

@@ -49,7 +49,7 @@ export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Pr
     const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;
     if (!teema || !q) return null;
     const pareja = KIERROS_KAAVA.length;
-    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q), nro: `1/${pareja}` } };
+    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q, teema.pooli.tapa === "seura" ? teema.pooli.seura : undefined), nro: `1/${pareja}` } };
   }
   if (tyyppi === "jarjesta") {
     const pakka = haePakka(aihe);
@@ -106,11 +106,14 @@ export const megavisaPromo = (m: Megavisa): Pelipromo => ({
 export const visapakettiPromo = (nimi: string, href: string): Pelipromo => ({ avain: "visapaketti", ...promoTeksti("visapaketti"), nimi, href, kuva: { laji: "visapaketti", nimi } });
 
 const LAJI = (nimi: string) => `/20/promo/lajit/${nimi}.webp`;
+const KOHDE = (nimi: string) => `/20/promo/kuvavisat/${nimi}.webp`;
 const KUVAVISAT = {
   kuvavisat: { tagi: undefined, href: "/kokoelma/kuvavisat", kuvat: ["/20/kuvavisat/k/liput.webp", "/20/promo/vaakuna.webp", LAJI("punatulkku")] },
   "kuvavisa-linnut": { tagi: "Linnut", href: "/kuvavisa/linnut", kuvat: [LAJI("laulujoutsen"), LAJI("huuhkaja"), LAJI("talitiainen")] },
   "kuvavisa-elaimet": { tagi: "Eläimet", href: "/kuvavisa/elaimet?alue=suomi", kuvat: [LAJI("ilves"), LAJI("hirvi"), LAJI("orava")] },
   "kuvavisa-kasvit": { tagi: "Kasvit ja puut", href: "/kuvavisa/kasvit", kuvat: [LAJI("mustikka"), LAJI("kielo"), LAJI("manty")] },
+  "kuvavisa-maalaukset": { tagi: "Maalaukset", href: "/kuvavisa/maalaukset", kuvat: [KOHDE("mona-lisa"), KOHDE("haavoittunut-enkeli"), KOHDE("huuto")] },
+  "kuvavisa-rakennukset": { tagi: "Rakennukset", href: "/kuvavisa/rakennukset", kuvat: [KOHDE("eiffel-torni"), KOHDE("colosseum"), KOHDE("big-ben")] },
 } satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; kuvat: string[] }>>;
 export type KuvavisaAvain = keyof typeof KUVAVISAT;
 export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {

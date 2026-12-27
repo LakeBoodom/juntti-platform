@@ -1,5 +1,5 @@
 "use client";
-// VISASIVU 3: näkymä ennen peliä (Heikki 25.12.2026). Kuva, aihe ja otsikko tiiviisti, sitten visan ensimmäinen kysymys
+// VISASIVU 3: näkymä ennen peliä (Heikki 25.12.2026). Kuva, aihe, otsikko ja haaste tiiviisti, sitten visan ensimmäinen kysymys
 // heti vastattavana samassa lime-kehyksessä kuin kokoelmasivun avausvisa. Vastaus aloittaa pelin. Kysymys on lomake: ennen
 // kuin sivun JavaScript on latautunut, napautus avaa saman visan vastaus mukana (?aloita=1&k=…&valinta=…).
 import type { CSSProperties } from "react";
@@ -20,9 +20,10 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
   const q = quiz.questions[0];
   const muoto = v.kuva ? v.kuva.muoto : "ei";
   const otsikko = (
-    <div className="v3-nimi">
+    <div className="v3-nimi" data-haaste={v.haaste ? "" : undefined}>
       <p className="v3-aihenimi">{v.aihe}</p>
       <h1 className="v3-h1" style={lw(quiz.title)}>{katko(quiz.title)}</h1>
+      {v.haaste && <p className="v3-haaste" style={{ ...lw(v.haaste), "--mm": v.haaste.length } as CSSProperties}>{katko(v.haaste)}</p>}
     </div>
   );
   const samastaPelit = (v.samasta?.pelit ?? []).map((p) => p.laji);

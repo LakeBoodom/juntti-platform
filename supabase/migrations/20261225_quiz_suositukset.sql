@@ -88,7 +88,7 @@ with x (peli, aiheet) as (values
   ('kuvavisa:linnut', 'osio 2.5 elaimet'),
   ('kuvavisa:kasvit', 'osio 5 kasvit-sienet'),
   ('kuvavisa:maalaukset', 'osio 4 taide-design; laji 5 kuvataide'),
-  ('kuvavisa:rakennukset', 'osio 3 taide-design'),
+  ('kuvavisa:rakennukset', 'osio 3 taide-design; laji 5 arkkitehtuuri'),
   ('kumpi:seura-assat', 'laji 1.5 jaakiekko; paikkakunta 3 pori'),
   ('kumpi:seura-hifk', 'laji 1.5 jaakiekko; paikkakunta 3 helsinki'),
   ('kumpi:seura-hpk', 'laji 1.5 jaakiekko; paikkakunta 3 hameenlinna'),
@@ -254,7 +254,8 @@ begin
     select quiz_id::text lahto, ehdotettu_tyyppi kt, ehdotettu_id kid, created_at from public.quiz_suositus_poikkeukset where toiminto = 'kiinnita'
   ), summa as (
     select l.kid lahto, k.kt, k.kid, sum(least(l.p, k.p) * y.ln) pisteet,
-      bool_and(l.t = 'kokoelma') vain_kokoelma,
+      bool_and(l.t = 'kokoelma') vain_kokoelma, bool_and(l.t in ('kokoelma', 'paikkakunta')) vain_paikka,
+      bool_or(l.t in ('henkilo', 'seura')) tuttu, array_agg(l.a) filter (where l.t = 'paikkakunta') paikat,
       bool_or(l.t in ('paikkakunta', 'henkilo', 'seura', 'osio')) kulma,
       bool_or(l.t in ('laji', 'paikkakunta', 'henkilo', 'seura', 'osio')) pelille
     from pg_temp.s_aihe l join pg_temp.s_aihe k on k.t = l.t and k.a = l.a and not (k.kt = 'visa' and k.kid = l.kid)
@@ -263,7 +264,7 @@ begin
   ), kaikki as (
     /* Kiinnitetyt mukaan, vaikka yhteistä aihetta ei olisi. */
     select coalesce(s.lahto, p.lahto) lahto, coalesce(s.kt, p.kt) kt, coalesce(s.kid, p.kid) kid, coalesce(s.pisteet, 0) pisteet,
-      coalesce(s.vain_kokoelma, false) vain_kokoelma, coalesce(s.kulma, true) kulma, coalesce(s.pelille, true) pelille,
+      coalesce(s.vain_kokoelma, false) vain_kokoelma, coalesce(s.vain_paikka, false) vain_paikka, coalesce(s.tuttu, false) tuttu, s.paikat, coalesce(s.kulma, true) kulma, coalesce(s.pelille, true) pelille,
       p.lahto is not null kiinni, p.created_at
     from summa s full join kiinni p on p.lahto = s.lahto and p.kt = s.kt and p.kid = s.kid
   ), lajilista as (select kt, kid, array_agg(a) lajit from pg_temp.s_aihe where t = 'laji' group by 1, 2),
@@ -278,8 +279,17 @@ begin
     from pg_temp.s_aihe a join public.fact_entities e on e.id::text = a.a where a.t = 'seura' group by 1, 2
   ), seuravisa as (
     /* Myös seurat, joita ei ole tietomallissa (Mestis, TUTO; pallopeleissä seuran tunnistaa kotipaikasta). */
-    select q.id::text kid from public.quizzes q where q.collection = 'urheilu' and (q.section_tags && array['liigaseurat', 'mestis', 'valioliigan-seurat', 'suurseurat']
+    select q.id::text kid from public.quizzes q where q.collection = 'urheilu' and (q.section_tags && array['liigaseurat', 'mestis', 'valioliigan-seurat', 'suurseurat', 'derbyt']
       or q.section_tags && array['koripallo', 'lentopallo', 'salibandy', 'jaapallo'] and q.paikkakunnat is not null)
+  ), urheilu as (
+    select q.id::text kid from public.quizzes q where q.collection = 'urheilu'
+    union select kid from pg_temp.s_aihe where kt = 'visa' and t = 'henkiloryhma' and a = 'urheilijat'
+  ), usea_seura as (
+    /* Paikkakunnat, joilla on samassa lajissa useampi seuravisa (Tampere, Helsinki, Turku). */
+    select laji, array_agg(paikka) paikat from (
+      select lj.a laji, pk.a paikka from seuravisa sv join public.quizzes q on q.id::text = sv.kid and not 'derbyt' = any (q.section_tags)
+      join pg_temp.s_aihe lj on lj.kt = 'visa' and lj.kid = sv.kid and lj.t = 'laji' join pg_temp.s_aihe pk on pk.kt = 'visa' and pk.kid = sv.kid and pk.t = 'paikkakunta'
+      group by 1, 2 having count(*) > 1) x group by 1
   ),
   pisteytetty as (
     select s.lahto, s.kt, s.kid, s.vain_kokoelma, s.kulma, s.kiinni, s.created_at, kl.lajit[1] laji, ala.ala,
@@ -298,11 +308,18 @@ begin
     left join seurat sl on sl.kt = 'visa' and sl.kid = s.lahto
     left join seurat sk on sk.kt = s.kt and sk.kid = s.kid
     left join seuravisa sv on s.kt = 'visa' and sv.kid = s.kid
+    left join urheilu ur on ur.kid = s.lahto
+    left join usea_seura us on us.laji = kl.lajit[1]
     left join esto on esto.lahto = s.lahto and esto.kt = s.kt and esto.kid = s.kid
     where s.kiinni or esto.lahto is null
       and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega')
       and (sl.omat is null or coalesce(sk.kaikki && sl.omat, false)
         or not (sv.kid is not null or sk.omat is not null and (s.kt = 'visa' or s.kid like 'kumpi:seura-%') or s.kt = 'visa' and coalesce(sk.sarjat && sl.omat_sarjat, false)))
+      /* Urheilija, jonka seuraa ei tiedetä, ei nouse seuravisaan pelkän lajin ja paikkakunnan takia, jos paikkakunnalla on useampi
+         seura: hän voi olla kilpailijan pelaaja (Jyrki Lumme ja Tappara, Heikki 27.12.2026). */
+      and not (sl.omat is not null and s.kt = 'visa' and q.collection = 'tunnetut-henkilot' and sk.kaikki is null and not s.tuttu and coalesce(s.paikat && us.paikat, false))
+      /* Seuravisa ei nouse muun kuin urheiluvisan ehdotukseksi pelkän paikkakunnan perusteella (Heikki 27.12.2026). */
+      and not (sv.kid is not null and ur.kid is null and s.vain_paikka)
       /* Seuran oma Kumpi? vaatii saman seuran tai jääkiekon, yhteinen paikkakunta ei riitä (Heikki 27.12.2026). */
       and (s.kid not like 'kumpi:seura-%' or coalesce(sk.kaikki && sl.kaikki, false) or coalesce('jaakiekko' = any (ll.lajit), false))
   ), jarjestys as (

@@ -60,7 +60,7 @@ async function pelikortit(tunnisteet: string[], hlot: Map<string, Hlo>): Promise
 
 /** Sisaraiheen osion otsikko kokoelmittain (brief 25.12.2026, kohta 3.3). Kokoelma ilman otsikkoa: ei osiota. */
 const SISAROTSIKOT: Record<string, string> = {
-  urheilu: "Muuta urheilua", kaupungit: "Muita kaupunkeja", musiikki: "Muuta musiikkia", historia: "Muuta historiaa", luonto: "Muuta luonnosta",
+  urheilu: "Muuta urheilua", kaupungit: "Muita kaupunkeja ja kohteita", musiikki: "Muuta musiikkia", historia: "Muuta historiaa", luonto: "Muuta luonnosta",
   tv: "Muuta televisiosta", elokuvat: "Muita elokuvia", matkakohteet: "Muuta maantietoa", kulttuuri: "Muuta kulttuuria", vaalit: "Muuta politiikkaa",
   tiede: "Muuta tiedettä ja teknologiaa", juhlat: "Muita juhlia", nostalgia: "Muuta nostalgiaa", "tunnetut-henkilot": "Muita tähtiä ja legendoja", yleistieto: "Muuta yleistietoa",
 };

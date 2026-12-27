@@ -274,6 +274,8 @@ type QuizRow = {
   fanitasot?: unknown;
   /* Jakokortin ja jakotekstin nimi (vaihe C, 22.10.2026); tyhjä → lyhennetty title */
   korttinimi?: string | null;
+  /** Visasivun haaste ennen peliä (Heikki 27.12.2026), enintään 40 merkkiä. */
+  haaste?: string | null;
 };
 
 export default async function Peli20({
@@ -721,7 +723,7 @@ export default async function Peli20({
     return <LastenPeli visa={lasten} muut={muut} uusi={uusi} haasteet={haasteet} kaikki={lapsetNakyvissa() ? LAPSET_SIVU : null} alkuValinta={lasten.ika === "8-12" ? valinta : null} paketti={paketti} haaste={lastenHaaste} takaisin={lapsetNakyvissa() ? LAPSET_SIVU : lasten.kokoelma ? `/kokoelma/${lasten.kokoelma}` : "/"} />;
   }
 
-  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, paikkakunnat, updated_at";
+  const VISAN_KENTAT = "id, slug, title, display_title, teaser, description, category, collection, genre, subcollection, section_tags, kausi, learn, hero_image, hero_focal_x, hero_focal_y, hero_side, hero_alt, fanitasot, korttinimi, haaste, paikkakunnat, updated_at";
   let q = sb
     .from("quizzes")
     .select(VISAN_KENTAT)
@@ -1012,6 +1014,7 @@ export default async function Peli20({
     game.visa3 = {
       vari: resolved.key === "jalkapallo" && accent === resolved.accent ? "#35D6A0" : accent,
       aihe: collection === "urheilu" ? lajiAvaimella(visanLaji(quiz).avain).hub.teksti : resolved.label,
+      haaste: quiz.haaste?.trim() || null,
       kuva: kuva ? { muoto: isPerson ? "henkilo" : "kaista", src: kuva, srcSet: kuvanSrcSet(kuva) ?? (kevyt !== kuva ? `${kevyt} 640w, ${kuva} 1280w` : null), pos: `${Math.round(heroFocalX * 100)}% ${Math.round(kuvaY * 100)}%` } : null,
       samasta,
       sisar,

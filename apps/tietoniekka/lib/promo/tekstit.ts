@@ -30,6 +30,8 @@ export const PROMOTEKSTIT = {
   "kuvavisa-linnut": { nimi: "Kuvavisa", lause: "Tunnista Suomen lintu pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista linnut" },
   "kuvavisa-elaimet": { nimi: "Kuvavisa", lause: "Tunnista Suomen eläin pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista eläimet" },
   "kuvavisa-kasvit": { nimi: "Kuvavisa", lause: "Tunnista kasvi tai puu pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista kasvit" },
+  "kuvavisa-maalaukset": { nimi: "Kuvavisa", lause: "Tunnista maalaus pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista maalaukset" },
+  "kuvavisa-rakennukset": { nimi: "Kuvavisa", lause: "Tunnista rakennus pelkästä kuvasta.", tieto: (n) => `${n} kuvaa`, kehote: "Tunnista rakennukset" },
   /* Teemavisoissa kysytään henkilöiden urasta, ei nimeä, joten mallin "Muistatko myös nimen?" ei pidä paikkaansa. */
   leijonalegendat: { nimi: "Leijonalegendat", lause: "Kasvot ovat tutut kaukalosta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "suomipopin-tahdet": { nimi: "Suomipopin tähdet", lause: "Kasvot ovat tutut lavoilta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },

@@ -24,6 +24,11 @@
 }
 .tn20 .kr3 [data-muoto="henkilo"] .v3-h1 { --v3-koko: 22px; --v3-leveys: calc(100vw - 126px); }
 .tn20 .kr3 [data-muoto="ei"] .v3-h1 { --v3-leveys: calc(100vw - 72px); }
+/* Haaste (quizzes.haaste, enintään 40 merkkiä): puhelimessa yksi rivi visan nimen alla, ≥ 768 px pääteksti (alempana).
+   Barlow 600 on enintään 0,5 em/merkki, joten koko rajataan merkkimäärän (--mm) mukaan. */
+.tn20 .kr3 .v3-haaste { margin-top: 4px; font: 600 clamp(13px, calc(var(--v3-leveys) / (.5 * var(--mm))), 16px)/1.25 Barlow, sans-serif; color: var(--kr3-teksti); }
+.tn20 .kr3 [data-muoto="henkilo"] .v3-haaste { --v3-leveys: calc(100vw - 126px); }
+.tn20 .kr3 [data-muoto="ei"] .v3-haaste { --v3-leveys: calc(100vw - 72px); }
 .tn20 .kr3 .v3-kaveri { margin: 12px 20px 0; font: 600 16px/1.25 Barlow, sans-serif; color: var(--kr3-kulta); }
 .tn20 .kr3 .v3-avaus { margin: 14px 20px 0; }
 .v3-avaus .kr3-askeleet { margin-top: 0; }
@@ -123,6 +128,16 @@
   .tn20 .kr3 .v3-aihenimi { font-size: 16px; }
   .tn20 .kr3 .v3-h1 { --v3-koko: min(40px, 7.2cqw); --v3-leveys: calc(100cqw - 48px); line-height: 1.06; }
   .tn20 .kr3 [data-muoto="henkilo"] .v3-h1 { --v3-koko: min(36px, 7.2cqw); --v3-leveys: calc(54cqw - 44px); }
+  .tn20 .kr3 [data-muoto="ei"] .v3-haaste { --v3-leveys: calc(100cqw - 48px); }
+  /* Haaste: pienellä "AIHE · visan nimi", isolla haaste samalla mitoituksella kuin nimi ilman haastetta. */
+  .tn20 .kr3 [data-haaste] > .v3-aihenimi, .tn20 .kr3 [data-haaste] > .v3-h1 { display: inline; }
+  .tn20 .kr3 [data-haaste] > .v3-aihenimi::after { content: " ·\00A0"; }
+  .tn20 .kr3 [data-haaste] > .v3-h1 { font: 700 17px/1.25 var(--kr3-cond); letter-spacing: .01em; }
+  .tn20 .kr3 .v3-haaste {
+    --v3-koko: min(40px, 7.2cqw); --v3-leveys: calc(100cqw - 48px); margin-top: 8px; font: 700 min(var(--v3-koko), calc(var(--v3-leveys) / (.67 * var(--lw, 8))))/1.06 var(--kr3-disp);
+    text-wrap: balance; word-break: normal; overflow-wrap: normal;
+  }
+  .tn20 .kr3 [data-muoto="henkilo"] .v3-haaste { --v3-koko: min(36px, 7.2cqw); --v3-leveys: calc(54cqw - 44px); }
   .tn20 .kr3 .v3-kaveri { margin: 0; padding: 14px 24px 16px; border-top: 1px solid var(--kr3-viiva); font-size: 18px; }
   .tn20 .kr3 .v3-avaus { display: flex; flex-direction: column; margin: 0; padding: 22px; }
   .v3-avaus .kr3-vaihtoehdot { margin-top: auto; }

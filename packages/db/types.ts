@@ -22477,6 +22477,7 @@ export type Database = {
           featured_in_category: boolean
           game_mode: string | null
           genre: string | null
+          haaste: string | null
           hero_alt: string | null
           hero_focal_x: number | null
           hero_focal_y: number | null
@@ -22526,6 +22527,7 @@ export type Database = {
           featured_in_category?: boolean
           game_mode?: string | null
           genre?: string | null
+          haaste?: string | null
           hero_alt?: string | null
           hero_focal_x?: number | null
           hero_focal_y?: number | null
@@ -22574,6 +22576,7 @@ export type Database = {
           featured_in_category?: boolean
           game_mode?: string | null
           genre?: string | null
+          haaste?: string | null
           hero_alt?: string | null
           hero_focal_x?: number | null
           hero_focal_y?: number | null

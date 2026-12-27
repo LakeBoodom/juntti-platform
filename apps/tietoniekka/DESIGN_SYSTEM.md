@@ -384,6 +384,8 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 
 - **Ennen peliä** (`Alku.tsx`): kapea kuvakaista, aihe, otsikko ja 1. kysymys vaihtoehtoineen. Vastaus aloittaa pelin, ei Aloita-nappia.
   Kolme muotoa: kaista, henkilö (pyöreä kuva) ja kuvaton (aiheen väri). Kysymys ja neljä vaihtoehtoa mahtuvat 375 × 667 -näytölle.
+  Haaste (`quizzes.haaste`, enintään 40 merkkiä, saa olla tyhjä; Heikki 27.12.2026): ≥ 768 px iso teksti ja sen yllä pienellä "AIHE · visan
+  nimi", puhelimessa yksi rivi visan nimen alla. H1 ja title ovat aina visan nimi. Tyhjänä näkymä on sama kuin ilman kenttää.
   Aikainen napautus ennen sivun valmistumista toimii linkkinä (`?aloita=1&k=…`).
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, jako → seuraavan visan 1. kysymys → jaettu lohko.
@@ -391,9 +393,9 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
   Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
   - *Pelaa myös nämä*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
-    Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Maalaukset ja Rakennukset) väistyy
+    Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Liput ja Vaakunat) väistyy
     listan seuraavan tieltä.
-  - *Sisaraiheen visat* ("Muuta urheilua", "Muita kaupunkeja"): neljä suosittua visaa samasta kokoelmasta, eri lajista tai aiheesta.
+  - *Sisaraiheen visat* ("Muuta urheilua", "Muita kaupunkeja ja kohteita"): neljä suosittua visaa samasta kokoelmasta, eri lajista tai aiheesta.
     Otsikot `SISAROTSIKOT` (`lib/visa3/samasta.ts`). Vain täysi rivi, ja vain ≥ 768 px: puhelinnäkymä on hyväksytty ilman osiota.
   - *Ajankohtaista nyt* (`lib/visa3/paiva.ts`): päivän visa, päivän synttärit, enintään kaksi tapahtumaa samoista kokoelma-asetuksista kuin
     kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
@@ -408,10 +410,12 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
   Tietoniekka suosittelee on lämmin kaista reunasta reunaan: kultaviivat, keskitetty kultainen otsikko, neljä promoa rivissä.
   **Tyhjän tilan sääntö:** ei tyhjää aluetta, joka on korkeampi kuin osioiden väli ja leveämpi kuin yksi korttipalsta. Tarkistus
   `scripts/visasivu-asettelu.cjs` (verify). Puhelimen näkymä (alle 768 px) on hyväksytty sellaisenaan, eikä sitä muuteta tietokoneen mukana.
+- **Seuran oma Kumpi?** (`kumpi:seura-*`): molemmilla vaihtoehdoilla on seuran paita (`kumpiKohteet`, Heikki 27.12.2026).
 - **Suositusmoottori:** `quiz_aiheet` (visojen ja pelien aiheet painoineen) → `laske_suositukset()` joka yö (pg_cron) → `quiz_suositukset`.
   Sivu vain lukee valmiin listan (`lib/suositukset/lista.ts`). Harvinainen yhteinen aihe painaa eniten, eikä eri lajin visaa tai peliä
   ehdoteta. Seuravisa ei ehdota kilpailijan visaa, pelaajaa eikä peliä (oman seuran derby käy), ja seuran Kumpi? vaatii saman seuran tai
-  jääkiekon. Henkilö kytkeytyy visaan mainintana vain, kun `celebrity_related_quizzes.score` ≥ 1. Tasapisteissä ja täytteessä lähin juhla
+  jääkiekon. Seuravisa ei nouse muun kuin urheiluvisan ehdotukseksi pelkän paikkakunnan takia. Urheilija, jonka seuraa ei tiedetä, ei nouse
+  seuravisaan pelkän lajin ja paikkakunnan takia, jos paikkakunnalla on useampi seura. Henkilö kytkeytyy visaan mainintana vain, kun `celebrity_related_quizzes.score` ≥ 1. Tasapisteissä ja täytteessä lähin juhla
   tai kausi ensin; täytettä samasta kokoelmasta tulee vain, kun omia ehdotuksia ei ole yhtään (Heikki 27.12.2026). Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
   `quiz_suositus_poikkeukset`. Uusi peli = aiherivit kantaan ja tunniste tiedostoon `lib/suositukset/pelit.ts`.
   Tarkistus: `/kirjasto/suositukset` (sisäinen, noindex).
