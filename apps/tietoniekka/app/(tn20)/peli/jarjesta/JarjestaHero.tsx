@@ -10,6 +10,7 @@ import { ReorderableChainList } from "@/components/tn20/ReorderableChainList";
 import { useRiviPaljastus } from "@/components/tn20/RevealSequencer";
 import type { Jakokortti } from "@/components/tn20/jako/JaaPainike";
 import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
+import { riviParametri } from "@/lib/jarjesta/lyhytRivi";
 import { oikeaJarjestys, type JarjestysKohde } from "@/lib/jarjesta/pakat";
 import { arvioi, pisteet } from "@/lib/jarjesta/pisteytys";
 import { VAIHTO_OHJE, vuosiTaiPaiva } from "@/lib/jarjesta/rivi";
@@ -127,7 +128,8 @@ export default function JarjestaHero({
   }, [valmis]);
 
   /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => jarjestaJako({ nimi: jakoNimi, url: `${location.origin}${href}?kohteet=${rivi.map((k) => k.id).join(",")}`, oikein: tulos.correctCount, kaikki: tulos.totalCount, kortti: jakokortti });
+  const riviIdt = rivi.map((k) => k.id);
+  const jakoTiedot = () => jarjestaJako({ nimi: jakoNimi, url: `${location.origin}${href}?${riviParametri(riviIdt, `kohteet=${riviIdt.join(",")}`)}`, oikein: tulos.correctCount, kaikki: tulos.totalCount, kortti: jakokortti });
 
   return (
     <section className="jh-hero" aria-labelledby="jh-h1">

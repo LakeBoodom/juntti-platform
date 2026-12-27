@@ -227,6 +227,12 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   peittoineen, teippi KELIKAMERA + päivä, pieni tunnus, kuvalähde; ei paikkaa eikä tulosta). Jaettu kierros aukeaa
   myöhemminkin; tulevan päivän osoite näyttää uusimman julkaistun. 1.5:n päivättömät jakolinkit (`?j=` ilman `?pvm=`)
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
+- **Jakokuvan aihekuva** (Heikki 27.12.2026, `lib/jakokuvat.ts`): kehys ei jää tyhjäksi eikä siinä ole oikeita henkilöitä.
+  Järjestä-aihe käyttää omaa kuvaansa; jos se on henkilökuva, tilalle valitaan aiheeseen sopiva kuva (`jarjestaJakokuva`).
+  Uusi aihe: tarkista `/og/jarjesta/<slug>`. Kumpi?-peleillä on koukkukortti `/og/kumpi/<teema | seura-<seura> | paivan |
+  putki | hubi>`: teeman kysymys ja kaksi vaihtoehtoa kiinteällä siemenellä, kuva `kumpiJakokuva` (uusi teema = uusi rivi).
+- **Järjestän jakolinkki** (Heikki 27.12.2026): `?r=` ja viisi merkkiä per kortti (`lib/jarjesta/lyhytRivi.ts`), noin sata
+  merkkiä. Vanhat `?kohteet=`, `?henkilot=` ja `?h=` avautuvat edelleen, ja sivuston omat linkit käyttävät niitä.
 - **PeliTulos-pelit** (Sääniekka 22.12.2026): `PeliTulos` ottaa `jakoNappi`n (hillitty `.kp-jaa` "Jaa peli" omien linkkien
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`

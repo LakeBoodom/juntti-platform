@@ -11,6 +11,7 @@ import { henkiloKuva } from "../henkilokuvat";
 import { haePakka, type JarjestysKohde } from "./pakat";
 import { arvoPaivanRivi, poimi, sekoita, type Ehdokas } from "./arvonta";
 import { haePool } from "./pooli";
+import { loydaIdt } from "./lyhytRivi";
 
 /** Kuvat kaikille tai ei kenellekään (brief §2): yksikin puuttuva oma kopio → tekstikortit, ei koskaan siluettia. */
 function kuvatKaikille(valitut: Ehdokas[]): JarjestysKohde[] {
@@ -45,12 +46,22 @@ export async function haePaivanRivi(slug: string, paiva: string, vainNimet?: rea
   return valitut.length ? kuvatKaikille(valitut) : [];
 }
 
-/** Täsmälleen nämä kohteet annetussa järjestyksessä (?kohteet=id,id,… : päivän rivi ja jaettu kierros). */
+/** Täsmälleen nämä kohteet annetussa järjestyksessä (?kohteet=id,id,… : kokoelmien haasteet ja vanhat jakolinkit). */
 export async function haeJarjestysKohteet(slug: string, ids: string[]): Promise<JarjestysKohde[]> {
   const p = haePakka(slug);
   const puhtaat = [...new Set(ids)].filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 12);
-  if (!p || puhtaat.length < 3) return [];
+  return p && puhtaat.length >= 3 ? kohteetPoolista(await haePool(p), puhtaat) : [];
+}
+
+/** Jaettu rivi lyhyestä linkistä (?r=, lib/jarjesta/lyhytRivi.ts), järjestys säilyy. */
+export async function haeLyhytRivi(slug: string, lyhenteet: string[]): Promise<JarjestysKohde[]> {
+  const p = haePakka(slug);
+  if (!p || lyhenteet.length < 3) return [];
   const pool = await haePool(p);
+  return kohteetPoolista(pool, loydaIdt(lyhenteet, pool.map((k) => k.id)));
+}
+
+function kohteetPoolista(pool: Ehdokas[], puhtaat: string[]): JarjestysKohde[] {
   const kartta = new Map(pool.map((k) => [k.id, k]));
   const valitut = puhtaat.map((id) => kartta.get(id)).filter((k): k is Ehdokas => !!k);
   return valitut.length >= 3 ? kuvatKaikille(valitut) : [];

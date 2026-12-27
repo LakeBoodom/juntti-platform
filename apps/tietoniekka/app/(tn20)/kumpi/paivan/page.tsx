@@ -27,7 +27,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       title: "Päivän Kumpi?",
       description: "Kaksi vaihtoehtoa, vain toinen on oikein. Uusi kierros joka päivä.",
       url: jakoOsoite(POLKU, await searchParams, ["oikein"]),
-      kuva: "/og/sivu/kumpi",
+      kuva: "/og/kumpi/paivan",
     }),
   };
 }

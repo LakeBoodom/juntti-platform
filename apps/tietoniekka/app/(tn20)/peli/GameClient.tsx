@@ -114,6 +114,8 @@ export type GameQuiz = {
       (Heikki 16.12.2026: Synttärivisassa näkyi Tunnetut henkilöt -kollaasi, ABBA-visassa musiikin yleiskuva). undefined = bgImg. */
   mediaKuva?: string | null;
   mediaKuvaPos?: string;
+  /** Jakoikkunan pikkukuva, kun se on eri kuin heron tai taustan kuva (viikkovisalla ei ole kumpaakaan). */
+  jakoKuva?: string | null;
   /** Saman kuvan pienemmät versiot (lib/kuvaVariantit.ts), jottei puhelin lataa täysikokoista kuvaa. */
   mediaSrcSet?: string | null;
   accent: string;
@@ -1030,7 +1032,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   /* Jako kaikissa tulosnäkymissä (JaaPainike): oletuksena nimi ja linkki, tulos vasta kytkimestä. */
   const visanJako: VisanJako = {
     nimi: jakoNimi,
-    kuva: quiz.hero?.image ?? quiz.bgImg ?? null,
+    kuva: quiz.jakoKuva ?? quiz.hero?.image ?? (quiz.bgImg || null),
     tuloslause: visanTuloslause(right, total, isKuva),
     url: linkReady ? `${origin}${quiz.suoraPolku ?? quiz.challengePath}` : null,
     tulosUrl: jakoUrl,

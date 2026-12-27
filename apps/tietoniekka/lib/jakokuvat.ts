@@ -42,3 +42,69 @@ export function onHenkilokuva(slug: string | null | undefined, kuva?: string | n
   if (kuva && KASVOKANSIOT.some((k) => kuva.startsWith(k))) return true;
   return !!slug && (MUSIIKKI.has(slug) || HENKILOKUVAT.has(slug));
 }
+
+/** Jakokortin kehyksen kuva. sovita = kuvake kokonaisena tummalla pohjalla, focalX = rajauksen kohta (0–1). */
+export type Jakokuva = { src: string; sovita?: boolean; focalX?: number };
+
+const EDUSKUNTATALO: Jakokuva = { src: "/20/vaalit/hero.webp" };
+const MITALI: Jakokuva = { src: "/20/tupla/ikoni-mitali.webp", sovita: true };
+const PALLO: Jakokuva = { src: "/20/tupla/ikoni-pallo.webp", sovita: true };
+
+/** Järjestä-aiheet, joiden oma kuva on henkilökuva (tai aiheella ei ole kuvaa, tai rajaus tarvitsee kohdan): aiheeseen sopiva kuva ilman oikeita
+ *  henkilöitä (Heikki 27.12.2026: kehys ei saa jäädä tyhjäksi). Muut aiheet käyttävät pakan omaa kuvaa. */
+const JARJESTA: Record<string, Jakokuva> = {
+  eduskuntaryhmat: EDUSKUNTATALO,
+  "puolueet-ika": EDUSKUNTATALO,
+  olympiamitalit: MITALI,
+  "jalkapallo-maaottelut": { src: "/20/jalkapallo/cl-suomalaiset.webp" }, // tekoälykuva, pelaaja selin
+  "jalkapallo-mestaruudet": PALLO,
+  keksinnot: { src: "/20/tiede/nerokkaita-oivalluksia-ja-onnekkaita-sattumia.webp", focalX: 0.2 }, // rajaus hehkulamppuun
+  urheilijat: { src: "/20/urheilulajit/historia-olympiastadion.webp" },
+  muusikot: { src: "/20/teema-musiikki.webp" },
+  nayttelijat: { src: "/20/kulttuuri/suomalaisen-teatterin-suuret-naytamot-ja-tekijat.webp" }, // Kansallisteatteri
+  kirjailijat: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 }, // Sammon puolustus
+  "tunnetut-suomalaiset": { src: "/20/teema-tunnetut-henkilot.webp" }, // tekoälykuva, ei oikeita ihmisiä
+};
+
+/** Järjestä-hubin ja omien rivien kuva: sama vaakunakuva kuin pelin omissa korteissa. */
+export const JARJESTA_YLEISKUVA: Jakokuva = { src: "/20/jarjesta/maakunnat.webp" };
+
+/** Aiheen jakokuva; null vain, jos aiheen oma kuva on henkilökuva eikä sille ole valittu tilalle muuta (kehys saa kuvion). */
+export function jarjestaJakokuva(slug: string, omaKuva?: string | null): Jakokuva | null {
+  const valittu = JARJESTA[slug];
+  if (valittu) return valittu;
+  return !omaKuva || onHenkilokuva(slug, omaKuva) ? null : { src: omaKuva };
+}
+
+/** Kumpi?-pelien jakokuvat (Heikki 27.12.2026). Hubi, Päivän Kumpi?, Putki ja Yleistieto: Kumpi?-studio. */
+const KUMPI_STUDIO: Jakokuva = { src: "/20/kumpi/studio.webp" };
+const KUMPI: Record<string, Jakokuva> = {
+  suomi: { src: "/20/kaupungit/helsinki.webp" },
+  luonto: { src: "/20/teema-luonto.webp" },
+  urheilu: { src: "/20/urheilulajit/historia-olympiastadion.webp" },
+  "suomikiekon-legendat": { src: "/20/jaakiekko/jk-hero-arena.webp" },
+  liiga: { src: "/20/jaakiekko/jk-liiga-finaalidraamat.webp" },
+  jalkapallo: { src: "/20/jalkapallo/cl-suomalaiset.webp" },
+  maailma: { src: "/20/maantieto/maailman-korkeimmat-vuoret-visa.webp" },
+  ihmiset: { src: "/20/teema-tunnetut-henkilot.webp" },
+  politiikka: EDUSKUNTATALO,
+  historia: { src: "/20/historia/hero-aikajana.webp" },
+  "suomen-historia": { src: "/20/historia/suomen-kolme-legendaarista-linnaa.webp" },
+  musiikki: { src: "/20/teema-musiikki.webp" },
+  euroviisut: { src: "/20/euroviisut/hero.webp" },
+  "tv-sarjat": { src: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp" },
+  elokuvat: { src: "/20/tupla/ikoni-popcorn.webp", sovita: true },
+  nostalgia: { src: "/20/nostalgia/kadonnut-suomi-arjen-muistot.webp" },
+  "harry-potter": { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" },
+  yritykset: { src: "/20/historia/suomi-maailmalle-modernin-suomen-nousu.webp" },
+  "suomalaiset-yritykset": { src: "/20/kulttuuri/suomalainen-design-tunnetko-klassikot.webp" },
+  tiede: { src: "/20/tiede/nerokkaita-oivalluksia-ja-onnekkaita-sattumia.webp", focalX: 0.2 },
+  kirjat: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 },
+  joulu: { src: "/20/juhlat/adventti.webp" },
+};
+
+/** avain = teeman slug tai "seura-<seuran slug>" (seuran oma tekoälykuva, pelaaja selin). */
+export function kumpiJakokuva(avain: string): Jakokuva {
+  const seura = avain.match(/^seura-(.+)$/)?.[1];
+  return seura ? { src: `/20/jaakiekko/jk-${seura}.webp` } : KUMPI[avain] ?? KUMPI_STUDIO;
+}

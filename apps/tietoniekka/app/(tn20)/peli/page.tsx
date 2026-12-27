@@ -330,6 +330,7 @@ export default async function Peli20({
       genreLabel: null,
       hubHref: "/kokoelma/kuvavisat",
       bgImg: "", // K1: kuvavisoissa ei taustakuvaa
+      jakoKuva: "/20/kuvavisat/hero-800.webp", // sama kuva kuin /og/kuvavisa/viikko
       /* Formaatin oma aksentti (10A Sinetti), ei putken ja pääpainikkeiden limeä. */
       accent: VIIKKO_AKSENTTI,
       isSankari: false,
@@ -934,6 +935,8 @@ export default async function Peli20({
       ? { mediaKuva: quiz.hero_image, mediaKuvaPos: `${Math.round(heroFocalX * 100)}% ${Math.round(heroFocalY * 100)}%`, mediaSrcSet: kuvanSrcSet(quiz.hero_image) ?? null }
       : isPerson ? { mediaKuva: henkiloKuva(celeb?.image_url), mediaKuvaPos: "50% 25%" } : {}),
     hero,
+    /* Jakoikkunan pikkukuva omasta kopiosta, ei Wikimediasta (UI-sääntö 8, Heikki 27.12.2026). */
+    jakoKuva: !quiz.hero_image && isPerson ? henkiloKuva(celeb?.image_url) : null,
     accent,
     isSankari,
     /* Henkilösivun "Aloita visa" (Heikki 4.10.): ?aloita=1 → suoraan 1. kysymykseen, ei aloitusnäkymää. */

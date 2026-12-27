@@ -13,6 +13,7 @@
 //   /og/sivu/<avain>               pelimuodot ja muut sivut (tupla-tai-kuitti, kuntaliitos …)
 //   /og/henkilo/<slug>             henkilösivu (erä B3): nimi + rooli, henkilökuva 3:4-korttina
 //   /og/jarjesta/<pakka>           järjestyspakka (lib/jarjesta/pakat.ts) tai ikäjärjestyspakka (lib/jarjesta/hub.ts)
+//   /og/kumpi/<teema>              Kumpi?-teema, seura-<seura>, paivan, putki tai hubi (Heikki 27.12.2026)
 //   /og/visapaketti/<slug>         visapaketti (julkaistu; quiz_packs), sarjan pääsivulla uusin painos
 //
 // Satori (ImageResponse) ei osaa WebP:tä, joten kuvat muunnetaan sharpilla JPEG:ksi. Omat kuvat
@@ -39,13 +40,15 @@ import { MEGA_FEATURED, MEGA_GRID, megaMaarat } from "@/lib/megavisat";
 import { NAV_COLLECTIONS } from "@/lib/nav";
 import { korttinimi } from "@/lib/korttinimi";
 import { kuvalause, megaJatko, pelityyppi, type Pelimuoto } from "@/lib/esikatselu";
-import { visanKoukku, megaKoukku, haeKysymysKoukku, type KasinKoukku, type Koukku } from "@/lib/koukku";
+import { KOUKKU_MAX, visanKoukku, megaKoukku, haeKysymysKoukku, type KasinKoukku, type Koukku } from "@/lib/koukku";
 import { haeIkaPakka } from "@/lib/jarjesta/hub";
 import { teema as haeTuplaTeema } from "@/lib/tuplaTaiKuitti";
 import { ryhmaPolusta, AANIVISA_KYSYMYKSIA } from "@/lib/aanivisat";
 import { VPK_JAKONIMI, VPK_KOUKKU } from "@/lib/vaalipiiriketju";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
-import { onHenkilokuva } from "@/lib/jakokuvat";
+import { onHenkilokuva, jarjestaJakokuva, kumpiJakokuva, JARJESTA_YLEISKUVA, type Jakokuva } from "@/lib/jakokuvat";
+import { nostoKysymys, PELITAPOJEN_TEEMA } from "@/lib/kumpi/sivu";
+import { seuraTeema, teemaNakyvissa, teemaSlugilla, type Teema } from "@/lib/kumpi/teemat";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
@@ -374,7 +377,7 @@ async function piirraNimikortti(k: Nimikortti) {
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", background: `radial-gradient(circle at 78% 45%, ${rgba(k.accent, 0.2)}, rgba(19,17,9,0) 55%)` }} />
         {/* Kuvakehys: 490 × 420, sisäväli 14/14/62, kierto 3°, varjo */}
         <div style={{ position: "absolute", left: 640, top: 92, width: 490, height: 420, display: "flex", padding: "14px 14px 62px", background: KERMA, transform: "rotate(3deg)", boxShadow: "0 30px 60px rgba(0,0,0,0.5)" }}>
-          <div style={{ position: "relative", display: "flex", width: 462, height: 344, overflow: "hidden", background: "#1A170F" }}>
+          <div style={{ position: "relative", display: "flex", width: 462, height: 344, overflow: "hidden", background: k.kuva ? KERMA : "#1A170F" }}>
             {k.kuva ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img src={k.kuva} width={462} height={344} alt="" style={{ width: 462, height: 344 }} />
@@ -440,6 +443,8 @@ async function piirraKoukkukortti(k: Koukkukortti) {
   const optW = pitka ? sarake : Math.floor((sarake - 10) / 2);
   /* Kahden kohteen vertailussa (v4 kortti A) yksi sarake mahtuu isompana: 2 × 60 px. */
   const kaksi = pitka && k.vaihtoehdot.length === 2;
+  /* Yli 37 merkin vaihtoehto pienenee, jotta se mahtuu riville (Barlow 700 ≈ 0,52 em/merkki; "Mauno Koivisto aloitti
+     toisen presidenttikautensa" katkesi 27.12.2026). */
   const optH = kaksi ? 60 : pitka ? 44 : 68;
   const chip = kaksi ? 42 : pitka ? 34 : 46;
   const kehys = pic ? { x: 712, y: 56, w: 430, h: 500 } : { x: 826, y: 84, w: 320, h: 400 };
@@ -449,7 +454,7 @@ async function piirraKoukkukortti(k: Koukkukortti) {
       <div style={{ width: W, height: H, display: "flex", position: "relative", overflow: "hidden", background: POHJA, color: KERMA, fontFamily: "Barlow" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", background: `radial-gradient(circle at 85% 40%, ${rgba(k.accent, 0.18)}, rgba(19,17,9,0) 50%)` }} />
         <div style={{ position: "absolute", left: kehys.x, top: kehys.y, width: kehys.w, height: kehys.h, display: "flex", padding: "12px 12px 56px", background: KERMA, transform: "rotate(3deg)", boxShadow: "0 30px 60px rgba(0,0,0,0.5)" }}>
-          <div style={{ position: "relative", display: "flex", width: sisa.w, height: sisa.h, overflow: "hidden", background: "#1A170F" }}>
+          <div style={{ position: "relative", display: "flex", width: sisa.w, height: sisa.h, overflow: "hidden", background: k.kuva ? KERMA : "#1A170F" }}>
             {k.kuva ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img src={k.kuva} width={sisa.w} height={sisa.h} alt="" style={{ width: sisa.w, height: sisa.h }} />
@@ -471,7 +476,7 @@ async function piirraKoukkukortti(k: Koukkukortti) {
             {k.vaihtoehdot.map((o, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", width: optW, height: optH, padding: "0 18px 0 10px", borderRadius: 999, background: "#1F1B14", border: "2px solid #3A3120" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: chip, height: chip, marginRight: 14, borderRadius: chip / 2, background: "#2C2517", fontSize: pitka && !kaksi ? 20 : 24, fontWeight: 800, color: k.accent }}>{"ABCD"[i]}</div>
-                <div style={{ display: "flex", fontSize: pitka && !kaksi ? 25 : 30, fontWeight: 700, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden" }}>{o}</div>
+                <div style={{ display: "flex", fontSize: pitka && !kaksi ? 25 : kaksi ? Math.min(30, Math.floor((sarake - 92) / (o.length * 0.52))) : 30, fontWeight: 700, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden" }}>{o}</div>
               </div>
             ))}
           </div>
@@ -593,7 +598,7 @@ const SIVUT: Record<string, { eyebrow: string; otsikko: string; kuva: string; ac
 
 /* Pelimuotojen sivukortit (v4 §4): nimikortti. Muut /og/sivu/-avaimet (hubit) käyttävät yhä taustakuvakorttia. */
 type Pelisivu = {
-  nimi: string; muoto: Pelimuoto; kuva: string | null; accent: string; sovita?: boolean; lause?: string;
+  nimi: string; muoto: Pelimuoto; kuva: string | null; accent: string; sovita?: boolean; focalX?: number; lause?: string;
   /** v4 §4, vaihe 4: vertailu tai kysymys (vaihtoehdot) → koukkukortti; pelkkä teksti → nimikortin alarivi. */
   koukku?: KasinKoukku | Koukku | string | null;
 };
@@ -607,8 +612,7 @@ const PELISIVUT: Record<string, Pelisivu> = {
   kuntaliitos: { nimi: "Kuntaliitos", muoto: "kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", accent: "#E8A320" },
   rajanaapurit: { nimi: "Rajanaapurit", muoto: "rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
   vaalipiiriketju: { nimi: VPK_JAKONIMI, muoto: "vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF", koukku: VPK_KOUKKU },
-  /* Ikäjärjestyksen vanha kasvokooste on henkilökuva → kuvio. */
-  ikajarjestys: { nimi: "Laita järjestykseen", muoto: "ikajarjestys", kuva: null, accent: "#C9A96A" },
+  ikajarjestys: { nimi: "Laita järjestykseen", muoto: "jarjesta", kuva: JARJESTA_YLEISKUVA.src, accent: "#C9A96A" },
 };
 
 async function pelisivunEsikatselu(o: Pelisivu) {
@@ -617,15 +621,49 @@ async function pelisivunEsikatselu(o: Pelisivu) {
     /* Vertailussa kaksi kohdetta aakkosjärjestyksessä (pakat.ts), kysymyksessä korttiVaihtoehdot järjestää. */
     return piirraKoukkukortti({
       kysymys: k.kysymys, vaihtoehdot: "id" in k ? korttiVaihtoehdot(k.vaihtoehdot) : [...k.vaihtoehdot], nimi: o.nimi,
-      tyyppi: isoAlku(pelityyppi(o.muoto)), accent: o.accent, kuva: o.kuva ? await kuvaUri(o.kuva, 296, 332, {}, false, o.sovita) : null,
+      tyyppi: isoAlku(pelityyppi(o.muoto)), accent: o.accent, kuva: o.kuva ? await kuvaUri(o.kuva, 296, 332, { x: o.focalX }, false, o.sovita) : null,
       kuvavisa: false, lause: o.lause ?? kuvalause(o.muoto), krediitti: o.kuva ? krediittiPolulle(o.kuva) : null,
     });
   }
   return piirraNimikortti({
     koukku: typeof k === "string" ? k : null,
     nimi: o.nimi, tyyppi: isoAlku(pelityyppi(o.muoto)), kategoria: null, accent: o.accent,
-    kuva: o.kuva ? await kuvaUri(o.kuva, 462, 344, {}, false, o.sovita) : null, lause: o.lause ?? kuvalause(o.muoto), krediitti: o.kuva ? krediittiPolulle(o.kuva) : null,
+    kuva: o.kuva ? await kuvaUri(o.kuva, 462, 344, { x: o.focalX }, false, o.sovita) : null, lause: o.lause ?? kuvalause(o.muoto), krediitti: o.kuva ? krediittiPolulle(o.kuva) : null,
   });
+}
+
+/** Jakokuvat.ts:n kuva pelisivun kortin kentiksi. */
+const kehyskuva = (k: Jakokuva | null) => ({ kuva: k?.src ?? null, sovita: k?.sovita, focalX: k?.focalX });
+
+const KUMPI_ACCENT = "#E8A320";
+/** Kumpi?-pelien omat kortit: hubi ja pelitavat arpovat Yleistiedosta, kukin omalla siemenellään. */
+const KUMPI_PELITAVAT: Record<string, { nimi: string; lause: string }> = {
+  hubi: { nimi: "Kaksi vaihtoehtoa", lause: "Kymmenen kysymystä" },
+  paivan: { nimi: "Päivän Kumpi?", lause: "Kymmenen kysymystä" },
+  putki: { nimi: "Putki", lause: "Yksi virhe katkaisee putken" },
+};
+
+/** Kumpi?-kortti: teeman oma kysymys ja kaksi vaihtoehtoa. Siemen on kiinteä, joten kuva ei vaihdu jaosta toiseen; se ei
+ *  ole kenenkään pelaaman kierroksen kysymys. Kysymyksen molemmat kohteet ovat tunnettuja
+ *  (nostoKysymys). Yleisten korttien (hubi, Päivän Kumpi?, Putki) kysymys ei ole F1:stä, jotta se avautuu kaikille. */
+async function kumpiEsikatselu(avain: string): Promise<Response | null> {
+  const tapa = KUMPI_PELITAVAT[avain];
+  const seura = avain.match(/^seura-(.+)$/)?.[1];
+  const t: Teema | null | undefined = tapa ? teemaSlugilla(PELITAPOJEN_TEEMA) : seura ? seuraTeema(seura) : teemaSlugilla(avain);
+  if (!t || (!tapa && !teemaNakyvissa(t))) return null;
+  const nimi = tapa?.nimi ?? t.nimi;
+  const lause = tapa?.lause ?? "Kymmenen kysymystä";
+  const k = kumpiJakokuva(avain);
+  const nosto = await nostoKysymys(t, tapa ? `jako-${avain}` : "jako", (q) => !(tapa && q.teema === "f1") && q.lause.trim().length <= KOUKKU_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= 34));
+  const krediitti = krediittiPolulle(k.src);
+  const kuva = (w: number, h: number) => kuvaUri(k.src, w, h, { x: k.focalX }, false, k.sovita);
+  if (nosto) {
+    return piirraKoukkukortti({
+      kysymys: nosto.q.lause.trim(), vaihtoehdot: nosto.q.vaihtoehdot.map((v) => v.nimi), nimi, tyyppi: "Kumpi?", accent: KUMPI_ACCENT,
+      kuva: await kuva(296, 332), kuvavisa: false, lause, krediitti,
+    });
+  }
+  return piirraNimikortti({ nimi, tyyppi: "Kumpi?", kategoria: null, accent: KUMPI_ACCENT, kuva: await kuva(462, 344), lause, krediitti });
 }
 
 /* Kerrostalokyttääjän jakokuva (bannerimallit, Heikki 22.12.2026): kurkkija oikealla, nimi ja kysymys vasemmalla.
@@ -713,12 +751,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
         alarivi: c.role ?? undefined,
       };
   } else if (tyyppi === "jarjesta" && haePakka(avain)) {
-    /* Järjestyspakka: pakan nimi (pakan oma lause on og:descriptionissa); henkilöpakoissa ei kuvaa (ei henkilökuvia). */
+    /* Järjestyspakka: pakan nimi (pakan oma lause on og:descriptionissa); ei henkilökuvia (jarjestaJakokuva). */
     const p = haePakka(avain)!;
-    vastaus = await pelisivunEsikatselu({ nimi: p.kortti.otsikko, muoto: "jarjesta", kuva: p.kind === "person" || onHenkilokuva(p.slug, p.kuva) ? null : p.kuva, accent: "#E8A320", koukku: p.koukku });
+    vastaus = await pelisivunEsikatselu({ nimi: p.kortti.otsikko, muoto: "jarjesta", ...kehyskuva(jarjestaJakokuva(p.slug, p.kuva)), accent: "#E8A320", koukku: p.koukku });
   } else if (tyyppi === "jarjesta" && haeIkaPakka(avain)) {
     const p = haeIkaPakka(avain)!;
-    vastaus = await pelisivunEsikatselu({ nimi: p.nimi, muoto: "ikajarjestys", kuva: null, accent: "#C9A96A", koukku: p.koukku });
+    vastaus = await pelisivunEsikatselu({ nimi: p.nimi, muoto: "ikajarjestys", ...kehyskuva(jarjestaJakokuva(p.slug)), accent: "#C9A96A", koukku: p.koukku });
+  } else if ((tyyppi === "kumpi" && avain) || (tyyppi === "sivu" && avain === "kumpi")) {
+    /* /og/sivu/kumpi on jo jaettujen linkkien vanha osoite → hubin kortti. */
+    vastaus = await kumpiEsikatselu(tyyppi === "sivu" ? "hubi" : avain);
   } else if (tyyppi === "visapaketti" && avain) {
     const sivu = await haeSivu(avain, null);
     if (sivu) {

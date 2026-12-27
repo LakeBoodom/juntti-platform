@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: "Kumpi? – kaksi vaihtoehtoa, vain toinen on oikein",
     description: "Valitse aihe ja pelaa kymmenen kysymyksen kierros.",
     url: "/kumpi",
-    kuva: "/og/sivu/kumpi",
+    kuva: "/og/kumpi/hubi",
   }),
 };
 
