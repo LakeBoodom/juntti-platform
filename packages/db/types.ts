@@ -24537,6 +24537,10 @@ export type Database = {
         Args: { naytetty: string; p: string }
         Returns: undefined
       }
+      kauden_etaisyys: {
+        Args: { kausi: string; osiot: string[]; pv: string }
+        Returns: number
+      }
       kirjaa_eteneminen: {
         Args: { p_kierros_id: string; p_kysymys: number }
         Returns: undefined

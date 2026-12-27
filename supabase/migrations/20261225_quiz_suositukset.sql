@@ -1,5 +1,5 @@
 -- VISASIVUN SUOSITUSMOOTTORI, osa 2: pelien aiheet, poikkeukset, pisteytys, vaihtelusääntö ja yöajo
--- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). Ajettu kantaan 25.–27.12.2026 (MCP-migraatiot quiz_suositukset, _nopeutus, _nopeutus_2, _viritys; tässä lopputulos).
+-- (Heikki 25.12.2026, CLAUDE_CODE_BRIEF_VISASIVU_SUOSITUSMOOTTORI §3–5, §7–8). Ajettu kantaan 25.–27.12.2026 (MCP-migraatiot quiz_suositukset, _nopeutus, _nopeutus_2, _viritys, _korjaukset_1; tässä lopputulos).
 -- Pelien nimet, osoitteet ja näkyvyys (kausi, julkaisu) ovat koodissa: apps/tietoniekka/lib/suositukset/pelit.ts.
 
 -- ── Pelien aiheet (kasin). Pelin tunniste = laji:slug. Uusi peli = rivit tähän tauluun + pelit.ts tunnistaa slugin.
@@ -192,6 +192,37 @@ begin
   return n;
 end $$;
 
+-- ── Juhlan tai kesän läheisyys (Heikki 27.12.2026): päiviä kauden alkuun, 0 = käynnissä. Tasapisteissä ja täytteessä lähin
+-- kausi ensin; ympäri vuoden sopivat (null) yli 60 päivän päässä olevien edelle. Päivät ja osiot samat kuin lib/juhlat.ts. ──
+create or replace function public.kauden_etaisyys(osiot text[], kausi text, pv date) returns integer
+language sql immutable set search_path = '' as $$
+  with v as (select extract(year from pv)::int + n y from generate_series(-1, 1) n),
+  p1 as (select y, y % 19 a, y / 100 b, y % 100 c from v),
+  p2 as (select *, (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30 h from p1),
+  p3 as (select *, (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7 l from p2),
+  p4 as (select y, h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 114 n from p3),
+  p as (select y, make_date(y, n / 31, n % 31 + 1) paasiainen from p4),
+  juhla (osio, alku, loppu) as (
+    select 'loppiainen', make_date(y, 1, 6), make_date(y, 1, 13) from p
+    union all select 'runebergin-paiva', make_date(y, 2, 5), make_date(y, 2, 5) from p
+    union all select 'ystavanpaiva', make_date(y, 2, 14), make_date(y, 2, 14) from p
+    union all select 'laskiainen', paasiainen - 47, paasiainen - 47 from p
+    union all select 'paasiainen', paasiainen, paasiainen + 1 from p
+    union all select 'vappu', make_date(y, 5, 1), make_date(y, 5, 1) from p
+    union all select 'aitienpaiva', d, d from (select make_date(y, 5, 8) + (7 - extract(isodow from make_date(y, 5, 8))::int) d from p) x
+    union all select 'halloween', make_date(y, 10, 31), make_date(y, 10, 31) from p
+    union all select 'pyhainpaiva', d, d from (select make_date(y, 10, 31) + (13 - extract(isodow from make_date(y, 10, 31))::int) % 7 d from p) x
+    union all select 'isanpaiva', d, d from (select make_date(y, 11, 8) + (7 - extract(isodow from make_date(y, 11, 8))::int) d from p) x
+    union all select 'kiitospaiva', d, d from (select make_date(y, 11, 22) + (11 - extract(isodow from make_date(y, 11, 22))::int) % 7 d from p) x
+    union all select 'itsenaisyyspaiva', make_date(y, 12, 6), make_date(y, 12, 6) from p
+    union all select 'lucia', make_date(y, 12, 13), make_date(y, 12, 13) from p
+    union all select 'joulu', make_date(y, 12, 24), make_date(y, 12, 26) from p
+    union all select 'uusivuosi', make_date(y, 12, 31), make_date(y + 1, 1, 1) from p
+    union all select 'kesa', make_date(y, 5, 1), make_date(y, 8, 31) from p
+  )
+  select min(greatest(alku - pv, 0)) from juhla where loppu >= pv and (osio = any (osiot) or osio = kausi)
+$$;
+
 -- ── Pisteytys ja vaihtelusääntö ──
 create or replace function public.laske_suositukset() returns integer
 language plpgsql set search_path = '' set enable_nestloop = 'off' as $$
@@ -236,12 +267,26 @@ begin
       p.lahto is not null kiinni, p.created_at
     from summa s full join kiinni p on p.lahto = s.lahto and p.kt = s.kt and p.kid = s.kid
   ), lajilista as (select kt, kid, array_agg(a) lajit from pg_temp.s_aihe where t = 'laji' group by 1, 2),
+  kausi as (select q.id::text kid, public.kauden_etaisyys(q.section_tags, q.kausi, (now() at time zone 'Europe/Helsinki')::date) pv from public.quizzes q
+    where q.status = 'published' and (q.collection = 'juhlat' or q.kausi = 'kesa')),
   alalista as (select kt, kid, min(a) ala from pg_temp.s_aihe where t = 'alakokoelma' group by 1, 2),
+  /* Kilpailijasääntö (Heikki 27.12.2026): visa, jolla on oma seura (paino 5 tai yli), ei saa ehdotuksiin toisen seuran visaa eikä
+     peliä eikä henkilöä, joka on pelannut samassa sarjassa muttei tässä seurassa. Oman seuran derby ja omat pelaajat käyvät. */
+  seurat as (
+    select a.kt, a.kid, array_agg(a.a) filter (where a.p >= 5) omat, array_agg(a.a) kaikki, array_agg(e.group_key) sarjat,
+      array_agg(e.group_key) filter (where a.p >= 5) omat_sarjat
+    from pg_temp.s_aihe a join public.fact_entities e on e.id::text = a.a where a.t = 'seura' group by 1, 2
+  ), seuravisa as (
+    /* Myös seurat, joita ei ole tietomallissa (Mestis, TUTO; pallopeleissä seuran tunnistaa kotipaikasta). */
+    select q.id::text kid from public.quizzes q where q.collection = 'urheilu' and (q.section_tags && array['liigaseurat', 'mestis', 'valioliigan-seurat', 'suurseurat']
+      or q.section_tags && array['koripallo', 'lentopallo', 'salibandy', 'jaapallo'] and q.paikkakunnat is not null)
+  ),
   pisteytetty as (
     select s.lahto, s.kt, s.kid, s.vain_kokoelma, s.kulma, s.kiinni, s.created_at, kl.lajit[1] laji, ala.ala,
       coalesce(not (ll.lajit && kl.lajit), false) eri_laji,
       s.pisteet * case when not (ll.lajit && kl.lajit) then 0.3 else 1 end pisteet,
-      coalesce(su.selaimia_90pv, 0) suosio, coalesce(la.pisteet, 0) laatu
+      coalesce(su.selaimia_90pv, 0) suosio, coalesce(la.pisteet, 0) laatu,
+      case when ke.pv is null then 61 when ke.pv <= 60 then ke.pv else 100 + ke.pv end kausi
     from kaikki s
     left join public.quizzes q on s.kt = 'visa' and q.id::text = s.kid
     left join lajilista ll on ll.kt = 'visa' and ll.kid = s.lahto
@@ -249,11 +294,19 @@ begin
     left join alalista ala on ala.kt = s.kt and ala.kid = s.kid
     left join public.quiz_suosio su on su.quiz_id = q.id
     left join public.quiz_laatu la on la.quiz_id = q.id
+    left join kausi ke on s.kt = 'visa' and ke.kid = s.kid
+    left join seurat sl on sl.kt = 'visa' and sl.kid = s.lahto
+    left join seurat sk on sk.kt = s.kt and sk.kid = s.kid
+    left join seuravisa sv on s.kt = 'visa' and sv.kid = s.kid
     left join esto on esto.lahto = s.lahto and esto.kt = s.kt and esto.kid = s.kid
     where s.kiinni or esto.lahto is null
       and (s.kt = 'peli' and s.pelille or s.kt = 'visa' and q.game_mode is distinct from 'mega')
+      and (sl.omat is null or coalesce(sk.kaikki && sl.omat, false)
+        or not (sv.kid is not null or sk.omat is not null and (s.kt = 'visa' or s.kid like 'kumpi:seura-%') or s.kt = 'visa' and coalesce(sk.sarjat && sl.omat_sarjat, false)))
+      /* Seuran oma Kumpi? vaatii saman seuran tai jääkiekon, yhteinen paikkakunta ei riitä (Heikki 27.12.2026). */
+      and (s.kid not like 'kumpi:seura-%' or coalesce(sk.kaikki && sl.kaikki, false) or coalesce('jaakiekko' = any (ll.lajit), false))
   ), jarjestys as (
-    select *, row_number() over (partition by lahto, kt order by pisteet desc, suosio desc, laatu desc, kid) pistesija from pisteytetty
+    select *, row_number() over (partition by lahto, kt order by vain_kokoelma, case when vain_kokoelma then kausi end, pisteet desc, kausi, suosio desc, laatu desc, kid) pistesija from pisteytetty
   )
   select * from jarjestys where pistesija <= 150 or kiinni;
   analyze pg_temp.s_pari;
@@ -331,7 +384,7 @@ begin
   get diagnostics n = row_count;
   return n;
 end $$;
-revoke all on function public.laske_pelien_aiheet(), public.laske_suositukset() from public, anon, authenticated;
+revoke all on function public.laske_pelien_aiheet(), public.laske_suositukset(), public.kauden_etaisyys(text[], text, date) from public, anon, authenticated;
 grant execute on function public.laske_pelien_aiheet(), public.laske_suositukset() to service_role;
 
 -- Yöajo klo 1.40 UTC: quiz_suosio päivittyy klo 1.20.

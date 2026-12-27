@@ -82,7 +82,8 @@ begin
     union all select quiz_id, 'henkiloryhma', public.aihe_avain(ryhma), 2 from h where ryhma is not null
     union all select quiz_id, 'henkilo', id::text, 5 from h
     union all select v.id, 'henkilo', r.celebrity_id::text, 1.5 from public.celebrity_related_quizzes r join v on v.id = r.quiz_id
-      where r.reason is distinct from 'estetty'
+      /* score 0 = nimi vain väärässä vastausvaihtoehdossa tai pelkkä sukunimi: ei kerro visan aiheesta (Heikki 27.12.2026). */
+      where r.reason is distinct from 'estetty' and r.score >= 1
     union all select v.id, 'seura', e.id::text, 6 from v join public.fact_entities e
       on e.kind = 'team' and v.title ~ ('(^|[^[:alnum:]])' || regexp_replace(e.name, '([().+*?\[\]\\-])', '\\\1', 'g') || '($|[^[:alnum:]])')
       where v.collection = 'urheilu'

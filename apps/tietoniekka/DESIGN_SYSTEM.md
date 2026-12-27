@@ -400,7 +400,9 @@ lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `co
     välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
 - **Suositusmoottori:** `quiz_aiheet` (visojen ja pelien aiheet painoineen) → `laske_suositukset()` joka yö (pg_cron) → `quiz_suositukset`.
   Sivu vain lukee valmiin listan (`lib/suositukset/lista.ts`). Harvinainen yhteinen aihe painaa eniten, eikä eri lajin visaa tai peliä
-  ehdoteta. Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
+  ehdoteta. Seuravisa ei ehdota kilpailijan visaa, pelaajaa eikä peliä (oman seuran derby käy), ja seuran Kumpi? vaatii saman seuran tai
+  jääkiekon. Henkilö kytkeytyy visaan mainintana vain, kun `celebrity_related_quizzes.score` ≥ 1. Tasapisteissä ja täytteessä lähin juhla
+  tai kausi ensin; täytettä samasta kokoelmasta tulee vain, kun omia ehdotuksia ei ole yhtään (Heikki 27.12.2026). Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
   `quiz_suositus_poikkeukset`. Uusi peli = aiherivit kantaan ja tunniste tiedostoon `lib/suositukset/pelit.ts`.
   Tarkistus: `/kirjasto/suositukset` (sisäinen, noindex).
 - **Kerrostalokyttääjän lauta** (`KerrostaloLauta.tsx`) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
