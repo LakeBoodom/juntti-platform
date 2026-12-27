@@ -69,7 +69,7 @@ export async function luonto3(iso: string): Promise<Runko3Asetus> {
     },
     ajankohtaista: {
       otsikko: "Nyt luonnossa",
-      rivit: [...(paa ? [paa] : []), ...muut].map((v) => ({ avain: `kausi-${v.slug}`, merkki: vuodenaika, teksti: v.nimi, href: `/visa/${v.slug}?aloita=1` })),
+      rivit: [...(paa ? [paa] : []), ...muut].map((v) => ({ avain: `kausi-${v.slug}`, merkki: vuodenaika, teksti: v.nimi, href: `/visa/${v.slug}` })),
     },
     promot: ["kelikamera", "saaniekka", "aikamatka", "kerrostalokyttaaja", "mika-maa"],
     osiot: [],

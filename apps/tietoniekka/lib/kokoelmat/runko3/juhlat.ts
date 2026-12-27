@@ -90,7 +90,7 @@ export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
       otsikko: "Seuraavaksi kalenterissa",
       ensin: k ? undefined : true,
       laskennat: kalenteri.filter((o) => o.julkaistut.length && o.slug !== k?.juhla)
-        .map((o) => ({ pvm: new Date(o.alku).toISOString().slice(0, 10), teksti: o.nimi, tanaan: o.nimi, href: `${visaHref(paavisa(o))}?aloita=1` })),
+        .map((o) => ({ pvm: new Date(o.alku).toISOString().slice(0, 10), teksti: o.nimi, tanaan: o.nimi, href: visaHref(paavisa(o)) })),
     },
     aikajana: kokoelma.sections.map((o) => o.slug).filter((s) => s !== YMPARI_VUODEN),
     aikajananNimi: "Vuoden juhlat",

@@ -30,24 +30,17 @@ Tila "Tulossa" (ei pelattavissa) on metarivi, ei kehote.
 Kortin oma metaluokka (esim. `.tnk-cardmeta`, `.tnh-quiz-meta`) saa määrittää vain asettelun
 (flex, gap); typografia tulee `.tn-card-meta`:sta.
 
-## Tietovisan tulosnäkymä 1.2 ja suositukset (Heikki 15.–16.12.2026)
+## Tietovisan suositukset (Heikki 15.–16.12.2026)
 
-Komponentit: `components/tn20/tulos/TulosNakyma12.tsx` (tulos, vastaukset, toiminnot) ja
-`components/tn20/suositukset/Suositukset.tsx` (+ `suositukset.css`). Suosittelu: `lib/seuraavaksi/pilotit.ts`,
+Pääsuositus `components/tn20/suositukset/Suositukset.tsx` (+ `suositukset.css`). Suosittelu: `lib/seuraavaksi/pilotit.ts`,
 toimituksellinen ohjaus `lib/seuraavaksi/toimitus.ts`, mittaus `lib/seuraavaksi/siirto.ts`. Mittarit ja jatkokehitys:
 `docs/SUOSITUKSET_1_2.md`. Tarkistus: `scripts/suositukset-tarkistus.ts`.
 
-- **Käyttö:** 25.12.2026 alkaen tavallisten tietovisojen tulos on Visasivu 3 (alla); suosittelu, pääsuositus ja mittaus ovat ennallaan.
-  Tämä näkymä jää visoihin, jotka eivät käytä Visasivu 3:a. Vanha tulosnäkymä vain henkilöhaasteen pilotissa ja lasten visoissa (lasten visojen jako silti `JakoIkkuna`, ks. Jakoikkuna).
-  Muut pelimuodot pitävät oman tulosnäkymänsä (`PeliTulos` ym.); niiden sovitus on erillinen toimeksianto.
-- **Järjestys:** tulos (x/y) → "Tarkista vastaukset" (kiinni) → toiminnot (Pelaa uudelleen, Jaa visa, oma linkki:
-  henkilö, laji, kaupunki tai kokoelma) → pääsuositus → Pelaa seuraavaksi (Lisää aiheesta, Toimituksen valinta, Suosittu nyt).
-  Sama periaate kuin Pelikehyksen K4: omat linkit ennen muita, mutta pääsuositus on ensisijainen jatkotoiminto.
-- **Pääsuositus:** kultainen versaaliotsake "Seuraava visa" (`.sks-otsake`, 12 px) → visan nimi ja kysymysmäärä → visan
-  ensimmäinen kysymys vastausvaihtoehtoineen. Vastaus aloittaa visan suoraan (`?aloita=1&k=…`). Jos sopivaa visaa ei ole,
-  otsake "Seuraava peli" ja Pelaa-nappi (lime). Vaihtoehdot kahteen sarakkeeseen vain ≥ 380 px ja kun jokainen sana ≤ 15 merkkiä.
-- **Alemmat kortit:** jaettu `SeuraavaksiRivi`-kortti, merkki (Lisää aiheesta / Toimituksen valinta / Suosittu nyt) ja
-  kehote "Pelaa →" kaikissa. Toimituksen valinnalla oma käsin kirjoitettu teksti. Korttia ei näytetä, jos sisältöä ei ole.
+- **Käyttö:** Visasivu 3:n tulos (alla), myös Päivän visa (27.12.2026). Vanha `TulosNakyma12` ja visasivun vanhat ristiinnostot on
+  poistettu koodista. `TulosNakyma` on enää kuvavisoissa ja viikkovisassa.
+- **Pääsuositus:** otsake "Seuraava visa" → visan nimi → visan ensimmäinen kysymys vastausvaihtoehtoineen. Vastaus aloittaa visan
+  suoraan (`?aloita=1&k=…&sk=…`). Jos sopivaa visaa ei ole, otsake "Seuraava peli" ja Pelaa-nappi (lime). Vaihtoehdot kahteen
+  sarakkeeseen vain ≥ 380 px ja kun jokainen sana ≤ 15 merkkiä.
 - **Ei kampanjanostoja** (visapaketit, juhlanostot) tuloksen alla: ne kilpailevat suositusten kanssa.
 
 ## Tekstikoot (mobiili)
@@ -190,7 +183,7 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
 - **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
   ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: peleissä saman pelin seuraava kierros (lime, `PeliTulos`
-  prop `jatka` tai `PeliJatka`), tietovisan tulosnäkymä 1.2:ssa seuraavan visan
+  prop `jatka` tai `PeliJatka`), tietovisan tuloksessa seuraavan visan
   interaktiivinen ensimmäinen kysymys (pääsuositus; Heikki 15.–16.12.2026).
 - Megavisan vastausten läpikäynti ("Näytä vastauksesi", oletuksena kiinni) on heti tuloksen alla (Heikki 20.10.2026).
 - **Kelikamera 1.6 -poikkeus** (Heikki 17.12.2026): "Löysit kameran!" / "Oikea vastaus" → paikka ("Keilaniemi, Espoo")
@@ -387,17 +380,19 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 ## Visasivu 3 (Heikki 25.12.2026, CD-mallit tietoniekka-visasivu-uudistus ja tietokoneella tietoniekka-visasivu-pitka)
 
 Periaate: kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Koskee kaikkia aikuisten visoja (`/visa/…`, `/peli?visa=`);
-lasten visat, sankarivisat ja luonnokset pitävät oman näkymänsä. Koodi: `components/tn20/visa3/`, tiedot `lib/visa3/`.
+myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.2026). Lasten visat pitävät oman näkymänsä. Koodi: `components/tn20/visa3/`, tiedot `lib/visa3/`.
 
 - **Ennen peliä** (`Alku.tsx`): kapea kuvakaista, aihe, otsikko ja 1. kysymys vaihtoehtoineen. Vastaus aloittaa pelin, ei Aloita-nappia.
   Kolme muotoa: kaista, henkilö (pyöreä kuva) ja kuvaton (aiheen väri). Kysymys ja neljä vaihtoehtoa mahtuvat 375 × 667 -näytölle.
   Haaste (`quizzes.haaste`, enintään 40 merkkiä, saa olla tyhjä; Heikki 27.12.2026): ≥ 768 px iso teksti ja sen yllä pienellä "AIHE · visan
   nimi", puhelimessa yksi rivi visan nimen alla. H1 ja title ovat aina visan nimi. Tyhjänä näkymä on sama kuin ilman kenttää.
-  Aikainen napautus ennen sivun valmistumista toimii linkkinä (`?aloita=1&k=…`).
+  Aikainen napautus ennen sivun valmistumista toimii linkkinä (`?aloita=1&k=…&valinta=…`).
+  `?aloita=1` ohittaa tämän näkymän vain, kun vastaus on jo annettu (`k` ja `valinta`, tai tuloksen siirto `sk`). Pelkkä `?aloita=1` avaa
+  tämän näkymän. Linkkiin sitä ei enää lisätä, paitsi henkilövisaan, jonka parametriton osoite vie henkilösivulle.
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, Jaa visa → "Seuraava visa": tunnisterivi (rivikuva 96 × 72, nimi, haaste),
   edistymispalkki ja 1. kysymys → jaettu lohko. Tulos kasvaa ≥ 768 px yhtä korkeaksi kuin seuraavan visan kortti.
-  Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin Tulosnäkymä 1.2:ssa ja kokoelmasivun
+  Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin kokoelmasivun
   avausvisassa (`JakoIkkuna`, Heikki 27.12.2026). Tarkistus: `scripts/jako-tarkistus.cjs`.
 - **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
   Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).

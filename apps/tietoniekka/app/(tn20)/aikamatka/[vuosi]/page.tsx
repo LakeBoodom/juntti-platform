@@ -85,7 +85,6 @@ function aikamatkaPeli(o: {
     title: o.otsikko,
     teaser: o.lause,
     collectionLabel: "Aikamatka",
-    genreLabel: `${n} kysymystä`,
     hubHref: AIKAMATKA_POLKU,
     bgImg: "/20/aikamatka/hero-900.webp",
     accent: KULTA,

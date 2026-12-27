@@ -3,7 +3,6 @@
 import { helsinginPaiva } from "./aika";
 import { kaudella } from "./kausi";
 import { JOULUKAUSI, JOULUPELIT_JULKAISTU, UUSIVUOSI_ALKAEN } from "./jouluJulkaisu";
-import { JUHLAT } from "./juhlat";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 
 export type Joulupelit = { otsikko: string; kortit: PelimuotoKortti[] };
@@ -24,7 +23,3 @@ export function joulupelit(iso: string = helsinginPaiva().iso): Joulupelit | nul
   };
 }
 
-/** Aikuisten jouluvisat (ja pyhien visat), joiden tulosnäkymään rivi tulee. Lasten visat eivät kulje tätä kautta. */
-const PYHAT = ["lucia", "joulu", "uusivuosi", "loppiainen"];
-const VISAT = new Set(JUHLAT.filter((j) => PYHAT.includes(j.slug)).flatMap((j) => j.visat));
-export const onJouluvisa = (slug: string | null | undefined) => !!slug && VISAT.has(slug);

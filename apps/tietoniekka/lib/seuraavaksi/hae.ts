@@ -11,7 +11,7 @@
 // Laajennus kaikkiin henkilövisoihin (Heikki 11.11.2026): urheilijan p1 = ensin sama laji, sitten muut urheilijat (kumpikin
 // syntymävuoden mukaan) ja p2 = lajin peli → Ikäjärjestys · Urheilijat. Muut henkilöt: haeHenkiloille (alla, alat.ts).
 // Muistovisa (henkilö kuollut viimeisen vuoden aikana): paikassa 3 ei live-pistettä eikä pelikortin leikkisää riviä.
-// Lasten visat ja megavisat pois kuten lib/related.ts:ssä. Lähdevisa ei koskaan ehdokkaana.
+// Lasten visat ja megavisat pois. Lähdevisa ei koskaan ehdokkaana.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabaseListat } from "@/lib/supabase";
 import { visaHref } from "@/lib/visaHref";

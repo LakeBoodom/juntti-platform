@@ -15,13 +15,12 @@
 //
 // Mittaus (seuraavaksi_tapahtumat, versio tulos-1.2): tulos (näkymä, paikka 0) kerran, naytto kortille kerran, kun ≥ 50 %
 // on näkynyt sekunnin yhtäjaksoisesti, klikkaus. Mittausvirhe ei koskaan estä jatkamista.
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PAIKKA, type Ehdokas, type Suositukset as SuosituksetData } from "@/lib/seuraavaksi/tyypit";
 import { onPelattu, valitseSuositukset, type Valittu } from "@/lib/seuraavaksi/valinta";
 import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
 import { kirjaa12, luoSiirto, polkuHrefista, uusiTunnus, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { kirjaaJatko, lueOhitukset, ohituskokeiluPaalla, onSiirretty } from "@/lib/seuraavaksi/ohitus";
-import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
 import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
 import { pieniKuva } from "@/lib/pieniKuva";
 import "./suositukset.css";
@@ -303,33 +302,6 @@ export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.M
             <span className="sks-kirjain" aria-hidden="true">{KIRJAIMET[i]}</span>
             <span className="sks-vastaus">{t}</span>
           </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ── Täsmäsuositukset ─────────────────────────────────────────────────────────────────────────────────────────── */
-
-export function MuutSuositukset({ p, nahdyt }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>> }) {
-  const muut = p.valitut.filter((v) => v.paikka !== PAIKKA.paa);
-  if (!muut.length) return null;
-  const klikkaus = (ev: MouseEvent<HTMLElement>) => {
-    const a = (ev.target as HTMLElement).closest<HTMLAnchorElement>("a[data-sk-paikka]");
-    if (!a) return;
-    const v = muut.find((x) => String(x.paikka) === a.dataset.skPaikka);
-    if (v) { try { jatka(p, v, nahdyt.current); } catch { /* mittaus ei estä jatkoa */ } }
-  };
-  return (
-    <section className="sk-osio sks-muut" aria-labelledby="sks-muut-h" onClick={klikkaus}>
-      <h2 id="sks-muut-h" className="sk-h">Pelaa seuraavaksi</h2>
-      <div className="sk-rivi sks-rivi">
-        {muut.map((v) => (
-          <RiviLinkki
-            key={v.e.id}
-            k={v.e}
-            data={{ "data-sk-paikka": String(v.paikka), "data-sk-tyyppi": v.e.tyyppi, "data-sk-kohde": kohdeAvain(v.e) }}
-          />
         ))}
       </div>
     </section>

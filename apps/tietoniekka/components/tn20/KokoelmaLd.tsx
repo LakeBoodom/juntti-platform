@@ -1,5 +1,5 @@
 // SEO-erä A9 (2.10.2026): kokoelmahubin CollectionPage + ItemList (visat /visa/<slug>-osoitteina).
-// Käyttäjälle näkymätön. Visajoukko sama kuin ristiinnostoissa (lib/related.ts kokoelmanJoukko).
+// Käyttäjälle näkymätön. Visajoukko: lib/related.ts kokoelmanJoukko.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";

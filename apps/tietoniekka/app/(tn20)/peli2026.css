@@ -514,17 +514,6 @@
 /* Erä B6 (3.10.2026): henkilövisasta henkilösivulle. */
 .tn20 a.tng-herocat { text-decoration: none; }
 .tn20 a.tng-herocat:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* C6 (15.11.2026): henkilövisan rivi henkilösivulle aloitusnäkymässä. Koko rivi on linkki, kosketusalue 44 px
-   (rivikorkeus 20 + 2 × 12). Saa rivittyä kahdelle riville kapealla; nimi lihavoituna, "Henkilösivu →" aksentilla. */
-.tn20 .tng a.tng-henkilorivi, .tn20 .tng-henkilorivi {
-  display: inline-block; align-self: flex-start; padding: 12px 0; font-size: 14px; line-height: 20px; font-weight: 600;
-  color: #D9D1C1; text-decoration: none; overflow-wrap: normal;
-}
-.tn20 .tng-henkilorivi b { font-weight: 800; color: #F5F0E6; }
-/* .tng a (0,2,1) värjäisi koko rivin aksentilla; rooli pysyy vaaleana, vain "Henkilösivu →" aksentilla. */
-.tn20 .tng-henkilorivi > span { color: var(--tnAccText); font-weight: 800; white-space: nowrap; }
-.tn20 .tng-henkilorivi:hover > span { text-decoration: underline; text-underline-offset: 3px; }
-
 /* ── VISAN PÄÄKUVA MOBIILI (handoff 7.10.2026, malli 3b + varamalli 4) ──────────────────────
    Alle 768 px kuva ei ole enää koko näkymän juliste vaan matala 6:5-alue (enintään 340 px),
    jonka alla kategoria, otsikko, "Aloita visa" ja murupolku — nappi näkyy 390 × 844:ssä ilman
@@ -562,7 +551,6 @@
     font-family: "Archivo Variable", var(--tn-font-display);
     font-variation-settings: "wdth" 100; font-size: 15px;
   }
-  .tn20 .tng-hero .tng-henkilorivi { order: 3; margin-top: -4px; }
   .tn20 .tng-hero .tng-crumbs { order: 4; font-size: 12px; color: #8A826F; }
   .tn20 .tng-hero .tng-crumbs a, .tn20 .tng-hero .tng-crumbs [aria-current] { color: #8A826F; }
   .tn20 .tng-herop, .tn20 .tng-herometa { display: none; }
@@ -581,31 +569,6 @@
   }
   .tn20 .tng .tng-heroh1[data-lwb="l"] { --tng-lwk: 0.79; font-variation-settings: "wdth" 100; }
   .tn20 .tng .tng-heroh1[data-lwb="xl"] { --tng-lwk: 0.7; font-variation-settings: "wdth" 87; }
-}
-
-/* ── "Visassa mukana" (8.10.2026): henkilöt, jotka celebrity_related_quizzes liittää visaan.
-   Oikeat linkit henkilösivuille aloitusnäkymässä (hero + vanha .tng-start). Pillerit rivittyvät;
-   nimi ei katkea (nowrap), pitkä nimi lyhenee ellipsillä pillerin sisällä (max-width 100 %). */
-.tn20 .tng-mukana { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.tn20 .tng-mukana-t { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #a79e8c; }
-.tn20 .tng-mukana ul { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.tn20 .tng-mukana li { min-width: 0; max-width: 100%; }
-.tn20 .tng-mukana a {
-  display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; padding: 3px 12px 3px 3px; box-sizing: border-box;
-  border: 1px solid rgba(255, 251, 242, 0.16); border-radius: 999px; background: rgba(20, 17, 10, 0.72);
-  font-size: 13px; font-weight: 700; color: #ede4d2; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: border-color 0.15s, color 0.15s;
-}
-.tn20 .tng-mukana a:hover { border-color: var(--tnAccBorder, #7a6740); color: #fffbf2; }
-.tn20 .tng-mukana a:focus-visible { outline: 2px solid #f2c46b; outline-offset: 2px; }
-.tn20 .tng-mukana-kuva {
-  flex: none; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: #2a2317;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #a79e8c;
-}
-.tn20 .tng-mukana-kuva img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: grayscale(0.25); }
-.tn20 .tng-start .tng-mukana { margin-top: 4px; }
-@media (max-width: 767.98px) {
-  .tn20 .tng-hero .tng-mukana { order: 6; margin-top: 2px; }
 }
 
 /* ── VISAN PÄÄKUVA DESKTOP: koko kuva näkyviin (Heikki 11.10.2026) ─────────────────────────
@@ -652,4 +615,3 @@
 /* ── Kosketuskohteet (UI-laatu K2 14.10.2026): ≥ 44 px osuma-alue. Pienille tekstilinkeille pystytäyte +
    negatiivinen marginaali (asettelu ei muutu), napeille min-height, karttapisteille ::before-alue. ── */
 .tn20 .tng-logo, .tn20 .tng-crumbs a, .tn20 .tng-start-crumbs a, .tn20 .tng-heromore-all { padding-block: 14.5px; margin-block: -14.5px; }
-.tn20 .tng-mukana a { min-height: 44px; }
