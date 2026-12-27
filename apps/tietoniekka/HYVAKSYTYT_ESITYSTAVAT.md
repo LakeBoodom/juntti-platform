@@ -85,8 +85,9 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 |---|---|---|---|
 | Kuvakaista ja otsikko: tavallinen visa, henkilövisa, visa ilman kuvaa | `Alku.tsx` | visan alku puhelimessa | 27.12.2026 |
 | Kaksipalstainen alku: kuva ja nimi samalla pinnalla, 1. kysymys vieressä | `Alku.tsx`, `visa3.css` → `.v3-palstat` | visan alku ja tulos ≥ 768 px | 27.12.2026 |
-| Haaste (`quizzes.haaste`): ≥ 768 px iso teksti ja sen yllä "AIHE · visan nimi", puhelimessa yksi rivi visan nimen alla | `Alku.tsx`, `visa3.css` → `.v3-haaste` | visan alku | odottaa, 27.12.2026 |
+| Haaste (`quizzes.haaste`): ≥ 768 px iso teksti ja sen yllä "AIHE · visan nimi", puhelimessa yksi rivi visan nimen alla | `Alku.tsx`, `visa3.css` → `.v3-haaste` | visan alku | 27.12.2026 |
 | Tuloksen yläosa (tulos, rivi oikein ja väärin, Katso vastaukset ja Jaa visa, seuraava visa) | `Tulos.tsx` | visan tulos | odottaa, 25.12.2026 |
+| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos | odottaa, 27.12.2026 |
 | Pelaa myös nämä ja sisaraiheen visat (jälkimmäinen vain ≥ 768 px) | `JaettuLohko.tsx` → `Samasta`, `Sisar`, visakortti `.kr3-visa` | visan alku ja tulos | 27.12.2026 |
 | Ajankohtaista nyt: laatikko puhelimessa, kuvarivit ja etusivun Päivän pelit -kortit ≥ 768 px | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | 27.12.2026 |
 | Pelit (Pelaa myös nämä ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku ja tulos | 27.12.2026 |
@@ -109,7 +110,7 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JakoIkkuna.tsx` | pelit | 17.12.2026 |
-| Jaa visa | `tulos/JaaVisa.tsx` → `jako/JakoIkkuna.tsx` | visojen tulos | 27.12.2026 |
+| Jaa visa | `tulos/JaaVisa.tsx` → `jako/JakoIkkuna.tsx` | visojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |
 | Aikajana | `runko3/Aikajana.tsx` | Historia, Juhlat | 24.12.2026 |
 | Haastepalkki | `runko3/Pelattu.tsx` → `Haastepalkki` | Juhlat | 24.12.2026 |

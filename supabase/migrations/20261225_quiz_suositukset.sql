@@ -318,8 +318,9 @@ begin
       /* Urheilija, jonka seuraa ei tiedetä, ei nouse seuravisaan pelkän lajin ja paikkakunnan takia, jos paikkakunnalla on useampi
          seura: hän voi olla kilpailijan pelaaja (Jyrki Lumme ja Tappara, Heikki 27.12.2026). */
       and not (sl.omat is not null and s.kt = 'visa' and q.collection = 'tunnetut-henkilot' and sk.kaikki is null and not s.tuttu and coalesce(s.paikat && us.paikat, false))
-      /* Seuravisa ei nouse muun kuin urheiluvisan ehdotukseksi pelkän paikkakunnan perusteella (Heikki 27.12.2026). */
-      and not (sv.kid is not null and ur.kid is null and s.vain_paikka)
+      /* Seuravisa ei nouse muun kuin urheiluvisan ehdotukseksi pelkän paikkakunnan perusteella. Poikkeus: kaupunkivisa saa ehdottaa
+         oman kaupunkinsa seuroja ja derbyä (Heikki 27.12.2026). */
+      and not (sv.kid is not null and ur.kid is null and s.vain_paikka and not exists (select 1 from public.quizzes kv where kv.id::text = s.lahto and kv.category = 'kaupungit'))
       /* Seuran oma Kumpi? vaatii saman seuran tai jääkiekon, yhteinen paikkakunta ei riitä (Heikki 27.12.2026). */
       and (s.kid not like 'kumpi:seura-%' or coalesce(sk.kaikki && sl.kaikki, false) or coalesce('jaakiekko' = any (ll.lajit), false))
   ), jarjestys as (

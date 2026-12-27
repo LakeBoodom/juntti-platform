@@ -237,10 +237,14 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
   const lisaa = [...jatkoLisaa, ...listat.lisaa].map((e) => (e.merkki === "Lähiseutu" ? e : { ...e, merkki: "Lisää aiheesta" }));
   if (kumpi && pilotti !== "yleinen") lisaa.push(kumpi);
 
-  /* Pääkortin ensimmäinen kysymys: enintään 10 ensimmäiselle visaehdokkaalle. */
+  /* Pääkortin ensimmäinen kysymys ja haaste: enintään 10 ensimmäiselle visaehdokkaalle. */
   const paaVisat = paa.filter((e) => e.tyyppi === "visa").slice(0, 10).map((e) => e.id);
   if (paaVisat.length) {
-    const { data: qs } = await lista.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000);
+    const [{ data: qs }, { data: hs }] = await Promise.all([
+      lista.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", paaVisat).order("sort_order", { ascending: true }).limit(2000),
+      lista.from("quizzes").select("id, haaste").in("id", paaVisat).not("haaste", "is", null),
+    ]);
+    const haasteet = new Map(((hs ?? []) as Array<{ id: string; haaste: string | null }>).map((h) => [h.id, h.haaste?.trim() || null]));
     const visoittain = new Map<string, Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>>();
     for (const q of (qs ?? []) as Array<{ id: string; quiz_id: string; question_text: string; answers: unknown; audio: unknown }>) {
       visoittain.set(q.quiz_id, [...(visoittain.get(q.quiz_id) ?? []), q]);
@@ -249,6 +253,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
       const k = visoittain.get(e.id);
       const pk = k ? paaKysymys(k) : null;
       if (pk) e.kysymys = pk;
+      e.haaste = haasteet.get(e.id) ?? null;
       if (k && !e.pituus) e.pituus = k.length;
     }
   }

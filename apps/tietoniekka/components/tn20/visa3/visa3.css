@@ -55,6 +55,16 @@
 .v3-toiminnot { margin-top: 14px; }
 .tn20 .kr3 .v3-seuraava { margin: 44px 0 0; padding: 0; }
 .tn20 .kr3 .v3-seuraava .kr3-visa-kortti { margin: 0 20px; }
+/* Seuraavan visan tunnisterivi (Heikki 27.12.2026): rivikuva 96 × 72, nimi ja haaste. Nimen koko rajataan pisimmän sanan mukaan:
+   320 px:llä nimelle jää 140 px. */
+.v3-seuraava .kr3-visa-kortti { container-type: inline-size; }
+.v3-tunniste { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 12px; --v3-nimi-leveys: calc(100cqw - 108px); }
+.v3-tunniste[data-kuvaton] { grid-template-columns: minmax(0, 1fr); --v3-nimi-leveys: 100cqw; }
+.v3-tunniste img { display: block; width: 96px; height: 72px; border-radius: 10px; object-fit: cover; object-position: 50% 40%; background: var(--kr3-pinta2); }
+.tn20 .kr3 .v3-tunniste-nimi { --v3-koko: 20px; font: 700 min(var(--v3-koko), calc(var(--v3-nimi-leveys) / (.62 * var(--lw, 8))))/1.15 Barlow, sans-serif; word-break: normal; overflow-wrap: normal; }
+.tn20 .kr3 .v3-tunniste-haaste { margin-top: 4px; font: 600 15px/1.25 Barlow, sans-serif; color: var(--kr3-kulta); }
+.v3-eteneminen { display: flex; align-items: center; gap: 10px; margin-top: 12px; font: 700 13px/1 var(--kr3-cond); letter-spacing: .12em; color: var(--kr3-himmea); }
+.v3-eteneminen .kr3-askeleet { flex: 1; margin-top: 0; }
 
 /* ── Osiot ── */
 .v3-osio { margin-top: 44px; }
@@ -143,7 +153,14 @@
   /* Tulos: pinta täyttää palstan, kun seuraavan visan kysymys on tulosta korkeampi. */
   .v3-tulos { display: flex; flex-direction: column; justify-content: center; padding: 28px; border-radius: 16px; background: var(--kr3-pinta); }
   .tn20 .kr3 .v3-tulos-rivi { font-size: clamp(24px, 5.6cqw, 32px); }
-  .v3-tulos-rivi b { font-size: 88px; }
+  /* Tunnisterivi kasvattaa viereistä korttia noin 70 px; tulos kasvaa saman verran, jotta tyhjä tila ei lisäänny (Heikki 27.12.2026). */
+  .v3-tulos-rivi b { font-size: clamp(88px, 22cqw, 112px); }
+  .v3-vastaukset { margin-top: 28px; }
+  .v3-vastaukset li { height: 56px; font-size: 18px; }
+  .v3-toiminnot { margin-top: 28px; }
+  .tn20 .kr3 .v3-toiminnot .sks-toiminto { min-height: 48px; font-size: 16px; }
+  .tn20 .kr3 .v3-tunniste-nimi { --v3-koko: clamp(22px, 2.2vw, 28px); }
+  .tn20 .kr3 .v3-tunniste-haaste { font-size: 17px; }
   .tn20 .kr3 .v3-seuraava { display: flex; flex-direction: column; margin: 0; }
   .v3-seuraava > * { flex: 1; }
   .tn20 .kr3 .v3-seuraava .kr3-visa-kortti { margin-inline: 0; }
