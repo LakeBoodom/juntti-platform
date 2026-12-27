@@ -1,29 +1,5 @@
-/* SUOSITUKSET 1.2 (16.12.2026) — tulosnäkymä 1.2 (components/tn20/tulos/TulosNakyma12.tsx) ja pääsuositus
-   (components/tn20/suositukset/Suositukset.tsx). Tulos, ✓/✕-rivi ja täsmäsuositusten rivit tulevat valmiista tyyleistä
-   (tulosnakyma.css, seuraavaksi.css); tässä asettelu, pienet toiminnot ja pääkortti.
-   Asettelu: puhelimessa allekkain (tulos → toiminnot → pääsuositus → täsmäsuositukset); ≥ 1024 tulos ja pääsuositus
-   vierekkäin, täsmäsuositukset koko leveydeltä. Liike vain transform/opacity. Kosketuskohteet ≥ 44 px, teksti ≥ 13 px. */
-
-.tn20 .sks-tulos { max-width: 1120px; }
-.tn20 .sks-tulos-vasen, .tn20 .sks-tulos-oikea, .tn20 .sks-tulos-ala { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-/* tulosnakyma.css järjestää mobiilissa .tn-tulos-tulos- ja -vastaukset-lohkot (order 1–2); tässä lähdejärjestys pätee. */
-.tn20 .sks-tulos :is(.tn-tulos-tulos, .tn-tulos-vastaukset) { order: 0; }
-@media (min-width: 1024px) {
-  .tn20 .sks-tulos {
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "vasen oikea" "ala ala";
-    column-gap: 32px; row-gap: 32px; align-items: start; padding-top: 28px;
-  }
-  .tn20 .sks-tulos-vasen { grid-area: vasen; }
-  .tn20 .sks-tulos-oikea { grid-area: oikea; }
-  .tn20 .sks-tulos-ala { grid-area: ala; }
-}
-
-/* Pitkä visa (> 15 kysymystä): onnistumiset lukuina, ei ruuturiviä. */
-.tn20 .sks-tiivis { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.tn20 .sks-tiivis-luku { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 15px; font-weight: 900; }
-.tn20 .sks-tiivis-luku[data-tila="ok"] { background: #4ade80; color: #0b2414; }
-.tn20 .sks-tiivis-luku[data-tila="bad"] { background: #f87171; color: #2a0b0b; }
-.tn20 .sks-tiivis-luku[data-tila="ohi"] { background: #3a3120; color: var(--tt-soft); }
+/* SUOSITUKSET: pääsuositus (components/tn20/suositukset/Suositukset.tsx) ja tuloksen pienet toiminnot (visa3/Tulos.tsx,
+   JaaPainike). Liike vain transform/opacity. Kosketuskohteet ≥ 44 px, teksti ≥ 13 px. */
 
 /* Pienet toiminnot (toimeksianto Näkymä 2): ≥ 44 px, eivät kilpaile pääsuosituksen kanssa. */
 .tn20 .sks-toiminnot { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -104,10 +80,6 @@
 .tn20 .sks-valinta-nuoli { flex: none; font-size: 20px; color: #e8a320; }
 .tn20 .sks-paa--valinta { padding: 0; border: 0; background: none; }
 
-/* Täsmäsuositukset: rivit eivät veny toimituskortin korkeuteen (kortin teksti saa rivittyä, muut pysyvät ennallaan). */
-.tn20 .sks-rivi { grid-auto-rows: auto; }
-@media (min-width: 768px) { .tn20 .sks-rivi { grid-auto-rows: 1fr; } }
-
 /* Vastausten tarkistuksen virhesuodatin (GameClient tarkastelu, vain pilottien tulosnäkymä 1.2). Painike ≥ 44 px, aria-pressed. */
 .tn20 .tng-suodatin-rivi { display: flex; padding: 0 18px; }
 .tn20 .tng-suodatin {
@@ -116,8 +88,3 @@
 }
 .tn20 .tng-suodatin[aria-pressed="true"] { border-color: #f87171; background: rgba(248, 113, 113, .14); }
 .tn20 .tng-suodatin:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
-
-/* "Tarkista vastaukset" (Heikki 16.12.2026): teksti ei mahdu ruutujen viereen 320–390 px:ssä, joten se on oma rivinsä
-   ruutujen alla (ruudut pysyvät yhdellä rivillä 10 kysymyksellä). */
-.tn20 .sks-tulos .tn-tulos-vastaukset { flex-direction: column; align-items: stretch; gap: 10px; }
-.tn20 .sks-tulos .tn-tulos-vastaukset-yla { order: 2; }

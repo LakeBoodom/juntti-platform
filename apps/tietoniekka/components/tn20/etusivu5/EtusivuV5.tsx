@@ -51,9 +51,8 @@ function PaivanPelit({ d }: { d: D }) {
           {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="tiivis" />}
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
-          {/* &aloita=1: suoraan 1. kysymykseen kuten Päivän visa -kortista (Heikki 12.12.2026). */}
           {sankari && !saa && (
-            <a className="tn-es-synt" href={`${sankari.playHref}&aloita=1`} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
+            <a className="tn-es-synt" href={sankari.playHref} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
               <span className="tn-es-synt-kuva">
                 <Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-synt-img" sizes="(min-width: 1100px) 180px, 132px" />
               </span>
@@ -81,7 +80,7 @@ function PaivanPelit({ d }: { d: D }) {
         {kerrostaloNakyvissa(d.today.iso) && <KerrostaloKortti iso={d.today.iso} />}
         {/* Siirtymävaiheen kapea Synttärit-rivi (Heikki 14.12.2026), samalla rivimallilla kuin juhlan lasten visa. */}
         {sankari && saa && (
-          <a className="tn-es-ljn tn-es-synr" href={`${sankari.playHref}&aloita=1`} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
+          <a className="tn-es-ljn tn-es-synr" href={sankari.playHref} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
             <span className="tn-es-ljn-kuva"><Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-ljn-img" sizes="96px" /></span>
             <span className="tn-es-ljn-teksti">
               <span className="tn-es-ljn-kicker">{sankari.tapaus === "muisto" ? "Muistopäivä" : sankari.tapaus === "pyorea" ? "Pyöreät synttärit" : "Synttärit tänään"}</span>

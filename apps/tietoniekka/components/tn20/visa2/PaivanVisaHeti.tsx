@@ -51,7 +51,7 @@ export default function PaivanVisaHeti({ kortti, mitta: sivu = "visasivu2" }: { 
             <p className="ln-kysymys">{q.teksti}</p>
             <div className="ln-vaihtoehdot" data-kaksi={kaksiSaraketta(q.vaihtoehdot) || undefined} role="group" aria-label={q.teksti}>
               {q.vaihtoehdot.map((v, i) => (
-                <a key={v} className="ln-vaihtoehto" rel="nofollow" href={`${k.href}&k=${q.id}&valinta=${i + 1}`} onClick={klikkaus}><span>{v}</span></a>
+                <a key={v} className="ln-vaihtoehto" rel="nofollow" href={`${k.href}&aloita=1&k=${q.id}&valinta=${i + 1}`} onClick={klikkaus}><span>{v}</span></a>
               ))}
             </div>
           </>

@@ -26,7 +26,7 @@ export const URHEILU3: Runko3Asetus = {
   },
   ajankohtaista: {
     synttarit: LAJIT.map((laji) => ({ ryhma: "urheilijat" as const, laji })),
-    kaudet: [{ kausi: { alku: "2026-12-28", loppu: "2027-01-06" }, merkki: "Mäkiviikko", teksti: "Tunnetko Keski-Euroopan mäkiviikon?", href: "/visa/neljan-maen-turnaus-visa?aloita=1" }],
+    kaudet: [{ kausi: { alku: "2026-12-28", loppu: "2027-01-06" }, merkki: "Mäkiviikko", teksti: "Tunnetko Keski-Euroopan mäkiviikon?", href: "/visa/neljan-maen-turnaus-visa" }],
   },
   promot: ["saaniekka", "mika-maa", "aikamatka", "kelikamera", "kerrostalokyttaaja"],
   osiot: [],

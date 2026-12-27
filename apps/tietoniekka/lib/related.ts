@@ -5,7 +5,7 @@
 //   muut:         sama genre → sama kokoelma (resolveCollection) → kokoelman naapurit
 // Sama funktio käytetään henkilösivulla (erä B4).
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { COLLECTION_NEIGHBORS, type Resolved } from "@/lib/visanKokoelma";
+import { type Resolved } from "@/lib/visanKokoelma";
 
 export type RelatedRow = {
   id: string; slug: string | null; custom_slug: string | null;
@@ -74,11 +74,6 @@ export function kokoelmanJoukko(q: Kysely, r: Pick<Resolved, "key">, collection:
     : q.eq("collection", collection ?? r.key);
 }
 
-/** Naapurikokoelman suodatin (avain voi olla myös kaupungit/tiede/jääkiekko/jalkapallo). */
-function naapuri(q: Kysely, avain: string): Kysely {
-  return kokoelmanJoukko(q, { key: avain }, ["kaupungit", "tiede", "jaakiekko", "jalkapallo", "yleistieto"].includes(avain) ? null : avain);
-}
-
 export type HenkiloAvain = { laji: string | null; ryhma: string | null; birth_date: string | null };
 
 /** Henkilöportaat: celebrities-suodatin → visojen id:t → quiz_cards. */
@@ -105,65 +100,6 @@ async function henkiloPortaat(sb: Sb, k: Keraaja, h: HenkiloAvain, ohita: string
     const { data } = await pohja(sb, ohita).eq("collection", "tunnetut-henkilot");
     k.lisaa(data as RelatedRow[]);
   }
-}
-
-/** Visasivun ristiinnostot (6 kpl). */
-export async function haeRistiinnostot(
-  sb: Sb,
-  quiz: { id: string; collection: string | null; category: string | null; genre: string | null; section_tags?: string[] | null; kausi?: string | null },
-  resolved: Pick<Resolved, "key">,
-  n = 6,
-): Promise<RelatedRow[]> {
-  const ohita = [quiz.id];
-  const k = new Keraaja(n, ohita);
-
-  if (quiz.collection === "tunnetut-henkilot") {
-    const { data } = await sb.from("celebrities").select("laji, ryhma, birth_date").eq("trivia_quiz_id", quiz.id).maybeSingle();
-    const h = (data ?? { laji: null, ryhma: null, birth_date: null }) as HenkiloAvain;
-    await henkiloPortaat(sb, k, h, ohita);
-    return k.valitut;
-  }
-
-  const eiJuhlia = (q: Kysely) => (quiz.collection === "juhlat" ? q : q.neq("collection", "juhlat"));
-  /* Nostalgia (10.12.2026): vain saman kokoelman visat, ei genreä eikä naapureita (Heikki: "saman kokoelman pelejä"). */
-  if (resolved.key === "nostalgia") {
-    const { data } = await kokoelmanJoukko(pohja(sb, ohita), resolved, null);
-    k.lisaa(data as RelatedRow[]);
-    return k.valitut;
-  }
-  /* Ennen genreä (Heikki 11.12.2026: Euroviisut-visan perään tuli Post Malone, Kotkan Meripäivien perään Aivot ja mieli):
-     1) sama kokoelmasivun osio (section_tags, ei kokoelmatagia nostalgia), 2) sama osioperhe (euroviisut-*, kaupungit-*),
-     3) sama kausi (kesä). Ympäri vuoden -kausi ei rajaa mitään. */
-  const osiot = (quiz.section_tags ?? []).filter((t) => t !== "nostalgia" && t !== "ympari-vuoden");
-  if (osiot.length) {
-    const { data } = await pohja(sb, ohita).overlaps("section_tags", osiot);
-    k.lisaa(data as RelatedRow[]);
-  }
-  const perheet = [...new Set(osiot.filter((t) => t.includes("-")).map((t) => `${t.split("-")[0]}-`))];
-  if (!k.taynna && perheet.length && quiz.collection) {
-    const { data } = await pohja(sb, ohita).eq("collection", quiz.collection).not("section_tags", "is", null);
-    const perheen = ((data ?? []) as Array<RelatedRow & { section_tags?: string[] | null }>)
-      .filter((r) => (r.section_tags ?? []).some((t) => perheet.some((p) => t.startsWith(p))));
-    k.lisaa(perheen);
-  }
-  if (!k.taynna && quiz.kausi && quiz.kausi !== "ympari_vuoden") {
-    const { data } = await pohja(sb, ohita).eq("kausi", quiz.kausi);
-    k.lisaa(data as RelatedRow[]);
-  }
-  if (!k.taynna && quiz.genre) {
-    const { data } = await eiJuhlia(pohja(sb, ohita).eq("genre", quiz.genre));
-    k.lisaa(data as RelatedRow[]);
-  }
-  if (!k.taynna) {
-    const { data } = await kokoelmanJoukko(pohja(sb, ohita), resolved, quiz.collection);
-    k.lisaa(data as RelatedRow[]);
-  }
-  for (const avain of COLLECTION_NEIGHBORS[resolved.key] ?? []) {
-    if (k.taynna) break;
-    const { data } = await eiJuhlia(naapuri(pohja(sb, ohita), avain));
-    k.lisaa(data as RelatedRow[]);
-  }
-  return k.valitut;
 }
 
 /** Henkilösivun "Muista kokoelmista" / pelihylly (erä B4): henkilöportaat ilman visaa itseään. */

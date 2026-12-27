@@ -52,6 +52,7 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
           <div className="v3-oikea">
             <form className="kr3-visa-kortti v3-avaus" action={quiz.challengePath} aria-labelledby="v3-q">
               <input type="hidden" name="aloita" value="1" />
+              {quiz.isSankari && <input type="hidden" name="paivan_visa" value="1" />}
               {q.id && <input type="hidden" name="k" value={q.id} />}
               {quiz.haaste && <input type="hidden" name="tulos" value={`${quiz.haaste.oikein}-${quiz.haaste.kysymyksia}`} />}
               <div className="kr3-askeleet" aria-hidden="true">{quiz.questions.map((x, i) => <i key={x.id ?? i} data-on={i === 0 || undefined} />)}</div>

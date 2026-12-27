@@ -2,7 +2,6 @@
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { kirjaaPelimuotoPeli, type PelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaPelattuTanaan } from "@/components/tn20/etusivu5/PelattuTanaan";
-import { henkiloKuva } from "@/lib/henkilokuvat";
 // TIETONIEKKA 2.0 — PELINÄKYMÄ 2026 PROD (design_handoff_peli_2026_prod +
 // design_handoff_kuvavisa_2026_prod, toteutettu 28.–29.8.2026). Korvasi pelikuoren
 // 2A "Jaettu lava" + Tuloskortti A:n kokonaan (Heikki 28.8.: "korvaa samaan tapaan
@@ -41,17 +40,12 @@ import "../peli2026.css";
 import { lyhennettyNimi, tulosjakoteksti, vastahaasteteksti, visanTuloslause } from "@/lib/korttinimi";
 import { oljenkorretMuutPelimuodot } from "@/lib/oljenkorret";
 import type { Jakokanava } from "@/components/tn20/jako/useJako";
-import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
-import type { Joulupelit } from "@/lib/joulupelit";
-import HaasteJatko, { henkilonPelit, type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
-import TulosNakyma, { type TulosSeuraava } from "@/components/tn20/tulos/TulosNakyma";
-import SeuraavaksiRivi from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
-import type { Seuraavat, Suositukset } from "@/lib/seuraavaksi/tyypit";
+import TulosNakyma from "@/components/tn20/tulos/TulosNakyma";
+import type { Suositukset } from "@/lib/seuraavaksi/tyypit";
 import Alku3 from "@/components/tn20/visa3/Alku";
 import type { VisanJako } from "@/components/tn20/tulos/JaaVisa";
 import Tulos3 from "@/components/tn20/visa3/Tulos";
 import type { Visa3 } from "@/lib/visa3/tyypit";
-import TulosNakyma12 from "@/components/tn20/tulos/TulosNakyma12";
 import { kirjaa12, kulutaSiirto, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
@@ -89,10 +83,6 @@ export type GameQuestion = {
   plate?: "vaalea" | "tumma";
 };
 
-/** Kumpi?-kortti toiseksi: ensimmäinen kortti on aina saman aiheen visa (tulosnäkymä näyttää kaksi). */
-const kumpiToiseksi = (visat: TulosSeuraava[], kumpi: GameQuiz["kumpi"]): TulosSeuraava[] =>
-  kumpi ? [...visat.slice(0, 1), { ...kumpi, tyyppi: "peli" as const }, ...visat.slice(1)] : visat;
-
 export type GameRelated = {
   id: string; title: string; meta: string; href?: string; /** Lasten visan ikäryhmä → ikämerkki */ ika?: string | null;
   /** Tulosnäkymän "Seuraava visa" -kortti (vaihe B): kuva, kohdepiste ja kokoelman nimi. */
@@ -106,7 +96,6 @@ export type GameQuiz = {
   title: string;
   teaser: string | null;
   collectionLabel: string;
-  genreLabel: string | null;
   hubHref: string;
   bgImg: string;
   topicImg?: string | null;
@@ -143,8 +132,6 @@ export type GameQuiz = {
     srcSet?: string | null;
     /** Varaosoite jos iso thumb puuttuu — ettei hero jää ilman kuvaa */
     srcSmall?: string | null;
-    /** Henkilövisan ammatti kannasta (esim. "Jääkiekkoilija") */
-    roleLabel?: string | null;
     /** Mobiilin kuvatila (lib/herotila.ts): cover = 3b-rajaus, fit-blur = varamalli 4. */
     mode?: "cover" | "fit-blur";
     /** Grafiikka (kuvavisan liput, vaakunat, maalaukset): kokonaisena myös vaakanäkymässä. */
@@ -152,20 +139,7 @@ export type GameQuiz = {
   } | null;
   /** Erä B6: henkilövisan henkilösivu — aloitusnäkymän yläotsikko ja tulosnäkymän "Lue lisää …" -linkki. */
   henkilo?: { href: string; nimi: string; rooli: string | null } | null;
-  /** Henkilöhaasteen pilotti (12.12.2026): tulosnäkymän jatko henkilön muihin peleihin. */
-  henkilohaaste?: HaasteJatkoTiedot | null;
-  /** Tulosnäkymän tekstilinkki visapakettiin (jouluvisat → joulun visapaketti, 1.11.2026). */
-  paketti?: { href: string; teksti: string } | null;
-  /** Kaupunkisivut (7.11.2026): saman paikkakunnan visat ("Lisää Mikkelistä", enintään 3) ja linkki kaupunkisivulle. */
-  paikka?: { otsikko: string; visat: GameRelated[]; kaikki: { href: string; teksti: string } | null } | null;
-  /** "Pelaa seuraavaksi" -pilotti (9.11.2026, kaikki urheilu): kolme paikkaa ehdokkaineen. null = pilotin ulkopuolella,
-   *  jolloin aloitus- ja tulosnäkymä ovat ennallaan (paikka + related). */
-  seuraavaksi?: Seuraavat | null;
-  /** Saman aiheen Kumpi? (Heikki 12.12.2026, lib/kumpi/visanKumpi.ts): tulosnäkymän 2. kortti pilotin ulkopuolisissa visoissa. */
-  kumpi?: { id: string; title: string; href: string; kuva: string | null; ala: string } | null;
-  /** Aikuisten jouluvisat: kolmen joulupelin rivi tulosnäkymään (lib/joulupelit.ts), vain kauden aikana. */
-  joulupelit?: Joulupelit | null;
-  /** Suositukset 1.2 (Heikki 15.12.2026): pilottikokoelmien tulosnäkymä 1.2 (pääsuositus + täsmäsuositukset). null = ennallaan. */
+  /** Suositukset 1.2 (Heikki 15.12.2026): visasivun tuloksen seuraava visa. */
   suositukset?: Suositukset | null;
   /** K2: "Pelaa uudelleen" lataa sivun uudelleen uuden arvonnan vuoksi (kuvavisat). */
   reloadOnRestart?: boolean;
@@ -199,8 +173,6 @@ export type GameQuiz = {
   oljenkorret?: number;
   questions: GameQuestion[];
   related: GameRelated[];
-  /** "Visassa mukana" (8.10.2026): henkilösivut, jotka celebrity_related_quizzes liittää visaan. */
-  mukana?: Array<{ name: string; href: string; image_url: string | null }>;
   /** Pelikehys K1/K2/K4 (TOTEUTUSBRIEF §4, 20.10.2026) — vain Megavisat; tavallinen visa ei kuulu kehykseen.
       Aloitus ja tulos tulevat kehyksestä, pelinäkymä (K3) on tämän komponentin oma. */
   kehys?: {
@@ -222,52 +194,12 @@ export type GameQuiz = {
   };
 };
 
-/** "Visassa mukana": oikeat <a href> -linkit henkilösivuille (SSR-renderöity aloitusnäkymä). */
 /** Haastevertailun lause: "Yksi oikea enemmän", "Kolme oikeaa vähemmän", "Yhtä monta oikein" (A10, 26.10.2026). */
 const LUVUT = ["", "Yksi", "Kaksi", "Kolme", "Neljä", "Viisi", "Kuusi", "Seitsemän", "Kahdeksan", "Yhdeksän", "Kymmenen"];
 function erotusLause(ero: number): string {
   if (ero === 0) return "Yhtä monta oikein";
   const n = Math.abs(ero);
   return `${LUVUT[n] ?? n} ${n === 1 ? "oikea" : "oikeaa"} ${ero > 0 ? "enemmän" : "vähemmän"}`;
-}
-
-/* C6 (brief 15.11.2026): henkilövisan näkyvä linkki henkilösivulle aloitusnäkymässä. Hakukoneesta tullut ei
-   huomannut pientä tunnistetta. Koko rivi on yksi linkki; pelin aikana ei näy (vain aloitus- ja tulosnäkymä). */
-const henkiloRiviTeksti = (h: NonNullable<GameQuiz["henkilo"]>) => [h.nimi, h.rooli, "Henkilösivu"].filter(Boolean).join(" · ");
-
-function HenkiloRivi({ h }: { h: NonNullable<GameQuiz["henkilo"]> }) {
-  return (
-    <a className="tng-henkilorivi" href={h.href}>
-      <b>{h.nimi}</b>
-      {h.rooli ? <> · {h.rooli}</> : null} · <span>Henkilösivu <span aria-hidden="true">→</span></span>
-    </a>
-  );
-}
-
-function VisassaMukana({ hlot }: { hlot?: GameQuiz["mukana"] }) {
-  if (!hlot?.length) return null;
-  return (
-    <nav className="tng-mukana" aria-label="Visassa mukana">
-      <span className="tng-mukana-t">Visassa mukana</span>
-      <ul>
-        {hlot.map((h) => (
-          <li key={h.href}>
-            <a href={h.href}>
-              <span className="tng-mukana-kuva" aria-hidden>
-                {henkiloKuva(h.image_url) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={henkiloKuva(h.image_url)!} alt="" loading="lazy" decoding="async" width={60} height={60} />
-                ) : (
-                  h.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)
-                )}
-              </span>
-              {h.name}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
 }
 
 type Hist = "ok" | "bad" | "skipped";
@@ -580,11 +512,14 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     siirtoLuettu.current = true;
     const q0 = questions[0];
     const s = kulutaSiirto({ quizId: quiz.id || null, kysymys1: q0?.id ?? null, vaihtoehdot: q0?.options ?? [] });
-    if (!s) return;
-    skRef.current = s.mittaus;
-    if (s.vastausIndeksi != null && quiz.autoStart && !alkuValintaTehty.current) {
+    if (s) skRef.current = s.mittaus;
+    if (!quiz.autoStart || alkuValintaTehty.current) return;
+    if (s?.vastausIndeksi != null) {
       alkuValintaTehty.current = true;
       lock(s.vastausIndeksi);
+    } else if (quiz.visa3) {
+      /* Vastausta ei ole (sivu ladattiin uudelleen tai siirto on vanhentunut): visa alkaa aloitusnäkymästä. */
+      setPhase("start");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -983,7 +918,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   const linkReady = !!quiz.challengePath;
   const jakoUrl = linkReady ? challengeUrl : null;
   const category = quiz.collectionLabel;
-  const sk = quiz.seuraavaksi ?? null;
   const countLabel = `${total} ${isKuva ? "kuvaa" : "kysymystä"}`;
   const hero = quiz.hero ?? null;
   const mode = phase === "start" ? (hero ? "hero" : "aloitus") : done ? "valmis" : "peli";
@@ -1255,80 +1189,33 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
   if (done && !kehys) {
     const lyhyt = lyhennettyNimi(quiz.title);
     const h = quiz.haaste ?? null;
-    const hh = quiz.henkilohaaste ?? null;
     return (
       <PeliKehys iho="tumma" style={accentVars}>
         <div ref={pageRef}>
-          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: category }} />
+          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={{ href: quiz.hubHref || "/kokoelmat", nimi: category }} />
           <main>
-            {quiz.suositukset ? (
-              /* Suositukset 1.2: uusi tulosnäkymä kaikissa kokoelmissa (henkilöhaasteen pilotti omallaan). */
-              <TulosNakyma12
-                right={right}
-                total={total}
-                score={score}
-                haaste={h}
-                vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
-                avaaVastaukset={(i, el) => openReview(i, el)}
-                jako={visanJako}
-                pelaaUudelleen={vk ? null : restart}
-                /* Toissijainen linkki: henkilön sivu, laji (urheilu), kaupunki tai kokoelma. Kampanjanostot (visapaketit) eivät
-                   kuulu uuteen näkymään, koska ne kilpailevat suositusten kanssa (Heikki 16.12.2026). */
-                kokoelma={quiz.henkilo ? { href: quiz.henkilo.href, teksti: quiz.henkilo.nimi }
-                  : sk ? sk.lajiLinkki
-                  : quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
-                lisaLinkki={null}
-                suositukset={quiz.suositukset}
-                lahtoId={quiz.id}
-              />
-            ) : (
+            {/* Kuvavisat ja viikkovisa. Tietovisan tulos on yllä (Tulos3). */}
             <TulosNakyma
               right={right}
               total={total}
               score={score}
               lause={h ? `${erotusLause(right - h.oikein)} · ${score} pistettä` : tier.body}
-              jatko={hh ? <HaasteJatko {...hh} pelattu="visa" /> : null}
-              lisaLinkki={hh ? null : quiz.henkilo ? { href: quiz.henkilo.href, teksti: henkiloRiviTeksti(quiz.henkilo) } : quiz.paketti ?? null}
-              kausipelit={quiz.joulupelit ? <Kausipelit pelit={quiz.joulupelit} paikka="tulos" /> : null}
               haaste={h}
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}
               jako={visanJako}
-              seuraavat={sk ? [] : kumpiToiseksi([
-                /* Kaupunkisivut: saman paikkakunnan visat ensin ("Lisää Mikkelistä"), sitten ristiinnostot. */
-                ...(quiz.paikka?.visat ?? []).map((r) => ({
-                  id: r.id,
-                  title: r.title,
-                  href: r.href ?? `/peli?quiz_id=${r.id}`,
-                  kuva: r.kuva ?? null,
-                  kuvaPos: r.kuvaPos,
-                  ala: quiz.paikka!.otsikko,
-                })),
-                ...quiz.related.map((r, i) => ({
-                  id: r.id,
-                  title: r.title,
-                  href: r.href ?? `/peli?quiz_id=${r.id}`,
-                  kuva: r.kuva ?? null,
-                  kuvaPos: r.kuvaPos,
-                  /* Nostalgian ehdotukset arvotaan koko kokoelmasta (lib/related.ts), joten ei "Samasta aiheesta" (Heikki 10.12.). */
-                  ala: i === 0 && quiz.hubHref !== "/kokoelma/nostalgia" ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
-                })),
-              ], quiz.kumpi)}
+              seuraavat={quiz.related.map((r, i) => ({
+                id: r.id,
+                title: r.title,
+                href: r.href ?? `/peli?quiz_id=${r.id}`,
+                kuva: r.kuva ?? null,
+                kuvaPos: r.kuvaPos,
+                ala: i === 0 ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
+              }))}
               pelaaUudelleen={vk ? null : restart}
-              kaikki={sk ? sk.lajiLinkki : vk ? { href: quiz.hubHref || "/kokoelma/kuvavisat", teksti: "Lisää kuvavisoja" } : quiz.paikka?.kaikki ?? { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
-              /* Pilotti: lajilinkki ("Jääkiekko →") ja kaupunkisivu, jos visalla on paikkakunta (säännöt §4, Tappara). */
-              lisaKaikki={sk ? quiz.paikka?.kaikki ?? null : null}
-              seuraavaksi={sk ? (
-                <SeuraavaksiRivi
-                  id="sk-tulos"
-                  otsikko="Pelaa seuraavaksi"
-                  paikat={[{ paikka: 1, ehdokkaat: sk.p1 }, { paikka: 2, ehdokkaat: sk.p2 }, { paikka: 3, ehdokkaat: sk.p3 }]}
-                  meta={{ pilotti: sk.pilotti, nakyma: "tulos", lahde: sk.lahde }}
-                />
-              ) : null}
-              mittaus={sk ? null : { pilotti: null, nakyma: "tulos", lahde: quiz.challengePath }}
+              kaikki={vk ? { href: quiz.hubHref || "/kokoelma/kuvavisat", teksti: "Lisää kuvavisoja" } : { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
+              mittaus={{ pilotti: null, nakyma: "tulos", lahde: quiz.challengePath }}
             />
-            )}
           </main>
         </div>
         {tarkastelu}
@@ -1342,9 +1229,8 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      oljenkorsi, palaute ja jatko]. Pisteytys, putki, oljenkorret, tallennus ja tapahtumat ovat ennallaan (lock, advance,
      finish yllä). Viimeinen jatko ("Katso tulos") kutsuu finishiä kerran kuten ennenkin. */
   if (phase === "play" && q) {
-    const hh = quiz.henkilohaaste ?? null;
     const peliNimi = kehys ? kehys.peli : vk ? quiz.title : quiz.isSankari ? "Päivän visa" : isKuva ? "Kuvavisa" : "Tietovisa";
-    const koti = kehys?.koti ?? (hh ? { href: `/henkilo/${hh.slug}`, nimi: henkilonPelit(hh.nimi) } : { href: quiz.hubHref || "/kokoelmat", nimi: quiz.hubHref ? category : "Kokoelmat" });
+    const koti = kehys?.koti ?? { href: quiz.hubHref || "/kokoelmat", nimi: quiz.hubHref ? category : "Kokoelmat" };
     const askeleet: Askel[] = questions.map((_, i) => (hist[i] === "ok" ? "ok" : hist[i] === "bad" ? "bad" : i === qi ? "now" : "todo"));
     const voitto = oikeinNyt ? BASE_POINTS + (streak > 1 ? (streak - 1) * STREAK_BONUS : 0) : 0;
     const viimeinen = qi >= total - 1;
@@ -1570,12 +1456,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                     <span aria-hidden>/</span>
                     <span aria-current="page">{quiz.title}</span>
                   </nav>
-                  {quiz.henkilo ? (
-                    /* Rooli näkyy henkilösivurivillä (C6 15.11.2026), joten tunnisteessa vain kokoelma. */
-                    <span className="tng-herocat"><i aria-hidden />{category}</span>
-                  ) : (
-                    <span className="tng-herocat"><i aria-hidden />{hero.roleLabel ? `${category} · ${hero.roleLabel}` : quiz.genreLabel && quiz.genreLabel.toLowerCase() !== category.toLowerCase() ? `${category} · ${quiz.genreLabel}` : category}</span>
-                  )}
+                  <span className="tng-herocat"><i aria-hidden />{category}</span>
                   <h1 ref={startH1Ref} className="tng-heroh1" data-len={heroLen} data-lwb={heroLw >= 18 ? "xl" : heroLw >= 14 ? "l" : undefined} style={{ ["--tng-lw" as string]: heroLw }}>{/* Safari ei katkaise yhdysmerkistä keep-all-otsikossa (Kiekko-Vantaa 320 px, 3.11.2026). */}{quiz.title.replace(/(?<=\p{L})-(?=\p{L})/gu, "-\u200B")}</h1>
                   {/* Vaihe A (21.10.2026): haastebanneri myös herollisessa aloituksessa (/visa/<slug>?tulos=). */}
                   {quiz.haaste ? (
@@ -1590,8 +1471,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                     <button type="button" className="tng-herobtn tn-cta-lime" onClick={aloitaNapista}>Aloita visa <span aria-hidden>→</span></button>
                     <span className="tng-herometa">{countLabel}</span>
                   </div>
-                  {quiz.henkilo && <HenkiloRivi h={quiz.henkilo} />}
-                  <VisassaMukana hlot={quiz.mukana} />
                 </div>
 
                 {/* Henkilövisan kuvapaneeli: vaakanäkymässä täyskorkea oikea laita,
@@ -1612,27 +1491,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
 
               </div>
 
-                {/* Kaupunkisivut (7.11.2026): saman paikkakunnan visat ensin omana ryhmänään ("Lisää Mikkelistä") ja linkki
-                    kaupunkisivulle; muuten ristiinnostot kuten ennen. */}
-                {/* "Pelaa seuraavaksi" -pilotti (Heikki 11.11.): pilotin visoissa aloitusnäkymä on ilman ehdotuksia. */}
-                {sk ? null : quiz.paikka && quiz.paikka.visat.length > 0 ? (
-                <div className="tng-heromore" data-tn-entry="visasivu:paikkakunta">
-                  <div className="tng-heromore-head">
-                    <span className="tng-heromore-t">{quiz.paikka.otsikko}</span>
-                    {quiz.paikka.kaikki
-                      ? <a className="tng-heromore-all" href={quiz.paikka.kaikki.href}>{quiz.paikka.kaikki.teksti} →</a>
-                      : <a className="tng-heromore-all" href={quiz.hubHref}>{quiz.collectionLabel} →</a>}
-                  </div>
-                  <div className="tng-heromore-grid">
-                    {quiz.paikka.visat.slice(0, 3).map((r) => (
-                      <a key={r.id} className="tng-herorec" href={r.href ?? quiz.hubHref}>
-                        {r.title}
-                        <span>{r.meta}</span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                ) : quiz.related.length > 0 && (
+                {quiz.related.length > 0 && (
                 <div className="tng-heromore" data-tn-entry="visasivu:ristiinnosto">
                   <div className="tng-heromore-head">
                     <span className="tng-heromore-t">Pelaa myös näitä</span>
@@ -1738,8 +1597,6 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
                 <button type="button" className="tng-start-btn tn-cta-lime" onClick={aloitaNapista}>Aloita visa <span aria-hidden>→</span></button>
                 <span className="tng-start-count">{countLabel}</span>
               </div>
-              {quiz.henkilo && <HenkiloRivi h={quiz.henkilo} />}
-              <VisassaMukana hlot={quiz.mukana} />
             </section>
           )}
 

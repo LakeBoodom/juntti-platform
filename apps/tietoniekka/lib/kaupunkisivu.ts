@@ -274,38 +274,13 @@ export async function haeKaupunkilista(julkaisemattomat = false): Promise<Array<
 
 /* ── Paikkakuntalinkitys visasivuille (brief §2, paikkakuntalinkityksen brief §2) ─────────────────────────── */
 
-export type PaikkakunnanVisat = {
-  /** "Lisää Mikkelistä" */
-  otsikko: string;
-  visat: Array<{ id: string; title: string; href: string; kuva: string | null; kuvaPos?: string; question_count: number }>;
-  /** "Kaikki Mikkeli-visat" → kaupunkisivu; vain julkaistulle kaupungille. */
-  kaikki: { href: string; teksti: string } | null;
-};
-
-/** Visan ensimmäisen paikkakunnan (jolla on kaupunkirivi) muut visat, enintään 3. Kaupunkivisa ensin. */
-export async function haePaikkakunnanMuutVisat(quiz: { id: string; paikkakunnat?: string[] | null }, n = 3): Promise<PaikkakunnanVisat | null> {
+/** Visan kaupunkisivun linkki, kun visalla on paikkakunta ja kaupungin sivu on julkinen. */
+export async function haeVisanKaupunkisivu(quiz: { paikkakunnat?: string[] | null }): Promise<{ href: string; teksti: string } | null> {
   const pk = quiz.paikkakunnat ?? [];
   if (!pk.length) return null;
   const kaupungit = await haeKaupungit();
   const k = pk.map((s) => kaupungit.find((x) => x.slug === s)).find(Boolean);
-  if (!k) return null;
-  const [kaikki, hv] = await Promise.all([haePaikkakunnanVisat([k.slug]), haeHenkiloVisat()]);
-  const rivit = kaikki.filter((v) => v.id !== quiz.id);
-  if (!rivit.length) return null;
-  const kaupunkivisa = rivit.filter((v) => v.id === k.kaupunkivisa_quiz_id);
-  const muut = rivit.filter((v) => v.id !== k.kaupunkivisa_quiz_id);
-  for (let i = muut.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [muut[i], muut[j]] = [muut[j], muut[i]];
-  }
-  const julkinen = k.julkaistu || nayttaaJulkaisemattomat();
-  return {
-    otsikko: `Lisää ${k.elatiivi}`,
-    visat: [...kaupunkivisa, ...muut].slice(0, n).map((r) => ({
-      id: r.id, title: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv), ...visanKorttikuva(r), question_count: r.question_count,
-    })),
-    kaikki: julkinen ? { href: kaupunkiHref(k.slug), teksti: `Kaikki ${k.nimi}-visat` } : null,
-  };
+  return k && (k.julkaistu || nayttaaJulkaisemattomat()) ? { href: kaupunkiHref(k.slug), teksti: `Kaikki ${k.nimi}-visat` } : null;
 }
 
 /** Lyhyen osoitteen kohde: julkaistu kaupunki → kanoninen polku. */
