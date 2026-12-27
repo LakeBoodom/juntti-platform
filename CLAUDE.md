@@ -58,7 +58,8 @@ Vercelin build-kulut: `claude/*`-haarojen Tietoniekka-previewt eivät enää rak
 (`scripts/vercel-ohita.sh`). Preview rakentuu vain, kun pushin **viimeisen** commitin viestissä on `[preview]`.
 Tilaa preview vasta, kun sitä tarvitaan testaukseen (esikatselutesti, verify-skillin näkymätarkistus, Heikin
 katselmointi), ja kerralla valmiille kokonaisuudelle: `git commit --allow-empty -m "[preview] esikatselua varten"`.
-Tuotanto (main), muut haarat ja muut projektit toimivat kuten ennen.
+Tuotanto (main) ja muut haarat toimivat kuten ennen. Juntin, juntti-adminin ja synttäreiden preview rakentuu vain, kun haara on
+muuttanut niiden omia polkuja, `packages`-kansiota (ei synttärit) tai juuren package-tiedostoja (Heikki 27.12.2026).
 
 ## Merget mainiin keskitetysti, 1–2 kertaa päivässä (Heikki 20.12.2026)
 
