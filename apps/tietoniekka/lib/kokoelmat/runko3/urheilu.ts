@@ -21,8 +21,8 @@ export const URHEILU3: Runko3Asetus = {
   pelit: {
     otsikko: "Urheilupelit",
     kumpi: ["urheilu"],
-    kaikki: { nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" },
-    linkit: [{ nimi: "Järjestä: Urheiluhetket", href: "/peli/jarjesta/urheiluhetket" }],
+    jarjesta: ["urheiluhetket"],
+    linkit: [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }],
   },
   ajankohtaista: {
     synttarit: LAJIT.map((laji) => ({ ryhma: "urheilijat" as const, laji })),

@@ -1,8 +1,8 @@
 // TUPLA TAI KUITTI — yleinen riskipelin mekaniikka (Heikki 25.9.2026).
 //
 // Jokaisen oikean vastauksen jälkeen pelaaja päättää: kuittaa potin (peli päättyy)
-// vai tuplaa vaikeampaan kysymykseen. Väärä vastaus vie potin; 3. ja 5. oikean
-// vastauksen jälkeen osa potista on turvassa. Kysymykset etenevät helposta vaikeaan
+// vai tuplaa vaikeampaan kysymykseen. Väärä vastaus päättää pelin; 4. ja 6. oikean
+// vastauksen jälkeen osa potista (8 ja 32) on turvassa. Kysymykset etenevät helposta vaikeaan
 // kysymyskohtaisen vaikeustason (questions.taso 1–5) mukaan.
 //
 // Teema = nimi, palkinto (kiekot, jalkapallot, karkit …), sävy ja visajoukko, josta

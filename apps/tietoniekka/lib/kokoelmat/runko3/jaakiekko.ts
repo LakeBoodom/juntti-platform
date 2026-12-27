@@ -19,7 +19,7 @@ export const JAAKIEKKO3: Runko3Asetus = {
     otsikko: "Jääkiekkopelit",
     kumpi: ["suomikiekon-legendat", "liiga"],
     tupla: "sm-liiga",
-    linkit: [{ nimi: "Kumpi?: Oma seura", href: "/kumpi/seura" }],
+    omaSeura: true,
   },
   ajankohtaista: { synttarit: [{ ryhma: "urheilijat", laji: "jaakiekko" }] },
   megavisa: "sm-liiga-megavisa",

@@ -5,17 +5,16 @@
 .kirjasto-ryhma { margin-top: 48px; padding-top: 12px; border-top: 2px solid var(--kr3-teksti); }
 .kirjasto-ryhma > p { color: var(--kr3-himmea); }
 .kirjasto-kortit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 16px; margin-top: 20px; }
-.kirjasto-kortit > div:not([hidden]) { display: contents; } /* TahdetKehys */
-.kirjasto figure { min-width: 0; margin: 0; }
+.kirjasto figure { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.kirjasto figure > .pp-paikka { flex: 1; }
 .kirjasto figcaption { margin-bottom: 8px; font: 700 16px/1.3 Barlow, sans-serif; }
 .kirjasto-mainos { width: 300px; height: 250px; }
 .kirjasto-mainos > * { width: 100%; height: 100%; }
 @media (max-width: 767px) { .kirjasto-ryhma { display: none; } }
 @media (min-width: 768px) {
   .kirjasto-kapea { display: none; }
-  [data-ryhma="vaaka"] > .kirjasto-kortit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-ryhma="vaaka"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
   :is([data-ryhma="pelirivi"], [data-ryhma="mainos"]) > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   [data-ryhma="tiivis"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 420px); }
-  [data-ryhma="megavisa-puhelin"] > .kirjasto-kortit { grid-template-columns: 335px; }
   [data-ryhma="kapea"] > .kirjasto-kortit { grid-template-columns: 358px; }
 }

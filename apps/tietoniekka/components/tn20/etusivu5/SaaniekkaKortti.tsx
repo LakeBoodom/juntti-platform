@@ -22,7 +22,7 @@ export function SaaSuomi() {
   );
 }
 
-function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
+export function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
   const k = KEHYKSET[koko], s = banneriKartta(paikat, k);
   const { z, tx, ty } = s ?? { z: 0.68, tx: 90, ty: 4 };
   return (

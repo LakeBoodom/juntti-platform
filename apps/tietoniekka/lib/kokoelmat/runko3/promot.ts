@@ -61,7 +61,8 @@ export function paivanKierto(slug: string, a: PromoAsetus, paiva: number, pakote
 
 /** Leveä promo on olemassa vain näille; muut ovat vaakakortteja, joita kaistalla on aina kaksi (Heikki 25.12.2026). */
 const LEVEAT = new Set<PromoAvain>(["saaniekka", "kerrostalokyttaaja", "tupla"]);
-export type Kaista = { muoto: "levea"; promo: Promo } | { muoto: "pari"; promot: [Promo, Promo] };
+/** Pari on ensin tunnuksina (kierto) ja sivun datassa valmiina pelipromoina (lib/promo/data.ts). */
+export type Kaista<P = Promo> = { muoto: "levea"; promo: Promo } | { muoto: "pari"; promot: P[] };
 
 /**
  * Tietokoneen promokaistat samasta kierrosta. Päivän promot pysyvät järjestyksessään; vaakakortti saa parikseen toisen

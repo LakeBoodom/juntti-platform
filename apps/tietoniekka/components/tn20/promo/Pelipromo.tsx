@@ -1,0 +1,33 @@
+// PELIPROMO (brief ja Claude Designin malli 27.12.2026, Heikki) — sivuston yksi peli- ja mainoskortti. Viisi osaa aina samassa
+// järjestyksessä: kuva-alue (pelin ydinhetki), nimi ja aihetunniste, arvolupaus, tietorivi ja pelikohtainen kehote.
+// Asettelu valikoituu kortin omasta leveydestä: pinottu (pelirivi ja puhelin), vaaka ≥ 440 px, leveä ≥ 700 px. Koko kortti on
+// yksi linkki. Data valmiina lib/promo/data.ts:stä, joten komponentti toimii myös selaimessa (visasivu).
+import type { CSSProperties } from "react";
+import { katko } from "@/lib/kokoelmat/data";
+import type { Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
+import KuvaAlue from "./KuvaAlue";
+import "./pelipromo.css";
+
+export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3", kopio, style }: {
+  promo: PelipromoData;
+  /** Lähde mittaukseen (data-tn-entry), jos se ei tule ympäröivästä osiosta. */
+  entry?: string;
+  otsikkotaso?: "h2" | "h3" | "h4";
+  /** Saman kortin toinen kopio sivulla: ankkuri ei ole id, koska id saa olla vain kerran. */
+  kopio?: boolean;
+  style?: CSSProperties;
+}) {
+  return (
+    <div className="pp-paikka" id={kopio ? undefined : p.ankkuri} data-ankkuri={kopio ? p.ankkuri : undefined} data-promo={p.avain} data-tn-entry={entry} style={style}>
+      <a className="pp" href={p.href} data-kulta={p.kuva.laji === "megavisa" || undefined}>
+        <KuvaAlue kuva={p.kuva} />
+        <span className="pp-teksti">
+          <Otsikko className="pp-nimi"><span>{katko(p.nimi)}</span>{p.tagi && <>{" "}<span className="pp-tagi">{katko(p.tagi)}</span></>}</Otsikko>
+          <span className="pp-lause">{katko(p.lause)}</span>
+          {p.tieto && <span className="pp-tieto">{p.tieto}</span>}
+          <span className="pp-kehote">{p.kehote}<span aria-hidden="true"> →</span></span>
+        </span>
+      </a>
+    </div>
+  );
+}

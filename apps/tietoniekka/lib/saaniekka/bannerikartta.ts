@@ -3,8 +3,8 @@
 import type { BanneriPaikka } from "./saa";
 
 export type Kehys = { w: number; h: number; enintaan: number; minZoom: number; /** Suurin zoom, oletus 1,7. */ maxZoom?: number; /** Vastauksen kyltin ala, jos muu kuin KYLTTI. */ kyltti?: { w: number; h: number } };
-/** Kapea ja leveä muoto käyttävät samaa kehystä, tiivis ja mainos (300 × 250) omiaan. */
-export const KEHYKSET = { iso: { w: 350, h: 290, enintaan: 3, minZoom: 0.7 }, tiivis: { w: 430, h: 172, enintaan: 2, minZoom: 0.9 }, mainos: { w: 298, h: 118, enintaan: 2, minZoom: 0.3, maxZoom: 0.6, kyltti: { w: 134, h: 66 } } } satisfies Record<string, Kehys>;
+/** Kapea ja leveä muoto käyttävät samaa kehystä, tiivis, mainos (300 × 250) ja pelipromo omiaan. */
+export const KEHYKSET = { iso: { w: 350, h: 290, enintaan: 3, minZoom: 0.7 }, tiivis: { w: 430, h: 172, enintaan: 2, minZoom: 0.9 }, mainos: { w: 298, h: 118, enintaan: 2, minZoom: 0.3, maxZoom: 0.6, kyltti: { w: 134, h: 66 } }, promo: { w: 280, h: 214, enintaan: 2, minZoom: 0.3, maxZoom: 0.8, kyltti: { w: 150, h: 54 } } } satisfies Record<string, Kehys>;
 /** Vastauksen kyltille varattu ala kehyksen vasemmassa alakulmassa. */
 export const KYLTTI = { w: 176, h: 96 };
 export const LAPPU_H = 42;

@@ -1,8 +1,8 @@
 // EUROVIISUT uudella rungolla (aalto 3, Heikki 25.12.2026). Tunnusosa on Suomen sijoitusnauha. Päivät tulevat kokoelman
 // asetuksesta (EUROVIISU_LASKURIT, lib/kokoelmat/euroviisut.ts).
+import { HUB_HREF } from "@/lib/jarjesta/hub";
 import { kaksiTotta } from "@/lib/luontopelit";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
-import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { EUROVIISU_LASKURIT, EUROVIISUT } from "../euroviisut";
 import { haeNauha, type NauhaVuosi } from "../euroviisutNauha";
 import type { Runko3Asetus, Sijoitus } from "./tyypit";
@@ -55,12 +55,10 @@ export async function euroviisut3(iso: string): Promise<Runko3Asetus> {
     pelit: {
       otsikko: "Viisupelit",
       haasteet: kaksi ? [kaksi] : [],
-      kuvakortit: [{ slug: "mika-maa", href: EV_SIVU }],
+      mikaMaa: "euroviisut",
       kumpi: ["euroviisut"],
-      linkit: [
-        { nimi: "Järjestä: Suomen edustajat", href: "/peli/jarjesta/euroviisut-suomen-edustajat" },
-        { nimi: "Järjestä: Voittajat", href: "/peli/jarjesta/euroviisut-voittajat" },
-      ],
+      jarjesta: ["euroviisut-suomen-edustajat", "euroviisut-voittajat"],
+      linkit: [{ nimi: "Kaikki Järjestä-pelit", href: HUB_HREF }],
     },
     ajankohtaista: { laskennat: [paiva(umk.pvm) >= iso ? UMK_RIVI : FINAALIRIVI] },
     sijoitukset: { nimi: "Suomen sijoitukset vuosittain", hae: async (slugit) => (await haeNauha()).map((v) => sijoitus(v, slugit)).reverse() },
