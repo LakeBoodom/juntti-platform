@@ -38,7 +38,8 @@ export const PROMOTEKSTIT = {
   "television-tutut-kasvot": { nimi: "Television tutut kasvot", lause: "Kasvot ovat tutut ruudusta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "kuka-kuvassa": { nimi: "Kuka kuvassa? -sprintti", lause: "Tunnista niin monta tähteä kuin ehdit, kun kello käy.", tieto: (n) => `${n} tähteä`, kehote: "Aloita sprintti" },
   "rakenna-rivi": { nimi: "Rakenna rivi", lause: "Sijoita tapahtumat aikajanalle oikeaan kohtaan. Rivi kasvaa joka osumalla.", kehote: "Rakenna rivi" },
-  ketju: { nimi: "Karttapeli", lause: "Kulje lähdöstä maaliin naapurista naapuriin. Löydätkö reitin?", kehote: "Rakenna reitti" },
+  /* Reittipelit: nimi = tunniste, arvolupaus pelikohtainen (REITTILAUSEET). */
+  ketju: { nimi: "Karttapeli", lause: "", kehote: "Rakenna reitti" },
   aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", tieto: () => "Valitse oma vuotesi", kehote: "Valitse vuosi" },
   saaniekka: { nimi: SN_NIMI, lause: "Aito säädata Ilmatieteen laitokselta. Päättele, missä päin Suomea mitattiin.", tieto: () => "Uusi kierros aamuin illoin", kehote: "Arvaa paikka" },
   kelikamera: { nimi: "Kelikamera", lause: `Yksi Suomen yli ${KK_KAMEROITA} kelikamerasta. Tunnistatko, missä ollaan?`, kehote: "Tunnista paikka" },
@@ -51,6 +52,14 @@ export function promoTeksti(avain: PromoTekstiAvain, n = 0): { nimi: string; lau
   const { tieto, ...t }: PromoTeksti = PROMOTEKSTIT[avain];
   return { ...t, tieto: tieto?.(n) };
 }
+
+/** Reittipelien arvolupaukset (Heikki 27.12.2026). Junankuljettajassa väliasemat annetaan, joten kysytään järjestystä. */
+export const REITTILAUSEET = {
+  rajanaapurit: "Kulje maasta toiseen rajanaapurien kautta. Löydätkö reitin lähdöstä maaliin?",
+  kuntaliitos: "Kulje kunnasta toiseen naapurikuntien kautta. Löydätkö reitin lähdöstä maaliin?",
+  vaalipiiriketju: "Kulje vaalipiiristä toiseen naapurien kautta. Löydätkö reitin lähdöstä maaliin?",
+  junankuljettaja: "Aja asemalta toiselle rataa pitkin. Muistatko, missä järjestyksessä paikkakunnat tulevat vastaan?",
+};
 
 /** Järjestä-pakan otsikko kuva-alueella. Muut pakat: pakan oma suunta ("Korkein ylimmäksi" → "Korkein ensin"). */
 const JARJESTA_OTSIKOT: Record<string, string> = {

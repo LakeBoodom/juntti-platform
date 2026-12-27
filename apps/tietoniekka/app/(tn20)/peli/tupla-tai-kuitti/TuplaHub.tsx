@@ -12,10 +12,10 @@ import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat
 /* Intro: Heikin hyväksymä suunta 12.11.2026 (sanoja voi vielä hioa). Tarkistettu pelilogiikkaa vasten (lib/tuplaTaiKuitti.ts):
    potti tuplaantuu 1 → 512, väärä vastaus päättää pelin ja jäljelle jää turvassa oleva osa (turvatasot kerrotaan Näin pelaat -kohdassa), kuittaus/tuplaus
    jokaisen oikean jälkeen paitsi kymmenennen, jolloin peli päättyy täyteen pottiin. */
-/* Hero-tekstit 13.11.2026: CC-brief "Hub-sivujen hero-tekstien yhtenäistys" (Heikki hyväksyi). */
+/* Hero-tekstit 13.11.2026: CC-brief "Hub-sivujen hero-tekstien yhtenäistys" (Heikki hyväksyi). Turvassa oleva osa: Heikki 27.12.2026. */
 const KOROSTUS = "Tuplaatko vai otatko kuitin?";
 const INTRO =
-  "Tietoniekan versio legendaarisesta Tupla tai kuitti -pelistä. Jokainen oikea vastaus tuplaa potin, ja kysymykset kovenevat loppua kohti. Kuittaa ajoissa – tai pane kaikki yhden vastauksen varaan. Aiheita jääkiekosta ja musiikista historiaan ja maantietoon.";
+  "Tietoniekan versio legendaarisesta Tupla tai kuitti -pelistä. Jokainen oikea vastaus tuplaa potin, ja kysymykset kovenevat loppua kohti. Väärä vastaus päättää pelin, ja sinulle jää vain turvassa oleva osa. Aiheita jääkiekosta ja musiikista historiaan ja maantietoon.";
 
 export default function TuplaHub({ aiheet, saannot, tausta }: { aiheet: RiviKortti[]; saannot: [OhjeKortti, OhjeKortti, OhjeKortti]; tausta: ReactNode }) {
   return (

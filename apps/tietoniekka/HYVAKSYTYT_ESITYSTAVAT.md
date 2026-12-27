@@ -21,7 +21,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | pelipromon kuva-alueet (Kumpi?, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts` | pelipromon sisällä | 27.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
-| etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | odottaa, 25.12.2026 |
+| etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | 27.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 
 ## Promot puhelimessa (kirjaston "mainos 300 × 250")
@@ -62,7 +62,7 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
-| Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | odottaa, 25.12.2026 |
+| Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | 27.12.2026 |
 | Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
