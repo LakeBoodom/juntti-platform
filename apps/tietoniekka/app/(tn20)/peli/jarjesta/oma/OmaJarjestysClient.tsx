@@ -11,6 +11,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
+import { lyhytRivi } from "@/lib/jarjesta/lyhytRivi";
 import { seuraavatPelit } from "@/lib/pelimuodot";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
@@ -84,7 +85,17 @@ export default function OmaJarjestysClient({
   });
 
   /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => jarjestaJako({ nimi: otsikko, url: (() => { const u = new URL(location.href); u.searchParams.delete("tulos"); return u.toString(); })(), oikein: tulos.correctCount, kaikki: tulos.totalCount, kaveri });
+  const jakoOsoite = () => {
+    const u = new URL(location.href);
+    u.searchParams.delete("tulos");
+    const r = lyhytRivi(kohteet.map((k) => k.id));
+    if (r) {
+      u.searchParams.delete("h");
+      u.searchParams.set("r", r);
+    }
+    return u.toString();
+  };
+  const jakoTiedot = () => jarjestaJako({ nimi: otsikko, url: jakoOsoite(), oikein: tulos.correctCount, kaikki: tulos.totalCount, kaveri });
 
   /* Pelinäkymä 1.5: aiheena sivu, jolta pakka avattiin (henkilö tai kokoelma); ei omaa kuvaa. */
   const lauta = { aihe: takaisin.nimi, lause: `${otsikko}.`, ylin, alin };

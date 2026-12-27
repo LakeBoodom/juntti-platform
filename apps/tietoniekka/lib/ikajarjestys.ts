@@ -17,6 +17,7 @@ import { getSiteId } from "./queries";
 import { ryhmaOf } from "./henkiloRyhmat";
 import { ROUND_SIZE, shuffleChain, type ChainPerson } from "./ikajarjestysConstants";
 import { henkiloKuva } from "./henkilokuvat";
+import { idVali, loydaIdt } from "./jarjesta/lyhytRivi";
 
 type CelebRow = {
   id: string;
@@ -135,4 +136,15 @@ export async function getChainRoundByIds(ids: string[], annettuJarjestys = false
     birthDate: r.birth_date,
     suomalainen: !!r.suomalainen,
   }));
+}
+
+/** Lyhyen jakolinkin (?r=) lyhenteet → henkilöiden tunnisteet, järjestys säilyy. */
+export async function haeHenkiloIdt(lyhenteet: string[]): Promise<string[]> {
+  const siteId = await getSiteId();
+  const sb = getSupabase();
+  if (!siteId || !sb || !lyhenteet.length) return [];
+  const valit = lyhenteet.slice(0, ROUND_SIZE).map((l) => { const [a, b] = idVali(l); return `and(id.gte.${a},id.lte.${b})`; });
+  const { data, error } = await sb.from("celebrities").select("id").eq("site_id", siteId).or(valit.join(","));
+  if (error || !data) return [];
+  return loydaIdt(lyhenteet, (data as Array<{ id: string }>).map((r) => r.id));
 }

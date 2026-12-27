@@ -26,7 +26,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title: `Kumpi? ${t.nimi}`,
       description: "Kaksi vaihtoehtoa, vain toinen on oikein.",
       url: jakoOsoite(polku, await searchParams, ["sarja", "v", "oikein"]),
-      kuva: "/og/sivu/kumpi", // oma Kumpi?-kortti tulee SVG-korttijärjestelmään; siihen asti oletuskuva
+      kuva: `/og/kumpi/${t.slug}`,
     }),
   };
 }

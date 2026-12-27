@@ -28,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       title: "Kumpi? Putki",
       description: "Kello käy, ja yksi virhe katkaisee putken.",
       url: jakoOsoite(POLKU, await searchParams, ["oikein"]),
-      kuva: "/og/sivu/kumpi",
+      kuva: "/og/kumpi/putki",
     }),
   };
 }

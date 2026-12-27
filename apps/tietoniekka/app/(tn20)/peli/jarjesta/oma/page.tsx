@@ -7,6 +7,8 @@ import { esikatselu } from "@/lib/esikatselu";
 import { getSupabase } from "@/lib/supabase";
 import { arvoTeksti, haeLaatuArvot, haeLaatuDefit } from "@/lib/laadullinen";
 import { fiPvm, parsePvm } from "@/lib/henkilo";
+import { haeHenkiloIdt } from "@/lib/ikajarjestys";
+import { puraRivi } from "@/lib/jarjesta/lyhytRivi";
 import { henkiloSlug } from "@/lib/henkiloSlug";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
@@ -26,7 +28,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Sp }): 
   return {
     title: "Laita järjestykseen | Tietoniekka",
     robots: { index: false, follow: true },
-    ...jakoMeta({ ...esikatselu({ nimi, muoto: "jarjesta", lause: "Laita kortit oikeaan järjestykseen." }), url: jakoOsoite("/peli/jarjesta/oma", sp, ["a", "h", "p", "tulos"]), kuva: "/og/sivu/ikajarjestys" }),
+    ...jakoMeta({ ...esikatselu({ nimi, muoto: "jarjesta", lause: "Laita kortit oikeaan järjestykseen." }), url: jakoOsoite("/peli/jarjesta/oma", sp, ["a", "r", "h", "p", "tulos"]), kuva: "/og/sivu/ikajarjestys" }),
   };
 }
 
@@ -35,7 +37,9 @@ type Sp = Promise<Record<string, string | string[] | undefined>>;
 export default async function OmaJarjestysPage({ searchParams }: { searchParams: Sp }) {
   const sp = await searchParams;
   const a = typeof sp.a === "string" ? sp.a : "";
-  const ids = (typeof sp.h === "string" ? sp.h.split(",") : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 10);
+  /* Jaettu linkki: ?r= (lyhyt), henkilösivun kortti: ?h=. */
+  const lyhyt = puraRivi(sp.r);
+  const ids = lyhyt ? await haeHenkiloIdt(lyhyt) : (typeof sp.h === "string" ? sp.h.split(",") : []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 10);
   const p = typeof sp.p === "string" ? sp.p : null;
   const sb = getSupabase();
   const defit = sb ? await haeLaatuDefit(sb) : new Map();

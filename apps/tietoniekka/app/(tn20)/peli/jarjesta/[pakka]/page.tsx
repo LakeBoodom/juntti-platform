@@ -4,6 +4,7 @@
 // Ilman parametreja sivu on pelin aloitus. Hubin kortista (?aloita=1) ensimmäinen kierros arvotaan jo palvelimella,
 // jolloin pelaaja on heti pelilaudalla. Täsmälleen annettu kierros: ?kohteet=id,… (pakat: jaettu kierros ja hubin
 // rivin jaettu tulos) ja ?henkilot=id,… (henkilöpakat: jaettu tai henkilösivun kierros; &rivi=1 = järjestys säilyy).
+// Jaetut linkit ovat 27.12.2026 alkaen lyhyitä: ?r=<lyhenteet> (lib/jarjesta/lyhytRivi.ts); pitkät avautuvat edelleen.
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -12,9 +13,10 @@ import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { esikatselu } from "@/lib/esikatselu";
 import { kaudella } from "@/lib/kausi";
 import { NAKYVAT, haePakka, pakkaHref } from "@/lib/jarjesta/pakat";
-import { haeJarjestysKierros, haeJarjestysKohteet } from "@/lib/jarjesta/kierros";
+import { haeJarjestysKierros, haeJarjestysKohteet, haeLyhytRivi } from "@/lib/jarjesta/kierros";
 import { IKA_PAKAT, haeIkaPakka, type IkaPakka } from "@/lib/jarjesta/hub";
-import { getChainRound, getChainRoundByIds } from "@/lib/ikajarjestys";
+import { puraRivi } from "@/lib/jarjesta/lyhytRivi";
+import { getChainRound, getChainRoundByIds, haeHenkiloIdt } from "@/lib/ikajarjestys";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import JarjestaClient from "./JarjestaClient";
 import IkajarjestysClient from "./IkajarjestysClient";
@@ -41,7 +43,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
       title: `${nimi} – järjestä syntymävuoden mukaan | Tietoniekka`,
       description: kuvaus,
       alternates: { canonical: ika.href },
-      ...jakoMeta({ ...esikatselu({ nimi: ika.nimi, muoto: "ikajarjestys", lause: ika.pelilause, koukku: koukkuTeksti(ika.koukku) }), url: jakoOsoite(ika.href, sp, ["henkilot", "rivi", "tulos"]), kuva: `/og/jarjesta/${ika.slug}` }),
+      ...jakoMeta({ ...esikatselu({ nimi: ika.nimi, muoto: "ikajarjestys", lause: ika.pelilause, koukku: koukkuTeksti(ika.koukku) }), url: jakoOsoite(ika.href, sp, ["r", "henkilot", "rivi", "tulos"]), kuva: `/og/jarjesta/${ika.slug}` }),
     };
   }
   const p = haePakka(slug);
@@ -52,7 +54,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
     title: `${p.seoTitle} | Tietoniekka`,
     description: `${p.kuvaus} ${p.rajaus}`,
     alternates: { canonical: url },
-    ...jakoMeta({ ...esikatselu({ nimi: p.kortti.otsikko, muoto: "jarjesta", lause: p.pelilause, koukku: koukkuTeksti(p.koukku) }), url: jakoOsoite(url, sp, ["kohteet", "tulos"]), kuva: `/og/jarjesta/${p.slug}` }),
+    ...jakoMeta({ ...esikatselu({ nimi: p.kortti.otsikko, muoto: "jarjesta", lause: p.pelilause, koukku: koukkuTeksti(p.koukku) }), url: jakoOsoite(url, sp, ["r", "kohteet", "tulos"]), kuva: `/og/jarjesta/${p.slug}` }),
   };
 }
 
@@ -67,10 +69,14 @@ export default async function JarjestaPakkaPage({ params, searchParams }: { para
   const sp = await searchParams;
   const aloita = sp.aloita === "1" || sp.autostart === "1";
   const ika = haeIkaPakka(slug);
-  if (ika) return <IkajarjestysSivu pakka={ika} aloita={aloita} henkilot={typeof sp.henkilot === "string" ? sp.henkilot.split(",") : null} rivi={sp.rivi === "1"} tulos={sp.tulos} />;
+  const lyhyt = puraRivi(sp.r);
+  if (ika) {
+    const henkilot = lyhyt ? await haeHenkiloIdt(lyhyt) : typeof sp.henkilot === "string" ? sp.henkilot.split(",") : null;
+    return <IkajarjestysSivu pakka={ika} aloita={aloita} henkilot={henkilot} rivi={!!lyhyt || sp.rivi === "1"} tulos={sp.tulos} />;
+  }
   const p = haePakka(slug);
   if (!p) notFound();
-  const kohteet = typeof sp.kohteet === "string" ? await haeJarjestysKohteet(p.slug, sp.kohteet.split(",")) : [];
+  const kohteet = lyhyt ? await haeLyhytRivi(p.slug, lyhyt) : typeof sp.kohteet === "string" ? await haeJarjestysKohteet(p.slug, sp.kohteet.split(",")) : [];
   const initialRound = kohteet.length ? kohteet : aloita ? await haeJarjestysKierros(p.slug) : null;
   return (
     <>

@@ -26,6 +26,7 @@ import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import { jarjestaKortit } from "@/components/tn20/jarjesta/ohjeet";
 import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
+import { riviParametri } from "@/lib/jarjesta/lyhytRivi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { HUB, aloitaHref, seuraavaPakka } from "@/lib/jarjesta/hub";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
@@ -97,7 +98,8 @@ export default function JarjestaClient({
   );
 
   /* Jako (JaaPainike): sama rivi linkkinä. Tulosvaihe piirretään vain selaimessa. */
-  const jakoTiedot = () => jarjestaJako({ nimi: pakka.kortti.otsikko, url: `${location.origin}${location.pathname}?kohteet=${(round ?? []).map((k) => k.id).join(",")}`, oikein: scoreResult?.correctCount ?? 0, kaikki: scoreResult?.totalCount ?? 0, kaveri });
+  const riviIdt = (round ?? []).map((k) => k.id);
+  const jakoTiedot = () => jarjestaJako({ nimi: pakka.kortti.otsikko, url: `${location.origin}${location.pathname}?${riviParametri(riviIdt, `kohteet=${riviIdt.join(",")}`)}`, oikein: scoreResult?.correctCount ?? 0, kaikki: scoreResult?.totalCount ?? 0, kaveri });
 
   async function aloita() {
     /* Tuloksesta "Uusi kierros": tulos pysyy näkyvissä, kunnes uusi rivi on arvottu. */
