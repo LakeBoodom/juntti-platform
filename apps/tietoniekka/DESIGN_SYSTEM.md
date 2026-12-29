@@ -446,6 +446,8 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
 - **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;
   ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
   Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).
+  **Lasten visat pysyvät nykyisellään** (Heikki 27.12.2026): 7 visaa tällä versiolla, muut 8 entisellä, eikä niitä siirretä aikuisten visojen malliin.
+  `LastenPeli` on vain lasten visoille (`scripts/vanhat-nakymat-tarkistus.cjs`).
 
 ## Luonto 2.0:n osat, jotka ovat yhä käytössä (25.12.2026)
 
