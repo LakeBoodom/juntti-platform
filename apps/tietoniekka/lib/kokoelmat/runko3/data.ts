@@ -15,6 +15,7 @@ import type { Pelipromo } from "@/lib/promo/tyypit";
 import { getSiteId } from "@/lib/queries";
 import { getSupabase, getSupabaseListat } from "@/lib/supabase";
 import { TUPLA_SIVU, teema as tuplaTeema } from "@/lib/tuplaTaiKuitti";
+import { uusiAihe } from "@/lib/kumpi15/aiheet";
 import { haePaivanVisaHeti, jarjestaHaaste, kumpiHaaste, visakortit } from "@/lib/visa2/data";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { haeTahdet } from "@/lib/tahdet/data";
@@ -130,7 +131,7 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
     p.mikaMaa ? mikaMaaPromo(iso, true) : null,
     ...(p.karttapelit ?? []).map(karttapeliPromo),
     ...(p.kuvavisat ?? []).slice(0, 1).map(kuvavisaPromo),
-    kumpiAihe ? haaste(["kumpi", kumpiAihe], () => kumpiHaaste(kumpiAihe, iso)) : null,
+    kumpiAihe ? haaste([uusiAihe(kumpiAihe) ? "kumpi15-v2" : "kumpi", kumpiAihe], () => kumpiHaaste(kumpiAihe, iso)) : null,
     ...(p.jarjesta ?? []).map((pakka) => haaste(["jarjesta", pakka], () => jarjestaHaaste(pakka, "", iso))),
     tupla && tuplaPromo(tupla.nimi, `${TUPLA_SIVU}/${tupla.slug}?aloita=1`),
     alypeli && alypelitNakyvissa()
@@ -297,7 +298,7 @@ export async function haeMegavisa(slug: string | undefined, iso: string): Promis
 export async function haeKaistapari({ kaistapari }: Pick<Runko3Asetus, "kaistapari">, iso: string): Promise<Promo | null> {
   if (!kaistapari) return null;
   const teema = kaistapari.kumpi;
-  const h = await kerranPaivassa(["kumpi", teema, iso], async () => (await kumpiHaaste(teema, iso))?.haaste);
+  const h = await kerranPaivassa([uusiAihe(teema) ? "kumpi15-v2" : "kumpi", teema, iso], async () => (await kumpiHaaste(teema, iso))?.haaste);
   return h?.vaihtoehdot ? { avain: "kumpi", nimi: "Kumpi?", lause: h.kysymys, href: h.href, kuva: "", haaste: h } : null;
 }
 

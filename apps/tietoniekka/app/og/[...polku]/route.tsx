@@ -49,6 +49,7 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { onHenkilokuva, jarjestaJakokuva, kumpiJakokuva, JARJESTA_YLEISKUVA, type Jakokuva } from "@/lib/jakokuvat";
 import { nostoKysymys, PELITAPOJEN_TEEMA } from "@/lib/kumpi/sivu";
 import { seuraTeema, teemaNakyvissa, teemaSlugilla, type Teema } from "@/lib/kumpi/teemat";
+import { uusiAihe } from "@/lib/kumpi15/aiheet";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
@@ -652,7 +653,7 @@ async function kumpiEsikatselu(avain: string): Promise<Response | null> {
   const t: Teema | null | undefined = tapa ? teemaSlugilla(PELITAPOJEN_TEEMA) : seura ? seuraTeema(seura) : teemaSlugilla(avain);
   if (!t || (!tapa && !teemaNakyvissa(t))) return null;
   const nimi = tapa?.nimi ?? t.nimi;
-  const lause = tapa?.lause ?? "Kymmenen kysymystä";
+  const lause = tapa?.lause ?? (uusiAihe(avain) ? "15 paria, kolme elämää" : "Kymmenen kysymystä");
   const k = kumpiJakokuva(avain);
   const nosto = await nostoKysymys(t, tapa ? `jako-${avain}` : "jako", (q) => !(tapa && q.teema === "f1") && q.lause.trim().length <= KOUKKU_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= 34));
   const krediitti = krediittiPolulle(k.src);

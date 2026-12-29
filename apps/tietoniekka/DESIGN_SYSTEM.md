@@ -156,6 +156,20 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
   `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO). Poikkeus: Karttapelit 2.4 (alla).
 
+### Kumpi? · Kolme elämää (Heikki 29.12.2026, Claude Design, lukittu)
+
+- **Vaihto kokoelma kerrallaan:** lista `UUDET_KOKOELMAT` (`lib/kumpi15/aiheet.ts`), ensimmäisenä Musiikki. Lisäys listaan vaihtaa kokoelman
+  ja visasivujen promon, pelisivun `/kumpi/<aihe>` ja jakokuvan tekstin sekä ohjaa vanhat teemaosoitteet. `/kumpi`, Päivän Kumpi? ja Putki
+  käyttävät vanhaa peliä (`lib/kumpi/`, `components/tn20/kumpi/`), kunnes kaikki kokoelmat on vaihdettu ja `/kumpi` uudistetaan.
+- **Sääntö** (`lib/kumpi15/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
+  Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
+- **Näkymät** `components/tn20/kumpi15/`: `PeliPalkki`, `KumpiPeli`, `KumpiLoppu` (tulos → Pelaa uudelleen → toinen aihe → Jaa peli →
+  Pelaa seuraavaksi), `Kuviot`. Palvelinosa `PelinSivu.tsx`, tyylit `kumpi3.css`. Ei Näin pelaat -osiota eikä ohjetekstejä.
+- **Kortin korkeus** seuraa ikkunan korkeutta (`--k3-muu`): pari ja kysymys mahtuvat ruudulle 320 × 568 -koosta alkaen ilman vieritystä.
+- **Kuva** (`lib/kumpi15/laatat.ts`): henkilö, lippu, pelipaita, levy tai aiheen kuvake. Ei julisteita, ei seuralogoja.
+- **Promo** (`promo/KuvaAlue.tsx`, laji `kumpi15`): pelin ensimmäinen pari, vaihtoehdon napautus aloittaa pelin vastaus annettuna.
+- **Ennätys** selaimen muistissa (`lib/kumpi15/tallennus.ts`). Laatuportti `scripts/kumpi15-laatu.ts`.
+
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
 1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,

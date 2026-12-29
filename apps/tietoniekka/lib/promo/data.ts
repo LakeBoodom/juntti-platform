@@ -17,6 +17,10 @@ import type { Promo } from "@/lib/kokoelmat/runko3/promot";
 import { KIERROS_KAAVA } from "@/lib/kumpi/generate";
 import { arvoKierros } from "@/lib/kumpi/sivu";
 import { mikaTahansaTeema, SEURAT } from "@/lib/kumpi/teemat";
+import { aiheOsoitteesta, onUusi, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
+import { peliPari } from "@/lib/kumpi15/laatat";
+import { ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
+import { aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { VUORON_NIMI } from "@/lib/saaniekka/nimet";
@@ -39,11 +43,29 @@ const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
 const viimeinen = (polku: string) => polku.split("?")[0].replace("/kumpi/seura/", "/kumpi/seura-").split("/").pop()!;
 
+/** Uuden Kumpi?-pelin kortti: pelin ensimmäinen pari, ja vaihtoehdot aloittavat pelin vastaus annettuna. */
+async function kumpi15Promo(aihe: Aihe, href: string, kysymys: string): Promise<Pelipromo | null> {
+  const sarja = new URLSearchParams(href.split("?")[1]).get("sarja");
+  const q = sarja && (await arvoPeli(aihe, sarja))?.[0];
+  if (!sarja || !q) return null;
+  const [[a, b], { laatat }] = await Promise.all([kumpiKohteet(q, aiheenSeura(aihe)), peliPari(q, aiheenSeura(aihe))]);
+  const vastaus = (n: 1 | 2) => pelinOsoite(aihe, { sarja, valinta: String(n) });
+  return {
+    avain: "kumpi", ...promoTeksti("kumpi15", PAREJA), tagi: aihe.nimi, href,
+    kuva: {
+      laji: "kumpi15", kysymys, kohteet: [{ nimi: a.nimi, lisa: a.lisa }, { nimi: b.nimi, lisa: b.lisa }], laatat, ikoni: q.mittari.ikoni,
+      kuvio: aihe.kuvio, era: ERAT[0], nro: `1/${PAREJA}`, vastaukset: [vastaus(1), vastaus(2)],
+    },
+  };
+}
+
 /** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */
 export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Promise<Pelipromo | null> {
   if (!haaste) return null;
   const aihe = viimeinen(href);
   if (tyyppi === "kumpi") {
+    const uusi = aiheOsoitteesta(haaste.href);
+    if (uusi && onUusi(uusi)) return kumpi15Promo(uusi, haaste.href, haaste.kysymys);
     const teema = mikaTahansaTeema(aihe);
     const sarja = new URLSearchParams(haaste.href.split("?")[1]).get("sarja");
     const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;

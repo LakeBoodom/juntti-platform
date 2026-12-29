@@ -1,6 +1,7 @@
 // PELIPROMOJEN TEKSTIT yhdessä paikassa (brief 27.12.2026 kohta 4, Claude Designin mallin Tekstit-välilehti). Näitä voi hioa
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
+import { ELAMIA } from "@/lib/kumpi15/mitalit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
 export type PromoTeksti = {
@@ -15,6 +16,7 @@ export type PromoTeksti = {
 
 export const PROMOTEKSTIT = {
   kumpi: { nimi: "Kumpi?", lause: "Kaksi vaihtoehtoa, yksi oikea. Montako paria saat oikein?", tieto: (n) => `${n} paria`, kehote: "Valitse oikea" },
+  kumpi15: { nimi: "Kumpi?", lause: "Kaksi vaihtoehtoa, yksi oikea. Kolme elämää: yltätkö kultaan asti?", tieto: (n) => `${n} paria · ${ELAMIA} elämää`, kehote: "Valitse oikea" },
   /* Seuravalinta avaa seurojen listan, ei yhtä kierrosta. */
   "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Montako paria saat oikein?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
   jarjesta: { nimi: "Järjestä", lause: "Siirrä kortit oikeille paikoille ja katso, montako osui kohdalleen.", tieto: (n) => `${n} korttia`, kehote: "Laita järjestykseen" },
