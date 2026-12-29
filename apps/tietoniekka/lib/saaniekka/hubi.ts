@@ -1,5 +1,5 @@
 // SÄÄNIEKKA-HUBIN OSIOT (CC-brief 14.12.2026). Osio näkyy vain, kun siinä on vähintään MIN_KORTTEJA korttia
-// (Päivän sää, Eilen Suomessa ja Säävuosi ovat poikkeuksia). Tyhjiä "tulossa"-osioita ei tehdä.
+// (Päivän sää, Eilen Suomessa ja Säävuosi ovat poikkeuksia). Säävisat ovat osuudessa SaaEhdotukset (Heikki 29.12.2026). Tyhjiä "tulossa"-osioita ei tehdä.
 import { getSupabase } from "@/lib/supabase";
 import type { RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
 
@@ -12,7 +12,6 @@ export const SAAVUOSI: RiviKortti | null = null;
 const VISAOSIOT = [
   /* Ennätysvisat (Suomen sää-, pakkas- ja helle-ennätykset) lisätään tähän, kun visat ovat valmiit. */
   { id: "saaennatykset", otsikko: "Sääennätykset", slugit: [] as string[] },
-  { id: "saavisat", otsikko: "Säävisat", slugit: ["hurjimmat-myrskyt-suomessa", "maailman-kylmimmat-kolkat", "maailman-kuumimmat-kolkat", "maailman-sateisimmat-kolkat", "saa-ja-ilmakeha-taivaan-pikkuprintti"] },
 ];
 
 export async function hubinVisaosiot(): Promise<Array<{ id: string; otsikko: string; kortit: RiviKortti[] }>> {

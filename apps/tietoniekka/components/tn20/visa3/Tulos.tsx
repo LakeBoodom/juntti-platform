@@ -75,7 +75,7 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
         </div>
         {v.samasta && <Samasta d={v.samasta} paikka="tulos" pois={valitut.map((x) => x.e.id)} />}
         {v.sisar && <Sisar d={v.sisar} paikka="tulos" />}
-        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} />
+        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} riveja={v.tanaanRiveja} />
         <Suosittelee paikka="tulos" pois={samastaPelit} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>

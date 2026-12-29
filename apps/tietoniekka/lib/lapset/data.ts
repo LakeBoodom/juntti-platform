@@ -126,8 +126,8 @@ export async function haeLastenVisa(opts: { slug?: string | null; quizId?: strin
   };
 }
 
-/** Lasten visasivu 2.0 (Heikki 22.12.2026): 30 päivän pelatuimmat. Muut lasten visat pitävät entisen sivun vertailuna,
- *  kunnes luvut on katsottu (29.12.). */
+/** Lasten visasivu 2.0 (Heikki 22.12.2026): 30 päivän pelatuimmat. Muut lasten visat pitävät entisen sivun
+ *  pysyvästi (Heikki 27.12.2026): lasten visoja ei muuteta samaan malliin kuin aikuisten visat. */
 export const LAPSET2 = new Set([
   "joulupukin-visa-lapsille", "joulun-tietovisa-lapsille", "talven-elaimet-lapsille", "maailman-elaimet-lapsille", "suomi-tietovisa-lapsille",
   "joulun-kuvavisa-pienille", "joulupukki-ja-tontut-pienille",

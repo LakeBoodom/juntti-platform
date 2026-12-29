@@ -8,6 +8,8 @@
 import { pieniKuva } from "@/lib/pieniKuva";
 import { KAISTAN_Y, kaistakuva } from "@/lib/visa3/kuva";
 import { haeSuosituslista } from "@/lib/suositukset/lista";
+import { ENNAKKOHAKU } from "@/lib/visa3/ennakkohaku";
+import { tanaanRiveja } from "@/lib/visa3/paiva";
 import { haeSamasta } from "@/lib/visa3/samasta";
 import { lajiAvaimella, visanLaji } from "@/lib/seuraavaksi/urheilu";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
@@ -955,6 +957,7 @@ export default async function Peli20({
     kuva: kuva ? { muoto: isPerson ? "henkilo" : "kaista", src: kuva, srcSet: kuvanSrcSet(kuva) ?? (kevyt !== kuva ? `${kevyt} 640w, ${kuva} 1280w` : null), pos: `${Math.round(heroFocalX * 100)}% ${Math.round(kuvaY * 100)}%` } : null,
     samasta,
     sisar,
+    tanaanRiveja: await tanaanRiveja(quiz.id, !!game.isSankari),
     kokoelmaHref: resolved.hub,
   };
 
@@ -989,6 +992,7 @@ export default async function Peli20({
   return (
     <>
       <GameClient quiz={game} />
+      {game.visa3 && <script dangerouslySetInnerHTML={{ __html: ENNAKKOHAKU }} />}
       {/* AIHEOPAS POISTETTU ALOITUSNÄKYMÄSTÄ (Heikki 2026-09-16).
           Aiempi ssr-LearnArticle näytti koko aiheoppaan (Pikafaktat + UKK)
           visan aloitussivulla ja SSR-HTML:ssä. Se vuoti Suomen marjat -visassa

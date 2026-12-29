@@ -1,6 +1,6 @@
 // SÄÄNIEKKA-HUBI /saaniekka (CC-brief 14.12.2026; Heikki hyväksyi suunnitelman 14.12.). Pelihubien runko (HubHero,
-// HubRivit, NainPelaat): hero ja päivän peli, Päivän sää, Eilen Suomessa, Säävuosi (kun on), visaosiot (≥ 4 korttia),
-// Näin pelaat auki. Peli on osoitteessa /peli/saaniekka. Nimet lib/saaniekka/nimet.ts, osiot lib/saaniekka/hubi.ts.
+// HubRivit): hero ja päivän peli, Päivän sää, Säävuosi (kun on), visaosiot (≥ 4 korttia), samat ehdotukset kuin tulossivulla
+// (SaaEhdotukset), Eilen Suomessa. Näin pelaat on pelinäkymässä (Heikki 29.12.2026). Peli on osoitteessa /peli/saaniekka. Nimet lib/saaniekka/nimet.ts, osiot lib/saaniekka/hubi.ts.
 import type { Metadata } from "next";
 import Crumbs from "@/components/tn20/Crumbs";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
@@ -8,7 +8,8 @@ import HubHero from "@/components/tn20/korttirivi/HubHero";
 import HubRivit from "@/components/tn20/korttirivi/KorttiRivi";
 import PaivanAaripaat from "@/components/tn20/saaniekka/PaivanAaripaat";
 import PaivanPelit, { HeroPeli, type HubinKierros } from "@/components/tn20/saaniekka/PaivanPelit";
-import SaaOhjeet from "@/components/tn20/saaniekka/SaaOhjeet";
+import SaaEhdotukset from "@/components/tn20/saaniekka/SaaEhdotukset";
+import { SaaLahteet } from "@/components/tn20/saaniekka/SaaOhjeet";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { saaniekkaKierrokset, saaniekkaPaiva, viimeisinPaiva } from "@/lib/saaniekka/data";
@@ -52,7 +53,7 @@ export default async function SaaniekkaHubi({ searchParams }: Props) {
     <PeliKehys iho="tumma">
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_HUBI, description: KUVAUS })} />
       <Crumbs items={[{ label: SN_NIMI }]} />
-      <main>
+      <main className="sh-hubi">
         <div className="hub">
           <HubHero
             kuva={{
@@ -72,6 +73,18 @@ export default async function SaaniekkaHubi({ searchParams }: Props) {
             </section>
           )}
 
+          {SAAVUOSI && <HubRivit kortit={[SAAVUOSI]} nimi="Säävuosi" />}
+
+          {osiot.map((o) => (
+            <section key={o.id} className="hub-osio" aria-labelledby={`sh-${o.id}`}>
+              <h2 className="hub-h2" id={`sh-${o.id}`}>{o.otsikko}</h2>
+              <HubRivit kortit={o.kortit} nimi={o.otsikko} eager={0} />
+            </section>
+          ))}
+
+        </div>
+        <SaaEhdotukset mitta="saaniekka-hubi" />
+        <div className="hub sh-loppu">
           {eilen && (
             <section className="hub-osio sh-eilen" aria-labelledby="sh-eilen">
               <h2 className="hub-h2" id="sh-eilen">{PAIVAN_NIMI} {lyhytPvm(eilen.pvm)}</h2>
@@ -82,17 +95,7 @@ export default async function SaaniekkaHubi({ searchParams }: Props) {
               </div>
             </section>
           )}
-
-          {SAAVUOSI && <HubRivit kortit={[SAAVUOSI]} nimi="Säävuosi" />}
-
-          {osiot.map((o) => (
-            <section key={o.id} className="hub-osio" aria-labelledby={`sh-${o.id}`}>
-              <h2 className="hub-h2" id={`sh-${o.id}`}>{o.otsikko}</h2>
-              <HubRivit kortit={o.kortit} nimi={o.otsikko} eager={0} />
-            </section>
-          ))}
-
-          <SaaOhjeet />
+          <SaaLahteet />
         </div>
       </main>
     </PeliKehys>
