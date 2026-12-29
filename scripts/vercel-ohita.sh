@@ -62,6 +62,27 @@ fi
 
 edellinen=${VERCEL_GIT_PREVIOUS_SHA:-}
 
+# Preview vain omista muutoksista (Heikki 27.12.2026): Tietoniekan haarat rakensivat previewn myös näille projekteille,
+# koska uudella haaralla ei ole edellistä julkaisua. Ohitetaan, kun haara ei ole muuttanut projektin polkuja sen jälkeen,
+# kun se erosi mainista; [preview] ei muuta tätä. Jos eroamiskohtaa ei löydy, jatketaan tavalliseen tarkistukseen.
+PREVIEW_OMISTA_POLUT="apps/juntti admin apps/synttarit"
+if [ "${VERCEL_ENV:-}" = "preview" ] && [ "$edellinen" != "$nyt" ]; then
+  for polku in $PREVIEW_OMISTA_POLUT; do
+    [ "$1" = "$polku" ] || continue
+    raja=""
+    command -v timeout >/dev/null 2>&1 && raja="timeout 60"
+    # Vercelin kloonissa ei ole origin-etärepoa (todettu 27.12.2026), joten haetaan julkisen repon osoitteesta.
+    eta=${VERCEL_OHITA_ETA:-https://github.com/LakeBoodom/juntti-platform.git}
+    GIT_TERMINAL_PROMPT=0 $raja git fetch --quiet --no-tags --depth=200 "$eta" \
+      "+refs/heads/main:refs/vercel-ohita/main" "$nyt" 2>&1 | head -3
+    kanta=$(git merge-base refs/vercel-ohita/main "$nyt" 2>/dev/null) || kanta=""
+    if [ -n "$kanta" ] && git diff --quiet "$kanta" "$nyt" -- "$@" package.json package-lock.json; then
+      ohita "haara ei ole muuttanut projektin polkuja mainiin verrattuna: $*"
+    fi
+    [ -n "$kanta" ] || echo "vercel-ohita: eroamiskohtaa mainista ei löytynyt, jatketaan tavalliseen tarkistukseen"
+  done
+fi
+
 [ -n "$edellinen" ] || rakenna "ei edellistä onnistunutta julkaisua tällä haaralla"
 
 lyhyt() { git rev-parse --short "$1" 2>/dev/null || printf '%.7s' "$1"; }
