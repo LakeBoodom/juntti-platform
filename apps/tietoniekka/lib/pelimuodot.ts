@@ -8,6 +8,7 @@ import { KK_JULKAISU } from "./kelikamera/kelikamera";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { HARRY_POTTER_JULKAISTU } from "./harryPotterJulkaisu";
 import { TEEMAT, TUPLA_SIVU } from "./tuplaTaiKuitti";
+import { AIHEET as KUMPI_AIHEET } from "./kumpi15/aiheet";
 import { PAKAT, pakkaHref } from "./jarjesta/pakat";
 import { helsinginPaiva } from "./aika";
 import { kaudella, type Kausi } from "./kausi";
@@ -36,7 +37,19 @@ export const KUMPI_KOKOELMIIN: Array<{ teema: string; nimi: string; kuvaus: stri
   { teema: "politiikka", nimi: "Politiikka", kuvaus: "Kumpi oli pidempään pääministerinä, kumpi tuli eduskuntaan ensin?", serves: ["vaalit"], kuva: "/20/rivi/kokoelma-vaalit.webp" },
 ];
 
-export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
+/** Yhdistä-kortin kuva, kun saman kokoelman Kumpi?-kortti käyttää jo kokoelman kuvaa: ehdotusrivillä ei ole samaa kuvaa kahdesti. */
+const YHDISTAN_KUVA: Record<string, Pelimuoto["kuva"]> = {
+  jaakiekko: { src: "/20/rivi/kumpi-suomikiekon-legendat.webp" },
+  historia: { src: "/20/rivi/kumpi-suomen-historia.webp" },
+  kaupungit: { src: "/20/pieni/360/kaupungit/helsinki.webp" },
+  "tunnetut-henkilot": { src: "/20/teema-tunnetut-henkilot-kollaasi-800.webp" },
+  tv: { src: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp" },
+  elokuvat: { src: "/20/tupla/ikoni-popcorn.webp", contain: true },
+  jalkapallo: { src: "/20/jalkapallo/cl-suomalaiset.webp" },
+  vaalit: { src: "/20/vaalit/hero-kortti-600.webp" },
+};
+
+export type PeliIkoni = "yhdista" | "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
 
 export type Pelimuoto = {
   slug: string;
@@ -122,6 +135,17 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Kaksi totta, yksi tarua (Heikki 5.12.2026): Euroviisut ensin, vain Euroviisut-kokoelmassa, julkaistaan kokoelman kanssa.
      Kuva: Brotherhood of Man, Haag 1976 (Heikki valitsi 8.12.2026 vaihtoehdon C, CC0, lähde kuvalahteet.ts). */
   { slug: "kaksi-totta-euroviisut", nimi: "Kaksi totta, yksi tarua: Euroviisut", ikoni: "kumpi", kuvaus: "Kolme väitettä Euroviisuista, yksi on tarua.", href: "/peli/kaksi-totta/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/musiikki/kaksi-totta-euroviisut.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
+  /* Yhdistä (Heikki 29.12.2026): jokaisen kokoelman oma aihe. Ennen Järjestä-pakkoja, koska kortti tuli niiden paikalle. */
+  ...KUMPI_AIHEET.flatMap((a) => (a.kokoelma ? [{
+    slug: `yhdista-${a.slug}`,
+    nimi: `Yhdistä: ${a.nimi}`,
+    ikoni: "yhdista" as const,
+    kuvaus: "Yhdistä 15 paria ja kerää mitalit.",
+    href: `/yhdista/${a.slug}`,
+    tila: "pelattava" as const,
+    serves: [a.kokoelma],
+    kuva: YHDISTAN_KUVA[a.slug] ?? { src: `/20/rivi/kokoelma-${a.slug}.webp` },
+  }] : [])),
   /* Laita järjestykseen -pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
      (runko vaihe 3, 20.10.2026: Vaalit-hubin pakkakortit → V6). */
   /* Esikatselupakat (Euroviisut) mukana julkaisemattomina: vain oman kokoelmansa sivulla. */
@@ -192,9 +216,10 @@ export const kokoelmanPelimuodot = (kokoelma: string) =>
 /** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
  *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
 export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  // Kumpi?-pelistä ei ehdoteta toista Kumpi?-teemaa: ensin eri pelimuodot (kokoelmien Kumpi?-kortit 20.12.2026).
+  // Kumpi?-pelistä ei ehdoteta toista Kumpi?-teemaa eikä Yhdistä-pelistä toista Yhdistä-aihetta: ensin eri pelimuodot (kokoelmien Kumpi?-kortit 20.12.2026).
   const kumpista = nykyinen === "kumpi" || nykyinen.startsWith("kumpi-");
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && !(kumpista && p.href.startsWith("/kumpi")) && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
+  const samaPeli = (p: Pelimuoto) => (kumpista && p.href.startsWith("/kumpi")) || (nykyinen === "yhdista" && p.ikoni === "yhdista");
+  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && !samaPeli(p) && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
   const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
   const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
   const valitut: Pelimuoto[] = [];

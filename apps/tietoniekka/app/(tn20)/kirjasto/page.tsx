@@ -24,7 +24,7 @@ import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, tahtiPromot, visapakettiPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
@@ -36,8 +36,10 @@ export const metadata: Metadata = { title: "Promokirjasto", robots: { index: fal
 
 const LAHDE = "kirjasto";
 const TEEMA = "maantieto";
-/** Kumpi?-vaihtoehdon neljä muotoa: henkilö, pelipaita, tunnus ja tekstilaatta. */
-const KUMPI_TEEMAT = ["politiikka", "liiga", "maailma", "elokuvat"];
+/** Kumpi?-vaihtoehdon muodot: uusi peli, henkilö, pelipaita, tunnus ja tekstilaatta. */
+const KUMPI_TEEMAT = ["musiikki", "politiikka", "liiga", "maailma", "elokuvat"];
+/** Yhdistä: lyhyet, keskipitkät ja pitkät faktat. */
+const YHDISTA_TEEMAT = ["musiikki", "jaakiekko", "luonto", "kulttuuri"];
 const KARTTAPELIT: Karttapeli[] = ["rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju"];
 const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset"];
 
@@ -59,15 +61,16 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
-  const [saaniekka, kelikamera, mega, rivi, tahdet, haasteet] = await Promise.all([
+  const [saaniekka, kelikamera, mega, rivi, tahdet, yhdista, haasteet] = await Promise.all([
     saaniekkaNosto().catch(() => null), kelikameraNosto(iso, false, true).catch(() => null), haeMegavisa("suomen-kaupungit-mega", iso),
     vapaaTehtava("rakenna-rivi", { aihe: "muistojen-suomi", siemen: iso, iso }).catch(() => null), haeTahdet(),
+    Promise.all([yhdistaYleinenPromo(iso), ...YHDISTA_TEEMAT.map((t) => yhdistaPromo(t, iso))]),
     Promise.all([...KUMPI_TEEMAT.map((t) => kumpiHaaste(t, iso)), jarjestaHaaste("tunturit-korkeus", "", iso), kaksiTotta(paivaIndeksi(iso))].map(async (h) => { const k = await h.catch(() => null); return k && haastePromo(k); })),
   ]);
   const elavat = { saaniekka, kelikamera };
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
   const promot = [
-    ...haasteet, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
+    ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
     mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
     ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
@@ -90,7 +93,9 @@ export default async function Kirjasto() {
       </Ryhma>
       <Ryhma koko="etusivu-alypeli"><Kortti peli="Kerrostalokyttääjä" koko="etusivu-alypeli"><div className="tn-es"><KerrostaloKortti iso={iso} heti /></div></Kortti></Ryhma>
       {tupla && <Ryhma koko="kapea"><Kortti peli={tupla.nimi} koko="kapea"><TuplaPromo aihe={tupla.lause} href={tupla.href} muoto="kapea" /></Kortti></Ryhma>}
-      <Ryhma koko="mainos">{omat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="mainos"><div className="kirjasto-mainos"><Promokortti promo={p} elavat={elavat} entry={LAHDE} /></div></Kortti>)}</Ryhma>
+      <Ryhma koko="mainos">{omat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="mainos"><div className="kirjasto-mainos"><Promokortti promo={p} elavat={elavat} entry={LAHDE} /></div></Kortti>)}
+        {promot.filter((p) => p.kuva.laji === "kumpi15" || p.kuva.laji === "yhdista").map((p) => <Kortti key={p.href} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko="mainos"><Pelipromo promo={p} entry={LAHDE} muoto="mainos" /></Kortti>)}
+      </Ryhma>
     </main>
   );
 }

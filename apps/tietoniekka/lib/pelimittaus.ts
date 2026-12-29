@@ -22,7 +22,7 @@ export type Pelitapahtuma = "aloitus" | "valmis";
 export type MitattuPelimuoto =
   | "tietovisa" | "kuvavisa" | "aanivisa" | "jarjesta" | "jarjesta_oma" | "ikajarjestys" | "aikamatka" | "kaksi_totta"
   | "saaniekka" | "tanaan" | "paivan_visa" | "tupla" | "mika_maa" | "kelikamera" | "rajanaapurit" | "kuntaliitos"
-  | "junankuljettaja" | "vaalipiiriketju" | "kumpi" | "kuka_olen" | "kuka_kuvassa" | "tahtivisa" | "kumpi_syntyi"
+  | "junankuljettaja" | "vaalipiiriketju" | "kumpi" | "yhdista" | "kuka_olen" | "kuka_kuvassa" | "tahtivisa" | "kumpi_syntyi"
   | "lasten_visa" | `alypeli_${string}` | (string & {});
 
 /** t = viimeisin toiminta, n = viimeisin vastattu kysymys, luotu = aloitusrivin lähetys (päivitys odottaa sitä). */

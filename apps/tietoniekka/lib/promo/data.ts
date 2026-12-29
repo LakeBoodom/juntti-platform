@@ -20,7 +20,7 @@ import { mikaTahansaTeema, SEURAT } from "@/lib/kumpi/teemat";
 import { aiheOsoitteesta, onUusi, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
 import { peliPari } from "@/lib/kumpi15/laatat";
 import { ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
-import { aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
+import { PAIVAN_AIHE, aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { VUORON_NIMI } from "@/lib/saaniekka/nimet";
@@ -29,6 +29,7 @@ import type { TahdetData } from "@/lib/tahdet/data";
 import { SPRINTTI_POLKU, TAHDET, TARINAT, TEEMAVISAT, teemaPolku } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { POTTI, turvassa } from "@/lib/tuplaTaiKuitti";
+import { pelattavatAiheet, yhdistaHref, yhdistaNosto } from "@/lib/yhdista/sivu";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
@@ -57,6 +58,17 @@ async function kumpi15Promo(aihe: Aihe, href: string, kysymys: string): Promise<
       kuvio: aihe.kuvio, era: ERAT[0], nro: `1/${PAREJA}`, vastaukset: [vastaus(1), vastaus(2)],
     },
   };
+}
+
+/** Yhdistä-kortti: aiheen ensimmäinen erä samasta sarjasta, jonka kortti avaa. Yleinen kortti ilman aihetta avaa aiheen valinnan.
+ *  null = kokoelma ei ole vielä pelattavissa. */
+export async function yhdistaPromo(teema: string, iso: string): Promise<Pelipromo | null> {
+  const n = await yhdistaNosto(teema, iso);
+  return n && { avain: "yhdista", ...promoTeksti("yhdista", PAREJA), tagi: n.aihe.nimi, href: `${yhdistaHref(n.aihe)}?sarja=${n.siemen}`, kuva: { laji: "yhdista", era: n.nimi, kysymys: n.kysymys, kuvio: n.aihe.kuvio, parit: n.parit } };
+}
+export async function yhdistaYleinenPromo(iso: string): Promise<Pelipromo | null> {
+  const [promo, aiheet] = await Promise.all([yhdistaPromo(PAIVAN_AIHE.slug, iso), pelattavatAiheet()]);
+  return promo && { ...promo, avain: "yhdista-yleinen", ...promoTeksti("yhdista-yleinen", aiheet.length), tagi: undefined, href: "/yhdista" };
 }
 
 /** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */

@@ -1,0 +1,107 @@
+/* YHDISTÄ · KOLME ELÄMÄÄ — vain Yhdistän omat osat, runko on kumpi3.css (Claude Design "Yhdistä · Kolme elämää", lukittu
+   29.12.2026). Neljä kokoa: puhelin, tiivis (alle 700 px korkea), pieni (≤ 340 px leveä tai ≤ 600 px korkea), tietokone.
+   KORTTISÄÄNTÖ: tekstin koko = designin koko tai pienempi, jos pisin sana ei muuten mahdu palstaansa (Barlow 0,58 em,
+   Archivo 900 0,68 em merkkiä kohden). Alle 380 px leveällä vähintään 11 merkin sana on Barlow Condensedilla (0,5 em), ja 12 px:n jälkeen pitkä sana tavutetaan. */
+.yh {
+  --k3-alue: #B8A6FF; --k3-muste: #1D1147; --yh-varjo: 0 3px 0 rgba(19, 17, 9, .32);
+  --yh-h: 54px; --yh-vali: 8px; --yh-palstavali: 14px; --yh-kuva: 38px; --yh-kohde: 16px; --yh-pitka: 15px; --yh-fakta: 15px;
+  --yh-valmis-h: 44px; --yh-valmis: 15px; --yh-valmis-vali: 12px; --yh-chip: 48px; --yh-kys-vali: 14px; --yh-erakys-w: 620px;
+}
+/* Pelipöytä vierii vain, jos se ei mahdu; kysymys pysyy paikallaan. Reunavara nupeille, merkeille ja kehyksille. */
+.yh .yh-peli { min-height: 0; }
+.yh .yh-peli .k3-kysymys { flex: none; margin-bottom: calc(var(--yh-kys-vali) - 10px); }
+.yh .yh-peli .k3-sarja { flex: none; }
+.yh-poyta { flex: 0 1 auto; min-height: 0; margin: 0 calc(-1 * var(--k3-pad)) calc(-1 * var(--k3-pad)); padding: 10px var(--k3-pad) var(--k3-pad); overflow-y: auto; overscroll-behavior: contain; }
+
+.yh-nosto { margin-top: 24px; }
+.yh-sarakkeet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--yh-palstavali); align-items: start; }
+.yh-sarakkeet[data-kuvia] { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
+.yh-sarakkeet > div { display: flex; flex-direction: column; gap: var(--yh-vali); }
+
+.yh-kortti {
+  position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: var(--yh-h); box-sizing: border-box; padding: 6px 16px 6px 14px; border: 0; border-radius: 14px;
+  background: var(--k3-kortti); color: #131109; text-align: left; font: 600 var(--yh-fakta)/1.15 var(--tn-font-body); cursor: pointer; box-shadow: var(--yh-varjo); -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; transition: transform var(--dur-fast) var(--ease-standard);
+}
+button.yh-kortti:active { transform: translateY(1px); }
+.yh-kortti::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; }
+.yh-kohde::after { right: -9px; background: var(--k3-alue); }
+.yh-kohde[data-kuva] { padding-left: 8px; }
+.yh-fakta { padding: 6px 12px 6px 18px; background: var(--k3-muste); color: var(--k3-kortti); }
+.yh-fakta::after { left: -9px; background: inherit; }
+.yh-kortti[data-tila="valittu"] { background: var(--k3-kulta); color: var(--k3-muste); box-shadow: 0 0 0 3px var(--k3-muste), 0 6px 0 rgba(19, 17, 9, .32); }
+.yh-kortti[data-tila="vaara"] { box-shadow: 0 0 0 4px var(--k3-vaara); animation: k3-tarahdys 360ms ease-out; }
+
+.yh-palsta { flex: 1; min-width: 0; container-type: inline-size; }
+.yh-teksti { display: block; font-size: max(12px, min(var(--yh-fakta), calc(100cqi / (var(--sana) * .58)))); overflow-wrap: normal; word-break: normal; }
+.yh-kohde .yh-teksti, .yh-nimilaatta .yh-teksti, .yh-valmis-kohde .yh-teksti { font-family: var(--tn-font-display); font-weight: 900; font-size: max(12px, min(var(--yh-kohde), calc(100cqi / (var(--sana) * .68)))); }
+:is(.yh-kohde, .yh-nimilaatta)[data-pitka] .yh-teksti { font-family: var(--tn-font-body); font-weight: 700; font-size: max(12px, min(var(--yh-pitka), calc(100cqi / (var(--sana) * .65)))); }
+
+.yh-kuva { flex: none; display: block; width: var(--yh-kuva); height: var(--yh-kuva); border-radius: 9px; overflow: hidden; background: rgba(29, 17, 71, .1); line-height: 0; }
+.yh-kuva img { width: 100%; height: 100%; object-fit: cover; }
+.yh-kuva[data-tunnus] img { box-sizing: border-box; padding: 5%; object-fit: contain; }
+
+.yh-merkki { position: absolute; z-index: 1; top: -8px; right: -6px; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--k3-vaara); color: #FFFFFF; box-shadow: 0 0 0 2px var(--k3-kortti); }
+.yh-merkki[data-oikea] { background: var(--k3-oikea); }
+.yh-kohde .yh-merkki { right: auto; left: -6px; }
+
+/* Valmiit parit kysymyksen alla tekojärjestyksessä */
+.yh-valmiit { display: flex; flex-direction: column; gap: var(--yh-vali); margin: 0 0 var(--yh-valmis-vali); padding: 0; list-style: none; }
+.yh-valmiit li { display: flex; min-height: var(--yh-valmis-h); border-radius: 12px; box-shadow: 0 2px 0 rgba(19, 17, 9, .32); }
+.yh-valmiit li > span { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; box-sizing: border-box; padding: 5px 18px 5px 12px; line-height: 1.15; }
+.yh-valmiit .yh-valmis-kohde { border-radius: 12px 0 0 12px; background: var(--k3-kortti); color: #131109; }
+.yh-valmiit .yh-valmis-fakta { padding: 5px 36px 5px 16px; border-radius: 0 12px 12px 0; background: var(--k3-muste); color: var(--k3-kortti); font: 600 var(--yh-valmis)/1.15 var(--tn-font-body); }
+.yh-valmis-fakta::before { content: ""; position: absolute; left: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--k3-muste); }
+.yh-valmis-kohde .yh-teksti { font-size: max(12px, min(var(--yh-valmis), calc(100cqi / (var(--sana) * .68)))); }
+.yh-valmis-fakta .yh-teksti { font-size: max(12px, min(var(--yh-valmis), calc(100cqi / (var(--sana) * .58)))); }
+.yh-valmis-fakta .yh-merkki { top: 50%; right: 8px; width: 22px; height: 22px; margin-top: -11px; }
+.yh-valmiit li[data-juuri], .yh-ruutu[data-juuri] { box-shadow: 0 0 0 4px var(--k3-oikea); animation: k3-pop 240ms var(--ease-emphasized); }
+.yh-valmiit li[data-juuri] .yh-valmis-fakta { animation: yh-liitos 240ms var(--ease-emphasized); }
+@keyframes yh-liitos { from { transform: translateX(14px); } }
+/* Viidennen parin jälkeen käyttämättä jääneet faktat häipyvät, niitä ei paljasteta. */
+.yh-poyta[data-valmis] button { opacity: 0; transition: opacity 170ms var(--ease-exit); }
+
+/* Kuvaerä: faktat valokuvina, nimet niiden alla */
+.yh-ruudukko { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; align-items: start; }
+.yh-ruutu { display: block; min-height: 0; padding: 3px; background: var(--k3-muste); color: var(--k3-kortti); cursor: default; }
+button.yh-ruutu { cursor: pointer; }
+.yh-ruutu .yh-kuva { width: 100%; height: auto; aspect-ratio: 1; border-radius: 11px; background: var(--k3-kortti); }
+.yh-ruutu::after { left: 50%; top: auto; bottom: -9px; margin: 0 0 0 -9px; background: inherit; }
+div.yh-ruutu::after { content: none; }
+.yh-ruudun-nimi { display: block; padding: 5px 0 3px; font: 900 14px/1.1 var(--tn-font-display); text-align: center; white-space: nowrap; }
+.yh-ruudun-nimi[data-pitka] { font: 700 14px/1.1 "Barlow Condensed", var(--tn-font-body); }
+.yh-nimet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.yh-nimilaatta { min-height: var(--yh-chip); padding: 6px 8px; text-align: center; }
+.yh-nimilaatta::after { left: 50%; top: -9px; margin: 0 0 0 -9px; background: var(--k3-alue); }
+
+/* ─── Koot ─── */
+@media (max-height: 699px) { .yh { --yh-h: 48px; --yh-vali: 6px; --yh-kys-vali: 10px; } .yh .k3-kaista { min-height: 24px; } }
+@media (max-width: 379px) {
+  .yh .k3-aihe { padding-inline: 8px; white-space: normal; font-size: 12px; line-height: 1.1; } /* "Tähdet ja legendat" kahdelle riville */
+  .yh .k3-aihe svg { display: none; }
+  .yh-teksti[data-sana] { font-family: "Barlow Condensed", var(--tn-font-body) !important; font-weight: 600; font-size: max(12px, min(var(--yh-fakta), calc(100cqi / (var(--sana) * .5)))) !important; }
+  :is(.yh-kohde, .yh-valmis-kohde) .yh-teksti[data-sana] { font-weight: 700; }
+}
+@media (max-width: 340px), (max-height: 600px) {
+  .yh { --yh-h: 44px; --yh-vali: 6px; --yh-palstavali: 12px; --yh-kuva: 26px; --yh-kohde: 15px; --yh-pitka: 14px; --yh-fakta: 14px; --yh-valmis-h: 40px; --yh-valmis: 14px; --yh-valmis-vali: 10px; --yh-chip: 44px; --yh-kys-vali: 10px; }
+  .yh .k3-kaista { min-height: 14px; }
+  .yh .k3-palkki .k3-logo { font-size: 17px; }
+  .yh .k3-palkki { gap: 5px; }
+  .yh .k3-aihe { padding-inline: 6px; } /* "Matkakohteet" 320 px: vajaus 2 px ennen palkin välien kavennusta 8 → 5 px, nyt 0 (Chromium ja WebKit) */
+  .yh .k3-vali-ikoni { width: 72px; height: 72px; }
+  .yh-kortti { gap: 7px; }
+  .yh-kohde { padding-right: 12px; }
+  .yh-fakta { padding: 6px 8px 6px 15px; }
+  .yh-valmiit .yh-valmis-fakta { padding: 5px 32px 5px 14px; }
+  .yh-ruudukko { row-gap: 16px; }
+  .yh-nimet { margin-top: 18px; }
+}
+@media (min-width: 900px) {
+  .yh { --k3-pad: 36px; --k3-kys: 36px; --yh-h: 64px; --yh-vali: 10px; --yh-palstavali: 20px; --yh-kuva: 48px; --yh-kohde: 20px; --yh-pitka: 18px; --yh-fakta: 18px; --yh-valmis-h: 52px; --yh-valmis: 17px; --yh-valmis-vali: 16px; --yh-chip: 56px; --yh-kys-vali: 14px; }
+  .yh .k3-kaista { flex-basis: 110px; min-height: 0; }
+  .yh .yh-peli { align-self: center; width: 100%; max-width: 820px; box-sizing: border-box; }
+  .yh-poyta { overflow: visible; }
+  .yh-sarakkeet[data-kuvia] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .yh-ruudukko { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .yh-nimet { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

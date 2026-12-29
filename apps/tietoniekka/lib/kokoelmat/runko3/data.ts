@@ -10,7 +10,7 @@ import { ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { kaudella } from "@/lib/kausi";
 import { haeVisa } from "@/lib/luonto2/data";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, omaSeuraPromo, riviPromo, tuplaPromo, visapakettiPromo } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, omaSeuraPromo, riviPromo, tuplaPromo, visapakettiPromo, yhdistaPromo } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { getSiteId } from "@/lib/queries";
 import { getSupabase, getSupabaseListat } from "@/lib/supabase";
@@ -125,14 +125,18 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
   const tupla = p.tupla ? tuplaTeema(p.tupla) : null;
   const { alypeli } = p;
   const haaste = (avain: string[], hae: () => Promise<PelimuotoKortti | null>) => kerranPaivassa(["promo", ...avain, iso], async () => { const k = await hae(); return k && haastePromo(k); });
+  /* Yhdistä tulee Järjestä-kortin paikalle, muuten rivin loppuun (Heikki 29.12.2026). Järjestä pysyy, kunnes kokoelma on pelattavissa. */
+  const yhdista = await kerranPaivassa(["promo", "yhdista", slug, iso], () => yhdistaPromo(slug, iso));
+  const jarjestaHaasteissa = p.haasteet?.some((k) => k.tyyppi === "jarjesta");
   const kortit = await Promise.all([
     ...(p.omat ?? []),
-    ...(p.haasteet ?? []).map((k) => haaste([k.haaste?.href ?? k.href], async () => k)),
+    ...(p.haasteet ?? []).map((k) => (yhdista && k.tyyppi === "jarjesta" ? yhdista : haaste([k.haaste?.href ?? k.href], async () => k))),
     p.mikaMaa ? mikaMaaPromo(iso, true) : null,
     ...(p.karttapelit ?? []).map(karttapeliPromo),
     ...(p.kuvavisat ?? []).slice(0, 1).map(kuvavisaPromo),
     kumpiAihe ? haaste([uusiAihe(kumpiAihe) ? "kumpi15-v2" : "kumpi", kumpiAihe], () => kumpiHaaste(kumpiAihe, iso)) : null,
-    ...(p.jarjesta ?? []).map((pakka) => haaste(["jarjesta", pakka], () => jarjestaHaaste(pakka, "", iso))),
+    ...(yhdista && p.jarjesta?.length && !jarjestaHaasteissa ? [yhdista] : []),
+    ...(yhdista ? [] : p.jarjesta ?? []).map((pakka) => haaste(["jarjesta", pakka], () => jarjestaHaaste(pakka, "", iso))),
     tupla && tuplaPromo(tupla.nimi, `${TUPLA_SIVU}/${tupla.slug}?aloita=1`),
     alypeli && alypelitNakyvissa()
       ? kerranPaivassa(["alypeli", slug, alypeli.peli, alypeli.aihe ?? "", iso], () => vapaaTehtava(alypeli.peli, { aihe: alypeli.aihe, siemen: `${iso}:runko3:${slug}`, iso })).then((t) => t && riviPromo(t, slug))
@@ -141,6 +145,7 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
     ...(p.kuvavisat ?? []).slice(1).map(kuvavisaPromo),
     p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href) : null,
     haeMegavisa(megavisa, iso).then((m) => m && megavisaPromo(m)),
+    jarjestaHaasteissa || p.jarjesta?.length ? null : yhdista,
   ]);
   return kortit.flatMap((k) => k || []);
 }

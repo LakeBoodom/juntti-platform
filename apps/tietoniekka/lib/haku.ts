@@ -43,6 +43,7 @@ const PELI_SANAT: Record<string, string> = {
   "/visapaketit": "visailta pubivisa juhlat tulostettava",
   "/peli/vaalipiiriketju": "vaalit kansanedustajat",
   "/kumpi": "kumpi kaksi vaihtoehtoa vertailu tv-sarjat elokuvat jalkapallo politiikka",
+  "/yhdista": "yhdistä parit yhdistäminen paripeli mikä kuuluu yhteen",
   "/peli/junankuljettaja": "juna rautatiet asemat radat kartta",
 };
 /** Pelimuotojen omat pelit, jotka eivät ole valikossa omina riveinään. */

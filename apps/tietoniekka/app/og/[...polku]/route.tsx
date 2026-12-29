@@ -49,7 +49,9 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { onHenkilokuva, jarjestaJakokuva, kumpiJakokuva, JARJESTA_YLEISKUVA, type Jakokuva } from "@/lib/jakokuvat";
 import { nostoKysymys, PELITAPOJEN_TEEMA } from "@/lib/kumpi/sivu";
 import { seuraTeema, teemaNakyvissa, teemaSlugilla, type Teema } from "@/lib/kumpi/teemat";
-import { uusiAihe } from "@/lib/kumpi15/aiheet";
+import { aiheTeemalle, uusiAihe } from "@/lib/kumpi15/aiheet";
+import { PAIVAN_AIHE } from "@/lib/kumpi15/sivu";
+import { yhdistaNosto } from "@/lib/yhdista/sivu";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
@@ -667,6 +669,20 @@ async function kumpiEsikatselu(avain: string): Promise<Response | null> {
   return piirraNimikortti({ nimi, tyyppi: "Kumpi?", kategoria: null, accent: KUMPI_ACCENT, kuva: await kuva(462, 344), lause, krediitti });
 }
 
+/** Yhdistä-kortti: nimikortti, jossa on aiheen helpon erän kysymys. Kiinteä siemen, joten kuva ei vaihdu jaosta toiseen. Sivun
+ *  kortti (hubi) ja Yleisvisa: juontajat. */
+const YHDISTA_LAUSE = "15 paria, kolme elämää";
+async function yhdistaEsikatselu(avain: string): Promise<Response | null> {
+  const aihe = avain === "hubi" ? null : aiheTeemalle(avain);
+  if (!aihe && avain !== "hubi") return null;
+  const nosto = aihe && (await yhdistaNosto(aihe.slug, "jako").catch(() => null));
+  const k = aihe?.kokoelma ? kumpiJakokuva(aihe.slug) : { src: "/20/hero-mikko-laura.webp" };
+  return piirraNimikortti({
+    koukku: nosto?.kysymys ?? "Mikä kuuluu yhteen?", nimi: aihe?.nimi ?? "Yhdistä", tyyppi: aihe ? "Yhdistä" : "Pelimuoto", kategoria: null, accent: "#B8A6FF",
+    kuva: await kuvaUri(k.src, 462, 344, { x: k.focalX }, false, k.sovita), lause: YHDISTA_LAUSE, krediitti: krediittiPolulle(k.src),
+  });
+}
+
 /* Kerrostalokyttääjän jakokuva (bannerimallit, Heikki 22.12.2026): kurkkija oikealla, nimi ja kysymys vasemmalla.
    Mikko, koska jakotekstikin puhuu Mikon katseista. */
 async function kerrostaloKortti() {
@@ -761,6 +777,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
   } else if ((tyyppi === "kumpi" && avain) || (tyyppi === "sivu" && avain === "kumpi")) {
     /* /og/sivu/kumpi on jo jaettujen linkkien vanha osoite → hubin kortti. */
     vastaus = await kumpiEsikatselu(tyyppi === "sivu" ? "hubi" : avain);
+  } else if (tyyppi === "yhdista" && avain) {
+    vastaus = await yhdistaEsikatselu(avain);
   } else if (tyyppi === "visapaketti" && avain) {
     const sivu = await haeSivu(avain, null);
     if (sivu) {
