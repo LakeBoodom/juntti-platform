@@ -3,7 +3,9 @@
 // Kaikki best-effort: estetty storage (yksityinen selaus) ei estä pelaamista, tulos vain ei säily.
 
 const PAIVAN_AVAIN = "kumpi_paivan_15";
-const ENNATYS_AVAIN = "kumpi_ennatykset";
+/** Yhdistä käyttää samaa rakennetta omalla avaimellaan. */
+const ENNATYS_AVAIN = { kumpi: "kumpi_ennatykset", yhdista: "yhdista_ennatykset" } as const;
+type Peli = keyof typeof ENNATYS_AVAIN;
 
 /** Tulos = selvitettyjen parien määrä 0–15. */
 export type PaivanTulos = { pvm: string; n: number };
@@ -26,9 +28,9 @@ export function tallennaPaivanTulos(t: PaivanTulos) {
 }
 
 /** Ennätykset aiheittain: { jaakiekko: 12 }. */
-export function lueEnnatykset(): Record<string, number> {
+export function lueEnnatykset(peli: Peli = "kumpi"): Record<string, number> {
   try {
-    const t = JSON.parse(localStorage.getItem(ENNATYS_AVAIN) ?? "{}") as Record<string, unknown>;
+    const t = JSON.parse(localStorage.getItem(ENNATYS_AVAIN[peli]) ?? "{}") as Record<string, unknown>;
     return Object.fromEntries(Object.entries(t ?? {}).filter((e): e is [string, number] => kelpaa(e[1])));
   } catch {
     return {};
@@ -36,11 +38,11 @@ export function lueEnnatykset(): Record<string, number> {
 }
 
 /** Tallentaa tuloksen, jos se on aiheen paras. Palauttaa edellisen ennätyksen (null = aihetta ei ole pelattu). */
-export function kirjaaEnnatys(aihe: string, n: number): number | null {
-  const kaikki = lueEnnatykset();
+export function kirjaaEnnatys(aihe: string, n: number, peli: Peli = "kumpi"): number | null {
+  const kaikki = lueEnnatykset(peli);
   const edellinen = kaikki[aihe] ?? null;
   if (edellinen === null || n > edellinen) {
-    try { localStorage.setItem(ENNATYS_AVAIN, JSON.stringify({ ...kaikki, [aihe]: n })); } catch { /* ohitetaan */ }
+    try { localStorage.setItem(ENNATYS_AVAIN[peli], JSON.stringify({ ...kaikki, [aihe]: n })); } catch { /* ohitetaan */ }
   }
   return edellinen;
 }

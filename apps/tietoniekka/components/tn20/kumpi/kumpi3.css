@@ -22,6 +22,7 @@
 .k3-paluu { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--k3-kortti); }
 .k3-logo { margin: 0; font: var(--k3-otsikko); font-size: 19px; }
 .k3-logo > span:first-child { color: var(--k3-kulta); }
+.k3-renkaat { margin-left: 5px; }
 .k3-aihe { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 10px 3px 7px; border: 1px solid #6A6247; border-radius: 999px; font: 600 13px/1.4 var(--tn-font-body); white-space: nowrap; }
 .k3-aihe svg { flex: none; }
 .k3-elamat { display: flex; gap: 3px; margin-left: auto; flex: none; }
@@ -108,6 +109,7 @@
 .k3-vali-ikoni { display: flex; align-items: center; justify-content: center; width: 92px; height: 92px; margin-bottom: 8px; border-radius: 24px; background: var(--k3-muste); color: var(--k3-alue); }
 .k3-vali-era { font: 700 17px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .16em; text-transform: uppercase; }
 .k3-vali-nimi { font: var(--k3-otsikko); font-size: var(--k3-era, 44px); line-height: 1.02; overflow-wrap: normal; word-break: keep-all; }
+.k3-vali-nimi[data-kysymys] { max-width: 620px; line-height: 1.05; text-wrap: balance; font-size: min(var(--k3-erakys, 34px), calc((100cqi - 40px) / (var(--sana) * .68))); }
 .k3 .k3-vali-tavoite { display: flex; align-items: center; gap: 10px; margin-top: 6px; font: 700 19px/1.2 var(--tn-font-body); }
 .k3-vali-tavoite svg { width: 34px; height: auto; }
 .k3-leima { width: var(--k3-leima, 150px); height: auto; animation: k3-leima 900ms var(--ease-emphasized) both; }
@@ -182,14 +184,14 @@
 /* ─── Koot ─── */
 @media (max-width: 389px) { .k3 { --k3-kys: 22px; } }
 @media (max-width: 340px), (max-height: 600px) {
-  .k3 { --k3-pad: 12px; --k3-kys: 20px; --k3-nimi: 18px; --k3-arvo: 21px; --k3-arvo-h: 26px; --k3-laatta: 56px; --k3-kortti-min: 100px; --k3-muu: 274px; --k3-era: 34px; --k3-leima: 120px; }
+  .k3 { --k3-pad: 12px; --k3-kys: 20px; --k3-nimi: 18px; --k3-arvo: 21px; --k3-arvo-h: 26px; --k3-laatta: 56px; --k3-kortti-min: 100px; --k3-muu: 274px; --k3-era: 34px; --k3-erakys: 26px; --k3-leima: 120px; }
   .k3-palkki { height: 52px; }
   .k3-kaista { min-height: 36px; }
   .k3-merkinta { width: 112px; letter-spacing: .05em; }
 }
 @media (max-width: 359px) { .k3-laatat a { gap: 6px; padding: 6px; } .k3-laatan-kuvake { width: 26px; height: 26px; border-radius: 8px; } .k3-laatan-kuvake svg { width: 18px; height: 18px; } .k3-laatan-tulos { letter-spacing: 0; } .k3-aihe svg { display: none; } .k3-aihe { padding-left: 10px; } }
 @media (min-width: 900px) {
-  .k3 { --k3-pad: 40px; --k3-kys: 40px; --k3-nimi: 26px; --k3-nimi-pitka: 20px; --k3-arvo: 32px; --k3-arvo-h: 40px; --k3-laatta: 132px; --k3-kortti-min: 300px; --k3-kortti-max: 300px; --k3-era: 80px; --k3-leima: 150px; }
+  .k3 { --k3-pad: 40px; --k3-kys: 40px; --k3-nimi: 26px; --k3-nimi-pitka: 20px; --k3-arvo: 32px; --k3-arvo-h: 40px; --k3-laatta: 132px; --k3-kortti-min: 300px; --k3-kortti-max: 300px; --k3-era: 80px; --k3-erakys: 52px; --k3-leima: 150px; }
   .k3-palkki { height: 56px; }
   .k3-runko { height: auto; min-height: 100vh; min-height: 100dvh; }
   .k3-alue { flex: 0 0 auto; margin: 10px 14px 24px; }

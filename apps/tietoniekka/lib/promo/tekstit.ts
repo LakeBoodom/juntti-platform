@@ -2,6 +2,7 @@
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
 import { ELAMIA } from "@/lib/kumpi/mitalit";
+import type { PromoKuva } from "./tyypit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
 export type PromoTeksti = {
@@ -16,12 +17,16 @@ export type PromoTeksti = {
 
 /** Kumpi?-pelin arvolupaus (Claude Design, 29.12.2026) ja sama lyhyenä mainoksessa 300 × 250. */
 const KUMPI_LAUSE = "Kaksi vaihtoehtoa, yksi oikea. Kolme elämää: yltätkö kultaan asti?";
-export const KUMPI_MAINOS = "Kaksi vaihtoehtoa, yksi oikea";
+const YHDISTA_LAUSE = "Mikä kuuluu yhteen? Yhdistä parit ja kerää mitalit pronssista kultaan.";
+/** Mainoksen 300 × 250 lyhyt lause kuva-alueen lajin mukaan. */
+export const MAINOSLAUSE: Partial<Record<PromoKuva["laji"], string>> = { kumpi: "Kaksi vaihtoehtoa, yksi oikea", yhdista: "Yhdistä parit, kerää mitalit" };
 
 export const PROMOTEKSTIT = {
   kumpi: { nimi: "Kumpi?", lause: KUMPI_LAUSE, tieto: (n) => `${n} paria · ${ELAMIA} elämää`, kehote: "Valitse oikea" },
   /* Ilman aihetta: avaa aiheen valinnan. */
   "kumpi-yleinen": { nimi: "Kumpi?", lause: KUMPI_LAUSE, tieto: (n) => `${n} aihetta · ${ELAMIA} elämää`, kehote: "Valitse aihe" },
+  yhdista: { nimi: "Yhdistä", lause: YHDISTA_LAUSE, tieto: (n) => `${n} paria · ${ELAMIA} elämää`, kehote: "Yhdistä parit" },
+  "yhdista-yleinen": { nimi: "Yhdistä", lause: YHDISTA_LAUSE, tieto: (n) => `${n} aihetta · ${ELAMIA} elämää`, kehote: "Valitse aihe" },
   /* Seuravalinta avaa seurojen listan, ei yhtä kierrosta. */
   "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Kolme elämää: yltätkö kultaan asti?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
   jarjesta: { nimi: "Järjestä", lause: "Siirrä kortit oikeille paikoille ja katso, montako osui kohdalleen.", tieto: (n) => `${n} korttia`, kehote: "Laita järjestykseen" },

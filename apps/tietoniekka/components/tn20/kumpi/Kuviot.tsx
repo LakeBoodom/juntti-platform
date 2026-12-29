@@ -5,6 +5,8 @@ import Paita from "@/components/tn20/promo/Paita";
 import { AIHEKUVIOT, type AihekuvioAvain } from "@/lib/aihekuviot";
 import type { Laatta as LaattaTiedot } from "@/lib/kumpi/tyypit";
 
+/** Aihekuvion väri: pelin oma muste (Kumpi? sininen, Yhdistä violetti). */
+const MUSTE = "var(--k3-muste, #0B1F2A)";
 const MITALI = [["Pronssimitali", "#D08A4E", "#8A4E1E"], ["Hopeamitali", "#E3E7EC", "#7C8794"], ["Kultamitali", "#F6C445", "#A8700A"]] as const;
 
 /** taso −1 = ei mitalia (katkoviivainen ääriviiva). */
@@ -50,9 +52,9 @@ export function Aihekuviokaista({ kuvio, className }: { kuvio: AihekuvioAvain; c
   const k = AIHEKUVIOT[kuvio];
   return (
     <svg className={["k3-kuvio", className].filter(Boolean).join(" ")} aria-hidden="true" viewBox="0 0 360 192">
-      {k.tayte ? <path d={k.tayte} fill="#0B1F2A" fillOpacity="0.14" /> : null}
-      {k.viiva ? <path d={k.viiva} fill="none" stroke="#0B1F2A" strokeOpacity="0.16" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /> : null}
-      {k.paksu ? <path d={k.paksu} fill="none" stroke="#0B1F2A" strokeOpacity="0.16" strokeWidth={k.paksuus} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {k.tayte ? <path d={k.tayte} fill={MUSTE} fillOpacity="0.14" /> : null}
+      {k.viiva ? <path d={k.viiva} fill="none" stroke={MUSTE} strokeOpacity="0.16" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {k.paksu ? <path d={k.paksu} fill="none" stroke={MUSTE} strokeOpacity="0.16" strokeWidth={k.paksuus} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </svg>
   );
 }

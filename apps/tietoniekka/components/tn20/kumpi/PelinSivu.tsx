@@ -5,33 +5,18 @@ import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
 import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
-import { AIHEET, HARRY_POTTER, aiheHref, aiheSlugilla, type Aihe } from "@/lib/kumpi/aiheet";
+import { HARRY_POTTER, aiheHref, type Aihe } from "@/lib/kumpi/aiheet";
+import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi/muutAiheet";
 import { NOSTO_ETULIITE, PAIVAN_AIHE, paivanSiemen, pelinParit, sarjaSiemen } from "@/lib/kumpi/sivu";
 import type { AiheLinkki } from "./KumpiLoppu";
 import KumpiPeli from "./KumpiPeli";
 
-/** Loppunäkymän muut aiheet: ensin saman perheen aiheet, sitten muut perheet vuorotellen. */
-const PERHEET = [
-  ["jaakiekko", "jalkapallo", "urheilu"],
-  ["elokuvat", "tv", "musiikki", "euroviisut", "tunnetut-henkilot", "nostalgia"],
-  ["historia", "vaalit", "tiede", "kulttuuri"],
-  ["kaupungit", "matkakohteet", "luonto", "juhlat"],
-];
-const YLEISET = ["jaakiekko", "elokuvat", "musiikki", "historia", "kaupungit", "luonto"];
-const MUITA_AIHEITA = 6;
-
 const linkki = (a: Aihe): AiheLinkki => ({ nimi: a.nimi, href: aiheHref(a), kuvio: a.kuvio });
 const OMA_SEURA: AiheLinkki = { nimi: "Oma seura", href: "/kumpi/seura", kuvio: "kiekko" };
 
-function muutAiheet(aihe: Aihe): AiheLinkki[] {
+function loppunAiheet(aihe: Aihe): AiheLinkki[] {
   const sisalla = aihe.kokoelma === "jaakiekko" ? [OMA_SEURA] : aihe.slug === "kulttuuri" ? [linkki(HARRY_POTTER)] : [];
-  const oma = aihe.slug.startsWith("seura-") || aihe.slug === HARRY_POTTER.slug ? "" : aihe.slug;
-  const perhe = PERHEET.find((p) => p.includes(aihe.kokoelma ?? ""));
-  if (!perhe) return YLEISET.flatMap((s) => aiheSlugilla(s) ?? []).map(linkki);
-  const muut = PERHEET.filter((p) => p !== perhe);
-  const vuorotellen = Array.from({ length: 6 }, (_, i) => muut.flatMap((p) => p[i] ?? [])).flat();
-  const slugit = [...perhe.filter((s) => s !== oma), ...vuorotellen];
-  return [...sisalla, ...slugit.flatMap((s) => AIHEET.find((a) => a.slug === s) ?? []).map(linkki)].slice(0, MUITA_AIHEITA);
+  return [...sisalla, ...muutAiheet(aihe).map(linkki)].slice(0, MUITA_AIHEITA);
 }
 
 export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
@@ -64,7 +49,7 @@ export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
         pvm={pvm}
         alkuValinta={alkuValinta}
         seuraavat={seuraavatPelit(PELIMUODOT.some((p) => p.slug === omaPeli) ? omaPeli : "kumpi", aihe.kokoelma ?? undefined).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
-        aiheet={muutAiheet(aihe)}
+        aiheet={loppunAiheet(aihe)}
       />
     </>
   );

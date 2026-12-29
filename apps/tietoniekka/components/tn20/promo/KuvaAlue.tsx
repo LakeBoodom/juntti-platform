@@ -37,6 +37,20 @@ function Kumpipari({ k }: { k: Kumpi }) {
   return <span className="pp-pari">{kortti(0)}<i>vai</i>{kortti(1)}</span>;
 }
 
+type Yhdista = Extract<PromoKuva, { laji: "yhdista" }>;
+
+/** Yhdistä (sama design): yksi valmis pari, sen alla kaksi paria ristissä ja ylempi kohde valittuna. */
+function Yhdistaparit({ k: { parit: [valmis, a, b] } }: { k: Yhdista }) {
+  const teksti = (s: string) => <span className="pp-osa"><span style={koko(s)}>{katko(s)}</span></span>;
+  return (
+    <span className="pp-parit" data-pitka={Math.max(...[...valmis, ...a, ...b].map(pisinSana)) >= 11 || undefined}>
+      <span className="pp-valmis">{teksti(valmis[0])}{teksti(valmis[1])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      <span className="pp-avoin" data-valittu="">{teksti(a[0])}{teksti(b[1])}</span>
+      <span className="pp-avoin">{teksti(b[0])}{teksti(a[1])}</span>
+    </span>
+  );
+}
+
 /** Lukittu vihje. */
 const Lukko = () => (
   <svg className="pp-lukko" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" fill="currentColor" /></svg>
@@ -53,6 +67,16 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
           <span className="pp-kysymys">{katko(k.kysymys)}</span>
         </span>
         <Kumpipari k={k} />
+      </>
+    );
+    case "yhdista": return (
+      <>
+        <span className="pp-kuvio"><Aihekuviokaista kuvio={k.kuvio} /></span>
+        <span className="pp-kysymysosa">
+          <span className="pp-era"><Aihekuvake kuvio={k.kuvio} koko={14} />{k.era}</span>
+          <span className="pp-kysymys">{katko(k.kysymys)}</span>
+        </span>
+        <Yhdistaparit k={k} />
       </>
     );
     case "jarjesta": return (
@@ -109,7 +133,7 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
 }
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
-const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "jarjesta", "kaksi-totta"]);
+const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "jarjesta", "kaksi-totta"]);
 
 export default function KuvaAlue({ kuva }: { kuva: PromoKuva }) {
   return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}><Sisalto k={kuva} /></span>;

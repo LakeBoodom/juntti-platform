@@ -30,6 +30,8 @@ export type PromoKuva =
       /** Vaihtoehdon napautus aloittaa pelin vastaus annettuna. */
       vastaukset?: [string, string];
     }
+  /** Ensimmäinen pari näytetään yhdistettynä, kaksi muuta ristissä ja niistä ylempi kohde valittuna. */
+  | { laji: "yhdista"; era: string; kysymys: string; kuvio: AihekuvioAvain; parit: [string, string][] }
   | { laji: "jarjesta"; otsikko: string; kortit: string[]; paikkoja: number }
   | { laji: "kaksi-totta"; vaitteet: string[] }
   | { laji: "tupla"; potti: number; turva: number }

@@ -9,14 +9,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import type { SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
-import { ELAMIA, ERASSA, ERAT, MITALIT, MITALIVARIT, PAREJA } from "@/lib/kumpi/mitalit";
+import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi/mitalit";
 import { kirjaaEnnatys, luePaivanTulos, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { Mittari, PeliPari } from "@/lib/kumpi/tyypit";
 import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import KumpiLoppu, { type AiheLinkki } from "./KumpiLoppu";
 import PeliPalkki, { pisinSana, type PelinAihe } from "./PeliPalkki";
-import { Aihekuvake, Aihekuviokaista, Laatta, Mitali, Sydan, Viivakuva } from "./Kuviot";
+import { Aihekuviokaista, Laatta, Viivakuva } from "./Kuviot";
+import { Elamat, EranAlku, Etenemisrivi, MitaliRuutu } from "./Runko";
 import "./kumpi3.css";
 
 const LUVUT_MS = 750;
@@ -26,7 +27,6 @@ const ERAN_ALKU_MS = 1300;
 const MITALI_MS = 1900;
 /** Paljastuksen jälkeen tuplanapautus ei saa ohittaa tuomiota. */
 const TUPLANAPAUTUS_MS = 400;
-const TAVOITE = ["Viisi paria pronssiin", "Viisi paria hopeaan", "Viisi paria kultaan"];
 
 const vahennettyLiike = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const rajaa = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -197,20 +197,9 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
     <PeliKehys iho="tumma" className="k3">
       <div className="k3-runko" data-odottaa={!tarkistettu || undefined}>
         <PeliPalkki aihe={aihe} paivan={paivan}>
-          <span className="k3-elamat" role="img" aria-label={`${elamat} ${elamat === 1 ? "elämä" : "elämää"} jäljellä`}>
-            {Array.from({ length: ELAMIA }, (_, j) => (
-              <Sydan key={j} taysi={j < elamat} className={valmis && !osui && j === elamat ? "k3-sydan-pois" : nakyma.vaihe === "mitali" && nakyma.elama && j === elamat - 1 ? "k3-sydan-takaisin" : undefined} />
-            ))}
-          </span>
+          <Elamat n={elamat} pois={valmis && !osui} takaisin={nakyma.vaihe === "mitali" && nakyma.elama} />
         </PeliPalkki>
-        <div className="k3-rivi">
-          <span className="k3-merkinta" data-kulta={kultapari || undefined}>{merkinta}</span>
-          <span className="k3-jana" role="img" aria-label={`${selvitetty} paria selvitetty viidestätoista`}>
-            {Array.from({ length: PAREJA }, (_, s) => (
-              <Pykala key={s} tila={s < selvitetty ? "pelattu" : nakyma.vaihe === "pari" && s === i ? "nyt" : "tuleva"} mitali={s % ERASSA === ERASSA - 1 ? { vari: MITALIVARIT[(s + 1) / ERASSA - 1], saavutettu: selvitetty > s } : null} />
-            ))}
-          </span>
-        </div>
+        <Etenemisrivi merkinta={merkinta} kulta={kultapari} valmiita={selvitetty} nyt={nakyma.vaihe === "pari" ? i : null} verbi="selvitetty" />
         <main id="main" className="k3-alue" data-vali={nakyma.vaihe !== "pari" || undefined} onClick={napautus}>
           <div className="k3-kaista" aria-hidden="true"><Aihekuviokaista kuvio={aihe.kuvio} /></div>
           {nakyma.vaihe === "pari" ? (
@@ -245,38 +234,12 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
               </div>
             </div>
           ) : (
-            <div className="k3-vali" key={nakyma.vaihe}>
-              {nakyma.vaihe === "alku" ? (
-                <>
-                  <span className="k3-vali-ikoni"><Aihekuvake kuvio={aihe.kuvio} koko={56} paksuus={1.8} /></span>
-                  <p className="k3-vali-era">{paivan ? "Päivän Kumpi?" : aihe.nimi} · Erä {nakyma.era + 1}/3</p>
-                  <h2 className="k3-vali-nimi">{ERAT[nakyma.era]}</h2>
-                  <p className="k3-vali-tavoite"><Mitali taso={nakyma.era as 0 | 1 | 2} />{TAVOITE[nakyma.era]}</p>
-                </>
-              ) : (
-                <>
-                  <Mitali taso={nakyma.taso} className="k3-leima" />
-                  <h2 className="k3-vali-mitali">{MITALIT[nakyma.taso]} varmistettu</h2>
-                  {nakyma.elama ? <p className="k3-vali-elama"><Sydan taysi />Virheetön erä: elämä takaisin</p> : null}
-                </>
-              )}
-            </div>
+            nakyma.vaihe === "alku" ? <EranAlku aihe={aihe} nimi={paivan ? "Päivän Kumpi?" : aihe.nimi} era={nakyma.era} /> : <MitaliRuutu taso={nakyma.taso} elama={nakyma.elama} />
           )}
           <p className="k3-sr" aria-live="polite">{tuomioteksti}</p>
         </main>
       </div>
     </PeliKehys>
-  );
-}
-
-function Pykala({ tila, mitali }: { tila: "pelattu" | "nyt" | "tuleva"; mitali: { vari: string; saavutettu: boolean } | null }) {
-  return (
-    <>
-      <span className="k3-pykala" data-tila={tila} />
-      {mitali ? (
-        <svg width="16" height="24" viewBox="0 0 16 24"><path d="M2.5 1.5l5.5 9 5.5-9" fill="none" stroke={mitali.vari} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><circle cx="8" cy="16" r="5.5" fill={mitali.saavutettu ? mitali.vari : "#131109"} stroke={mitali.vari} strokeWidth="2.2" /></svg>
-      ) : null}
-    </>
   );
 }
 

@@ -17,6 +17,7 @@ import type { MetadataRoute } from "next";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { KL_SIVU } from "@/lib/kuntaliitos";
 import { AIHEET as KUMPI_AIHEET } from "@/lib/kumpi/aiheet";
+import { pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
 import { SEURAT as KUMPI_SEURAT } from "@/lib/kumpi/teemat";
 import { JK_SIVU } from "@/lib/junankuljettaja";
 import { JULKAISTUT, pakkaHref } from "@/lib/jarjesta/pakat";
@@ -155,6 +156,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
   const megat = visat.filter((q) => q.game_mode === "mega");
   const kaikkiKuvavisat = myohaisin(...kuvavisaMuutos.values());
 
+  const yhdistaAiheet = await pelattavatAiheet();
   const staticPages: MetadataRoute.Sitemap = [
     u("/", "daily", 1.0, tanaan),
     u("/kokoelmat", "weekly", 0.9, myohaisin(...tavalliset.map((q) => q.published_at))),
@@ -167,6 +169,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     ...KUMPI_AIHEET.map((a) => u(`/kumpi/${a.slug}`, "weekly", 0.6)),
     u("/kumpi/seura", "monthly", 0.5),
     ...KUMPI_SEURAT.map((s) => u(`/kumpi/seura/${s.slug}`, "weekly", 0.5)),
+    /* Yhdistä: aihesivu ja pelattavat aiheet. */
+    ...(yhdistaAiheet.length ? [u("/yhdista", "weekly", 0.8), ...yhdistaAiheet.map((a) => u(yhdistaHref(a), "weekly", 0.6))] : []),
     u(KL_SIVU, "daily", 0.7, viikko),
     u(KARTTAPELIT_SIVU, "weekly", 0.7, viikko),
     u(RN_SIVU, "daily", 0.7, viikko),

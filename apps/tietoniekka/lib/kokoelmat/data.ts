@@ -1,6 +1,7 @@
 // KOKOELMARUNKO — datakerros (runko §1 + §3, 19.10.2026). Hakee kokoelman visat, jakaa ne osioihin
 // tagista (S3) ja laskee korttianatomian (S1) sekä katkaisun (S2). Komponentit vain piirtävät.
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
+import { TAVUTUSRAJA, tavuta } from "@/lib/tavuta";
 import { getSupabase } from "@/lib/supabase";
 import { getCounts } from "@/lib/kokoelmaMaarat";
 import { kokoelmanPelimuodot, type Pelimuoto } from "@/lib/pelimuodot";
@@ -56,6 +57,8 @@ type Rivi = {
   collection: string | null;
 };
 
+export { TAVUTUSRAJA, tavuta };
+
 /** Näkymätön katkaisukohta (U+200B) jokaisen yhdysmerkin jälkeen — vain renderöinnissä, data ennallaan.
  *  Safari ei katkaise yhdysmerkistä, kun otsikossa on word-break: keep-all (Heikki 19.10.2026:
  *  "HÄMÄHÄKKIMIES-ELOKUVAT" leikkautui iPhonessa). Koko lasketaan pisinSana:lla yhdysmerkin osista. */
@@ -75,35 +78,6 @@ export const katko = (t: string, versaali = false, raja = 14) =>
 
 /** Kysymysteksti: sana tavutetaan vasta, kun se ei mahdu riville 320 px:n puhelimessa (Heikki 27.12.2026). */
 export const katkoKysymys = (t: string) => katko(t, false, 21);
-
-/** Sanat, joita pidemmät tavutetaan; KORTTISÄÄNTÖ-koko lasketaan enintään tämän mittaisesta sanasta. */
-export const TAVUTUSRAJA = 14;
-/** Yleiset yhdyssanan alkuosat, pisin ensin. Johtimet (jalkapalloilija, suomalaisuus) eivät ole osan raja. */
-const ALKUOSAT = new RegExp(`^(?:${[
-  "ampumahiihto", "dinosaurus", "eduskunta", "elokuva", "erityis", "eteläkorealais", "euroviisu", "hampurilais", "hiekkamoottori", "hiihto", "hyväntekeväisyys",
-  "irlantilais", "itsenäisyys", "jalkapallo", "joukkue", "joulu", "jälleenrakennus", "jääkiekko", "kansanedustaja", "kansallis", "kesä", "kiinteistö", "kilpa",
-  "koripallo", "kosmetiikka", "kulttuuri", "kuukausi", "käsipallo", "lentopallo", "maailman", "maaottelu", "matkapuhelin", "moottoriurheilu", "musiikki", "olympia",
-  "presidentin", "presidentti", "pudotuspeli", "pääministeri", "rangaistuspotku", "ravintola", "satelliitti", "sateenkaari", "sotakorvaus", "suomalais",
-  "supersankari", "talvi", "teatteri", "toimitusjohtaja", "tulivuoren", "ulkomaalais", "uudenvuoden", "urheilu", "valtiovarain", "voitto", "vuotis", "yhdysvaltalais", "yliopisto",
-].sort((x, y) => y.length - x.length).join("|")})(?!uu|il|in|([^aeiouyäöå])\\1)(?=\\p{L}{4})`, "iu");
-const VOKAALI = /[aeiouyäöå]/i;
-/** Suomen tavusääntö (yksinkertaistettu): tavuraja konsonantin eteen, kun konsonanttia seuraa vokaali
- *  ("ul-ko-maa-lais-vah-vis-tuk-set"). Vähintään 3 kirjainta tavuviivan kummallekin puolelle. */
-export function tavuta(sana: string): string {
-  /* Yhdyssana katkeaa ensin osien rajasta: "Talvi-klassikossa", ei "Talviklas-sikossa" (Heikki 27.12.2026). */
-  const osa = ALKUOSAT.exec(sana)?.[0];
-  if (osa) {
-    const loppu = sana.slice(osa.length);
-    return `${osa}\u00AD${loppu.length > TAVUTUSRAJA ? tavuta(loppu) : loppu}`;
-  }
-  const k = [...sana];
-  let out = "";
-  k.forEach((c, i) => {
-    const raja = i >= 3 && k.length - i >= 3 && !VOKAALI.test(c) && VOKAALI.test(k[i + 1] ?? "") && /\p{L}/u.test(c);
-    out += (raja ? "\u00AD" : "") + c;
-  });
-  return out;
-}
 
 /** Pisin sana (kirjaimia, enintään TAVUTUSRAJA) — KORTTISÄÄNTÖ-koon laskentaan. Yhdysmerkki erottaa osat. */
 export const pisinSana = (t: string) =>

@@ -101,3 +101,11 @@ export async function kumpiKohteet(q: KumpiKysymys, seura?: string): Promise<[Ku
   const esittaja = pari.some((e) => e.kind === "song" || e.kind === "eurovision_entry");
   return [laatta(a.nimi, esittaja), laatta(b.nimi, esittaja)];
 }
+
+/** Yksittäisen kohteen kuva tunnisteesta (Yhdistä): valokuva, lippu tai vaakuna, ei paitaa eikä julistetta. */
+export function entiteetinKuva(data: Awaited<ReturnType<typeof haeKumpiData>>): (id: string | null) => NonNullable<KumpiKohde["kuva"]> | null {
+  const kohteet = new Map(data?.entities.map((e) => [e.id, e]));
+  const henkilot = new Map(data?.entities.flatMap((e) => (e.kind === "person" && e.kuva ? [[e.nimi, e.kuva] as const] : [])));
+  const pelaajat = new Map(data?.entities.flatMap((e) => (e.kind === "player" ? [[e.nimi, e] as const] : [])));
+  return (id) => { const e = id && kohteet.get(id); return (e && kuvaksi(e, henkilot, pelaajat).kuva) || null; };
+}

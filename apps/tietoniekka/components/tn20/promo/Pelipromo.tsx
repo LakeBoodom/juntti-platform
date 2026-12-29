@@ -4,8 +4,9 @@
 // yksi linkki; Kumpi?-kortissa lisäksi vaihtoehdot. Data valmiina lib/promo/data.ts:stä, joten komponentti toimii myös selaimessa (visasivu).
 import type { CSSProperties } from "react";
 import { katko } from "@/lib/kokoelmat/data";
-import { KUMPI_MAINOS } from "@/lib/promo/tekstit";
+import { MAINOSLAUSE } from "@/lib/promo/tekstit";
 import type { Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
+import { Renkaat } from "@/components/tn20/kumpi/PeliPalkki";
 import KuvaAlue from "./KuvaAlue";
 import "./pelipromo.css";
 
@@ -16,7 +17,7 @@ export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3"
   otsikkotaso?: "h2" | "h3" | "h4";
   /** Saman kortin toinen kopio sivulla: ankkuri ei ole id, koska id saa olla vain kerran. */
   kopio?: boolean;
-  /** Mainospaikan 300 × 250 (Kumpi?): kysymys ja pari ilman kuvia, lyhyt lause. */
+  /** Mainospaikan 300 × 250 (Kumpi? ja Yhdistä): kysymys ja pari ilman kuvia, lyhyt lause. */
   muoto?: "mainos";
   style?: CSSProperties;
 }) {
@@ -24,12 +25,12 @@ export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3"
   const teksti = mainos ? (
     <>
       <span className="pp-tieto">{p.nimi}{p.tagi && ` · ${p.tagi}`}</span>
-      <Otsikko className="pp-lause">{KUMPI_MAINOS}</Otsikko>
+      <Otsikko className="pp-lause">{MAINOSLAUSE[p.kuva.laji] ?? p.lause}</Otsikko>
       <span className="pp-kehote">Pelaa<span aria-hidden="true"> →</span></span>
     </>
   ) : (
     <>
-      <Otsikko className="pp-nimi"><span>{katko(p.nimi)}</span>{p.tagi && <>{" "}<span className="pp-tagi">{katko(p.tagi)}</span></>}</Otsikko>
+      <Otsikko className="pp-nimi"><span>{katko(p.nimi)}{p.kuva.laji === "yhdista" && <Renkaat className="pp-renkaat" />}</span>{p.tagi && <>{" "}<span className="pp-tagi">{katko(p.tagi)}</span></>}</Otsikko>
       <span className="pp-lause">{katko(p.lause)}</span>
       {p.tieto && <span className="pp-tieto">{p.tieto}</span>}
       <span className="pp-kehote">{p.kehote}<span aria-hidden="true"> →</span></span>
