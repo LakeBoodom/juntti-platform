@@ -193,6 +193,8 @@ export type GameQuiz = {
     lisaJatkot?: Array<{ teksti: string; href: string }>;
     /** Pelin oma sisältö tulosnäkymässä omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
     tulosJalki?: ReactNode;
+    /** Suosittelumallin ehdotukset koko leveydellä tuloksen alla (jatko/PelinJalkeen); `seuraavat` on silloin tyhjä. */
+    jatkoEhdotukset?: ReactNode;
   };
 };
 
@@ -1154,6 +1156,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
             seuraavat={kehys.seuraavat}
             jalki={kehys.tulosJalki}
           />
+          {kehys.jatkoEhdotukset}
         </main>
         </div>
         {tarkastelu}

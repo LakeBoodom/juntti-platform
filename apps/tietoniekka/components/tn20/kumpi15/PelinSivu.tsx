@@ -11,6 +11,7 @@ import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi15/muutAiheet";
 import { NOSTO_ETULIITE, PAIVAN_AIHE, paivanSiemen, pelinParit, sarjaSiemen } from "@/lib/kumpi15/sivu";
 import type { AiheLinkki } from "./KumpiLoppu";
 import KumpiPeli from "./KumpiPeli";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 const linkki = (a: Aihe): AiheLinkki => ({ nimi: a.nimi, href: aiheHref(a), kuvio: a.kuvio });
 const OMA_SEURA: AiheLinkki = { nimi: "Oma seura", href: "/kumpi/seura", kuvio: "kiekko" };
@@ -51,6 +52,7 @@ export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
         alkuValinta={alkuValinta}
         seuraavat={seuraavatPelit(PELIMUODOT.some((p) => p.slug === omaPeli) ? omaPeli : "kumpi", aihe.kokoelma ?? undefined).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
         aiheet={loppunAiheet(aihe)}
+        jatko={!pvm && aihe.slug === "jalkapallo" ? <PelinJalkeen peli="kumpi:jalkapallo" /> : undefined}
       />
     </>
   );

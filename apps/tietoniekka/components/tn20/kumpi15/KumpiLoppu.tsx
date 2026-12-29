@@ -1,7 +1,7 @@
 "use client";
 // KUMPI? JA YHDISTÄ — yhteinen loppunäkymä (Claude Design, lukittu 29.12.2026): mitali ja tulos, Pelaa uudelleen (lime), muut
 // aiheet, jako ja Pelaa seuraavaksi. Jako on sivuston yhteinen painike ja ikkuna, suositukset yhteinen SeuraavaksiRivi.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import SeuraavaksiRivi, { type SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
@@ -19,7 +19,7 @@ const SANAT = {
   yhdista: { nimi: "Yhdistä", erotin: ": ", verbi: "yhdistetty", mina: "yhdistin" },
 } as const;
 
-export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen, polku, pelitapa = "kierros", seuraavat, aiheet }: {
+export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen, polku, pelitapa = "kierros", seuraavat, aiheet, jatko }: {
   peli?: KolmenElamanPeli;
   /** Selvitetyt parit 0–15. */
   n: number;
@@ -31,6 +31,8 @@ export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen,
   pelitapa?: Pelitapa;
   seuraavat: SkPaikka[];
   aiheet: AiheLinkki[];
+  /** Suosittelumallin ehdotukset (jatko/PelinJalkeen) Pelaa seuraavaksi -rivin tilalla. */
+  jatko?: ReactNode;
 }) {
   const paivan = pelitapa === "paivan";
   const taso = mitaliTaso(n);
@@ -42,7 +44,7 @@ export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen,
   const url = origin && (paivan ? `${origin}${polku}` : `${origin}${polku}${polku.includes("?") ? "&" : "?"}sarja=${encodeURIComponent(siemen)}`);
   return (
     <PeliKehys iho="tumma" className={peli === "kumpi" ? "k3" : "k3 yh"}>
-      <div className="k3-runko k3-runko--loppu">
+      <div className="k3-runko k3-runko--loppu" data-jatko={jatko ? "" : undefined}>
         <PeliPalkki peli={peli} aihe={aihe} paivan={paivan}>
           {paivan ? null : <span className="k3-ennatys">{uusi ? `Aiempi ${edellinen}` : `Ennätys ${Math.max(n, edellinen ?? 0)}`}/{PAREJA}</span>}
         </PeliPalkki>
@@ -86,11 +88,12 @@ export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen,
               </div>
             </div>
           </div>
-          <div className="k3-seuraavaksi">
+          {jatko ? null : <div className="k3-seuraavaksi">
             <SeuraavaksiRivi otsikko="Pelaa seuraavaksi" paikat={seuraavat} meta={{ pilotti: null, nakyma: "tulos", lahde: `${peli}-${paivan ? "paivan" : aihe.slug}` }} id="kp-sk" />
-          </div>
+          </div>}
         </main>
       </div>
+      {jatko}
     </PeliKehys>
   );
 }

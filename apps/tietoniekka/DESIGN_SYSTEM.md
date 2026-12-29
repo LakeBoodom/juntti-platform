@@ -262,6 +262,10 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   kuvakortteja osioissaan (viiva ja otsikko, `Sisaltoosio`), pelit leveitä promoja omilla kaistoillaan, ja osiot ja kaistat
   vuorottelevat. Lyhyet osiot jakavat rivin (`laskeRivit`). Kaistat näkyvät myös puhelimessa. Kutsuja antaa sisällön.
   Isoja kysymyskortteja, nauhoja tai kahta palstaa promoille ei ole.
+- **Suosittelumalli** (ESIKATSELUSSA 29.12.2026, ei hyväksytty muihin peleihin): `jatko/PelinEhdotukset.tsx` = visat samasta aiheesta →
+  pelikaista (saman aiheen peli, muuten pelilista) → Päivän visa ja Kuvavisat → toinen pelikaista → kokoelmat. Pelin rivi on
+  `lib/suositukset/pelienJatko.ts`, ja peli näyttää sen tuloksessa propsina (`jatko/PelinJalkeen.tsx`). Kokeilussa Kumpi? Jalkapallo,
+  Mikä maa? ja Aikamatka; Sääniekka käyttää samaa osaa. Muut pelit: `SeuraavaPeli` tai `SeuraavaksiRivi`.
 - **Sääniekka** (`saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa: Säävisat → Aikamatka → Päivän visa ja Kuvavisat
   (Suomen eläimet ensin) → Kerrostalokyttääjä, tulossivulla lopuksi kokoelmalinkit.
   Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena (ei pelattavaa), hubissa se on

@@ -15,6 +15,7 @@
 .k3 h2:focus { outline: none; }
 .k3-runko { display: flex; flex-direction: column; width: 100%; max-width: 1040px; height: 100vh; height: 100dvh; margin: 0 auto; }
 .k3-runko--loppu, .k3-runko--aiheet { height: auto; min-height: 100vh; min-height: 100dvh; }
+.k3-runko--loppu[data-jatko] { min-height: 0; padding-bottom: 24px; } /* ehdotukset heti alla (jatko/PelinJalkeen) */
 .k3-runko[data-odottaa] { visibility: hidden; }
 
 /* ─── Pelipalkki ja etenemisrivi ─── */

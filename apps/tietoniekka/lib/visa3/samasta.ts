@@ -80,17 +80,26 @@ function sisarvisat(l: VisanTiedot, rivit: Rivi[], pois: Set<string>): { otsikko
   return { otsikko, visat: sekoitaSiemenella(ehdokkaat, siemen(`sisar:${l.id}`)) };
 }
 
+function visanKortti(r: Rivi, hlot: Map<string, Hlo>, hv: Awaited<ReturnType<typeof haeHenkiloVisat>>): Visakortti3 {
+  const h = hlot.get(r.id);
+  return {
+    id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv),
+    /* Wikimedian osoite → oma kopio, ei hotlinkkiä. */
+    ...(h && !r.hero_image?.startsWith("/") ? { kuva: henkiloKuva(r.hero_image ?? h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
+  };
+}
+
+/** Annetut visat kortteina samassa järjestyksessä (pelin jatko, lib/suositukset/pelienJatko.ts). Julkaisematon jää pois. */
+export async function visojenKortit(slugit: string[]): Promise<Visakortti3[]> {
+  const [rivit, hlot, hv] = await Promise.all([lataaVisat(), lataaHenkilot(), haeHenkiloVisat()]);
+  const slugilla = new Map(rivit.map((r) => [r.slug, r]));
+  return slugit.flatMap((s) => { const r = slugilla.get(s); return r ? [visanKortti(r, hlot, hv)] : []; });
+}
+
 export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | null; sisar: Sisar3 | null }> {
   const [lista, rivit, hlot, hv] = await Promise.all([haeSuosituslista(l.id), lataaVisat(), lataaHenkilot(), haeHenkiloVisat()]);
   const kaikki = new Map(rivit.map((r) => [r.id, r]));
-  const kortti = (r: Rivi): Visakortti3 => {
-    const h = hlot.get(r.id);
-    return {
-      id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv),
-      /* Wikimedian osoite → oma kopio, ei hotlinkkiä. */
-      ...(h && !r.hero_image?.startsWith("/") ? { kuva: henkiloKuva(r.hero_image ?? h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
-    };
-  };
+  const kortti = (r: Rivi) => visanKortti(r, hlot, hv);
   const visat = lista.visat.flatMap((id) => { const r = kaikki.get(id); return r ? [kortti(r)] : []; });
   const sisaret = sisarvisat(l, rivit, new Set(lista.visat));
   const sisarkortit = (sisaret?.visat ?? []).map(kortti).filter((k) => k.kuva).slice(0, SISARIA);
