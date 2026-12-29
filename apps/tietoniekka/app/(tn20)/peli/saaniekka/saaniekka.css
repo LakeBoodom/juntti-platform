@@ -2,7 +2,8 @@
    < 768 px: valitsin ja kysymys, kartta, palaute. ≥ 768 px: kartta vasemmalla (enintään 680 px), muut oikealla.
    Laivastonsininen #0E3A5C = oikea, kulta #E8A320 = oma valinta ja pisteet, lime vain jatkonapissa. */
 .tn20 .sn { --sn-cond: var(--rk-cond-font, "Barlow Condensed"), "Barlow Condensed", sans-serif; min-height: 100dvh; background: #131109; color: #f2ede2; font-family: var(--tn-font-body); }
-.tn20 .sn :where(button) { font: inherit; color: inherit; cursor: pointer; }
+/* Tulossivun ehdotusten lime-nappi (.vs2) pitää oman tumman tekstinsä: nollaus on yhtä painava ja latautuu myöhemmin (29.12.2026). */
+.tn20 .sn :where(button:not(.vs2 .tn-cta-lime)) { font: inherit; color: inherit; cursor: pointer; }
 .tn20 .sn-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 1296px; box-sizing: border-box; margin: 0 auto; padding: 12px 16px 40px; }
 .tn20 .sn :is(button, a, summary):focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
 

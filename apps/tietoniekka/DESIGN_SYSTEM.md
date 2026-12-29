@@ -231,6 +231,10 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
   (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
+- **Sääniekan ehdotukset tuloksen alla** (Heikki 29.12.2026, `SaaAla` → `visa2/VisaAla`, `aihe.levea`): ≥ 741 px jokainen ehdotus
+  on koko sisältöalueen levyinen, ei kahta palstaa. Säävisa pelattavana ensin, sitten päivän pelaamaton kierros ja Aikamatka;
+  pelipromot ovat leveä `Pelipromo`, kuvapelissä kuva vasemmalla ja vastaukset oikealla. Eilen Suomessa ei ole ehdotuksena, koska
+  siellä ei ole pelattavaa. Puhelimessa kortit ennallaan. Kelikamera käyttää samaa osuutta ilman `levea`-osaa (kaksi palstaa).
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".

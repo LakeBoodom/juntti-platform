@@ -1,12 +1,17 @@
-// SÄÄNIEKAN TULOSSIVUN JATKO (Heikki 23.12.2026): säävisan kysymys ilman kuvaa, päivän toinen kierros tai Eilen Suomessa,
+// SÄÄNIEKAN TULOSSIVUN JATKO (Heikki 23.12.2026): säävisan kysymys ilman kuvaa, päivän toinen kierros (jos pelaamatta),
 // Aikamatka ja sama "Tänään Tietoniekassa" kuin visasivuilla. Pelin ohjeet ovat vain hubissa.
-import VisaAla from "@/components/tn20/visa2/VisaAla";
+// Eilen Suomessa ei ole ehdotuksena, koska siellä ei ole pelattavaa (Heikki 29.12.2026). Tietokoneella kaikki ehdotukset ovat koko
+// leveydellä: linkkikorttien tilalla yhteinen pelipromo.
+import Pelipromo from "@/components/tn20/promo/Pelipromo";
+import VisaAla, { omatPromot } from "@/components/tn20/visa2/VisaAla";
 import Linkkikortti from "@/components/tn20/visa2/Linkkikortti";
 import { helsinginPaiva } from "@/lib/aika";
 import { AIKAMATKA_POLKU } from "@/lib/aikamatka";
 import { paivaNumero } from "@/lib/luonto2/kausi";
-import { viimeisinPaiva } from "@/lib/saaniekka/data";
-import { PAIVAN_NIMI, SN_EILEN, SN_SIVU, VUORON_NIMI } from "@/lib/saaniekka/nimet";
+import { sopivat } from "@/lib/kokoelmat/runko3/promot";
+import { omaPromo } from "@/lib/promo/data";
+import { kierroksenNosto } from "@/lib/saaniekka/data";
+import { SN_SIVU, VUORON_NIMI } from "@/lib/saaniekka/nimet";
 import { lyhytPvm, tunnus, type Kierros } from "@/lib/saaniekka/saa";
 import { vuoroVisat, type VuoroVisa } from "@/lib/visa2/data";
 import { KUVAPELIT, tiesitkoNostot } from "@/lib/visa2/koostaja";
@@ -31,11 +36,16 @@ const TOISET: Visa2["toinen"][] = [
 
 export default async function SaaAla({ kierrokset, ms }: { kierrokset: Kierros[]; ms: number }) {
   const { iso } = helsinginPaiva(), paiva = paivaNumero(iso);
-  const [visat, viimeisin, yllatys] = await Promise.all([
+  const osoite = (k: Kierros) => `${SN_SIVU}?kierros=${tunnus(k)}`;
+  const [saaniekka] = sopivat({ promot: ["saaniekka"], pelit: { otsikko: "" } });
+  const [visat, promot, [aikamatka], yllatys] = await Promise.all([
     vuoroVisat(SAAVISAT, paiva).catch(() => []),
-    viimeisinPaiva(ms),
+    /* Kierroksen promo on sama kuin kokoelmasivuilla, mutta avaa juuri sen kierroksen. */
+    Promise.all(kierrokset.map(async (k) => omaPromo(saaniekka, { saaniekka: await kierroksenNosto(k, ms, osoite(k)), kelikamera: null }, iso).catch(() => null))),
+    omatPromot(["aikamatka"], iso),
     tiesitkoNostot({ slug: "saaniekka", collection: null }, iso, SAAVISAT.map((v) => v.slug)).catch(() => []),
   ]);
+  const jatkot = kierrokset.map((k, i) => ({ tunnus: tunnus(k), nimi: VUORON_NIMI[k.slotti], pvm: lyhytPvm(k.pvm), href: osoite(k), promo: promot[i] }));
   return (
     <>
       <VisaAla
@@ -45,11 +55,14 @@ export default async function SaaAla({ kierrokset, ms }: { kierrokset: Kierros[]
           otsikko: "Lisää säästä", visat,
           pino: (
             <>
-              <SaaJatko
-                kierrokset={kierrokset.map((k) => ({ tunnus: tunnus(k), nimi: VUORON_NIMI[k.slotti], pvm: lyhytPvm(k.pvm), href: `${SN_SIVU}?kierros=${tunnus(k)}` }))}
-                eilen={{ nimi: PAIVAN_NIMI, pvm: lyhytPvm(viimeisin), href: SN_EILEN }}
-              />
+              <SaaJatko kierrokset={jatkot} />
               <Linkkikortti tunnus="Valitse vuosi" nimi="Aikamatka" href={AIKAMATKA_POLKU} kuva="/20/aikamatka/hero-900.webp" cta="Pelaa" entry="saaniekka-tulos:aikamatka" />
+            </>
+          ),
+          levea: (
+            <>
+              <SaaJatko kierrokset={jatkot} levea />
+              {aikamatka && <div className="vs2-levea"><Pelipromo promo={aikamatka} entry="saaniekka-tulos:aikamatka" /></div>}
             </>
           ),
         }}

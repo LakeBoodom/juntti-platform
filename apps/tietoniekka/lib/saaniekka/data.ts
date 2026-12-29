@@ -126,12 +126,15 @@ export async function haasteKierros(pvm: string, slotti: Slotti, ms = Date.now()
 
 /** Banneri: uusimman kierroksen sääuutinen ilman paikkaa ja saman tehtävän muut asemat (bannerinUutinen, bannerinPaikat).
  *  null = peliä ei voi nyt pelata. */
-export async function saaniekkaNosto(ms = Date.now()): Promise<{ href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null; paikat: BanneriPaikka[] } | null> {
+export async function saaniekkaNosto(ms = Date.now()): Promise<SaaNosto | null> {
   const [k] = await saaniekkaKierrokset(ms);
-  const edellinenKierros = k ? await valimuisti(...edellinen(k.pvm, k.slotti)).catch(() => null) : null;
-  if (!k) return null;
-  const uutinen = bannerinUutinen(k, helsinginPvm(ms), edellinenKierros);
-  return { href: SN_SIVU, tunnus: tunnus(k), slotti: k.slotti, uutinen, paikat: uutinen ? bannerinPaikat(k, uutinen.laji) : [] };
+  return k ? kierroksenNosto(k, ms) : null;
+}
+type SaaNosto = { href: string; tunnus: string; slotti: Slotti; uutinen: Uutinen | null; paikat: BanneriPaikka[] };
+/** Sama banneri tietystä kierroksesta (tulossivun toinen kierros). */
+export async function kierroksenNosto(k: Kierros, ms = Date.now(), href = SN_SIVU): Promise<SaaNosto> {
+  const uutinen = bannerinUutinen(k, helsinginPvm(ms), await valimuisti(...edellinen(k.pvm, k.slotti)).catch(() => null));
+  return { href, tunnus: tunnus(k), slotti: k.slotti, uutinen, paikat: uutinen ? bannerinPaikat(k, uutinen.laji) : [] };
 }
 
 /* ── Eilen Suomessa: päättyneen päivän ääripäät ─────────────────────────────────────────────────────────── */

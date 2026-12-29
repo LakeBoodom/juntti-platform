@@ -1,6 +1,8 @@
 // VISASIVU 2.0 — pelattava läpileikkaus Tietoniekasta (Heikki 22.12.2026). Sama osuus aloituksen alla ja tulosnäkymässä
 // suositusten alla; pelin aikana ei näy. Palvelimella renderöity. Rytmi: saman aiheen visa ja Kumpi? → Päivän visa leveänä
 // → kuvapeli ja toinen pelimuoto → toisen kokoelman kysymys leveänä → kokoelmat.
+// `aihe.levea` (Sääniekka, Heikki 29.12.2026): ≥ 741 px jokainen ehdotus on koko sisältöalueen levyinen, ja linkkikortit ovat
+// yhteisiä pelipromoja (promo/Pelipromo, leveä). Puhelimessa kortit ovat samat kuin ennen.
 import "@/app/(tn20)/kokoelma/luonto/luonto2.css";
 import "./visa2.css";
 import type { ReactNode } from "react";
@@ -15,6 +17,10 @@ import type { VisaKortti } from "@/lib/luonto2/tyypit";
 import { haePaivanVisaHeti, jarjestaHaaste, jouluKortit, kumpiHaaste, nostokortit, visakortit } from "@/lib/visa2/data";
 import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { LuontoJatko } from "@/components/tn20/luonto2/KorttiVisa";
+import Pelipromo from "@/components/tn20/promo/Pelipromo";
+import { sopivat, type PromoAvain } from "@/lib/kokoelmat/runko3/promot";
+import { haastePromo, omaPromo } from "@/lib/promo/data";
+import type { Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
 import Linkkikortti from "./Linkkikortti";
 import KuvaPeli from "@/components/tn20/luonto2/KuvaPeli";
 import PaivanVisaHeti from "./PaivanVisaHeti";
@@ -32,8 +38,12 @@ const ALYPELIT = { tunnus: "Päivän pulmat", nimi: "Älypelit", href: "/peli/al
 
 /** Muun pelin kuin tietovisan tulossivu (Sääniekka, Heikki 23.12.2026): oma otsikko, omat jatkokortit Kumpi?-kortin
  *  tilalla ja oma mittaustunnus. */
-type Aihe = { otsikko: string; visat: VisaKortti[]; pino: ReactNode };
+type Aihe = { otsikko: string; visat: VisaKortti[]; pino: ReactNode; /** Pinon kortit leveinä promoina ≥ 741 px. */ levea?: ReactNode };
 type Asetus = Omit<Visa2, "lahi" | "kumpi" | "linkki"> & Partial<Pick<Visa2, "lahi" | "kumpi" | "linkki">>;
+
+/** Sivuston omat leveät promot samoilla teksteillä ja kuvilla kuin kokoelmasivuilla. */
+export const omatPromot = async (avaimet: PromoAvain[], iso: string): Promise<PelipromoData[]> =>
+  (await Promise.all(sopivat({ promot: avaimet, pelit: { otsikko: "" } }).map((p) => omaPromo(p, { saaniekka: null, kelikamera: null }, iso).catch(() => null)))).flatMap((p) => p ?? []);
 
 export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "visasivu2" }: { asetus: Asetus; slug: string; quizId?: string; aihe?: Aihe; mitta?: string }) {
   const { iso } = helsinginPaiva();
@@ -52,10 +62,14 @@ export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "vis
   ]);
   const promo = muoto === "sprintti" && kuvat[1] ? { src: kuvat[0].kuva, pois: kuvat[0].oikea } : undefined;
   const eka = promo ? kuvat[1] : kuvat[0];
+  const levea = Boolean(aihe?.levea);
+  const [toinenPromo, kerrostalo] = levea
+    ? await Promise.all([toinen ? haastePromo(toinen).catch(ei) : null, omatPromot(["kerrostalokyttaaja"], iso).then((l) => l[0] ?? null)])
+    : [null, null];
   const kokoelmat = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).sort((a, b) => a.suosio - b.suosio);
 
   return (
-    <div className="ln-sivu vs2" data-tn-entry={`${mitta}:${aihe ? "tulos" : slug}`}>
+    <div className="ln-sivu vs2" data-levea={levea || undefined} data-tn-entry={`${mitta}:${aihe ? "tulos" : slug}`}>
       <LuontoJatko kortit={[...lahi, ...yllatys]}>
         <div className="ln-kehys">
           <section className="ln-osio" aria-labelledby="vs2-aihe">
@@ -67,6 +81,7 @@ export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "vis
                 {asetus.linkki && <Linkkikortti {...asetus.linkki} entry={`${mitta}:linkki`} />}
                 {aihe?.pino}
               </div>
+              {aihe?.levea}
             </div>
           </section>
           <section className="ln-osio" aria-labelledby="vs2-tanaan">
@@ -82,6 +97,8 @@ export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "vis
                 {toinen && <div data-tn-entry={`${mitta}:toinen`}><PelimuotoKortit kortit={[toinen]} nimi="Pikapeli" /></div>}
                 {kerrostaloNakyvissa(iso) && <Linkkikortti {...ALYPELIT} entry={`${mitta}:alypelit`} />}
               </div>
+              {toinenPromo && <div className="vs2-levea"><Pelipromo promo={toinenPromo} entry={`${mitta}:toinen`} /></div>}
+              {kerrostalo && <div className="vs2-levea"><Pelipromo promo={kerrostalo} entry={`${mitta}:alypelit`} /></div>}
               {yllatys.length > 0 && (
                 <div className="ln-paikka ln-paikka--levea" data-tn-entry={`${mitta}:yllatys`}>
                   <VisaPaikka ehdokkaat={yllatys} avain="yllatys" muoto="nosto" savyt={Object.fromEntries(asetus.yllatys.map((y) => [y.slug, y.savy]))} />

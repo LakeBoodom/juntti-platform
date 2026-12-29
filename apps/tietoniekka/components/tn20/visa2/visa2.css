@@ -63,3 +63,18 @@
   .tn20 .vs2 a.vs2-linkki[data-leva]:not([data-ikoni]) img { flex: 1 0 auto; height: auto; aspect-ratio: 16 / 9; object-fit: contain; object-position: 50% 50%; background: linear-gradient(#dce6e8 50%, #fff 50%); }
 }
 @media (max-width: 480px) { .tn20 .vs2-pv.ln-kortti .ln-vaihtoehdot { grid-template-columns: minmax(0, 1fr); } }
+
+/* Sääniekan tulos tietokoneella (Heikki 29.12.2026): jokainen ehdotus koko sisältöalueen levyinen. Puhelimen korttien (.vs2-pino) tilalla
+   on yhteinen leveä pelipromo. Kuvapeli: kuva vasemmalla ja vastaukset oikealla kuten Päivän visassa. */
+.tn20 .vs2-levea { display: none; }
+@media (min-width: 741px) {
+  .tn20 .vs2[data-levea] .ln-ruudukko { grid-template-columns: minmax(0, 1fr); }
+  .tn20 .vs2[data-levea] .vs2-pino { display: none; }
+  .tn20 .vs2[data-levea] .vs2-levea { display: block; min-width: 0; }
+  .tn20 .vs2[data-levea] .ln-visa:not([data-muoto="nosto"]) .ln-kortti-sisus { padding: 24px; }
+  .tn20 .vs2[data-levea] .ln-kuvapeli:has(.ln-kuvapeli-kuva) { display: grid; grid-template-columns: 42% minmax(0, 1fr); }
+  .tn20 .vs2[data-levea] .ln-kuvapeli-kuva { height: auto; min-height: 320px; }
+  .tn20 .vs2[data-levea] .ln-kuvapeli-kuva img { position: absolute; inset: 0; }
+  .tn20 .vs2[data-levea] .ln-kortti .ln-cta { align-self: flex-start; }
+  .tn20 .vs2[data-levea] .ln-kuvapeli .ln-kortti-sisus { justify-content: center; padding: 24px; }
+}
