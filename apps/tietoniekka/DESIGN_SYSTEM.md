@@ -231,11 +231,16 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
   (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
-- **Sääniekan ehdotukset** (Heikki 29.12.2026, `saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa `/saaniekka`: Säävisat
-  (kaksi pelaamatonta isoina, valokuva ja kysymys, loput pieninä nauhoina), Aikamatka, Päivän visa, Kerrostalokyttääjä ja kuvavisa
-  Suomen eläimistä. Jokainen on koko sisältöalueen levyinen, ei kahta palstaa: ≥ 741 px kuva vasemmalla, kysymys oikealla.
-  Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena, koska siellä ei ole pelattavaa; hubissa
-  se on ehdotusten alla. **Näin pelaat vain pelinäkymässä** kartan alla, ei tuloksessa eikä hubissa (poikkeus HUB-RUNKO 6:een).
+- **Pelin jatko** (Heikki 29.12.2026, `jatko/PelinJatko.tsx`): ehdotukset pelin jälkeen kokoelmasivun osilla. Visat ovat
+  kuvakortteja osioissaan (viiva ja otsikko, `Sisaltoosio`), pelit leveitä promoja omilla kaistoillaan, ja osiot ja kaistat
+  vuorottelevat. Lyhyet osiot jakavat rivin (`laskeRivit`). Kaistat näkyvät myös puhelimessa. Kutsuja antaa sisällön.
+  Isoja kysymyskortteja, nauhoja tai kahta palstaa promoille ei ole.
+- **Sääniekka** (`saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa: Säävisat → Aikamatka → Päivän visa ja Kuvavisat
+  (Suomen eläimet ensin) → Kerrostalokyttääjä, tulossivulla lopuksi kokoelmalinkit.
+  Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena (ei pelattavaa), hubissa se on
+  ehdotusten alla. **Näin pelaat vain pelinäkymässä** (poikkeus HUB-RUNKO 6:een).
+- **Sääniekan pelinäkymä tietokoneella** (Heikki 29.12.2026): koko peli ja ohjeet näkyvät ilman vieritystä. Kartan leveys
+  lasketaan ikkunan korkeudesta, ohjeet ovat oikeassa palstassa ja väistyvät vastauksen, jatkonapin ja uutisen tieltä.
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".

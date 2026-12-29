@@ -296,7 +296,7 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    kaikissa pelimuodoissa: hubit, pelien aloitusnäkymät (`PeliAloitus` prop `nainPelaat`) ja omat aloitukset. Tasan kolme
    korttia: merkki (pelin luku datasta tai vakioista, esim. 6 yritystä, tai SVG-kuvake, ei emoji) + otsikko + 1–2 lausetta.
    Lisätiedot (pelin tausta, lähteet) suljettuina `HubOhjeet`-osiona korttien alla. Tavallinen tietovisa ilman ohjeita.
-   Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä kartan alla.
+   Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä, tietokoneella kartan vieressä.
 7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
    korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
 8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`

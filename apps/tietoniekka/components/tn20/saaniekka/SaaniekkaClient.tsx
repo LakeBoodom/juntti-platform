@@ -206,7 +206,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
   return (
     <div className="sn" data-iho="tumma">
       <Pelipalkki iho="tumma" peli={SN_NIMI} koti={SN_KOTI} tila={`${t.i + 1}/6 · ${summa} p`} pelissa paluuNuoli />
-      <main className="sn-main">
+      <main className="sn-main" data-vastattu={vastattu || undefined}>
         <h1 className="pk-sr">{SN_NIMI}</h1>
         <div className="sn-yla">
           {haasteAlku ? <KaveriRivi kaveri={kaveri!} className="sn-kaveri" /> : kierrokset.length > 1 && (

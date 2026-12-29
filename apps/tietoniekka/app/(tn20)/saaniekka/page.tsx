@@ -53,7 +53,7 @@ export default async function SaaniekkaHubi({ searchParams }: Props) {
     <PeliKehys iho="tumma">
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_HUBI, description: KUVAUS })} />
       <Crumbs items={[{ label: SN_NIMI }]} />
-      <main>
+      <main className="sh-hubi">
         <div className="hub">
           <HubHero
             kuva={{

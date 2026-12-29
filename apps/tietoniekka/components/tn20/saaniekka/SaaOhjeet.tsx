@@ -1,4 +1,4 @@
-// SÄÄNIEKKA — Näin pelaat kolmena korttina (auki) vain pelinäkymässä kartan alla (Heikki 29.12.2026), lähteet suljettuna hubin ja
+// SÄÄNIEKKA — Näin pelaat kolmena korttina (auki) vain pelinäkymässä, tietokoneella kartan vieressä (Heikki 29.12.2026), lähteet suljettuna hubin ja
 // tulossivun alareunassa.
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import { VIHJE_HINTA } from "@/lib/saaniekka/saa";

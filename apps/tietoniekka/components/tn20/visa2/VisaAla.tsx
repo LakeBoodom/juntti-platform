@@ -6,6 +6,7 @@ import "./visa2.css";
 import type { ReactNode } from "react";
 import { helsinginPaiva } from "@/lib/aika";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
 import { kaksiTotta } from "@/lib/luontopelit";
 import { kuvaKierros } from "@/lib/luonto2/data";
 import { paivaNumero } from "@/lib/luonto2/kausi";
@@ -15,7 +16,6 @@ import { haePaivanVisaHeti, jarjestaHaaste, jouluKortit, kumpiHaaste, nostokorti
 import PelimuotoKortit from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { LuontoJatko } from "@/components/tn20/luonto2/KorttiVisa";
 import Linkkikortti from "./Linkkikortti";
-import Kokoelmat from "./Kokoelmat";
 import KuvaPeli from "@/components/tn20/luonto2/KuvaPeli";
 import PaivanVisaHeti from "./PaivanVisaHeti";
 import VisaPaikka from "./VisaPaikka";
@@ -52,6 +52,7 @@ export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "vis
   ]);
   const promo = muoto === "sprintti" && kuvat[1] ? { src: kuvat[0].kuva, pois: kuvat[0].oikea } : undefined;
   const eka = promo ? kuvat[1] : kuvat[0];
+  const kokoelmat = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).sort((a, b) => a.suosio - b.suosio);
 
   return (
     <div className="ln-sivu vs2" data-tn-entry={`${mitta}:${aihe ? "tulos" : slug}`}>
@@ -88,7 +89,21 @@ export default async function VisaAla({ asetus, slug, quizId, aihe, mitta = "vis
               )}
             </div>
           </section>
-          <Kokoelmat mitta={mitta} />
+          <section className="ln-osio" aria-labelledby="vs2-kokoelmat" data-tn-entry={`${mitta}:kokoelmat`}>
+            <h2 id="vs2-kokoelmat" className="ln-h2">Kokoelmat</h2>
+            <ul className="vs2-kokoelmat">
+              {kokoelmat.map((k) => (
+                <li key={k.slug}>
+                  <a href={k.href}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={k.img} alt="" loading="lazy" decoding="async" style={k.pos ? { objectPosition: k.pos } : undefined} />
+                    <span>{k.nimi}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a className="vs2-nappi vs2-etusivulle" href="/">Tietoniekan etusivu</a>
+          </section>
         </div>
       </LuontoJatko>
     </div>
