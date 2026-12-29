@@ -116,11 +116,12 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
 
   /** Seuraava näkymä: pari, mitali, erän alku tai loppu. Ajastin tai napautus. */
   const eteenpain = useCallback(() => {
+    // Napautus laskennan tai poistumisen aikana ei saa perua niiden ajastinta: peli jäisi jumiin.
+    if (nakyma.vaihe === "loppu" || (nakyma.vaihe === "pari" && (!valmis || ulos))) return;
     if (ajastin.current) clearTimeout(ajastin.current);
     const vaihda = (n: Nakyma) => { setUlos(false); setNakyma(n); };
     if (nakyma.vaihe === "alku") return vaihda({ vaihe: "pari" });
     if (nakyma.vaihe === "mitali") return vaihda({ vaihe: "alku", era: nakyma.taso + 1 });
-    if (nakyma.vaihe !== "pari" || !valmis || ulos) return;
     fokusKorteissa.current = !!document.activeElement?.closest(".k3-kortit");
     setUlos(true);
     ajastin.current = setTimeout(() => {
