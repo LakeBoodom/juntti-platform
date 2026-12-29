@@ -2,8 +2,9 @@
 // JAETTU LOHKO (visasivun uudistus, Heikki 25.12.2026, asettelu 27.12.2026): Pelaa myös nämä, sisaraiheen visat, Ajankohtaista
 // nyt, Tietoniekka suosittelee ja Lisää pelattavaa. Kun kävijä tulee yhteen visaan, hän tulee Tietoniekkaan. Sama lohko ennen
 // peliä ja tuloksen alla; kaikki osiot koko leveydellä, järjestys visa3.css:ssä. Päivän tieto haetaan selaimessa kerran
-// (/api/visasivu/paiva), kun lohko on tulossa näkyviin; pelatut ja tulokset luetaan selaimen muistista.
-import { useEffect, useMemo, useState } from "react";
+// (/api/visasivu/paiva) taustalla heti, kun kysymys on näkyvissä (Heikki 27.12.2026,
+// lib/visa3/ennakkohaku.ts), ei vasta vierittäessä; pelatut ja tulokset luetaan selaimen muistista.
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { helsinginPaiva } from "@/lib/aika";
 import { katko } from "@/lib/kokoelmat/data";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
@@ -17,29 +18,33 @@ import KelikameraNosto from "../etusivu5/KelikameraNosto";
 import SaaniekkaKortti from "../etusivu5/SaaniekkaKortti";
 import { KorttiKehote } from "../runko3/Pelattu";
 import Promorivi from "../promo/Promorivi";
-import { useLahella } from "./nakyviin";
+import { PAIVA_OSOITE, type Ennakkohaku } from "@/lib/visa3/ennakkohaku";
+import { useKapea, useLahella } from "./nakyviin";
 
 export type Paikka3 = "alku" | "tulos";
 /** Seurannan lähde: "visasivu3:samasta-visa:alku" (≤ 60 merkkiä, lib/seuranta.ts). */
 const entry = (mika: string, paikka: Paikka3) => `visasivu3:${mika}:${paikka}`;
 
 /* ── Päivän tieto: yksi haku sivulatausta kohden ── */
-let haku: { iso: string; lupaus: Promise<Paiva3 | null> } | null = null;
+let haku: Ennakkohaku | null = null;
 function haePaiva(): Promise<Paiva3 | null> {
   const { iso } = helsinginPaiva();
-  if (haku?.iso !== iso) haku = { iso, lupaus: fetch(`/api/visasivu/paiva?pv=${iso}`).then((r) => (r.ok ? (r.json() as Promise<Paiva3>) : null)).catch(() => null) };
+  if (haku?.iso !== iso && window.__v3paiva?.iso === iso) haku = window.__v3paiva;
+  if (haku?.iso !== iso) haku = { iso, lupaus: fetch(`${PAIVA_OSOITE}${iso}`, { priority: "low" }).then((r) => (r.ok ? (r.json() as Promise<Paiva3>) : null)).catch(() => null) };
   return haku.lupaus;
 }
-/** undefined = ei vielä haettu, null = haku ei onnistunut. */
-function usePaiva(nyt: boolean) {
+/** undefined = ei vielä haettu, null = haku ei onnistunut. Haku lähtee heti, ja puhelimessa sisältö piirretään saman tien: kuvat ovat
+ *  laiskoja. Tietokoneella kortit ja niiden kuvat piirretään, kun osio on tulossa näkyviin, jottei sivun paino kasva. */
+function usePaiva() {
+  const [ref, lahella] = useLahella<HTMLElement>();
+  const kapea = useKapea();
   const [paiva, setPaiva] = useState<Paiva3 | null | undefined>(undefined);
   useEffect(() => {
-    if (!nyt) return;
     let elossa = true;
     void haePaiva().then((p) => { if (elossa) setPaiva(p); });
     return () => { elossa = false; };
-  }, [nyt]);
-  return paiva;
+  }, []);
+  return { ref, kapea, paiva: kapea || lahella ? paiva : undefined };
 }
 
 const Visakortti = ({ v }: { v: Visakortti3 }) => (
@@ -116,9 +121,8 @@ function paivanRivit(p: Paiva3, visaId: string, polku: string | null): Rivi[] {
   return rivit;
 }
 
-export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string; /** Visan osoite: sivun oma visa ei ole rivinä. */ polku: string | null; paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
-  const [ref, lahella] = useLahella<HTMLElement>();
-  const paiva = usePaiva(lahella);
+export function Ajankohtaista({ visaId, polku, paikka, pois, riveja }: { visaId: string; /** Rivien määrä palvelimelta: varaa korkeuden ennen hakua. */ riveja: number; /** Visan osoite: sivun oma visa ei ole rivinä. */ polku: string | null; paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
+  const { ref, kapea, paiva } = usePaiva();
   const [n, setN] = useState(0);
   useEffect(() => {
     const uusi = () => setN((x) => x + 1);
@@ -133,10 +137,10 @@ export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string;
   );
   if (paiva === null || (paiva && !rivit.length)) return null;
   const nakyy = (laji: Peli3) => rivit.some((r) => r.laji === laji);
-  const saa = nakyy("saaniekka") ? paiva?.saa : null, keli = nakyy("kelikamera") ? paiva?.kelikamera : null;
+  const saa = !kapea && nakyy("saaniekka") ? paiva?.saa : null, keli = !kapea && nakyy("kelikamera") ? paiva?.kelikamera : null;
   const kuvarivit = Math.min(KUVARIVEJA, rivit.filter((r) => !r.laji).length);
   return (
-    <section ref={ref} className="v3-osio v3-tanaan" data-kortteja={Number(Boolean(saa)) + Number(Boolean(keli))} aria-labelledby="v3-tanaan-h" aria-busy={!paiva || undefined}>
+    <section ref={ref} className="v3-osio v3-tanaan" style={{ "--riveja": riveja } as CSSProperties} data-kortteja={Number(Boolean(saa)) + Number(Boolean(keli))} aria-labelledby="v3-tanaan-h" aria-busy={!paiva || undefined}>
       <div className="v3-tanaan-paa"><h2 id="v3-tanaan-h">Ajankohtaista nyt</h2><span>{paiva?.pvm}</span></div>
       <div className="v3-tanaan-sis">
         <div className="v3-tanaan-rivit" data-maara={kuvarivit}>
@@ -160,8 +164,7 @@ export function Ajankohtaista({ visaId, polku, paikka, pois }: { visaId: string;
    palvelimen HTML:ssä on pelien nimet ja osoitteet linkkeinä (hakukoneet, Heikki 27.12.2026): ei kuvia eikä hakuja. Linkit jäävät,
    jos haku ei onnistu; hakukoneelta /api/ on kielletty. ── */
 export function Suosittelee({ paikka, pois }: { paikka: Paikka3; /** Pelit, jotka ovat jo Pelaa myös nämä -osiossa. */ pois: Peli3[] }) {
-  const [ref, lahella] = useLahella<HTMLElement>();
-  const paiva = usePaiva(lahella);
+  const { ref, paiva } = usePaiva();
   const nostot = (paiva?.suosittelee ?? []).filter((s) => !(pois as string[]).includes(s.kohde)).slice(0, NOSTOJA);
   if (paiva && !nostot.length) return null;
   const linkit = paiva ? [] : SUOSITTELEE.filter((s) => !s.voimassa && !(pois as string[]).includes(s.kohde)).slice(0, NOSTOJA);

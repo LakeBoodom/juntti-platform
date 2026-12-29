@@ -32,3 +32,11 @@
   .tn20 .sh-palstat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   .tn20 .sh-eilen .sh-rivit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 }
+
+/* Hubin osiot samoilla jakajilla ja otsikoilla kuin ehdotukset (.kr3-otsake, Heikki 29.12.2026). */
+.tn20 .sh-hubi .hub { --hub-pad: 20px; padding-bottom: 0; }
+.tn20 .sh-hubi .hub-osio { margin-top: 22px; }
+.tn20 .sh-hubi .hub-h2 { display: block; min-height: 0; padding-top: 12px; border-top: 2px solid #f4efe1; font: 700 22px/1.12 Archivo, sans-serif; letter-spacing: 0; text-transform: none; }
+.tn20 .sh-hubi .sh-loppu { padding-bottom: 40px; }
+@media (min-width: 900px) { .tn20 .sh-hubi .hub { --hub-pad: clamp(16px, 4vw, 48px); max-width: 1280px; } .tn20 .sh-hubi .hub-h2 { font-size: 28px; } }
+@media (max-width: 899px) { .tn20 .sh-hubi .hub { max-width: none; } }

@@ -1,20 +1,18 @@
-// SÄÄNIEKKA — Näin pelaat kolmena korttina (auki) ja lähteet suljettuna. Ohjeet vain hubissa (Heikki 23.12.2026), lähteet myös
+// SÄÄNIEKKA — Näin pelaat kolmena korttina (auki) vain pelinäkymässä, tietokoneella kartan vieressä (Heikki 29.12.2026), lähteet suljettuna hubin ja
 // tulossivun alareunassa.
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import { VIHJE_HINTA } from "@/lib/saaniekka/saa";
 
 export default function SaaOhjeet() {
   return (
-    <>
-      <NainPelaat
-        kohdat={[
-          { merkki: "6", otsikko: "Kuusi karttaa", teksti: "Valitse joka kartalta asema, jolla oli kysytty sään ääriarvo. Uusi kierros joka päivä klo 5.30 ja 18.30." },
-          { merkki: "100", otsikko: "Pisteet lukemasta", teksti: "Paras asema tuo 100 pistettä ja heikoin 0. Mitä lähempänä kärkeä lukema oli, sitä enemmän pisteitä." },
-          { merkki: `−${VIHJE_HINTA}`, otsikko: "Vihje", teksti: `Vihje näyttää kolme parasta asemaa ja maksaa ${VIHJE_HINTA} pistettä.` },
-        ]}
-      />
-      <SaaLahteet />
-    </>
+    <NainPelaat
+      className="sn-ohjeet"
+      kohdat={[
+        { merkki: "6", otsikko: "Kuusi karttaa", teksti: "Valitse joka kartalta asema, jolla oli kysytty sään ääriarvo. Uusi kierros joka päivä klo 5.30 ja 18.30." },
+        { merkki: "100", otsikko: "Pisteet lukemasta", teksti: "Paras asema tuo 100 pistettä ja heikoin 0. Mitä lähempänä kärkeä lukema oli, sitä enemmän pisteitä." },
+        { merkki: `−${VIHJE_HINTA}`, otsikko: "Vihje", teksti: `Vihje näyttää kolme parasta asemaa ja maksaa ${VIHJE_HINTA} pistettä.` },
+      ]}
+    />
   );
 }
 

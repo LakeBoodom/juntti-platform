@@ -96,6 +96,13 @@ async function suosittelut(iso: string, pv: number): Promise<Suosittelu3[]> {
   return nostot.flat();
 }
 
+/** Montako riviä Ajankohtaista nyt -osioon tulee puhelimessa: päivän visa, Sääniekka, Kelikamera, synttärit ja enintään kaksi
+ *  tapahtumaa. Samat vuorokauden välimuistit kuin haePaiva3:ssa. Arvio korkeuden varaamiseen, ei sisältöä. */
+export async function tanaanRiveja(visaId: string, onPaivanVisa: boolean, iso = helsinginPaiva().iso): Promise<number> {
+  const [synttari, tapaht] = await Promise.all([sankari(iso).catch(() => null), tapahtumat(iso).catch(() => [])]);
+  return 2 + Number(!onPaivanVisa) + Number(!!synttari && synttari.quizId !== visaId) + Math.min(2, tapaht.length);
+}
+
 export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
   const pv = Math.round(Date.parse(`${iso}T00:00:00Z`) / PAIVA_MS);
   const [, kk, p] = iso.split("-").map(Number);

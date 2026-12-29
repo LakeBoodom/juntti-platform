@@ -256,6 +256,16 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
   (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
+- **Pelin jatko** (Heikki 29.12.2026, `jatko/PelinJatko.tsx`): ehdotukset pelin jälkeen kokoelmasivun osilla. Visat ovat
+  kuvakortteja osioissaan (viiva ja otsikko, `Sisaltoosio`), pelit leveitä promoja omilla kaistoillaan, ja osiot ja kaistat
+  vuorottelevat. Lyhyet osiot jakavat rivin (`laskeRivit`). Kaistat näkyvät myös puhelimessa. Kutsuja antaa sisällön.
+  Isoja kysymyskortteja, nauhoja tai kahta palstaa promoille ei ole.
+- **Sääniekka** (`saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa: Säävisat → Aikamatka → Päivän visa ja Kuvavisat
+  (Suomen eläimet ensin) → Kerrostalokyttääjä, tulossivulla lopuksi kokoelmalinkit.
+  Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena (ei pelattavaa), hubissa se on
+  ehdotusten alla. **Näin pelaat vain pelinäkymässä** (poikkeus HUB-RUNKO 6:een).
+- **Sääniekan pelinäkymä tietokoneella** (Heikki 29.12.2026): koko peli ja ohjeet näkyvät ilman vieritystä. Kartan leveys
+  lasketaan ikkunan korkeudesta, ohjeet ovat oikeassa palstassa ja väistyvät vastauksen, jatkonapin ja uutisen tieltä.
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".
@@ -438,7 +448,10 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
     nostoa; peli jää pois, jos se on jo Pelaa myös nämä -osiossa. Ei väitä liittyvänsä visaan.
   - Tuloksessa sama järjestys kuin ennen peliä, myös puhelimessa: Ajankohtaista nyt tulee Pelaa myös nämä -osion jälkeen (Heikki 27.12.2026).
-  - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`), kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
+  - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`) taustalla heti, kun kysymys on näkyvissä, ei vasta vierittäessä (Heikki 27.12.2026,
+    `lib/visa3/ennakkohaku.ts`).
+    Korkeus varataan ennen hakua: puhelimessa rivien määrä tulee palvelimelta (`tanaanRiveja`). Tietokoneella kortit piirretään, kun
+    osio on tulossa näkyviin, jottei sivun paino kasva. Vastaus on kaikille sama ja
     välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
 - **Tavutus** (`lib/kokoelmat/data.ts`, Heikki 27.12.2026): kysymysteksti `katkoKysymys` tavutetaan vasta yli 21 kirjaimen sanoista, muut tekstit
   `katko` yli 14 kirjaimen sanoista. Yhdyssana katkeaa ensin osien rajasta (Talvi-klassikossa). Uusi alkuosa lisätään `ALKUOSAT`-listaan.
@@ -467,10 +480,12 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
 - **Paino:** puhelimessa enintään noin 1 Mt. Kaistan ja korttien kuvista pienet kopiot (`scripts/pienet-kuvat.py`), ajettava uusien kuvien jälkeen.
 - **Kuva ja 1. kysymys kuuluvat yhteen (Heikki 22.12.2026).** Ne näkyvät vierekkäin, joten kuvassa ei saa olla eri rakennus, eläin tai henkilö
   kuin se, josta kysytään, eikä kuva saa paljastaa vastausta. Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.
-- **Visasivu 2.0:n alaosa** (`visa2/VisaAla.tsx`, `lib/visa2/koostaja.ts`) on käytössä enää Sääniekassa ja Kelikamerassa.
+- **Visasivu 2.0:n alaosa** (`visa2/VisaAla.tsx`, `lib/visa2/koostaja.ts`) on käytössä enää Kelikamerassa.
 - **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;
   ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
   Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).
+  **Lasten visat pysyvät nykyisellään** (Heikki 27.12.2026): 7 visaa tällä versiolla, muut 8 entisellä, eikä niitä siirretä aikuisten visojen malliin.
+  `LastenPeli` on vain lasten visoille (`scripts/vanhat-nakymat-tarkistus.cjs`).
 
 ## Luonto 2.0:n osat, jotka ovat yhä käytössä (25.12.2026)
 

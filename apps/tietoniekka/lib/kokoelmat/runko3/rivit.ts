@@ -12,7 +12,7 @@ const MERKKI = 14, LASKURI = 100;
 export type Osuus = { n: number; t: number };
 /** Osuudet kohtien järjestyksessä: 6, 5 ja 4 korttia rivillä. */
 export type Rivitys = [Osuus, Osuus, Osuus];
-type Osio = { maara: number; otsikko: string; /** Vain saman ryhmän osiot voivat jakaa rivin (promokaista katkaisee). */ ryhma: number };
+type Osio = { maara: number; otsikko: string; /** Vain saman ryhmän osiot voivat jakaa rivin (promokaista katkaisee). */ ryhma: number; /** Osio ilman pelattujen laskuria (yhden visan osio pelin jatkossa). */ laskuriton?: boolean };
 
 export const osuudenLeveys = ({ n, t }: Osuus, tila: number) => ((tila - (t - 1) * VALI) * n) / t + (n - 1) * VALI;
 
@@ -20,7 +20,7 @@ export function laskeRivit(osiot: Osio[]): Rivitys[] {
   const kohdittain = KOHDAT.map(({ max, tila }) => {
     const tulos: Osuus[] = [];
     const mahtuu = (rivi: Osio[], t: number) =>
-      rivi.every((o) => o.otsikko.replace(/\u00AD/g, "").length * MERKKI + LASKURI <= osuudenLeveys({ n: o.maara, t }, tila));
+      rivi.every((o) => o.otsikko.replace(/\u00AD/g, "").length * MERKKI + (o.laskuriton ? 0 : LASKURI) <= osuudenLeveys({ n: o.maara, t }, tila));
     while (tulos.length < osiot.length) {
       const eka = osiot[tulos.length];
       const rivi = [eka];
