@@ -120,14 +120,3 @@ export function aiheHref(a: Aihe): string {
   if (a.slug.startsWith("seura-")) return `/kumpi/seura/${a.slug.slice(6)}`;
   return PAKAT[a.slug] ? pakkaHref(a.slug) : `/kumpi/${a.slug}`;
 }
-
-/* ─── Vaihto kokoelma kerrallaan (Heikki 29.12.2026) ───────────────── */
-
-/** Kokoelmat, joiden Kumpi? on uusi peli. Lisäys tähän vaihtaa kokoelman kortin, visasivujen kortin, pelisivun ja jakokuvan
- *  sekä ohjaa kokoelman vanhat teemaosoitteet. Muut aiheet, Päivän Kumpi?, Putki ja /kumpi käyttävät vanhaa peliä (lib/kumpi). */
-export const UUDET_KOKOELMAT: string[] = ["musiikki"];
-
-export const onUusi = (a: Aihe) => a.kokoelma !== null && UUDET_KOKOELMAT.includes(a.kokoelma);
-
-/** Teeman (vanha tai uusi slug) aihe, jos se pelataan jo uudella pelillä. */
-export const uusiAihe = (teema: string): Aihe | null => { const a = aiheTeemalle(teema); return a && onUusi(a) ? a : null; };

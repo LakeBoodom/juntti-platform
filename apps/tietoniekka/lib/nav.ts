@@ -101,8 +101,7 @@ const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
   { href: "/visapaketit", label: "Visapaketit", desc: "Valmis tietovisa juhliin, kerhon tapahtumaan tai pubiporukalle", color: "#F0C020" },
   /* Kumpi? ja Junankuljettaja (Heikki 22.11.2026): ylävalikkoon ja alatunnisteeseen. Kuvaus = etusivun pelikortin rivi. */
   { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, vain toinen on oikein", color: "#F0A24B" },
-  /* Yhdistä (Heikki 29.12.2026): sama runko kuin Kumpi?-pelissä, 18 aihetta. */
-  { href: "/yhdista", label: "Yhdistä", desc: "Mikä kuuluu yhteen? Yhdistä parit", color: "#B8A6FF" },
+  /* Yhdistä ei ole vielä valikossa: aihesivun ulkoasu uusitaan ensin (Heikki 29.12.2026). Peliin tullaan kokoelmista. */
   { href: "/peli/junankuljettaja", label: "Junankuljettaja", desc: "Järjestä asemat radan varrelle lähdöstä määränpäähän", color: "#4ADE80" },
 ]);
 

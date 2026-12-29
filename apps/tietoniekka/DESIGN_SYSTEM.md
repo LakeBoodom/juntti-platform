@@ -158,9 +158,10 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 
 ### Kumpi? · Kolme elämää (Heikki 29.12.2026, Claude Design, lukittu)
 
-- **Vaihto kokoelma kerrallaan:** lista `UUDET_KOKOELMAT` (`lib/kumpi15/aiheet.ts`), ensimmäisenä Musiikki. Lisäys listaan vaihtaa kokoelman
-  ja visasivujen promon, pelisivun `/kumpi/<aihe>` ja jakokuvan tekstin sekä ohjaa vanhat teemaosoitteet. `/kumpi`, Päivän Kumpi? ja Putki
-  käyttävät vanhaa peliä (`lib/kumpi/`, `components/tn20/kumpi/`), kunnes kaikki kokoelmat on vaihdettu ja `/kumpi` uudistetaan.
+- **Käytössä kaikissa kokoelmissa** (Heikki 29.12.2026): 18 aihetta (`lib/kumpi15/aiheet.ts`, slug = kokoelma), Yleisvisa ja seurojen omat pelit.
+  Vanhat teemaosoitteet ohjautuvat aiheeseen (`VANHAT_OSOITTEET`), Harry Potter on `/kumpi/kulttuuri?pakka=harry-potter`.
+  `/kumpi`-hubissa on vanha ulkoasu ja uudet aiheet, kunnes sen uusi design on valmis. Päivän Kumpi? ja Putki ovat vielä vanhaa kymmenen
+  kysymyksen peliä (`lib/kumpi/`, `components/tn20/kumpi/`). Juhlat (joulu) näkyy vain joulukaudella. Yli 18 merkin sana ei pääse pariin.
 - **Sääntö** (`lib/kumpi15/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
   Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
 - **Näkymät** `components/tn20/kumpi15/`: `PeliPalkki`, `KumpiPeli`, `KumpiLoppu` (tulos → Pelaa uudelleen → toinen aihe → Jaa peli →
@@ -178,7 +179,8 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   kun jokaisella tasolla on erätyyppi, jossa on vähintään seitsemän paria. Yleisvisa ottaa jokaisen erän eri kokoelmasta. Tarkistus: `scripts/yhdista-laatu.ts`.
 - **Näkymät**: runko on yhteinen Kumpi?-pelin kanssa (`components/tn20/kumpi15/`: `PeliPalkki`, `Runko`, `KumpiLoppu`, `Aihelaatat`), omat osat
   `components/tn20/yhdista/`. Väri lila #B8A6FF, muste #1D1147. Laatassa on sama kuvio ja kuvake kuin Kumpi?-pelin aiheessa.
-- **/yhdista on aiheen valinta**: Yleisvisa ja laatta jokaiselle pelattavalle kokoelmalle.
+- **/yhdista on aiheen valinta**: Yleisvisa ja laatta jokaiselle pelattavalle kokoelmalle. Väliaikainen: ei valikoissa eikä haussa ennen uutta
+  designia (Heikki 29.12.2026).
 - **Pitkät sanat**: alle 380 px leveällä vähintään 11 merkin sana Barlow Condensedilla, koko vähintään 12 px, sitten tavutus (`lib/tavuta.ts`).
 
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026

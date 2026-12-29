@@ -4,7 +4,8 @@
 // Paikka: tavallisen visan tuloksessa 2. kortti, henkilö- ja urheiluvisoissa "sama aihe, toinen pelimuoto" (p2) ensimmäisenä.
 // Lasten visat, megavisat ja kuvavisat eivät kulje tätä kautta (app/(tn20)/peli/page.tsx). Tuotannossa 12.12.2026.
 import type { Ehdokas } from "@/lib/seuraavaksi/tyypit";
-import { SEURAT, teemaNakyvissa, teemaSlugilla } from "./teemat";
+import { aiheHref, aiheTeemalle } from "@/lib/kumpi15/aiheet";
+import { SEURAT } from "./teemat";
 
 export type KumpiLahde = {
   slug: string | null;
@@ -85,6 +86,6 @@ export function visanKumpi(v: KumpiLahde): Ehdokas | null {
   const seura = visanSeura(v);
   if (seura) return kortti(`seura-${seura.slug}`, seura.nimi, `/kumpi/seura/${seura.slug}`);
   const slug = visanTeema(v);
-  const teema = slug ? teemaSlugilla(slug) : null;
-  return teema && teemaNakyvissa(teema) ? kortti(teema.slug, teema.nimi, `/kumpi/${teema.slug}`) : null;
+  const aihe = slug ? aiheTeemalle(slug) : null;
+  return aihe ? kortti(aihe.slug, aihe.nimi, aiheHref(aihe)) : null;
 }

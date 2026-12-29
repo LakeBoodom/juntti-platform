@@ -7,8 +7,8 @@ import { lyhyetKortit } from "./kaksitotta/arvonta";
 import { ktTeema } from "./kaksitotta/teemat";
 import type { KtKortti } from "./kaksitotta/tyypit";
 import { JOULUN_KYSYMYKSET } from "./kumpi/joulukysymykset";
-import { NOSTO_ETULIITE, arvoKierros, visaSiemen } from "./kumpi/sivu";
-import { teemaSlugilla } from "./kumpi/teemat";
+import { aiheSlugilla } from "./kumpi15/aiheet";
+import { NOSTO_ETULIITE, arvoPeli, visaSiemen } from "./kumpi15/sivu";
 import type { KumpiKysymys } from "./kumpi/tyypit";
 import { pvm } from "./juhlat";
 import type { Joulupelit } from "./joulupelit";
@@ -49,18 +49,18 @@ const KORTIN_VISAT = JOULUN_KYSYMYKSET.filter((v) => v.vaikeus !== "vaikea");
 /** Kauden kysymys numero n: joka toinen päivä elokuvien ja laulujen tekijöistä (Heikki 14.12.2026), välipäivinä
  *  ilmestymisvuosi tai lipputulot, laulu ja elokuva vuorotellen. Eri kysymys joka päivä. */
 export async function kaudenKumpi(n: number): Promise<Kumpi | null> {
-  const t = teemaSlugilla("joulu");
+  const t = aiheSlugilla("juhlat");
   if (!t) return null;
   if (n % 2 === 1 && KORTIN_VISAT.length) {
     const s = visaSiemen(t.slug, KORTIN_VISAT[((n - 1) / 2) % KORTIN_VISAT.length].id);
-    const q = (await arvoKierros(t, s))?.[0];
+    const q = (await arvoPeli(t, s))?.[0];
     if (q) return { siemen: s, kysymys: q.lause, nimet: [q.vaihtoehdot[0].nimi, q.vaihtoehdot[1].nimi] };
   }
   const vali = Math.floor(n / 2), laulu = vali % 2 === 0, nro = Math.floor(vali / 2);
   const loydetyt: Kumpi[] = [], parit = new Set<string>();
   for (let i = 0; i < KUMPI_HAKU && loydetyt.length <= nro; i++) {
-    const s = `${NOSTO_ETULIITE}joulu-${i}`;
-    const q = (await arvoKierros(t, s))?.[0];
+    const s = `${NOSTO_ETULIITE}juhlat-${i}`;
+    const q = (await arvoPeli(t, s))?.[0];
     const teksti = q && kysymys(q);
     if (!q || !teksti || (q.attr === "song_year") !== laulu) continue;
     const nimet: [string, string] = [q.vaihtoehdot[0].nimi, q.vaihtoehdot[1].nimi];

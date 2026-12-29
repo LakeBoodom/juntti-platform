@@ -1,23 +1,24 @@
 // KUMPI? 2.0 — pelimuodon hub /kumpi. Sama runko kuin Tupla tai kuitissa (Heikki 20.11.2026): HubHero (studiokuva +
 // nimi + intro), teemat jaettuina riveinä (kuva 96 × 72, lajimerkkinä ryhmä, yksi tietorivi), ohjeet suljettuina.
-// Kokoelma (Heikki 20.11.): Yleistieto ensin, sitten Suomi, Luonto, Urheilu, Jääkiekko (Legendat, Liiga, Oma seura),
-// Maailma ja Ihmiset. Yleistieto, Urheilu ja Ihmiset ovat yhdistelmäteemoja (lib/kumpi/teemat.ts).
-// Jääkiekolla kolme riviä (Legendat, Liiga, Oma seura); 17 seuraa vain Oma seura -valinnasta. Hubiin otetaan teema
-// vain, jos siitä syntyy ≥ 30 kysymystä (lib/kumpi/sivu.ts). Vaihe 2 (22.11.2026): Päivän Kumpi? ja Putki listan
+// Aiheet = uuden pelin 18 aihetta (lib/kumpi15/aiheet.ts, Heikki 29.12.2026) ja Oma seura Jääkiekon jälkeen; ulkoasu on vanha,
+// kunnes sivun uusi design on valmis. Päivän Kumpi? ja Putki ovat vielä vanhaa kymmenen kysymyksen peliä (22.11.2026), listan
 // kahdeksi ensimmäiseksi riviksi kultareunuksella. Heroon ei nappia (Heikki 22.11.: rivi on informatiivisempi, ei toistoa).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Crumbs from "@/components/tn20/Crumbs";
 import HubHero from "@/components/tn20/korttirivi/HubHero";
-import { RiviLinkki, type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
+import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import OmaSeura from "@/components/tn20/kumpi/OmaSeura";
 import { PaivanRivi, PutkiRivi } from "@/components/tn20/kumpi/Pelitavat";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
-import { RYHMAT, RIVIKUVAT } from "@/lib/kumpi/teemat";
+import { kaudella } from "@/lib/kausi";
+import { RIVIKUVAT } from "@/lib/kumpi/teemat";
+import { AIHEET, aiheHref } from "@/lib/kumpi15/aiheet";
+import { PAREJA } from "@/lib/kumpi15/mitalit";
 import { hubinTeemat } from "@/lib/kumpi/sivu";
 import "@/components/tn20/kumpi/kumpi.css";
 
@@ -29,11 +30,11 @@ const INTRO =
 
 export const metadata: Metadata = {
   title: "Kumpi? – kaksi vaihtoehtoa, vain toinen on oikein",
-  description: "Kumpi on vanhempi, kumpi suurempi, kumpi pelasi enemmän? Valitse aihe ja pelaa kymmenen kysymyksen kierros Suomesta, luonnosta, urheilusta, jääkiekosta ja maailmalta.",
+  description: "Kumpi on vanhempi, kumpi suurempi, kumpi pelasi enemmän? Valitse aihe ja pelaa 15 paria Suomesta, luonnosta, urheilusta, jääkiekosta tai maailmalta.",
   alternates: { canonical: "/kumpi" },
   ...jakoMeta({
     title: "Kumpi? – kaksi vaihtoehtoa, vain toinen on oikein",
-    description: "Valitse aihe ja pelaa kymmenen kysymyksen kierros.",
+    description: "Valitse aihe: 15 paria ja kolme elämää.",
     url: "/kumpi",
     kuva: "/og/kumpi/hubi",
   }),
@@ -63,43 +64,24 @@ export default async function KumpiHub() {
           <ul className="sk-rivi sk-rivi--hub" aria-label="Pelitavat ja aiheet">
             <li className="sk-li"><PaivanRivi eager /></li>
             <li className="sk-li"><PutkiRivi eager /></li>
-            {RYHMAT.flatMap((r) => {
-              const ryhmanTeemat = hub.teemat.filter((t) => t.teema.ryhma === r.avain);
-              const omaSeura = r.avain === "jaakiekko" && hub.seurat.length > 0;
-              // Lajimerkki vain ryhmissä, joissa on useampi rivi (Jääkiekko); muuten se toistaisi nimen.
-              const merkki = ryhmanTeemat.length + (omaSeura ? 1 : 0) > 1 ? r.nimi : undefined;
-              const rivit = ryhmanTeemat
-                .map((t, i) => {
-                  const k: RiviKortti = {
-                    href: `/kumpi/${t.teema.slug}`,
-                    kuva: RIVIKUVAT[t.teema.slug] ?? null,
-                    kuvaton: t.teema.nimi,
-                    merkki,
-                    nimi: t.teema.nimi,
-                    rivi: t.rivi,
-                  };
-                  return (
-                    <li key={t.teema.slug} className="sk-li">
-                      <RiviLinkki k={k} eager={r.avain === "yleistieto" && i < 1} />
-                    </li>
-                  );
-                });
-              if (omaSeura) {
-                rivit.push(
-                  <li key="oma-seura" className="sk-li">
-                    <OmaSeura seurat={hub.seurat} kuva={RIVIKUVAT["oma-seura"]} merkki={merkki} />
-                  </li>,
-                );
-              }
-              return rivit;
+            {AIHEET.filter((a) => a.osat.some((o) => kaudella(o.kausi))).flatMap((a, i) => {
+              const omaSeura = a.slug === "jaakiekko" && hub.seurat.length > 0;
+              const merkki = omaSeura ? a.nimi : undefined;
+              const kuva = !a.kokoelma ? RIVIKUVAT.yleistieto : a.slug === "nostalgia" ? RIVIKUVAT.nostalgia : `/20/rivi/kokoelma-${a.slug}.webp`;
+              return [
+                <li key={a.slug} className="sk-li">
+                  <RiviLinkki k={{ href: aiheHref(a), kuva, kuvaton: a.nimi, merkki, nimi: omaSeura ? "Leijonat, NHL ja Liiga" : a.nimi, rivi: a.kuvaus }} eager={i < 1} />
+                </li>,
+                ...(omaSeura ? [<li key="oma-seura" className="sk-li"><OmaSeura seurat={hub.seurat} kuva={RIVIKUVAT["oma-seura"]} merkki={merkki} /></li>] : []),
+              ];
             })}
           </ul>
           {/* Näin pelaat (Heikki 22.11.2026): jaettu NainPelaat, kolme korttia auki kaikissa pelimuodoissa. */}
           <NainPelaat
             className="hub-nain"
             kohdat={[
-              { merkki: "10", otsikko: "Kymmenen kysymystä", teksti: "Kaksi vaihtoehtoa, vain toinen on oikein. Molempien arvot paljastuvat vastauksen jälkeen, ja kysymykset vaikeutuvat loppua kohti." },
-              { merkki: "1", otsikko: "Päivän Kumpi?", teksti: "Sama kierros kaikille kaikista aiheista. Sen voi pelata kerran päivässä, ja uusi kierros vaihtuu keskiyöllä." },
+              { merkki: String(PAREJA), otsikko: "Viisitoista paria", teksti: "Kaksi vaihtoehtoa, vain toinen on oikein. Parit vaikeutuvat kolmessa erässä, ja väärä vastaus vie yhden kolmesta elämästä." },
+              { merkki: "1", otsikko: "Päivän Kumpi?", teksti: "Samat kymmenen kysymystä kaikille kaikista aiheista. Sen voi pelata kerran päivässä, ja uusi kierros vaihtuu keskiyöllä." },
               { merkki: { kuvake: "kello" }, otsikko: "Putki", teksti: "Kysymyksiä tulee, kunnes vastaat väärin. Aikaa on kymmenen sekuntia, 21. kysymyksestä alkaen seitsemän." },
             ]}
           />

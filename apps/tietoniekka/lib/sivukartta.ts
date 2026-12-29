@@ -16,7 +16,8 @@
 import type { MetadataRoute } from "next";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { KL_SIVU } from "@/lib/kuntaliitos";
-import { TEEMAT as KUMPI_TEEMAT, SEURAT as KUMPI_SEURAT } from "@/lib/kumpi/teemat";
+import { AIHEET as KUMPI_AIHEET } from "@/lib/kumpi15/aiheet";
+import { SEURAT as KUMPI_SEURAT } from "@/lib/kumpi/teemat";
 import { pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
 import { JK_SIVU } from "@/lib/junankuljettaja";
 import { JULKAISTUT, pakkaHref } from "@/lib/jarjesta/pakat";
@@ -162,11 +163,11 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u("/megavisat", "weekly", 0.8, myohaisin(...megat.map((q) => q.updated_at))),
     u(TUPLA_SIVU, "weekly", 0.8),
     ...TEEMAT.map((t) => u(`${TUPLA_SIVU}/${t.slug}`, "daily", 0.6, tanaan)),
-    /* Kumpi? 2.0 (julkaistu 20.11.2026): hubi, teemat, Oma seura -valinta ja 17 seurasivua. */
+    /* Kumpi? (18 aihetta, 29.12.2026): hubi, Päivän Kumpi?, Putki, aiheet, Oma seura -valinta ja 17 seurasivua. */
     u("/kumpi", "weekly", 0.8),
     u("/kumpi/paivan", "daily", 0.7),
     u("/kumpi/putki", "monthly", 0.6),
-    ...KUMPI_TEEMAT.filter((t) => t.julkaistu !== false && kaudella(t.kausi)).map((t) => u(`/kumpi/${t.slug}`, "weekly", 0.6)),
+    ...KUMPI_AIHEET.map((a) => u(`/kumpi/${a.slug}`, "weekly", 0.6)),
     u("/kumpi/seura", "monthly", 0.5),
     ...KUMPI_SEURAT.map((s) => u(`/kumpi/seura/${s.slug}`, "weekly", 0.5)),
     /* Yhdistä: aihesivu ja pelattavat aiheet. */

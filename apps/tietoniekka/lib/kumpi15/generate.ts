@@ -96,9 +96,14 @@ export function onLegenda(e: KEnt): boolean {
   );
 }
 
+/** Nimen pisin sana, joka mahtuu kuvalliseen korttiin 320 px:n ruudulla (Kristiinankaupunki). Pidempi ei pääse pariin. */
+const PISIN_SANA = 18;
+const mahtuu = (nimi: string) => nimi.split(/[\s\-–]+/).every((w) => w.length <= PISIN_SANA);
+
 export function teemanPooli(data: KumpiData, teema: Teema): KEnt[] {
   const p = teema.pooli;
   return data.entities.filter((e) => {
+    if (!mahtuu(e.nimi)) return false;
     switch (p.tapa) {
       case "kind": return p.kinds.includes(e.kind) && (!p.rajaus || p.rajaus(e));
       case "legendat": return e.kind === "player" && onLegenda(e);

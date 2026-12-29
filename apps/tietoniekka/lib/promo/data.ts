@@ -14,10 +14,8 @@ import { kaksiKysymykset, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import type { KkNosto } from "@/lib/kelikamera/data";
 import type { Megavisa } from "@/lib/kokoelmat/runko3/data";
 import type { Promo } from "@/lib/kokoelmat/runko3/promot";
-import { KIERROS_KAAVA } from "@/lib/kumpi/generate";
-import { arvoKierros } from "@/lib/kumpi/sivu";
-import { mikaTahansaTeema, SEURAT } from "@/lib/kumpi/teemat";
-import { aiheOsoitteesta, onUusi, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
+import { SEURAT } from "@/lib/kumpi/teemat";
+import { aiheOsoitteesta, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
 import { peliPari } from "@/lib/kumpi15/laatat";
 import { ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { PAIVAN_AIHE, aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
@@ -42,9 +40,9 @@ const KORTTEJA = 4;
 const nakyvatKortit = (rivi: string[]) => { const lyhyet = [...rivi].sort((a, b) => a.length - b.length).slice(0, KORTTEJA); return rivi.filter((n) => lyhyet.includes(n)); };
 const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
-const viimeinen = (polku: string) => polku.split("?")[0].replace("/kumpi/seura/", "/kumpi/seura-").split("/").pop()!;
+const viimeinen = (polku: string) => polku.split("?")[0].split("/").pop()!;
 
-/** Uuden Kumpi?-pelin kortti: pelin ensimmäinen pari, ja vaihtoehdot aloittavat pelin vastaus annettuna. */
+/** Kumpi?-kortti: pelin ensimmäinen pari, ja vaihtoehdot aloittavat pelin vastaus annettuna. */
 async function kumpi15Promo(aihe: Aihe, href: string, kysymys: string): Promise<Pelipromo | null> {
   const sarja = new URLSearchParams(href.split("?")[1]).get("sarja");
   const q = sarja && (await arvoPeli(aihe, sarja))?.[0];
@@ -76,14 +74,8 @@ export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Pr
   if (!haaste) return null;
   const aihe = viimeinen(href);
   if (tyyppi === "kumpi") {
-    const uusi = aiheOsoitteesta(haaste.href);
-    if (uusi && onUusi(uusi)) return kumpi15Promo(uusi, haaste.href, haaste.kysymys);
-    const teema = mikaTahansaTeema(aihe);
-    const sarja = new URLSearchParams(haaste.href.split("?")[1]).get("sarja");
-    const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;
-    if (!teema || !q) return null;
-    const pareja = KIERROS_KAAVA.length;
-    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q, teema.pooli.tapa === "seura" ? teema.pooli.seura : undefined), nro: `1/${pareja}` } };
+    const kumpiAihe = aiheOsoitteesta(haaste.href);
+    return kumpiAihe && kumpi15Promo(kumpiAihe, haaste.href, haaste.kysymys);
   }
   if (tyyppi === "jarjesta") {
     const pakka = haePakka(aihe);

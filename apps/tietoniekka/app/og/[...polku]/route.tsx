@@ -47,10 +47,8 @@ import { ryhmaPolusta, AANIVISA_KYSYMYKSIA } from "@/lib/aanivisat";
 import { VPK_JAKONIMI, VPK_KOUKKU } from "@/lib/vaalipiiriketju";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { onHenkilokuva, jarjestaJakokuva, kumpiJakokuva, JARJESTA_YLEISKUVA, type Jakokuva } from "@/lib/jakokuvat";
-import { nostoKysymys, PELITAPOJEN_TEEMA } from "@/lib/kumpi/sivu";
-import { seuraTeema, teemaNakyvissa, teemaSlugilla, type Teema } from "@/lib/kumpi/teemat";
-import { aiheTeemalle, uusiAihe } from "@/lib/kumpi15/aiheet";
-import { PAIVAN_AIHE } from "@/lib/kumpi15/sivu";
+import { aiheTeemalle } from "@/lib/kumpi15/aiheet";
+import { PAIVAN_AIHE, nostoKysymys } from "@/lib/kumpi15/sivu";
 import { yhdistaNosto } from "@/lib/yhdista/sivu";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
@@ -639,9 +637,9 @@ async function pelisivunEsikatselu(o: Pelisivu) {
 const kehyskuva = (k: Jakokuva | null) => ({ kuva: k?.src ?? null, sovita: k?.sovita, focalX: k?.focalX });
 
 const KUMPI_ACCENT = "#E8A320";
-/** Kumpi?-pelien omat kortit: hubi ja pelitavat arpovat Yleistiedosta, kukin omalla siemenellään. */
+/** Kumpi?-pelien omat kortit: hubi ja pelitavat arpovat Yleisvisasta, kukin omalla siemenellään. */
 const KUMPI_PELITAVAT: Record<string, { nimi: string; lause: string }> = {
-  hubi: { nimi: "Kaksi vaihtoehtoa", lause: "Kymmenen kysymystä" },
+  hubi: { nimi: "Kaksi vaihtoehtoa", lause: "15 paria, kolme elämää" },
   paivan: { nimi: "Päivän Kumpi?", lause: "Kymmenen kysymystä" },
   putki: { nimi: "Putki", lause: "Yksi virhe katkaisee putken" },
 };
@@ -651,13 +649,12 @@ const KUMPI_PELITAVAT: Record<string, { nimi: string; lause: string }> = {
  *  (nostoKysymys). Yleisten korttien (hubi, Päivän Kumpi?, Putki) kysymys ei ole F1:stä, jotta se avautuu kaikille. */
 async function kumpiEsikatselu(avain: string): Promise<Response | null> {
   const tapa = KUMPI_PELITAVAT[avain];
-  const seura = avain.match(/^seura-(.+)$/)?.[1];
-  const t: Teema | null | undefined = tapa ? teemaSlugilla(PELITAPOJEN_TEEMA) : seura ? seuraTeema(seura) : teemaSlugilla(avain);
-  if (!t || (!tapa && !teemaNakyvissa(t))) return null;
-  const nimi = tapa?.nimi ?? t.nimi;
-  const lause = tapa?.lause ?? (uusiAihe(avain) ? "15 paria, kolme elämää" : "Kymmenen kysymystä");
+  const aihe = tapa ? PAIVAN_AIHE : aiheTeemalle(avain);
+  if (!aihe) return null;
+  const nimi = tapa?.nimi ?? aihe.nimi;
+  const lause = tapa?.lause ?? "15 paria, kolme elämää";
   const k = kumpiJakokuva(avain);
-  const nosto = await nostoKysymys(t, tapa ? `jako-${avain}` : "jako", (q) => !(tapa && q.teema === "f1") && q.lause.trim().length <= KOUKKU_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= 34));
+  const nosto = await nostoKysymys(aihe, tapa ? `jako-${avain}` : "jako", (q) => !(tapa && q.teema === "f1") && q.lause.trim().length <= KOUKKU_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= 34));
   const krediitti = krediittiPolulle(k.src);
   const kuva = (w: number, h: number) => kuvaUri(k.src, w, h, { x: k.focalX }, false, k.sovita);
   if (nosto) {
