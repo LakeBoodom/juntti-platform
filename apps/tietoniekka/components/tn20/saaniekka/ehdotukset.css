@@ -1,0 +1,18 @@
+/* SÄÄNIEKAN EHDOTUKSET (Heikki 29.12.2026): jokainen ehdotus koko sisältöalueen levyinen. Tietokoneella valokuva vasemmalla ja
+   kysymys oikealla, kuten Päivän visassa. Nauhat ovat hubien riviä (.sk-rivi--hub) yhdessä palstassa. */
+.tn20 .se-nauhat { min-width: 0; }
+@media (min-width: 741px) {
+  .tn20 .se .ln-ruudukko { grid-template-columns: minmax(0, 1fr); }
+  .tn20 .se .se-nauhat .sk-rivi--hub { grid-template-columns: minmax(0, 1fr); }
+  .tn20 .se .ln-visa:has(.ln-kortti-kuva), .tn20 .se .ln-kuvapeli:has(.ln-kuvapeli-kuva) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tn20 .se .ln-kortti-kuva, .tn20 .se .ln-kuvapeli-kuva { position: relative; aspect-ratio: auto; height: auto; min-height: 340px; }
+  .tn20 .se :is(.ln-kortti-kuva, .ln-kuvapeli-kuva) img { position: absolute; inset: 0; }
+  .tn20 .se :is(.ln-visa, .ln-kuvapeli) .ln-kortti-sisus { justify-content: center; padding: 24px; }
+  .tn20 .se .ln-kortti .ln-cta { align-self: flex-start; }
+}
+/* Hubissa samat reunat ja otsikot kuin hubin osioilla (hub.css); Eilen Suomessa ja lähteet ehdotusten alla. */
+.tn20 .se.vs2[data-hubi] { border-top: 0; padding-bottom: 36px; background: none; }
+.tn20 .se[data-hubi] .ln-kehys { max-width: 720px; padding: 0 clamp(20px, 4vw, 48px); }
+.tn20 .se.vs2[data-hubi] .ln-osio:first-child { margin-top: 0; }
+.tn20 .se[data-hubi] .ln-h2 { font-family: var(--rk-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 28px; line-height: 1; letter-spacing: 0; text-transform: uppercase; }
+@media (min-width: 1024px) { .tn20 .se[data-hubi] .ln-kehys { max-width: 1280px; } }

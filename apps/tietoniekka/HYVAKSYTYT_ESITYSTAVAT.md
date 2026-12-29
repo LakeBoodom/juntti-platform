@@ -16,7 +16,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 
 | Koko kirjastossa | Komponentti | Missä | Hyväksytty |
 |---|---|---|---|
-| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista, visasivun pelit, Sääniekan tulossivu (leveä, ≥ 741 px) | 27.12.2026 |
+| leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista, visasivun pelit, Sääniekan tulossivu ja hubi | 27.12.2026 |
 | leveä, promokaista | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px | 25.12.2026 |
 | pelipromon kuva-alueet (Kumpi?, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts` | pelipromon sisällä | 27.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
@@ -106,7 +106,7 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Juontajakuva suosituksissa | `/juontajat/molemmat-innostuneet-800.webp`, sama kaikilla sivuilla | kokoelmarunko 3 | 24.12.2026 |
 | Linkit muualle | `runko3/Osat.tsx` → `Muualla` | kokoelmarunko 3 | 24.12.2026 |
 | Näytä kaikki n | `runko3/NaytaKaikki.tsx` | kokoelmarunko 3 | 24.12.2026 |
-| Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
+| Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit, Sääniekan tulossivu (yksi palsta) | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Jaa peli | `jako/JaaPainike.tsx` (`laji="peli"`) → `jako/JakoIkkuna.tsx` | kaikkien pelien tulos | 17.12.2026, laajennettu 27.12.2026 |

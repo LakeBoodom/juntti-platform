@@ -19,6 +19,7 @@ import {
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
+import SaaOhjeet from "./SaaOhjeet";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
 
 /** v = valittu asema tehtävittäin, h = tehtävät joissa vihje, i = näytettävä tehtävä (6 = tulos), u = uusinta.
@@ -56,6 +57,11 @@ const laskeTulokset = (k: Kierros, y: Yritys) => y.v.map((id, i) => {
   const teht = k.tehtavat[i], a = teht.asemat.find((x) => x.id === id)!;
   return { teht, a, sija: sija(teht, a), vihje: y.h.includes(i), p: pisteet(teht, a, y.h.includes(i)) };
 });
+/** Linkki päivän toiseen kierrokseen: "Aamun tulos 29.12." tai "Pelaa aamun kierros 29.12.". */
+const toisenTeksti = (k: Kierros, pelattu: boolean) => {
+  const aamu = k.slotti === "aamu", pvm = lyhytPvm(k.pvm);
+  return pelattu ? `${aamu ? "Aamun" : "Illan"} tulos ${pvm}` : `Pelaa ${aamu ? "aamun" : "illan"} kierros ${pvm}`;
+};
 /** Oikea vastaus tulosriviin; jaettu kärki mainitaan kokonaan. */
 const karjet = (t: Tehtava) => { const j = jarjestys(t), k = j.filter((a) => a.v === j[0].v); return k.length > 1 ? k.map((a) => a.n).join(" ja ") : asemanNimi(k[0]); };
 const summaa = (r: Array<{ p: number }>) => r.reduce((s, x) => s + x.p, 0);
@@ -107,8 +113,8 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
           }
           toiminnot={[
             { teksti: "Vastaukset", auki: vastaukset, onClick: () => setVastaukset((v) => !v) },
-            /* Pelaamaton kierros on korttina jatkossa (SaaJatko). */
-            ...(toinen >= 0 && tilat[tunnus(kierrokset[toinen])]?.p !== undefined ? [{ teksti: `${kierrokset[toinen].slotti === "aamu" ? "Aamun" : "Illan"} tulos ${lyhytPvm(kierrokset[toinen].pvm)}`, onClick: () => { setAuki(toinen); setVastaukset(false); alkuun(); } }] : []),
+            /* Toinen kierros: pelattuna sen tulos, muuten peli (Heikki 29.12.2026: ehdotukset alkavat säävisoista). */
+            ...(toinen >= 0 ? [{ teksti: toisenTeksti(kierrokset[toinen], tilat[tunnus(kierrokset[toinen])]?.p !== undefined), onClick: () => { setAuki(toinen); setVastaukset(false); alkuun(); } }] : []),
             { teksti: "Pelaa uudelleen", onClick: () => { setVastaukset(false); paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
           ]}
           /* Vastaukset napin takana: seuraava kysymys näkyy heti tuloksen alla (Heikki 23.12.2026). */
@@ -239,6 +245,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
           )}
           {uutinen && <section className="sn-kortti sn-uutinen">{(tulos.sija > 1 || jaettu) && <b>{uutinen.otsikko}</b>}<p>{uutinen.teksti}</p></section>}
         </div>
+        <SaaOhjeet />
       </main>
     </div>
   );

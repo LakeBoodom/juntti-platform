@@ -92,6 +92,7 @@
   .tn20 .sn-main { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); grid-template-rows: auto 1fr; gap: 20px 28px; padding: 24px clamp(24px, 4vw, 48px) 56px; }
   .tn20 .sn-kartta { grid-column: 1; grid-row: 1 / span 2; max-width: 680px; }
   .tn20 .sn-yla, .tn20 .sn-palaute { grid-column: 2; }
+  .tn20 .sn-ohjeet { grid-column: 1 / -1; }
   .tn20 .sn-kysymys { font-size: clamp(36px, 4.6vw, 60px); }
   .tn20 .sn .sn-vihjenappi { align-self: flex-start; }
   .tn20 .sn-valitsin { max-width: 440px; }

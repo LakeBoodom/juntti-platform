@@ -47,7 +47,7 @@ export default async function SaaniekkaSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_SIVU, description: KUVAUS })} />
       {kierrokset.length ? (
-        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} ala={<Suspense fallback={null}><SaaAla kierrokset={kierrokset} ms={ms} /></Suspense>} />
+        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} ala={<Suspense fallback={null}><SaaAla /></Suspense>} />
       ) : (
         <div className="sn" data-iho="tumma">
           <main className="sn-main">

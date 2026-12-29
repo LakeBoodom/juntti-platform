@@ -231,10 +231,11 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
   (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
-- **Sääniekan ehdotukset tuloksen alla** (Heikki 29.12.2026, `SaaAla` → `visa2/VisaAla`, `aihe.levea`): ≥ 741 px jokainen ehdotus
-  on koko sisältöalueen levyinen, ei kahta palstaa. Säävisa pelattavana ensin, sitten päivän pelaamaton kierros ja Aikamatka;
-  pelipromot ovat leveä `Pelipromo`, kuvapelissä kuva vasemmalla ja vastaukset oikealla. Eilen Suomessa ei ole ehdotuksena, koska
-  siellä ei ole pelattavaa. Puhelimessa kortit ennallaan. Kelikamera käyttää samaa osuutta ilman `levea`-osaa (kaksi palstaa).
+- **Sääniekan ehdotukset** (Heikki 29.12.2026, `saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa `/saaniekka`: Säävisat
+  (kaksi pelaamatonta isoina, valokuva ja kysymys, loput pieninä nauhoina), Aikamatka, Päivän visa, Kerrostalokyttääjä ja kuvavisa
+  Suomen eläimistä. Jokainen on koko sisältöalueen levyinen, ei kahta palstaa: ≥ 741 px kuva vasemmalla, kysymys oikealla.
+  Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena, koska siellä ei ole pelattavaa; hubissa
+  se on ehdotusten alla. **Näin pelaat vain pelinäkymässä** kartan alla, ei tuloksessa eikä hubissa (poikkeus HUB-RUNKO 6:een).
 - **Lasten visat** (Heikki 18.12.2026, `LastenPeli`): sama `JakoIkkuna` "Jaa visa" -painikkeesta, `iho="vaalea"`
   (kerma, navy, ei punaista). Nimi `lastenJakonimi()` ("tietovisa" → "visa", "lapsille"/"pienille" säilyy).
   Isommat 8–12: kytkin "Lisää oma tulokseni" (`?tulos=n-N`); jaetun tuloksen avaaja näkee aloituksessa "Kaverisi sai n/N".
@@ -449,7 +450,7 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
 - **Paino:** puhelimessa enintään noin 1 Mt. Kaistan ja korttien kuvista pienet kopiot (`scripts/pienet-kuvat.py`), ajettava uusien kuvien jälkeen.
 - **Kuva ja 1. kysymys kuuluvat yhteen (Heikki 22.12.2026).** Ne näkyvät vierekkäin, joten kuvassa ei saa olla eri rakennus, eläin tai henkilö
   kuin se, josta kysytään, eikä kuva saa paljastaa vastausta. Korjaus: kuvan aiheesta kertova kysymys ensimmäiseksi.
-- **Visasivu 2.0:n alaosa** (`visa2/VisaAla.tsx`, `lib/visa2/koostaja.ts`) on käytössä enää Sääniekassa ja Kelikamerassa.
+- **Visasivu 2.0:n alaosa** (`visa2/VisaAla.tsx`, `lib/visa2/koostaja.ts`) on käytössä enää Kelikamerassa.
 - **Lasten visasivu 2.0** (`LAPSET2` tiedostossa `lib/lapset/data.ts`, 7 visaa): isommilla (8–12) 1. kysymys heti pelinäkymässä, ei Aloita-nappia;
   ääni alkaa ▶-napista tai vastauksesta. Pienillä (4–7) Aloitetaan-nappi pysyy, koska puhelin sallii äänen vasta napautuksesta.
   Alla ja tuloksessa `LisaaVisoja.tsx`: **vain lasten visoja**, ei koskaan aikuisten sisältöä. Kortin vastaus vie visaan (`?valinta=`).
