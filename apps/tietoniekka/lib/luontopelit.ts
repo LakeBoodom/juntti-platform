@@ -4,8 +4,8 @@
 import { haePaivanRivi } from "./jarjesta/kierros";
 import { lyhyetKortit } from "./kaksitotta/arvonta";
 import { ktTeema } from "./kaksitotta/teemat";
-import { nostoKysymys } from "./kumpi/sivu";
-import { teemaSlugilla } from "./kumpi/teemat";
+import { aiheHref, pelinOsoite } from "./kumpi/aiheet";
+import { teemanNosto } from "./kumpi/sivu";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 
 /** Pelit, jotka ovat korteissa eivätkä siksi toistu sivun alareunan pelirivissä. */
@@ -38,15 +38,14 @@ export async function kaksiTotta(n: number, teema: "luonto" | "euroviisut" = "lu
 }
 
 export async function kumpi(iso: string, aiheet: Set<string> = KUMPI_AIHEET): Promise<PelimuotoKortti | null> {
-  const t = teemaSlugilla("luonto");
-  const nosto = t ? await nostoKysymys(t, iso, (q) => aiheet.has(q.attr)) : null;
+  const nosto = await teemanNosto("luonto", iso, (q) => aiheet.has(q.attr));
   if (!nosto) return null;
-  const polku = "/kumpi/luonto", { q, siemen } = nosto;
+  const { aihe, q, siemen } = nosto;
   return {
-    tyyppi: "kumpi", href: polku, otsikko: q.lause,
+    tyyppi: "kumpi", href: aiheHref(aihe), otsikko: q.lause,
     haaste: {
-      kysymys: q.lause, href: osoite(polku, { sarja: siemen }),
-      vaihtoehdot: q.vaihtoehdot.map((v, i) => ({ teksti: v.nimi, href: osoite(polku, { sarja: siemen, valinta: String(i + 1) }) })),
+      kysymys: q.lause, href: pelinOsoite(aihe, { sarja: siemen }),
+      vaihtoehdot: q.vaihtoehdot.map((v, i) => ({ teksti: v.nimi, href: pelinOsoite(aihe, { sarja: siemen, valinta: String(i + 1) }) })),
     },
   };
 }

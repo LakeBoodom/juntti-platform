@@ -27,7 +27,7 @@ export const KAUPUNGIT3: Runko3Asetus = {
   pelit: {
     otsikko: "Kaupunkipelit",
     karttapelit: ["kuntaliitos"],
-    kumpi: ["suomi"],
+    kumpi: ["kaupungit"],
     tupla: "suomen-kaupungit",
   },
   ajankohtaista: {},

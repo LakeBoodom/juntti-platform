@@ -1,16 +1,21 @@
-// KUMPI? 2.0 vaihe 2 — Päivän Kumpi?:n tulos ja Putken ennätys selaimen localStorageen (ei kirjautumista, ei PII:tä).
+// KUMPI? · KOLME ELÄMÄÄ — ennätykset ja mitalit aiheittain sekä Päivän Kumpi?:n tulos selaimen localStoragessa (ei
+// kirjautumista, ei PII:tä). Vanhojen kymmenen kysymyksen kierrosten tuloksia ei siirretä (Heikki 29.12.2026).
 // Kaikki best-effort: estetty storage (yksityinen selaus) ei estä pelaamista, tulos vain ei säily.
 
-const PAIVAN_AVAIN = "kumpi_paivan";
-const ENNATYS_AVAIN = "kumpi_putki_ennatys";
+const PAIVAN_AVAIN = "kumpi_paivan_15";
+const ENNATYS_AVAIN = "kumpi_ennatykset";
 
-export type PaivanTulos = { pvm: string; osumat: boolean[] };
+/** Tulos = selvitettyjen parien määrä 0–15. */
+export type PaivanTulos = { pvm: string; n: number };
+
+const PAREJA = 15;
+const kelpaa = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= PAREJA;
 
 /** Tämän päivän (Helsinki, "2026-11-22") tulos, jos Päivän Kumpi? on jo pelattu. */
 export function luePaivanTulos(pvm: string): PaivanTulos | null {
   try {
     const t = JSON.parse(localStorage.getItem(PAIVAN_AVAIN) ?? "null") as PaivanTulos | null;
-    return t && t.pvm === pvm && Array.isArray(t.osumat) ? t : null;
+    return t && t.pvm === pvm && kelpaa(t.n) ? t : null;
   } catch {
     return null;
   }
@@ -20,20 +25,22 @@ export function tallennaPaivanTulos(t: PaivanTulos) {
   try { localStorage.setItem(PAIVAN_AVAIN, JSON.stringify(t)); } catch { /* ohitetaan */ }
 }
 
-export function lueEnnatys(): number {
+/** Ennätykset aiheittain: { jaakiekko: 12 }. */
+export function lueEnnatykset(): Record<string, number> {
   try {
-    const n = Number(localStorage.getItem(ENNATYS_AVAIN));
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    const t = JSON.parse(localStorage.getItem(ENNATYS_AVAIN) ?? "{}") as Record<string, unknown>;
+    return Object.fromEntries(Object.entries(t ?? {}).filter((e): e is [string, number] => kelpaa(e[1])));
   } catch {
-    return 0;
+    return {};
   }
 }
 
-/** Tallentaa putken, jos se on uusi ennätys. Palauttaa edellisen ennätyksen. */
-export function kirjaaPutki(n: number): number {
-  const edellinen = lueEnnatys();
-  if (n > edellinen) {
-    try { localStorage.setItem(ENNATYS_AVAIN, String(n)); } catch { /* ohitetaan */ }
+/** Tallentaa tuloksen, jos se on aiheen paras. Palauttaa edellisen ennätyksen (null = aihetta ei ole pelattu). */
+export function kirjaaEnnatys(aihe: string, n: number): number | null {
+  const kaikki = lueEnnatykset();
+  const edellinen = kaikki[aihe] ?? null;
+  if (edellinen === null || n > edellinen) {
+    try { localStorage.setItem(ENNATYS_AVAIN, JSON.stringify({ ...kaikki, [aihe]: n })); } catch { /* ohitetaan */ }
   }
   return edellinen;
 }

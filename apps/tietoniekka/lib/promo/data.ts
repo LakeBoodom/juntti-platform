@@ -14,9 +14,12 @@ import { kaksiKysymykset, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import type { KkNosto } from "@/lib/kelikamera/data";
 import type { Megavisa } from "@/lib/kokoelmat/runko3/data";
 import type { Promo } from "@/lib/kokoelmat/runko3/promot";
-import { KIERROS_KAAVA } from "@/lib/kumpi/generate";
-import { arvoKierros } from "@/lib/kumpi/sivu";
-import { mikaTahansaTeema, SEURAT } from "@/lib/kumpi/teemat";
+import { AIHEET, aiheOsoitteesta, pelinOsoite, type Aihe } from "@/lib/kumpi/aiheet";
+import { peliPari } from "@/lib/kumpi/laatat";
+import { ERAT, PAREJA } from "@/lib/kumpi/mitalit";
+import { PAIVAN_AIHE, aiheenSeura, arvoPeli, nostoKysymys } from "@/lib/kumpi/sivu";
+import { SEURAT } from "@/lib/kumpi/teemat";
+import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { VUORON_NIMI } from "@/lib/saaniekka/nimet";
@@ -37,20 +40,33 @@ const KORTTEJA = 4;
 const nakyvatKortit = (rivi: string[]) => { const lyhyet = [...rivi].sort((a, b) => a.length - b.length).slice(0, KORTTEJA); return rivi.filter((n) => lyhyet.includes(n)); };
 const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
-const viimeinen = (polku: string) => polku.split("?")[0].replace("/kumpi/seura/", "/kumpi/seura-").split("/").pop()!;
+const viimeinen = (polku: string) => polku.split("?")[0].split("/").pop()!;
+
+async function kumpiKuva(aihe: Aihe, sarja: string, q: KumpiKysymys, kysymys: string): Promise<Pelipromo["kuva"]> {
+  const [[a, b], { laatat }] = await Promise.all([kumpiKohteet(q, aiheenSeura(aihe)), peliPari(q, aiheenSeura(aihe))]);
+  const vastaus = (n: 1 | 2) => pelinOsoite(aihe, { sarja, valinta: String(n) });
+  return {
+    laji: "kumpi", kysymys, kohteet: [{ nimi: a.nimi, lisa: a.lisa }, { nimi: b.nimi, lisa: b.lisa }], laatat, ikoni: q.mittari.ikoni,
+    kuvio: aihe.kuvio, era: ERAT[0], nro: `1/${PAREJA}`, vastaukset: [vastaus(1), vastaus(2)],
+  };
+}
+/** Yleinen Kumpi?-promo ilman aihetta: kortti avaa aiheen valinnan, vaihtoehto aloittaa Yleisvisan. */
+export async function kumpiYleinenPromo(iso: string): Promise<Pelipromo | null> {
+  const n = await nostoKysymys(PAIVAN_AIHE, iso);
+  return n && { avain: "kumpi-yleinen", ...promoTeksti("kumpi-yleinen", AIHEET.length), href: "/kumpi", kuva: await kumpiKuva(PAIVAN_AIHE, n.siemen, n.q, n.q.lause) };
+}
 
 /** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */
 export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Promise<Pelipromo | null> {
   if (!haaste) return null;
-  const aihe = viimeinen(href);
   if (tyyppi === "kumpi") {
-    const teema = mikaTahansaTeema(aihe);
+    const aihe = aiheOsoitteesta(haaste.href);
     const sarja = new URLSearchParams(haaste.href.split("?")[1]).get("sarja");
-    const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;
-    if (!teema || !q) return null;
-    const pareja = KIERROS_KAAVA.length;
-    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q, teema.pooli.tapa === "seura" ? teema.pooli.seura : undefined), nro: `1/${pareja}` } };
+    const q = aihe && sarja ? (await arvoPeli(aihe, sarja))?.[0] : null;
+    if (!aihe || !q || !sarja) return null;
+    return { avain: "kumpi", ...promoTeksti("kumpi", PAREJA), tagi: aihe.nimi, href: haaste.href, kuva: await kumpiKuva(aihe, sarja, q, haaste.kysymys) };
   }
+  const aihe = viimeinen(href);
   if (tyyppi === "jarjesta") {
     const pakka = haePakka(aihe);
     const kortit = haaste.rivi ?? [];
@@ -78,8 +94,9 @@ const PAKAN_TAGI: Record<string, string> = { "uusi-vuosi-alkaa": "Uusivuosi" };
 /** Oma seura avaa seuravalinnan: kuvassa kaksi Liiga-seuran paitaa, jotka vaihtuvat päivittäin. */
 export function omaSeuraPromo(iso: string): Pelipromo {
   const n = paivaIndeksi(iso) % JK_TEAMS.length;
-  const paita = (i: number) => { const t = JK_TEAMS[i % JK_TEAMS.length]; return { nimi: t.name, paita: t.varit }; };
-  return { avain: "oma-seura", ...promoTeksti("oma-seura", SEURAT.length), tagi: "Oma seura", href: "/kumpi/seura", kuva: { laji: "kumpi", kysymys: SEURAKYSYMYS, kohteet: [paita(n), paita(n + 1)] } };
+  const paita = (i: number) => { const t = JK_TEAMS[i % JK_TEAMS.length]; return { nimi: t.name, varit: t.varit }; };
+  const [a, b] = [paita(n), paita(n + 1)];
+  return { avain: "oma-seura", ...promoTeksti("oma-seura", SEURAT.length), tagi: "Oma seura", href: "/kumpi/seura", kuva: { laji: "kumpi", kysymys: SEURAKYSYMYS, kohteet: [{ nimi: a.nimi }, { nimi: b.nimi }], laatat: [{ laji: "paita", varit: a.varit }, { laji: "paita", varit: b.varit }], ikoni: null, kuvio: "kiekko" } };
 }
 
 /** Potti, jossa valinta on tiukin: kahdeksas oikea vastaus. Väärä vastaus jättää turvatason verran. */

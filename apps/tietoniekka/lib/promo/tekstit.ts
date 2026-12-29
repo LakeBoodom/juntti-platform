@@ -1,6 +1,7 @@
 // PELIPROMOJEN TEKSTIT yhdessä paikassa (brief 27.12.2026 kohta 4, Claude Designin mallin Tekstit-välilehti). Näitä voi hioa
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
+import { ELAMIA } from "@/lib/kumpi/mitalit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
 export type PromoTeksti = {
@@ -13,10 +14,16 @@ export type PromoTeksti = {
   kehote: string;
 };
 
+/** Kumpi?-pelin arvolupaus (Claude Design, 29.12.2026) ja sama lyhyenä mainoksessa 300 × 250. */
+const KUMPI_LAUSE = "Kaksi vaihtoehtoa, yksi oikea. Kolme elämää: yltätkö kultaan asti?";
+export const KUMPI_MAINOS = "Kaksi vaihtoehtoa, yksi oikea";
+
 export const PROMOTEKSTIT = {
-  kumpi: { nimi: "Kumpi?", lause: "Kaksi vaihtoehtoa, yksi oikea. Montako paria saat oikein?", tieto: (n) => `${n} paria`, kehote: "Valitse oikea" },
+  kumpi: { nimi: "Kumpi?", lause: KUMPI_LAUSE, tieto: (n) => `${n} paria · ${ELAMIA} elämää`, kehote: "Valitse oikea" },
+  /* Ilman aihetta: avaa aiheen valinnan. */
+  "kumpi-yleinen": { nimi: "Kumpi?", lause: KUMPI_LAUSE, tieto: (n) => `${n} aihetta · ${ELAMIA} elämää`, kehote: "Valitse aihe" },
   /* Seuravalinta avaa seurojen listan, ei yhtä kierrosta. */
-  "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Montako paria saat oikein?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
+  "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Kolme elämää: yltätkö kultaan asti?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
   jarjesta: { nimi: "Järjestä", lause: "Siirrä kortit oikeille paikoille ja katso, montako osui kohdalleen.", tieto: (n) => `${n} korttia`, kehote: "Laita järjestykseen" },
   "kaksi-totta": { nimi: "Kaksi totta, yksi tarua", lause: "Kolme väitettä, joista yksi on keksitty. Huomaatko, mikä?", tieto: (n) => `${n} kierrosta`, kehote: "Etsi taru" },
   tupla: { nimi: "Tupla tai kuitti", lause: "Tuplaatko vielä kerran vai otatko kuitin ja pidät pisteesi?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita tuplaus" },

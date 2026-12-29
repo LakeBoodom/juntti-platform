@@ -1,40 +1,35 @@
-// KUMPI? 2.0 — seuran kierros /kumpi/seura/[seura] (Heikki 20.11.2026: seurat eivät näy hubin ruudukossa; tänne
-// Oma seura -valinnasta, jääkiekkohubista ja seuran visasivulta). Sama pelinäkymä kuin teemasivulla, palkissa seuran nimi.
+// KUMPI? · KOLME ELÄMÄÄ — seuran peli /kumpi/seura/[seura]: Jääkiekon sisällä oleva seuravalinta. Tänne tullaan
+// seuralistasta, jääkiekkokokoelmasta ja seuran visasivulta.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
-import { seuraTeema } from "@/lib/kumpi/teemat";
-import KierrosSivu from "@/components/tn20/kumpi/KierrosSivu";
+import { aiheHref, seuraAihe } from "@/lib/kumpi/aiheet";
+import PelinSivu from "@/components/tn20/kumpi/PelinSivu";
 
 export const dynamic = "force-dynamic";
 
-type Props = {
-  params: Promise<{ seura: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type Props = { params: Promise<{ seura: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const slug = (await params).seura;
-  const t = seuraTeema(slug);
-  if (!t) return {};
-  const polku = `/kumpi/seura/${slug}`;
+  const a = seuraAihe(slug);
+  if (!a) return {};
   return {
-    title: `Kumpi? ${t.nimi}`,
-    description: `Kumpi? ${t.nimi}: kumpi pelasi enemmän, kumpi teki enemmän maaleja? Kymmenen kysymyksen kierros seuran pelaajista.`,
-    alternates: { canonical: polku },
+    title: `Kumpi? ${a.nimi}`,
+    description: `${a.kuvaus}. Kumpi pelasi enemmän, kumpi teki enemmän maaleja? 15 paria ja kolme elämää.`,
+    alternates: { canonical: aiheHref(a) },
     ...jakoMeta({
-      title: `Kumpi? ${t.nimi}`,
-      description: "Kaksi vaihtoehtoa, vain toinen on oikein.",
-      url: jakoOsoite(polku, await searchParams, ["sarja", "v", "oikein"]),
+      title: `Kumpi? ${a.nimi}`,
+      description: "Kaksi vaihtoehtoa, yksi oikea. Kolme elämää: yltätkö kultaan asti?",
+      url: jakoOsoite(aiheHref(a), await searchParams, ["sarja", "oikein"]),
       kuva: `/og/kumpi/seura-${slug}`,
     }),
   };
 }
 
-export default async function KumpiSeuraSivu({ params, searchParams }: Props) {
-  const slug = (await params).seura;
-  const t = seuraTeema(slug);
-  if (!t) notFound();
-  const sp = await searchParams;
-  return <KierrosSivu teema={t} polku={`/kumpi/seura/${slug}`} sarja={sp.sarja} oikein={sp.oikein} versio={sp.v} />;
+export default async function KumpiSeura({ params, searchParams }: Props) {
+  const a = seuraAihe((await params).seura);
+  if (!a) notFound();
+  const haku = await searchParams;
+  return <PelinSivu aihe={a} sarja={haku.sarja} valinta={haku.valinta} />;
 }

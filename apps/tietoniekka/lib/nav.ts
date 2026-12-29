@@ -100,7 +100,7 @@ const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
   /* Visapaketit (Heikki 31.10.2026): pelaamisen tapa (visailta porukalla), ei aihe → Pelimuodot-valikkoon. */
   { href: "/visapaketit", label: "Visapaketit", desc: "Valmis tietovisa juhliin, kerhon tapahtumaan tai pubiporukalle", color: "#F0C020" },
   /* Kumpi? ja Junankuljettaja (Heikki 22.11.2026): ylävalikkoon ja alatunnisteeseen. Kuvaus = etusivun pelikortin rivi. */
-  { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, vain toinen on oikein", color: "#F0A24B" },
+  { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, kolme elämää", color: "#F0A24B" },
   { href: "/peli/junankuljettaja", label: "Junankuljettaja", desc: "Järjestä asemat radan varrelle lähdöstä määränpäähän", color: "#4ADE80" },
 ]);
 

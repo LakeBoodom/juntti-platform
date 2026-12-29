@@ -6,7 +6,7 @@ import { henkiloHref } from "@/lib/henkiloSlug";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
 import { haePakka } from "@/lib/jarjesta/pakat";
-import { mikaTahansaTeema, teemaNakyvissa } from "@/lib/kumpi/teemat";
+import { aiheTeemalle } from "@/lib/kumpi/aiheet";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { MEGA_GRID } from "@/lib/megavisat";
 import { PELIMUODOT } from "@/lib/pelimuodot";
@@ -34,7 +34,7 @@ export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(
 /** Pysyvä nimi tarkistusnäkymään: ei hae päivän tehtävää eikä katso kautta. */
 export function pelinNimi(tunniste: string): string {
   const [laji, slug] = jaa(tunniste);
-  if (laji === "kumpi") return `Kumpi? ${mikaTahansaTeema(slug)?.nimi ?? slug}`;
+  if (laji === "kumpi") return `Kumpi? ${aiheTeemalle(slug)?.nimi ?? slug}`;
   if (laji === "jarjesta") return `Järjestä: ${haePakka(slug)?.otsikko ?? slug}`;
   if (laji === "mega") return `Megavisa: ${MEGA_GRID.find((m) => m.slug === slug)?.aihe ?? slug}`;
   if (laji === "kuvavisa") return `Kuvavisa: ${KATEGORIAT.find((k) => k.type === slug)?.otsikko ?? slug}`;
@@ -53,8 +53,8 @@ async function pelinPromo(tunniste: string, henkilot: Map<string, string>): Prom
   const { iso } = helsinginPaiva();
   switch (tyyppi) {
     case "kumpi": {
-      const t = mikaTahansaTeema(slug);
-      return t && teemaNakyvissa(t) && kaudella(t.kausi) ? paivanKumpi(slug) : null;
+      const a = aiheTeemalle(slug);
+      return a?.osat.some((o) => kaudella(o.kausi)) ? paivanKumpi(slug) : null;
     }
     case "jarjesta": {
       const pakka = haePakka(slug);

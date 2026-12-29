@@ -67,6 +67,15 @@ const nextConfig = {
         destination: "/visa/mestarien-liiga-suomalaiset",
         permanent: true,
       },
+      /* Kumpi? · Kolme elämää (Heikki 29.12.2026): Putki poistui, ja vanhat teemat yhdistyivät 18 aiheeseen. Sama lista
+         kuin lib/kumpi/aiheet.ts → VANHAT_OSOITTEET; hakuparametrit säilyvät. */
+      { source: "/kumpi/putki", destination: "/kumpi", permanent: true },
+      ...Object.entries({
+        yleistieto: "yleisvisa", "suomikiekon-legendat": "jaakiekko", liiga: "jaakiekko", "liiga-seurat": "jaakiekko",
+        ihmiset: "tunnetut-henkilot", "tunnetut-suomalaiset": "tunnetut-henkilot", "tv-sarjat": "tv", "suomen-historia": "historia",
+        politiikka: "vaalit", yritykset: "tiede", "suomalaiset-yritykset": "tiede", kirjat: "kulttuuri",
+        "harry-potter": "kulttuuri?pakka=harry-potter", suomi: "kaupungit", maailma: "matkakohteet", joulu: "juhlat",
+      }).map(([vanha, uusi]) => ({ source: `/kumpi/${vanha}`, destination: `/kumpi/${uusi}`, permanent: true })),
       /* 1.0 pelimuodot */
       { source: "/mega", destination: "/megavisat", permanent: true },
       { source: "/jarjesta", destination: "/", permanent: true },

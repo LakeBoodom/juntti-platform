@@ -28,7 +28,7 @@ export default function HaasteSivu({
   const oma = h.aiheet.find((a) => !a.href.startsWith("/henkilo/") && /leijon|kiekko|nhl|sm-liig|kalpa/i.test(a.otsikko));
   const visa = oma ?? { otsikko: "Suomalaiset NHL-ennätykset", href: "/visa/suomalaiset-nhl-ennatykset" };
   const lisaa = [
-    { laji: "Kumpi?", otsikko: "Suomikiekon legendat", href: "/kumpi/suomikiekon-legendat", tyyli: "kumpi", merkki: "VS" },
+    { laji: "Kumpi?", otsikko: "Jääkiekko", href: "/kumpi/jaakiekko", tyyli: "kumpi", merkki: "VS" },
     { laji: "Tupla tai kuitti", otsikko: "Jääkiekko", href: "/peli/tupla-tai-kuitti/sm-liiga", tyyli: "tupla", merkki: "×2" },
     { laji: "Tietovisa", otsikko: visa.otsikko, href: visa.href, tyyli: "visa", merkki: "?" },
   ];

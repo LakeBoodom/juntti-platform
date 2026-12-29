@@ -13,27 +13,23 @@ import { helsinginPaiva } from "./aika";
 import { kaudella, type Kausi } from "./kausi";
 import { JOULUKAUSI, JOULUPELIT_JULKAISTU } from "./jouluJulkaisu";
 import { VIIKON_REITIT, maanantai, viikonReitti, viikonSiemen } from "./reittipeli/viikonReitit";
-import { NOSTALGIA_JULKAISTU } from "./nostalgiaJulkaisu";
 
-/** Kumpi?-teemat, jotka palvelevat kokoelmia (Heikki 20.12.2026). Teeman slug = /kumpi/<slug>. */
-export const KUMPI_KOKOELMIIN: Array<{ teema: string; nimi: string; kuvaus: string; serves: string[]; kuva: string; href?: string; julkaistu?: boolean }> = [
-  { teema: "suomikiekon-legendat", nimi: "Suomikiekon legendat", kuvaus: "Kummalla enemmän NHL-pisteitä, kumpi voitti MM-kultaa?", serves: ["jaakiekko"], kuva: "/20/rivi/kokoelma-jaakiekko.webp" },
-  { teema: "liiga", nimi: "Liiga", kuvaus: "Kumpi teki enemmän maaleja, kumpi seura voitti ensin?", serves: ["jaakiekko"], kuva: "/20/rivi/kumpi-liiga.webp" },
-  { teema: "oma-seura", nimi: "Oma seura", kuvaus: "Valitse Liiga-seura ja vertaa sen pelaajia.", serves: ["jaakiekko"], kuva: "/20/rivi/kumpi-oma-seura.webp", href: "/kumpi/seura" },
-  { teema: "urheilu", nimi: "Urheilu", kuvaus: "Kummalla enemmän olympiamitaleita, kummalla enemmän F1-voittoja?", serves: ["urheilu"], kuva: "/20/rivi/kumpi-urheilu.webp" },
-  { teema: "suomi", nimi: "Suomi", kuvaus: "Kummassa kaupungissa asuu enemmän, kumpi on vanhempi?", serves: ["kaupungit"], kuva: "/20/rivi/kokoelma-kaupungit.webp" },
-  { teema: "maailma", nimi: "Maailma", kuvaus: "Kumpi vuori on korkeampi, kummassa maassa asuu enemmän?", serves: ["matkakohteet"], kuva: "/20/rivi/kumpi-vuoret.webp" },
-  { teema: "ihmiset", nimi: "Ihmiset", kuvaus: "Kumpi on vanhempi, kumpi oli pidempään pääministerinä?", serves: ["tunnetut-henkilot"], kuva: "/20/rivi/kokoelma-tunnetut-henkilot.webp" },
-  { teema: "historia", nimi: "Historia", kuvaus: "Kumpi tapahtui ensin?", serves: ["historia"], kuva: "/20/rivi/kokoelma-historia.webp" },
-  { teema: "suomen-historia", nimi: "Suomen historia", kuvaus: "Kumpi tapahtui Suomessa ensin?", serves: ["historia"], kuva: "/20/rivi/kumpi-suomen-historia.webp" },
-  { teema: "musiikki", nimi: "Musiikki", kuvaus: "Kumpaa kuunneltiin enemmän, kumpi yhtye on vanhempi?", serves: ["musiikki"], kuva: "/20/rivi/kumpi-musiikki.webp" },
-  { teema: "nostalgia", nimi: "Nostalgia", kuvaus: "Kumpi sarja tai tapahtuma oli ensin?", serves: ["nostalgia"], kuva: "/20/rivi/kumpi-nostalgia.webp", julkaistu: NOSTALGIA_JULKAISTU },
-  { teema: "tiede", nimi: "Tiede", kuvaus: "Kumpi keksittiin aiemmin?", serves: ["tiede"], kuva: "/20/rivi/kumpi-tiede.webp" },
-  { teema: "kirjat", nimi: "Kirjat", kuvaus: "Kumpi klassikko ilmestyi ensin?", serves: ["kulttuuri"], kuva: "/20/rivi/kumpi-kirjat.webp" },
-  { teema: "tv-sarjat", nimi: "TV-sarjat", kuvaus: "Kumpi sarja alkoi aiemmin, kummalla on enemmän kausia?", serves: ["tv"], kuva: "/20/rivi/kokoelma-tv.webp" },
-  { teema: "elokuvat", nimi: "Elokuvat", kuvaus: "Kumpi ilmestyi ensin, kumpi voitti enemmän Oscareita?", serves: ["elokuvat"], kuva: "/20/rivi/kokoelma-elokuvat.webp" },
-  { teema: "jalkapallo", nimi: "Jalkapallo", kuvaus: "Kummalla enemmän maaotteluita, kummalla enemmän mestaruuksia?", serves: ["jalkapallo"], kuva: "/20/rivi/kokoelma-jalkapallo.webp" },
-  { teema: "politiikka", nimi: "Politiikka", kuvaus: "Kumpi oli pidempään pääministerinä, kumpi tuli eduskuntaan ensin?", serves: ["vaalit"], kuva: "/20/rivi/kokoelma-vaalit.webp" },
+/** Kumpi?-aiheet, jotka palvelevat kokoelmia. aihe = /kumpi/<slug> ja samalla kokoelman slug (lib/kumpi/aiheet.ts). */
+export const KUMPI_KOKOELMIIN: Array<{ aihe: string; nimi: string; kuvaus: string; kuva: string }> = [
+  { aihe: "jaakiekko", nimi: "Jääkiekko", kuvaus: "Kummalla on enemmän NHL-pisteitä, kummalla seuralla mestaruuksia?", kuva: "/20/rivi/kokoelma-jaakiekko.webp" },
+  { aihe: "urheilu", nimi: "Urheilu", kuvaus: "Kummalla on enemmän olympiamitaleita, kummalla F1-voittoja?", kuva: "/20/rivi/kumpi-urheilu.webp" },
+  { aihe: "kaupungit", nimi: "Kaupungit", kuvaus: "Kummassa kaupungissa asuu enemmän, kumpi on vanhempi?", kuva: "/20/rivi/kokoelma-kaupungit.webp" },
+  { aihe: "matkakohteet", nimi: "Matkakohteet", kuvaus: "Kumpi vuori on korkeampi, kummassa maassa asuu enemmän?", kuva: "/20/rivi/kumpi-vuoret.webp" },
+  { aihe: "tunnetut-henkilot", nimi: "Tähdet ja legendat", kuvaus: "Kumpi syntyi aiemmin?", kuva: "/20/rivi/kokoelma-tunnetut-henkilot.webp" },
+  { aihe: "historia", nimi: "Historia", kuvaus: "Kumpi tapahtui ensin?", kuva: "/20/rivi/kokoelma-historia.webp" },
+  { aihe: "musiikki", nimi: "Musiikki", kuvaus: "Kumpaa kuunneltiin enemmän, kumpi yhtye on vanhempi?", kuva: "/20/rivi/kumpi-musiikki.webp" },
+  { aihe: "nostalgia", nimi: "Nostalgia", kuvaus: "Kumpi sarja tai tapahtuma oli ensin?", kuva: "/20/rivi/kumpi-nostalgia.webp" },
+  { aihe: "tiede", nimi: "Tiede", kuvaus: "Kumpi keksittiin aiemmin?", kuva: "/20/rivi/kumpi-tiede.webp" },
+  { aihe: "kulttuuri", nimi: "Kulttuuri", kuvaus: "Kumpi klassikko ilmestyi ensin?", kuva: "/20/rivi/kumpi-kirjat.webp" },
+  { aihe: "tv", nimi: "TV", kuvaus: "Kumpi sarja alkoi aiemmin, kummalla on enemmän kausia?", kuva: "/20/rivi/kokoelma-tv.webp" },
+  { aihe: "elokuvat", nimi: "Elokuvat", kuvaus: "Kumpi ilmestyi ensin, kumpi voitti enemmän Oscareita?", kuva: "/20/rivi/kokoelma-elokuvat.webp" },
+  { aihe: "jalkapallo", nimi: "Jalkapallo", kuvaus: "Kummalla on enemmän maaotteluita, kummalla mestaruuksia?", kuva: "/20/rivi/kokoelma-jalkapallo.webp" },
+  { aihe: "vaalit", nimi: "Vaalit", kuvaus: "Kumpi oli pidempään pääministerinä, kumpi tuli eduskuntaan ensin?", kuva: "/20/rivi/kokoelma-vaalit.webp" },
 ];
 
 export type PeliIkoni = "kuva" | "aani" | "ika" | "jarjestys" | "kartta" | "tupla" | "kumpi" | "ketju";
@@ -144,25 +140,22 @@ export const PELIMUODOT: Pelimuoto[] = [
   /* Kumpi? Euroviisut (Heikki 28.11.2026): Euroviisut-kokoelman ensimmäinen pelimuoto. Julkaistaan kokoelman kanssa. */
   { slug: "kumpi-euroviisut", nimi: "Kumpi? Euroviisut", ikoni: "kumpi", kuvaus: "Kumpi sijoittui paremmin, kumpi voitti aiemmin?", href: "/kumpi/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/kumpi/studio-800.webp" }, julkaistu: EUROVIISUT_JULKAISTU },
   /* Kumpi? Harry Potter (Heikki 12.12.2026): Elokuvat-kokoelman pelihyllyyn; kuva sama kuin Harry Potter -visan. */
-  { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/harry-potter", tila: "pelattava", serves: ["elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
+  { slug: "kumpi-harry-potter", nimi: "Kumpi? Harry Potter", ikoni: "kumpi", kuvaus: "Kumpi ilmestyi ensin, kumpi elokuva on pidempi?", href: "/kumpi/kulttuuri?pakka=harry-potter", tila: "pelattava", serves: ["kulttuuri", "elokuvat"], kuva: { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" }, julkaistu: HARRY_POTTER_JULKAISTU },
   /* Joulupelit (Heikki 13.12.2026): Juhlat-kokoelmassa Joulu-osion rivinä (lib/joulupelit.ts), ei pelihyllyssä. */
   { slug: "kaksi-totta-joulu", nimi: "Kaksi totta, yksi tarua: Joulu", ikoni: "kumpi", kuvaus: "Kolme väitettä joulusta, yksi on tarua.", href: "/peli/kaksi-totta/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulun-tarinat-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
-  { slug: "kumpi-joulu", nimi: "Kumpi? Joulu", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/joulu", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
-  /* Kumpi?-teemat kokoelmiin (Heikki 20.12.2026: valmiit teemat käyttöön ennen Kokoelmat 2.0 -uudistuksia). Laatuportti
-     scripts/kumpi-laatu.ts 20.12.2026: kaikki alla olevat ok, 299–500 kysymystä. Kuvat = Kumpi?-hubin rivikuvat (288 × 216,
-     RIVIKUVAT), kortissa 64–80 px. Vaalit ei saa Ihmiset-teemaa (se sekoittaa poliitikot muihin tunnettuihin) vaan
-     oman Politiikan. TV-sarjat, Elokuvat, Jalkapallo ja Politiikka lisätty 24.12.2026. */
+  { slug: "kumpi-juhlat", nimi: "Kumpi? Juhlat", ikoni: "kumpi", kuvaus: "Kumpi joululaulu ilmestyi ensin, kumpi elokuva keräsi enemmän?", href: "/kumpi/juhlat", tila: "pelattava", serves: ["juhlat"], kuva: { src: "/20/juhlat/joulu-maailmalla-800.webp" }, julkaistu: JOULUPELIT_JULKAISTU, kausi: JOULUKAUSI },
+  /* Kumpi?-aiheet kokoelmiin (18 aihetta, Heikki 29.12.2026). Laatuportti: scripts/kumpi-laatu.ts. Kuvat 288 × 216. */
   ...KUMPI_KOKOELMIIN.map((k) => ({
-    slug: `kumpi-${k.teema}`,
+    slug: `kumpi-${k.aihe}`,
     nimi: `Kumpi? ${k.nimi}`,
     ikoni: "kumpi" as const,
     kuvaus: k.kuvaus,
-    href: k.href ?? `/kumpi/${k.teema}`,
+    href: `/kumpi/${k.aihe}`,
     tila: "pelattava" as const,
-    serves: k.serves,
+    serves: [k.aihe],
     kuva: { src: k.kuva },
-    ...(k.julkaistu === false ? { julkaistu: false } : {}),
   })),
+  { slug: "kumpi-oma-seura", nimi: "Kumpi? Oma seura", ikoni: "kumpi", kuvaus: "Valitse Liiga-seura ja vertaa sen pelaajia.", href: "/kumpi/seura", tila: "pelattava", serves: ["jaakiekko"], kuva: { src: "/20/rivi/kumpi-oma-seura.webp" } },
   { slug: "megavisat", nimi: "Megavisat", ikoni: "jarjestys", kuvaus: "Pitkät visat yhdellä istumalla.", href: "/megavisat", tila: "pelattava", serves: [], kuva: { src: "/20/pelit/k/megavisat.webp" } },
 ];
 
@@ -257,7 +250,7 @@ const ALY = "#C6A9FF";
 export const ETUSIVUN_PELIMUODOT: EtusivunPelimuoto[] = [
   { slug: "tupla", ryhma: "tietovisat", laji: "Visapeli", nimi: "Tupla tai kuitti", etusivu_rivi: "Tuplaa pottisi tai ota kuitti", href: "/peli/tupla-tai-kuitti", kuva: "/20/tupla/banneri-desk.webp", kuvaPos: "64% 38%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
   /* Kumpi? 2.0 (Heikki 20.11.2026): Tietovisat-ryhmään toiseksi Tupla tai kuitin jälkeen, kuvana hubin studiokuva. */
-  { slug: "kumpi", ryhma: "tietovisat", laji: "Visapeli", nimi: "Kumpi?", etusivu_rivi: "Kaksi vaihtoehtoa, vain toinen on oikein", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp", kuvaPos: "50% 30%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  { slug: "kumpi", ryhma: "tietovisat", laji: "Visapeli", nimi: "Kumpi?", etusivu_rivi: "Kaksi vaihtoehtoa, kolme elämää", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp", kuvaPos: "50% 30%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
   { slug: "megavisat", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Megavisat", etusivu_rivi: "Laajat teemavisat yhdellä istumalla", href: "/megavisat", kuva: "/20/megavisat/mikko-hero-900.webp", kuvaPos: "50% 22%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
   { slug: "klassinen", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Klassinen visa", etusivu_rivi: "{visat} visaa kaikista aiheista", href: "/kokoelmat", kuva: "/20/hero-mikko-laura.webp", kuvaPos: "70% 24%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
   { slug: "pikapeli", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Pikapeli", etusivu_rivi: "Vastaa ennen kuin aika loppuu", href: "", kuva: null, aksentti: TIETO, tila: "tulossa", julkaisu: null },

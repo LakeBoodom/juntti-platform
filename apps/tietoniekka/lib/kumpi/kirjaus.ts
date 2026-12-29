@@ -4,7 +4,7 @@ import { getSupabase } from "@/lib/supabase";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
 import type { KumpiKysymys } from "./tyypit";
 
-export type Pelitapa = "kierros" | "paivan" | "putki";
+export type Pelitapa = "kierros" | "paivan";
 
 function istunto(): string {
   try {

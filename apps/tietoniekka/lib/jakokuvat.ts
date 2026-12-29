@@ -76,31 +76,27 @@ export function jarjestaJakokuva(slug: string, omaKuva?: string | null): Jakokuv
   return !omaKuva || onHenkilokuva(slug, omaKuva) ? null : { src: omaKuva };
 }
 
-/** Kumpi?-pelien jakokuvat (Heikki 27.12.2026). Hubi, Päivän Kumpi?, Putki ja Yleistieto: Kumpi?-studio. */
+/** Kumpi?-pelien jakokuvat (Heikki 27.12.2026). Avain = aiheen slug (lib/kumpi/aiheet.ts). Hubi, Päivän Kumpi? ja Yleisvisa: Kumpi?-studio. */
 const KUMPI_STUDIO: Jakokuva = { src: "/20/kumpi/studio.webp" };
 const KUMPI: Record<string, Jakokuva> = {
-  suomi: { src: "/20/kaupungit/helsinki.webp" },
+  kaupungit: { src: "/20/kaupungit/helsinki.webp" },
   luonto: { src: "/20/teema-luonto.webp" },
   urheilu: { src: "/20/urheilulajit/historia-olympiastadion.webp" },
-  "suomikiekon-legendat": { src: "/20/jaakiekko/jk-hero-arena.webp" },
-  liiga: { src: "/20/jaakiekko/jk-liiga-finaalidraamat.webp" },
+  jaakiekko: { src: "/20/jaakiekko/jk-hero-arena.webp" },
   jalkapallo: { src: "/20/jalkapallo/cl-suomalaiset.webp" },
-  maailma: { src: "/20/maantieto/maailman-korkeimmat-vuoret-visa.webp" },
-  ihmiset: { src: "/20/teema-tunnetut-henkilot.webp" },
-  politiikka: EDUSKUNTATALO,
+  matkakohteet: { src: "/20/maantieto/maailman-korkeimmat-vuoret-visa.webp" },
+  "tunnetut-henkilot": { src: "/20/teema-tunnetut-henkilot.webp" },
+  vaalit: EDUSKUNTATALO,
   historia: { src: "/20/historia/hero-aikajana.webp" },
-  "suomen-historia": { src: "/20/historia/suomen-kolme-legendaarista-linnaa.webp" },
   musiikki: { src: "/20/teema-musiikki.webp" },
   euroviisut: { src: "/20/euroviisut/hero.webp" },
-  "tv-sarjat": { src: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp" },
+  tv: { src: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp" },
   elokuvat: { src: "/20/tupla/ikoni-popcorn.webp", sovita: true },
   nostalgia: { src: "/20/nostalgia/kadonnut-suomi-arjen-muistot.webp" },
   "harry-potter": { src: "/20/elokuvat/harry-potter-elokuvavisa.webp" },
-  yritykset: { src: "/20/historia/suomi-maailmalle-modernin-suomen-nousu.webp" },
-  "suomalaiset-yritykset": { src: "/20/kulttuuri/suomalainen-design-tunnetko-klassikot.webp" },
   tiede: { src: "/20/tiede/nerokkaita-oivalluksia-ja-onnekkaita-sattumia.webp", focalX: 0.2 },
-  kirjat: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 },
-  joulu: { src: "/20/juhlat/adventti.webp" },
+  kulttuuri: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 },
+  juhlat: { src: "/20/juhlat/adventti.webp" },
 };
 
 /** avain = teeman slug tai "seura-<seuran slug>" (seuran oma tekoälykuva, pelaaja selin). */

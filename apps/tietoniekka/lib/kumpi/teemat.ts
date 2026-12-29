@@ -1,5 +1,5 @@
 // KUMPI? 2.0 — teemat (brief 20.11.2026, A3). Teema on suodatin: pool (kindit + rajaus) ja sallitut attribuutit.
-// Hubin kuusi ryhmää (Heikki 20.11.): jääkiekolla kolme korttia, 17 seuraa vain Oma seura -valinnasta.
+// Kävijälle näkyvät 18 aihetta kootaan näistä tiedostossa lib/kumpi/aiheet.ts (Heikki 29.12.2026).
 // Puhdas moduuli: käytetään palvelimella, selaimessa ja laatuportissa (scripts/kumpi-laatu.ts).
 
 import type { KEnt } from "./tyypit";
@@ -11,7 +11,7 @@ import { kaudella } from "@/lib/kausi";
 import { helsinginPaiva } from "@/lib/aika";
 
 /** Joululaulut (song_year) Musiikki-teemassa (Heikki 15.12.2026: pois 1.1.2027 alkaen). Palautus esim. seuraavaksi
- *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?, Putki), jonka osa Musiikki on. */
+ *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?), jonka osa Musiikki on. */
 export const JOULULAULUT_MUSIIKISSA: Kausi = { alku: "2026-12-01", loppu: "2026-12-31" };
 const MUSIIKKI_ATTRS = ["spotify_streams_fi", "spotify_streams_global", "band_founded", "song_year", "esc_year", "esc_win_year", "esc_final_place"];
 export const musiikinAttrs = (iso: string = helsinginPaiva().iso): string[] =>
@@ -36,96 +36,6 @@ const historiaTapahtuma = (e: KEnt) => e.ryhma === "historia" && !e.tags.some((t
 
 export type Ryhma = "yleistieto" | "jaakiekko" | "urheilu" | "suomi" | "luonto" | "maailma" | "ihmiset" | "historia" | "viihde"
   | "talous" | "tiede" | "kulttuuri";
-
-/** Hubin ryhmäjärjestys (Heikki 20.11.2026): jääkiekko ei alussa, jotta hubi ei näytä jääkiekkopeliltä. */
-export const RYHMAT: Array<{ avain: Ryhma; nimi: string }> = [
-  { avain: "yleistieto", nimi: "Yleistieto" },
-  { avain: "suomi", nimi: "Suomi" },
-  { avain: "luonto", nimi: "Luonto" },
-  { avain: "urheilu", nimi: "Urheilu" },
-  { avain: "jaakiekko", nimi: "Jääkiekko" },
-  { avain: "maailma", nimi: "Maailma" },
-  { avain: "ihmiset", nimi: "Ihmiset" },
-  /* Historia (Heikki 26.11.2026, HISTORIA_TAPAHTUMAT_2026_11_26): tapahtumien vuodet. */
-  { avain: "historia", nimi: "Historia" },
-  /* Viihde (Heikki 24.11.2026): ensimmäisenä teemana Musiikki. */
-  { avain: "viihde", nimi: "Viihde" },
-  /* Talous, Tiede ja Kulttuuri (Cowork 6.12.2026, Heikki 10.12.2026): yritysten perustamis-, keksintöjen ja kirjojen
-     ilmestymisvuodet. */
-  { avain: "talous", nimi: "Talous" },
-  { avain: "tiede", nimi: "Tiede" },
-  { avain: "kulttuuri", nimi: "Kulttuuri" },
-];
-
-/** Hubin rivikuvat (288 × 216, scripts/rivikuvat.py): sivuston omia kopioita, krediitit jo /kuvien-lahteet-sivulla. */
-/** Hubin rivin tietorivi (Heikki 20.11.2026: kirjoitetaan, kun kokoelma on vahvistettu). Mitä teemassa verrataan;
- *  ei lukumääriä. */
-export const KUVAUKSET: Record<string, string> = {
-  yleistieto: "Kaikki aiheet sekaisin luonnosta urheiluun ja politiikkaan",
-  suomi: "Kaupunkien ja maakuntien asukasluvut, iät ja pinta-alat",
-  luonto: "Eläimet, järvet, joet, tunturit, kansallispuistot ja majakat",
-  urheilu: "Olympia- ja MM-mitalit, F1-mestarit ja SM-sarjojen seurat",
-  "suomikiekon-legendat": "Stanley Cupit, MM-kullat ja NHL-urat",
-  liiga: "Ottelut, maalit, pisteet ja seurat",
-  maailma: "Maat, vuoret, järvet ja joet",
-  ihmiset: "Tunnetut suomalaiset ja syntymäpaikat, kansanedustajat, pääministerit ja presidentit",
-  musiikki: "Spotify-kuuntelut, euroviisut sekä kappaleiden ja yhtyeiden vuodet",
-  euroviisut: "Suomen sijoitukset ja edustusvuodet sekä voittajat",
-  nostalgia: "Kotimaiset tv-sarjat, elokuvat, euroviisut ja tapahtumat 1960–2005",
-  historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
-  "suomen-historia": "Sodat, politiikka, kulttuuri ja urheilu Suomen historiasta",
-  yritykset: "Suomalaisten ja maailman yritysten perustamisvuodet",
-  "suomalaiset-yritykset": "Suomalaisten yritysten perustamisvuodet",
-  tiede: "Keksintöjen ja läpimurtojen vuodet",
-  kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
-  "harry-potter": "Kirjojen ja elokuvien vuodet, elokuvien pituudet ja näyttelijät",
-  joulu: "Joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla",
-  "tv-sarjat": "Kotimaisten ja ulkomaisten sarjojen alkamisvuodet, kaudet ja jaksot",
-  elokuvat: "Elokuvien ilmestymisvuodet, Oscarit ja lipputulot",
-  jalkapallo: "Maaottelut, maaottelumaalit ja Suomen mestaruudet",
-  politiikka: "Kansanedustajat, pääministerit ja presidentit",
-};
-
-/* Heikki 22.11.2026: Liiga ja Oma seura Liigan otteluvalokuviin (Manse- ja Satakunnan derby), Barkov Suomikiekon
-   legendoille, Luonto ja Suomi samat kuin etusivun Luonto- ja Kaupungit-korteissa, Urheilu Iivo Niskanen. */
-export const RIVIKUVAT: Record<string, string> = {
-  suomi: "/20/rivi/kokoelma-kaupungit.webp",
-  luonto: "/20/rivi/kokoelma-luonto.webp",
-  "suomikiekon-legendat": "/20/rivi/kokoelma-jaakiekko.webp",
-  liiga: "/20/rivi/kumpi-liiga.webp",
-  "oma-seura": "/20/rivi/kumpi-oma-seura.webp",
-  yleistieto: "/20/rivi/mega-suuri-mega-50.webp",
-  urheilu: "/20/rivi/kumpi-urheilu.webp",
-  ihmiset: "/20/rivi/kokoelma-tunnetut-henkilot.webp",
-  maailma: "/20/rivi/kumpi-vuoret.webp",
-  // Eppu Normaali, Rakuuna Rock 2014 (Heikki 24.11.2026); krediitti rivillä eppu-normaali-tietovisa.
-  musiikki: "/20/rivi/kumpi-musiikki.webp",
-  // Sama kuin Musiikin Euroviisut-kortissa (Liverpoolin 2023 lava); krediitti rivillä euroviisut-kautta-aikojen.
-  euroviisut: "/20/rivi/kokoelma-euroviisut.webp",
-  // Sama kuin kokoelmasivun Historia-kortissa (Mannerheim, SA-kuva); krediitti rivillä aihe-historia.
-  historia: "/20/rivi/kokoelma-historia.webp",
-  // C-kasetti (krediitti rivillä kadonnut-suomi-arjen-muistot, Nostalgia 9.12.2026).
-  nostalgia: "/20/rivi/kumpi-nostalgia.webp",
-  // Svinhufvudin senaatti 1917 (krediitti rivillä suomen-itsenaistyminen-visa).
-  "suomen-historia": "/20/rivi/kumpi-suomen-historia.webp",
-  // Nokia 9000 Communicator (krediitti rivillä suomi-maailmalle-modernin-suomen-nousu).
-  yritykset: "/20/rivi/kumpi-yritykset.webp",
-  // Iittalan lasitehdas 1950-luvulla (krediitti rivillä suomalainen-design-tunnetko-klassikot).
-  "suomalaiset-yritykset": "/20/rivi/kumpi-suomalaiset-yritykset.webp",
-  // Sama kuin Teknologian ensimmäiset hetket -visan kuva (puhelin, lennätin ja lentokone).
-  tiede: "/20/rivi/kumpi-tiede.webp",
-  // Sama kuin Tunnetko suomalaiset kirjailijat -visan kuva (kirjahyllyt; krediitti visan rivillä).
-  kirjat: "/20/rivi/kumpi-kirjat.webp",
-  // Jacobite-juna Glenfinnanin maasillalla (sama kuin Harry Potter -visan kuva; krediitti rivillä harry-potter-elokuvavisa).
-  "harry-potter": "/20/rivi/kumpi-harry-potter.webp",
-  // Sama kuin Joulu maailmalla -visan kuva.
-  joulu: "/20/rivi/kumpi-joulu.webp",
-  // Kokoelmasivujen rivikuvat (Heikki 24.12.2026): sama kuva kuin teeman kotikokoelmalla.
-  "tv-sarjat": "/20/rivi/kokoelma-tv.webp",
-  elokuvat: "/20/rivi/kokoelma-elokuvat.webp",
-  jalkapallo: "/20/rivi/kokoelma-jalkapallo.webp",
-  politiikka: "/20/rivi/kokoelma-vaalit.webp",
-};
 
 /** Jääkiekon jakauma kymmenen kysymyksen jaksossa (A2): 3 tilasto + 3 ura/seura + 2 saavutus + 2 tausta. */
 export type KiekkoLuokka = "tilasto" | "ura" | "saavutus" | "tausta";
@@ -191,7 +101,7 @@ export type Teema = {
   julkaistu?: boolean;
   /** Kausiteema (Joulu): hubissa ja sivukartassa vain kauden aikana, muulloin sivu on noindex (lib/kausi.ts). */
   kausi?: Kausi;
-  /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi? ja Putki): vain tunnetuimmat kohteet. Teeman oma
+  /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi?): vain tunnetuimmat kohteet. Teeman oma
    *  kierros käyttää koko poolia. */
   yleinen?: (e: KEnt) => boolean;
   /** Ryhmä Yleistiedon arvonnassa, jos eri kuin hubin ryhmä. Yleistieto arpoo ensin ryhmän tasaisesti, joten Talous,
@@ -226,9 +136,6 @@ function elokuvasarja(nimi: string): string {
   if (nimi.startsWith("Star Wars")) return "tähtien sota";
   return nimi.split(":")[0].replace(/\s+(\d|[IVX]+)$/, "").trim().toLowerCase();
 }
-
-/** Näkyykö teema: julkaistu tai esikatselu (VERCEL_ENV ≠ production). Kutsutaan vain palvelimella. */
-export const teemaNakyvissa = (t: Teema) => t.julkaistu !== false || process.env.VERCEL_ENV !== "production";
 
 /** Nostalgian kohde: kotimainen ja vuosi 1960–2005 (tv-sarja: alkamisvuosi). Sana yli 18 merkkiä ei mahdu korttiin @320. */
 function nostalgiaKohde(e: KEnt): boolean {
@@ -286,7 +193,7 @@ export const PERUSTEEMAT: Teema[] = [
      Maailmassa. Pooli on kindien yhdiste; kukin kysymys vertaa vain saman attribuutin kohteita. */
   {
     slug: "luonto", nimi: "Luonto", ryhma: "luonto",
-    pooli: { tapa: "kind", kinds: ["lake", "river", "park", "lighthouse", "fell", "species"], rajaus: (e) => (e.kind !== "lake" && e.kind !== "river") || suomenVesi(e) },
+    pooli: { tapa: "kind", kinds: ["lake", "river", "park", "lighthouse", "fell", "species"], rajaus: (e) => ((e.kind !== "lake" && e.kind !== "river") || suomenVesi(e)) && nimiMahtuu(e) },
     // Eläimet (Cowork 20.11.2026): elinikä ja kanta verrataan vain saman mittarin lajien kesken (metric: pisin_todettu /
     // tyypillinen, paria / yksilöä), ks. mittaritSopivat generaattorissa. Huippunopeus (Cowork 6.12.2026, 42 lajia) samoin:
     // metric juosten / uiden / lentaen / syoksyssa (asetettu 10.12.2026 display_valuen perusteella), joten valas ei kohtaa
@@ -395,7 +302,7 @@ export const PERUSTEEMAT: Teema[] = [
     attrs: ["song_year", "film_year", "film_box_usd", "year", "uusivuosi_utc"],
   },
   /* TV-sarjat, Elokuvat ja Jalkapallo (Heikki 24.12.2026): kokoelmien omat teemat. Eivät ole osa Yleistietoa, joten Päivän
-     Kumpi? ja Putki pysyvät ennallaan. Politiikka (yllä) nousi samalla Yleistiedon osasta omaksi teemakseen. */
+     Kumpi? pysyy ennallaan. Politiikka (yllä) nousi samalla Yleistiedon osasta omaksi teemakseen. */
   /* Kotimaisista sarjoista tunnettuus 1–2. Ulkomaisilla sarjoilla ei ole tunnettuutta: ne on valittu kantaan tunnettuina. */
   {
     slug: "tv-sarjat", nimi: "TV-sarjat", ryhma: "viihde",
@@ -419,42 +326,9 @@ export const PERUSTEEMAT: Teema[] = [
   },
 ];
 
-
-const sekoitus = (slug: string, nimi: string, ryhma: Ryhma, osat: string[]): Teema => ({
-  slug, nimi, ryhma, osat, pooli: { tapa: "kind", kinds: [] }, attrs: [],
-});
-
 /** Yleistiedon osat: kaikki perusteemat. Jääkiekkoa enintään 2/10 ja kustakin muusta ryhmästä enintään 3/10. */
 export const YLEISTIETO_OSAT = ["suomi", "luonto", "maailma", "tunnetut-suomalaiset", "politiikka", "olympiavoittajat", "f1", "suomikiekon-legendat", "liiga-pelaajat", "liiga-seurat", "historia",
   "yritykset", "tiede", "kirjat"];
-
-/** Hubin seitsemän riviä (Heikki 20.11.2026) + Oma seura. Järjestys hubissa tulee RYHMAT-listasta. */
-export const TEEMAT: Teema[] = [
-  sekoitus("yleistieto", "Yleistieto", "yleistieto", YLEISTIETO_OSAT),
-  PERUSTEEMAT.find((t) => t.slug === "suomi")!,
-  PERUSTEEMAT.find((t) => t.slug === "luonto")!,
-  sekoitus("urheilu", "Urheilu", "urheilu", ["olympiavoittajat", "f1", "sm-seurat"]),
-  PERUSTEEMAT.find((t) => t.slug === "suomikiekon-legendat")!,
-  /* Liiga = pelaajat + seurat (Heikki 21.11.2026: Coworkin seuradata). Slug pysyy "liiga" (sivu, visakysymykset). */
-  sekoitus("liiga", "Liiga", "jaakiekko", ["liiga-pelaajat", "liiga-seurat"]),
-  PERUSTEEMAT.find((t) => t.slug === "jalkapallo")!,
-  PERUSTEEMAT.find((t) => t.slug === "maailma")!,
-  sekoitus("ihmiset", "Ihmiset", "ihmiset", ["tunnetut-suomalaiset", "politiikka"]),
-  PERUSTEEMAT.find((t) => t.slug === "politiikka")!,
-  PERUSTEEMAT.find((t) => t.slug === "historia")!,
-  PERUSTEEMAT.find((t) => t.slug === "suomen-historia")!,
-  PERUSTEEMAT.find((t) => t.slug === "musiikki")!,
-  PERUSTEEMAT.find((t) => t.slug === "euroviisut")!,
-  PERUSTEEMAT.find((t) => t.slug === "tv-sarjat")!,
-  PERUSTEEMAT.find((t) => t.slug === "elokuvat")!,
-  PERUSTEEMAT.find((t) => t.slug === "nostalgia")!,
-  PERUSTEEMAT.find((t) => t.slug === "harry-potter")!,
-  PERUSTEEMAT.find((t) => t.slug === "yritykset")!,
-  PERUSTEEMAT.find((t) => t.slug === "suomalaiset-yritykset")!,
-  PERUSTEEMAT.find((t) => t.slug === "tiede")!,
-  PERUSTEEMAT.find((t) => t.slug === "kirjat")!,
-  PERUSTEEMAT.find((t) => t.slug === "joulu")!,
-];
 
 /** Ryhmän enimmäismäärä yhdistelmäkierroksessa (Yleistieto). */
 export const RYHMAN_MAKSIMI: Partial<Record<Ryhma, number>> = { jaakiekko: 2 };
@@ -493,17 +367,3 @@ export function seuraTeema(slug: string): Teema | null {
     attrs: [...SEURA_SCOPE_ATTR.map((k) => `${k}@seura`), "liiga_debut", "liiga_seasons", "liiga_clubs", ...TAUSTA],
   };
 }
-
-/** Hubin teema slugilla (sivut /kumpi/[teema]). */
-export const teemaSlugilla = (slug: string): Teema | null => TEEMAT.find((t) => t.slug === slug) ?? null;
-
-/** Mikä tahansa teema (myös yhdistelmän osa ja seura) slugilla: generaattori ja laatuportti. */
-export function mikaTahansaTeema(slug: string): Teema | null {
-  if (slug.startsWith("seura-")) return seuraTeema(slug.slice(6));
-  return TEEMAT.find((t) => t.slug === slug) ?? PERUSTEEMAT.find((t) => t.slug === slug) ?? null;
-}
-
-/** Kaikki pelattavat teemat (hubin teemat + seurat) laatuporttia varten. */
-export const KAIKKI_TEEMAT = (): Teema[] => [...TEEMAT, ...SEURAT.map((s) => seuraTeema(s.slug)!)];
-
-export const onKiekko = (t: Teema) => t.ryhma === "jaakiekko";

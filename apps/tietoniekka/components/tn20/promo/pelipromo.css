@@ -48,21 +48,50 @@
 .tn20 .pp-taysi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tn20 .pp-kysymys { font: 700 15px/1.22 "Barlow", sans-serif; text-align: center; text-wrap: balance; }
 
-/* Kumpi?: palsta = (alue − reunat 28 − vai ja välit 42) / 2 */
+/* Kumpi? · Kolme elämää (Claude Design 29.12.2026): palsta = (alue − reunat 28 − vai ja välit 42) / 2. Kortin linkki ulottuu koko
+   kortin alle, vaihtoehdot sen päällä omina linkkeinään. */
+.tn20 .pp[data-jaettu] { position: relative; }
+.tn20 .pp[data-jaettu] > .pp-teksti { color: inherit; text-decoration: none; }
+.tn20 .pp[data-jaettu] > .pp-teksti::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 17px; }
+.tn20 .pp[data-jaettu] > .pp-teksti:focus-visible { outline: none; }
+.tn20 .pp[data-jaettu] > .pp-teksti:focus-visible::after { outline: 2px solid #f4efe1; outline-offset: -3px; }
 .tn20 .pp-alue[data-laji="kumpi"] { --palsta: calc((100cqi - 70px) / 2); background: #45c8f0; color: #0b1f2a; }
-.tn20 .pp-alue[data-laji="kumpi"] .pp-kysymys { padding: 0 41px; } /* merkki 1/10 oikeassa yläkulmassa */
+@container pp (max-width: 439px) { .tn20 .pp-alue[data-laji="kumpi"] { flex: 0 0 auto; min-height: 214px; } }
+.tn20 .pp-kuvio { display: none; }
 .tn20 .pp-nro { position: absolute; top: 10px; right: 10px; padding: 2px 9px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 13px/1.4 "Barlow Condensed", sans-serif; letter-spacing: .06em; }
-.tn20 .pp-pari { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: start; }
-.tn20 .pp-pari > i { display: grid; place-items: center; width: 30px; height: 30px; margin-top: 22px; border-radius: 50%; background: #131109; color: #f4efe1; font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-.tn20 .pp-kohde { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
-.tn20 .pp-kohde b { max-width: 100%; font: 700 clamp(12px, calc(var(--palsta) / (var(--lw) * .6)), 13px)/1.15 "Barlow", sans-serif; overflow-wrap: normal; text-wrap: balance; }
-.tn20 .pp-kohde-kuva { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: #0b1f2a22; }
-.tn20 .pp-kohde-kuva svg { width: 64px; height: 64px; }
-.tn20 .pp-kohde-kuva img { width: 100%; height: 100%; object-fit: cover; }
-.tn20 .pp-kohde-kuva[data-tunnus] img { width: 76%; height: 76%; object-fit: contain; }
-.tn20 .pp-laatta { display: flex; flex-direction: column; justify-content: center; gap: 4px; box-sizing: border-box; min-width: 0; min-height: 76px; padding: 8px 4px; border-radius: 12px; background: #0b1f2a22; text-align: center; }
-.tn20 .pp-laatta b { font: 700 clamp(12px, calc((var(--palsta) - 8px) / (var(--lw) * .6)), 17px)/1.15 "Barlow", sans-serif; overflow-wrap: normal; text-wrap: balance; }
-.tn20 .pp-laatta small { font: 500 12px/1.2 "Barlow", sans-serif; }
+.tn20 .pp-kysymysosa { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.tn20 .pp-era { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 44px; font: 700 12px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.tn20 .pp-pari { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.tn20 .pp-pari > i { align-self: center; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #131109; color: #f4efe1; font: 700 12px/1 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tn20 .pp-vaihto {
+  --k3-laatta: 44px; --k3-muste: #0b1f2a; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; box-sizing: border-box; min-width: 0; padding: 8px 6px;
+  border-radius: 12px; background: #f4efe1; color: #131109; text-align: center; text-decoration: none; box-shadow: 0 3px 0 rgba(11, 31, 42, .25);
+}
+.tn20 a.pp-vaihto { transition: transform var(--dur-fast) var(--ease-standard); }
+.tn20 a.pp-vaihto:active { transform: translateY(2px); }
+.tn20 a.pp-vaihto:focus-visible { outline: 3px solid #131109; outline-offset: 2px; }
+.tn20 .pp-vaihto b { max-width: 100%; font: 700 clamp(12px, calc((var(--palsta) - 12px) / (var(--lw) * .6)), 13px)/1.15 "Barlow", sans-serif; overflow-wrap: normal; text-wrap: balance; }
+.tn20 .pp-vaihto small { margin-top: -3px; font: 500 12px/1.2 "Barlow", sans-serif; }
+.tn20 .pp-vaihto u { align-self: stretch; flex: none; height: 8px; margin-top: auto; border-radius: 8px; background: rgba(11, 31, 42, .14); }
+.tn20 .pp-vaihto .k3-laatta { flex: none; display: grid; place-items: center; width: var(--k3-laatta); height: var(--k3-laatta); border-radius: 9px; overflow: hidden; background: rgba(11, 31, 42, .13); color: var(--k3-muste); line-height: 0; }
+.tn20 .pp-vaihto .k3-laatta img { width: 100%; height: 100%; object-fit: cover; }
+.tn20 .pp-vaihto .k3-laatta[data-tunnus] img { object-fit: contain; padding: 5%; box-sizing: border-box; }
+.tn20 .pp-vaihto .k3-laatta:is([data-laji="paita"], [data-laji="levy"]) svg { width: 89%; }
+.tn20 .pp-vaihto .k3-laatta[data-laji="henkilo"] svg { width: 100%; height: 100%; }
+
+/* Mainospaikka 300 × 250: kysymys ja pari ilman kuvia, ei erän nimeä eikä numeroa */
+.tn20 .pp-paikka[data-muoto="mainos"] { width: 300px; height: 250px; }
+.tn20 [data-muoto="mainos"] .pp { height: 100%; border-radius: 16px; }
+.tn20 [data-muoto="mainos"] .pp-alue[data-laji="kumpi"] { flex: 1 1 0; min-height: 0; gap: 8px; padding: 10px 12px; }
+.tn20 [data-muoto="mainos"] :is(.pp-nro, .pp-era, .k3-laatta, small) { display: none; }
+.tn20 [data-muoto="mainos"] .pp-kysymys { font-size: 14px; }
+.tn20 [data-muoto="mainos"] .pp-pari > i { width: 26px; height: 26px; }
+.tn20 [data-muoto="mainos"] .pp-vaihto { min-height: 54px; padding: 6px 6px 7px; }
+.tn20 [data-muoto="mainos"] .pp-vaihto b { margin: auto 0; font-size: clamp(12px, calc((var(--palsta) - 12px) / (var(--lw) * .6)), 14px); }
+.tn20 [data-muoto="mainos"] .pp-vaihto u { height: 6px; margin-top: 0; }
+.tn20 [data-muoto="mainos"] .pp-teksti { flex: none; gap: 3px; padding: 9px 14px 12px; }
+.tn20 [data-muoto="mainos"] .pp-lause { margin: 0; font: 700 17px/1.2 "Barlow", sans-serif; }
+.tn20 [data-muoto="mainos"] .pp-kehote { min-height: 44px; margin-top: 5px; border-width: 1px; font-size: 15px; }
 
 /* Järjestä: kortti = (alue − reunat 28 − väli 7) / 2 − 18 */
 .tn20 .pp-alue[data-laji="jarjesta"] { --palsta: calc((100cqi - 71px) / 2); gap: 7px; background: #a78bfa; color: #1b1237; }
@@ -177,13 +206,13 @@
   .tn20 .pp-alue { flex: 0 0 50%; min-height: 248px; }
   .tn20 .pp-teksti { padding: 18px 20px 20px; }
 }
-/* Kapein vaakakortti (440–519 px): kehote yhdelle riville, ja 14-kirjaiminen nimi mahtuu 220 px:n kuva-alueeseen (12 px:n teksti
-   vaatii 86 px, palsta 86 px, laatassa tilaa 82 px). */
+/* Kapein vaakakortti (440–519 px): kehote yhdelle riville, ja kuva-alueen reunat kapenevat, jotta nimet mahtuvat 12 px:n tekstillä. */
 @container pp (min-width: 440px) and (max-width: 519px) {
   .tn20 .pp-alue[data-laji="kumpi"] { padding-inline: 8px; }
   .tn20 .pp-pari { gap: 4px; }
-  .tn20 .pp-pari > i { width: 24px; height: 24px; margin-top: 25px; font-size: 12px; letter-spacing: 0; }
-  .tn20 .pp-laatta { padding-inline: 2px; }
+  .tn20 .pp-pari > i { width: 24px; height: 24px; font-size: 12px; letter-spacing: 0; }
+  .tn20 .pp-alue[data-laji="kumpi"] { --palsta: calc((100cqi - 48px) / 2); }
+  .tn20 .pp-vaihto { padding-inline: 4px; }
   /* Järjestä: "Kuunkuiskaajat:" vaatii 12 px:n tekstillä 87 px, tilaa 89 px */
   .tn20 .pp-alue[data-laji="jarjesta"] { padding-inline: 8px; }
   .tn20 .pp-kortit { gap: 5px; }
@@ -203,16 +232,17 @@
   .tn20 .pp-tieto { font-size: 16px; }
   .tn20 .pp-kehote { align-self: flex-start; min-height: 54px; margin-top: 10px; padding: 0 36px; border: 0; background: #e8a320; color: #131109; font-size: 18px; }
   .tn20 .pp-kysymys { font-size: 22px; }
-  .tn20 .pp-alue[data-laji="kumpi"] { --palsta: calc((100cqi - 120px) / 2); }
-  .tn20 .pp-alue[data-laji="kumpi"] .pp-kysymys { padding: 0 40px; }
+  .tn20 .pp-alue[data-laji="kumpi"] { --palsta: calc((100cqi - 132px) / 2); min-height: 320px; padding-top: 84px; }
+  .tn20 .pp-kuvio { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 70px; overflow: hidden; }
+  .tn20 .pp-kuvio svg { position: absolute; top: 50%; left: 0; width: 100%; height: auto; transform: translateY(-50%); }
   .tn20 .pp-nro { top: 18px; right: 18px; font-size: 15px; }
-  .tn20 .pp-pari > i { width: 44px; height: 44px; margin-top: 44px; font-size: 14px; }
-  .tn20 .pp-kohde b { font-size: clamp(13px, calc(var(--palsta) / (var(--lw) * .6)), 18px); }
-  .tn20 .pp-kohde-kuva { width: min(132px, 100%); height: auto; aspect-ratio: 1; border-radius: 18px; }
-  .tn20 .pp-kohde-kuva svg { width: 88%; height: 88%; }
-  .tn20 .pp-laatta { min-height: 132px; border-radius: 18px; }
-  .tn20 .pp-laatta b { font-size: clamp(13px, calc((var(--palsta) - 8px) / (var(--lw) * .6)), 24px); }
-  .tn20 .pp-laatta small { font-size: 15px; }
+  .tn20 .pp-era { font-size: 14px; }
+  .tn20 .pp-pari { gap: 12px; }
+  .tn20 .pp-pari > i { width: 44px; height: 44px; font-size: 14px; }
+  .tn20 .pp-vaihto { --k3-laatta: clamp(56px, calc(var(--palsta) - 60px), 96px); gap: 9px; padding: 14px 12px; border-radius: 16px; }
+  .tn20 .pp-vaihto b { font-size: clamp(12px, calc((var(--palsta) - 24px) / (var(--lw) * .6)), 19px); }
+  .tn20 .pp-vaihto small { font-size: 14px; }
+  .tn20 .pp-vaihto u { height: 12px; }
   .tn20 .pp-alue[data-laji="jarjesta"] { --palsta: calc((100cqi - 102px) / 2); }
   .tn20 .pp-paikat b { height: 48px; font-size: 20px; }
   .tn20 .pp-kortit { gap: 10px; }

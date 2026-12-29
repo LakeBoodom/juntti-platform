@@ -17,7 +17,7 @@ export const VAALIT3: Runko3Asetus = {
   pelit: {
     otsikko: "Vaalipelit",
     karttapelit: ["vaalipiiriketju"],
-    kumpi: ["politiikka"],
+    kumpi: ["vaalit"],
     /* Kaksi totta ja yksi tarua lisätään tähän, kun sen sisältö on valmis. */
     jarjesta: ["presidentit"],
     linkit: [{ nimi: "Kaikki Järjestä-pelit", href: HUB_HREF }],

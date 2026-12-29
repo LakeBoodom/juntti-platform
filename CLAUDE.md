@@ -299,6 +299,8 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1).
 7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
    korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
+   **Toinen poikkeus: `/kumpi`** (Heikki 29.12.2026) on aiheen valinta: Päivän Kumpi? ja 18 laattaa, ei HubHeroa, HubRivejä eikä Näin pelaat
+   -osiota. `DESIGN_SYSTEM.md` → Kumpi? · Kolme elämää.
 8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
    `koti`), kun sellainen on: Tupla tai kuitti, Megavisat, Karttapelit, Järjestä, Kumpi?, Aikamatka. Poikkeukset
    (kokoelman oma peli, henkilösivulta aloitettu peli, tavallinen tietovisa) ja lista: `DESIGN_SYSTEM.md` → Pelikehys.
