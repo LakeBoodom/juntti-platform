@@ -522,8 +522,9 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
             )}
           </div>
           <div className="pk-tulos kk-tulos16-ala">
-            {/* Jaettu vanha kierros: tie uusimpaan kameraan ennen kuin arkisto aukeaa (31.12.). */}
-            {k.vanha && (
+            {/* Vanha kierros ilman arkistoa: tie uusimpaan kameraan. Arkiston ensimmäinen kortti on "Uusin", joten linkkiä ei
+                toisteta sen rinnalla (Heikki 29.12.2026). */}
+            {k.vanha && !arkisto.length && (
             <nav className="pk-tulos-linkit" aria-label="Muut karttapelit">
               <a href={esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU}>Uusin kelikamera</a>
             </nav>
