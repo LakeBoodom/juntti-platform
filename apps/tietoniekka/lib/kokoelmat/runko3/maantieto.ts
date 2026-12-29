@@ -19,7 +19,7 @@ export const MAANTIETO3: Runko3Asetus = {
   megavisa: "maailman-kolkat-mega",
   promot: ["aikamatka", "kerrostalokyttaaja", "tupla"],
   tuplaPromo: "maantieto",
-  kaistapari: { kumpi: "maailma" },
+  kaistapari: { kumpi: "matkakohteet" },
   osiot: [],
   suositukset: [{ visa: "suomen-suurpedot-visa-tunnetko-huippupedot" }, { visa: "musiikin-sekavisa" }],
   muualla: {

@@ -17,7 +17,7 @@ export const JAAKIEKKO3: Runko3Asetus = {
   },
   pelit: {
     otsikko: "Jääkiekkopelit",
-    kumpi: ["suomikiekon-legendat", "liiga"],
+    kumpi: ["jaakiekko"],
     tupla: "sm-liiga",
     omaSeura: true,
   },

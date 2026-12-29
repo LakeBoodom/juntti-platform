@@ -95,13 +95,9 @@ yhä datakerros ja asetukset: kokoelma on asetus `lib/kokoelmat/<slug>.ts` (tyyp
      tavallinen pelikortti. Peli pysyy myös pelihyllyssä (V6). Ei käytössä: Vaalit ja Luonto siirtyivät uusiin runkoihin.
 - **V5 kortit** · A (kuva 16:10 + teksti) ja C (listarivi). **Ei leveää B-korttia** (Heikki 21.10.2026: leveä ~2:1-kortti rajasi pysty-, neliö- ja 4:3-kuvat kaistaksi, eikä "kuva oikealla" -muunnelma ollut tyylikäs) — osion ensimmäinen tai nostettu visa on vain ensimmäisenä samassa A-koossa. S1: jokainen kuvallinen visa on A-kortti (myös 9. visasta alkaen ja vaikka kuvallisia olisi vain kaksi), C-rivi vain kuvattomalle. S2: täydet rivit — mobiili 6 (2 × 3), tabletti 6 (3 × 2), desktop 8 (4 × 2), sitten "Näytä kaikki N visaa", joka avaa loput kokonaisina kortteina paikallaan. Grafiikka (`kuvaSovitus: "contain"`) kokonaisena vaalealla levyllä.
 - **V6 pelit** · `lib/pelimuodot.ts` (pelimuotorekisteri, `serves`).
-- **Kumpi?-teemat kokoelmissa** (Heikki 20.12.2026) · valmiit Kumpi?-teemat ovat pelihyllyn kortteja rekisteristä
-  `KUMPI_KOKOELMIIN` (`lib/pelimuodot.ts`): Jääkiekko (Suomikiekon legendat, Liiga, Oma seura), Urheilu, Kaupungit (Suomi),
-  Matkakohteet (Maailma), Tähdet ja legendat (Ihmiset), Historia (Historia, Suomen historia), Musiikki, Nostalgia, Tiede,
-  Kulttuuri (Kirjat), TV (TV-sarjat), Elokuvat (Elokuvat), Jalkapallo (Jalkapallo), Vaalit (Politiikka; neljä viimeistä 24.12.2026). Kuva = Kumpi?-hubin rivikuva. Sama rekisteri syöttää visojen loppunäkymien "sama aihe, toinen pelimuoto"
-  -ehdotukset (`serves`), joten jokainen visa voi viedä kokoelman Kumpi?-kierrokseen. Kumpi?-pelistä ei ehdoteta toista
-  Kumpi?-teemaa (`seuraavatPelit`). Kokoelma, jolla on jo Kumpi?-banneri (Nostalgia), ei näytä korttia toiseen kertaan.
-  Uusi teema: laatuportti `scripts/kumpi-laatu.ts`, sitten rivi rekisteriin. Vaalit ei saa Ihmiset-teemaa (sekoittaa poliitikot muihin).
+- **Kumpi?-aiheet kokoelmissa** (Heikki 29.12.2026) · jokaisella 17 kokoelmalla on yksi Kumpi?-aihe, rekisteri `KUMPI_KOKOELMIIN`
+  (`lib/pelimuodot.ts`), aiheet `lib/kumpi/aiheet.ts`. Jääkiekolla lisäksi Oma seura. Sama rekisteri syöttää visojen loppunäkymien
+  ehdotukset (`serves`). Uusi aihe: laatuportti `scripts/kumpi-laatu.ts` (15 paria, viisi per erä), sitten rivi rekisteriin.
 - **Järjestä-hubin ryhmät** (Heikki 24.12.2026) · Paikat ja luonto, Politiikka, Urheilu, TV ja elokuvat, Tiede ja teknologia
   (`RYHMAT`, `app/(tn20)/peli/jarjesta/page.tsx`; pakan `ryhma`). Uusi pakka: laatuportti `scripts/jarjesta-laatu.ts`, sana yli
   13 merkkiä tavutetaan `lib/jarjesta/rivi.ts`:ssä.
@@ -156,13 +152,25 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
   `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO). Poikkeus: Karttapelit 2.4 (alla).
 
+### Kumpi? · Kolme elämää (Heikki 29.12.2026, Claude Design, lukittu)
+
+- **Sääntö** (`lib/kumpi/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
+  Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
+- **Näkymät** `components/tn20/kumpi/`: `PeliPalkki` (nimi, aihe, elämät, mitalipolku), `KumpiPeli` (kortit ja väliruudut), `KumpiLoppu`
+  (tulos → Pelaa uudelleen → toinen aihe → Jaa peli → Pelaa seuraavaksi), `Aihelaatat` (/kumpi), `Kuviot`. Palvelinosa `PelinSivu.tsx`, tyylit `kumpi3.css`.
+- **/kumpi on aiheen valinta**, ei HUB-RUNKO: Päivän Kumpi? ja 18 laattaa. Ei Näin pelaat -osiota eikä ohjetekstejä.
+- **Kortin korkeus** seuraa ikkunan korkeutta (`--k3-muu`), joten pari ja kysymys mahtuvat ruudulle 320 × 568 -koosta alkaen ilman vieritystä.
+- **Kuva** (`lib/kumpi/laatat.ts`): henkilö, lippu, pelipaita, levy tai aiheen kuvake. Ei julisteita, ei seuralogoja.
+- **Aihekuviot** `lib/aihekuviot.ts`: yhteinen kuviosarja aiheen taustaan (Kumpi? ja promot).
+- **Ennätys ja mitalit** selaimen muistissa (`lib/kumpi/tallennus.ts`). Päivän Kumpi? on kaikille sama ja sen ehtii kerran päivässä.
+- Putki on poistettu, ja vanhat teemaosoitteet ohjautuvat aiheisiin (`next.config.mjs`).
+
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
 1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,
    Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?, Kelikamera) → `/peli/karttapelit`,
    Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Aikamatka → Aikamatkan hubi.
-2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
-   Euroviisut, Joulu, TV-sarjat, Elokuvat, Jalkapallo, Politiikka), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
+2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kaksi totta -teemat, Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
 3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
 4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
 5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
@@ -180,7 +188,7 @@ jatkotoiminto on lime-nappi, joka vie saman pelin seuraavaan kierrokseen ("Uusi 
 jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Jakoalue` on poistettu koodista.
 
 - **Pelin omat linkit tulevat aina ennen muita pelimuotoja** (Heikki 16.12.2026), myös Megavisassa ja reittipeleissä.
-  `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiKierros`,
+  `PeliTulos` tekee tämän aina; omassa tulosnäkymässä (`ReittipeliClient`, `VihjepeliClient`, `VpkClient`, `KumpiLoppu`,
   `RiviJatko`) sama järjestys, myös desktopin ruudukkoriveissä (`kuntaliitos.css`, `junankuljettaja.css`).
 - **Järjestys ei ole hierarkia.** Omat linkit ovat toissijaisia: alleviivatut tekstilinkit (`.pk-tulos-linkit`, ≥ 44 px),
   ei lime-nappeja. Ensisijainen jatkotoiminto pysyy näkyvimpänä: peleissä saman pelin seuraava kierros (lime, `PeliTulos`
@@ -223,8 +231,8 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   avaavat avauskierroksen 17.12.2026 (`KK_15_KIERROS`), koska 1.5 ehti jakaa vain sen.
 - **Jakokuvan aihekuva** (Heikki 27.12.2026, `lib/jakokuvat.ts`): kehys ei jää tyhjäksi eikä siinä ole oikeita henkilöitä.
   Järjestä-aihe käyttää omaa kuvaansa; jos se on henkilökuva, tilalle valitaan aiheeseen sopiva kuva (`jarjestaJakokuva`).
-  Uusi aihe: tarkista `/og/jarjesta/<slug>`. Kumpi?-peleillä on koukkukortti `/og/kumpi/<teema | seura-<seura> | paivan |
-  putki | hubi>`: teeman kysymys ja kaksi vaihtoehtoa kiinteällä siemenellä, kuva `kumpiJakokuva` (uusi teema = uusi rivi).
+  Uusi aihe: tarkista `/og/jarjesta/<slug>`. Kumpi?-peleillä on koukkukortti `/og/kumpi/<aihe | seura-<seura> | paivan |
+  hubi>`: aiheen kysymys ja kaksi vaihtoehtoa kiinteällä siemenellä, kuva `kumpiJakokuva` (uusi aihe = uusi rivi).
 - **Järjestän jakolinkki** (Heikki 27.12.2026): `?r=` ja viisi merkkiä per kortti (`lib/jarjesta/lyhytRivi.ts`), noin sata
   merkkiä. Vanhat `?kohteet=`, `?henkilot=` ja `?h=` avautuvat edelleen, ja sivuston omat linkit käyttävät niitä.
 - **PeliTulos-pelit** (Sääniekka 22.12.2026): `PeliTulos` ottaa `jakoNappi`n (hillitty `.kp-jaa` "Jaa peli" omien linkkien
@@ -551,8 +559,9 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
     säännöllä (7 = 4 + 3). Pelirivin kortti on enintään 400 px, ja rivin kortit ovat keskenään samankokoiset. Puhelimessa allekkain.
   - **Tekstit** `lib/promo/tekstit.ts`, **data** `lib/promo/data.ts` (`haastePromo`, `tuplaPromo` …). Luvut datasta tai pelin vakioista.
     Yksittäisellä pelillä ei ole tekstinappia: vain "Kaikki …-pelit" -hubilinkit ovat rivin alla.
-  - **Kumpi?-pari** (`lib/promo/kumpikuvat.ts`): molemmista kuva, molemmista pelipaita tai molemmista tekstilaatta, ei koskaan sekaisin. Kuva on
-    henkilön, kohteen tai lajin oma kopio. Elokuvien ja sarjojen julisteita ei käytetä.
+  - **Kumpi?-pari** (Heikki 29.12.2026): sininen kuva-alue, erän nimi, kysymys ja kaksi vaihtoehtokorttia, joissa samat laatat kuin pelissä
+    (`lib/kumpi/laatat.ts`). Vaihtoehto on oma linkkinsä ja aloittaa pelin vastaus annettuna; muu kortti avaa pelin (`data-jaettu`). Leveässä
+    lisäksi aiheen kuvio. Mainoskoko 300 × 250 ilman kuvia (`muoto="mainos"`). Elokuvien ja sarjojen julisteita ei käytetä.
   - **Järjestys puhelimessa** (Heikki 27.12.2026): ensimmäinen visaosio ennen pelejä. Tietokoneella pelit ovat entisellä paikallaan.
     Pelit ovat siksi sivulla kahtena kopiona, joista toinen on piilossa (`kopio`, `data-ankkuri`).
   - **Pikkukuvat**: `scripts/promo-kuvat.py` → `public/20/promo/`.

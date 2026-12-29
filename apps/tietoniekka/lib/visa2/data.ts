@@ -10,8 +10,8 @@ import { haeVisa, visaKortti } from "@/lib/luonto2/data";
 import { rajausKuvalle } from "@/lib/luonto2/rajaukset";
 import type { VisaKortti } from "@/lib/luonto2/tyypit";
 import type { Nosto } from "./pilotti";
-import { nostoKysymys } from "@/lib/kumpi/sivu";
-import { mikaTahansaTeema } from "@/lib/kumpi/teemat";
+import { aiheHref, pelinOsoite } from "@/lib/kumpi/aiheet";
+import { teemanNosto } from "@/lib/kumpi/sivu";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 
@@ -95,15 +95,14 @@ const osoite = (polku: string, p: Record<string, string>) => `${polku}?${new URL
 
 /** `vari` vaihtaa kysymyksen sivulta toiselle: seuraavan visan sivulla ei ole samaa kysymystä uudestaan. */
 export async function kumpiHaaste(teema: string, iso: string, vari = 0, aiheet?: string[]): Promise<PelimuotoKortti | null> {
-  const t = mikaTahansaTeema(teema);
-  const nosto = t ? await nostoKysymys(t, vari ? `${iso}-s${vari}` : iso, aiheet && ((q) => aiheet.includes(q.attr))) : null;
+  const nosto = await teemanNosto(teema, vari ? `${iso}-s${vari}` : iso, aiheet && ((q) => aiheet.includes(q.attr)));
   if (!nosto) return null;
-  const polku = `/kumpi/${teema}`, { q, siemen } = nosto;
+  const { aihe, q, siemen } = nosto;
   return {
-    tyyppi: "kumpi", href: polku, otsikko: q.lause,
+    tyyppi: "kumpi", href: aiheHref(aihe), otsikko: q.lause,
     haaste: {
-      kysymys: q.lause, href: osoite(polku, { sarja: siemen }),
-      vaihtoehdot: q.vaihtoehdot.map((v, i) => ({ teksti: v.nimi, href: osoite(polku, { sarja: siemen, valinta: String(i + 1) }) })),
+      kysymys: q.lause, href: pelinOsoite(aihe, { sarja: siemen }),
+      vaihtoehdot: q.vaihtoehdot.map((v, i) => ({ teksti: v.nimi, href: pelinOsoite(aihe, { sarja: siemen, valinta: String(i + 1) }) })),
     },
   };
 }

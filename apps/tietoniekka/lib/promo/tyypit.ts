@@ -1,10 +1,12 @@
 // PELIPROMOT (brief 27.12.2026) — yhden promon data. Palvelin täyttää tekstit ja kuva-alueen (lib/promo/data.ts), komponentti
 // (components/tn20/promo/Pelipromo.tsx) vain näyttää ne. Data on pelkkää JSONia: sama promo kulkee myös selaimeen (visasivu).
+import type { AihekuvioAvain } from "@/lib/aihekuviot";
+import type { Laatta } from "@/lib/kumpi/tyypit";
 import type { BanneriPaikka } from "@/lib/saaniekka/saa";
 
 export type KuvaTiedot = { src: string; srcSet?: string; /** object-position */ pos?: string; /** Lähikuvan suurennos. */ zoom?: number };
 
-/** Kumpi?-vaihtoehto. Parin molemmat ovat kuvia (kuva tai paita) tai molemmat tekstilaattoja (lib/promo/kumpikuvat.ts). */
+/** Kumpi?-vaihtoehto. Parin molemmat ovat kuvia (kuva tai paita) tai molemmat tekstilaattoja (lib/kumpi/laatat.ts). */
 export type KumpiKohde = {
   nimi: string;
   /** "Esittäjä: Kappale" -nimen esittäjä omana rivinään. */
@@ -14,9 +16,20 @@ export type KumpiKohde = {
   paita?: [string, string];
 };
 
+export type KumpiPromoKohde = Pick<KumpiKohde, "nimi" | "lisa">;
+
 /** Kuva-alueen sisältö: pelin ydinhetki pelin omasta datasta. */
 export type PromoKuva =
-  | { laji: "kumpi"; kysymys: string; kohteet: [KumpiKohde, KumpiKohde]; /** "1/10", puuttuu seuravalinnasta. */ nro?: string }
+  | {
+      laji: "kumpi"; kysymys: string; kohteet: [KumpiPromoKohde, KumpiPromoKohde];
+      /** Kuva-alueet kuten pelin korteissa; null = ei kuvaa kummallakaan. `ikoni` = sarjan kuvake varalle. */
+      laatat: [Laatta, Laatta] | null; ikoni: string | null;
+      kuvio: AihekuvioAvain;
+      /** Erän nimi ja "1/15": puuttuvat seuravalinnasta. */
+      era?: string; nro?: string;
+      /** Vaihtoehdon napautus aloittaa pelin vastaus annettuna. */
+      vastaukset?: [string, string];
+    }
   | { laji: "jarjesta"; otsikko: string; kortit: string[]; paikkoja: number }
   | { laji: "kaksi-totta"; vaitteet: string[] }
   | { laji: "tupla"; potti: number; turva: number }

@@ -32,7 +32,7 @@
 }
 .tn20 .sk-kortti:active { transform: scale(.98); }
 /* Korostettu rivi (RiviKortti.korostus): kultareunus 2 px (1 px reuna + sisävarjo, ei asettelun siirtymää) ja kultainen
-   sävy tekstipuolelle. Pelimuodon omat rivit erottuvat aiherivien joukosta (Kumpi?: Päivän peli ja Putki, 22.11.2026). */
+   sävy tekstipuolelle. Pelimuodon omat rivit erottuvat aiherivien joukosta (22.11.2026). */
 .tn20 .sk-kortti[data-korostus] {
   border-color: var(--sk-gold); box-shadow: inset 0 0 0 1px var(--sk-gold);
   background: linear-gradient(90deg, rgba(232, 163, 32, .16), rgba(232, 163, 32, .04) 70%), var(--sk-card);

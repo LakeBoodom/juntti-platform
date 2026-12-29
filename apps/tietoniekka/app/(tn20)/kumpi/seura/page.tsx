@@ -1,41 +1,27 @@
-// KUMPI? 2.0 — seuralista /kumpi/seura: Oma seura -valinnan sivu ilman JavaScriptiä ja hakukoneille.
-// Hubissa sama valinta aukeaa alapaneelina (OmaSeura.tsx).
+// KUMPI? · KOLME ELÄMÄÄ — seuravalinta /kumpi/seura (Jääkiekon sisällä).
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import Crumbs from "@/components/tn20/Crumbs";
-import "@/components/tn20/korttirivi/hub.css";
-import { hubinTeemat } from "@/lib/kumpi/sivu";
-import "@/components/tn20/kumpi/kumpi.css";
-
-export const revalidate = 3600;
+import PeliPalkki from "@/components/tn20/kumpi/PeliPalkki";
+import { SEURAT } from "@/lib/kumpi/teemat";
+import "@/components/tn20/kumpi/kumpi3.css";
 
 export const metadata: Metadata = {
   title: "Kumpi? Oma seura",
-  description: "Valitse Liiga-seura ja pelaa Kumpi?-kierros sen pelaajista.",
+  description: "Valitse Liiga-seura ja pelaa Kumpi? sen pelaajista: 15 paria ja kolme elämää.",
   alternates: { canonical: "/kumpi/seura" },
 };
 
-export default async function KumpiSeurat() {
-  const hub = await hubinTeemat();
-  if (!hub) notFound();
+export default function KumpiSeurat() {
   return (
-    <PeliKehys iho="tumma">
-      <Crumbs items={[{ label: "Kumpi?", href: "/kumpi" }, { label: "Oma seura" }]} />
-      <main id="main">
-        <div className="hub">
-          <header className="hub-hero hub-hero--ilman">
-            <div className="hub-hero-teksti">
-              <h1 className="hub-h1">Oma seura</h1>
-            </div>
-          </header>
-          <ul className="kp-seurat kp-seurat--sivu">
-            {hub.seurat.map((s) => (
-              <li key={s.slug}><a href={`/kumpi/seura/${s.slug}`}>{s.nimi}</a></li>
-            ))}
+    <PeliKehys iho="tumma" className="k3">
+      <div className="k3-runko k3-runko--loppu">
+        <PeliPalkki aihe={{ slug: "seura", nimi: "Oma seura", kuvio: "kiekko" }} paivan={false} />
+        <main id="main" className="k3-seurat">
+          <ul>
+            {[...SEURAT].sort((a, b) => a.nimi.localeCompare(b.nimi, "fi")).map((s) => <li key={s.slug}><a href={`/kumpi/seura/${s.slug}`}>{s.nimi}</a></li>)}
           </ul>
-        </div>
-      </main>
+        </main>
+      </div>
     </PeliKehys>
   );
 }

@@ -1,26 +1,33 @@
 // KUMPI? 2.0 — laatuportti (brief A5). Puhdas: data → raportti. Ajetaan skriptillä scripts/kumpi-laatu.ts ja
 // esikatselun rajapinnassa /api/kumpi/laatu (palvelimella service role -datalla; tuotannossa 404).
 
-import { FLAG_VUODET, KIERROS_KAAVA, VISA_MAX, teeJakso, teemanPooli, uusiKierrosTila } from "./generate";
-import { KAIKKI_TEEMAT, KP_ATTR, MV_ATTR, RYHMAN_MAKSIMI, mikaTahansaTeema, type Teema } from "./teemat";
+import { AIHEET, HARRY_POTTER, seuraAihe, type Aihe } from "./aiheet";
+import { ERAN_PAREJA, ERAN_TASOT, FLAG_VUODET, PELIN_PAREJA, teePeli, teemanPooli } from "./generate";
+import { KP_ATTR, MV_ATTR, SEURAT, type Teema } from "./teemat";
 import type { KEnt, KumpiData, KumpiKysymys } from "./tyypit";
 
 /** Kysymyksen enimmäispituus (merkkiä) ja nimen pisimmän sanan enimmäispituus korttisäännön rajoissa:
  *  kysymys mahtuu 26 px:iin neljälle riville @320. Nimen pisin sana (Kristiinankaupunki 18) mahtuu kuvattomaan korttiin
- *  @320 noin 18 px:llä; sovitus pienentää tarvittaessa alle 20 px:n (KumpiKierros), joten nimi ei koskaan leikkaudu. */
+ *  @320 noin 18 px:llä; sovitus pienentää tarvittaessa alle 20 px:n (KumpiPeli), joten nimi ei koskaan leikkaudu. */
 export const MAX_KYSYMYS = 66;
 export const MAX_SANA = 18;
 /** Visakysymyksissä ei ole kuvia (kortti täysleveä), joten pisin sana saa olla pidempi: "Kristillisdemokraatit" (21)
- *  mahtuu @320 noin 17 px:llä. Sovitus pienentää tarvittaessa (KumpiKierros), ei leikkausta. */
+ *  mahtuu @320 noin 17 px:llä. Sovitus pienentää tarvittaessa (KumpiPeli), ei leikkausta. */
 export const MAX_SANA_VISA = 22;
 
-export type TeemaRaportti = {
+export type AiheRaportti = {
   slug: string;
   nimi: string;
   pooli: number;
-  attribuutit: string[];
-  kysymyksia: number;
-  vaikeudet: Record<string, number>;
+  pelit: number;
+  /** Pelit, joissa on 15 paria ja viisi jokaisella tasolla. */
+  taydet: number;
+  /** Eri pareja yhteensä tasoittain: montako peliä riittää ilman toistoa. */
+  eriPareja: Record<string, number>;
+  /** Keskimäärin pelissä: eri kysymystyyppejä, saman kohteen toistoja, pareja ilman lukua. */
+  tyyppeja: number;
+  toistoja: number;
+  luvuttomia: number;
   virheet: string[];
 };
 
@@ -102,64 +109,45 @@ export function tarkistaKysymys(q: KumpiKysymys, data: KumpiData, teema: Teema, 
   return v;
 }
 
-/** Generoi teemasta enintään `n` kysymystä (kymmenen jaksoina, ei toistuvia pareja) ja tarkistaa ne. */
-/** Generoi teemasta enintään `n` kysymystä (kymmenen jaksoina, ei toistuvia pareja) ja tarkistaa ne.
- *  Yhdistelmäteemassa (osat) kukin kysymys tarkistetaan oman perusteemansa säännöillä, ja jääkiekon kiintiö
- *  (≤ 2/10 Yleistiedossa) tarkistetaan jaksoittain. */
-export function tarkistaTeema(data: KumpiData, teema: Teema, n = 500, siemen = "laatu"): { raportti: TeemaRaportti; kysymykset: KumpiKysymys[] } {
+/** Pelaa aiheesta `n` peliä eri siemenillä ja tarkistaa jokaisen parin. */
+export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laatu"): { raportti: AiheRaportti; kysymykset: KumpiKysymys[] } {
   const ent = new Map(data.entities.map((e) => [e.id, e]));
+  const teemat = new Map(aihe.osat.map((t) => [t.slug, t]));
   const kysymykset: KumpiKysymys[] = [];
   const virheet: string[] = [];
-  let tyhjat = 0;
-  const tila = uusiKierrosTila(data, teema, `${siemen}-${teema.slug}`);
-  const attribuutit = tila.sek
-    ? tila.sek.osat.flatMap((o) => o.specit.map((s) => `${o.ctx.teema.slug}:${s.avain}`))
-    : tila.perus?.specit.map((s) => s.avain) ?? [];
-  const pooli = tila.sek ? tila.sek.osat.reduce((x, o) => x + o.ctx.pohja.length, 0) : teemanPooli(data, teema).length;
-  while (kysymykset.length < n && tyhjat < 10) {
-    const tassa = teeJakso(tila);
-    if (tassa.length < KIERROS_KAAVA.length) tyhjat++;
-    const visoja = tassa.filter((q) => q.attr === "visa").length;
-    if (visoja > VISA_MAX) virheet.push(`visakysymyksiä ${visoja}/10 jaksossa`);
-    if (tila.sek) {
-      const ryhmia = new Set(tassa.filter((q) => q.attr !== "visa").map((q) => mikaTahansaTeema(q.teema)?.ryhma));
-      const kiekko = tassa.filter((q) => q.attr !== "visa" && mikaTahansaTeema(q.teema)?.ryhma === "jaakiekko").length;
-      if (ryhmia.size > 1 && kiekko > (RYHMAN_MAKSIMI.jaakiekko ?? 99)) virheet.push(`jääkiekkoa ${kiekko}/10 jaksossa`);
-    }
-    kysymykset.push(...tassa);
+  const eri: Record<string, Set<string>> = Object.fromEntries(ERAN_TASOT.map((t) => [t, new Set<string>()]));
+  let taydet = 0, tyyppeja = 0, toistoja = 0, luvuttomia = 0;
+  for (let i = 0; i < n; i++) {
+    const peli = teePeli(data, aihe, `${siemen}-${aihe.slug}-${i}`);
+    if (peli.length === PELIN_PAREJA && peli.every((q, j) => q.vaikeus === ERAN_TASOT[Math.floor(j / ERAN_PAREJA)])) taydet++;
+    if (new Set(peli.map((q) => q.pari)).size !== peli.length) virheet.push(`sama pari kahdesti pelissä ${i}`);
+    peli.forEach((q) => eri[q.vaikeus].add(q.pari));
+    tyyppeja += new Set(peli.map((q) => q.attr)).size;
+    const idt = peli.flatMap((q) => q.vaihtoehdot.map((v) => v.id));
+    toistoja += idt.length - new Set(idt).size;
+    luvuttomia += peli.filter((q) => q.arvoTyyppi !== "luku").length;
+    kysymykset.push(...peli);
   }
-  for (const q of kysymykset) virheet.push(...tarkistaKysymys(q, data, mikaTahansaTeema(q.teema) ?? teema, ent));
-  const vaikeudet: Record<string, number> = {};
-  for (const q of kysymykset) vaikeudet[q.vaikeus] = (vaikeudet[q.vaikeus] ?? 0) + 1;
-  const kaanteisia = kysymykset.filter((q) => q.kaanteinen).length;
-  const visoja = kysymykset.filter((q) => q.attr === "visa").length;
+  for (const q of kysymykset) virheet.push(...tarkistaKysymys(q, data, teemat.get(q.teema) ?? aihe.osat[0], ent));
+  const ka = (x: number) => Math.round((x / n) * 10) / 10;
   return {
     raportti: {
-      slug: teema.slug, nimi: teema.nimi, pooli, attribuutit, kysymyksia: kysymykset.length,
-      vaikeudet: { ...vaikeudet, kaanteisia, visoja }, virheet: [...new Set(virheet)].slice(0, 30),
+      slug: aihe.slug, nimi: aihe.nimi, pooli: aihe.osat.reduce((x, t) => x + teemanPooli(data, t).length, 0), pelit: n, taydet,
+      eriPareja: Object.fromEntries(ERAN_TASOT.map((t) => [t, eri[t].size])),
+      tyyppeja: ka(tyyppeja), toistoja: ka(toistoja), luvuttomia: ka(luvuttomia), virheet: [...new Set(virheet)].slice(0, 30),
     },
     kysymykset,
   };
 }
 
-export function laatuportti(data: KumpiData, n = 500) {
-  const teemat = KAIKKI_TEEMAT().map((t) => tarkistaTeema(data, t, n));
-  // 30 kysymyksen otos raporttiin: ensin yksi kysymys jokaisesta attribuutista (teemat vuorotellen, eri vaikeudet),
-  // sitten täytetään. Näin otoksessa näkyvät myös harvinaiset tyypit (kyllä/ei, seurakysymys).
+/** Kaikki pelattavat: 18 aihetta, Harry Potter ja 17 seuraa. */
+export const KAIKKI_AIHEET = (): Aihe[] => [...AIHEET, HARRY_POTTER, ...SEURAT.map((s) => seuraAihe(s.slug)!)];
+
+export function laatuportti(data: KumpiData, n = 60) {
+  const tulokset = KAIKKI_AIHEET().map((a) => tarkistaAihe(data, a, n));
+  // Otos raporttiin: yksi kysymys jokaisesta kysymystyypistä, jotta harvinaisetkin (kyllä/ei, seura) näkyvät.
   const otos: KumpiKysymys[] = [];
   const nahty = new Set<string>();
-  // Järjestys: teemat vuorotellen ja jakson paikka kiertäen (teema k aloittaa paikasta 3k mod 10) → eri vaikeuksia.
-  const kaikki = teemat.flatMap((t, k) => t.kysymykset.map((q, j) => ({ q, jarj: (((j % 10) + 10 - ((k * 3) % 10)) % 10) * 100_000 + Math.floor(j / 10) * 100 + k })));
-  kaikki.sort((a, b) => a.jarj - b.jarj);
-  for (const { q } of kaikki) {
-    if (otos.length >= 30) break;
-    if (nahty.has(q.attr)) continue;
-    nahty.add(q.attr);
-    otos.push(q);
-  }
-  for (const { q } of kaikki) {
-    if (otos.length >= 30) break;
-    if (!otos.includes(q) && q.vaikeus !== "helppo") otos.push(q);
-  }
-  return { teemat: teemat.map((t) => t.raportti), otos };
+  for (const q of tulokset.flatMap((t) => t.kysymykset)) if (!nahty.has(q.attr)) { nahty.add(q.attr); otos.push(q); }
+  return { aiheet: tulokset.map((t) => t.raportti), otos };
 }

@@ -1,48 +1,46 @@
-// KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
-import { kaudella } from "@/lib/kausi";
+// KUMPI? · KOLME ELÄMÄÄ — sivujen palvelinapurit: pelin arvonta siemenestä, kokoelman nosto ja Päivän Kumpi?.
+import { AIHEET, aiheSlugilla, aiheTeemalle, type Aihe } from "./aiheet";
 import { haeKumpiData } from "./data";
-import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teeVanhaKierros, teemanVisat, teePutki } from "./generate";
-import { tarkistaTeema } from "./laatu";
-import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
+import { PELIN_PAREJA, aiheenVisat, teePeli } from "./generate";
+import { peliPari } from "./laatat";
 import { laajastiTunnettu, tunnettuNimi } from "./tunnetut";
-import type { KumpiKysymys } from "./tyypit";
+import type { KumpiKysymys, PeliPari } from "./tyypit";
 
-/** Hubiin otetaan teema vain, jos siitä syntyy vähintään näin monta kelvollista kysymystä (A3). */
-export const HUBIN_MINIMI = 30;
 const SIEMEN = /^[a-z0-9-]{3,48}$/;
 
-export function sarjaSiemen(teema: Teema, pyydetty: unknown): { siemen: string; pyydetty: boolean } {
-  if (typeof pyydetty === "string" && SIEMEN.test(pyydetty)) return { siemen: pyydetty, pyydetty: true };
-  const satunnainen = Math.random().toString(36).slice(2, 8);
-  return { siemen: `${teema.slug}-${satunnainen}`, pyydetty: false };
+/** ?sarja=<siemen> antaa saman pelin (jaettu linkki, kokoelman kortti), muuten arvotaan uusi. */
+export function sarjaSiemen(aihe: Aihe, pyydetty: unknown): string {
+  if (typeof pyydetty === "string" && SIEMEN.test(pyydetty)) return pyydetty;
+  return `${aihe.slug}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-/** `kierros` = pelitapa kierros (Heikki 15.12.2026): sekoitussääntö, vaikeuskäyrä ja parisäännöt. Päivän Kumpi? arpoo
- *  ilman niitä, jotta päivän kysymykset pysyvät samoina kuin ennen. `vanha` = haastelinkki ilman kierrosversiota (&v=2):
- *  arvotaan kuten ennen monipuolistusta, jotta kaveri saa saman kierroksen kuin lähettäjä (teeVanhaKierros). */
-export async function arvoKierros(teema: Teema, siemen: string, kierros = true, vanha = false): Promise<KumpiKysymys[] | null> {
+/** Pelin 15 paria (5 helppoa, 5 keskitasoa, 5 vaikeaa) tai null, jos aiheesta ei synny täyttä peliä. */
+export async function arvoPeli(aihe: Aihe, siemen: string): Promise<KumpiKysymys[] | null> {
   const data = await haeKumpiData();
   if (!data) return null;
   const visa = siemen.match(VISA_SIEMEN)?.[1];
-  const alkuVisa = visa ? teemanVisat(data, teema).find((v) => v.id.startsWith(visa)) : undefined;
-  const nosto = siemen.startsWith(NOSTO_ETULIITE);
-  if (vanha) {
-    const v = teeVanhaKierros(data, teema, siemen, nosto ? NOSTO_KAAVA : undefined, alkuVisa);
-    return v.length >= 10 ? v : null;
-  }
-  const kaava = kierros ? kierroksenKaava(siemen, nosto) : nosto ? NOSTO_KAAVA : undefined;
-  const k = teeKierros(data, teema, siemen, kaava, alkuVisa, kierros);
-  return k.length >= 10 ? k : null;
+  const alkuVisa = visa ? aiheenVisat(data, aihe).find((v) => v.id.startsWith(visa)) : undefined;
+  const parit = teePeli(data, aihe, siemen, alkuVisa);
+  return parit.length === PELIN_PAREJA ? parit : null;
 }
 
-/* ─── Kokoelman banneri (Heikki 8.12.2026) ─────────────────────────────────────────────────────────────────────────
-   Hubissa näkyy päivän kierroksen ensimmäinen kysymys; vaihtoehdon napautus avaa kierroksen (?sarja=<siemen>&valinta=1|2)
-   vastaus valmiina. Siemen "nosto-<teema>-<päivä>" → sama kierros kaikille koko päivän, ensimmäinen kysymys keskivaikea. */
+/** Seuran omassa pelissä molemmilla on kyseisen seuran paita (Heikki 27.12.2026). */
+export const aiheenSeura = (aihe: Aihe) => (aihe.osat.length === 1 && aihe.osat[0].pooli.tapa === "seura" ? aihe.osat[0].pooli.seura : undefined);
+
+/** Sama peli korttien kuvineen pelinäkymää varten. */
+export async function pelinParit(aihe: Aihe, siemen: string): Promise<PeliPari[] | null> {
+  const parit = await arvoPeli(aihe, siemen);
+  return parit && Promise.all(parit.map((q) => peliPari(q, aiheenSeura(aihe))));
+}
+
+/* ─── Kokoelman kortti (Heikki 8.12.2026) ─────────────────────────────────────────────────────────────────────────
+   Kortissa näkyy päivän pelin ensimmäinen pari; vaihtoehdon napautus avaa pelin (?sarja=<siemen>&valinta=1|2)
+   vastaus valmiina. Siemen "nosto-<aihe>-<päivä>" → sama peli kaikille koko päivän. */
 export const NOSTO_ETULIITE = "nosto-";
-/** Kortin visakysymys: "nosto-<teema>-visa-<kysymyksen id:n alku>" → kierros alkaa siitä. */
-export const visaSiemen = (teema: string, id: string) => `${NOSTO_ETULIITE}${teema}-visa-${id.slice(0, 8)}`;
+/** Kortin visakysymys: "nosto-<aihe>-visa-<kysymyksen id:n alku>" → peli alkaa siitä. */
+export const visaSiemen = (aihe: string, id: string) => `${NOSTO_ETULIITE}${aihe}-visa-${id.slice(0, 8)}`;
 const VISA_SIEMEN = /^nosto-[a-z0-9-]+-visa-([0-9a-f]{8})$/;
-export const nostoSiemen = (teema: string, iso: string) => `${NOSTO_ETULIITE}${teema}-${iso}`;
+export const nostoSiemen = (aihe: string, iso: string) => `${NOSTO_ETULIITE}${aihe}-${iso}`;
 
 /** Houkutin ei saa olla itsestään selvä (Heikki 8.12.2026: "Lordi vai Käärijä"): sijoituskysymyksessä kumpikaan ei ole
  *  ollut kolmen parhaan joukossa (voittaja tai mitalisija ratkaisee kysymyksen heti). */
@@ -63,12 +61,12 @@ async function tunnettuPari(): Promise<(q: KumpiKysymys) => boolean> {
 
 /** `sopii` = kortin oma ehto (esim. Luonto: vain kysymykset, joihin useimmilla on arvaus). Jos mikään ei täytä kaikkia
  *  ehtoja, käytetään eniten ehtoja täyttävää. */
-export async function nostoKysymys(teema: Teema, iso: string, sopii: (q: KumpiKysymys) => boolean = () => true): Promise<{ siemen: string; q: KumpiKysymys } | null> {
+export async function nostoKysymys(aihe: Aihe, iso: string, sopii: (q: KumpiKysymys) => boolean = () => true): Promise<{ siemen: string; q: KumpiKysymys } | null> {
   const tunnettu = await tunnettuPari();
   let vara: { siemen: string; q: KumpiKysymys; pisteet: number } | null = null;
   for (let n = 0; n < 80; n++) {
-    const siemen = nostoSiemen(teema.slug, n ? `${iso}-${n}` : iso);
-    const q = (await arvoKierros(teema, siemen))?.[0];
+    const siemen = nostoSiemen(aihe.slug, n ? `${iso}-${n}` : iso);
+    const q = (await arvoPeli(aihe, siemen))?.[0];
     if (!q) continue;
     const ehdot = [sopii(q), tunnettu(q), !selvaVoittaja(q)];
     if (ehdot.every(Boolean)) return { siemen, q };
@@ -78,62 +76,22 @@ export async function nostoKysymys(teema: Teema, iso: string, sopii: (q: KumpiKy
   return vara;
 }
 
-/* ─── Päivän Kumpi? ja Putki (vaihe 2, Heikki 17.–22.11.2026) ─────────── */
+/** Kortin tai visasivun teematunnisteesta aihe ja päivän ensimmäinen pari. Aihetta suppeampi tunniste (f1, liiga-seurat,
+ *  tunnetut-suomalaiset) rajaa ensimmäisen parin omaan osaansa, jotta F1-visan kortissa on F1-pari. */
+export async function teemanNosto(slug: string, iso: string, sopii: (q: KumpiKysymys) => boolean = () => true): Promise<{ aihe: Aihe; siemen: string; q: KumpiKysymys } | null> {
+  const aihe = aiheTeemalle(slug);
+  if (!aihe) return null;
+  const osa = aihe.osat.length > 1 && aihe.osat.some((o) => o.slug === slug);
+  const n = await nostoKysymys(aihe, iso, (q) => (!osa || q.teema === slug) && sopii(q));
+  return n && { aihe, ...n };
+}
 
-/** Päivän Kumpi? ja Putki pelataan Yleistiedosta (kaikki aiheet, jääkiekkoa enintään 2/10). */
-export const PELITAPOJEN_TEEMA = "yleistieto";
+/* ─── Päivän Kumpi? ────────────────────────────────────────────────── */
 
-/** Päivän Kumpi?: sama kymmenen kysymyksen kierros kaikille koko Helsingin kalenteripäivän (siemen = päivämäärä). */
+/** Päivän Kumpi? pelataan Yleisvisan aiheista. */
+export const PAIVAN_AIHE = aiheSlugilla("yleisvisa") ?? AIHEET[0];
+
+/** Sama 15 parin peli kaikille koko Helsingin kalenteripäivän (siemen = päivämäärä). */
 export const paivanSiemen = (iso: string) => `paivan-${iso}`;
 
-export async function arvoPaivan(iso: string): Promise<KumpiKysymys[] | null> {
-  const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
-  return t ? arvoKierros(t, paivanSiemen(iso), false) : null;
-}
-
-/** Putken erä: sivu antaa ensimmäiset 40, loput haetaan rajapinnasta (/api/kumpi/putki) samalla siemenellä. */
-export const PUTKI_ERA = 40;
-export const PUTKI_MAX = 400;
-const PUTKI_SIEMEN = /^putki-[a-z0-9]{4,12}$/;
-
-export const uusiPutkiSiemen = () => `putki-${Math.random().toString(36).slice(2, 10)}`;
-export const kelpaaPutkiSiemen = (s: unknown): s is string => typeof s === "string" && PUTKI_SIEMEN.test(s);
-
-export async function arvoPutki(siemen: string, alku: number, maara: number): Promise<KumpiKysymys[] | null> {
-  const data = await haeKumpiData();
-  const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
-  if (!data || !t) return null;
-  const loppu = Math.min(PUTKI_MAX, alku + maara);
-  return teePutki(data, t, siemen, loppu).slice(alku, loppu);
-}
-
-/** Kysymyksen teeman nimi pelipalkkiin (Putki: perusteeman nimi, esim. "Luonto"). */
-export function teemojenNimet(): Record<string, string> {
-  return Object.fromEntries([...PERUSTEEMAT, ...TEEMAT].map((t) => [t.slug, t.nimi]));
-}
-
-export type HubTeema = { teema: Teema; rivi: string };
-
-let hubMuisti: { aika: number; arvo: Promise<{ teemat: HubTeema[]; seurat: Array<{ slug: string; nimi: string }> } | null> } | null = null;
-
-/** Hubin rivit tänään: kausiteemat (Joulu) vain kauden aikana. Suodatus tuntimuistin ulkopuolella. */
-export async function hubinTeemat() {
-  const hub = await kelvotTeemat();
-  return hub ? { ...hub, teemat: hub.teemat.filter((t) => kaudella(t.teema.kausi)) } : null;
-}
-
-/** Teemat ja seurat, joista syntyy ≥ 30 kysymystä. Tarkistus generoi 30 kysymystä per teema (muistetaan tunti). */
-function kelvotTeemat() {
-  if (hubMuisti && Date.now() - hubMuisti.aika < 3600_000) return hubMuisti.arvo;
-  const arvo = (async () => {
-    const data = await haeKumpiData();
-    if (!data) return null;
-    const kelpaa = (t: Teema) => tarkistaTeema(data, t, HUBIN_MINIMI, "hubi").raportti.kysymyksia >= HUBIN_MINIMI;
-    return {
-      teemat: TEEMAT.filter((t) => teemaNakyvissa(t) && kelpaa(t)).map((t) => ({ teema: t, rivi: KUVAUKSET[t.slug] ?? "" })),
-      seurat: SEURAT.filter((s) => kelpaa(seuraTeema(s.slug)!)),
-    };
-  })();
-  hubMuisti = { aika: Date.now(), arvo };
-  return arvo;
-}
+export const arvoPaivan = (iso: string): Promise<KumpiKysymys[] | null> => arvoPeli(PAIVAN_AIHE, paivanSiemen(iso));

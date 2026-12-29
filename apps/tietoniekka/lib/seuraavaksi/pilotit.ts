@@ -223,7 +223,7 @@ export async function haeSuositukset(sb: Sb, l: Lahde12): Promise<Suositukset | 
 
   /* Saman aiheen Kumpi? (toinen pelimuoto, §1). Urheilun ja henkilöiden p2 sisältää sen jo. */
   const k0 = l.seuraavat ? null : visanKumpi({ slug: l.slug, collection: l.collection, category: l.category, genre: l.genre ?? null, section_tags: l.section_tags, koti: l.koti, henkilo: null });
-  const kumpi: Ehdokas | null = k0 ? { ...k0, merkki: "Lisää aiheesta", pelattuAvain: `kumpi:${k0.href.split("/").pop()}`, porras: `lisaa.kumpi:${k0.id}`.slice(0, 60) } : null;
+  const kumpi: Ehdokas | null = k0 ? { ...k0, merkki: "Lisää aiheesta", pelattuAvain: `kumpi:${k0.id.replace("kumpi-", "")}`, porras: `lisaa.kumpi:${k0.id}`.slice(0, 60) } : null;
 
   const listat: Listat =
     pilotti === "juhlat" ? juhlat(l, (omat ?? []) as Rivi[], ok, kortti)
