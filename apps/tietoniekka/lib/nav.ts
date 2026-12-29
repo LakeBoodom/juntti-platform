@@ -101,6 +101,7 @@ const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
   { href: "/visapaketit", label: "Visapaketit", desc: "Valmis tietovisa juhliin, kerhon tapahtumaan tai pubiporukalle", color: "#F0C020" },
   /* Kumpi? ja Junankuljettaja (Heikki 22.11.2026): ylävalikkoon ja alatunnisteeseen. Kuvaus = etusivun pelikortin rivi. */
   { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, vain toinen on oikein", color: "#F0A24B" },
+  /* Yhdistä ei ole vielä valikossa: aihesivun ulkoasu uusitaan ensin (Heikki 29.12.2026). Peliin tullaan kokoelmista. */
   { href: "/peli/junankuljettaja", label: "Junankuljettaja", desc: "Järjestä asemat radan varrelle lähdöstä määränpäähän", color: "#4ADE80" },
 ]);
 
@@ -134,5 +135,5 @@ export const isGameRoute = (pathname: string) =>
   // näkyä. Paketin televisionäkymä, tuloste ja juontajan näkymä ovat koko ruudun näkymiä ilman sivuston palkkia ja alatunnistetta.
   // Aikamatka (Heikki 15.12.2026): vuoden ja vuosikymmenen sivu on pelikehys omalla pelipalkillaan; hubi /aikamatka on
   // sivuston sivu. Ilman tätä pelinäkymässä näkyi kaksi yläpalkkia päällekkäin.
-  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
+  (pathname.startsWith("/peli") || pathname.startsWith("/kumpi/") || pathname.startsWith("/yhdista/") || pathname.startsWith("/aikamatka/") || pathname === "/visa" || pathname.startsWith("/visa/") || pathname.startsWith("/h/") || pathname.startsWith("/kuvavisa/") ||
     /^\/visapaketti\/.+\/(ruutu|tulosta|vetaja)\/?$/.test(pathname));

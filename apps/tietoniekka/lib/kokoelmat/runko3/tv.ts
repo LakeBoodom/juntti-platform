@@ -9,7 +9,7 @@ export const TV3: Runko3Asetus = {
   sisaanheitto: "tv-sarjojen-sekavisa",
   pelit: {
     otsikko: "Tv-pelit",
-    kumpi: ["tv-sarjat"],
+    kumpi: ["tv"],
     tupla: "tv-ja-suoratoisto",
   },
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }] },

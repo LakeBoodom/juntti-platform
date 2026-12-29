@@ -210,6 +210,8 @@
 .kr3-ajan-merkki { font: 700 15px/1.1 var(--kr3-cond); letter-spacing: .08em; text-transform: uppercase; color: var(--kr3-kulta); }
 .kr3-ajan-luku { display: block; font: 900 26px/1 var(--kr3-disp); letter-spacing: 0; }
 .kr3-ajan-teksti { font: 600 17px/1.2 Barlow, sans-serif; }
+/* Mitattu 320 px:llä: "Saimaannorppa" 129 px, tilaa 119 px. 15 px = 114 px. */
+@media (max-width: 359px) { .kr3-ajan-teksti { font-size: 15px; } }
 
 /* Sisältöosiot. Näkyvissä ennen Näytä kaikki -nappia: < 600: 4 (2 saraketta), 600–899: 6 (3), 900–1199: 4 (4), ≥ 1200: 6 (6).
    Mainospaikan osiossa kortit ja nappi ovat samassa vasemmassa palstassa, joten napin yläpuolelle ei jää tyhjää. */

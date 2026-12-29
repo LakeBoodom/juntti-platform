@@ -173,12 +173,13 @@ const TUPLA_LOGO = "/20/tupla/logo.webp";
 
 const PELIN_MERKKI: Record<Pelimuoto["ikoni"], string> = {
   tupla: "Tupla tai kuitti", jarjestys: "Järjestä", ika: "Järjestä", ketju: "Karttapeli", kartta: "Karttapeli",
-  kuva: "Kuvavisa", aani: "Äänivisa", kumpi: "Kumpi?",
+  kuva: "Kuvavisa", aani: "Äänivisa", kumpi: "Kumpi?", yhdista: "Yhdistä",
 };
 
 /* Pelikortin nimi (Heikki 11.11.): kun lajimerkki on pelin nimi, kortissa on pelkkä variantti ("Jääkiekko", ei
    "Tupla tai kuitti: Jääkiekko"). Kuvausrivi kierroksella 3: mitä pelissä tehdään (lib/seuraavaksi/pelirivit.ts). */
-const ETULIITE = /^(Tupla tai kuitti|Laita järjestykseen|Järjestä):\s*/;
+const ETULIITE = /^(Tupla tai kuitti|Laita järjestykseen|Järjestä|Yhdistä):\s*/;
+const VARIANTTINA = new Set<Pelimuoto["ikoni"]>(["tupla", "jarjestys", "yhdista"]);
 
 /** Pelimuoto "Pelaa seuraavaksi" -riviksi pelien omiin tulosnäkymiin (Kumpi?, Heikki 20.11.2026: sama rivi kuin
  *  tietovisan tuloksessa). Kuvaton kortti näyttää pelin nimen. */
@@ -197,7 +198,7 @@ function peliEhdokas(p0: Pelimuoto, laji: Laji, porras: string): Ehdokas {
   return {
     tyyppi: "peli",
     id: p.slug,
-    nimi: mega ? p.nimi.slice(MEGA.length) : kaksiTotta ? p.nimi.slice(KAKSI_TOTTA.length + 2) : ETULIITE.test(p.nimi) && (p.ikoni === "tupla" || p.ikoni === "jarjestys") ? p.nimi.replace(ETULIITE, "") : p.nimi,
+    nimi: mega ? p.nimi.slice(MEGA.length) : kaksiTotta ? p.nimi.slice(KAKSI_TOTTA.length + 2) : ETULIITE.test(p.nimi) && VARIANTTINA.has(p.ikoni) ? p.nimi.replace(ETULIITE, "") : p.nimi,
     href: p.href,
     /* Tupla tai kuitti: pelin oma ilme eli logo (sanamerkki + kultakolikko) tummalla pohjalla (Heikki 11.11. katselmus). */
     kuva: p.ikoni === "tupla" ? TUPLA_LOGO : p.kuva?.src ?? null,

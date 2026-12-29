@@ -55,7 +55,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
     pelit: {
       otsikko: "Tähtipelit",
       omat: tahtiPromot(d, iso),
-      kumpi: ["ihmiset"],
+      kumpi: ["tunnetut-henkilot"],
     },
     ajankohtaista: {
       tietokoneellaOsionJalkeen: true,

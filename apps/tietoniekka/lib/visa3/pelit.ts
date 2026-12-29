@@ -3,8 +3,8 @@
 import { helsinginPaiva } from "@/lib/aika";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
 import { haePakka } from "@/lib/jarjesta/pakat";
-import { nostoKysymys } from "@/lib/kumpi/sivu";
-import { mikaTahansaTeema } from "@/lib/kumpi/teemat";
+import { aiheHref, pelinOsoite } from "@/lib/kumpi15/aiheet";
+import { teemanNosto } from "@/lib/kumpi15/sivu";
 import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import { haastePromo } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
@@ -13,12 +13,9 @@ import type { Pelipromo } from "@/lib/promo/tyypit";
 const LAUSE_MAX = 60, NIMI_MAX = 24;
 
 export const paivanKumpi = (slug: string, iso = helsinginPaiva().iso): Promise<Pelipromo | null> =>
-  kerranPaivassa(["visa3-kumpi-v3", slug, iso], async () => {
-    const t = mikaTahansaTeema(slug);
-    const n = t && (await nostoKysymys(t, iso, (q) => q.lause.length <= LAUSE_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= NIMI_MAX)));
-    if (!n) return null;
-    const polku = slug.startsWith("seura-") ? `/kumpi/seura/${slug.slice(6)}` : `/kumpi/${slug}`;
-    return haastePromo({ tyyppi: "kumpi", href: polku, otsikko: n.q.lause, haaste: { kysymys: n.q.lause, href: `${polku}?sarja=${n.siemen}` } });
+  kerranPaivassa(["visa3-kumpi15-v2", slug, iso], async () => {
+    const n = await teemanNosto(slug, iso, (q) => q.lause.length <= LAUSE_MAX && q.vaihtoehdot.every((v) => v.nimi.length <= NIMI_MAX));
+    return n && haastePromo({ tyyppi: "kumpi", href: aiheHref(n.aihe), otsikko: n.q.lause, haaste: { kysymys: n.q.lause, href: pelinOsoite(n.aihe, { sarja: n.siemen }) } });
   });
 
 export const paivanPakka = (slug: string, iso = helsinginPaiva().iso): Promise<Pelipromo | null> =>

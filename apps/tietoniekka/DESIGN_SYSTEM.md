@@ -110,7 +110,7 @@ yhä datakerros ja asetukset: kokoelma on asetus `lib/kokoelmat/<slug>.ts` (tyyp
   "<Aihe>: eniten <mitä> ensin" ("F1-kuljettajat: eniten voittoja ensin"). Ei "aikajärjestykseen". Hubin ja korttien nimi
   on lyhyt (`kortti.otsikko`). Uusi otsikko mitataan aloitussivulla (KORTTISÄÄNTÖ, myös WebKit).
 - **Pelimuotokortit** (Juhlat 14.12.2026, `components/tn20/pelimuotokortti/`) · pelimuodon tunnistaa väristä ja kuviosta,
-  ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä. Värit on varattu
+  ei valokuvasta: koralli #FF7A59 = Kaksi totta, sininen #45C8F0 = Kumpi?, violetti #A78BFA = Järjestä, lila #B8A6FF = Yhdistä. Värit on varattu
   pelimuodoille; visakortit ja -rivit ovat neutraaleja. Otsikkona pelin kysymys, pelimuodon nimi yläpuolella.
 - **Haaste pelimuotokortissa** (Juhlat 14.12.2026, `haaste`-prop, sisältö `lib/jouluhaasteet.ts`) · kortissa on päivän oikea
   väitekolmikko, pari tai rivi, ja napautus avaa pelin samasta kohdasta vastaus annettuna. Väripinta on silloin pieni tunniste.
@@ -156,11 +156,38 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 - **Pelimuodon hubi ei ole pelin aloitus** (`/peli/tupla-tai-kuitti`, `/megavisat`, `/peli/karttapelit`, `/peli/jarjesta`,
   `/kumpi`): hubit tehdään HUB-RUNGON mukaan (`CLAUDE.md` → HUB-RUNKO). Poikkeus: Karttapelit 2.4 (alla).
 
+### Kumpi? · Kolme elämää (Heikki 29.12.2026, Claude Design, lukittu)
+
+- **Käytössä kaikissa kokoelmissa** (Heikki 29.12.2026): 18 aihetta (`lib/kumpi15/aiheet.ts`, slug = kokoelma), Yleisvisa ja seurojen omat pelit.
+  Vanhat teemaosoitteet ohjautuvat aiheeseen (`VANHAT_OSOITTEET`), Harry Potter on `/kumpi/kulttuuri?pakka=harry-potter`.
+  `/kumpi`-hubissa on vanha ulkoasu ja uudet aiheet, kunnes sen uusi design on valmis. Päivän Kumpi? ja Putki ovat vielä vanhaa kymmenen
+  kysymyksen peliä (`lib/kumpi/`, `components/tn20/kumpi/`). Juhlat (joulu) näkyy vain joulukaudella. Yli 18 merkin sana ei pääse pariin.
+- **Sääntö** (`lib/kumpi15/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
+  Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
+- **Näkymät** `components/tn20/kumpi15/`: `PeliPalkki`, `KumpiPeli`, `KumpiLoppu` (tulos → Pelaa uudelleen → toinen aihe → Jaa peli →
+  Pelaa seuraavaksi), `Kuviot`. Palvelinosa `PelinSivu.tsx`, tyylit `kumpi3.css`. Ei Näin pelaat -osiota eikä ohjetekstejä.
+- **Kortin korkeus** seuraa ikkunan korkeutta (`--k3-muu`): pari ja kysymys mahtuvat ruudulle 320 × 568 -koosta alkaen ilman vieritystä.
+- **Kuva** (`lib/kumpi15/laatat.ts`): henkilö, lippu, pelipaita, levy tai aiheen kuvake. Ei julisteita, ei seuralogoja.
+- **Promo** (`promo/KuvaAlue.tsx`, laji `kumpi15`): pelin ensimmäinen pari, vaihtoehdon napautus aloittaa pelin vastaus annettuna.
+- **Ennätys** selaimen muistissa (`lib/kumpi15/tallennus.ts`). Laatuportti `scripts/kumpi15-laatu.ts`.
+
+### Yhdistä · Kolme elämää (Heikki 29.12.2026, Claude Design, lukittu)
+
+- **Sääntö**: 15 paria kolmessa erässä, viisi kohdetta ja 5, 6 tai 7 faktaa. Elämät, mitalit ja ennätys samat kuin Kumpi?-pelissä (`lib/kumpi15/mitalit.ts`).
+  Kohteen tai faktan voi valita ensin, pari tarkistetaan heti. Väärä pari vie elämän ja molemmat jäävät pöydälle.
+- **Sisältö** tauluissa `yhdista_erat` ja `yhdista_parit`, vain `status = published`, vain palvelimella (`lib/yhdista/`). Kokoelma on pelattavissa,
+  kun jokaisella tasolla on erätyyppi, jossa on vähintään seitsemän paria. Yleisvisa ottaa jokaisen erän eri kokoelmasta. Tarkistus: `scripts/yhdista-laatu.ts`.
+- **Näkymät**: runko on yhteinen Kumpi?-pelin kanssa (`components/tn20/kumpi15/`: `PeliPalkki`, `Runko`, `KumpiLoppu`, `Aihelaatat`), omat osat
+  `components/tn20/yhdista/`. Väri lila #B8A6FF, muste #1D1147. Laatassa on sama kuvio ja kuvake kuin Kumpi?-pelin aiheessa.
+- **/yhdista on aiheen valinta**: Yleisvisa ja laatta jokaiselle pelattavalle kokoelmalle. Väliaikainen: ei valikoissa eikä haussa ennen uutta
+  designia (Heikki 29.12.2026).
+- **Pitkät sanat**: alle 380 px leveällä vähintään 11 merkin sana Barlow Condensedilla, koko vähintään 12 px, sitten tavutus (`lib/tavuta.ts`).
+
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
 1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,
    Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?, Kelikamera) → `/peli/karttapelit`,
-   Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Aikamatka → Aikamatkan hubi.
+   Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Yhdistä → `/yhdista`, Aikamatka → Aikamatkan hubi.
 2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
    Euroviisut, Joulu, TV-sarjat, Elokuvat, Jalkapallo, Politiikka), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
 3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
@@ -200,7 +227,7 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
 "Jaa peli" -painikkeella ja tällä ikkunalla. Tarkistus: `scripts/jako-tarkistus.cjs`, ei poikkeuslistaa.
 
 - **Painike on `jako/JaaPainike.tsx`** (`laji`, `jako`), ulkoasu `.sks-toiminto`. "Jaa visa": tietovisat, megavisat, kuvavisat,
-  viikkovisa ja äänivisat. "Jaa peli": Kumpi?, Järjestä, Tupla tai kuitti, Kaksi totta, Aikamatka, Mikä maa? Euroviisut,
+  viikkovisa ja äänivisat. "Jaa peli": Kumpi?, Yhdistä, Järjestä, Tupla tai kuitti, Kaksi totta, Aikamatka, Mikä maa? Euroviisut,
   Vaalipiiriketju, henkilöhaaste. Karttapeleillä, Sääniekalla ja Kelikameralla on oma "Jaa peli" -linkkinsä samaan ikkunaan.
 - **Tekstit vain `lib/korttinimi.ts`:stä.** Visa: nimi ja `visanTuloslause`. Peli: `jaaPeliTeksti`, tuloksen kanssa `tulosjakoteksti`,
   haastetulla `vastahaasteteksti`. Nolla oikein (Kumpi?, Kaksi totta, Tupla) tai pelaamaton päivän peli: ei tuloskytkintä.
@@ -568,6 +595,9 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
     Yksittäisellä pelillä ei ole tekstinappia: vain "Kaikki …-pelit" -hubilinkit ovat rivin alla.
   - **Kumpi?-pari** (`lib/promo/kumpikuvat.ts`): molemmista kuva, molemmista pelipaita tai molemmista tekstilaatta, ei koskaan sekaisin. Kuva on
     henkilön, kohteen tai lajin oma kopio. Elokuvien ja sarjojen julisteita ei käytetä.
+  - **Yhdistä-pari** (Heikki 29.12.2026): lila kuva-alue, erän nimi ja kysymys, yksi valmis pari ja kaksi paria ristissä. Kortti avaa saman erän
+    (`?sarja=`). Kortti on Järjestä-kortin paikalla, muuten rivin lopussa, kun kokoelma on pelattavissa; muuten Järjestä pysyy (`haePelit`).
+    Yli 10 merkin sana vaihtaa alle 760 px:n kortin tekstit Barlow Condensediin.
   - **Järjestys puhelimessa** (Heikki 27.12.2026): ensimmäinen visaosio ennen pelejä. Tietokoneella pelit ovat entisellä paikallaan.
     Pelit ovat siksi sivulla kahtena kopiona, joista toinen on piilossa (`kopio`, `data-ankkuri`).
   - **Pikkukuvat**: `scripts/promo-kuvat.py` → `public/20/promo/`.

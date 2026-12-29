@@ -9,7 +9,7 @@ export const ELOKUVAT3: Runko3Asetus = {
   sisaanheitto: "elokuvien-sekavisa",
   pelit: {
     otsikko: "Elokuvapelit",
-    kumpi: ["elokuvat", "harry-potter"],
+    kumpi: ["elokuvat"],
   },
   /* media + elokuva = ohjaajat */
   ajankohtaista: { synttarit: [{ ryhma: "nayttelijat" }, { ryhma: "media", laji: "elokuva" }] },

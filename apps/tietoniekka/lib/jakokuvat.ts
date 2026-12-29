@@ -101,6 +101,15 @@ const KUMPI: Record<string, Jakokuva> = {
   tiede: { src: "/20/tiede/nerokkaita-oivalluksia-ja-onnekkaita-sattumia.webp", focalX: 0.2 },
   kirjat: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 },
   joulu: { src: "/20/juhlat/adventti.webp" },
+  /* Uuden Kumpi?-pelin ja Yhdistän aiheet (slug = kokoelma, lib/kumpi15/aiheet.ts). */
+  kaupungit: { src: "/20/kaupungit/helsinki.webp" },
+  jaakiekko: { src: "/20/jaakiekko/jk-hero-arena.webp" },
+  matkakohteet: { src: "/20/maantieto/maailman-korkeimmat-vuoret-visa.webp" },
+  "tunnetut-henkilot": { src: "/20/teema-tunnetut-henkilot.webp" },
+  vaalit: EDUSKUNTATALO,
+  tv: { src: "/20/nostalgia/jarjesta-nostalgia-tv-sarjat.webp" },
+  kulttuuri: { src: "/20/kulttuuri/kalevala-tunnetko-kansalliseepoksemme.webp", focalX: 0.62 },
+  juhlat: { src: "/20/juhlat/adventti.webp" },
 };
 
 /** avain = teeman slug tai "seura-<seuran slug>" (seuran oma tekoälykuva, pelaaja selin). */

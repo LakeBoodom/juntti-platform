@@ -1,39 +1,43 @@
-// KUMPI? 2.0 — teeman kierros /kumpi/[teema] (brief A3: Kierros). Pelinäkymä omalla palkillaan (lib/nav.ts isGameRoute).
+// KUMPI? · KOLME ELÄMÄÄ — aiheen peli /kumpi/[teema]: 15 paria kolmessa erässä (Heikki 29.12.2026, kaikki kokoelmat).
+// Vanha teemaosoite (/kumpi/tv-sarjat) ohjautuu aiheen osoitteeseen. ?pakka= on aiheen erikoispakka (Harry Potter Kulttuurissa).
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
-import { kaudella } from "@/lib/kausi";
-import { teemaNakyvissa, teemaSlugilla } from "@/lib/kumpi/teemat";
-import KierrosSivu from "@/components/tn20/kumpi/KierrosSivu";
+import { PAKAT, VANHAT_OSOITTEET, aiheHref, aiheSlugilla, aiheTeemalle, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
+import PelinSivu from "@/components/tn20/kumpi15/PelinSivu";
 
 export const dynamic = "force-dynamic";
 
-type Props = {
-  params: Promise<{ teema: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type Haku = Record<string, string | string[] | undefined>;
+type Props = { params: Promise<{ teema: string }>; searchParams: Promise<Haku> };
+
+function sivunAihe(slug: string, haku: Haku): Aihe | null {
+  const p = typeof haku.pakka === "string" ? PAKAT[haku.pakka] : undefined;
+  if (p?.aihe === slug) return p.pakka;
+  return aiheSlugilla(slug) ?? (VANHAT_OSOITTEET[slug] ? aiheTeemalle(slug) : null);
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-  const t = teemaSlugilla((await params).teema);
-  if (!t || !teemaNakyvissa(t)) return {};
-  const polku = `/kumpi/${t.slug}`;
+  const slug = (await params).teema, haku = await searchParams;
+  const a = sivunAihe(slug, haku);
+  if (!a) return {};
   return {
-    ...(t.julkaistu !== false && kaudella(t.kausi) ? {} : { robots: { index: false, follow: true } }),
-    title: `Kumpi? ${t.nimi}`,
-    description: `Kumpi? ${t.nimi}: kaksi vaihtoehtoa, vain toinen on oikein. Kymmenen kysymyksen kierros.`,
-    alternates: { canonical: polku },
+    title: `Kumpi? ${a.nimi}`,
+    description: `${a.kuvaus}. Kaksi vaihtoehtoa, yksi oikea: 15 paria ja kolme elämää.`,
+    alternates: { canonical: aiheHref(a) },
     ...jakoMeta({
-      title: `Kumpi? ${t.nimi}`,
-      description: "Kaksi vaihtoehtoa, vain toinen on oikein.",
-      url: jakoOsoite(polku, await searchParams, ["sarja", "v", "oikein"]),
-      kuva: `/og/kumpi/${t.slug}`,
+      title: `Kumpi? ${a.nimi}`,
+      description: "Kaksi vaihtoehtoa, yksi oikea. Kolme elämää: yltätkö kultaan asti?",
+      url: jakoOsoite(`/kumpi/${slug}`, haku, ["pakka", "sarja", "oikein"]),
+      kuva: `/og/kumpi/${a.slug}`,
     }),
   };
 }
 
-export default async function KumpiTeemaSivu({ params, searchParams }: Props) {
-  const t = teemaSlugilla((await params).teema);
-  if (!t || !teemaNakyvissa(t)) notFound();
-  const sp = await searchParams;
-  return <KierrosSivu teema={t} polku={`/kumpi/${t.slug}`} sarja={sp.sarja} oikein={sp.oikein} versio={sp.v} valinta={sp.valinta} />;
+export default async function KumpiAihe({ params, searchParams }: Props) {
+  const slug = (await params).teema, haku = await searchParams;
+  const a = sivunAihe(slug, haku);
+  if (!a) notFound();
+  if (aiheHref(a).split("?")[0] !== `/kumpi/${slug}`) permanentRedirect(typeof haku.sarja === "string" ? pelinOsoite(a, { sarja: haku.sarja }) : aiheHref(a));
+  return <PelinSivu aihe={a} sarja={haku.sarja} valinta={haku.valinta} />;
 }

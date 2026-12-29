@@ -805,7 +805,7 @@ export default async function Peli20({
   }).catch(() => null);
   /* Saman aiheen Kumpi? aina kun sellainen on (Heikki 12.12.2026): urheilun ja henkilöiden toisen pelimuodon ensimmäinen. */
   const kumpi = visanKumpi({ ...quiz, koti: resolved.key, henkilo: isPerson ? celeb : null });
-  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift({ ...kumpi, pelattuAvain: `kumpi:${kumpi.href.split("?")[0].split("/").pop()}` });
+  if (kumpi && seuraavaksi) seuraavaksi.p2.unshift({ ...kumpi, pelattuAvain: `kumpi:${kumpi.id.replace("kumpi-", "")}` });
   /* Suositukset 1.2 (Heikki 15.–16.12.2026): uusi tulosnäkymä (pääsuositus + täsmäsuositukset) kaikissa kokoelmissa.
      Pilotit Juhlat ja pyhät, Luonto ja Suomen kaupungit omilla säännöillään, muut yleisillä (lib/seuraavaksi/pilotit.ts);
      urheilun ja henkilöiden nykyiset erityissäännöt (seuraavaksi) ovat yleisten sääntöjen alku. Henkilöhaasteen pilotin

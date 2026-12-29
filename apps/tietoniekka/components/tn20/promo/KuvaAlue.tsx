@@ -1,10 +1,12 @@
 // PELIPROMON KUVA-ALUE: pelin ydinhetki oikealla sisällöllä (Claude Designin malli 27.12.2026). Yksi osa jokaiselle lajille
 // (lib/promo/tyypit.ts, PromoKuva). Tekstit ovat aina HTML:ää, tyylit pelipromo.css.
 /* eslint-disable @next/next/no-img-element */
-import { Fragment, useId, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Kartta } from "@/components/tn20/etusivu5/SaaniekkaKortti";
+import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/Kuviot";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { KumpiKohde, KuvaTiedot, PromoKuva } from "@/lib/promo/tyypit";
+import Paita from "./Paita";
 
 const koko = (...t: string[]) => ({ "--lw": Math.max(...t.map(pisinSana)) }) as CSSProperties;
 const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
@@ -16,26 +18,44 @@ function Kuva({ kuva: { src, srcSet, pos, zoom }, luokka }: { kuva: KuvaTiedot; 
   );
 }
 
-/** Pelipaita seuran tai maan väreissä, ei logoa. */
-function Paita({ varit: [runko, raita] }: { varit: [string, string] }) {
-  const id = useId();
-  const muoto = "M18 5 L7 11 L1 24 L11 30 L15 24 V55 H45 V24 L49 30 L59 24 L53 11 L42 5 Q30 14 18 5Z";
-  return (
-    <svg viewBox="0 0 60 60">
-      <clipPath id={id}><path d={muoto} /></clipPath>
-      <path d={muoto} fill={runko} />
-      <rect y="27" width="60" height="8" fill={raita} clipPath={`url(#${id})`} />
-      <path d={muoto} fill="none" stroke="#131109" strokeWidth="1.5" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function Vaihtoehto({ kohde: { nimi, lisa, kuva, paita }, tyyli }: { kohde: KumpiKohde; tyyli: CSSProperties }) {
   if (!kuva && !paita) return <span className="pp-laatta" style={tyyli}><b>{katko(nimi)}</b>{lisa && <small>{katko(lisa)}</small>}</span>;
   return (
     <span className="pp-kohde" style={tyyli}>
       <span className="pp-kohde-kuva" data-tunnus={kuva?.tunnus} aria-hidden="true">{kuva ? <Kuva kuva={kuva} /> : <Paita varit={paita!} />}</span>
       <b>{katko(nimi)}</b>
+    </span>
+  );
+}
+
+type Kumpi15 = Extract<PromoKuva, { laji: "kumpi15" }>;
+
+/** Uusi Kumpi? (Claude Design, 29.12.2026): vaaleat vastauskortit kuten pelissä. Vaihtoehto aloittaa pelin siitä suoraan. */
+function Kumpipari({ k }: { k: Kumpi15 }) {
+  const kortti = (i: 0 | 1) => {
+    const { nimi, lisa } = k.kohteet[i];
+    return (
+      <a className="pp-vaihto" href={k.vastaukset[i]} rel="nofollow">
+        {k.laatat && <Laatta laatta={k.laatat[i]} ikoni={k.ikoni} />}
+        <b style={koko(nimi)}>{katko(nimi)}</b>
+        {lisa && <small>{katko(lisa)}</small>}
+        <u aria-hidden="true" />
+      </a>
+    );
+  };
+  return <span className="pp-pari15">{kortti(0)}<i>vai</i>{kortti(1)}</span>;
+}
+
+type Yhdista = Extract<PromoKuva, { laji: "yhdista" }>;
+
+/** Yhdistä (sama design): yksi valmis pari, sen alla kaksi paria ristissä ja ylempi kohde valittuna. */
+function Yhdistaparit({ k: { parit: [valmis, a, b] } }: { k: Yhdista }) {
+  const teksti = (s: string) => <span className="pp-osa"><span style={koko(s)}>{katko(s)}</span></span>;
+  return (
+    <span className="pp-parit" data-pitka={Math.max(...[...valmis, ...a, ...b].map(pisinSana)) >= 11 || undefined}>
+      <span className="pp-valmis">{teksti(valmis[0])}{teksti(valmis[1])}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      <span className="pp-avoin" data-valittu="">{teksti(a[0])}{teksti(b[1])}</span>
+      <span className="pp-avoin">{teksti(b[0])}{teksti(a[1])}</span>
     </span>
   );
 }
@@ -57,6 +77,27 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
         </>
       );
     }
+    case "kumpi15": return (
+      <>
+        <span className="pp-kuvio"><Aihekuviokaista kuvio={k.kuvio} /></span>
+        <span className="pp-nro">{k.nro}</span>
+        <span className="pp-kysymysosa">
+          <span className="pp-era"><Aihekuvake kuvio={k.kuvio} koko={14} />{k.era}</span>
+          <span className="pp-kysymys">{katko(k.kysymys)}</span>
+        </span>
+        <Kumpipari k={k} />
+      </>
+    );
+    case "yhdista": return (
+      <>
+        <span className="pp-kuvio"><Aihekuviokaista kuvio={k.kuvio} /></span>
+        <span className="pp-kysymysosa">
+          <span className="pp-era"><Aihekuvake kuvio={k.kuvio} koko={14} />{k.era}</span>
+          <span className="pp-kysymys">{katko(k.kysymys)}</span>
+        </span>
+        <Yhdistaparit k={k} />
+      </>
+    );
     case "jarjesta": return (
       <>
         <span className="pp-kysymys">{katko(k.otsikko)}</span>
@@ -111,7 +152,7 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
 }
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
-const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "jarjesta", "kaksi-totta"]);
+const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "jarjesta", "kaksi-totta"]);
 
 export default function KuvaAlue({ kuva }: { kuva: PromoKuva }) {
   return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}><Sisalto k={kuva} /></span>;

@@ -13,7 +13,7 @@ export const HISTORIA3: Runko3Asetus = {
   sisaanheitto: "historian-sekavisa",
   pelit: {
     otsikko: "Historiapelit",
-    kumpi: ["historia", "suomen-historia"],
+    kumpi: ["historia"],
     jarjesta: ["presidentit"],
     alypeli: { peli: "rakenna-rivi", aihe: "paaministerit" },
     tupla: "historia",

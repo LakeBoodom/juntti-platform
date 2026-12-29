@@ -14,9 +14,11 @@ import { kaksiKysymykset, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import type { KkNosto } from "@/lib/kelikamera/data";
 import type { Megavisa } from "@/lib/kokoelmat/runko3/data";
 import type { Promo } from "@/lib/kokoelmat/runko3/promot";
-import { KIERROS_KAAVA } from "@/lib/kumpi/generate";
-import { arvoKierros } from "@/lib/kumpi/sivu";
-import { mikaTahansaTeema, SEURAT } from "@/lib/kumpi/teemat";
+import { SEURAT } from "@/lib/kumpi/teemat";
+import { aiheOsoitteesta, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
+import { peliPari } from "@/lib/kumpi15/laatat";
+import { ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
+import { PAIVAN_AIHE, aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { VUORON_NIMI } from "@/lib/saaniekka/nimet";
@@ -25,6 +27,7 @@ import type { TahdetData } from "@/lib/tahdet/data";
 import { SPRINTTI_POLKU, TAHDET, TARINAT, TEEMAVISAT, teemaPolku } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { POTTI, turvassa } from "@/lib/tuplaTaiKuitti";
+import { pelattavatAiheet, yhdistaHref, yhdistaNosto } from "@/lib/yhdista/sivu";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
@@ -37,19 +40,42 @@ const KORTTEJA = 4;
 const nakyvatKortit = (rivi: string[]) => { const lyhyet = [...rivi].sort((a, b) => a.length - b.length).slice(0, KORTTEJA); return rivi.filter((n) => lyhyet.includes(n)); };
 const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
-const viimeinen = (polku: string) => polku.split("?")[0].replace("/kumpi/seura/", "/kumpi/seura-").split("/").pop()!;
+const viimeinen = (polku: string) => polku.split("?")[0].split("/").pop()!;
+
+/** Kumpi?-kortti: pelin ensimmäinen pari, ja vaihtoehdot aloittavat pelin vastaus annettuna. */
+async function kumpi15Promo(aihe: Aihe, href: string, kysymys: string): Promise<Pelipromo | null> {
+  const sarja = new URLSearchParams(href.split("?")[1]).get("sarja");
+  const q = sarja && (await arvoPeli(aihe, sarja))?.[0];
+  if (!sarja || !q) return null;
+  const [[a, b], { laatat }] = await Promise.all([kumpiKohteet(q, aiheenSeura(aihe)), peliPari(q, aiheenSeura(aihe))]);
+  const vastaus = (n: 1 | 2) => pelinOsoite(aihe, { sarja, valinta: String(n) });
+  return {
+    avain: "kumpi", ...promoTeksti("kumpi15", PAREJA), tagi: aihe.nimi, href,
+    kuva: {
+      laji: "kumpi15", kysymys, kohteet: [{ nimi: a.nimi, lisa: a.lisa }, { nimi: b.nimi, lisa: b.lisa }], laatat, ikoni: q.mittari.ikoni,
+      kuvio: aihe.kuvio, era: ERAT[0], nro: `1/${PAREJA}`, vastaukset: [vastaus(1), vastaus(2)],
+    },
+  };
+}
+
+/** Yhdistä-kortti: aiheen ensimmäinen erä samasta sarjasta, jonka kortti avaa. Yleinen kortti ilman aihetta avaa aiheen valinnan.
+ *  null = kokoelma ei ole vielä pelattavissa. */
+export async function yhdistaPromo(teema: string, iso: string): Promise<Pelipromo | null> {
+  const n = await yhdistaNosto(teema, iso);
+  return n && { avain: "yhdista", ...promoTeksti("yhdista", PAREJA), tagi: n.aihe.nimi, href: `${yhdistaHref(n.aihe)}?sarja=${n.siemen}`, kuva: { laji: "yhdista", era: n.nimi, kysymys: n.kysymys, kuvio: n.aihe.kuvio, parit: n.parit } };
+}
+export async function yhdistaYleinenPromo(iso: string): Promise<Pelipromo | null> {
+  const [promo, aiheet] = await Promise.all([yhdistaPromo(PAIVAN_AIHE.slug, iso), pelattavatAiheet()]);
+  return promo && { ...promo, avain: "yhdista-yleinen", ...promoTeksti("yhdista-yleinen", aiheet.length), tagi: undefined, href: "/yhdista" };
+}
 
 /** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */
 export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Promise<Pelipromo | null> {
   if (!haaste) return null;
   const aihe = viimeinen(href);
   if (tyyppi === "kumpi") {
-    const teema = mikaTahansaTeema(aihe);
-    const sarja = new URLSearchParams(haaste.href.split("?")[1]).get("sarja");
-    const q = teema && sarja ? (await arvoKierros(teema, sarja))?.[0] : null;
-    if (!teema || !q) return null;
-    const pareja = KIERROS_KAAVA.length;
-    return { avain: "kumpi", ...promoTeksti("kumpi", pareja), tagi: teema.nimi, href: haaste.href, kuva: { laji: "kumpi", kysymys: haaste.kysymys, kohteet: await kumpiKohteet(q, teema.pooli.tapa === "seura" ? teema.pooli.seura : undefined), nro: `1/${pareja}` } };
+    const kumpiAihe = aiheOsoitteesta(haaste.href);
+    return kumpiAihe && kumpi15Promo(kumpiAihe, haaste.href, haaste.kysymys);
   }
   if (tyyppi === "jarjesta") {
     const pakka = haePakka(aihe);
