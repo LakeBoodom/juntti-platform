@@ -413,7 +413,10 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
     nostoa; peli jää pois, jos se on jo Pelaa myös nämä -osiossa. Ei väitä liittyvänsä visaan.
   - Tuloksessa sama järjestys kuin ennen peliä, myös puhelimessa: Ajankohtaista nyt tulee Pelaa myös nämä -osion jälkeen (Heikki 27.12.2026).
-  - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`), kun lohko on tulossa näkyviin. Vastaus on kaikille sama ja
+  - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`) taustalla heti, kun kysymys on näkyvissä, ei vasta vierittäessä (Heikki 27.12.2026,
+    `lib/visa3/ennakkohaku.ts`).
+    Korkeus varataan ennen hakua: puhelimessa rivien määrä tulee palvelimelta (`tanaanRiveja`). Tietokoneella kortit piirretään, kun
+    osio on tulossa näkyviin, jottei sivun paino kasva. Vastaus on kaikille sama ja
     välimuistissa, eli ei kävijäkohtaisia palvelinkutsuja. Tulokset ja pelatut luetaan selaimen muistista.
 - **Tavutus** (`lib/kokoelmat/data.ts`, Heikki 27.12.2026): kysymysteksti `katkoKysymys` tavutetaan vasta yli 21 kirjaimen sanoista, muut tekstit
   `katko` yli 14 kirjaimen sanoista. Yhdyssana katkeaa ensin osien rajasta (Talvi-klassikossa). Uusi alkuosa lisätään `ALKUOSAT`-listaan.

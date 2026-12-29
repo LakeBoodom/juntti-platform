@@ -49,7 +49,7 @@ import type { Visa3 } from "@/lib/visa3/tyypit";
 import { kirjaa12, kulutaSiirto, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { merkitseVisaPelatuksi } from "@/lib/pelatutPelit";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import PeliKehys from "@/components/tn20/pelikehys/PeliKehysLaiska";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
