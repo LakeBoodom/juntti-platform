@@ -1,7 +1,7 @@
 /* KOKOELMARUNKO 3 (CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026). Arvot suunnitelmasta, paitsi:
    - Archivo on staattinen (500/700/900), suunnitelman 800 → 700 otsikoissa (900 on leveämpi ja
      toi h1:een ylimääräisen rivin), 900 luvuissa.
-   - Otsikkokoot kalibroitu mittaamalla (KORTTISÄÄNTÖ): h1 27 px / 54 px → ks. .kr3-h1. */
+   - Sivun yläosa (nimi, myyntiteksti, pelimuotorivi ja avausvisan kortti): otsikkonauha.css. */
 .tn20 .kr3 {
   --kr3-reuna: 20px; --kr3-teksti: #f4efe1; --kr3-himmea: #b5ad98; --kr3-pinta: #1e1b12; --kr3-pinta2: #2a261a; --kr3-viiva: #3a3526; --kr3-raja: #4a4431; --kr3-kulta: #e8a320;
   --kr3-cond: "Barlow Condensed", sans-serif; --kr3-disp: Archivo, sans-serif;
@@ -17,13 +17,7 @@
 .kr3 section[id] { scroll-margin-top: 72px; }
 #osiot { scroll-margin-top: 72px; }
 
-/* Hero ja sisäänheitto */
-.kr3-hero { padding: 4px var(--kr3-reuna) 0; }
-.tn20 .kr3-h1 {
-  /* Suunnitelma 27 px. Mitattu 320–2450: pisin sana 6–14 merkkiä mahtuu (0,67 em/merkki, marginaali 5 %). */
-  font: 700 min(27px, calc((100vw - 40px) * .95 / (.67 * var(--lw, 8))))/1.1 var(--kr3-disp); letter-spacing: -.01em; text-transform: none; word-break: normal; overflow-wrap: normal; color: var(--kr3-teksti);
-}
-.kr3-aihe { display: block; margin-bottom: 6px; font: 700 14px/1.2 var(--kr3-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--kr3-k); }
+/* Avausvisan osat, yhteiset visasivun kanssa (visa3.css). Kokoelmasivun kortin kehys: otsikkonauha.css. */
 /* Lähtölaskenta heron koukun alla */
 .tn20 .kr3 .kr3-laskuri-iso { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 7px 14px; border-radius: 12px; background: var(--kr3-pinta); font: 600 15px/1.2 Barlow, sans-serif; }
 .kr3-laskuri-iso b { font: 900 30px/1 var(--kr3-disp); color: var(--kr3-kulta); }
@@ -271,7 +265,6 @@
   .tn20 .kr3 .kr3-loput > .kr3-kaikki { width: auto; }
   .kr3-vuosikymmenet { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
   .kr3-vuosikymmen, .kr3-vuosikymmen:last-child:nth-child(odd) { grid-column: auto; height: 120px; }
-  .tn20 .kr3-h1 { font-size: min(36px, calc((100vw - 40px) * .95 / (.67 * var(--lw, 8)))); }
   .kr3-visa-kortti { padding: 20px; }
   .kr3-peliosa[data-jatko], .kr3-lataa { margin-inline: -20px; padding: 20px 20px 0; }
   .kr3-vaihtoehdot[data-kaksi] { grid-template-columns: 1fr 1fr; }
@@ -283,9 +276,6 @@
   .kr3-seura > span { font-size: 16px; }
   /* Sama 1184 px:n sisältölinja kuin yläpalkissa ja murupolussa (.tn-shell). */
   .tn20 .kr3 { --kr3-reuna: max(clamp(16px, 4vw, 48px), calc((100% - 1184px) / 2)); }
-  .kr3-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: center; padding-top: 24px; }
-  .tn20 .kr3-h1 { font-size: min(54px, calc((min(100vw, 1240px) - 96px) * .43 / (.67 * var(--lw, 8))), 4.2vw); line-height: 1.04; }
-  .kr3-aihe { margin-bottom: 10px; font-size: 16px; }
   .kr3-visa-kortti { margin-top: 0; }
   .tn20 .kr3-kysymys { font-size: 25px; margin: 14px 0 16px; }
   .kr3 .kr3-vaihtoehto { min-height: 56px; font-size: 18px; }

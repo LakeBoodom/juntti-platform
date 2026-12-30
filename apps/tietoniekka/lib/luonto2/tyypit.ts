@@ -14,7 +14,7 @@ export type Kysymys = {
   kuvaPos?: string;
   /** Äänikysymys (kokoelmarunko 3, Päivän ääni): soitin kysymyksen yläpuolella. `vara` = sama kysymys kuvasta, kun ääni ei
    *  käynnisty. `kesto` sekunteina. */
-  aani?: { src: string; kesto: number | null; vara: { nimi: string; teksti: string; kuva: string } };
+  aani?: { src: string; kesto: number | null; vara: { teksti: string; kuva: string } };
   /** Megassa: lähdevisan nimi metariville. */
   visa?: string;
 };

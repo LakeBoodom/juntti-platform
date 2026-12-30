@@ -129,4 +129,11 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 
 ## Odottaa Heikin hyväksyntää
 
-Ei mitään. Visasivun osat ja etusivun Kerrostalokyttääjä-kortti hyväksyttiin 27.12.2026.
+Otsikkonauha Heikin toteutuspaketista 30.12.2026. Kun Heikki hyväksyy esikatselun, rivit siirtyvät ylempään taulukkoon ja kymppikortti
+korvaa sisäänheittovisan 24.12.2026 hyväksytyn ulkoasun.
+
+| Osa | Esitystapa | Missä | Tila |
+|---|---|---|---|
+| Otsikkonauha (kokoelman väri, nimi, myyntiteksti) | `runko3/Otsikkonauha.tsx` | kaikki kokoelmasivut paitsi Lasten visat | odottaa |
+| Pelimuotorivi | `runko3/Otsikkonauha.tsx`, `lib/kokoelmat/runko3/nauha.ts` | otsikkonauha | odottaa |
+| Kymppikortti | `runko3/Sisaanheitto.tsx`, `otsikkonauha.css` (`.on-kortti`) | kaikki kokoelmasivut paitsi Lasten visat | odottaa |

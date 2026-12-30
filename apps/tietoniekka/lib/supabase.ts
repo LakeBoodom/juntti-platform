@@ -3,6 +3,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@juntti/db";
+import { kymppinimet } from "@/lib/kymppinimet";
 
 let _client: ReturnType<typeof createClient<Database>> | null = null;
 
@@ -17,6 +18,7 @@ export function getSupabase() {
   }
   _client = createClient<Database>(url, anonKey, {
     auth: { persistSession: false },
+    global: { fetch: kymppinimet((input, init) => fetch(input, init)) },
   });
   return _client;
 }
@@ -40,10 +42,10 @@ export function getSupabaseListat() {
   _listat = createClient<Database>(url, anonKey, {
     auth: { persistSession: false },
     global: {
-      fetch: (input, init) =>
+      fetch: kymppinimet((input, init) =>
         !init?.method || init.method === "GET"
           ? fetch(input, { ...init, next: { revalidate: LISTAT_REVALIDATE, tags: ["supabase-listat"] } })
-          : fetch(input, init),
+          : fetch(input, init)),
     },
   });
   return _listat;

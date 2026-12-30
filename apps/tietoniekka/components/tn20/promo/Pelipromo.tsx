@@ -10,13 +10,15 @@ import { Renkaat } from "@/components/tn20/kumpi15/PeliPalkki";
 import KuvaAlue from "./KuvaAlue";
 import "./pelipromo.css";
 
-export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3", kopio, muoto, style }: {
+export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3", kopio, tunnus, muoto, style }: {
   promo: PelipromoData;
   /** Lähde mittaukseen (data-tn-entry), jos se ei tule ympäröivästä osiosta. */
   entry?: string;
   otsikkotaso?: "h2" | "h3" | "h4";
   /** Saman kortin toinen kopio sivulla: ankkuri ei ole id, koska id saa olla vain kerran. */
   kopio?: boolean;
+  /** Kortin id, kun promolla ei ole omaa ankkuria. */
+  tunnus?: string;
   /** Mainospaikan 300 × 250 (Kumpi? ja Yhdistä): kysymys ja pari ilman kuvia, lyhyt lause. */
   muoto?: "mainos";
   style?: CSSProperties;
@@ -37,7 +39,7 @@ export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3"
     </>
   );
   return (
-    <div className="pp-paikka" id={kopio ? undefined : p.ankkuri} data-ankkuri={kopio ? p.ankkuri : undefined} data-promo={p.avain} data-muoto={muoto} data-tn-entry={entry} style={style}>
+    <div className="pp-paikka" id={(kopio ? undefined : p.ankkuri) ?? tunnus} data-ankkuri={kopio ? p.ankkuri : undefined} data-promo={p.avain} data-muoto={muoto} data-tn-entry={entry} style={style}>
       {p.kuva.laji === "kumpi15" ? (
         /* Vaihtoehdot ovat omia linkkejään, joten kortin linkki on tekstiosa, joka ulottuu koko kortin alle. */
         <div className="pp" data-jaettu>

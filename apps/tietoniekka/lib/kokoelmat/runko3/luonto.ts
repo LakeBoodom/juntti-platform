@@ -26,9 +26,9 @@ export async function paivanAani(iso: string): Promise<SisaanheittoVisa | null> 
   const kysymykset = linnut.map((l, i): Kysymys => ({
     id: l.tunniste, nro: i + 1, teksti: "Kuka tässä laulaa?", oikea: l.laji, selitys: l.fakta || null,
     vaihtoehdot: sekoitaSiemenella([l.laji, ...l.harhauttimet], siemen(`${iso}:${l.tunniste}`)),
-    aani: { src: l.audio, kesto: l.kesto, vara: { nimi: "Päivän kuva", teksti: "Mikä lintu kuvassa on?", kuva: l.kuva } },
+    aani: { src: l.audio, kesto: l.kesto, vara: { teksti: "Mikä lintu kuvassa on?", kuva: l.kuva } },
   }));
-  return { id: `paivan-aani:${iso}`, slug: "", nimi: "Päivän ääni", aanivisa: "luonto:paivan-aani", polku: "/kokoelma/luonto", kysymykset };
+  return { id: `paivan-aani:${iso}`, slug: "", nimi: "Luonnon kymppi", aanivisa: "luonto:paivan-aani", polku: "/kokoelma/luonto", kysymykset };
 }
 
 const LINNUT = ["suomen-linnut-visa", "suomen-pollot-yon-aanettomat-mestarit", "tiedatko-metsosta-kaiken", "merikotka-visa", "kuikka-visa"];

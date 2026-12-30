@@ -105,7 +105,7 @@ export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
 /** Tunnusosa: valinta vie Aikamatkan vuosikymmensivulle (vuosikymmenen peli ja vuodet). */
 export function Vuosikymmenet({ lista, entry }: { lista: VuosikymmenLinkki[]; entry: string }) {
   return (
-    <section className="kr3-osio" aria-labelledby="kr3-vk-h" data-tn-entry={entry}>
+    <section id="vuosikymmenet" className="kr3-osio" aria-labelledby="kr3-vk-h" data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id="kr3-vk-h" className="kr3-h2">Valitse vuosikymmen</h2></div>
       <div className="kr3-vuosikymmenet">
         {lista.map((d) => (

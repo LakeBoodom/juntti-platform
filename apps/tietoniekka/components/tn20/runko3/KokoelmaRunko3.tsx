@@ -1,5 +1,5 @@
 // KOKOELMARUNKO 3 (CC_BRIEF_KOKOELMARUNKO_MUSIIKKI_PILOTTI, CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026).
-// Hero ja sisäänheitto → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
+// Otsikkonauha (nimi, myyntiteksti, pelimuotorivi, 30.12.2026) ja avausvisan kortti → pelit → mainospaikka 1 → Ajankohtaista → sisältöosiot (mainospaikat 2 ja 3) → suositukset →
 // linkit muualle. Puhelimessa pelit tulevat vasta ensimmäisen sisältöosion jälkeen. Tietokoneella (≥ 768 px, 25.12.2026) promot ovat omilla kaistoillaan osioiden välissä (Kaista.tsx) ja
 // osioiden rivit ovat aina täysiä (lib/kokoelmat/runko3/rivit.ts). Sisältö asetuksesta lib/kokoelmat/runko3/<slug>.ts, tyylit runko3.css.
 // Asetus pelit.osionJalkeen: ensimmäinen sisältöosio ennen pelejä (Maantieto). Asetus karki: kärkiosio, sen alla valitsin
@@ -12,7 +12,6 @@ import "./runko3-tietokone.css";
 import { Fragment, type CSSProperties } from "react";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import { kaistojenPaikat, laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
 import Aikajana from "./Aikajana";
@@ -21,7 +20,8 @@ import Kaista from "./Kaista";
 import Lajivalitsin from "./Lajivalitsin";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
-import { Haastepalkki, PelattuTila } from "./Pelattu";
+import Otsikkonauha from "./Otsikkonauha";
+import { PelattuTila } from "./Pelattu";
 import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
 import Seuravalitsin from "./Seuravalitsin";
@@ -80,17 +80,11 @@ export default function KokoelmaRunko3({ d }: { d: Runko3Data }) {
       <KokoelmaLd avain={k.slug} nimi={k.nimi} polku={`/kokoelma/${k.slug}`} />
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: k.nimi }]} />
       <PelattuTila>
-        <div className="kr3-hero">
-          <div>
-            {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
-            <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
-            {d.laskuri && <p className="kr3-laskuri-iso">{d.laskuri.paivia > 0 && <><b>{d.laskuri.paivia}</b>{" "}</>}<span>{katko(d.laskuri.teksti)}</span></p>}
-            {d.haaste && <Haastepalkki {...d.haaste} />}
-          </div>
+        <Otsikkonauha d={d}>
           {d.sisaanheitto && (
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
-        </div>
+        </Otsikkonauha>
         {a.haku && <Haku {...a.haku} ryhmat={a.haku.mista === "henkilot" ? osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip })) : []} entry={lahde("tunnusosa")} />}
         {d.vuosikymmenet.length > 0 && <Vuosikymmenet lista={d.vuosikymmenet} entry={lahde("vuosikymmen")} />}
         {paivanPelit("tietokone")}

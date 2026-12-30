@@ -12,12 +12,12 @@ export function rivikoot(maara: number, enintaan: number): number[] {
 /** Kortin leveys 12-osaisessa ruudukossa. */
 const osuudet = (maara: number, enintaan: number) => rivikoot(maara, enintaan).flatMap((n) => Array<number>(n).fill(12 / n));
 
-export default function Promorivi({ promot, entry, kopio }: { promot: PelipromoData[]; entry?: (avain: string) => string; kopio?: boolean }) {
+export default function Promorivi({ promot, entry, kopio, tunnukset }: { promot: PelipromoData[]; entry?: (avain: string) => string; kopio?: boolean; /** Korttien id:t (kokoelmasivun pelimuotorivi). */ tunnukset?: string[] }) {
   const [s2, s3, s4] = [2, 3, 4].map((n) => osuudet(promot.length, n));
   return (
     <div className="pp-rivi" data-maara={promot.length}>
       {promot.map((p, i) => (
-        <Pelipromo key={`${p.avain}:${p.href}`} promo={p} entry={entry?.(p.avain)} kopio={kopio} style={{ "--s2": s2[i], "--s3": s3[i], "--s4": s4[i] } as CSSProperties} />
+        <Pelipromo key={`${p.avain}:${p.href}`} promo={p} entry={entry?.(p.avain)} kopio={kopio} tunnus={tunnukset?.[i]} style={{ "--s2": s2[i], "--s3": s3[i], "--s4": s4[i] } as CSSProperties} />
       ))}
     </div>
   );

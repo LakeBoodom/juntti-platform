@@ -505,7 +505,20 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
-- **Järjestys puhelimessa** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt → osiot, joiden
+- **Yläosa: otsikkonauha ja kymppikortti** (30.12.2026, `Otsikkonauha.tsx`, `otsikkonauha.css`, laskenta `lib/kokoelmat/runko3/nauha.ts`) ·
+  kaikilla kokoelmasivuilla paitsi Lasten visoissa.
+  - **Nauha** on kokoelman aksentin värinen. Siinä on kokoelman nimi (sivun ainoa h1), koukku myyntitekstinä ja pelimuotorivi. Ei muita tekstejä,
+    paitsi Vaalien laskuri ja Juhlien haastepalkki koukun alla. Teksti #131109, kontrasti aksentilla vähintään 4,5:1.
+  - **Nimen koko** lasketaan leveimmästä rivistä (`nimenRivit`, `leveinRivi`), enintään 210 px (tietokone) ja 96 px (puhelin). Pitkä nimi jakautuu kahdelle
+    riville. Rivi, jolla on Ä, Ö tai Å, saa lisätilaa pisteille (`data-pisteet`).
+  - **Pelimuotorivi** (`pelimuotorivi`) syntyy sivun osioista samassa järjestyksessä kuin osiot. Linkki vie osioon tai pelikorttiin. Alle kahden
+    pelimuodon riviä ei näytetä. Puhelimessa ja tietokoneella on oma rivi, koska osioiden järjestys on eri.
+  - **Kymppikortti** on sisäänheittovisa: kerma pohja, tumma reuna, kova varjo, nauhan alareunan päällä (88 px, puhelimessa 44 px).
+    Aihepillerit tulevat vain visan alaotsikosta (`aihepillerit`, 2–3 lyhyttä, vain tietokoneella); jos niitä ei synny, ne jäävät pois.
+  - **Nimi "<kokoelma genetiivissä> kymppi"** (Musiikin kymppi). Sanaa sekavisa ei näytetä missään; slugit ovat ennallaan. Juhlissa kortti pitää
+    kauden visan oman nimen. Nimet vaihtaa kantaan `supabase/migrations/20261230_kymppinimet.sql` julkaisun yhteydessä. Siihen asti esikatselu
+    vaihtaa ne luettaessa (`lib/kymppinimet.ts`, ei tuotannossa); tiedosto poistetaan, kun migraatio on ajettu.
+- **Järjestys puhelimessa** · otsikkonauha → kymppikortti (sisäänheitto) → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt → osiot, joiden
   välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Kun sivulla on jo päivän pelejä (Maantieto), asetus
   `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
   linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
@@ -544,7 +557,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, Maantiedossa "Tänään kartalla") · samat hyväksytyt
   300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen (tietokoneella vaakakortit). Ei omia korttiversioita. Peli, jota ei voi
   pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
-- **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
+- **Lähtölaskenta otsikkonauhassa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · luku nauhassa koukun alla. Tapahtumapäivänä teksti
   `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
 - **Kaudet** (`lib/kokoelmat/runko3/juhlat.ts`) · asetus voi olla funktio päivästä (`AsetusTaiPaivasta`). Juhlissa kausi vaihtaa koukun, aksentin,
   haastepalkin, sisäänheiton, pelit ja ensimmäisen osion; kausien välissä arkitila. Kausi alkaa n päivää ennen juhlaa ja loppuu juhlan viimeisenä
@@ -584,7 +597,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   valittu visa ei näy enää osioissa.
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
-  Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
+  Ulkoasu on kymppikortti (ks. Yläosa); lime on vain Seuraava-napissa.
 - **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". Jokainen peli on **pelipromo**
   (`components/tn20/promo/Pelipromo.tsx`, `pelipromo.css`, Heikki 27.12.2026): kuva-alue (pelin ydinhetki), nimi ja aihetunniste, arvolupaus,
   tietorivi ja pelikohtainen kehote. Koko kortti on yksi linkki, kehote on reunaviivalla (ei limeä).
