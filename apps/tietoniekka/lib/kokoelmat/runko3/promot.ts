@@ -20,7 +20,7 @@ const PROMOT: Record<Exclude<PromoAvain, "tupla" | "kumpi" | "jarjesta">, Omit<P
   "mika-maa": { nimi: "Mikä maa?", lause: "Kuusi vihjettä, yksi maa.", href: MM_SIVU, kuva: "/20/mika-maa/tunnus.webp" },
 };
 
-type PromoAsetus = Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit" | "paivanPelit">;
+type PromoAsetus = Pick<Runko3Asetus, "promot" | "tuplaPromo" | "pelit" | "paivanPelit" | "jarjestys">;
 
 /**
  * Kokoelman omat pelit ratkaisevat, mitkä promot sopivat sivulle (Heikki 24.12.2026): sama pelimuoto ei ole sivulla sekä
@@ -46,17 +46,21 @@ export const tunnusosanPelit = (a: PromoAsetus): Promo[] => sopivat({ ...a, prom
 const siirtyma = (slug: string) => [...slug].reduce((s, m) => s + m.charCodeAt(0), 0);
 
 /**
- * Päivän promot järjestyksessä: ensimmäiset tulevat mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen promo käy
- * jokaisessa paikassa, sama promo on sivulla enintään kerran ja saman päivän lataukset näyttävät samat promot.
+ * Päivän promot järjestyksessä: ensimmäiset `paikkoja` tulevat mainospaikkoihin. Joukko siirtyy yhden paikan päivässä (Helsingin päivä), joten jokainen
+ * promo on vuorollaan mukana, sama promo on sivulla enintään kerran ja saman päivän lataukset näyttävät samat promot. Päivän promot
+ * ovat asetuksen `promot`-järjestyksessä (Heikki 30.12.2026), esim. Kulttuurissa Kelikamera on aina juuri ennen Mikä maa? -promoa.
  * Kierron alku riippuu myös kokoelmasta, joten eri kokoelmat näyttävät samana päivänä eri promot (Heikki 24.12.2026).
  * `pakotetut` (esikatselun ?promot=aikamatka,kelikamera) tulevat ensin annetussa järjestyksessä, loput päivän kierrosta.
  */
-export function paivanKierto(slug: string, a: PromoAsetus, paiva: number, pakotetut: string[] = []): Promo[] {
+export function paivanKierto(slug: string, a: PromoAsetus, paiva: number, pakotetut: string[] = [], paikkoja = 3): Promo[] {
   const auki = sopivat({ ...a, promot: a.promot.filter((p) => !a.paivanPelit?.pelit.includes(p)) });
   const alku = auki.length ? (paiva + siirtyma(slug)) % auki.length : 0;
   const kierto = [...auki.slice(alku), ...auki.slice(0, alku)];
-  const ensin = [...new Set(pakotetut)].flatMap((x) => auki.filter((p) => p.avain === x));
-  return [...ensin, ...kierto.filter((p) => !ensin.includes(p))];
+  const eka = a.jarjestys?.ekaPromo;
+  const ensin = [...new Set([...pakotetut, ...(eka ? [eka] : [])])].flatMap((x) => auki.filter((p) => p.avain === x));
+  const loput = kierto.filter((p) => !ensin.includes(p));
+  const paivan = loput.slice(0, Math.max(0, paikkoja - ensin.length));
+  return [...ensin, ...auki.filter((p) => paivan.includes(p)), ...loput.slice(paivan.length)];
 }
 
 /** Leveä promo on olemassa vain näille; muut ovat vaakakortteja, joita kaistalla on aina kaksi (Heikki 25.12.2026). */

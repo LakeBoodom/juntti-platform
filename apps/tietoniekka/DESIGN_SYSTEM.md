@@ -523,29 +523,34 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
-- **Järjestys puhelimessa** · aihesana ja koukku (yksi h1) → sisäänheitto → Pelaa-kortit → mainospaikka 1 → Ajankohtaista nyt → osiot, joiden
-  välissä mainospaikka → mainospaikka → Laura ja Mikko suosittelevat → muualla. Kun sivulla on jo päivän pelejä (Maantieto), asetus
-  `pelit.osionJalkeen` nostaa ensimmäisen osion pelien edelle: päivän pelit → ensimmäinen osio → pelit (enintään kolme korttia ja
-  linkki hubiin) → mainospaikka 1 → loput osiot (Heikki 24.12.2026). Tunnusosalle kaksi paikkaa: `valinta`
-  (heti sisäänheiton jälkeen) ja aikajana (osioiden yllä).
+- **Järjestys** (Heikki 30.12.2026, sama puhelimessa ja tietokoneella) · sivun alkuosa pysyy kokoelman omassa aiheessa: aihesana ja koukku (yksi h1) →
+  sisäänheitto → ensimmäinen osio → kokoelman omat pelit → toinen osio → Ajankohtaista nyt → loput osiot, joiden väleissä ovat toisen aiheen promot →
+  Laura ja Mikko suosittelevat → muualla. Tunnusosien paikat: haku heti sisäänheiton alla, valitsin ja vuosikymmenet ensimmäisen osion alla,
+  aikajana osioidensa ympärillä (ensimmäinen osio ja pelit ovat nauhan alla), sijoitusnauha ennen toista osiota.
+  - **Toisen aiheen promot** (`promojenPaikat`, `lib/kokoelmat/runko3/rivit.ts`): enintään kolme, aikaisintaan toisen osion jälkeen, tasaisesti osioiden
+    väliin ja viimeinen ennen suosituksia. Kahden osion sivulla promoja on yksi, kolmen osion sivulla kaksi.
+  - **Poikkeavat paikat ovat asetuksia**, ei kokoelmakohtaista koodia: `karki` (ensimmäinen osio), `jarjestys.ajankohtaista` ja `jarjestys.promot` (minkä
+    osion jälkeen, 1 = toisen) ja `jarjestys.ekaPromo` (aina ensimmäisessä promopaikassa). Nyt Elokuvat (kotimaiset ensin, promot kolmannen osion jälkeen,
+    Mikä maa? ensin) ja Musiikki (Ajankohtaista neljännen osion jälkeen, Kelikameran perässä).
+  - Kierto valitsee päivän promot, ja ne ovat sivulla `promot`-listan järjestyksessä. Siksi Kulttuurissa Kelikamera ja Tieteessä Sääniekka on aina
+    juuri ennen Mikä maa? -promoa, kun molemmat ovat vuorossa.
 - **Tietokonenäkymä ≥ 768 px** (Heikki 25.12.2026, `runko3-tietokone.css`; puhelimen tyylit `runko3.css`) ·
   - **Promokaista** (`Kaista.tsx`): koko leveyden kaista osioiden välissä, ei koskaan osion sisällä. Siinä on yksi leveä promo (Sääniekka,
-    Kerrostalokyttääjä, Tupla) tai kaksi vaakakorttia. Paikat laskee `kaistojenPaikat` (`lib/kokoelmat/runko3/rivit.ts`): ensimmäinen
-    kahden ensimmäisen visaosion jälkeen, viimeinen ennen suosituksia. Alle neljän osion sivulla ensimmäinen kaista on pelien jälkeen.
+    Kerrostalokyttääjä, Tupla) tai kaksi vaakakorttia. Paikat ovat samat kuin puhelimen
+    mainospaikat (`promojenPaikat`).
     Pelit valitsee `paivanKaistat` (`promot.ts`) samasta päivän kierrosta kuin puhelimessa; sama peli on sivulla kerran. Maantiedossa
     Aikamatkan pari on Kumpi? (`kaistapari`).
   - **Visarivi on aina täysi** (`laskeRivit`): enintään 6 (≥ 1200), 5 (≥ 1024) tai 4 (≥ 768) korttia, jotka levenevät. Peräkkäiset lyhyet
     osiot jakavat rivin omilla otsikoillaan. Kun rivillä on 1–2 visaa, kortti on vaakaan. Kuva enintään 2:1. Yli 300 px leveä kortti hakee
     640 px:n kuvan, muut 360 px:n.
   - **Pelirivi**: yhteinen pelipromo, ks. Pelikortit alla. Megavisa on rivillä kortti muiden joukossa.
-  - **Ajankohtaista nyt**: enintään kolme laatikkoa rinnakkain. `tietokoneellaOsionJalkeen` siirtää sen ensimmäisen osion jälkeen
-    (Nostalgia, Juhlat, Tähdet), jotta ensimmäinen visaosio alkaa ajoissa (tavoite noin 1300 px:n kohdalla leveydellä 1440).
+  - **Ajankohtaista nyt**: enintään kolme laatikkoa rinnakkain. Paikka on sama kuin puhelimessa (ks. Järjestys).
   - **Tarkistus**: `scripts/kokoelma-tietokone.cjs` (verify). **Promokirjasto**: `/kirjasto`, `lib/promokirjasto.json`.
 - **Kärkiosio** (asetus `karki: {osio, kaudet?}`, Heikki 25.12.2026; Jääkiekko, Urheilu, Jalkapallo, Euroviisut) · sivulla, jolla on seura- tai lajivalitsin,
   sisäänheiton jälkeen tulee ensin yksi kuvallinen visaosio ja vasta sen alle valitsin: sisäänheitto → kärkiosio → valitsin → pelit →
-  mainospaikka → Ajankohtaista nyt → loput osiot. Paikka on toimituksellinen: osio vaihdetaan asetuksesta, ja `kaudet` (`{kausi, osio}`)
+  toinen osio. 30.12.2026 alkaen jokainen sivu alkaa näin, ja `karki` valitsee osion, kun se ei ole järjestyksen ensimmäinen. Paikka on toimituksellinen: osio vaihdetaan asetuksesta, ja `kaudet` (`{kausi, osio}`)
   vaihtaa sen päivän mukaan itsestään. Osio ei näy sivulla toista kertaa alempana. Nyt Jääkiekko `liigan-kohokohdat`, Urheilu `talviurheilu`,
-  Jalkapallo `maajoukkueet`, Euroviisut (ei valitsinta) `euroviisut-suomi-umk`. Ei koske Tähtien ja Kaupunkien hakukenttiä.
+  Jalkapallo `maajoukkueet`, Euroviisut (ei valitsinta) `euroviisut-suomi-umk`, Elokuvat `kotimaiset-elokuvat`. Ei koske Tähtien ja Kaupunkien hakukenttiä.
 - **Kumpi?-nosto** · parin molemmat nimet ovat laajasti tunnettuja (Heikki 25.12.2026, kaikki kokoelmat). `nostoKysymys` (`lib/kumpi/sivu.ts`)
   hylkää muut parit listan `lib/kumpi/tunnetut.ts` perusteella. Uusi Kumpi?-teema tarvitsee nimensä listaan. Itse peli käyttää kaikkia pareja.
 - **Pienet kuvat ja sivun paino** · tavoite noin 1 Mt puhelimessa koko sivu vieritettynä. Visakortit, suositukset ja juontajat käyttävät
@@ -570,7 +575,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Haastepalkki** (asetus `haaste: {nimi, osio}`) · koukun alla nimi, palkki ja "3/13": osion visat ja niistä tässä selaimessa pelatut. Alle kahden
   visan osiosta palkkia ei näytetä.
 - **Yhden visan osiot aikajanalla** ovat puhelimessa allekkain vaakakortteina, tietokoneella yhteisellä rivillä.
-- **Ajankohtaista** · otsikko asetuksesta (`otsikko`, Juhlat "Seuraavaksi kalenterissa"), ja `ensin` nostaa osion pelien yläpuolelle.
+- **Ajankohtaista** · otsikko asetuksesta (`otsikko`, Juhlat "Seuraavaksi kalenterissa").
 - **Joulupelit** · `pelit.haasteet`: samat pelimuotokortit (`PelimuotoKortit`) kuin visapaketissa ja jouluvisan tuloksessa. Visapaketti on linkki korttien alla (`kaikki`).
 - **Jatkot** · lasten visa ei tule aikuisten visan perään. `jatkotOsioittain`: lähimmän osion visat ensin.
 - **Henkilökortit** (`Osat.tsx` `Henkiloosio`, osion asetus `henkilot: true`, Vaaleissa) · pyöreä kuva ja nimi, kolme rinnakkain (tietokoneella kuusi), kortti vie

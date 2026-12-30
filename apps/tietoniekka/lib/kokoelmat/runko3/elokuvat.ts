@@ -7,6 +7,9 @@ export const ELOKUVAT3: Runko3Asetus = {
   aksentti: "#FF7A5C",
   koukku: "Klassikot, hahmot ja kohtaukset, jotka jäivät mieleen.",
   sisaanheitto: "elokuvien-sekavisa",
+  /* Heikin järjestys 30.12.2026: kotimaiset → pelit → Hollywood → Ajankohtaista → klassikot → Mikä maa? */
+  karki: { osio: "kotimaiset-elokuvat" },
+  jarjestys: { promot: 2, ekaPromo: "mika-maa" },
   pelit: {
     otsikko: "Elokuvapelit",
     kumpi: ["elokuvat"],

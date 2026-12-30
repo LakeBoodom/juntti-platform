@@ -57,7 +57,8 @@ export async function euroviisut3(iso: string): Promise<Runko3Asetus> {
       haasteet: kaksi ? [kaksi] : [],
       mikaMaa: "euroviisut",
       kumpi: ["euroviisut"],
-      jarjesta: ["euroviisut-suomen-edustajat", "euroviisut-voittajat"],
+      /* Yksi kortti per pelimuoto (Heikki 30.12.2026). */
+      jarjesta: ["euroviisut-suomen-edustajat"],
       linkit: [{ nimi: "Kaikki Järjestä-pelit", href: HUB_HREF }],
     },
     ajankohtaista: { laskennat: [paiva(umk.pvm) >= iso ? UMK_RIVI : FINAALIRIVI] },

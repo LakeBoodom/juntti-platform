@@ -55,7 +55,10 @@ export type Runko3Asetus = {
   sisaanheitto: string | (() => Promise<SisaanheittoVisa | null>);
   /** Tunnusosa heti sisäänheiton alla: haku sivun henkilökorteista (sirut rajaavat ryhmään) tai visakorteista (sirut ovat linkkejä). */
   haku?: { nimi: string; mista: "henkilot" } | { nimi: string; mista: "visat"; linkit: { nimi: string; href: string }[] };
-  /** Kärkiosio heti sisäänheiton alla, ennen valitsinta ja pelejä (Heikki 25.12.2026): sivun ajankohtaisimmat visat kuvina.
+  /** Sivun alkuosa pysyy kokoelman aiheessa (Heikki 30.12.2026): sisäänheitto → ensimmäinen osio → valitsin → pelit → toinen osio →
+   *  Ajankohtaista → loput osiot ja promot. Numerot ovat osioita sivun järjestyksessä: 1 = toisen osion jälkeen (oletus). */
+  jarjestys?: { ajankohtaista?: number; /** Ensimmäinen toisen aiheen promo. */ promot?: number; /** Tämä promo on aina ensimmäisessä promopaikassa. */ ekaPromo?: PromoAvain };
+  /** Ensimmäinen osio, kun se on muu kuin `osiot`-järjestyksen ensimmäinen (Heikki 25.12.2026).
    *  Osio ei näy alempana toista kertaa. `kaudet` vaihtaa osion päivän mukaan itsestään, ensimmäinen osuva voittaa. */
   karki?: { osio: string; kaudet?: { kausi: Kausi; osio: string }[] };
   /** Tunnusosa kärkiosion ja pelien välissä: seuravalitsin. Ryhmä = kokoelman osio, jonka visat ovat seuravisoja (jäsenyys kannan
@@ -94,16 +97,10 @@ export type Runko3Asetus = {
     visapaketti?: { nimi: string; href: string };
     /** Listalinkit korttien alla ("Kaikki karttapelit"). Yksittäinen peli ei ole koskaan linkkinä. */
     linkit?: { nimi: string; href: string }[];
-    /** Ensimmäinen sisältöosio pelien edelle myös tietokoneella, kun sivulla on jo päivän pelejä (Maantieto). Ei aikajanan kanssa. */
-    osionJalkeen?: boolean;
   };
   ajankohtaista: {
     /** Oletus "Ajankohtaista nyt". */
     otsikko?: string;
-    /** Osio ennen pelejä (Juhlat kausien välissä). */
-    ensin?: true;
-    /** Tietokoneella ensimmäisen visaosion jälkeen, kun sivun yläosassa on muuten liikaa ennen visoja (visat ≤ 1300 px:n kohdalla, 25.12.2026). */
-    tietokoneellaOsionJalkeen?: true;
     /** Synttärit: henkilöryhmät, joiden julkaistut visat sopivat kokoelmaan. */
     synttarit?: SynttariRyhma[];
     /** Synttärien valinta henkilön slugista: pienin luku ensin, null = ei näytetä. Rivit ovat silti päiväjärjestyksessä. */
@@ -116,7 +113,7 @@ export type Runko3Asetus = {
     /** Valmiit rivit (Luonto: vuodenajan visat). */
     rivit?: AjankohtaistaRivi[];
   };
-  /** Tunnusosa heti sisäänheiton alla: vuosikymmenet, joilta Aikamatkassa on peli. */
+  /** Tunnusosa ensimmäisen osion alla: vuosikymmenet, joilta Aikamatkassa on peli. */
   vuosikymmenet?: { alku: number; loppu: number };
   /** Tunnusosa heti sisäänheiton alla: päivän pelit promokortteina. Nämä pelit eivät ole sivulla mainospaikoissa. */
   paivanPelit?: { otsikko: string; pelit: PromoAvain[] };
@@ -131,7 +128,7 @@ export type Runko3Asetus = {
   jatkotOsioittain?: true;
   /** Sisäänheiton jatkot henkilöiden visoista, enintään näin monta. Oletus: henkilöosiot eivät ole jatkoissa. */
   henkilojatkot?: number;
-  /** Promot kiertävät päivittäin tässä joukossa; sivulla ei koskaan samaa kahdesti. */
+  /** Kierto valitsee päivän promot tästä joukosta, ja ne ovat sivulla tämän listan järjestyksessä. Sivulla ei koskaan samaa kahdesti. */
   promot: PromoAvain[];
   /** Tietokoneen promokaistan pari vaakakortille, kun kokoelman omat promot eivät riitä: Kumpi?-teema, jota Pelaa-osiossa ei ole. */
   kaistapari?: { kumpi: string };

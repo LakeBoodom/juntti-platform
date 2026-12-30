@@ -18,7 +18,7 @@ function rivinTiedot(rivi: Rivitys) {
 }
 
 /** `otsikko` on valmiiksi tavutettu (katko), `kortit` ovat Visakortti-kortteja. */
-export default function Osiokehys({ slug, otsikko, idt, rivi, entry, mainos, children }: { slug: string; otsikko: string; idt: string[]; /** Osion osuus rivistään tietokoneella (lib/kokoelmat/runko3/rivit.ts). */ rivi?: Rivitys; entry: string; mainos?: ReactNode; children: ReactNode }) {
+export default function Osiokehys({ slug, otsikko, idt, rivi, entry, children }: { slug: string; otsikko: string; idt: string[]; /** Osion osuus rivistään tietokoneella (lib/kokoelmat/runko3/rivit.ts). */ rivi?: Rivitys; entry: string; children: ReactNode }) {
   const id = `osio-${slug}`;
   return (
     <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} {...(rivi && rivinTiedot(rivi))}>
@@ -31,7 +31,6 @@ export default function Osiokehys({ slug, otsikko, idt, rivi, entry, mainos, chi
           <div id={`${id}-kortit`} className="kr3-visat">{children}</div>
           <NaytaKaikki maara={idt.length} kortit={`${id}-kortit`} />
         </div>
-        {mainos}
       </div>
     </section>
   );

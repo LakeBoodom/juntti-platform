@@ -20,6 +20,7 @@ import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/Pelimuot
 import { haeTahdet } from "@/lib/tahdet/data";
 import { haeRunkoData, type RunkoData, type RunkoOsio } from "../data";
 import type { RunkoVisa } from "../tyypit";
+import { promojenPaikat } from "./rivit";
 import { paivanKaistat, paivanKierto, tunnusosanPelit, type Kaista, type Promo } from "./promot";
 import { MEGA_GRID, megaMaarat } from "@/lib/megavisat";
 import { kelikameraNosto, type KkNosto } from "@/lib/kelikamera/data";
@@ -69,6 +70,8 @@ export type Runko3Data = {
   paivanPelit: Pelipromo[];
   ajankohtaista: AjankohtaistaRivi[];
   osiot: Osio3[];
+  /** Promojen paikat: minkä osion jälkeen. Samat puhelimessa ja tietokoneella. */
+  promopaikat: number[];
   /** Puhelimen mainospaikat 300 × 250. */
   promot: Promo[];
   /** Tietokoneen promokaistat (≥ 768 px): samat promot leveinä tai pareittain. */
@@ -306,6 +309,8 @@ export async function haeKaistapari({ kaistapari }: Pick<Runko3Asetus, "kaistapa
   return h?.vaihtoehdot ? { avain: "kumpi", nimi: "Kumpi?", lause: h.kysymys, href: h.href, kuva: "", haaste: h } : null;
 }
 
+/** Toisen aiheen promoja sivulla enintään. */
+const PROMOJA = 3;
 const SUOSITUKSIA = 4;
 async function haeSuositukset(a: Runko3Asetus, visat: Set<string>): Promise<Suosituskortti[]> {
   const oma: Oma = { kokoelma: a.kokoelma.slug, visat };
@@ -359,11 +364,11 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
     }
     return null;
   };
-  /* Paikat: ennen Ajankohtaista, toisessa osiossa ja viimeisessä osiossa. */
-  const kierto = paivanKierto(a.kokoelma.slug, a, paivia(iso), pakotetutPromot);
-  const promot = kierto.slice(0, 3);
+  const promopaikat = promojenPaikat(osiot.length, PROMOJA, a.jarjestys?.promot);
+  const paikkoja = promopaikat.length;
+  const kierto = paivanKierto(a.kokoelma.slug, a, paivia(iso), pakotetutPromot, paikkoja);
+  const promot = kierto.slice(0, paikkoja);
   const paivanPelit = tunnusosanPelit(a);
-  const paikkoja = Math.min(3, osiot.length);
   const kaistapari = await haeKaistapari(a, iso);
   const kaistat = paivanKaistat(kierto, paikkoja, kaistapari);
   const mukana = (avain: Promo["avain"]) => [...paivanPelit, ...promot, ...kaistat.flatMap((k) => (k.muoto === "pari" ? k.promot : [k.promo]))].some((p) => p.avain === avain);
@@ -386,7 +391,7 @@ export async function haeRunko3(asetus: AsetusTaiPaivasta, pakotetutPromot?: str
     haaste: a.haaste && haasteenVisat.length > 1 ? { nimi: a.haaste.nimi, idt: haasteenVisat } : null,
     jatkot, pelit, pelilinkit: haePelilinkit(a), laskuri: laskurinTila(a, iso), vuosikymmenet, paivanPelit: await promoina(paivanPelit), ajankohtaista, suositukset,
     osiot: kortit ? osiot.map((o) => ({ ...o, visat: o.visat.map((v) => ({ ...v, ...kortit.get(v.id) })) })) : osiot,
-    promot, elavat, iso,
+    promopaikat, promot, elavat, iso,
     kaistat: await Promise.all(nakyvat.map(async (k): Promise<Kaista<Pelipromo>> => (k.muoto === "levea" ? k : { muoto: "pari", promot: await promoina(k.promot) }))),
   };
 }

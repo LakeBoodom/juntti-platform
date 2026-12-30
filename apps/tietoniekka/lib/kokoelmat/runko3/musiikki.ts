@@ -22,7 +22,9 @@ export const MUSIIKKI3: Runko3Asetus = {
     laskennat: [{ pvm: `${umk.y}-${kaksi(umk.m)}-${kaksi(umk.d)}`, teksti: "UMK-finaaliin: lämmittele Euroviisuilla", tanaan: "UMK-finaali: lämmittele Euroviisuilla", href: "/kokoelma/euroviisut" }],
     kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut?aloita=1" }],
   },
-  promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
+  /* Heikki 30.12.2026: Aikamatka ennen Kelikameraa, Ajankohtaista vasta Kelikameran jälkeen (toisen promopaikan perässä). */
+  jarjestys: { ajankohtaista: 3 },
+  promot: ["aikamatka", "kelikamera", "kerrostalokyttaaja", "saaniekka", "mika-maa"],
   osiot: [
     { slug: "suomipop" },
     /* Osiossa on myös iskelmää (Kari Tapio, Katri Helena), siksi ei pelkkä Suomirock. */
