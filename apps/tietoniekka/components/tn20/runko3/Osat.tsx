@@ -1,7 +1,7 @@
 // KOKOELMARUNKO 3 — palvelinosat: Ajankohtaista nyt, sisältöosio, Laura ja Mikko suosittelevat, linkit muualle.
 import { kuvaTaiEmoji } from "@/components/tn20/lapset/LastenKortit";
 import { LASTEN_AIHEET } from "@/lib/lapset/juontajat";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { katko } from "@/lib/kokoelmat/data";
 import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
@@ -10,10 +10,10 @@ import Henkilokortit from "./Henkilokortit";
 import NaytaKaikki from "./NaytaKaikki";
 import { KorttiKehote, OsioLaskuri } from "./Pelattu";
 
-export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry, luokka = "" }: { otsikko?: string; /** kr3-puhelin tai kr3-tietokone, kun osion paikka vaihtuu leveyden mukaan. */ luokka?: string; rivit: AjankohtaistaRivi[]; entry: string }) {
+export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry }: { otsikko?: string; rivit: AjankohtaistaRivi[]; entry: string }) {
   return (
-    <section className={`kr3-osio ${luokka}`.trim()} aria-labelledby={`kr3-ajan-h${luokka}`} data-tn-entry={entry}>
-      <div className="kr3-otsake"><h2 id={`kr3-ajan-h${luokka}`} className="kr3-h2">{katko(otsikko)}</h2></div>
+    <section className="kr3-osio" aria-labelledby="kr3-ajan-h" data-tn-entry={entry}>
+      <div className="kr3-otsake"><h2 id="kr3-ajan-h" className="kr3-h2">{katko(otsikko)}</h2></div>
       <div className="kr3-ajan" data-maara={rivit.length}>
         {rivit.map((r) => (
           <a key={r.avain} className="kr3-ajan-rivi" href={r.href}>
@@ -27,7 +27,7 @@ export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry, luo
   );
 }
 
-type OsioProps = { osio: Osio3; /** Osion osuus rivistään tietokoneella (lib/kokoelmat/runko3/rivit.ts). */ rivi?: Rivitys; entry: string; mainos?: ReactNode };
+type OsioProps = { osio: Osio3; /** Osion osuus rivistään tietokoneella (lib/kokoelmat/runko3/rivit.ts). */ rivi?: Rivitys; entry: string };
 
 const KOHDAT = [6, 5, 4];
 /** Rivi CSS:lle: --n6 ja --t6 jne., sekä kohdat, joissa kortti on vaakaan (rivillä 1–2) tai rivi on jaettu. */
@@ -56,7 +56,7 @@ function Visakuva({ src, pos, naytot }: { src: string; pos?: string; naytot: str
   );
 }
 
-export function Sisaltoosio({ osio, rivi, entry, mainos }: OsioProps) {
+export function Sisaltoosio({ osio, rivi, entry }: OsioProps) {
   const id = `osio-${osio.slug}`;
   const lapset = LASTEN_AIHEET[osio.slug];
   return (
@@ -82,21 +82,19 @@ export function Sisaltoosio({ osio, rivi, entry, mainos }: OsioProps) {
           </div>
           <NaytaKaikki maara={osio.visat.length} kortit={`${id}-kortit`} />
         </div>
-        {mainos}
       </div>
     </section>
   );
 }
 
 /** Henkilökortit: pyöreä kuva ja nimi. Kehote on sama kuin visakortissa; henkilösivu alkaa henkilön visalla. */
-export function Henkiloosio({ osio, entry, mainos }: OsioProps) {
+export function Henkiloosio({ osio, entry }: OsioProps) {
   const id = `osio-${osio.slug}`;
   return (
     <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry}>
       <div className="kr3-otsake"><h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2></div>
       <div className="kr3-osio-runko">
         <Henkilokortit id={`${id}-kortit`} kortit={osio.visat.map(({ nimi, href, kuva, kuvaPos }) => ({ nimi, href, kuva, kuvaPos }))} />
-        {mainos}
       </div>
     </section>
   );

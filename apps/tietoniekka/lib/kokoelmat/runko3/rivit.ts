@@ -40,14 +40,13 @@ export function laskeRivit(osiot: Osio[]): Rivitys[] {
 }
 
 /**
- * Promokaistojen paikat: minkä osion jälkeen (−1 = ennen osioita, pelien jälkeen). Ensimmäinen kahden ensimmäisen
- * visaosion jälkeen, viimeinen ennen suosituksia ja muut tasaisesti väliin. Kun osioita on alle neljä, ensimmäinen kaista
- * jää pelien jälkeen (Maantieto, Euroviisut).
+ * Toisen aiheen promojen paikat: minkä osion jälkeen (Heikki 30.12.2026). Sivun alkuosa on kokoelman omaa aihetta, joten
+ * ensimmäinen promo tulee aikaisintaan toisen osion jälkeen (`alku` = osion järjestysnumero nollasta), viimeinen ennen suosituksia ja
+ * muut tasaisesti väliin. Samat paikat puhelimessa ja tietokoneella. Lyhyellä sivulla promoja on vähemmän: yksi per osion väli.
  */
-export function kaistojenPaikat(osioita: number, kaistoja: number): number[] {
-  const loppu = osioita - 1;
-  if (!kaistoja) return [];
-  const alku = osioita > kaistoja ? 1 : -1;
-  if (alku < 0) return Array.from({ length: Math.min(kaistoja, osioita) }, (_, i) => (i ? loppu - (Math.min(kaistoja, osioita) - 1 - i) : -1));
-  return Array.from({ length: kaistoja }, (_, i) => (kaistoja === 1 ? alku : alku + Math.round(((loppu - alku) * i) / (kaistoja - 1))));
+export function promojenPaikat(osioita: number, promoja: number, alku = 1): number[] {
+  const loppu = osioita - 1, eka = Math.min(Math.max(alku, 1), loppu);
+  const maara = Math.min(promoja, loppu - eka + 1);
+  if (osioita < 1 || maara < 1) return [];
+  return Array.from({ length: maara }, (_, i) => (maara === 1 ? eka : eka + Math.round(((loppu - eka) * i) / (maara - 1))));
 }

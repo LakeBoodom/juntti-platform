@@ -18,7 +18,7 @@ export const KULTTUURI3: Runko3Asetus = {
       { kk: 10, pv: 10, teksti: "Aleksis Kiven päivä", visa: "suomalaisen-kirjallisuuden-klassikot" },
     ],
   },
-  promot: ["aikamatka", "kerrostalokyttaaja", "kelikamera", "saaniekka", "mika-maa"],
+  promot: ["aikamatka", "kerrostalokyttaaja", "saaniekka", "kelikamera", "mika-maa"],
   osiot: [],
   suositukset: [{ visa: "kaija-koo-visa-hitit-ja-ura" }, { visa: "markka-ajan-suomi" }],
   muualla: {

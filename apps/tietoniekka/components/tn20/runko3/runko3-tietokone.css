@@ -43,7 +43,6 @@
   .kr3-visa > .kr3-go { margin-top: auto; }
 
   /* ── Ajankohtaista: laatikot täyttävät rivin, enintään kolme rinnakkain. ── */
-  .kr3-ajan-alue { display: block; margin-top: 0; }
   .kr3-ajan { display: flex; flex-wrap: wrap; gap: 12px 16px; }
   .kr3-ajan-rivi { flex: 1 1 340px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; min-height: 64px; padding: 8px 18px; border: 1px solid var(--kr3-viiva); border-radius: 14px; background: var(--kr3-pinta); }
   .kr3-ajan[data-maara="4"] > .kr3-ajan-rivi { flex-basis: calc(50% - 8px); }

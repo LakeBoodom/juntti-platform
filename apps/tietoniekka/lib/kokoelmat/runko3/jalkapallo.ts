@@ -19,7 +19,7 @@ export const JALKAPALLO3: Runko3Asetus = {
   pelit: {
     otsikko: "Jalkapallopelit",
     kumpi: ["jalkapallo"],
-    jarjesta: ["jalkapallo-maaottelut", "jalkapallo-maaottelumaalit"],
+    jarjesta: ["jalkapallo-maaottelut"],
     linkit: [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }, { nimi: "Kaikki Järjestä-pelit", href: HUB_HREF }],
   },
   ajankohtaista: { synttarit: [{ ryhma: "urheilijat", laji: "jalkapallo" }] },

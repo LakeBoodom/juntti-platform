@@ -58,9 +58,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
       kumpi: ["tunnetut-henkilot"],
     },
     ajankohtaista: {
-      tietokoneellaOsionJalkeen: true,
       otsikko: "Synttärit tällä viikolla",
-      ensin: true,
       synttarit: RYHMAT.map((r) => ({ ryhma: r.key })),
       /* Tunnetuimmat ensin, vähiten tunnetut ja päivän Kuka olen? -vastaus pois. */
       synttariTaso: (slug) => { const t = taso(slug); return t === 3 || slug === vastaus ? null : t; },
