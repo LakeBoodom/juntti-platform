@@ -1,5 +1,5 @@
 // KOKOELMARUNKO 3 (CC_BRIEF_KOKOELMARUNKO_MUSIIKKI_PILOTTI, CD "Kokoelmasivun yhteinen runko" kierros 2, 24.12.2026).
-// Järjestys on sama puhelimessa ja tietokoneella (Heikki 30.12.2026): hero ja sisäänheitto → ensimmäinen osio → valitsin → kokoelman omat
+// Järjestys on sama puhelimessa ja tietokoneella (Heikki 30.12.2026): otsikkonauha ja sisäänheitto (kymppikortti) → ensimmäinen osio → valitsin → kokoelman omat
 // pelit → toinen osio → Ajankohtaista → loput osiot, joiden väleissä ovat toisen aiheen promot → suositukset → linkit muualle. Alkuosa pysyy siis
 // kokoelman omassa aiheessa. Poikkeavat paikat asetuksesta (`karki`, `jarjestys`), ei kokoelmakohtaista koodia. Puhelimessa promo on 300 × 250
 // (Mainospaikka), tietokoneella (≥ 768 px) koko leveyden kaista (Kaista.tsx), ja osioiden rivit ovat siellä aina täysiä (rivit.ts).
@@ -12,7 +12,6 @@ import "./runko3-tietokone.css";
 import { Fragment, type CSSProperties } from "react";
 import Crumbs from "@/components/tn20/Crumbs";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { Runko3Data } from "@/lib/kokoelmat/runko3/data";
 import { laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
 import Aikajana from "./Aikajana";
@@ -21,7 +20,8 @@ import Kaista from "./Kaista";
 import Lajivalitsin from "./Lajivalitsin";
 import Mainospaikka, { Promokortti } from "./Mainospaikka";
 import { Ajankohtaista, Muualla, Henkiloosio, Sisaltoosio, Suosittelevat, Vuosikymmenet } from "./Osat";
-import { Haastepalkki, PelattuTila } from "./Pelattu";
+import Otsikkonauha from "./Otsikkonauha";
+import { PelattuTila } from "./Pelattu";
 import PaivanPelit from "./PaivanPelit";
 import Pelikortit from "./Pelikortit";
 import Seuravalitsin from "./Seuravalitsin";
@@ -78,17 +78,11 @@ export default function KokoelmaRunko3({ d }: { d: Runko3Data }) {
       <KokoelmaLd avain={k.slug} nimi={k.nimi} polku={`/kokoelma/${k.slug}`} />
       <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: k.nimi }]} />
       <PelattuTila>
-        <div className="kr3-hero">
-          <div>
-            {/* Aihesana ja koukku samassa h1:ssä (brief §8): aihe on tyylitelty yläotsikoksi. */}
-            <h1 className="kr3-h1" style={{ "--lw": pisinSana(a.koukku) } as CSSProperties}><span className="kr3-aihe">{k.nimi}</span>{" "}{a.koukku}</h1>
-            {d.laskuri && <p className="kr3-laskuri-iso">{d.laskuri.paivia > 0 && <><b>{d.laskuri.paivia}</b>{" "}</>}<span>{katko(d.laskuri.teksti)}</span></p>}
-            {d.haaste && <Haastepalkki {...d.haaste} />}
-          </div>
+        <Otsikkonauha d={d}>
           {d.sisaanheitto && (
             <Sisaanheitto kokoelma={k.slug} visa={d.sisaanheitto} jatkot={d.jatkot} lahteet={{ eka: lahde("sisaanheitto"), jatko: lahde("seuraava") }} />
           )}
-        </div>
+        </Otsikkonauha>
         {a.haku && <Haku {...a.haku} ryhmat={a.haku.mista === "henkilot" ? osiot.filter((o) => o.henkilot).map((o) => ({ slug: o.slug, nimi: o.chip })) : []} entry={lahde("tunnusosa")} />}
         {paivanPelit("tietokone")}
         {/* Aikajanalla ensimmäinen osio on nauhan alla, joten koko alku on siellä. */}

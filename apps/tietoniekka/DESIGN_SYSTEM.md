@@ -523,8 +523,8 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 
 - **Rakenne** · `components/tn20/runko3/KokoelmaRunko3.tsx`, tyylit `runko3.css` (`kr3-`). Kokoelma on asetus
   `lib/kokoelmat/runko3/<slug>.ts` (tyyppi `tyypit.ts`), data `data.ts`. Ei sivukohtaista komponenttia.
-- **Järjestys** (Heikki 30.12.2026, sama puhelimessa ja tietokoneella) · sivun alkuosa pysyy kokoelman omassa aiheessa: aihesana ja koukku (yksi h1) →
-  sisäänheitto → ensimmäinen osio → kokoelman omat pelit → toinen osio → Ajankohtaista nyt → loput osiot, joiden väleissä ovat toisen aiheen promot →
+- **Järjestys** (Heikki 30.12.2026, sama puhelimessa ja tietokoneella) · sivun alkuosa pysyy kokoelman omassa aiheessa: otsikkonauha →
+  kymppikortti (sisäänheitto) → ensimmäinen osio → kokoelman omat pelit → toinen osio → Ajankohtaista nyt → loput osiot, joiden väleissä ovat toisen aiheen promot →
   Laura ja Mikko suosittelevat → muualla. Tunnusosien paikat: haku heti sisäänheiton alla, valitsin ja vuosikymmenet ensimmäisen osion alla,
   aikajana osioidensa ympärillä (ensimmäinen osio ja pelit ovat nauhan alla), sijoitusnauha ennen toista osiota.
   - **Toisen aiheen promot** (`promojenPaikat`, `lib/kokoelmat/runko3/rivit.ts`): enintään kolme, aikaisintaan toisen osion jälkeen, tasaisesti osioiden
@@ -534,6 +534,22 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
     Mikä maa? ensin) ja Musiikki (Ajankohtaista neljännen osion jälkeen, Kelikameran perässä).
   - Kierto valitsee päivän promot, ja ne ovat sivulla `promot`-listan järjestyksessä. Siksi Kulttuurissa Kelikamera ja Tieteessä Sääniekka on aina
     juuri ennen Mikä maa? -promoa, kun molemmat ovat vuorossa.
+- **Yläosa: otsikkonauha ja kymppikortti** (30.12.2026, `Otsikkonauha.tsx`, `otsikkonauha.css`, laskenta `lib/kokoelmat/runko3/nauha.ts`) ·
+  kaikilla kokoelmasivuilla paitsi Lasten visoissa.
+  - **Nauha** on kokoelman aksentin värinen. Siinä on kokoelman nimi (sivun ainoa h1), koukku myyntitekstinä ja pelimuotorivi. Ei muita tekstejä,
+    paitsi Vaalien laskuri ja Juhlien haastepalkki koukun alla. Teksti #131109, kontrasti aksentilla vähintään 4,5:1.
+  - **Nimen koko** lasketaan leveimmästä rivistä (`nimenRivit`, `leveinRivi`), enintään 210 px (tietokone) ja 96 px (puhelin). Pitkä nimi jakautuu kahdelle
+    riville. Rivi, jolla on Ä, Ö tai Å, saa lisätilaa pisteille (`data-pisteet`).
+  - **Pelimuotorivi** (`pelimuotorivi`) syntyy sivun osioista samassa järjestyksessä kuin osiot. Linkki vie osioon tai pelikorttiin. Alle kahden
+    pelimuodon riviä ei näytetä. Puhelimessa ja tietokoneella on oma rivi, koska päivän pelien paikka on eri.
+  - **Kymppikortti** on sisäänheittovisa: kerma pohja, tumma reuna, kova varjo, nauhan alareunan päällä (88 px, puhelimessa 44 px).
+    Aihepillerit tulevat vain visan alaotsikosta (`aihepillerit`, 2–3 lyhyttä, vain tietokoneella); jos niitä ei synny, ne jäävät pois.
+  - **Tulosnauha** (`Tulosnauha`, `.on-tulos`, Heikki 30.12.2026) on kortin yläreunassa vasta, kun visa on pelattu loppuun: merkki, visan nimi,
+    tulos kultaisena ja Jaa visa. Kortti on kokonaan seuraavan visan. Nauha näyttää viimeksi pelatun visan, kunnes seuraava on pelattu loppuun,
+    myös kun kävijä palaa sivulle samalla istunnolla. Nimi enintään kaksi riviä, koko pisimmästä sanasta (`nauhanNimi`). Alle 390 px:n puhelimessa ei merkkiä.
+    Kortin yläreuna pysyy paikallaan. Nauha 240 ms, pelattu visa pois 170 ms.
+  - **Nimi "<kokoelma genetiivissä> kymppi"** (Musiikin kymppi). Sanaa sekavisa ei näytetä missään; slugit ovat ennallaan. Juhlissa kortti pitää
+    kauden visan oman nimen. Nimet ovat kannassa (`supabase/migrations/20261230_kymppinimet.sql`).
 - **Tietokonenäkymä ≥ 768 px** (Heikki 25.12.2026, `runko3-tietokone.css`; puhelimen tyylit `runko3.css`) ·
   - **Promokaista** (`Kaista.tsx`): koko leveyden kaista osioiden välissä, ei koskaan osion sisällä. Siinä on yksi leveä promo (Sääniekka,
     Kerrostalokyttääjä, Tupla) tai kaksi vaakakorttia. Paikat ovat samat kuin puhelimen
@@ -567,7 +583,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Tunnusosa päivän pelit** (`PaivanPelit.tsx`, asetus `paivanPelit`, Maantiedossa "Tänään kartalla") · samat hyväksytyt
   300 × 250 -promot kuin mainospaikassa (`Promokortti`), vierekkäin tai rivittyen (tietokoneella vaakakortit). Ei omia korttiversioita. Peli, jota ei voi
   pelata, jää pois. Näitä pelejä ei näytetä sivulla promoina. Lähde `kokoelma:<slug>:tunnusosa`.
-- **Lähtölaskenta herossa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · iso luku koukun ja sisäänheiton välissä. Tapahtumapäivänä teksti
+- **Lähtölaskenta otsikkonauhassa** (asetus `laskuri: {pvm, teksti, tanaan}`, Vaaleissa) · luku nauhassa koukun alla. Tapahtumapäivänä teksti
   `tanaan`, sen jälkeen laskuri poistuu itsestään. Teema vaihtuu asetuksesta (koukku, laskuri, sisäänheitto).
 - **Kaudet** (`lib/kokoelmat/runko3/juhlat.ts`) · asetus voi olla funktio päivästä (`AsetusTaiPaivasta`). Juhlissa kausi vaihtaa koukun, aksentin,
   haastepalkin, sisäänheiton, pelit ja ensimmäisen osion; kausien välissä arkitila. Kausi alkaa n päivää ennen juhlaa ja loppuu juhlan viimeisenä
@@ -603,11 +619,11 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Oma tietolähde** (asetus `kohteet`) · kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt `lib/vaalit/data.ts`).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
-  näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
+  näkee tuloksen heti tulosnauhassa. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
   valittu visa ei näy enää osioissa.
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
-  Lime reunus on poikkeus limen sääntöön ja kuuluu vain sisäänheitolle, kun kysymys odottaa vastausta.
+  Ulkoasu on kymppikortti (ks. Yläosa); lime on vain Seuraava-napissa.
 - **Pelikortit** (`Pelikortit.tsx`) · osion otsikko on muotoa "Kulttuuripelit", "Tv-pelit". Jokainen peli on **pelipromo**
   (`components/tn20/promo/Pelipromo.tsx`, `pelipromo.css`, Heikki 27.12.2026): kuva-alue (pelin ydinhetki), nimi ja aihetunniste, arvolupaus,
   tietorivi ja pelikohtainen kehote. Koko kortti on yksi linkki, kehote on reunaviivalla (ei limeä).

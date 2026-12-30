@@ -100,7 +100,10 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 |---|---|---|---|
 | Visakortti | `runko3/Osat.tsx` → `Sisaltoosio` (`.kr3-visa`), kehote `Pelattu.tsx` → `KorttiKehote` | kokoelmarunko 3 | 24.12.2026 |
 | Kuvattoman lasten visan emojipohja | `lapset/LastenKortit.tsx` → `kuvaTaiEmoji` | Lasten visat, Juhlat | 14.12.2026 |
-| Sisäänheittovisa | `runko3/Sisaanheitto.tsx` | kokoelmarunko 3 | 24.12.2026 |
+| Otsikkonauha (kokoelman väri, nimi, myyntiteksti) | `runko3/Otsikkonauha.tsx` | kaikki kokoelmasivut paitsi Lasten visat | 30.12.2026 |
+| Pelimuotorivi | `runko3/Otsikkonauha.tsx`, `lib/kokoelmat/runko3/nauha.ts` | otsikkonauha | 30.12.2026 |
+| Tulosnauha (pelatun visan nimi, tulos ja Jaa visa) | `runko3/Sisaanheitto.tsx` → `Tulosnauha` | kymppikortin yläreuna | 30.12.2026 |
+| Kymppikortti | `runko3/Sisaanheitto.tsx`, `otsikkonauha.css` (`.on-kortti`) | kaikki kokoelmasivut paitsi Lasten visat | 30.12.2026 |
 | Ajankohtaista nyt | `runko3/Osat.tsx` → `Ajankohtaista` | kokoelmarunko 3 | 24.12.2026 |
 | Vuosikymmenvalitsin | `runko3/Osat.tsx` → `Vuosikymmenet` | Nostalgia | 24.12.2026 |
 | Laura ja Mikko suosittelevat | `runko3/Osat.tsx` → `Suosittelevat` | kokoelmarunko 3 | 24.12.2026 |
@@ -126,7 +129,3 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Tupla tai kuitti, leveä | `runko3/TuplaLevea.tsx` | promokaista | 25.12.2026 |
 | Visakortin vaakamuoto | `runko3/Osat.tsx` → `Sisaltoosio` (`data-vaaka`), kun rivillä on 1–2 visaa | kokoelmarunko 3 | 25.12.2026 |
 | Ajankohtaista nyt -laatikko | `runko3/Osat.tsx` → `Ajankohtaista`, enintään kolme rinnakkain | kokoelmarunko 3 | 25.12.2026 |
-
-## Odottaa Heikin hyväksyntää
-
-Ei mitään. Visasivun osat ja etusivun Kerrostalokyttääjä-kortti hyväksyttiin 27.12.2026.

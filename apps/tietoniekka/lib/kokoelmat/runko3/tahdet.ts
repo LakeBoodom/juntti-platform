@@ -37,7 +37,7 @@ export async function paivanKasvot(iso: string): Promise<SisaanheittoVisa | null
       id: h.slug, nro: i + 1, teksti: "Kuka tässä on?", oikea: h.nimi, selitys: h.bio, kuva, kuvaPos: `50% ${h.kuvaY}%`,
       vaihtoehdot: sekoitaSiemenella(h.vaihtoehdot, siemen(`${iso}:${h.slug}`)),
     }));
-  return kysymykset.length ? { id: `kuka-kuvassa:${iso}`, slug: "", nimi: "Kuka kuvassa?", tahtipeli: "paivan-kasvot", polku: `/kokoelma/${HENKILOT.slug}`, kysymykset } : null;
+  return kysymykset.length ? { id: `kuka-kuvassa:${iso}`, slug: "", nimi: "Tähtien kymppi", tahtipeli: "paivan-kasvot", polku: `/kokoelma/${HENKILOT.slug}`, kysymykset } : null;
 }
 
 export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {

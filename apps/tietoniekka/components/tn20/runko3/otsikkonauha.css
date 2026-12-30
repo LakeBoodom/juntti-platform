@@ -1,0 +1,128 @@
+/* OTSIKKONAUHA JA KYMPPIKORTTI (Claude Design "E · Otsikkonauha", Heikki 30.12.2026). Puhelimen arvot ensin, ≥ 600 px pyöristetty
+   nauha, ≥ 1024 px kaksi palstaa. Nauhan väri = kokoelman aksentti (--kr3-k), kaikki teksti nauhalla #131109 (≥ 6,5:1 jokaisella värillä).
+   KORTTISÄÄNTÖ: koot lasketaan tekstin mitatusta leveydestä (--em, lib/kokoelmat/runko3/nauha.ts), marginaali 3 %.
+   Suunnitelma: nimi 96 / 210 px, kaksirivisenä 70 / 150 px; pitkä sana (Jalkapallo 4,75 em, Suoratoisto 5,0 em) jää katon alle. */
+.on-nauha { padding: 14px var(--kr3-reuna) 64px; background: var(--kr3-k); color: #131109; }
+.on-sisus { container-type: inline-size; }
+.on-ylos { display: flex; flex-direction: column; gap: 10px; }
+.tn20 .kr3 .on-nimi { font: 800 min(96px, calc(97cqi / var(--em)))/.84 var(--kr3-cond); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; color: inherit; }
+.tn20 .kr3 .on-nimi[data-rivit="2"] { font-size: min(70px, calc(97cqi / var(--em))); line-height: .88; }
+.on-nimi > span { display: block; }
+/* Ä:n ja Ö:n pisteet nousevat rivilaatikon yli: ilman väliä ne osuvat ylempään riviin (Juhlat ja pyhät). */
+.on-nimi > [data-pisteet] { padding-top: .12em; }
+.tn20 .kr3 .on-myynti { font: 700 24px/1.08 var(--kr3-cond); letter-spacing: 0; text-wrap: pretty; }
+.on-muodot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tn20 .kr3 .on-muodot a { display: flex; align-items: center; min-height: 44px; padding: 6px 16px; border: 2px solid #131109; border-radius: 999px; font: 700 15px/1.1 Barlow, sans-serif; white-space: nowrap; }
+.tn20 .kr3 .on-muodot a:focus-visible { outline-color: #131109; }
+.kr3 [id^="pelimuoto-"], #vuosikymmenet { scroll-margin-top: 72px; }
+/* Vaalien päivälaskuri ja Juhlien haastepalkki pysyvät myyntitekstin alla. */
+.tn20 .kr3 .on-teksti .kr3-laskuri-iso { width: fit-content; margin-top: 10px; background: #131109; color: #f4efe1; }
+.on-teksti .kr3-haaste b { color: inherit; }
+.on-teksti .kr3-haaste-palkki { background: #13110940; }
+.on-teksti .kr3-haaste-palkki i { background: #131109; }
+
+/* ── Kortti: vain kehys ja asettelu, peli on Sisaanheitto.tsx ── */
+.tn20 .kr3 .on-kortti {
+  --kr3-teksti: #131109; --kr3-himmea: #5c5443; --kr3-pinta: #fff; --kr3-pinta2: #fff; --kr3-viiva: #d6ccb0; --kr3-raja: #131109; --kr3-kulta: #131109;
+  position: relative; margin: -44px 18px 6px 12px; padding: var(--pad-y) var(--pad-x); container-type: inline-size; border: 3px solid #131109; border-radius: 20px; background: #f6f0df; color: #131109; box-shadow: 6px 6px 0 #000; scroll-margin-top: 16px;
+}
+.on-paa { display: grid; grid-template: "nimi luku" auto "askeleet askeleet" auto / minmax(0, 1fr) auto; align-items: baseline; gap: 10px 12px; }
+.tn20 .kr3 .on-kortti-nimi { grid-area: nimi; font: 800 min(28px, calc((100cqi - 56px) * .97 / var(--em)))/1 var(--kr3-cond); letter-spacing: 0; text-transform: uppercase; color: inherit; }
+.on-luku { grid-area: luku; font: 700 20px/1 var(--kr3-cond); font-variant-numeric: tabular-nums; }
+.on-pillerit { display: none; }
+.on-kortti .kr3-askeleet { grid-area: askeleet; gap: 4px; margin: 0; }
+.on-kortti .kr3-askeleet i { height: 6px; border-radius: 3px; }
+.tn20 .kr3 .on-kortti .kr3-kysymys { margin: 12px 0; font-size: 21px; line-height: 1.2; }
+.tn20 .kr3 .on-kortti .kr3-vaihtoehdot { grid-template-columns: minmax(0, 1fr); }
+.tn20 .kr3 .on-kortti .kr3-vaihtoehto { justify-content: flex-start; gap: 12px; min-height: 50px; padding: 7px 12px; border-width: 2px; font-size: 17px; }
+.on-merkki { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #131109; color: #f6f0df; font: 800 17px/1 var(--kr3-cond); }
+.tn20 .kr3 .on-kortti .kr3-vaihtoehto[data-tila="oikea"] { border-color: #131109; background: #1f7a3a; color: #fff; }
+.tn20 .kr3 .on-kortti .kr3-vaihtoehto[data-tila="vaara"] { border-color: #131109; background: #b3261e; color: #fff; }
+.on-kortti .kr3-soitin { border: 2px solid #131109; }
+.on-kortti .kr3-soita { color: #f6f0df; }
+.tn20 .kr3 .on-kortti .sks-toiminto { border-color: #131109; background: none; color: #131109; }
+.tn20 .kr3 .on-kortti :is(a, button):focus-visible { outline-color: #131109; }
+
+/* ── Tulosnauha: viimeksi pelattu visa kortin yläreunassa (Heikki 30.12.2026) ── Kortin reuna ja varjo ovat yhteiset. Nimen koko
+   lasketaan pisimmästä sanasta (--em) ja tilasta, joka jää merkin, tuloksen (enintään 10/10) ja painikkeen jälkeen (--vie). */
+.tn20 .kr3 .on-kortti { --pad-y: 16px; --pad-x: 16px; }
+.on-tulos { margin: calc(-1 * var(--pad-y)) calc(-1 * var(--pad-x)) var(--pad-y); padding: 10px 12px; border-radius: 14px 14px 0 0; background: #131109; color: #f4eedc; --vie: 238px; }
+.on-tulos:focus { outline: none; } /* vain ohjelmallinen fokus (tabindex -1) */
+.on-tulos-rivi { display: flex; align-items: center; gap: 8px; }
+.on-tulos-merkki { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e8a320; color: #131109; }
+.on-tulos-merkki svg { width: 56%; }
+.tn20 .kr3 .on-tulos-nimi { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; font: 700 max(12px, min(17px, calc((100cqi + 8px - var(--vie)) / var(--em))))/1.08 var(--kr3-cond); letter-spacing: .06em; text-transform: uppercase; color: inherit; }
+.tn20 .kr3 .on-tulos-luku { flex: 1 0 auto; font: 800 30px/1 var(--kr3-cond); font-variant-numeric: tabular-nums; color: #e8a320; }
+.tn20 .kr3 .on-kortti .on-tulos .sks-toiminto { flex: none; gap: 6px; padding: 0 12px; border: 2px solid #f4eedc; color: #f4eedc; }
+.tn20 .kr3 .on-kortti .on-tulos .sks-toiminto:focus-visible { outline-color: #b6ff3c; }
+@media (max-width: 389px) { /* kapea puhelin: koristemerkki pois, jotta nimi pysyy luettavana */
+  .on-tulos { padding-inline: 10px; --vie: 178px; }
+  .on-tulos-rivi { gap: 6px; }
+  .on-tulos-merkki { display: none; }
+  .tn20 .kr3 .on-tulos-nimi { font-size: max(11px, min(17px, calc((100cqi + 10px - var(--vie)) / (var(--em) * .94)))); letter-spacing: .02em; }
+  .tn20 .kr3 .on-tulos-luku { font-size: 26px; }
+  .tn20 .kr3 .on-kortti .on-tulos .sks-toiminto { padding: 0 10px; font-size: 14px; }
+}
+.on-tulos[data-liike] { animation: on-tulos var(--dur-base) var(--ease-emphasized); }
+.on-tulos[data-liike] > .on-tulos-rivi, .on-kortti .kr3-peliosa[data-liike="sisaan"] { animation: on-sisaan var(--dur-base) var(--ease-emphasized); }
+.on-kortti .kr3-peliosa[data-liike="pois"] { animation: on-pois 170ms var(--ease-exit) forwards; }
+@keyframes on-tulos { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes on-sisaan { from { opacity: 0; } }
+@keyframes on-pois { to { opacity: 0; } }
+
+@media (min-width: 600px) {
+  .tn20 .kr3 .on-kortti { --pad-y: 24px; --pad-x: 24px; }
+  .on-tulos { padding: 14px 24px; --vie: 338px; }
+  .on-tulos-rivi { gap: 18px; }
+  .on-tulos-merkki { width: 40px; height: 40px; }
+  .tn20 .kr3 .on-tulos-nimi { font-size: min(24px, calc((100cqi - var(--vie)) / var(--em))); }
+  .tn20 .kr3 .on-tulos-luku { font-size: 44px; }
+  .tn20 .kr3 .on-kortti .on-tulos .sks-toiminto { gap: 8px; padding: 0 20px; font-size: 17px; }
+  .on-nauha { margin-inline: var(--on-ulko); padding: 24px 28px 76px; border-radius: 28px; }
+  .tn20 .kr3 { --on-ulko: max(clamp(16px, 2.8vw, 40px), (100% - 1360px) / 2); }
+  .on-ylos { gap: 14px; }
+  .tn20 .kr3 .on-nimi { font-size: min(150px, calc(97cqi / var(--em))); }
+  .tn20 .kr3 .on-nimi[data-rivit="2"] { font-size: min(110px, calc(97cqi / var(--em))); }
+  .tn20 .kr3 .on-myynti { font-size: 30px; }
+  .tn20 .kr3 .on-kortti { margin: -44px calc(var(--on-ulko) + 28px) 10px; box-shadow: 10px 10px 0 #000; }
+  .tn20 .kr3 .on-kortti .kr3-kysymys { font-size: 24px; }
+  .tn20 .kr3 .on-kortti .kr3-vaihtoehdot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (min-width: 768px) {
+  .on-muodot { gap: 10px; margin-top: 18px; }
+  .tn20 .kr3 .on-muodot a { min-height: 48px; padding: 8px 20px; font-size: 18px; }
+}
+@media (min-width: 1024px) {
+  /* Nauha 1360 px kuten suunnitelmassa; sen teksti ja kortti ovat sivun 1184 px:n sisältölinjalla. */
+  .on-nauha { padding: 32px max(40px, var(--kr3-reuna) - var(--on-ulko)) 120px; }
+  .on-ylos { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; --on-palsta: clamp(300px, 30vw, 410px); }
+  .on-teksti { flex: none; width: var(--on-palsta); }
+  .tn20 .kr3 .on-nimi { font-size: min(210px, calc((100cqi - var(--on-palsta) - 48px) * .97 / var(--em))); line-height: .8; }
+  .tn20 .kr3 .on-nimi[data-rivit="2"] { font-size: min(150px, calc((100cqi - var(--on-palsta) - 48px) * .97 / var(--em))); line-height: .86; }
+  .tn20 .kr3 .on-myynti { font-size: clamp(30px, 2.8vw, 40px); line-height: 1.06; }
+  .on-muodot { margin-top: 30px; }
+  .tn20 .kr3 .on-kortti { margin: -88px max(var(--on-ulko) + 40px, var(--kr3-reuna)) 10px; --pad-y: 32px; --pad-x: 36px; border-radius: 24px; }
+  .on-tulos { padding: 14px 36px; border-radius: 17px 17px 0 0; }
+  .on-kortti .kr3-peliosa { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 44px; align-items: start; }
+  .on-paa { grid-template: "nimi nimi" auto "pillerit pillerit" auto "askeleet luku" auto / minmax(0, 1fr) auto; align-items: center; gap: 0 12px; }
+  .tn20 .kr3 .on-kortti-nimi { font-size: min(48px, calc(290px * .97 / var(--em))); line-height: .95; }
+  .on-pillerit { grid-area: pillerit; display: flex; margin-top: 16px; flex-wrap: wrap; gap: 8px; }
+  .on-pillerit span { padding: 5px 14px; border-radius: 999px; background: #131109; color: #f6f0df; font: 700 15px/1.2 Barlow, sans-serif; }
+  .on-luku { margin-top: 16px; font-size: 24px; }
+  .on-kortti .kr3-askeleet { gap: 5px; margin-top: 16px; }
+  .on-kortti .kr3-askeleet i { height: 8px; border-radius: 4px; }
+  .on-kortti :is(.kr3-kysymyskuva, .kr3-soitin) { margin-top: 0; margin-bottom: 18px; }
+  /* Kuvakysymys: kuva kysymyksen ja vaihtoehtojen vieressä, jotta kaikki näkyvät yhtä aikaa. */
+  .on-peli[data-kuva] { display: grid; grid-template: "kuva kysymys" auto "kuva vaihtoehdot" 1fr "jalki jalki" auto / 200px minmax(0, 1fr); column-gap: 28px; }
+  .on-peli[data-kuva] > .kr3-kysymyskuva { grid-area: kuva; width: 200px; margin: 0; }
+  .on-peli[data-kuva] > .kr3-vaihtoehdot { align-content: start; }
+  .on-peli[data-kuva] > .on-jalki { grid-column: 1 / -1; }
+  .tn20 .kr3 .on-kortti .kr3-kysymyskuva + .kr3-kysymys { text-align: left; }
+  .tn20 .kr3 .on-kortti .kr3-kysymys { margin: 0 0 18px; font-size: 30px; line-height: 1.15; }
+  .tn20 .kr3 .on-kortti .kr3-vaihtoehto { min-height: 60px; padding: 10px 16px; border-radius: 14px; font-size: 19px; }
+  .on-merkki { width: 34px; height: 34px; font-size: 19px; }
+  .on-jalki[data-vastattu] { display: flex; align-items: center; gap: 20px; margin-top: 18px; }
+  .on-jalki > div { flex: 1; }
+  .tn20 .kr3 .on-jalki .kr3-selitys { margin: 0; font-size: 17px; }
+  .tn20 .kr3 .on-jalki .kr3-seuraava { flex: none; width: auto; margin: 0; padding: 14px 28px; }
+}
