@@ -1,22 +1,49 @@
-// Pelin tuloksen alla: suosittelumallin ehdotukset pelin rivistä (lib/suositukset/pelienJatko.ts). Kutsuja antaa tämän pelin
-// selainosalle propsina, joka näyttää sen vasta tuloksessa. Suspense: pelin aloitus ei odota ehdotuksia.
+// PELIN JÄLKEEN (suosittelumalli, Heikki hyväksyi 30.12.2026): sama ehdotusosa jokaisen pelin tuloksen alla. Mitä ehdotetaan, tulee
+// pelin aiheesta (lib/suositukset/pelienJatko.ts). Kutsuja antaa tämän pelin selainosalle propsina `jatko`, joka näyttää sen vasta
+// tuloksessa. Suspense: pelin aloitus ei odota ehdotuksia.
+import "@/components/tn20/runko3/runko3.css";
+import "@/components/tn20/runko3/runko3-tietokone.css";
+import "./jatko.css";
 import { Suspense } from "react";
-import PelinEhdotukset, { jatkoVisa } from "./PelinEhdotukset";
+import { Muualla, Visakortti } from "@/components/tn20/runko3/Osat";
 import { helsinginPaiva } from "@/lib/aika";
-import { PELIEN_JATKO, haeKaista, type JatkoPeli } from "@/lib/suositukset/pelienJatko";
-import { visojenKortit } from "@/lib/visa3/samasta";
+import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
+import { laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
+import { haeEhdokkaat, type Korttitiedot } from "@/lib/suositukset/jatko";
+import { KUVAVISOJA, valitseJatko } from "@/lib/suositukset/jatkoValinta";
+import type { JatkoPeli, KaistaEhdokas } from "@/lib/suositukset/pelienJatko";
+import { katko } from "@/lib/tavuta";
+import Jatkokaista from "./Jatkokaista";
+import JatkoValinta from "./JatkoValinta";
 
-async function Ehdotukset({ peli }: { peli: JatkoPeli }) {
-  const { iso } = helsinginPaiva(), r = PELIEN_JATKO[peli];
-  const [visat, eka, toka] = await Promise.all([visojenKortit(r.visat).catch(() => []), haeKaista(r.kaistat[0], iso), haeKaista(r.kaistat[1], iso)]);
+const KOKOELMIA = 7;
+
+type Props = { peli: JatkoPeli; /** Mittauksen lähde, oletus <peli>-tulos. */ mitta?: string; /** Kokoelmat linkkeinä lopussa. */ kokoelmat?: boolean };
+
+async function Ehdotukset({ peli, mitta = `${peli.replace(/^(muu|kartta):/, "").replace(":", "-")}-tulos`, kokoelmat = true }: Props) {
+  const { iso } = helsinginPaiva();
+  const { otsikko, ...e } = await haeEhdokkaat(peli, iso);
+  /* Kuvakoot lasketaan rivistä, joka näkyy ennen pelattujen ohitusta. */
+  const [aiherivi, paririvi] = laskeRivit([
+    { maara: Math.max(1, valitseJatko(e, null).visat.length), otsikko, ryhma: 0 },
+    { maara: 1, otsikko: "Päivän visa", ryhma: 1, laskuriton: true }, { maara: KUVAVISOJA, otsikko: "Kuvavisat", ryhma: 1 },
+  ]);
+  const visa = <T extends Korttitiedot>(v: T, rivi: typeof aiherivi) => ({ id: v.id, kortti: <Visakortti key={v.id} v={v} rivi={rivi} /> });
+  const kaista = ({ avain, laji, pelattu, promo }: KaistaEhdokas) => ({ avain, laji, pelattu, kortti: <Jatkokaista key={avain} promo={promo} iso={iso} entry={`${mitta}:${avain}`} /> });
+  const suositut = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).sort((a, b) => a.suosio - b.suosio).slice(0, KOKOELMIA);
   return (
-    <PelinEhdotukset
-      mitta={`${peli.replace(":", "-")}-tulos`} kaistat={[eka, toka]}
-      aihe={{ slug: "aihe", otsikko: r.otsikko, visat: visat.map((v) => jatkoVisa({ ...v, slug: v.id })) }}
-    />
+    <JatkoValinta
+      mitta={mitta} otsikko={katko(otsikko)}
+      data={{
+        visat: e.visat.map((v) => visa(v, aiherivi)), paivanVisa: e.paivanVisa && visa(e.paivanVisa, paririvi), suositut: e.suositut.map((v) => visa(v, paririvi)),
+        kuvavisat: e.kuvavisat.map((k) => ({ ...visa(k, paririvi), pelattu: k.pelattu })), aihepelit: e.aihepelit.map(kaista), pelilista: e.pelilista.map(kaista),
+      }}
+    >
+      {kokoelmat && <Muualla otsikko="Kokoelmat" linkit={[...suositut.map(({ nimi, href }) => ({ nimi, href })), { nimi: "Kaikki kokoelmat", href: "/kokoelmat" }]} />}
+    </JatkoValinta>
   );
 }
 
-export default function PelinJalkeen({ peli }: { peli: JatkoPeli }) {
-  return <Suspense fallback={null}><Ehdotukset peli={peli} /></Suspense>;
+export default function PelinJalkeen(p: Props) {
+  return <Suspense fallback={null}><Ehdotukset {...p} /></Suspense>;
 }

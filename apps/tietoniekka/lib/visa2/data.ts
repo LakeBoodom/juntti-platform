@@ -9,7 +9,6 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { haeVisa, visaKortti } from "@/lib/luonto2/data";
 import { rajausKuvalle } from "@/lib/luonto2/rajaukset";
 import type { VisaKortti } from "@/lib/luonto2/tyypit";
-import type { Nosto } from "./pilotti";
 import { aiheHref, pelinOsoite } from "@/lib/kumpi15/aiheet";
 import { teemanNosto } from "@/lib/kumpi15/sivu";
 import { haePaivanRivi } from "@/lib/jarjesta/kierros";
@@ -63,17 +62,6 @@ export async function jouluKortit(iso: string): Promise<{ kumpi: PelimuotoKortti
   return { kumpi: etsi("kumpi"), kaksiTotta: etsi("kaksi-totta") };
 }
 
-/** Yllätysnostot: Tiesitkö?-kysymys koukun omalla kuvalla. */
-export async function nostokortit(nostot: Nosto[]): Promise<VisaKortti[]> {
-  return (await Promise.all(nostot.map(async (n) => {
-    const [k] = await visakortit([n.slug], true, n.nro);
-    if (!k || !n.kuva) return k ?? null;
-    const r = rajausKuvalle(n.kuva);
-    const pos = n.kuvaPos;
-    return { ...k, kuva: n.kuva, rajaus: pos ? { ...r, kapea: { ...r.kapea, pos }, levea: { ...r.levea, pos } } : r };
-  }))).flatMap((k) => k ?? []);
-}
-
 /** Visat kortteina. Kuvaksi vain visan oma kuva (kokoelman yleiskuva ei kerro visasta). */
 export async function visakortit(slugit: string[], kokoelma = false, nro = 1): Promise<VisaKortti[]> {
   const [visat, juhlat] = await Promise.all([Promise.all(slugit.map((s) => haeVisa(s))), juhlakuvat()]);
@@ -115,17 +103,4 @@ export async function jarjestaHaaste(pakka: string, kysymys: string, iso: string
     tyyppi: "jarjesta", href: polku, otsikko: kysymys,
     haaste: { kysymys, href: osoite(polku, { kohteet: rivi.map((r) => r.id).join(",") }), rivi: rivi.map((r) => r.name) },
   };
-}
-
-export type VuoroVisa = { slug: string; nro: number; alku: string };
-/** Muun pelin tulossivun kysymys (Sääniekka, Kelikamera): visat vuorottelevat päivittäin, ei kuvaa. `alku` tarkistetaan:
- *  jos kysymysten järjestys on vaihtunut, avataan visan 1. kysymyksellä. */
-export async function vuoroVisat(lista: VuoroVisa[], paiva: number): Promise<VisaKortti[]> {
-  const alku = paiva % lista.length;
-  const kortit = await Promise.all([...lista.slice(alku), ...lista.slice(0, alku)].map(async (v) => {
-    const [k] = await visakortit([v.slug], false, v.nro);
-    const kortti = k?.alku.teksti.startsWith(v.alku) ? k : (await visakortit([v.slug]))[0];
-    return kortti ? [{ ...kortti, kuva: null }] : [];
-  }));
-  return kortit.flat();
 }

@@ -40,7 +40,7 @@ import { type Learn } from "@/lib/learn";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
-import { seuraavatPelit } from "@/lib/pelimuodot";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import GameClient, { type GameQuiz } from "./GameClient";
 import LastenPeli from "./lapset/LastenPeli";
 import { LAPSET2, LAPSET_SIVU, haeLastenHaasteet, haeLastenVisa, haeMuutLastenVisat, lapsetNakyvissa } from "@/lib/lapset/data";
@@ -363,6 +363,7 @@ export default async function Peli20({
         plate: levynSavy(r.type),
       })),
       related: [],
+      ehdotukset: <PelinJalkeen peli="kuvavisa:viikko" />,
     };
     return <GameClient quiz={game} />;
   }
@@ -514,7 +515,6 @@ export default async function Peli20({
             ? { merkki: { kuvake: "nuoli" }, otsikko: "Kaikista kaupunkivisoista", teksti: "Jokaisen kysymyksen yllä näkyy, mistä visasta se on." }
             : { merkki: { kuvake: "nuoli" }, otsikko: "Kaikista kokoelmista", teksti: "Jokaisen kysymyksen yllä näkyy, mistä visasta se on." },
         ],
-        seuraavat: seuraavatPelit("megavisat", undefined, 4).filter((p) => !p.href.endsWith(`=${mega}`)).slice(0, 3),
       },
       questions,
       related: rel.map((r) => ({
@@ -523,6 +523,7 @@ export default async function Peli20({
         meta: `${r.question_count} kysymystä`,
         href: `/peli?mega=${encodeURIComponent(r.slug)}`,
       })),
+      ehdotukset: <PelinJalkeen peli={`mega:${mega}`} />,
     };
     return <GameClient quiz={game} />;
   }
@@ -698,6 +699,7 @@ export default async function Peli20({
       spare: spareRows.map(toQ),
       questions: rows.map(toQ),
       related,
+      ehdotukset: <PelinJalkeen peli={`kuvavisa:${kuvavisa}`} />,
     };
     return <GameClient quiz={game} />;
   }

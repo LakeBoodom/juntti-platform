@@ -15,6 +15,8 @@ export type TahdetKonteksti = TahdetAineisto & {
   avaa: (peli: string) => void;
   /** Takaisin kokoelmasivulle. */
   sulje: () => void;
+  /** Pelin tulos on näkyvissä (Jatko): kehys näyttää ehdotukset vasta silloin. */
+  loppu: (nakyy: boolean) => void;
   /** Selaimen Suomen päivä (ISO). */
   iso: string;
 };

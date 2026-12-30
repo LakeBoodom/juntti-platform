@@ -63,7 +63,7 @@ export default async function MikaMaaSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: MM_NIMI, url: MM_SIVU, description: KUVAUS })} />
       {k ? (
-        <VihjepeliClient k={k} jatko={<PelinJalkeen peli="mika-maa" />} />
+        <VihjepeliClient k={k} jatko={<PelinJalkeen peli="kartta:mika-maa" />} />
       ) : (
         <div className="mm">
           <div className="mm-main">

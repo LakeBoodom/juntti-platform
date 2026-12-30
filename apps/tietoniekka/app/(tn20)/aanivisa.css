@@ -269,7 +269,7 @@
 
 .tn20 .av-kortisto { display: flex; flex-direction: column; gap: 12px; }
 .tn20 .av-kortisto-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.tn20 .av-kortisto-head h2, .tn20 .av-jatka h2 {
+.tn20 .av-kortisto-head h2 {
   margin: 0; font-family: var(--av-display); font-weight: 900; font-variation-settings: "wdth" 76; font-size: 22px; text-transform: uppercase; color: var(--av-teksti);
 }
 .tn20 .av-kortisto-head span { font-size: 13px; color: #A79E8C; }
@@ -296,15 +296,6 @@
 .tn20 .av-aanikortti-tila { color: #ffa88f; }
 .tn20 .av-aanikortti[data-ok] .av-aanikortti-tila { color: #CBFF75; }
 
-.tn20 .av-jatka { display: flex; flex-direction: column; gap: 10px; }
-.tn20 .av-jatka h2 { font-size: 20px; }
-.tn20 .av-jatka a {
-  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--av-reuna);
-  background: var(--av-pohja); color: var(--av-teksti); font-size: 16px; font-weight: 700; text-decoration: none;
-}
-.tn20 .av-jatka a span:first-child { flex: 1; min-width: 0; }
-.tn20 .av-jatka a span:last-child { color: var(--av-vihrea); font-weight: 800; }
-.tn20 .av-jatka a:hover { border-color: var(--av-vihrea); }
 
 /* ── Desktop 1h/1i ─────────────────────────────────────────────────── */
 @media (min-width: 900px) {

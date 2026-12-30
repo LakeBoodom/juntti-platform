@@ -15,12 +15,13 @@ import type { Samasta3, Samastapeli3, Sisar3, Visakortti3 } from "./tyypit";
 
 const PELEJA = 2;
 const SEL = "id, slug, custom_slug, title, display_title, collection, category, genre, subcollection, paikkakunnat, section_tags, hero_image, hero_focal_x, hero_focal_y, game_mode, target_age, suosio_90pv";
-type Rivi = {
+export type Visarivi = {
   id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null;
   collection: string | null; category: string | null; genre: string | null; subcollection: string | null; paikkakunnat: string[] | null;
   section_tags: string[] | null; hero_image: string | null; hero_focal_x: number | null; hero_focal_y: number | null;
   game_mode: string | null; target_age: string | null; suosio_90pv: number | null;
 };
+type Rivi = Visarivi;
 type Hlo = { trivia_quiz_id: string; name: string; image_url: string | null };
 
 export type VisanTiedot = {
@@ -89,11 +90,10 @@ function visanKortti(r: Rivi, hlot: Map<string, Hlo>, hv: Awaited<ReturnType<typ
   };
 }
 
-/** Annetut visat kortteina samassa järjestyksessä (pelin jatko, lib/suositukset/pelienJatko.ts). Julkaisematon jää pois. */
-export async function visojenKortit(slugit: string[]): Promise<Visakortti3[]> {
-  const [rivit, hlot, hv] = await Promise.all([lataaVisat(), lataaHenkilot(), haeHenkiloVisat()]);
-  const slugilla = new Map(rivit.map((r) => [r.slug, r]));
-  return slugit.flatMap((s) => { const r = slugilla.get(s); return r ? [visanKortti(r, hlot, hv)] : []; });
+/** Visat kortteina samassa järjestyksessä (pelin jatko, lib/suositukset/aiheenVisat.ts). */
+export async function visojenKortit(rivit: Visarivi[]): Promise<Visakortti3[]> {
+  const [hlot, hv] = await Promise.all([lataaHenkilot(), haeHenkiloVisat()]);
+  return rivit.map((r) => visanKortti(r, hlot, hv));
 }
 
 export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | null; sisar: Sisar3 | null }> {

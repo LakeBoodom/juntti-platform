@@ -20,20 +20,17 @@
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import { reittiOma, type KaverinTulos } from "@/lib/kaveri";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type KeyboardEvent, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
 import { KL_KUNTIA, KL_PISTEET, KL_SIVU, KL_YHTEYKSIA, KL_YRITYKSET, pariAvain, reittiPisteet, uusiReittiSiemen, type KlKartta, type KlKunta, type KlReitti } from "@/lib/kuntaliitos";
 import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { reittiJakoPerus, reittiLinkkikortti, reittiTuloslause } from "@/lib/karttapelijako";
 import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
-import type { Pelimuoto } from "@/lib/pelimuodot";
-import { viikonReitti, viikonSiemen } from "@/lib/reittipeli/viikonReitit";
 import { JK_DATALAHDE, JK_SIVU, JK_TASOT } from "@/lib/junankuljettaja";
 import { merkitseKarttapassiin, passinPaiva } from "@/lib/karttapassi";
 import "@/app/(tn20)/peli/karttapelit/karttapelit24.css";
@@ -429,7 +426,7 @@ export default function ReittipeliClient({
   intro,
   maakunnat,
   maakuntaTunnus,
-  viikko,
+  jatko,
   kaveri = null,
 }: {
   peli: ReittipeliNimi;
@@ -444,8 +441,7 @@ export default function ReittipeliClient({
   otsikko: string | null;
   /** Näytetäänkö hero ennen peliä (viikon reitti ilman parametreja). */
   intro: boolean;
-  /** Kuluvan viikon maanantai (YYYY-MM-DD): Seuraava peli -korttien viikon reitit. */
-  viikko: string;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Haastetun polku (v4 §5): kaverin tulos samalla reitillä (?reitti=…&tulos=n-7&y=yritys). */
   kaveri?: KaverinTulos | null;
 }) {
@@ -843,9 +839,9 @@ export default function ReittipeliClient({
                 {jaaNappi}
                 <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
               </nav>
-              <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
             </div>
           </main>
+          {jatko}
           {jakoIkkuna}
         </div>
       );
@@ -883,9 +879,9 @@ export default function ReittipeliClient({
               {jaaNappi}
               <a href={KARTTAPELIT_SIVU}>Kaikki karttapelit</a>
             </nav>
-            <SeuraavaPeli seuraavat={karttapelit(peliNimi, viikko)} />
           </div>
         </main>
+        {jatko}
         {jakoIkkuna}
       </div>
     );
@@ -985,30 +981,6 @@ export default function ReittipeliClient({
 }
 
 const vaarinTeksti = (peli: Peli, n: number) => `${n} ${n === 1 ? peli.vali[0] : peli.vali[1]} väärin`;
-
-/** Seuraava peli (CD-handoff 1.11.2026, 7d): uusi harjoitusreitti ja kaksi muuta karttaa. Kuvat ovat reittejä vaalealla
-    kartalla (6c, vain lähtö ja maali), kuvaus nimeää viikon reitin. "Arvo uusi reitti" -kortti: ?reitti=uusi → sivu arpoo
-    siemenen palvelimella (ei hydraatioeroa). Uusi kartta rekisterissä (lib/karttapelit.ts) näkyy täällä vain, jos sen lisää. */
-function karttapelit(peli: ReittipeliNimi, viikko: string): Pelimuoto[] {
-  type Kartta = Exclude<ReittipeliNimi, "junankuljettaja">;
-  const kortti = (p: ReittipeliNimi, nimi: string, kuvaus: string, href: string, siemen: string): Pelimuoto => ({
-    slug: `${p}-${siemen}`, nimi, ikoni: "ketju", kuvaus, href, tila: "pelattava", serves: [], kuva: { src: `/og/reitti/${p}/kortti?reitti=${siemen}` },
-  });
-  const viikon = viikonSiemen(viikko);
-  const toinen = (p: Kartta, nimi: string, loppu: string) => {
-    const o = viikonReitti(p, viikko)?.otsikko;
-    return kortti(p, nimi, o ? `${o} ${loppu}.` : "Uusi reitti joka maanantai.", PELIT[p].sivu, viikon);
-  };
-  const KARTAT: Record<Kartta, () => Pelimuoto> = {
-    rajanaapurit: () => toinen("rajanaapurit", "Rajanaapurit: Maailma", "maarajoja pitkin"),
-    osavaltiot: () => toinen("osavaltiot", "Osavaltionaapurit", "osavaltio kerrallaan"),
-    kuntaliitos: () => toinen("kuntaliitos", "Kuntaliitos", "kunta kerrallaan"),
-  };
-  /* Junankuljettaja (CD kierros 1, 3a): kolme muuta karttapeliä; Arvo uusi vuoro on tuloksessa omana nappinaan. */
-  if (peli === "junankuljettaja") return [KARTAT.kuntaliitos(), KARTAT.rajanaapurit(), KARTAT.osavaltiot()];
-  const muut = (Object.keys(KARTAT) as Kartta[]).filter((p) => p !== peli);
-  return [KARTAT[muut[0]](), kortti(peli, "Arvo uusi reitti", "Uusi lähtö, uusi maali.", `${PELIT[peli].sivu}?reitti=uusi`, "harjoitus"), KARTAT[muut[1]]()];
-}
 
 function Virhe({ peli, uusi }: { peli: Peli; uusi: () => void }) {
   return (

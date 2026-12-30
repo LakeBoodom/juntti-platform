@@ -246,6 +246,7 @@
 
 /* ── Tulos ───────────────────────────────────────────── */
 .tn20 .ttk-glow { position: absolute; left: 0; right: 0; top: 0; height: 420px; pointer-events: none; }
+.tn20 .ttk--tulos { min-height: 0; } /* ehdotukset heti alla (jatko/PelinJalkeen) */
 .tn20 .ttk--kuittasi .ttk-glow { background: radial-gradient(90% 60% at 80% 20%, rgba(232, 163, 32, .14), transparent 70%); }
 .tn20 .ttk--jaahy .ttk-glow { background: radial-gradient(90% 60% at 80% 20%, rgba(255, 92, 61, .10), transparent 70%); }
 .tn20 .ttk--taydet .ttk-glow { background: radial-gradient(100% 70% at 70% 20%, color-mix(in oklab, var(--acc) 22%, transparent), transparent 70%); }

@@ -101,8 +101,6 @@ function aikamatkaPeli(o: {
       lause: o.lause,
       alarivi: `${n} kysymystä`,
       nainPelaat: o.nainPelaat,
-      seuraavat: [],
-      jatkoEhdotukset: <PelinJalkeen peli="aikamatka" />,
       aloita: "Aloita",
       jatko: o.jatko,
       lisaJatkot: o.lisaJatkot,
@@ -110,6 +108,7 @@ function aikamatkaPeli(o: {
     },
     questions: o.kysymykset,
     related: [],
+    ehdotukset: <PelinJalkeen peli="muu:aikamatka" />,
   };
 }
 

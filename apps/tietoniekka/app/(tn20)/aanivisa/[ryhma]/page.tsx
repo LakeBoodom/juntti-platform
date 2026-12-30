@@ -8,10 +8,9 @@ import { notFound } from "next/navigation";
 import AanivisaClient from "@/components/tn20/aanivisa/AanivisaClient";
 import { aanivisaHref, ryhmaPolusta, AANI_RYHMAT, AANIVISA_KYSYMYKSIA } from "@/lib/aanivisat";
 import { esikatselu, haeAaniviikko } from "@/lib/aanivisat/data";
-import { getSupabase } from "@/lib/supabase";
-import { visaHref } from "@/lib/visaHref";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { esikatselu as esikatselukortti } from "@/lib/esikatselu";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const revalidate = 600;
 
@@ -37,35 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** "Jatka aiheesta" (brief §2.4): Suomen linnut -tietovisa, Suomen pöllöt, Kuikka ja kuvavisa Suomen linnut. */
-const JATKA: Record<string, Array<{ slug: string } | { otsikko: string; href: string }>> = {
-  suomen_linnut: [
-    { slug: "suomen-linnut-visa" },
-    { slug: "suomen-pollot-yon-aanettomat-mestarit" },
-    { slug: "kuikka-visa" },
-    { otsikko: "Kuvavisa: Suomen linnut", href: "/kuvavisa/linnut" },
-  ],
-};
-
-async function jatkaLinkit(ryhma: string) {
-  const rivit = JATKA[ryhma] ?? [];
-  const slugit = rivit.flatMap((r) => ("slug" in r ? [r.slug] : []));
-  const sb = getSupabase();
-  const { data } = sb && slugit.length
-    ? await sb.from("quiz_cards" as never).select("slug, custom_slug, title, display_title").in("slug", slugit)
-    : { data: [] };
-  const kortit = new Map(((data ?? []) as Array<{ slug: string; custom_slug: string | null; title: string; display_title: string | null }>).map((k) => [k.slug, k]));
-  return rivit.flatMap((r) => {
-    if (!("slug" in r)) return [r];
-    const k = kortit.get(r.slug);
-    return k ? [{ otsikko: k.display_title ?? k.title, href: visaHref(k) }] : [];
-  });
-}
-
 export default async function AanivisaSivu({ params }: Props) {
   const r = ryhmaPolusta((await params).ryhma);
   if (!r) notFound();
-  const [viikko, jatka] = await Promise.all([haeAaniviikko(r), jatkaLinkit(r.key)]);
+  const viikko = await haeAaniviikko(r);
   if (!viikko || viikko.kysymykset.length === 0) notFound();
-  return <AanivisaClient viikko={viikko} jatka={jatka} sivu={aanivisaHref(r)} />;
+  return <AanivisaClient viikko={viikko} jatko={<PelinJalkeen peli={`aanivisa:${r.polku}`} />} sivu={aanivisaHref(r)} />;
 }

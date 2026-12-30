@@ -54,7 +54,6 @@ import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
-import type { Pelimuoto } from "@/lib/pelimuodot";
 import { krediittiPelissa } from "@/lib/lahdesivu";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, PeliTyokalut, PisteTila, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
@@ -175,6 +174,8 @@ export type GameQuiz = {
   oljenkorret?: number;
   questions: GameQuestion[];
   related: GameRelated[];
+  /** Suosittelumallin ehdotukset tuloksen alla (jatko/PelinJalkeen): megavisat, Aikamatka, kuvavisat ja viikkovisa. */
+  ehdotukset?: ReactNode;
   /** Pelikehys K1/K2/K4 (TOTEUTUSBRIEF §4, 20.10.2026) — vain Megavisat; tavallinen visa ei kuulu kehykseen.
       Aloitus ja tulos tulevat kehyksestä, pelinäkymä (K3) on tämän komponentin oma. */
   kehys?: {
@@ -184,17 +185,14 @@ export type GameQuiz = {
     alarivi: string;
     /** Näin pelaat: kolme korttia auki (jaettu NainPelaat, Heikki 22.11.2026). */
     nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti];
-    seuraavat: Pelimuoto[];
     /** Aloitusnapin teksti (oletus "Aloita mega"). Aikamatka 7.12.2026: "Aloita". */
     aloita?: string;
     /** Tuloksen ensisijainen jatko (oletus "Pelaa uusi megavisa" → related[0]). Aikamatka: seuraava vuosi. */
     jatko?: { teksti: string; href: string } | null;
     /** Muut pelin omat linkit jatkon perään (Aikamatka 8.12.2026: edellinen vuosi ja vuosikymmen). */
     lisaJatkot?: Array<{ teksti: string; href: string }>;
-    /** Pelin oma sisältö tulosnäkymässä omien linkkien jälkeen, ennen muita pelimuotoja (Aikamatka: "Vuosi 1994 lyhyesti"). */
+    /** Pelin oma sisältö tulosnäkymässä ehdotusten jälkeen (Aikamatka: "Vuosi 1994 lyhyesti"). */
     tulosJalki?: ReactNode;
-    /** Suosittelumallin ehdotukset koko leveydellä tuloksen alla (jatko/PelinJalkeen); `seuraavat` on silloin tyhjä. */
-    jatkoEhdotukset?: ReactNode;
   };
 };
 
@@ -1153,10 +1151,9 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               /* Ensisijainen jatko on jatka-propissa; uudelleen pelaaminen linkkinä vain sen rinnalla. */
               [...(kehys.lisaJatkot ?? []), ...(kehys.jatko || (kehys.jatko === undefined && uusi) ? [{ teksti: "Pelaa tämä uudestaan", onClick: restart }] : [])]
             }
-            seuraavat={kehys.seuraavat}
-            jalki={kehys.tulosJalki}
           />
-          {kehys.jatkoEhdotukset}
+          {quiz.ehdotukset}
+          {kehys.tulosJalki && <div className="pk-tulos-jalki">{kehys.tulosJalki}</div>}
         </main>
         </div>
         {tarkastelu}
@@ -1209,19 +1206,12 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
               vastaukset={hist.map((v) => (v === "ok" || v === "bad" || v === "skipped" ? v : undefined))}
               avaaVastaukset={(i, el) => openReview(i, el)}
               jako={visanJako}
-              seuraavat={quiz.related.map((r, i) => ({
-                id: r.id,
-                title: r.title,
-                href: r.href ?? `/peli?quiz_id=${r.id}`,
-                kuva: r.kuva ?? null,
-                kuvaPos: r.kuvaPos,
-                ala: i === 0 ? "Samasta aiheesta" : r.kokoelma ?? r.meta,
-              }))}
+              seuraavat={[]}
               pelaaUudelleen={vk ? null : restart}
               kaikki={vk ? { href: quiz.hubHref || "/kokoelma/kuvavisat", teksti: "Lisää kuvavisoja" } : { href: quiz.hubHref || "/kokoelmat", teksti: quiz.hubHref ? category : "Kokoelmat" }}
-              mittaus={{ pilotti: null, nakyma: "tulos", lahde: quiz.challengePath }}
             />
           </main>
+          {quiz.ehdotukset}
         </div>
         {tarkastelu}
       </PeliKehys>

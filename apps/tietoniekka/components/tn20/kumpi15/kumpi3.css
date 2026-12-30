@@ -15,7 +15,7 @@
 .k3 h2:focus { outline: none; }
 .k3-runko { display: flex; flex-direction: column; width: 100%; max-width: 1040px; height: 100vh; height: 100dvh; margin: 0 auto; }
 .k3-runko--loppu, .k3-runko--aiheet { height: auto; min-height: 100vh; min-height: 100dvh; }
-.k3-runko--loppu[data-jatko] { min-height: 0; padding-bottom: 24px; } /* ehdotukset heti alla (jatko/PelinJalkeen) */
+.k3-runko--loppu { min-height: 0; padding-bottom: 24px; } /* ehdotukset heti alla (jatko/PelinJalkeen) */
 .k3-runko[data-odottaa] { visibility: hidden; }
 
 /* ─── Pelipalkki ja etenemisrivi ─── */
@@ -141,7 +141,6 @@
 .k3-aiheet a[data-kaikki] { border-color: rgba(244, 239, 225, .45); background: transparent; }
 .k3-aiheet a[data-kaikki] > span { background: transparent; color: var(--k3-kortti); }
 .k3-jako { display: flex; justify-content: center; margin-top: 16px; }
-.k3-seuraavaksi { padding: 0 12px 24px; }
 
 /* ─── Aiheen valinta /kumpi ja seurat ─── */
 .k3-valikko { width: 100%; max-width: 1040px; box-sizing: border-box; margin: 0 auto; padding: 0 12px 40px; }
@@ -194,7 +193,7 @@
 @media (min-width: 900px) {
   .k3 { --k3-pad: 40px; --k3-kys: 40px; --k3-nimi: 26px; --k3-nimi-pitka: 20px; --k3-arvo: 32px; --k3-arvo-h: 40px; --k3-laatta: 132px; --k3-kortti-min: 300px; --k3-kortti-max: 300px; --k3-era: 80px; --k3-erakys: 52px; --k3-leima: 150px; }
   .k3-palkki { height: 56px; }
-  .k3-runko { height: auto; min-height: 100vh; min-height: 100dvh; }
+  .k3-runko:not(.k3-runko--loppu) { height: auto; min-height: 100vh; min-height: 100dvh; }
   .k3-alue { flex: 0 0 auto; margin: 10px 14px 24px; }
   .k3-kaista { flex: 0 0 150px; }
   .k3-alue[data-vali] .k3-kaista { flex-basis: 170px; }
@@ -220,7 +219,6 @@
   .k3-luku { font-size: 88px; }
   .k3-aiheet { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
   .k3-aiheet li { flex-basis: 122px; }
-  .k3-seuraavaksi { padding: 0 14px 40px; }
 }
 @media (min-width: 1000px) { .k3-tulos { flex-basis: 460px; } }
 @media (prefers-reduced-motion: reduce) { .k3 *, .k3 *::before, .k3 *::after { animation: none !important; transition: none !important; } }

@@ -15,7 +15,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import { PeliJatka, SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
+import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { MM_JAKO_PERUS, mmLinkkikortti, mmTuloslause } from "@/lib/karttapelijako";
@@ -23,7 +23,6 @@ import { maaHaaste } from "@/lib/reittipeli/haaste";
 import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { seuraavatPelit } from "@/lib/pelimuodot";
 import { jarjestysluvulla } from "@/lib/korttinimi";
 import { ehdotukset, pisteet, tunnista } from "@/lib/vihjepeli/arvonta";
 import { etaisyysPalaute } from "@/lib/vihjepeli/palaute/etaisyys";
@@ -213,7 +212,7 @@ function Aloitus({ peli, paiva, vihje, pelattu, aloita, alueet }: { peli: MaaPel
   );
 }
 
-export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKierros; peli?: MaaPeli; /** Tuloksen ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko?: ReactNode }) {
+export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKierros; peli?: MaaPeli; /** Tuloksen ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode }) {
   const [arvaukset, setArvaukset] = useState<string[]>([]);
   const [syote, setSyote] = useState("");
   const [lista, setLista] = useState(false);
@@ -564,7 +563,6 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
                 </ol>
               </section>
             )}
-            {jatko ? null : <SeuraavaPeli seuraavat={seuraavatPelit(peli.seuraava.slug, peli.seuraava.koti)} />}
           </div>
         </main>
         {jatko}

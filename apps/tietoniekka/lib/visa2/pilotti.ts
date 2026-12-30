@@ -1,5 +1,5 @@
-// Pelattavan alaosan asetus (components/tn20/visa2/VisaAla.tsx). Visasivut siirtyivät jaettuun lohkoon 25.12.2026; tätä
-// käyttävät Sääniekka ja Kelikamera.
+// Pelattavan alaosan asetus (components/tn20/promot/VisaPromot.tsx). Visasivut siirtyivät jaettuun lohkoon 25.12.2026; tätä
+// käyttävät henkilösivun promot.
 import type { KuvaLaji } from "@/lib/luonto2/tyypit";
 
 export type Nosto = { slug: string; savy: string; nro?: number; kuva?: string; kuvaPos?: string };

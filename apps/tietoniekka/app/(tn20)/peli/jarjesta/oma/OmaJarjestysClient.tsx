@@ -2,17 +2,15 @@
 // Laadullinen järjestyspakka (brief 4.10.2026): sama lauta ja tulos kuin pakkapeleissä (Korjausrivi → RevealSequencer),
 // tasatulokset lib/jarjesta/pisteytys.ts. CD "Järjestä yhtenäinen UX" (Heikki 2.11.2026).
 import { jarjestaKaveri } from "@/lib/kaveri";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { RevealSequencer, type RevealItem } from "@/components/tn20/RevealSequencer";
 import { arvioi, pisteet } from "@/lib/jarjesta/pisteytys";
 import { vuosiTaiPaiva } from "@/lib/jarjesta/rivi";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import { SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
 import Korjausrivi from "@/components/tn20/jarjesta/Korjausrivi";
 import RiviJatko, { jarjestaJako } from "@/components/tn20/jarjesta/RiviJatko";
 import { lyhytRivi } from "@/lib/jarjesta/lyhytRivi";
-import { seuraavatPelit } from "@/lib/pelimuodot";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
@@ -43,6 +41,7 @@ export default function OmaJarjestysClient({
   takaisin,
   kaverinTulos = null,
   haaste = null,
+  jatko,
 }: {
   /** Laatuattribuutin avain (?a=) — pelikertatilaston avain. */
   attr: string;
@@ -57,6 +56,8 @@ export default function OmaJarjestysClient({
   kaverinTulos?: { n: number; kaikki: number } | null;
   /** Henkilöhaasteen pilotti (12.12.2026): tulos kirjataan henkilön haasteeseen ja tuloksesta pääsee takaisin. */
   haaste?: HaasteJatkoTiedot | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
 }) {
   const kaveri = kaverinTulos ? jarjestaKaveri(kaverinTulos) : null;
   const [order, setOrder] = useState<OmaKohde[]>(kohteet);
@@ -115,12 +116,12 @@ export default function OmaJarjestysClient({
                 jako={jakoTiedot()}
                 vertailu={kaveri ? { oma: { luku: `${tulos.correctCount}/${tulos.totalCount}`, lyhyt: `${tulos.correctCount}/${tulos.totalCount}`, arvo: tulos.correctCount }, kaveri } : null}
                 alku={haaste ? <HaasteJatko {...haaste} pelattu="jarjesta" /> : null}
-                lisa={<SeuraavaPeli seuraavat={seuraavatPelit("", "tunnetut-henkilot")} />}
               />
             }
             alaviite={tilastot}
           />
         </main>
+        {jatko}
       </PeliKehys>
     );
   }

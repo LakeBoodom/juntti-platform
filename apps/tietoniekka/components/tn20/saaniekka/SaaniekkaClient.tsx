@@ -132,7 +132,6 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
               ))}
             </ol>
           )}
-          seuraavat={[]}
         />
         </main>
         {ala}

@@ -3,7 +3,7 @@
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliAloitus from "@/components/tn20/pelikehys/PeliAloitus";
@@ -11,7 +11,6 @@ import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
-import type { Pelimuoto } from "@/lib/pelimuodot";
 import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
@@ -36,7 +35,7 @@ export default function KaksiTottaClient({
   teema,
   siemen,
   polku,
-  seuraavat,
+  jatko,
   kaverinOikein,
   alkuKortti = null,
   alkuValinta = null,
@@ -45,7 +44,7 @@ export default function KaksiTottaClient({
   teema: { slug: string; nimi: string; koti: { href: string; nimi: string }; kuva?: string | null };
   siemen: string;
   polku: string;
-  seuraavat: Pelimuoto[];
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Haastelinkki (?sarja=…&oikein=n): kaverin tulos samasta kierroksesta. */
   kaverinOikein: number | null;
   /** Kokoelman bannerin kortti (tarun fakta-id): pysyy jaetussa linkissä, jotta kaveri saa saman kierroksen. */
@@ -173,13 +172,13 @@ export default function KaksiTottaClient({
               tulosUrl: url && `${url}&oikein=${oikein}`,
               onJaettu: (kanava) => plausible("kt_share", { kanava, teema: teema.slug }),
             }}
-            seuraavat={seuraavat}
             jatka={{ teksti: "Uusi kierros", href: polku }}
             toiminnot={[
               { teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href },
             ]}
           />
         </main>
+        {jatko}
       </PeliKehys>
     );
   }

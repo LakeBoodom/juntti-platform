@@ -14,12 +14,12 @@ import { reittiLinkkikortti } from "@/lib/karttapelijako";
 import { helsinginPaiva } from "@/lib/aika";
 import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
-import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { JK_OLETUSTASO, JK_SIVU, JK_TASOT, jkTaso } from "@/lib/junankuljettaja";
 import { paivanValinta, valintaSiemenesta, vuoro, vuoronNimet } from "@/lib/junankuljettaja/vuoro";
 import ReittipeliClient from "@/components/tn20/reittipeli/ReittipeliClient";
 import "../kuntaliitos/kuntaliitos.css";
 import "./junankuljettaja.css";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +80,7 @@ export default async function JunankuljettajaSivu({ searchParams }: { searchPara
         reittiNimi="Päivän vuoro"
         otsikko={vu.otsikko}
         intro={!v}
-        viikko={maanantai(iso)}
+        jatko={<PelinJalkeen peli="kartta:junankuljettaja" />}
         kaveri={kaveri}
       />
     </>

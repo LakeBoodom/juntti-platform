@@ -4,8 +4,6 @@
 import { kaudella } from "@/lib/kausi";
 import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
-import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
-import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { AIHEET, HARRY_POTTER, aiheHref, type Aihe } from "@/lib/kumpi15/aiheet";
 import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi15/muutAiheet";
 import { NOSTO_ETULIITE, PAIVAN_AIHE, paivanSiemen, pelinParit, sarjaSiemen } from "@/lib/kumpi15/sivu";
@@ -36,7 +34,6 @@ export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
   const polku = pvm ? "/kumpi/paivan" : aiheHref(aihe);
   const nimi = pvm ? "Päivän Kumpi?" : `Kumpi? ${aihe.nimi}`;
   const alkuValinta = siemen.startsWith(NOSTO_ETULIITE) && (valinta === "1" || valinta === "2") ? ((Number(valinta) - 1) as 0 | 1) : null;
-  const omaPeli = `kumpi-${aihe.slug}`;
   return (
     <>
       <JsonLd data={peliLd({ name: nimi, url: polku, description: `${nimi}: 15 paria, kolme elämää.` })} />
@@ -50,9 +47,8 @@ export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
         pelitapa={pvm ? "paivan" : "kierros"}
         pvm={pvm}
         alkuValinta={alkuValinta}
-        seuraavat={seuraavatPelit(PELIMUODOT.some((p) => p.slug === omaPeli) ? omaPeli : "kumpi", aihe.kokoelma ?? undefined).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
         aiheet={loppunAiheet(aihe)}
-        jatko={!pvm && aihe.slug === "jalkapallo" ? <PelinJalkeen peli="kumpi:jalkapallo" /> : undefined}
+        jatko={<PelinJalkeen peli={pvm ? "muu:paivan-kumpi" : `kumpi:${aihe.slug}`} />}
       />
     </>
   );

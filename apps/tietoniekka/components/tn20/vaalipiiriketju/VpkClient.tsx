@@ -19,15 +19,14 @@ import { vastahaasteteksti } from "@/lib/korttinimi";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import type { KaverinTulos, OmaTulos } from "@/lib/kaveri";
 import { lisaaPelirivi } from "@/lib/seuranta";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { getSupabase } from "@/lib/supabase";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
-import { PeliJatka, SeuraavaPeli } from "@/components/tn20/pelikehys/PeliTulos";
+import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
 import JaaPainike, { type Jako } from "@/components/tn20/jako/JaaPainike";
 import { vpkTaso } from "@/lib/pelitasot";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
-import { seuraavatPelit } from "@/lib/pelimuodot";
 import {
   jakoteksti,
   lueTallenne,
@@ -168,12 +167,14 @@ export default function VpkClient({
   hubHref,
   lahde,
   kaveri = null,
+  jatko,
 }: {
   k: VpkKierros;
   hubHref: string;
   lahde: string;
   /** Haastetun polku (v4 §5): kaverin tulos saman päivän ketjusta. */
   kaveri?: KaverinTulos | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
 }) {
   const [slots, setSlots] = useState<Array<string | null>>(TYHJA);
   /* Palautus 21.10.2026 (Heikki): peli alkaa suoraan laudalta kuten ennen pelikehystä — ei K2-aloitusnäkymää. */
@@ -387,6 +388,7 @@ export default function VpkClient({
   );
 
   return (
+    <>
     <div className={`vpk ${runkoCond.variable}`} data-iho="violetti" ref={juuri}>
       <Pelipalkki
         iho="violetti"
@@ -535,8 +537,8 @@ export default function VpkClient({
         )
       )}
 
-      {/* Näin pelaat (Heikki 22.11.2026): jaettu NainPelaat, kolme korttia; lähde korttien alla. */}
-      <NainPelaat
+      {/* Näin pelaat (Heikki 22.11.2026): jaettu NainPelaat, kolme korttia; lähde korttien alla. Tuloksessa ehdotusten tilalla. */}
+      {!valmis && <NainPelaat
         id="vpk-info-h"
         className="vpk-info"
         kohdat={[
@@ -546,8 +548,10 @@ export default function VpkClient({
         ]}
       >
         <p className="vpk-lahde">{lahde}</p>
-      </NainPelaat>
+      </NainPelaat>}
     </div>
+    {valmis && jatko}
+    </>
   );
 }
 
@@ -724,7 +728,6 @@ function Tulos(p: {
 
         </div>
       </div>
-      {valmis && <SeuraavaPeli seuraavat={seuraavatPelit("vaalipiiriketju", "vaalit")} />}
     </div>
   );
 }
