@@ -33,6 +33,11 @@ export function kortinOtsikko(nimi: string) {
   const otsikko = katko(lyhennettyNimi(nimi));
   return { otsikko, em: pyorista(Math.max(2, ...otsikko.split(/[\s\u00AD\u200B]+/).map(versaalitEm))) };
 }
+/** Sama nimi tulosnauhaan, jossa kirjainväli on .06em. */
+export function nauhanNimi(nimi: string) {
+  const { otsikko } = kortinOtsikko(nimi);
+  return { otsikko, em: pyorista(Math.max(2, ...otsikko.split(/[\s\u00AD\u200B]+/).map((s) => versaalitEm(s) + s.length * .06))) };
+}
 const PILLEREITA = 3;
 const PILLERIN_MERKIT = 20;
 /** "hitit, yhtyeet ja tekijät" → Hitit, Yhtyeet, Tekijät. Tyhjä, kun alaotsikko ei jakaudu 2–3 lyhyeen aiheeseen. */

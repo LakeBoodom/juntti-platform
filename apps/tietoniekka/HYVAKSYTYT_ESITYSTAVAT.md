@@ -136,4 +136,5 @@ korvaa sisäänheittovisan 24.12.2026 hyväksytyn ulkoasun.
 |---|---|---|---|
 | Otsikkonauha (kokoelman väri, nimi, myyntiteksti) | `runko3/Otsikkonauha.tsx` | kaikki kokoelmasivut paitsi Lasten visat | odottaa |
 | Pelimuotorivi | `runko3/Otsikkonauha.tsx`, `lib/kokoelmat/runko3/nauha.ts` | otsikkonauha | odottaa |
+| Tulosnauha (pelatun visan nimi, tulos ja Jaa visa) | `runko3/Sisaanheitto.tsx` → `Tulosnauha` | kymppikortin yläreuna | odottaa |
 | Kymppikortti | `runko3/Sisaanheitto.tsx`, `otsikkonauha.css` (`.on-kortti`) | kaikki kokoelmasivut paitsi Lasten visat | odottaa |

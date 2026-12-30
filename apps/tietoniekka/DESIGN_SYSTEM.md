@@ -515,6 +515,10 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
     pelimuodon riviä ei näytetä. Puhelimessa ja tietokoneella on oma rivi, koska osioiden järjestys on eri.
   - **Kymppikortti** on sisäänheittovisa: kerma pohja, tumma reuna, kova varjo, nauhan alareunan päällä (88 px, puhelimessa 44 px).
     Aihepillerit tulevat vain visan alaotsikosta (`aihepillerit`, 2–3 lyhyttä, vain tietokoneella); jos niitä ei synny, ne jäävät pois.
+  - **Tulosnauha** (`Tulosnauha`, `.on-tulos`, Heikki 30.12.2026) on kortin yläreunassa vasta, kun visa on pelattu loppuun: merkki, visan nimi,
+    tulos kultaisena ja Jaa visa. Kortti on kokonaan seuraavan visan. Nauha näyttää viimeksi pelatun visan, kunnes seuraava on pelattu loppuun,
+    myös kun kävijä palaa sivulle samalla istunnolla. Nimi enintään kaksi riviä, koko pisimmästä sanasta (`nauhanNimi`). Alle 390 px:n puhelimessa ei merkkiä.
+    Kortin yläreuna pysyy paikallaan. Nauha 240 ms, pelattu visa pois 170 ms.
   - **Nimi "<kokoelma genetiivissä> kymppi"** (Musiikin kymppi). Sanaa sekavisa ei näytetä missään; slugit ovat ennallaan. Juhlissa kortti pitää
     kauden visan oman nimen. Nimet vaihtaa kantaan `supabase/migrations/20261230_kymppinimet.sql` julkaisun yhteydessä. Siihen asti esikatselu
     vaihtaa ne luettaessa (`lib/kymppinimet.ts`, ei tuotannossa); tiedosto poistetaan, kun migraatio on ajettu.
@@ -593,7 +597,7 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
 - **Oma tietolähde** (asetus `kohteet`) · kun kortit eivät tule suoraan visataulusta (Vaalit: visat ja henkilöt `lib/vaalit/data.ts`).
 - **Sisäänheitto** (`Sisaanheitto.tsx`) · visa pelataan sivulla samalla logiikalla ja tallennuksella kuin Visasivu 2.0. Tilat:
   kysymys, vastattu, tulos ja seuraavan visan ensimmäinen kysymys. Seuraava on kokoelman suosituin pelaamaton visa. Palaava pelaaja
-  näkee tuloksen heti. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
+  näkee tuloksen heti tulosnauhassa. Vain ensimmäisen visan kysymykset tulevat sivun mukana. Vaihto: `sisaanheitto` kokoelman asetuksessa;
   valittu visa ei näy enää osioissa.
   Kirjaa pelit myös esikatselussa (`kirjaa(…, { esikatselussa: true })`), toisin kuin Visasivu 2.0. Lähde annetaan
   kirjaukselle suoraan (`kirjaaLahteella`), joten se ei jää seuraavan pelin lähteeksi.
