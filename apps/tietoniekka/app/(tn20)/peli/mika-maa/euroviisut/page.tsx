@@ -16,6 +16,7 @@ import { EUROVIISUT_JULKAISTU } from "@/lib/euroviisutJulkaisu";
 import { euroviisutTila } from "@/lib/kokoelmat/luonnokset";
 import VihjepeliClient from "@/components/tn20/vihjepeli/VihjepeliClient";
 import "../mikamaa.css";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function MikaMaaEuroviisutSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: EV_PELI.nimi, url: EV_SIVU, description: KUVAUS })} />
       {k ? (
-        <VihjepeliClient k={k} peli={EV_PELI} />
+        <VihjepeliClient k={k} peli={EV_PELI} jatko={<PelinJalkeen peli="kartta:mika-maa-euroviisut" />} />
       ) : (
         <div className="mm">
           <div className="mm-main">

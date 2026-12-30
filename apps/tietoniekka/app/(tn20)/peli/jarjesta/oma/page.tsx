@@ -15,6 +15,7 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import OmaJarjestysClient, { type OmaKohde } from "./OmaJarjestysClient";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 /* Ilman omaa openGraphia og:url oli juuren SITE_URL → Facebook vei kaverin etusivulle (Heikki 23.10.2026).
@@ -77,6 +78,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   return (
     <OmaJarjestysClient
       attr={a}
+      jatko={<PelinJalkeen peli="muu:jarjesta-oma" />}
       haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
       otsikko={def.otsikko.charAt(0).toUpperCase() + def.otsikko.slice(1)}
       ylin={def.akseli[0]}

@@ -10,7 +10,6 @@ import { Aihekuvake, Aihekuviokaista, Viivakuva } from "@/components/tn20/kumpi1
 import PeliPalkki, { pisinSana, type PelinAihe } from "@/components/tn20/kumpi15/PeliPalkki";
 import { Elamat, EranAlku, Etenemisrivi, MitaliRuutu } from "@/components/tn20/kumpi15/Runko";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import type { SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import { kirjaaKierrosValmis, plausible } from "@/lib/kumpi/kirjaus";
 import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys } from "@/lib/kumpi15/tallennus";
@@ -49,12 +48,13 @@ const KuvaRuutu = ({ kuva }: { kuva: Kuva }) => <span className="yh-kuva" data-t
 
 const Merkki = ({ oikea }: { oikea?: boolean }) => <span className="yh-merkki" data-oikea={oikea || undefined} role="img" aria-label={oikea ? "Oikea pari" : "Väärä pari"}><Viivakuva d={oikea ? OIKEA : VAARA} koko={13} paksuus={3.6} /></span>;
 
-export default function YhdistaPeli({ erat, aihe, siemen, polku, seuraavat, aiheet }: {
+export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, aiheet }: {
   erat: PelinEra[];
   aihe: PelinAihe;
   siemen: string;
   polku: string;
-  seuraavat: SkPaikka[];
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
   aiheet: AiheLinkki[];
 }) {
   const [nakyma, setNakyma] = useState<Nakyma>({ vaihe: "alku" });
@@ -155,7 +155,7 @@ export default function YhdistaPeli({ erat, aihe, siemen, polku, seuraavat, aihe
   };
 
   if (nakyma.vaihe === "loppu") {
-    return <KumpiLoppu peli="yhdista" n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} seuraavat={seuraavat} aiheet={aiheet} />;
+    return <KumpiLoppu peli="yhdista" n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} jatko={jatko} aiheet={aiheet} />;
   }
 
   const valmiita = nakyma.vaihe === "peli" ? n : e * ERASSA;

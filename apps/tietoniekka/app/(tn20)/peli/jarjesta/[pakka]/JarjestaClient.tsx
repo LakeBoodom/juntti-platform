@@ -6,7 +6,7 @@
 // CD "Järjestä yhtenäinen UX" (Heikki 2.11.2026): yksi rivi paluulinkkinä, Korjaa rivi → Lukitse valintasi → Seuraava rivi.
 
 import { jarjestaKaveri } from "@/lib/kaveri";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { haeJarjestysKierros } from "@/lib/jarjesta/kierros";
 import {
   oikeaJarjestys,
@@ -62,12 +62,15 @@ export default function JarjestaClient({
   pakka,
   initialRound = null,
   kaverinTulos = null,
+  jatko,
 }: {
   pakka: Pakka;
   /** Hubista (?aloita=1): palvelimella arvottu ensimmäinen kierros, jo sekoitettuna. */
   initialRound?: JarjestysKohde[] | null;
   /** Haastetun polku: kaverin tulos samalla rivillä (?kohteet=…&tulos=n-total). */
   kaverinTulos?: { n: number; kaikki: number } | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
 }) {
   const alussa = !!initialRound && initialRound.length >= 3;
   const [round, setRound] = useState<JarjestysKohde[] | null>(alussa ? initialRound : null);
@@ -200,6 +203,7 @@ export default function JarjestaClient({
             alaviite={lahteet.length > 0 ? `Lähde: ${lahteet.join(", ")}` : null}
           />
         </main>
+        {jatko}
       </PeliKehys>
     );
   }

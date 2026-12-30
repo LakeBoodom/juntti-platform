@@ -19,6 +19,7 @@ import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
 import { redirect } from "next/navigation";
 import "./kuntaliitos.css";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +68,7 @@ export default async function KuntaliitosSivu({ searchParams }: Props) {
         reittiNimi={maakunta ? `Päivän reitti ${paiva.pv}.${paiva.kk}.` : `Viikon reitti ${viikonAikavali(valinta.kuluva)}`}
         otsikko={valinta.otsikko}
         intro={valinta.intro && !kaveri}
-        viikko={valinta.kuluva}
+        jatko={<PelinJalkeen peli="kartta:kuntaliitos" />}
         kaveri={kaveri}
       />
     </>

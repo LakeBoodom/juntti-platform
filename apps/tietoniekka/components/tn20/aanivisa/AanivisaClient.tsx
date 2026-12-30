@@ -13,7 +13,7 @@
 // kanssa (jakso, tauko): sonogrammi pyyhkiytyy esiin kummallakin toistolla. Vastaaminen ei pysäytä ääntä.
 // Väärä vastaus kuten aikuisten tavallisessa visassa (korjaukset 9.10.2026): punainen ✕ "Sinun valintasi",
 // oikea = lime ✓. Sonogrammissa ei taajuusmerkintöjä, soittorivillä ei toisto- eikä aikatekstejä.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   KYTKIN_AVAIN, PERUSPISTEET, PUTKIBONUS, arvio, lueTulos, tulosAvain,
   type AaniKysymys, type AaniTallenne, type AaniViikko, type KuvaKuplat,
@@ -23,7 +23,6 @@ import { visanTuloslause } from "@/lib/korttinimi";
 import JaaVisa from "@/components/tn20/tulos/JaaVisa";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
-type Linkki = { otsikko: string; href: string };
 type Vaihe = "intro" | "peli" | "tulos";
 
 const PLAY = "M7 4.5v15l12.5-7.5z";
@@ -72,7 +71,7 @@ function MiniSono({ src }: { src: string }) {
   return <img className="av-minisono" src={src} alt="" draggable={false} />;
 }
 
-export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniViikko; jatka: Linkki[]; sivu: string }) {
+export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniViikko; /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode; sivu: string }) {
   const { ryhma, kysymykset } = viikko;
   const N = kysymykset.length;
   const [vaihe, setVaihe] = useState<Vaihe>("intro");
@@ -371,6 +370,7 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
   /* ── Tulos (1f) ── */
   if (vaihe === "tulos") {
     return (
+      <>
       <main className="av av--tulos">
         {ylapalkki}
         <div className="av-tulos">
@@ -423,20 +423,10 @@ export default function AanivisaClient({ viikko, jatka, sivu }: { viikko: AaniVi
               jako={{ nimi: ryhma.otsikko, kuva: kysymykset.find((q) => q.kuva)?.kuva?.url ?? null, tuloslause: visanTuloslause(oikein, N, true), url: jakoUrl, tulosUrl: jakoUrl }}
             />
           </div>
-
-          {jatka.length > 0 && (
-            <nav className="av-jatka" aria-label="Jatka aiheesta">
-              <h2>Jatka aiheesta</h2>
-              {jatka.map((l) => (
-                <a key={l.href} href={l.href}>
-                  <span>{l.otsikko}</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-              ))}
-            </nav>
-          )}
         </div>
       </main>
+      {jatko}
+      </>
     );
   }
 

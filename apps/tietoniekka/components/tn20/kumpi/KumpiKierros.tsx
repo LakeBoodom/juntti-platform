@@ -8,9 +8,8 @@
 // Tulosnäkymä: tulos → tuloskortti → pelin linkit ja Jaa peli → muut pelit. Vastauslista poistettu (Heikki 20.11.2026:
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
-import SeuraavaksiRivi, { type SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
@@ -46,7 +45,7 @@ export default function KumpiKierros({
   pelitapa = "kierros",
   pvm,
   putki,
-  seuraavat,
+  jatko,
   alkuValinta = null,
   koti = { href: "/kumpi", nimi: "Kumpi?" },
   kuva = null,
@@ -61,7 +60,7 @@ export default function KumpiKierros({
   /** Päivän Kumpi?: Helsingin päivä ("2026-11-22"); tulos tallennetaan ja näytetään saman päivän uusilla käynneillä. */
   pvm?: string;
   putki?: PutkiAsetus;
-  seuraavat: SkPaikka[];
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
   /** Pelipalkin paluu (1.5): teeman kotikokoelma tai Kumpi?-hubi. */
@@ -253,10 +252,10 @@ export default function KumpiKierros({
 
   if (vaihe === "tulos") {
     if (onPutki) {
-      return <PutkiTulos tulos={putkenLoppu ?? { n: putkessa, edellinen: 0 }} seuraavat={seuraavat} />;
+      return <PutkiTulos tulos={putkenLoppu ?? { n: putkessa, edellinen: 0 }} jatko={jatko} />;
     }
     const osumat = paivanTulos ?? lista.map((x, j) => valinnat[j] === x.oikea);
-    return <Tulos osumat={osumat} teema={teema} siemen={siemen} polku={polku} pelitapa={pelitapa} pvm={pvm} seuraavat={seuraavat} versio={versio} />;
+    return <Tulos osumat={osumat} teema={teema} siemen={siemen} polku={polku} pelitapa={pelitapa} pvm={pvm} jatko={jatko} versio={versio} />;
   }
 
   const palkinTeema = onPutki ? putki!.teemaNimet[q.teema] ?? teema.nimi : teema.nimi;
@@ -376,7 +375,7 @@ function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: s
 
 /* ─── Tulos: Kierros ja Päivän Kumpi? ─────────────────────────────── */
 
-function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio }: {
+function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, jatko, versio }: {
   versio: string | null;
   osumat: boolean[];
   teema: { slug: string; nimi: string };
@@ -384,7 +383,7 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio 
   polku: string;
   pelitapa: Pelitapa;
   pvm?: string;
-  seuraavat: SkPaikka[];
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
 }) {
   const n = osumat.length;
   const oikein = osumat.filter(Boolean).length;
@@ -435,16 +434,15 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, seuraavat, versio 
             }}
           />
         </nav>
-        {/* Sama "Pelaa seuraavaksi" -rivi kuin tietovisan tuloksessa (Heikki 20.11.2026). */}
-        <SeuraavaksiRivi otsikko="Pelaa seuraavaksi" paikat={seuraavat} meta={{ pilotti: null, nakyma: "tulos", lahde: `kumpi-${paivan ? "paivan" : teema.slug}` }} id="kp-sk" />
       </main>
+      {jatko}
     </PeliKehys>
   );
 }
 
 /* ─── Tulos: Putki ────────────────────────────────────────────────── */
 
-function PutkiTulos({ tulos, seuraavat }: { tulos: { n: number; edellinen: number }; seuraavat: SkPaikka[] }) {
+function PutkiTulos({ tulos, jatko }: { tulos: { n: number; edellinen: number }; jatko: ReactNode }) {
   const { n, edellinen } = tulos;
   const uusi = n > edellinen && n > 0;
   const [origin, setOrigin] = useState<string | null>(null);
@@ -490,8 +488,8 @@ function PutkiTulos({ tulos, seuraavat }: { tulos: { n: number; edellinen: numbe
             }}
           />
         </nav>
-        <SeuraavaksiRivi otsikko="Pelaa seuraavaksi" paikat={seuraavat} meta={{ pilotti: null, nakyma: "tulos", lahde: "kumpi-putki" }} id="kp-sk" />
       </main>
+      {jatko}
     </PeliKehys>
   );
 }

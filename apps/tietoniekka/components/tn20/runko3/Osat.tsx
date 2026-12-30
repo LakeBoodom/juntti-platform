@@ -1,14 +1,14 @@
 // KOKOELMARUNKO 3 — palvelinosat: Ajankohtaista nyt, sisältöosio, Laura ja Mikko suosittelevat, linkit muualle.
 import { kuvaTaiEmoji } from "@/components/tn20/lapset/LastenKortit";
 import { LASTEN_AIHEET } from "@/lib/lapset/juontajat";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { pieniKuva } from "@/lib/pieniKuva";
 import { katko } from "@/lib/kokoelmat/data";
 import type { AjankohtaistaRivi, Osio3, Suosituskortti, VuosikymmenLinkki } from "@/lib/kokoelmat/runko3/data";
 import type { Rivitys } from "@/lib/kokoelmat/runko3/rivit";
 import Henkilokortit from "./Henkilokortit";
-import NaytaKaikki from "./NaytaKaikki";
-import { KorttiKehote, OsioLaskuri } from "./Pelattu";
+import Osiokehys from "./Osiokehys";
+import { KorttiKehote } from "./Pelattu";
 
 export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry, luokka = "" }: { otsikko?: string; /** kr3-puhelin tai kr3-tietokone, kun osion paikka vaihtuu leveyden mukaan. */ luokka?: string; rivit: AjankohtaistaRivi[]; entry: string }) {
   return (
@@ -29,18 +29,6 @@ export function Ajankohtaista({ otsikko = "Ajankohtaista nyt", rivit, entry, luo
 
 type OsioProps = { osio: Osio3; /** Osion osuus rivistään tietokoneella (lib/kokoelmat/runko3/rivit.ts). */ rivi?: Rivitys; entry: string; mainos?: ReactNode };
 
-const KOHDAT = [6, 5, 4];
-/** Rivi CSS:lle: --n6 ja --t6 jne., sekä kohdat, joissa kortti on vaakaan (rivillä 1–2) tai rivi on jaettu. */
-function rivinTiedot(rivi: Rivitys) {
-  const kohdat = (ehto: (n: number, t: number) => boolean) => KOHDAT.filter((_, i) => ehto(rivi[i].n, rivi[i].t)).join(" ") || undefined;
-  return {
-    style: Object.fromEntries(rivi.flatMap(({ n, t }, i) => [[`--n${KOHDAT[i]}`, n], [`--t${KOHDAT[i]}`, t]])) as CSSProperties,
-    "data-vaaka": kohdat((_, t) => t <= 2),
-    "data-yksin": kohdat((_, t) => t === 1),
-    "data-jaettu": kohdat((n, t) => t > n),
-  };
-}
-
 /** Näytöt, joilla kortti on yli 300 px leveä: niille 640 px:n kopio, muille (myös puhelimelle) 360 px:n. */
 const NAYTOT = ["(min-width: 1200px)", "(min-width: 1024px) and (max-width: 1199px)", "(min-width: 768px) and (max-width: 1023px)"];
 const isonNaytot = (rivi: Rivitys) => NAYTOT.filter((_, i) => rivi[i].t <= [3, 3, 2][i]).join(", ");
@@ -56,35 +44,27 @@ function Visakuva({ src, pos, naytot }: { src: string; pos?: string; naytot: str
   );
 }
 
-export function Sisaltoosio({ osio, rivi, entry, mainos }: OsioProps) {
-  const id = `osio-${osio.slug}`;
-  const lapset = LASTEN_AIHEET[osio.slug];
+type Korttitiedot = Pick<Osio3["visat"][number], "nimi" | "href" | "kuva" | "kuvaPos" | "lapsille"> & { id: string };
+/** Visakortti: kuva, nimi ja kehote. */
+export function Visakortti({ v, rivi, lapset }: { v: Korttitiedot; rivi?: Rivitys; lapset?: (typeof LASTEN_AIHEET)[string] }) {
   return (
-    <section id={id} className="kr3-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry} {...(rivi && rivinTiedot(rivi))}>
-      <div className="kr3-otsake">
-        <h2 id={`${id}-h`} className="kr3-h2">{katko(osio.otsikko)}</h2>
-        <OsioLaskuri idt={osio.visat.map((v) => v.id)} />
-      </div>
-      <div className="kr3-osio-runko">
-        <div className="kr3-osio-paa" data-maara={Math.min(osio.visat.length, 7)}>
-          <div id={`${id}-kortit`} className="kr3-visat">
-            {osio.visat.map((v) => (
-              <a key={v.id} className="kr3-visa" href={v.href}>
-                <span className="kr3-kuva">
-                  {v.kuva && <Visakuva src={v.kuva} pos={v.kuvaPos} naytot={rivi ? isonNaytot(rivi) : ""} />}
-                  {/* Kuvaton lasten visa: sama emojipohja kuin Lasten visat -sivulla. */}
-                  {!v.kuva && v.lapsille && kuvaTaiEmoji(null, lapset?.emoji ?? "⭐", lapset?.aksentti ?? "#2F6B45")}
-                </span>
-                <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
-                <KorttiKehote id={v.id} />
-              </a>
-            ))}
-          </div>
-          <NaytaKaikki maara={osio.visat.length} kortit={`${id}-kortit`} />
-        </div>
-        {mainos}
-      </div>
-    </section>
+    <a className="kr3-visa" href={v.href}>
+      <span className="kr3-kuva">
+        {v.kuva && <Visakuva src={v.kuva} pos={v.kuvaPos} naytot={rivi ? isonNaytot(rivi) : ""} />}
+        {/* Kuvaton lasten visa: sama emojipohja kuin Lasten visat -sivulla. */}
+        {!v.kuva && v.lapsille && kuvaTaiEmoji(null, lapset?.emoji ?? "⭐", lapset?.aksentti ?? "#2F6B45")}
+      </span>
+      <h3 className="kr3-visa-nimi">{katko(v.nimi)}</h3>
+      <KorttiKehote id={v.id} />
+    </a>
+  );
+}
+
+export function Sisaltoosio({ osio, rivi, entry, mainos }: OsioProps) {
+  return (
+    <Osiokehys slug={osio.slug} otsikko={katko(osio.otsikko)} idt={osio.visat.map((v) => v.id)} rivi={rivi} entry={entry} mainos={mainos}>
+      {osio.visat.map((v) => <Visakortti key={v.id} v={v} rivi={rivi} lapset={LASTEN_AIHEET[osio.slug]} />)}
+    </Osiokehys>
   );
 }
 

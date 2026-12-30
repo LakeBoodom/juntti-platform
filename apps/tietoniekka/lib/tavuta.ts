@@ -27,3 +27,23 @@ export function tavuta(sana: string): string {
   });
   return out;
 }
+
+/** Näkymätön katkaisukohta (U+200B) jokaisen yhdysmerkin jälkeen — vain renderöinnissä, data ennallaan.
+ *  Safari ei katkaise yhdysmerkistä, kun otsikossa on word-break: keep-all (Heikki 19.10.2026:
+ *  "HÄMÄHÄKKIMIES-ELOKUVAT" leikkautui iPhonessa). Koko lasketaan pisinSana:lla yhdysmerkin osista. */
+/*  Vain yhdyssanan sisällä (kirjain ennen viivaa): "Uuno Turhapuro -elokuvat" ei saa jättää viivaa rivin loppuun. */
+/*  Yli TAVUTUSRAJA-kirjaimiset sanat saavat tavuviivamahdollisuudet (U+00AD, tavuta) — muuten koko kutistui
+    alle 11 px:n ("ulkomaalaisvahvistukset" 320 px:n kortissa, 19.10.2026). */
+/*  UI-tekstit B10 (26.10.2026): sanaa ei enää kirjoiteta DOMiin isoilla kirjaimilla (versaali tulee CSS:stä).
+    Isot kirjaimet näkyivät ruudunlukijalle, hakukoneelle ja kopioidussa tekstissä ("SUURIRUHTINASKUNNAN vuosisata");
+    tavutuskohdat eivät riipu kirjainkoosta. versaali-parametri jää kutsujien yhteensopivuuden vuoksi. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+/*  2.11.2026: sitova v\u00E4li ajatusviivan eteen, jottei viiva j\u00E4\u00E4 rivin alkuun ("Veljekset / \u2013 lentopallomiehet"). */
+export const katko = (t: string, versaali = false, raja = 14) =>
+  t
+    .replace(/ ([\u2013\u2014]) /g, "\u00A0$1 ")
+    .replace(/(?<=\p{L})-(?=\p{L})/gu, "-\u200B")
+    .replace(new RegExp(`\\p{L}{${raja + 1},}`, "gu"), (w) => tavuta(w));
+
+/** Kysymysteksti: sana tavutetaan vasta, kun se ei mahdu riville 320 px:n puhelimessa (Heikki 27.12.2026). */
+export const katkoKysymys = (t: string) => katko(t, false, 21);

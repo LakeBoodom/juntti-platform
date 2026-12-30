@@ -22,7 +22,6 @@ export default function RiviJatko({
   seuraava,
   uusi,
   jako,
-  lisa,
   vertailu,
   alku,
 }: {
@@ -30,7 +29,6 @@ export default function RiviJatko({
   seuraava?: string;
   uusi: { teksti: string; onClick: () => void; kesken?: boolean };
   jako: Jako;
-  lisa?: ReactNode;
   /** Heti tuloksen alle (henkilöhaasteen jatko). */
   alku?: ReactNode;
   /** Haastetun polku (v4 §5): oma ja kaverin tulos rinnakkain ennen jatkoa; jaossa tulos on vastahaaste. */
@@ -43,7 +41,6 @@ export default function RiviJatko({
       {seuraava && <a className="jr-nappi" href={seuraava} data-tn-entry="tulos:seuraava-rivi">Seuraava rivi</a>}
       <button type="button" className="jr-nappi2" onClick={uusi.onClick} disabled={uusi.kesken}>{uusi.kesken ? "Arvotaan…" : uusi.teksti}</button>
       <div className="jr-jaa"><JaaPainike laji="peli" jako={jako} /></div>
-      {lisa}
     </>
   );
 }

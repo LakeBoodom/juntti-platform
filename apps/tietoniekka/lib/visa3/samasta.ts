@@ -15,12 +15,13 @@ import type { Samasta3, Samastapeli3, Sisar3, Visakortti3 } from "./tyypit";
 
 const PELEJA = 2;
 const SEL = "id, slug, custom_slug, title, display_title, collection, category, genre, subcollection, paikkakunnat, section_tags, hero_image, hero_focal_x, hero_focal_y, game_mode, target_age, suosio_90pv";
-type Rivi = {
+export type Visarivi = {
   id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null;
   collection: string | null; category: string | null; genre: string | null; subcollection: string | null; paikkakunnat: string[] | null;
   section_tags: string[] | null; hero_image: string | null; hero_focal_x: number | null; hero_focal_y: number | null;
   game_mode: string | null; target_age: string | null; suosio_90pv: number | null;
 };
+type Rivi = Visarivi;
 type Hlo = { trivia_quiz_id: string; name: string; image_url: string | null };
 
 export type VisanTiedot = {
@@ -80,17 +81,25 @@ function sisarvisat(l: VisanTiedot, rivit: Rivi[], pois: Set<string>): { otsikko
   return { otsikko, visat: sekoitaSiemenella(ehdokkaat, siemen(`sisar:${l.id}`)) };
 }
 
+function visanKortti(r: Rivi, hlot: Map<string, Hlo>, hv: Awaited<ReturnType<typeof haeHenkiloVisat>>): Visakortti3 {
+  const h = hlot.get(r.id);
+  return {
+    id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv),
+    /* Wikimedian osoite → oma kopio, ei hotlinkkiä. */
+    ...(h && !r.hero_image?.startsWith("/") ? { kuva: henkiloKuva(r.hero_image ?? h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
+  };
+}
+
+/** Visat kortteina samassa järjestyksessä (pelin jatko, lib/suositukset/aiheenVisat.ts). */
+export async function visojenKortit(rivit: Visarivi[]): Promise<Visakortti3[]> {
+  const [hlot, hv] = await Promise.all([lataaHenkilot(), haeHenkiloVisat()]);
+  return rivit.map((r) => visanKortti(r, hlot, hv));
+}
+
 export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | null; sisar: Sisar3 | null }> {
   const [lista, rivit, hlot, hv] = await Promise.all([haeSuosituslista(l.id), lataaVisat(), lataaHenkilot(), haeHenkiloVisat()]);
   const kaikki = new Map(rivit.map((r) => [r.id, r]));
-  const kortti = (r: Rivi): Visakortti3 => {
-    const h = hlot.get(r.id);
-    return {
-      id: r.id, nimi: r.display_title ?? r.title, href: visaTaiHenkiloHref(r, hv),
-      /* Wikimedian osoite → oma kopio, ei hotlinkkiä. */
-      ...(h && !r.hero_image?.startsWith("/") ? { kuva: henkiloKuva(r.hero_image ?? h.image_url), kuvaPos: "50% 22%" } : visanKorttikuva(r)),
-    };
-  };
+  const kortti = (r: Rivi) => visanKortti(r, hlot, hv);
   const visat = lista.visat.flatMap((id) => { const r = kaikki.get(id); return r ? [kortti(r)] : []; });
   const sisaret = sisarvisat(l, rivit, new Set(lista.visat));
   const sisarkortit = (sisaret?.visat ?? []).map(kortti).filter((k) => k.kuva).slice(0, SISARIA);

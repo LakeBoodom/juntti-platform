@@ -133,6 +133,8 @@ export const visapakettiPromo = (nimi: string, href: string): Pelipromo => ({ av
 
 const LAJI = (nimi: string) => `/20/promo/lajit/${nimi}.webp`;
 const KOHDE = (nimi: string) => `/20/promo/kuvavisat/${nimi}.webp`;
+const LIPPU = (maa: string) => `/20/rajanaapurit/liput/${maa}.webp`;
+const VAAKUNA = (kaupunki: string) => `/20/vaakunat/${kaupunki}.webp`;
 const KUVAVISAT = {
   kuvavisat: { tagi: undefined, href: "/kokoelma/kuvavisat", kuvat: ["/20/kuvavisat/k/liput.webp", "/20/promo/vaakuna.webp", LAJI("punatulkku")] },
   "kuvavisa-linnut": { tagi: "Linnut", href: "/kuvavisa/linnut", kuvat: [LAJI("laulujoutsen"), LAJI("huuhkaja"), LAJI("talitiainen")] },
@@ -140,6 +142,9 @@ const KUVAVISAT = {
   "kuvavisa-kasvit": { tagi: "Kasvit ja puut", href: "/kuvavisa/kasvit", kuvat: [LAJI("mustikka"), LAJI("kielo"), LAJI("manty")] },
   "kuvavisa-maalaukset": { tagi: "Maalaukset", href: "/kuvavisa/maalaukset", kuvat: [KOHDE("mona-lisa"), KOHDE("haavoittunut-enkeli"), KOHDE("huuto")] },
   "kuvavisa-rakennukset": { tagi: "Rakennukset", href: "/kuvavisa/rakennukset", kuvat: [KOHDE("eiffel-torni"), KOHDE("colosseum"), KOHDE("big-ben")] },
+  "kuvavisa-liput": { tagi: "Liput", href: "/kuvavisa/liput", kuvat: [LIPPU("jpn"), LIPPU("bra"), LIPPU("che")] },
+  "kuvavisa-vaakunat": { tagi: "Vaakunat", href: "/kuvavisa/vaakunat", kuvat: [VAAKUNA("tampere"), VAAKUNA("helsinki"), VAAKUNA("oulu")] },
+  "aanivisa-linnut": { tagi: "Linnut", href: "/aanivisa/suomen-linnut", kuvat: [LAJI("kaki"), LAJI("mustarastas"), LAJI("peippo")] },
 } satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; kuvat: string[] }>>;
 export type KuvavisaAvain = keyof typeof KUVAVISAT;
 export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {

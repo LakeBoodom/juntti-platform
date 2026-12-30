@@ -65,7 +65,8 @@ export function seuraavaKohde(nyt: string, iso: string): string {
 }
 
 export default function Jatko({ nyt }: { nyt: string }) {
-  const { iso, avaa, tahdet } = useTahdet();
+  const { iso, avaa, tahdet, loppu } = useTahdet();
+  useEffect(() => { loppu(true); return () => loppu(false); }, [loppu]);
   /* Valitaan vasta selaimessa (pelatut-tieto), ensimmäinen renderöinti ilman nostoa. */
   const [kohde, setKohde] = useState<string | null>(null);
   const [kasvot, setKasvot] = useState<string[]>([]);

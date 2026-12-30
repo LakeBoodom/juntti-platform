@@ -6,10 +6,11 @@
 // Ei kantaan kirjoittamista vielä; paras tulos muistetaan selaimessa sarjakohtaisesti.
 
 import { lisaaPelirivi } from "@/lib/seuranta";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
 import { tuplaTaso } from "@/lib/pelitasot";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   LAUSEET_OLETUS,
   POTTI,
@@ -25,7 +26,6 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import type { Jako } from "@/components/tn20/jako/JaaPainike";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
-import { PELIMUODOT, seuraavatPelit } from "@/lib/pelimuodot";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import TuplaAloitus from "../TuplaAloitus";
 import { TUPLA_KORTIT, TuplaTausta } from "../ohjeet";
@@ -84,6 +84,7 @@ function istunto(): string {
 
 /** Pelikerta tilastoihin (tupla_pelit). Best-effort: epäonnistuminen ei näy pelaajalle. */
 async function tallennaPeli(r: { teema: string; siemen: string; paivanSarja: boolean; syy: string; saalis: number; oikein: number; kysymykset: string[] }) {
+  merkitsePeliPelatuksi(`tupla:${r.teema}`);
   try {
     const sb = getSupabase();
     if (!sb) return;
@@ -191,10 +192,12 @@ function Sanamerkki({ t }: { t: TuplaTeema }) {
   );
 }
 
-export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paivays, kaverinOikein }: {
+export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paivays, kaverinOikein, jatko }: {
   teema: TuplaTeema; sarja: TuplaKysymys[]; siemen: string; paivanSarja: boolean; /** "26.9." */ paivays: string;
   /** Haastetun polku: kaverin oikeat vastaukset peräkkäin samassa sarjassa (?oikein=), tai null. */
   kaverinOikein?: number | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
 }) {
   const [vaihe, setVaihe] = useState<Vaihe>("alku");
   const [i, setI] = useState(0);
@@ -331,7 +334,7 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
 
   /* ── Tulos ────────────────────────────────────────────────────────── */
   if (vaihe === "loppu" && loppu) {
-    return <Tulos t={t} loppu={loppu} paras={paras} jako={jako!} alusta={alusta} arvoUusi={arvoUusi} tyyli={tyyli} kaveri={kaveri} />;
+    return <Tulos t={t} loppu={loppu} paras={paras} jako={jako!} alusta={alusta} arvoUusi={arvoUusi} tyyli={tyyli} kaveri={kaveri} jatko={jatko} />;
   }
 
   /* ── Kysymys + palaute ───────────────────────────────────────────── */
@@ -493,9 +496,10 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
   );
 }
 
-function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
+function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, jatko }: {
   t: TuplaTeema; loppu: Loppu; paras: number | null; jako: Jako;
   alusta: () => void; arvoUusi: () => void; tyyli: CSSProperties; kaveri: KaverinTulos | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
 }) {
   const p = t.palkinto;
   const { syy, saalis, oikein } = loppu;
@@ -512,9 +516,8 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
   const kasaN = syy === "taydet" ? 10 : syy === "jaahy" ? (saalis >= POTTI[TURVAT[1] - 1] ? TURVAT[1] : saalis > 0 ? TURVAT[0] : 0) : oikein;
   const ladTila: LadTila = syy === "taydet" ? "taydet" : syy === "jaahy" ? "hukka" : "kuitti";
   /* K4 (pelikehys §4): 1 tulos → (2 metapeli, lipun takana) → 3 "Pelaa uusi kierros", Jaa peli ja omat linkit → 4 seuraava peli. */
-  const peliSlug = `tupla-${t.slug}`;
-  const koti = PELIMUODOT.find((x) => x.slug === peliSlug)?.serves[0];
   return (
+    <>
     <main className={`ttk ttk--tulos ttk--${syy} ${runkoCond.variable}`} style={tyyli}>
       <TuplaSprite />
       <div className="ttk-glow" aria-hidden="true" />
@@ -554,9 +557,10 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri }: {
           toiminnot={[
             { teksti: "Pelaa sama sarja uudelleen", onClick: alusta },
           ]}
-          seuraavat={seuraavatPelit(peliSlug, koti)}
         />
       </div>
     </main>
+    {jatko}
+    </>
   );
 }

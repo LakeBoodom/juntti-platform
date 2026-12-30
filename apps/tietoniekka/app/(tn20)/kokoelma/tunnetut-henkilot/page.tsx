@@ -9,6 +9,7 @@ import { jakoMeta } from "@/lib/jakoMeta";
 import { tahdet3 } from "@/lib/kokoelmat/runko3/tahdet";
 import { getPageContent } from "@/lib/pageContent";
 import { haeTahdet } from "@/lib/tahdet/data";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const revalidate = 300; // synttärit ja päivän arvoitus päivittyvät; sama ISR kuin ennen
 
@@ -26,7 +27,7 @@ export default async function TahdetJaLegendat({ searchParams }: { searchParams:
   const d = await haeTahdet();
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   return (
-    <TahdetKehys aineisto={{ tahdet: d.tahdet, sukunimet: d.sukunimet, paiva: d.paiva }}>
+    <TahdetKehys aineisto={{ tahdet: d.tahdet, sukunimet: d.sukunimet, paiva: d.paiva }} jatko={<PelinJalkeen peli="muu:tahdet" />}>
       <Runko3Sivu asetus={tahdet3} searchParams={searchParams} />
     </TahdetKehys>
   );

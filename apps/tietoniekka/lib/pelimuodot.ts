@@ -72,7 +72,7 @@ export type Pelimuoto = {
 };
 
 /** Tupla tai kuitin aihe → kokoelma. Kausipainokset (Halloween, joulu) palvelevat Juhlia. */
-const TUPLA_KOKOELMA: Record<string, string> = {
+export const TUPLA_KOKOELMA: Record<string, string> = {
   "sm-liiga": "jaakiekko",
   "suomen-kaupungit": "kaupungit",
   luonto: "luonto",
@@ -206,21 +206,6 @@ export function viikonKuvat(p: Pelimuoto, paivaIso = helsinginPaiva().iso): Peli
  *  Elokuvat-kokoelmassa). Kutsutaan palvelimella (lib/kokoelmat/data.ts). */
 export const kokoelmanPelimuodot = (kokoelma: string) =>
   PELIMUODOT.filter((p) => p.serves.includes(kokoelma) && kaudella(p.kausi) && (p.julkaistu !== false || process.env.VERCEL_ENV !== "production")).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
-
-/** K4 "Seuraava peli" (§4): 2–3 peliä rekisteristä, saman kokoelman pelit ensin, nykyinen peli pois.
- *  Ensin eri pelimuodot (yksi per ikoni), sitten täydennys. */
-export function seuraavatPelit(nykyinen: string, koti?: string, n = 3): Pelimuoto[] {
-  // Kumpi?-pelistä ei ehdoteta toista Kumpi?-teemaa eikä Yhdistä-pelistä toista Yhdistä-aihetta: ensin eri pelimuodot (kokoelmien Kumpi?-kortit 20.12.2026).
-  const kumpista = nykyinen === "kumpi" || nykyinen.startsWith("kumpi-");
-  const samaPeli = (p: Pelimuoto) => (kumpista && p.href.startsWith("/kumpi")) || (nykyinen === "yhdista" && p.ikoni === "yhdista");
-  const ehdokkaat = PELIMUODOT.filter((p) => p.slug !== nykyinen && !samaPeli(p) && p.tila === "pelattava" && p.julkaistu !== false && kaudella(p.kausi));
-  const kotona = (p: Pelimuoto) => !!koti && p.serves.includes(koti);
-  const jarj = [...ehdokkaat.filter(kotona), ...ehdokkaat.filter((p) => !kotona(p))];
-  const valitut: Pelimuoto[] = [];
-  for (const p of jarj) if (valitut.length < n && !valitut.some((v) => v.ikoni === p.ikoni)) valitut.push(p);
-  for (const p of jarj) if (valitut.length < n && !valitut.includes(p)) valitut.push(p);
-  return valitut.map((p) => viikonKuvat(p));
-}
 
 /* ── ETUSIVUN "VALITSE PELI" (etusivu v5, 28.10.2026) ─────────────────────────────────────────────────────
    Pelimuodot ryhmittäin. Tulossa-sääntö: tila "tulossa" näkyy vain, jos julkaisu on enintään

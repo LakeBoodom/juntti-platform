@@ -6,11 +6,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
-import { seuraavatPelit } from "@/lib/pelimuodot";
-import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { arvoPutki, PELITAPOJEN_TEEMA, PUTKI_ERA, teemojenNimet, uusiPutkiSiemen } from "@/lib/kumpi/sivu";
 import KumpiKierros from "@/components/tn20/kumpi/KumpiKierros";
 import "@/components/tn20/kumpi/kumpi.css";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +46,7 @@ export default async function KumpiPutki() {
         polku={POLKU}
         pelitapa="putki"
         putki={{ siemen, teemaNimet: teemojenNimet() }}
-        seuraavat={seuraavatPelit("kumpi").map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `kumpi:${p.slug}`)] }))}
+        jatko={<PelinJalkeen peli="muu:putki" />}
       />
     </>
   );

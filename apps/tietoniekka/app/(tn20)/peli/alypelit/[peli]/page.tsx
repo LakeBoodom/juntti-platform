@@ -13,6 +13,7 @@ import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, alypelitNyt, onAlyPeli, onSo
 import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, vapaatTunnisteet, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -74,13 +75,13 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
   if (t.peli === "kerrostalokyttaaja") {
     return (
       <PeliKehys iho="tumma" className="aly aly-pk">
-        <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} />
+        <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kerrostalokyttaaja" />} />
       </PeliKehys>
     );
   }
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe}
+      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli, helsinginPaiva().iso)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:alypelit" />}
         vapaat={vapaatTunnisteet(peli, helsinginPaiva().iso, t.peli === "sanasokkelo" ? t.sokkelo.taso : "helppo")} />
     </PeliKehys>
   );

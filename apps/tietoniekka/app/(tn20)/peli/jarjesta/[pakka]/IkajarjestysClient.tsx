@@ -12,7 +12,7 @@
 
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { lukusana } from "@/lib/esikatselu";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { getChainRound } from "@/lib/ikajarjestys";
 import {
   DEFAULT_DIRECTION,
@@ -64,6 +64,7 @@ export default function IkajarjestysClient({
   initialRound,
   kasvot = [],
   kaverinTulos = null,
+  jatko,
 }: {
   pakka: IkaPakka;
   initialRound: ChainPerson[] | null;
@@ -71,6 +72,8 @@ export default function IkajarjestysClient({
   kasvot?: Array<{ id: string; name: string; kuva: string }>;
   /** Haastetun polku: kaverin tulos samalla rivillä (?henkilot=…&tulos=n-total). */
   kaverinTulos?: { n: number; kaikki: number } | null;
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
 }) {
   const category = pakka.kategoria;
   const [round, setRound] = useState<ChainPerson[] | null>(initialRound);
@@ -210,6 +213,7 @@ export default function IkajarjestysClient({
             }
           />
         </main>
+        {jatko}
       </PeliKehys>
     );
   }

@@ -8,11 +8,11 @@ import Image from "next/image";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import type { Tehtava } from "@/lib/alypelit/paiva";
-import { alypelitNyt, passinKoko, ALYPELIT_SIVU, alyPeli, alyHref, SOKKELO_TASOT, naytettavaNimi } from "@/lib/alypelit/pelit";
+import { passinKoko, ALYPELIT_SIVU, alyPeli, alyHref, SOKKELO_TASOT, naytettavaNimi } from "@/lib/alypelit/pelit";
 import { alypassinMerkinnat, merkitseAlypassiin } from "@/lib/alypelit/passi";
 import { kirjaaAly, uusiYritys, type AlyYritys } from "@/lib/alypelit/mittaus";
 import { nostoTeksti } from "@/lib/alypelit/nosto";
-import type { AlyPeli, SokkeloTaso } from "@/lib/alypelit/tyypit";
+import type { SokkeloTaso } from "@/lib/alypelit/tyypit";
 import type { Valmis } from "./pelit/yhteiset";
 import { KERROSTALO_TASOT, kerrostaloTasonNimi, type KerrostaloTaso } from "@/lib/alypelit/kerrostalo/peli";
 import { tiiviste } from "@/lib/alypelit/jako";
@@ -48,6 +48,8 @@ export type AlyPeliProps = {
   linkkiVirhe: boolean;
   /** Vapaan pelin tunnisteet (päivän pelien varaus pois); järjestyspeleissä tyhjä. */
   vapaat: string[];
+  /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko: ReactNode;
   /** Kerrostalokyttääjä (KerrostaloSivu): tason vaihto ja uusi kortteli ilman sivulatausta. */
   kerrostalo?: { odota: boolean; jatkoa: boolean; uusiKortteli: boolean; onTaso: (x: KerrostaloTaso) => void; onUusi: () => void };
 };
@@ -66,7 +68,6 @@ export default function AlyPeliClient(p: AlyPeliProps) {
   const koko = passinKoko();
   const [jako, setJako] = useState(false);
   const [vaihto, setVaihto] = useState(false);
-  const [seuraava, setSeuraava] = useState<AlyPeli | null>(null);
   const [solved, setSolved] = useState<Partial<Record<SokkeloTaso, true>>>({});
   const [nahty, setNahty] = useState<Set<string>>(new Set());
   const yritys = useRef<AlyYritys | null>(null);
@@ -119,8 +120,6 @@ export default function AlyPeliClient(p: AlyPeliProps) {
     setSolved(m.sanasokkelo?.tasot ?? {});
     kirjaaAly(v.luovutus ? "luovutus" : "valmis", { yritys: yritys.current, pisteet: v.pisteet, max: v.max, passi: Object.keys(m).length, vihjeet: v.vihjeet, kesto: v.kesto });
     if (ennen < koko && Object.keys(m).length >= koko) kirjaaAly("passi_taysi", { yritys: yritys.current, passi: koko });
-    const pelit = alypelitNyt();
-    setSeuraava(pelit.map((x) => x.id).find((id) => id !== t.peli && !m[id]) ?? pelit[(pelit.findIndex((x) => x.id === t.peli) + 1) % pelit.length].id);
     setValmis(v);
     requestAnimationFrame(() => { ylos.current?.focus(); window.scrollTo(0, 0); });
   }
@@ -174,7 +173,6 @@ export default function AlyPeliClient(p: AlyPeliProps) {
   const koti = p.kokoelma ?? { href: ALYPELIT_SIVU, nimi: "Älypelit" };
   const j = jatko();
   const otsikko = valmis ? (valmis.luovutus ? "Ratkaisu" : valmis.pisteet === valmis.max ? "Täydet pisteet!" : valmis.pisteet ? "Hyvin pelattu!" : "Kierros päättyi") : "";
-  const seur = seuraava ? alyPeli(seuraava) : null;
 
   return (
     <>
@@ -231,18 +229,10 @@ export default function AlyPeliClient(p: AlyPeliProps) {
               {p.kokoelma && <a className="aly-linkki" href={p.kokoelma.href}>Takaisin: {p.kokoelma.nimi}</a>}
               <a className="aly-linkki" href={ALYPELIT_SIVU + "#passi"}>Älypassi {passi}/{koko}</a>
             </div>
-            {seur && (
-              <div className="aly-seuraava">
-                <h2>Pelaa seuraavaksi</h2>
-                <a className="aly-passirivi" href={lahde(alyHref(seur.id))} style={{ ["--c" as string]: seur.vari }}>
-                  <span><small style={{ color: seur.vari }}>Älypelit</small>{seur.nimi}</span>
-                  <strong>Pelaa →</strong>
-                </a>
-              </div>
-            )}
           </section>
         )}
       </main>
+      {valmis && p.jatko}
       <JakoIkkuna
         auki={jako}
         sulje={() => setJako(false)}

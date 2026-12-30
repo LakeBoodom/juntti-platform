@@ -8,9 +8,8 @@ import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { aiheSlugilla } from "@/lib/kumpi15/aiheet";
 import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi15/muutAiheet";
 import { sarjaSiemen } from "@/lib/kumpi15/sivu";
-import { seuraavatPelit } from "@/lib/pelimuodot";
-import { pelimuodonEhdokas } from "@/lib/seuraavaksi/hae";
 import { arvoYhdista, pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +43,7 @@ export default async function YhdistaAihe({ params, searchParams }: Props) {
         aihe={{ slug: a.slug, nimi: a.nimi, kuvio: a.kuvio }}
         siemen={siemen}
         polku={polku}
-        seuraavat={seuraavatPelit("yhdista", a.kokoelma ?? undefined).map((p, i) => ({ paikka: i + 1, ehdokkaat: [pelimuodonEhdokas(p, `yhdista:${p.slug}`)] }))}
+        jatko={<PelinJalkeen peli={`yhdista:${a.slug}`} />}
         aiheet={muutAiheet(a, aiheet).slice(0, MUITA_AIHEITA).map((x) => ({ nimi: x.nimi, href: yhdistaHref(x), kuvio: x.kuvio }))}
       />
     </>

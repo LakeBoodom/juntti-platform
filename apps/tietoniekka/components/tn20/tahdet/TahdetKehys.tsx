@@ -18,9 +18,10 @@ const lueHash = () => {
   return PELIT.has(p) ? p : null;
 };
 
-export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAineisto; children: ReactNode }) {
+export default function TahdetKehys({ aineisto, jatko, children }: { aineisto: TahdetAineisto; /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen), pelin oman jatkonoston alle. */ jatko: ReactNode; children: ReactNode }) {
   const iso = useHelsinkiIso(aineisto.paiva);
   const [peli, setPeli] = useState<string | null>(null);
+  const [loppu, setLoppu] = useState(false);
   /* Jatkonoston "aloita heti" koskee vain seuraavaa nopeuspeliä: muualle siirryttäessä se nollataan. */
   useEffect(() => {
     if (peli !== "kuka-kuvassa") nollaaHeti();
@@ -91,7 +92,7 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
     avaa(a.getAttribute("href")!.slice(6));
   };
 
-  const arvo = useMemo(() => ({ ...aineisto, iso, avaa, sulje }), [aineisto, iso, avaa, sulje]);
+  const arvo = useMemo(() => ({ ...aineisto, iso, avaa, sulje, loppu: setLoppu }), [aineisto, iso, avaa, sulje]);
 
   return (
     <Konteksti.Provider value={arvo}>
@@ -109,6 +110,7 @@ export default function TahdetKehys({ aineisto, children }: { aineisto: TahdetAi
           </div>
         )}
       </main>
+      {peli && loppu && jatko}
       <div hidden={!!peli} onClick={klikki}>
         {children}
       </div>

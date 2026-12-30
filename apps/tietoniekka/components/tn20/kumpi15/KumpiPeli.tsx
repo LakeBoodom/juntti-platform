@@ -5,9 +5,8 @@
 // kuluttua, napautus mihin tahansa ohittaa viiveen. Väärä vastaus vie elämän, ja peli jatkuu, kunnes elämät loppuvat.
 // Pari on selvitetty, kun sen jälkeen on elämiä jäljellä: viimeisen elämän vienyt pari ei nosta tulosta.
 // Mitat ja ajat kumpi3.css:ssä ja alla; tekstien koko lasketaan pisimmästä sanasta (KORTTISÄÄNTÖ), ei mittauksesta.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import type { SkPaikka } from "@/components/tn20/seuraavaksi/SeuraavaksiRivi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
 import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys, luePaivanTulos, tallennaPaivanTulos } from "@/lib/kumpi15/tallennus";
@@ -37,7 +36,7 @@ type Nakyma =
   | { vaihe: "mitali"; taso: 0 | 1; elama: boolean }
   | { vaihe: "loppu"; n: number; edellinen: number | null };
 
-export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kierros", pvm, alkuValinta = null, seuraavat, aiheet }: {
+export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kierros", pvm, alkuValinta = null, aiheet, jatko }: {
   parit: PeliPari[];
   aihe: PelinAihe;
   siemen: string;
@@ -48,9 +47,10 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
   pvm?: string;
   /** Kokoelman kortissa tehty valinta ensimmäiseen pariin: peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
-  seuraavat: SkPaikka[];
   /** Loppunäkymän muut aiheet (enintään kuusi). */
   aiheet: AiheLinkki[];
+  /** Loppunäkymän ehdotukset palvelimelta (jatko/PelinJalkeen). */
+  jatko?: ReactNode;
 }) {
   const paivan = pelitapa === "paivan";
   const [nakyma, setNakyma] = useState<Nakyma>(alkuValinta === null ? { vaihe: "alku", era: 0 } : { vaihe: "pari" });
@@ -182,7 +182,7 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
   }, [alkuValinta]);
 
   if (nakyma.vaihe === "loppu") {
-    return <KumpiLoppu n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} pelitapa={pelitapa} seuraavat={seuraavat} aiheet={aiheet} />;
+    return <KumpiLoppu n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} pelitapa={pelitapa} aiheet={aiheet} jatko={jatko} />;
   }
 
   const era = Math.floor(i / ERASSA);

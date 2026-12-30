@@ -154,7 +154,7 @@
   .tn20 .pk-tulos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); column-gap: 48px; row-gap: 32px; align-items: start; padding: 40px clamp(24px, 4vw, 72px) 40px; }
   .tn20 .pk-tulos-vasen { grid-column: 1; grid-row: 1; }
   .tn20 .pk-tulos > .pk-tulos-jatko { grid-column: 2; grid-row: 1; }
-  .tn20 .pk-tulos > .pk-seuraava, .tn20 .pk-tulos > .pk-tulos-linkit, .tn20 .pk-tulos > .pk-tulos-jalki { grid-column: 1 / -1; }
+  .tn20 .pk-tulos > .pk-tulos-linkit, .tn20 .pk-tulos > .pk-tulos-jalki { grid-column: 1 / -1; }
   .tn20 .pk-tulos-luku b { font-size: 120px; }
   .tn20 .pk-tulos-luku span { font-size: 44px; }
   .tn20 .pk-tulos-taso { font-size: 34px; }
@@ -169,27 +169,4 @@
 .tn20 .pk-lapikaynti summary span { color: var(--pk-dim); }
 .tn20 .pk-lapikaynti summary:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
 .tn20 .pk-lapikaynti .tng-sumwrap { padding-bottom: 16px; }
-.tn20 .pk-seuraava { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; border-top: 1px solid var(--pk-line); }
-.tn20 .pk-seuraava-h { margin: 16px 0 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 26px; line-height: 1; text-transform: uppercase; }
-/* Pelikortit (pikakorjaus 22.10.2026, Heikki): vanhassa vaakakortissa kuvake ja "Pelaa →" söivät desktopin
-   kolmen sarakkeen kortista tekstipalstan, ja nimi kutistui 3,6–7,8 px:iin (mitattu 1440, WebKit). Nyt pystykortti:
-   kuvake ylhäällä, nimi 16–20 px (pisimmän sanan mukaan, saa rivittyä sanavälistä), kuvaus enintään 2 riviä,
-   "Pelaa →" omalla rivillään. Mobiilissa (< 600 px) kortit allekkain. */
-.tn20 .pk-seuraava-rivi { display: grid; grid-template-columns: 1fr; gap: 10px; }
-@media (min-width: 600px) { .tn20 .pk-seuraava-rivi { grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); } }
-.tn20 .pk-pelikortti { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 14px; background: var(--pk-kortti); border: 1px solid var(--pk-line); color: var(--pk-ink); text-decoration: none; box-sizing: border-box; min-width: 0; container-type: inline-size; }
-.tn20 .pk-pelikortti:hover { border-color: var(--pk-acc); }
-.tn20 .pk-pelikortti:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
-.tn20 .pk-pelikortti-ikoni { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--pk-acc); display: grid; place-items: center; color: var(--pk-acc); box-sizing: border-box; }
-.tn20 .pk-pelikortti-ikoni svg { width: 22px; height: 22px; }
-/* Pelin oma kuva kortin yläosassa koko kortin levyisenä, 120 px korkea (allekkaiset kortit pysyvät matalina mobiilissa;
-   Heikki 25.10.2026); grafiikka (Tuplan palkintoikoni) kokonaisena. */
-.tn20 .pk-pelikortti-kuva { display: block; width: calc(100% + 32px); margin: -16px -16px 4px; height: 120px; overflow: hidden; border-radius: 13px 13px 0 0; background: var(--pk-chip); }
-.tn20 .pk-pelikortti-kuva img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tn20 .pk-pelikortti-kuva[data-contain] img { object-fit: contain; padding: 14px; box-sizing: border-box; }
-/* KORTTISÄÄNTÖ: 100cqi = kortin sisäleveys; .6 ≈ Barlow Condensed 800 uppercase -merkin leveys (em). Alaraja 16 px:
-   kapein kortti (176 px − 32 px) mahduttaa 16 px:llä 15–16 merkin sanan, pisin rekisterissä 15 (VAALIPIIRIKETJU). */
-.tn20 .pk-pelikortti-nimi { font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(16px, calc(100cqi / (var(--pk-lw, 1) * .6)), 20px); line-height: 1.08; text-transform: uppercase; overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance; }
-.tn20 .pk-pelikortti-kuvaus { font-size: 14px; line-height: 1.4; color: var(--pk-dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.tn20 .pk-pelikortti-cta { margin-top: auto; padding-top: 2px; font-size: 14px; font-weight: 700; color: var(--pk-acc); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .tn20 :is(.pk-ohje, .pk-lapikaynti)[open] summary span::before { transform: none; } }

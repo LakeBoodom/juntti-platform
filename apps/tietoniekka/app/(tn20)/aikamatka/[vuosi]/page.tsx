@@ -21,7 +21,7 @@ import "@/components/tn20/korttirivi/hub.css";
 import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { haeHakemisto } from "@/lib/henkilot";
-import { seuraavatPelit } from "@/lib/pelimuodot";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import {
   AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku, vuosikymmenTiedot,
   vuosikymmenelle,
@@ -101,7 +101,6 @@ function aikamatkaPeli(o: {
       lause: o.lause,
       alarivi: `${n} kysymystä`,
       nainPelaat: o.nainPelaat,
-      seuraavat: seuraavatPelit("aikamatka", undefined, 3),
       aloita: "Aloita",
       jatko: o.jatko,
       lisaJatkot: o.lisaJatkot,
@@ -109,6 +108,7 @@ function aikamatkaPeli(o: {
     },
     questions: o.kysymykset,
     related: [],
+    ehdotukset: <PelinJalkeen peli="muu:aikamatka" />,
   };
 }
 

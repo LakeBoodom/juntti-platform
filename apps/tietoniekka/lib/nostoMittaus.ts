@@ -8,13 +8,17 @@
 
 import { useEffect, useRef } from "react";
 
-export type NostoSlotti = "paivan_visa" | "paivan_sankari";
+/** jatko_* = pelin ehdotusten paikat (jatko/JatkoValinta.tsx, taulu jatko_tilasto). */
+export type JatkoSlotti = `jatko_visa_${number}` | "jatko_kaista_1" | "jatko_kaista_2";
+export type NostoSlotti = "paivan_visa" | "paivan_sankari" | JatkoSlotti;
 
 export function kirjaaNosto(args: {
   slotti: NostoSlotti;
   tapahtuma: "naytto" | "klikkaus";
-  quizId: string;
-  intro?: "A" | "B" | "C" | null;
+  /** null = pelikaista: ehdotettu peli on `kategoria`. */
+  quizId: string | null;
+  /** Päivän visan introversio tai ehdotuksissa peli, jonka tuloksessa ollaan. */
+  intro?: string | null;
   kategoria?: string | null;
 }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

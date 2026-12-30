@@ -21,6 +21,7 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 import JarjestaClient from "./JarjestaClient";
 import IkajarjestysClient from "./IkajarjestysClient";
 import { koukkuTeksti } from "@/lib/koukku";
+import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamicParams = false;
 
@@ -81,7 +82,7 @@ export default async function JarjestaPakkaPage({ params, searchParams }: { para
   return (
     <>
       <JsonLd data={peliLd({ name: p.seoTitle, url: pakkaHref(p), description: p.kuvaus })} />
-      <JarjestaClient key={initialRound ? "aloitettu" : "aloitus"} pakka={p} initialRound={initialRound} kaverinTulos={kaverinTulos(sp.tulos, kohteet.length)} />
+      <JarjestaClient key={initialRound ? "aloitettu" : "aloitus"} pakka={p} initialRound={initialRound} kaverinTulos={kaverinTulos(sp.tulos, kohteet.length)} jatko={<PelinJalkeen peli={`jarjesta:${p.slug}`} />} />
     </>
   );
 }
@@ -109,7 +110,7 @@ async function IkajarjestysSivu({ pakka, aloita, henkilot, rivi, tulos }: { pakk
   return (
     <>
       <JsonLd data={peliLd({ name: `Ikäjärjestys: ${pakka.nimi}`, url: pakka.href, description: pakka.kuvaus })} />
-      <IkajarjestysClient pakka={pakka} initialRound={initialRound?.length ? initialRound : null} kasvot={kasvot} kaverinTulos={henkilot ? kaverinTulos(tulos, initialRound?.length ?? 0) : null} />
+      <IkajarjestysClient pakka={pakka} initialRound={initialRound?.length ? initialRound : null} kasvot={kasvot} kaverinTulos={henkilot ? kaverinTulos(tulos, initialRound?.length ?? 0) : null} jatko={<PelinJalkeen peli={`jarjesta:${pakka.slug}`} />} />
     </>
   );
 }
