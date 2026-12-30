@@ -16,6 +16,7 @@ import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
 import { haastePromo, henkilonKaksiTottaPromo, karttapeliPromo, KETJUT, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
+import { teema } from "@/lib/tuplaTaiKuitti";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { jouluKortit } from "@/lib/visa2/data";
@@ -31,15 +32,24 @@ const jaa = (tunniste: string) => { const i = tunniste.indexOf(":"); return [tun
 /** Pelimuoto, jolla sama peli tunnistetaan sivun muista osioista. Karttapeleissä jokainen peli on omansa. */
 export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(tunniste); return (laji === "kartta" ? slug : laji) as Peli3; };
 
+const MUUT_NIMET: Record<string, string> = {
+  "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", alypelit: "Älypelit", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
+  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", "rakenna-rivi": "Rakenna rivi", junankuljettaja: "Junankuljettaja",
+};
+const MUUT_KUVAVISAT: Record<string, string> = { viikko: "Viikon kuvavisa", kaupungit: "Kaupungit", vaakuna: "Vaakunat" };
+
 /** Pysyvä nimi tarkistusnäkymään: ei hae päivän tehtävää eikä katso kautta. */
 export function pelinNimi(tunniste: string): string {
   const [laji, slug] = jaa(tunniste);
   if (laji === "kumpi") return `Kumpi? ${aiheTeemalle(slug)?.nimi ?? slug}`;
-  if (laji === "jarjesta") return `Järjestä: ${haePakka(slug)?.otsikko ?? slug}`;
-  if (laji === "mega") return `Megavisa: ${MEGA_GRID.find((m) => m.slug === slug)?.aihe ?? slug}`;
-  if (laji === "kuvavisa") return `Kuvavisa: ${KATEGORIAT.find((k) => k.type === slug)?.otsikko ?? slug}`;
+  if (laji === "jarjesta") return `Järjestä: ${slug === "tunnetut-suomalaiset" ? "Tunnetut suomalaiset iän mukaan" : haePakka(slug)?.otsikko ?? slug}`;
+  if (laji === "mega") return `Megavisa: ${slug === "suuri-mega-50" ? "Suuri megavisa" : MEGA_GRID.find((m) => m.slug === slug)?.aihe ?? slug}`;
+  if (laji === "kuvavisa") return `Kuvavisa: ${KATEGORIAT.find((k) => k.type === slug)?.otsikko ?? MUUT_KUVAVISAT[slug] ?? slug}`;
   if (laji === "kaksi-totta") return `Kaksi totta, yksi tarua: ${ktTeema(slug)?.nimi ?? slug.replace(/^henkilo-/, "")}`;
-  return PELIMUODOT.find((p) => p.slug === slug)?.nimi ?? slug;
+  if (laji === "yhdista") return `Yhdistä: ${aiheTeemalle(slug)?.nimi ?? slug}`;
+  if (laji === "tupla") return `Tupla tai kuitti: ${teema(slug)?.nimi ?? slug}`;
+  if (laji === "aanivisa") return "Äänivisa: Suomen linnut";
+  return MUUT_NIMET[slug] ?? PELIMUODOT.find((p) => p.slug === slug)?.nimi ?? PELIMUODOT.flatMap((p) => p.variantit ?? []).find((v) => v.slug === slug)?.nimi ?? slug;
 }
 
 /** `henkilot` = henkilön osoitteen slug → nimi (Kaksi totta henkilöstä pelataan henkilösivulla). */

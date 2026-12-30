@@ -38,8 +38,20 @@ function lisaa(avain: string, arvo: string) {
   try { window.dispatchEvent(new Event(PELATTU_TAPAHTUMA)); } catch { /* ei ikkunaa */ }
 }
 
-export const merkitsePeliPelatuksi = (avain: string) => lisaa(PELIT, avain);
+/** Peli muistiin ja päivä, jona se viimeksi pelattiin (ehdotusmallin 2. kaista: ei tänään jo pelattua). */
+export const merkitsePeliPelatuksi = (avain: string) => { merkitsePaiva(avain); lisaa(PELIT, avain); };
 export const merkitseVisaPelatuksi = (quizId: string) => lisaa(VISAT, quizId);
+
+const PVM = "tn_pelattu_pvm";
+/** Samat seitsemän päivää kuin visoilla (etusivu5/PelattuTanaan). */
+const PVM_SAILYY_MS = 7 * 864e5;
+function merkitsePaiva(avain: string) {
+  try {
+    const { iso } = helsinginPaiva(), raja = new Date(Date.parse(iso) - PVM_SAILYY_MS).toISOString().slice(0, 10);
+    const m = Object.entries(JSON.parse(window.localStorage.getItem(PVM) ?? "{}") as Record<string, string>).filter(([, pvm]) => pvm >= raja);
+    window.localStorage.setItem(PVM, JSON.stringify({ ...Object.fromEntries(m), [avain]: iso }));
+  } catch { /* estetty muisti */ }
+}
 
 /** Visojen id:t ja pelien avaimet samassa joukossa. */
 export const luePelatut = (): Set<string> => new Set([...lista(VISAT), ...lista(PELIT)]);
@@ -50,7 +62,7 @@ export function lueHistoria(): Historia {
   let ls: Storage | null = null;
   try { ls = window.localStorage; } catch { ls = null; }
   let tanaan: Record<string, string> = {};
-  try { tanaan = JSON.parse(ls?.getItem("tn_pelattu_pvm") ?? "{}") as Record<string, string>; } catch { tanaan = {}; }
+  try { tanaan = JSON.parse(ls?.getItem(PVM) ?? "{}") as Record<string, string>; } catch { tanaan = {}; }
   return {
     visat: new Set(lista(VISAT)),
     pelit: new Set(lista(PELIT)),

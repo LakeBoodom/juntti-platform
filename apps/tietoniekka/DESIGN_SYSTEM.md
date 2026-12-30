@@ -262,17 +262,26 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   `jatko={<PelinJalkeen peli="laji:slug" />}` (`jatko/PelinJalkeen.tsx`) ja näyttää sen tuloksen alla, pelin omien linkkien jälkeen.
   Uutta ehdotusosaa tai omaa pelilistaa ei tehdä. Kokoelmasivun osat: otsikko ja viiva jakavat osiot, visat kuvakortteina
   (`runko3/Osat.tsx` → `Visakortti`), pelit leveinä promoina (`Jatkokaista`).
-  Järjestys: visat samasta aiheesta (enintään 6) → pelikaista (saman aiheen toinen peli, muuten pelilista) → Päivän visa ja
-  neljä kuvavisaa (Suomen eläimet ensin) → toinen pelikaista, eri pelimuoto → kokoelmat linkkeinä.
-  Pelilista: Aikamatka, Kerrostalokyttääjä, Kumpi?, Mikä maa?, Tupla tai kuitti. Juuri pelattua pelimuotoa ei ehdoteta.
-- **Mitä ehdotetaan:** pelin aihe on `lib/suositukset/pelienJatko.ts` (kokoelma, tarvittaessa tarkempi rivi `TARKAT`). Visat haetaan
-  julkaistuista visoista suosion mukaan (`aiheenVisat.ts`, välimuisti tunnin), joten uusi visa tulee mukaan itse. Seuran pelin jälkeen
-  ei ehdoteta muiden seurojen visoja. Jo pelatut ohitetaan selaimessa (`jatkoValinta.ts`); pelatun Päivän visan tilalla on suosituin
-  pelaamaton visa. Kaikki pelit yhdellä sivulla: `/kirjasto/pelien-ehdotukset`.
+  Järjestys: visat samasta aiheesta (enintään 6) → 1. pelikaista (saman aiheen toinen peli) → Päivän visa ja neljä kuvavisaa
+  (Suomen eläimet ensin) → 2. pelikaista (päivän peli), eri pelimuoto → kokoelmat linkkeinä.
+- **Ehdotusmalli, kierros 2** (Heikki 30.12.2026): yleisen pelin jälkeen ei ehdoteta kapeaa visaa.
+  - **Taso** (`lib/suositukset/tasot.ts`): visa on `yleinen` (laji, sarja, maajoukkue, aikakausi, ilmiö) tai `kohde` (seura, henkilö,
+    paikka, teos, tapahtuma, eläinlaji). Johdetaan kannan tiedoista; poikkeukset luettelossa `POIKKEUKSET`.
+  - **Ankkurit** (`ankkurit.ts`): kokoelman 3–4 yleistä visaa rivin kärjessä, järjestys vaihtuu päivittäin. Juhlissa kauden mukaan.
+  - **Visarivi** (`aiheenVisat.ts`, `jatkoValinta.ts` → `koostaRivi`): kohdepelin oma visa ja lähikohteet → alateema (enintään 3) →
+    ankkurit → muut yleiset suosion mukaan → enintään 2 kohdevisaa lopussa. Alle 4 yleistä visaa: täyte tunnetuimmista kohteista.
+    Suosio järjestää vain saman portaan sisällä. Peli ilman aihetta: vain yleisiä, yksi kokoelmaa kohti. Pelatut ohitetaan.
+  - **Pelin aihe** (`pelienJatko.ts`): kokoelma ja tarvittaessa alateema (`TARKAT`). Sama aihe saa saman rivin pelimuodosta riippumatta.
+  - **Kaistat** (`pelikaistat.ts`): 1. kaista lähin pari (`LAHIN`), sitten aiheen pelimuodot kierrossa. 2. kaista päivän peli kierrossa
+    (Päivän Kumpi?, Aikamatka, Sääniekka, Kelikamera, Kerrostalokyttääjä, Rakenna rivi), enintään noin neljäsosa riveistä samaa.
+    Seuran pelin jälkeen ei muiden seurojen omia visoja.
+  - **Laskenta** kerran tunnissa peliä kohti (`jatko.ts`, `unstable_cache`), ei kantakyselyjä joka latauksella.
+  - **Mittaus:** `kirjaaNosto` slotit `jatko_visa_1–6` ja `jatko_kaista_1–2` → taulu `jatko_tilasto` (migraatio 20261230).
+  - Kaikki pelit, tasot (Y/K), varavaihtoehdot ja ankkurit yhdellä sivulla: `/kirjasto/pelien-ehdotukset`.
 - **Poikkeukset:** visasivu (Visasivu 3), lasten visat ja henkilöhaaste käyttävät omiaan. Tähdet ja legendat: oma jatkonosto
   (`tahdet/Jatko.tsx`) ensin, ehdotukset sen alla. Aikamatka: "Vuosi 1994 lyhyesti" ehdotusten jälkeen.
-- **Sääniekka** (`saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa: Säävisat → Aikamatka → Päivän visa ja Kuvavisat
-  (Suomen eläimet ensin) → Kerrostalokyttääjä, tulossivulla lopuksi kokoelmalinkit.
+- **Sääniekka** (`saaniekka/SaaEhdotukset.tsx`), samat tulossivulla ja hubissa: Säävisat → Kelikamera → Päivän visa ja Kuvavisat
+  (Suomen eläimet ensin) → päivän peli, tulossivulla lopuksi kokoelmalinkit.
   Pelaamaton toinen kierros on tekstilinkki tuloksen alla. Eilen Suomessa ei ole ehdotuksena (ei pelattavaa), hubissa se on
   ehdotusten alla. **Näin pelaat vain pelinäkymässä** (poikkeus HUB-RUNKO 6:een).
 - **Sääniekan pelinäkymä tietokoneella** (Heikki 29.12.2026): koko peli ja ohjeet näkyvät ilman vieritystä. Kartan leveys

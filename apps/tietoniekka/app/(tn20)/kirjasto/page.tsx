@@ -41,7 +41,7 @@ const KUMPI_TEEMAT = ["musiikki", "politiikka", "liiga", "maailma", "elokuvat"];
 /** Yhdistä: lyhyet, keskipitkät ja pitkät faktat. */
 const YHDISTA_TEEMAT = ["musiikki", "jaakiekko", "luonto", "kulttuuri"];
 const KARTTAPELIT: Karttapeli[] = ["rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju"];
-const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset"];
+const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset", "kuvavisa-liput", "kuvavisa-vaakunat", "aanivisa-linnut"];
 
 type Koko = keyof typeof kirjasto.koot;
 

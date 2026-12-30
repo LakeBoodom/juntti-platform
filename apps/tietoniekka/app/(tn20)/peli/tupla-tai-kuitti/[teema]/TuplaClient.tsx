@@ -6,6 +6,7 @@
 // Ei kantaan kirjoittamista vielä; paras tulos muistetaan selaimessa sarjakohtaisesti.
 
 import { lisaaPelirivi } from "@/lib/seuranta";
+import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { haasterivi, type KaverinTulos } from "@/lib/kaveri";
 import { tuplaTaso } from "@/lib/pelitasot";
@@ -83,6 +84,7 @@ function istunto(): string {
 
 /** Pelikerta tilastoihin (tupla_pelit). Best-effort: epäonnistuminen ei näy pelaajalle. */
 async function tallennaPeli(r: { teema: string; siemen: string; paivanSarja: boolean; syy: string; saalis: number; oikein: number; kysymykset: string[] }) {
+  merkitsePeliPelatuksi(`tupla:${r.teema}`);
   try {
     const sb = getSupabase();
     if (!sb) return;
