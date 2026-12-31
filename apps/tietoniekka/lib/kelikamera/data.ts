@@ -162,7 +162,7 @@ async function lataaArkisto(tanaan: string, laaja: boolean): Promise<KkArkistoPa
 
 const arkistoMuisti = unstable_cache((tanaan: string) => lataaArkisto(tanaan, false), ["kelikamera-arkisto-v2"], { revalidate: 300 });
 
-/** Uusin kamera + kahdeksan edellistä, uusin ensin. Tyhjä ennen 31.12.2026. esikatselu = ?nyt= / ?pvm= (palvelinrooli, tulevat päivät). */
+/** Uusin kamera + kymmenen edellistä, uusin ensin. Tyhjä ennen 31.12.2026. esikatselu = ?nyt= / ?pvm= (palvelinrooli, tulevat päivät). */
 export async function kelikameraArkisto(tanaan: string, esikatselu = false): Promise<KkArkistoPaiva[]> {
   if (tanaan < KK_ARKISTO) return [];
   try {

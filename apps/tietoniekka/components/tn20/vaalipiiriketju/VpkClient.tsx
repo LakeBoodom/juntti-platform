@@ -25,6 +25,8 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
 import JaaPainike, { type Jako } from "@/components/tn20/jako/JaaPainike";
+import { merkitseKarttapassiin } from "@/lib/karttapassi";
+import { pelinKoti } from "@/lib/peliperheet";
 import { vpkTaso } from "@/lib/pelitasot";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
 import {
@@ -164,13 +166,11 @@ function Kortti({ e, muoto, tila, num, vp, visa, kahva, salkku }: { e: VpkEdusta
 
 export default function VpkClient({
   k,
-  hubHref,
   lahde,
   kaveri = null,
   jatko,
 }: {
   k: VpkKierros;
-  hubHref: string;
   lahde: string;
   /** Haastetun polku (v4 §5): kaverin tulos saman päivän ketjusta. */
   kaveri?: KaverinTulos | null;
@@ -301,6 +301,7 @@ export default function VpkClient({
     if (!tulos || !koko) return;
     setVaihe("tulos");
     setNakyma("oma");
+    merkitseKarttapassiin("vaalipiiriketju", { pisteet: tulos.oikein, teksti: `${tulos.oikein}/${VPK_JARJESTETTAVIA} oikein` }, harjoitus ? null : k.iso);
     if (harjoitus) {
       void tallenna({ siemen: k.harjoitus!, paivanReitti: false, yritys: seuraavaYritys(k.iso), oikein: tulos.oikein, edustajat: koko });
     } else {
@@ -393,9 +394,10 @@ export default function VpkClient({
       <Pelipalkki
         iho="violetti"
         peli={VPK_NIMI}
-        koti={{ href: hubHref, nimi: "Vaalit ja politiikka" }}
+        koti={pelinKoti("vaalipiiriketju")}
         tila={pelissa ? `Ketjussa ${sijoitettu}/${VPK_JARJESTETTAVIA}` : undefined}
         pelissa={pelissa}
+        paluuNuoli
       />
 
       {pelissa ? (

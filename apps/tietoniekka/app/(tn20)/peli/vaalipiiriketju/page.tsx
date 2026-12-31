@@ -4,6 +4,7 @@
 //   /peli/vaalipiiriketju              päivän ketju
 //   /peli/vaalipiiriketju?ketju=x7k2   harjoitusketju ("Pelaa uusi ketju"), ei vaikuta päivän tulokseen
 
+import { pelinKoti } from "@/lib/peliperheet";
 import type { Metadata } from "next";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
@@ -33,7 +34,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   };
 }
 
-const HUB = "/kokoelma/vaalit";
+const KOTI = pelinKoti("vaalipiiriketju");
 /* Kartan rajojen lisenssi (Tilastokeskus, CC BY 4.0) on sivulla /kuvien-lahteet (kuvalähdebrief 17.11.2026). */
 const LAHDE = "Kansanedustajat: eduskunnan avoin data (istuvat kansanedustajat).";
 
@@ -53,13 +54,13 @@ export default async function VaalipiiriketjuSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: VPK_NIMI, url: VPK_SIVU, description: KUVAUS })} />
       {k ? (
-        <VpkClient k={k} hubHref={HUB} lahde={LAHDE} kaveri={kaveri} jatko={<PelinJalkeen peli="kartta:vaalipiiriketju" />} />
+        <VpkClient k={k} lahde={LAHDE} kaveri={kaveri} jatko={<PelinJalkeen peli="kartta:vaalipiiriketju" />} />
       ) : (
         <div className="vpk">
           <div className="vpk-virhe" role="alert">
             <b>Päivän ketjua ei saatu haettua.</b>
             <span>Kokeile hetken päästä uudelleen.</span>
-            <a href={HUB}>← Vaalit ja politiikka</a>
+            <a href={KOTI.href}>← {KOTI.nimi}</a>
           </div>
         </div>
       )}
