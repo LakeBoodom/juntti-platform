@@ -1,9 +1,10 @@
 // PELIPROMOJEN TEKSTIT yhdessä paikassa (brief 27.12.2026 kohta 4, Claude Designin mallin Tekstit-välilehti). Näitä voi hioa
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
+import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
 import { ELAMIA } from "@/lib/kumpi15/mitalit";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
-import type { PromoKuva } from "./tyypit";
+import type { PromoKuva, PromoTila } from "./tyypit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
 export type PromoTeksti = {
@@ -14,6 +15,8 @@ export type PromoTeksti = {
   tieto?: (n: number) => string;
   /** Pelikohtainen kehote (nuoli tulee komponentista). */
   kehote: string;
+  /** Kehote, kun päivän peli on kesken tai pelattu. */
+  tilaKehote?: Record<PromoTila, string>;
 };
 
 const YHDISTA_LAUSE = "Mikä kuuluu yhteen? Yhdistä parit ja kerää mitalit pronssista kultaan.";
@@ -58,11 +61,13 @@ export const PROMOTEKSTIT = {
   kelikamera: { nimi: "Kelikamera", lause: `Yksi Suomen yli ${KK_KAMEROITA} kelikamerasta. Tunnistatko, missä ollaan?`, kehote: "Tunnista paikka" },
   sanaetsiva: { nimi: SANAETSIVA.nimi, lause: SANAETSIVA.lause, kehote: SANAETSIVA.kehote.uusi },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna talo jokaisen pihan viereen niin, etteivät naapurit näe toisiaan.", tieto: () => "Älypeli · uusi pulma joka päivä", kehote: "Ala rakentaa" },
+  /* Tekstit pelin asetustiedostossa. Ei tietoriviä (Heikki 30.12.2026). */
+  kahvisudoku: { nimi: KAHVISUDOKU.nimi, lause: KAHVISUDOKU.lause, kehote: KAHVISUDOKU.kehote.pelaamatta, tilaKehote: { kesken: KAHVISUDOKU.kehote.kesken, tehty: KAHVISUDOKU.kehote.tehty } },
 } satisfies Record<string, PromoTeksti>;
 
 export type PromoTekstiAvain = keyof typeof PROMOTEKSTIT;
 
-export function promoTeksti(avain: PromoTekstiAvain, n = 0): { nimi: string; lause: string; tieto?: string; kehote: string } {
+export function promoTeksti(avain: PromoTekstiAvain, n = 0): { nimi: string; lause: string; tieto?: string; kehote: string; tilaKehote?: Record<PromoTila, string> } {
   const { tieto, ...t }: PromoTeksti = PROMOTEKSTIT[avain];
   return { ...t, tieto: tieto?.(n) };
 }

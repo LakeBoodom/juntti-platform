@@ -14,7 +14,8 @@ import { sopivat, type PromoAvain } from "@/lib/kokoelmat/runko3/promot";
 import { AIHEET } from "@/lib/kumpi15/aiheet";
 import { MEGA_GRID } from "@/lib/megavisat";
 import { TUPLA_KOKOELMA } from "@/lib/pelimuodot";
-import { kuvavisaPromo, omaPromo, riviPromo, sanaetsivaPromo, yhdistaPromo, type KuvavisaAvain } from "@/lib/promo/data";
+import { kahvisudokuNakyvissa } from "@/lib/alypelit/pelit";
+import { kuvavisaPromo, omaPromo, riviPromo, sanaetsivaPromo, sudokuPromo, yhdistaPromo, type KuvavisaAvain } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
@@ -52,7 +53,7 @@ const KUVAVISAT = ["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "
 const YLEISPELIT = ["yhdista:yleisvisa", "kuvavisa:elaimet", "kartta:mika-maa", "tupla:musiikki", "mega:kaikki-suomesta-mega", "jarjesta:presidentit", "kuvavisa:liput"];
 
 /** 2. kaistan pelit. Päivän Kumpi? on Yleisvisan päivän sarja. */
-const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:rakenna-rivi"];
+const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:rakenna-rivi", "muu:kahvisudoku"];
 const SOPIVIN: Record<string, string> = { kaupungit: "kartta:kelikamera", luonto: "kartta:saaniekka", historia: "muu:aikamatka", nostalgia: "muu:aikamatka" };
 
 /** Varalla: ensimmäinen pelaamaton näytetään. */
@@ -122,6 +123,7 @@ function pelattu(peli: string): Pelattu | undefined {
     case "muu:kerrostalokyttaaja": return { aly: "kerrostalokyttaaja" };
     case "muu:sanaetsiva": return { aly: "sanaetsiva" };
     case "muu:rakenna-rivi": return { aly: "rakenna-rivi" };
+    case "muu:kahvisudoku": return { aly: "kahvisudoku" };
     case "aanivisa:suomen-linnut": return { peli: "aanivisa:suomen_linnut" };
   }
   if (laji === "kartta") return (KARTTAPASSI_PELIT as readonly string[]).includes(slug) ? { kartta: slug as PassiPeli } : undefined;
@@ -135,6 +137,7 @@ async function haePromo(peli: string, iso: string): Promise<(JatkoPromo & { pela
     case "muu:paivan-kumpi": return pelipromo((await pelinKortti("kumpi:yleisvisa", new Map()))?.promo ?? null);
     case "muu:aikamatka": { const p = aikamatkaNakyvissa() ? banneri("aikamatka") : undefined; return p ? pelipromo(await omaPromo(p, { saaniekka: null, kelikamera: null }, iso)) : null; }
     case "muu:kerrostalokyttaaja": { const b = banneri("kerrostalokyttaaja"); return b ? { banneri: b } : null; }
+    case "muu:kahvisudoku": return kahvisudokuNakyvissa(iso) ? pelipromo(sudokuPromo("tulos")) : null;
     case "muu:sanaetsiva": return sanaetsivaNakyvissa(iso) ? pelipromo(sanaetsivaPromo("tulos")) : null;
     case "muu:rakenna-rivi": { const t = await vapaaTehtava("rakenna-rivi", { aihe: RIVIN_AIHE, siemen: `${iso}:ehdotus`, iso }); return pelipromo(t && riviPromo(t, RIVIN_KOKOELMA)); }
     case "kartta:saaniekka": { const b = banneri("saaniekka"), saaniekka = await saaniekkaNosto(); return b && saaniekka ? { banneri: b, saaniekka } : null; }

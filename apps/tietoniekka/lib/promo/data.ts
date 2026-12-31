@@ -177,6 +177,8 @@ export function riviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
   };
 }
 
+/** Kahvisudoku: pelin tila (kesken, tehty) tulee selaimesta. */
+export const sudokuPromo = (l?: string): Pelipromo => ({ avain: "kahvisudoku", ...promoTeksti("kahvisudoku"), href: alyHref("kahvisudoku", { l }), kuva: { laji: "sudoku" } });
 /** Sanaetsivä: tila (kesken, tehty) tulee selaimesta kortin propsina. */
 export const sanaetsivaPromo = (lahde?: string): Pelipromo => ({
   avain: "sanaetsiva", ...promoTeksti("sanaetsiva"), tilaKehote: { kesken: SANAETSIVA.kehote.kesken, tehty: SANAETSIVA.kehote.tehty }, href: alyHref("sanaetsiva", { l: lahde }), kuva: { laji: "sana" },

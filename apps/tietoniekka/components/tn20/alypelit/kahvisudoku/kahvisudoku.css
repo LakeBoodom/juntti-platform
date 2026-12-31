@@ -1,0 +1,119 @@
+/* KAHVISUDOKU (Heikki 31.12.2026): prototyypin asettelu Claude Designin kahvipaletissa. Pelin osat .ksu-*. Tumma paahto
+   #1d120b, kerma #f6ecd9, maitokahvi #c79f74, pelaajan numerot kynänsininen #3a2fc4, valittu ruutu ja päänappi #ffcf5c.
+   Kupin rengas ei ole pelilaudalla. Liike vain transform ja opacity, kestot tokeneista. */
+.tn20 .pk.aly-pk.ksu-pk {
+  --pk-bg: #1d120b; --aly-bg: #1d120b; --aly-pinta: #3b2517; --aly-pinta-2: #3b2517; --aly-teksti: #f6ecd9; --aly-heikko: #d2bfa4; --aly-violetti: #e3c39d; --aly-lime: #ffcf5c;
+  --ksu-paneeli: #3b2517; --ksu-viiva: #8a6a4e; --ksu-muste: #2e1a10; --ksu-paperi: #f6ecd9; --ksu-oma: #3a2fc4; --ksu-korostus: #ffcf5c; --ksu-maito: #c79f74;
+  background: var(--aly-bg);
+}
+.tn20 .ksu-pk .pk-palkki { background: #160d07; }
+.tn20 .ksu-pk .aly-dialogi { background: #2a190f; }
+.tn20 .ksu-pk .aly-cta { color: #2e1a10; }
+
+.tn20 .ksu { display: grid; gap: 8px; margin-top: -6px; }
+.tn20 .ksu button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tn20 .ksu button:disabled { cursor: default; }
+
+/* Valitsimet: kahvinimi ja sen alla aina selkokielinen nimi. KORTTISÄÄNTÖ: "Vaalea paahto" 15 px:llä 77 px, kapein palsta
+   (320 px) 88 px. */
+.tn20 .ksu-valinnat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+.tn20 :is(.ksu-koot, .ksu-tasot) { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 14px; background: var(--ksu-paneeli); }
+.tn20 .ksu-koot { max-width: 240px; }
+.tn20 .ksu-tasot { grid-column: 1 / -1; }
+.tn20 :is(.ksu-koot, .ksu-tasot) button { display: grid; align-content: center; justify-items: center; gap: 1px; min-width: 0; min-height: 52px; padding: 4px; border: 3px solid var(--ksu-paneeli); border-radius: 14px; background: none; color: var(--aly-heikko); }
+.tn20 :is(.ksu-koot, .ksu-tasot) button[aria-pressed="true"] { background: var(--ksu-paperi); color: var(--aly-bg); }
+.tn20 .ksu-valinnat b { font: 700 15px/1.1 "Barlow Condensed", sans-serif; letter-spacing: .01em; white-space: nowrap; }
+.tn20 .ksu-valinnat small { font: 600 12px/1.1 "Barlow", sans-serif; white-space: nowrap; }
+.tn20 .ksu-aika { min-width: 52px; font: 700 18px/1 "Barlow", sans-serif; font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Lauta */
+.tn20 .ksu-lauta {
+  --fs: clamp(26px, 9vw, 36px); --nf: clamp(12px, 3.6vw, 16px); display: grid; grid-template: repeat(6, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); gap: 1px; box-sizing: border-box; width: 100%; aspect-ratio: 1; justify-self: center;
+  padding: 3px; border-radius: 14px; overflow: clip; background: var(--ksu-muste); user-select: none; -webkit-user-select: none;
+}
+.tn20 .ksu-lauta[data-koko="9"] { --fs: clamp(20px, 6.4vw, 30px); --nf: clamp(10px, 2.7vw, 13px); grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); }
+.tn20 .ksu-ruutu {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: var(--ksu-paperi); color: var(--ksu-oma);
+  font: 600 var(--fs)/1 "Barlow", sans-serif; font-variant-numeric: tabular-nums;
+}
+.tn20 .ksu-ruutu[data-annettu] { color: var(--ksu-muste); font-family: "Archivo", sans-serif; font-weight: 900; }
+.tn20 .ksu-ruutu[data-oik] { margin-right: 2px; }
+.tn20 .ksu-ruutu[data-ala] { margin-bottom: 2px; }
+.tn20 .ksu-ruutu[data-valo="naapuri"] { background: #ead9bd; }
+.tn20 .ksu-ruutu[data-valo="sama"] { background: #f3d98a; }
+.tn20 .ksu-ruutu[data-ristiriita] { background: #ffd3ca; color: #b3200f; }
+.tn20 .ksu-ruutu[data-valo="valittu"] { background: var(--ksu-korostus); }
+.tn20 .ksu-ruutu[data-valo="valittu"][data-ristiriita] { background: #ffb3a3; color: #8f1507; }
+.tn20 .aly .ksu-ruutu:focus-visible, .tn20 .aly.ksu-pk .ksu-ruutu:focus-visible { z-index: 1; outline: 3px solid var(--ksu-oma); outline-offset: -3px; }
+.tn20 .ksu-ruutu[data-merkki]::after { content: ""; position: absolute; inset: 2px; border: 3px solid var(--ksu-oma); border-radius: 6px; }
+.tn20 .ksu-merkinnat { position: absolute; inset: 1px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; font: 600 var(--nf)/1 "Barlow", sans-serif; color: #5a3c28; }
+.tn20 .ksu-ruutu[data-pop] { animation: ksu-pop var(--dur-base) var(--ease-emphasized); }
+.tn20 .ksu-lauta[data-valmis] .ksu-ruutu { animation: ksu-valmis var(--dur-slow) var(--ease-emphasized) backwards; animation-delay: calc(var(--k) * 14ms); }
+@keyframes ksu-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.06); } }
+@keyframes ksu-valmis { 0% { transform: scale(.85); opacity: .5; } }
+
+/* Palaute: kiinteä korkeus, jotta numerot eivät siirry. Vaikealla vihjeessä on kaksi virkettä. */
+.tn20 .ksu-viesti { display: grid; align-content: center; box-sizing: border-box; min-height: 46px; margin: 0; padding: 4px 10px; border-radius: 12px; font: 600 15px/1.22 "Barlow", sans-serif; text-align: center; text-wrap: balance; }
+.tn20 .ksu[data-taso="vaikea"] .ksu-viesti { min-height: 64px; }
+.tn20 .ksu-viesti[data-laji] { font-weight: 700; }
+.tn20 .ksu-viesti[data-laji="vihje"] { background: var(--ksu-maito); color: var(--ksu-muste); }
+.tn20 .ksu-viesti[data-laji="virhe"] { color: #ff9384; }
+
+/* Numerot ja työkalut */
+.tn20 .ksu-numerot { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.tn20 .ksu[data-koko="9"] .ksu-numerot { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tn20 .ksu-numerot button { display: grid; place-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 54px; padding: 0; border: 0; border-radius: 14px; background: var(--ksu-paperi); color: var(--ksu-muste); font: 900 26px/1 "Archivo", sans-serif; }
+.tn20 .ksu-numerot small { font: 700 12px/1 "Barlow", sans-serif; color: #6b4a33; }
+.tn20 .ksu-numerot button:disabled { opacity: .3; }
+.tn20 .ksu-numerot .ksu-pyyhi { background: var(--ksu-paneeli); color: var(--ksu-paperi); font: 700 14px/1 "Barlow", sans-serif; }
+.tn20 .ksu-napit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.tn20 .ksu-napit button { min-width: 0; min-height: 48px; padding: 0 2px; border: 1.5px solid var(--ksu-viiva); border-radius: 14px; background: none; color: inherit; font: 700 15px/1.1 "Barlow", sans-serif; }
+.tn20 .ksu-napit button:disabled { opacity: .45; }
+.tn20 .ksu-napit button[aria-pressed="true"] { border-color: var(--ksu-korostus); background: var(--ksu-korostus); color: var(--ksu-muste); }
+.tn20 :is(.ksu-numerot, .ksu-napit) button:active:not(:disabled) { transform: scale(.97); }
+
+/* Kapea puhelin: numeronäppäimet ≥ 44 px, joten pieni kuppi kahdelle riville. */
+@media (max-width: 357px) {
+  .tn20 .ksu[data-koko="6"] .ksu-numerot { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tn20 .ksu-napit button { font-size: 14px; }
+}
+/* Puhelin: pienen kupin lauta joustaa korkeuden mukaan, jotta lauta ja näppäimet näkyvät yhtä aikaa. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .tn20 .ksu[data-koko="6"] .ksu-lauta { width: clamp(276px, calc(100svh - 358px), 100%); }
+}
+@media (max-width: 767px) and (max-height: 740px) {
+  .tn20 .ksu { gap: 6px; }
+  .tn20 .ksu-numerot button { min-height: 48px; font-size: 24px; }
+  .tn20 .ksu-napit button { min-height: 44px; }
+}
+/* Tietokone ja vaakapuhelin: lauta vasemmalla, valinnat ja näppäimet sen vieressä, kaikki näkyvissä vierittämättä. */
+@media (min-width: 768px), (orientation: landscape) and (min-width: 600px) {
+  .tn20 .ksu-pk .aly-peli { max-width: 920px; }
+  .tn20 .ksu { --ksu-sivu: clamp(300px, calc(100svh - 112px), min(520px, 56vw)); grid-template-columns: var(--ksu-sivu) minmax(0, 340px); grid-template-rows: auto auto auto auto 1fr; justify-content: center; gap: 12px 28px; margin-top: 0; }
+  .tn20 .ksu > * { grid-column: 2; }
+  .tn20 .ksu > .ksu-lauta { --fs: calc(var(--ksu-sivu) * .085); --nf: calc(var(--ksu-sivu) * .036); grid-column: 1; grid-row: 1 / -1; width: var(--ksu-sivu); align-self: start; }
+  .tn20 .ksu > .ksu-lauta[data-koko="9"] { --fs: calc(var(--ksu-sivu) * .06); --nf: max(10px, calc(var(--ksu-sivu) * .025)); }
+  .tn20 .ksu > .ksu-viesti { min-height: 64px; }
+}
+/* Kapea kahden palstan näkymä: numerot ja toiminnot kahdelle riville, jotta napit pysyvät ≥ 44 px:n levyisinä. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .tn20 .ksu[data-koko="6"] .ksu-numerot { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tn20 .ksu-napit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Pienimmillä puhelimilla iso lauta lähes reunasta reunaan: ruutu 34 px (muuten 30). */
+@media (max-width: 343px) { .tn20 .ksu > .ksu-lauta[data-koko="9"] { width: calc(100% + 26px); margin-inline: -13px; justify-self: center; } }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+  .tn20 .ksu { gap: 6px 16px; }
+  .tn20 .ksu > .ksu-viesti { min-height: 46px; font-size: 14px; }
+  .tn20 .ksu-numerot button { min-height: 44px; font-size: 22px; }
+  .tn20 .ksu-napit button { min-height: 44px; }
+}
+
+/* Tulos */
+.tn20 .ksu-pk .aly-tulos .ksu-tulosrivi { margin: 6px 0 14px; font: 600 18px/1.35 "Barlow", sans-serif; }
+.tn20 .ksu-pk .aly-tulos .ksu-lauta { max-width: 320px; justify-self: start; }
+.tn20 .ksu-pk .aly-tulos .ksu-ruutu { font-size: 28px; }
+.tn20 .ksu-pk .aly-tulos [data-koko="9"] .ksu-ruutu { font-size: 20px; }
+.tn20 .ksu-pk .aly-tulos { max-width: 600px; margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) { .tn20 .ksu-ruutu { animation: none !important; } }

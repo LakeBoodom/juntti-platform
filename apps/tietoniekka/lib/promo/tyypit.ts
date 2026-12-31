@@ -48,6 +48,7 @@ export type PromoKuva =
   | { laji: "saa"; paikat: BanneriPaikka[]; lukema: string | null }
   | { laji: "kelikamera"; kuva: KuvaTiedot; paikat: [string, string] | null }
   | { laji: "kerrostalo" }
+  | { laji: "sudoku" }
   | { laji: "sana" };
 
 /** Päivän pelin tila tässä selaimessa. Puuttuu = pelaamatta. */

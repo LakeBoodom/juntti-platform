@@ -68,6 +68,7 @@
 .tn20 .aly-hylly { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 700px) { .tn20 .aly-hylly { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .tn20 .aly-hylly { grid-template-columns: repeat(3, 1fr); } }
+.tn20 .aly-promo { display: grid; min-width: 0; }
 .tn20 .aly-kortti { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border: 1px solid var(--aly-viiva); background: var(--aly-pinta); }
 .tn20 .aly-kortti > a { display: flex; flex-direction: column; color: inherit; text-decoration: none; flex: 1; }
 .tn20 .aly-kortti-kuva { position: relative; aspect-ratio: 16 / 9; overflow: clip; }

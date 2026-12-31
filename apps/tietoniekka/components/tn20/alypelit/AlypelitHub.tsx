@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { helsinginPaiva } from "@/lib/aika";
 import { alypelitNyt, alyHref, passinKoko } from "@/lib/alypelit/pelit";
 import { ALYPASSI_TAPAHTUMA, alypassinMerkinnat, type AlyMerkinta } from "@/lib/alypelit/passi";
+import { KAHVISUDOKU_TAPAHTUMA, sudokunTila } from "@/lib/alypelit/kahvisudoku/tallenne";
 import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
 import { SANAETSIVA_TAPAHTUMA, pelinTila, type PelinTila } from "@/lib/alypelit/sanaetsiva/tila";
@@ -36,6 +37,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
   const [m, setM] = useState<Partial<Record<AlyPeli, AlyMerkinta>>>({});
   const [sana, setSana] = useState<PelinTila | null>(null);
   const [passi, setPassi] = useState(false);
+  const [sudoku, setSudoku] = useState<"uusi" | "kesken" | "tehty">("uusi");
   /* Toinen tehtävä: selain valitsee pelaamattoman vapaan (vasta mountin jälkeen → ei hydraatioeroa). */
   const [selain, setSelain] = useState(false);
   useEffect(() => setSelain(true), []);
@@ -46,7 +48,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
   };
 
   useEffect(() => {
-    const lue = () => { setM(alypassinMerkinnat()); setSana(pelinTila(helsinginPaiva().iso)); };
+    const lue = () => { setM(alypassinMerkinnat()); setSana(pelinTila(helsinginPaiva().iso)); setSudoku(sudokunTila(paiva)?.tila ?? "uusi"); };
     lue();
     if (window.location.hash === "#passi") setPassi(true);
     const tarkista = () => {
@@ -56,6 +58,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     };
     const sivu = (e: PageTransitionEvent) => { if (e.persisted) tarkista(); };
     window.addEventListener(ALYPASSI_TAPAHTUMA, lue);
+    window.addEventListener(KAHVISUDOKU_TAPAHTUMA, lue);
     window.addEventListener(SANAETSIVA_TAPAHTUMA, lue);
     window.addEventListener("storage", lue);
     document.addEventListener("visibilitychange", tarkista);
@@ -66,6 +69,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     return () => {
       window.clearInterval(ajastin);
       window.removeEventListener(ALYPASSI_TAPAHTUMA, lue);
+      window.removeEventListener(KAHVISUDOKU_TAPAHTUMA, lue);
       window.removeEventListener(SANAETSIVA_TAPAHTUMA, lue);
       window.removeEventListener("storage", lue);
       document.removeEventListener("visibilitychange", tarkista);
@@ -87,6 +91,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       const n = Object.keys(x.tasot ?? {}).length;
       return n ? `✓ Ratkaistu ${n}/3 tasoa` : "✓ Ratkaistu";
     }
+    if (p === "kahvisudoku") return "✓ Ratkaistu";
     return `✓ Pelattu · ${x.tulos}${x.paivan ? "" : ` · ${x.aihe}`}`;
   };
 
@@ -122,7 +127,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       <h2 className="aly-h2">Muut päivän pelit</h2>
       <section className="aly-hylly" aria-label="Muut päivän pelit">
         {jarjestys.map((k) => k.promo ? (
-          <div key={k.peli} onClick={(e) => { if ((e.target as Element).closest("a")) kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" }); }}>{k.promo[sana ?? "uusi"]}</div>
+          <div key={k.peli} className="aly-promo" onClick={(e) => { if ((e.target as Element).closest("a")) kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" }); }}>{k.promo[k.peli === "kahvisudoku" ? sudoku : sana ?? "uusi"]}</div>
         ) : (
           <article key={k.peli} className="aly-kortti" style={{ ["--c" as string]: k.vari }}>
             <a href={k.href} onClick={() => kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" })}>
@@ -158,8 +163,8 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
           const k = [nosto, ...kortit].find((y) => y.peli === p.id);
           return (
             <a key={p.id} className={`aly-passirivi${x ? " on-pelattu" : ""}`} href={k?.href ?? alyHref(p.id)}>
-              <span><small>{p.nimi}</small>{p.id === "kerrostalokyttaaja" || p.id === "sanaetsiva" ? k?.kysymys : k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
-              <strong>{x ? p.id === "kerrostalokyttaaja" ? "✓ Ratkaistu" : `✓ ${x.tulos}` : "Pelaa →"}</strong>
+              <span><small>{p.nimi}</small>{p.id === "kerrostalokyttaaja" || p.id === "sanaetsiva" || p.id === "kahvisudoku" ? k?.kysymys : k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
+              <strong>{x ? p.id === "kerrostalokyttaaja" || p.id === "kahvisudoku" ? "✓ Ratkaistu" : `✓ ${x.tulos}` : "Pelaa →"}</strong>
             </a>
           );
         })}

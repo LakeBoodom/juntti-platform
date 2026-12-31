@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Kartta } from "@/components/tn20/etusivu5/SaaniekkaKortti";
+import { Sudokukuvio } from "@/components/tn20/alypelit/kahvisudoku/Kuvio";
 import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/Kuviot";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { KumpiKohde, KuvaTiedot, PromoKuva, PromoTila } from "@/lib/promo/tyypit";
@@ -145,6 +146,7 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
         </>
       );
     }
+    case "sudoku": return <Sudokukuvio valmis={tila === "tehty"} />;
     case "kuva": return <Kuva kuva={k.kuva} luokka="pp-taysi" />;
     case "saa": return <><Kartta paikat={k.paikat} koko="promo" />{k.lukema && <span className="pp-lukema"><b>{sidottu(k.lukema)}</b><i>?</i></span>}</>;
     case "kelikamera": return <><Kuva kuva={k.kuva} luokka="pp-taysi" />{k.paikat && <span className="pp-kyltit"><span>{k.paikat[0]}</span><b>?</b><span>{k.paikat[1]}</span></span>}</>;

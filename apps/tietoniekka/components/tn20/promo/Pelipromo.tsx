@@ -7,6 +7,7 @@ import { katko } from "@/lib/kokoelmat/data";
 import { MAINOSLAUSE } from "@/lib/promo/tekstit";
 import type { Pelipromo as PelipromoData, PromoTila } from "@/lib/promo/tyypit";
 import { Renkaat } from "@/components/tn20/kumpi15/PeliPalkki";
+import { Sudokunimi } from "@/components/tn20/alypelit/kahvisudoku/Kuvio";
 import KuvaAlue from "./KuvaAlue";
 import "./pelipromo.css";
 
@@ -37,7 +38,7 @@ export default function Pelipromo({ promo: p, entry, otsikkotaso: Otsikko = "h3"
     </>
   ) : (
     <>
-      <Otsikko className="pp-nimi"><span>{katko(p.nimi)}{p.kuva.laji === "yhdista" && <Renkaat className="pp-renkaat" />}</span>{p.tagi && <>{" "}<span className="pp-tagi">{katko(p.tagi)}</span></>}</Otsikko>
+      <Otsikko className="pp-nimi"><span>{p.kuva.laji === "sudoku" ? <Sudokunimi /> : katko(p.nimi)}{p.kuva.laji === "yhdista" && <Renkaat className="pp-renkaat" />}</span>{p.tagi && <>{" "}<span className="pp-tagi">{katko(p.tagi)}</span></>}</Otsikko>
       <span className="pp-lause">{katko(p.lause)}</span>
       {tila ? <span className="pp-tieto" data-tila={tila}>{tila === "tehty" && <Vaakku />}{TILA[tila].rivi}</span> : p.tieto && <span className="pp-tieto">{p.tieto}</span>}
       <span className="pp-kehote">{(tila && p.tilaKehote?.[tila]) ?? p.kehote}<span aria-hidden="true"> →</span></span>

@@ -1,0 +1,33 @@
+/* KAHVISUDOKUN KUVITUS pelipromossa ja hubin nostossa (Claude Design 30.12.2026, ilme/sana-sudoku.css kierros 2B). */
+.tn20 .pp-alue[data-laji="sudoku"] { align-items: center; background: #c79f74; color: #2e1a10; }
+@container pp (max-width: 439px) { .tn20 .pp-alue[data-laji="sudoku"] { flex: 0 0 auto; min-height: 214px; } }
+.tn20 .ss-poyta { position: relative; display: block; width: min(100%, 172px); transform: rotate(-1.5deg); }
+.tn20 .ss-poyta svg { display: block; }
+.tn20 .ss-sudoku { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; box-sizing: border-box; width: 100%; padding: 2px; border-radius: 3px; background: #2e1a10; box-shadow: 0 3px 0 rgba(46, 26, 16, .28); }
+.tn20 .ss-sudoku i { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; background: #f6ecd9; color: #2e1a10; font: 900 15px/1 "Archivo", sans-serif; font-variant-numeric: tabular-nums; }
+.tn20 .ss-sudoku i:nth-child(6n + 3) { border-right: 2px solid #2e1a10; }
+.tn20 .ss-sudoku i:is(:nth-child(n + 7):nth-child(-n + 12), :nth-child(n + 19):nth-child(-n + 24)) { border-bottom: 2px solid #2e1a10; }
+.tn20 .ss-sudoku i[data-o] { color: #3a2fc4; font-family: "Barlow", sans-serif; font-weight: 600; }
+.tn20 .ss-sudoku i[data-v] { background: #ead9bd; }
+.tn20 .ss-sudoku i[data-s] { background: #ffcf5c; box-shadow: inset 0 0 0 2px #3a2fc4; }
+.tn20 .ss-kuppi { position: absolute; top: -15%; right: -20%; width: 37%; height: auto; }
+.tn20 .ss-rengas { position: absolute; bottom: -9%; left: -8%; width: 34%; height: auto; pointer-events: none; }
+.tn20 .ss-kyna { display: none; position: absolute; top: 14%; left: -14%; width: 4.4%; height: 72%; border-radius: 99px; background: linear-gradient(#3a2fc4 0 76%, #f6ecd9 76% 91%, #2e1a10 91%); transform: rotate(-8deg); }
+/* Oikeassa yläkulmassa on kuppi, joten tilan merkki on vasemmalla. */
+.tn20 .pp-alue[data-laji="sudoku"] .pp-merkki { right: auto; left: 10px; }
+
+/* Nimitunnus: viimeinen u on kahvikuppi. Vain leveässä kortissa, muualla tavallinen teksti. */
+.tn20 .ks-logo { display: none; white-space: nowrap; font-family: "Archivo Variable", "Archivo", sans-serif; font-size: 40px; font-weight: 900; font-stretch: 75%; letter-spacing: -.01em; line-height: 1; }
+.tn20 .ks-u { display: inline-block; width: .725em; height: .85em; margin: 0 .01em 0 .025em; vertical-align: -.035em; overflow: visible; }
+@container pp (min-width: 440px) { .tn20 .ss-poyta { width: min(100%, 176px); } }
+@container pp (min-width: 700px) {
+  .tn20 .ss-poyta { width: min(100%, 250px); }
+  .tn20 .ss-sudoku i { font-size: 22px; }
+  .tn20 .ss-kyna { display: block; }
+  .tn20 .ks-t { display: none; }
+  .tn20 .ks-logo { display: inline-block; }
+}
+/* Älypelit-hubin päivän nosto: sama lauta kuva-alueella. */
+.tn20 .aly-teaser--sudoku { background: #c79f74; }
+.tn20 .aly-teaser--sudoku::after { display: none; }
+.tn20 .aly-teaser--sudoku .ss-poyta { width: min(46%, 230px); }
