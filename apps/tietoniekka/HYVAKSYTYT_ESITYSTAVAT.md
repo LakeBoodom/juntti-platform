@@ -25,10 +25,10 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
 | hubin päivän peli | `alypelit/AlypelitHub.tsx` → `Nostokortti`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, koko ja taso kortin alla | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
-| hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit-hubin Pelimuodot puhelimessa | Heikin brief 31.12.2026, lopullinen hyväksyntä kuvista |
-| hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi | Heikin brief 31.12.2026, lopullinen hyväksyntä kuvista |
-| hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi | Heikin brief 31.12.2026, lopullinen hyväksyntä kuvista |
-| luettelosivu ja sen aiherivi | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | Heikin brief 31.12.2026, lopullinen hyväksyntä kuvista |
+| hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit-hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| luettelosivu ja sen aiherivi | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
