@@ -5,8 +5,9 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Kartta } from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/Kuviot";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
-import type { KumpiKohde, KuvaTiedot, PromoKuva } from "@/lib/promo/tyypit";
+import type { KumpiKohde, KuvaTiedot, PromoKuva, PromoTila } from "@/lib/promo/tyypit";
 import Paita from "./Paita";
+import SanaKuva from "./SanaKuva";
 
 const koko = (...t: string[]) => ({ "--lw": Math.max(...t.map(pisinSana)) }) as CSSProperties;
 const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
@@ -65,7 +66,7 @@ const Lukko = () => (
   <svg className="pp-lukko" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" fill="currentColor" /></svg>
 );
 
-function Sisalto({ k }: { k: PromoKuva }): ReactNode {
+function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
   switch (k.laji) {
     case "kumpi": {
       const tyyli = koko(...k.kohteet.flatMap((o) => [o.nimi, o.lisa ?? ""]));
@@ -148,12 +149,13 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
     case "saa": return <><Kartta paikat={k.paikat} koko="promo" />{k.lukema && <span className="pp-lukema"><b>{sidottu(k.lukema)}</b><i>?</i></span>}</>;
     case "kelikamera": return <><Kuva kuva={k.kuva} luokka="pp-taysi" />{k.paikat && <span className="pp-kyltit"><span>{k.paikat[0]}</span><b>?</b><span>{k.paikat[1]}</span></span>}</>;
     case "kerrostalo": return <span className="pp-lauta"><img src="/20/promo/kerrostalo-lauta.svg" alt="" width={350} height={170} loading="lazy" decoding="async" /><b>0/3</b></span>;
+    case "sana": return <SanaKuva tehty={tila === "tehty"} />;
   }
 }
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
 const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "jarjesta", "kaksi-totta"]);
 
-export default function KuvaAlue({ kuva }: { kuva: PromoKuva }) {
-  return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}><Sisalto k={kuva} /></span>;
+export default function KuvaAlue({ kuva, tila, merkki }: { kuva: PromoKuva; tila?: PromoTila; /** Tilan merkki oikeassa yläkulmassa. */ merkki?: ReactNode }) {
+  return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;
 }

@@ -24,7 +24,7 @@ import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, sanaetsivaPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
@@ -72,7 +72,7 @@ export default async function Kirjasto() {
   const promot = [
     ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
     mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
-    ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
+    ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
   const tupla = omat.find((p) => p.avain === "tupla");
   const pelipromot = (koko: Koko, pois: string[] = []) => promot.filter((p) => !pois.includes(p.avain)).map((p) => <Kortti key={`${p.avain}:${p.href}`} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko={koko}><Pelipromo promo={p} entry={LAHDE} /></Kortti>);
@@ -86,7 +86,10 @@ export default async function Kirjasto() {
         {pelipromot("levea", leveat.map((p) => p.avain))}
       </Ryhma>
       <Ryhma koko="vaaka">{pelipromot("vaaka")}</Ryhma>
-      <Ryhma koko="pelirivi">{pelipromot("pelirivi")}</Ryhma>
+      <Ryhma koko="pelirivi">
+        {pelipromot("pelirivi")}
+        {(["kesken", "tehty"] as const).map((tila) => <Kortti key={tila} peli={`${sanaetsivaPromo().nimi}, ${tila}`} koko="pelirivi"><Pelipromo promo={sanaetsivaPromo()} tila={tila} entry={LAHDE} /></Kortti>)}
+      </Ryhma>
       <Ryhma koko="tiivis">
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}

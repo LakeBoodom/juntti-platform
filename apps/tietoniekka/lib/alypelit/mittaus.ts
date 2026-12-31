@@ -7,7 +7,7 @@
 // Mittausvirhe ei koskaan riko sivua. Ei henkilötietoja.
 import { onTestiliikenne, uusiTunnus, vierailu } from "@/lib/seuraavaksi/siirto";
 import { kirjaaAloitus as kirjaaPeliAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
-import { PASSIN_KATTO } from "./pelit";
+import { ALYPELIT } from "./pelit";
 import type { AlyPeli } from "./tyypit";
 
 export type AlyTapahtuma =
@@ -107,7 +107,7 @@ export function kirjaaAly(tapahtuma: AlyTapahtuma, t: {
         max: typeof t.max === "number" ? t.max : null,
         kanava: s(t.kanava, 20),
         tulos_mukana: typeof t.tulosMukana === "boolean" ? t.tulosMukana : null,
-        passi: typeof t.passi === "number" ? Math.max(0, Math.min(PASSIN_KATTO, t.passi)) : null,
+        passi: typeof t.passi === "number" ? Math.max(0, Math.min(ALYPELIT.length, t.passi)) : null,
         vierailu_id: v?.id ?? null,
         testi: onTestiliikenne(),
         /* Vain kun arvo on (migraatio 20261223_kerrostalokyttaaja_mittaus.sql): muiden pelien rivit eivät riipu sarakkeista. */
