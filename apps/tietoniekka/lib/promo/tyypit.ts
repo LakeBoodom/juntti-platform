@@ -35,7 +35,7 @@ export type PromoKuva =
   | { laji: "yhdista"; era: string; kysymys: string; kuvio: AihekuvioAvain; parit: [string, string][] }
   | { laji: "kaksi-totta"; vaitteet: string[] }
   | { laji: "tupla"; potti: number; turva: number }
-  | { laji: "mika-maa"; siluetti: string; laatikko: [number, number, number, number]; vihje: string }
+  | { laji: "mika-maa"; vihje: string }
   | { laji: "megavisa"; kuva: KuvaTiedot | null; maara: number }
   | { laji: "visapaketti"; nimi: string }
   | { laji: "kuka-olen"; vihje: string }

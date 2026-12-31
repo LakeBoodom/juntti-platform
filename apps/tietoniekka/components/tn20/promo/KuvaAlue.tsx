@@ -116,16 +116,12 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
         <span className="pp-tuplaa"><u>Tuplaa</u><b>{k.potti * 2}</b><em>Väärin: jää {k.turva}</em></span>
       </span>
     );
-    case "mika-maa": {
-      const [x0, y0, x1, y1] = k.laatikko;
-      const reuna = Math.max(x1 - x0, y1 - y0) * 0.04;
-      return (
-        <>
-          <svg className="pp-siluetti" viewBox={`${x0 - reuna} ${y0 - reuna} ${x1 - x0 + 2 * reuna} ${y1 - y0 + 2 * reuna}`}><path d={k.siluetti} fillRule="evenodd" /></svg>
-          <span className="pp-vihjeet"><span><b>1</b><span>{katko(k.vihje)}</span></span><i><Lukko /></i><i><Lukko /></i></span>
-        </>
-      );
-    }
+    case "mika-maa": return (
+      <>
+        <svg className="pp-tutka" viewBox="0 0 100 100"><path d="M50 2V98M2 50H98" /><circle cx="50" cy="50" r="48" /><circle cx="50" cy="50" r="36" /><circle cx="50" cy="50" r="24" /><text x="50" y="50" textAnchor="middle" dominantBaseline="central">?</text></svg>
+        <span className="pp-vihjeet"><span><b>1</b><span>{katko(k.vihje)}</span></span><i><Lukko /></i><i><Lukko /></i></span>
+      </>
+    );
     case "megavisa": return <>{k.kuva && <Kuva kuva={k.kuva} luokka="pp-taysi" />}<span className="pp-maara"><b>{k.maara}</b>kysymystä</span></>;
     case "visapaketti": return <span className="pp-paperit"><span /><span /><span><b>{katko(k.nimi)}</b><u /><u /><u /><em>Tulosta</em></span></span>;
     case "kuka-olen": return (
