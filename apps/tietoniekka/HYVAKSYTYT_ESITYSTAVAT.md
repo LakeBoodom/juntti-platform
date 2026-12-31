@@ -19,11 +19,12 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista, visasivun pelit, Sääniekan tulossivu ja hubi | 27.12.2026 |
 | leveä, promokaista | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px, pelin jatko (Sääniekka) | 25.12.2026 |
 | pelipromon kuva-alueet (Kumpi?, Yhdistä, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts`, uudessa pelissä vaihtoehtokortteina `lib/kumpi15/laatat.ts` (Heikin design 29.12.2026); Yhdistä: valmis pari ja kaksi avointa (Heikin design 29.12.2026) | pelipromon sisällä | 27.12.2026 |
-| hubien uudet kuva-alueet: Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?, Sanasokkelo, Kuka istuu missä?, Kartanlukija ja Järjestä kortti kerrallaan | `promo/KuvaAlue.tsx`, `promo/pelipromo-hubit.css`, data `lib/promo/alypelit.ts` | pelipromon sisällä, kaikki koot; toistaiseksi vain kirjastossa | 31.12.2026 |
+| hubien uudet kuva-alueet: Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?, Sanasokkelo, Kuka istuu missä?, Kartanlukija ja Järjestä kortti kerrallaan | `promo/KuvaAlue.tsx`, `promo/pelipromo-hubit.css`, data `lib/promo/alypelit.ts` | pelipromon sisällä, kaikki koot; Älypelit-hubi ja kirjasto | 31.12.2026 |
 | päivän pelin tila (Kesken, Tehty tänään) | `promo/Pelipromo.tsx` (`tila`), selaimessa `promo/PaivanPromo.tsx` | päivän pelien kortit | 31.12.2026 |
 | peliperheen nimi nimen yllä | `promo/Pelipromo.tsx` (`perhe`) | älypelin kortti oman hubinsa ulkopuolella | 31.12.2026 |
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
+| hubin päivän peli | `alypelit/AlypelitHub.tsx` → `Nostokortti`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, koko ja taso kortin alla | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
@@ -118,6 +119,8 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Juontajakuva suosituksissa | `/juontajat/molemmat-innostuneet-800.webp`, sama kaikilla sivuilla | kokoelmarunko 3 | 24.12.2026 |
 | Linkit muualle | `runko3/Osat.tsx` → `Muualla` | kokoelmarunko 3 | 24.12.2026 |
 | Näytä kaikki n | `runko3/NaytaKaikki.tsx` | kokoelmarunko 3 | 24.12.2026 |
+| Hubin hero (koukku, tilarivi, päivän peli, teksti, pelien laatat) | `hubi/Hubipohja.tsx` → `HubiHero` | perhehubit | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
+| Laura ja Mikko suosittelevat, pieni juontajakuva | `runko3/Osat.tsx` → `Suosittelevat` (`pieni`), sama kuva ja samat kortit | perhehubit | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |

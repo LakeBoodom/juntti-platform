@@ -275,6 +275,8 @@
 .tn20 .ss-rivi i[data-t="a"] { background: rgba(19, 17, 9, .3); color: #ead9ee; box-shadow: none; }
 .tn20 .ss-rivi i[data-t="k"] { box-shadow: inset 0 0 0 2.5px #f4efe1; }
 .tn20 .ss-rivi svg { width: 58%; }
+/* Alle 220 px:n kortissa ruutu on noin 24 px: kirjain 14 px, ettei se täytä ruutua. */
+@container pp (max-width: 219px) { .tn20 .ss-rivit, .tn20 .ss-rivi { gap: 4px; } .tn20 .ss-rivi i { border-radius: 6px; font-size: 14px; } .tn20 .ss-rivi i[data-t="p"], .tn20 .ss-rivi i[data-t="k"] { box-shadow: inset 0 0 0 2px currentColor; } }
 /* Tehty: himmenevät ruutujen taustat ja kehykset, ei koko kuva. */
 .tn20 .pp[data-tila="tehty"] .pp-alue[data-laji="sana"] > :not(.pp-merkki) { opacity: 1; }
 .tn20 .pp[data-tila="tehty"] .ss-rivi i[data-t="c"] { background: #7d8c9e; }

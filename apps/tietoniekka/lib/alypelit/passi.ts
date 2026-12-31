@@ -5,6 +5,8 @@
 // - Merkintä kirjataan päättymispäivälle (Suomen kalenteripäivä), kuten Karttapelien passissa.
 // - Tuloksen yhteyteen tallennetaan todellinen aihe ja tieto, oliko kierros päivän haaste vai vapaa peli.
 import { helsinginPaiva } from "../aika";
+import { pelinPerhe } from "../peliperheet";
+import { kasvataPeliputki } from "../peliputki";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
 
 export type AlyMerkinta = {
@@ -60,6 +62,8 @@ export function merkitseAlypassiin(peli: AlyPeli, m: AlyMerkinta): boolean {
       ...(peli === "kerrostalokyttaaja" ? { paivan: m.paivan || !!vanha?.paivan } : {}),
     };
     localStorage.setItem(AVAIN, JSON.stringify(p));
+    const perhe = pelinPerhe(peli);
+    if (perhe) kasvataPeliputki(perhe.avain, paiva);
     window.dispatchEvent(new Event(ALYPASSI_TAPAHTUMA));
     return true;
   } catch {

@@ -70,7 +70,7 @@ export const PROMOTEKSTIT = {
   saaniekka: { nimi: SN_NIMI, lause: "Aito säädata Ilmatieteen laitokselta. Päättele, missä päin Suomea mitattiin.", tieto: () => "Uusi kierros aamuin illoin", kehote: "Arvaa paikka" },
   kelikamera: { nimi: "Kelikamera", lause: `Yksi Suomen yli ${KK_KAMEROITA} kelikamerasta. Tunnistatko, missä ollaan?`, kehote: "Tunnista paikka" },
   sanaetsiva: { nimi: SANAETSIVA.nimi, lause: SANAETSIVA.lause, kehote: SANAETSIVA.kehote.uusi },
-  kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna talo jokaisen pihan viereen niin, etteivät naapurit näe toisiaan.", tieto: () => "Älypeli · uusi pulma joka päivä", kehote: "Ala rakentaa" },
+  kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna talo jokaisen pihan viereen niin, etteivät naapurit näe toisiaan.", kehote: "Ala rakentaa" },
   /* Tekstit pelin asetustiedostossa. Ei tietoriviä (Heikki 30.12.2026). */
   kahvisudoku: { nimi: KAHVISUDOKU.nimi, lause: KAHVISUDOKU.lause, kehote: KAHVISUDOKU.kehote.pelaamatta, tilaKehote: { kesken: KAHVISUDOKU.kehote.kesken, tehty: KAHVISUDOKU.kehote.tehty } },
 } satisfies Record<string, PromoTeksti>;

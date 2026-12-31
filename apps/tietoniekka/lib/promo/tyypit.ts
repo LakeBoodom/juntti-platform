@@ -76,6 +76,6 @@ export type Pelipromo = {
   /** Muualta tulevan linkin kohde sivulla (Tähdet: henkilösivun paluulinkki teemavisaan). */
   ankkuri?: string;
   kuva: PromoKuva;
-  /** Päivän älypeli: kortti lukee Älypassista, onko päivän tehtävä tehty (PaivanPromo). */
-  paivan?: { peli: AlyPeli; /** Tehdyn päivän kehote ja osoite, joka arpoo uuden tehtävän. */ uusi: { kehote: string; href: string } };
+  /** Päivän älypeli: kortti lukee tilansa selaimen muistista (PaivanPromo). */
+  paivan?: { peli: AlyPeli; /** Tehdyn päivän kehote ja osoite, joka arpoo uuden tehtävän. Puuttuu pelistä, jossa on vain päivän tehtävä. */ uusi?: { kehote: string; href: string } };
 };
