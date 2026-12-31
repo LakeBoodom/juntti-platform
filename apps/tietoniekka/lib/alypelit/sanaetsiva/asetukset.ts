@@ -25,7 +25,7 @@ export const SANAETSIVA = {
   jako: {
     perus: "Sanaetsivä: viisi kirjainta, kuusi yritystä. Kokeile itse:",
     oikein: (yrityksella: string) => `Ratkaisin Sanaetsivän ${yrityksella} yrityksellä. Kokeile itse:`,
-    /** Ehdotus, odottaa Heikin hyväksyntää. */
+    /** Häviön jakoteksti (Heikki hyväksyi 31.12.2026). */
     vaarin: "Sanaetsivä vei tällä kertaa voiton. Kokeile itse:",
   },
 } as const;
