@@ -166,7 +166,8 @@
 
 /* Mikä maa? */
 .tn20 .pp-alue[data-laji="mika-maa"] { background: #143a5e; }
-.tn20 .pp-siluetti { display: block; flex: 0 1 104px; width: 100%; min-height: 0; fill: #f4efe1; }
+.tn20 .pp-tutka { display: block; flex: 0 1 104px; width: 100%; min-height: 0; fill: none; stroke: #f4efe1; stroke-opacity: .35; }
+.tn20 .pp-tutka text { fill: #f4efe1; stroke: none; font: 700 38px/1 "Archivo", sans-serif; }
 .tn20 .pp-vihjeet { display: flex; justify-content: center; gap: 6px; }
 .tn20 .pp-vihjeet > span { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-width: 0; min-height: 32px; padding: 4px 11px; border-radius: 9px; background: #f4efe1; color: #131109; font: 600 14px/1.15 "Barlow", sans-serif; }
 .tn20 .pp-vihjeet b { font: 700 14px/1 "Barlow Condensed", sans-serif; color: #9a6408; }
@@ -339,7 +340,7 @@
   .tn20 .pp-tupla > span { padding: 16px 20px 18px; }
   .tn20 .pp-tupla b { font-size: 64px; }
   .tn20 .pp-tupla u, .tn20 .pp-tupla em { font-size: 16px; }
-  .tn20 .pp-siluetti { flex-basis: 170px; }
+  .tn20 .pp-tutka { flex-basis: 170px; }
   .tn20 .pp-vihjeet > span { min-height: 44px; padding: 6px 16px; font-size: 18px; }
   .tn20 .pp-vihjeet > i { width: 44px; height: 44px; }
   .tn20 .pp-maara { left: 28px; bottom: 24px; font-size: 18px; }

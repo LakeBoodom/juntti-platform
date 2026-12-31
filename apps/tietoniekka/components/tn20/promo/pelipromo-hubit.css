@@ -143,7 +143,7 @@
 @container pp (max-width: 149px) { .tn20 .pp-sokkelo .pp-l > span { font-family: "Barlow Condensed", sans-serif; font-size: 13px; } }
 
 /* Karttapelit kapeassa kuva-alueessa (hubin puhelinlista ja päivän pelin kortti, alle 260 px): reitti on pystyssä, Mikä maa? -kortissa
-   siluetti ja vihjeiden lukot, Kelikamerassa vain kysyvä kyltti. Mitattu: "Pirkanmaa" ja "Seinäjoki" mahtuvat 104 px:iin. */
+   tutka ja vihjeiden lukot, Kelikamerassa vain kysyvä kyltti. Mitattu: "Pirkanmaa" ja "Seinäjoki" mahtuvat 104 px:iin. */
 @container pp (max-width: 259px) {
   .tn20 .pp-ketju { flex-direction: column; align-items: stretch; gap: 3px; width: min(100%, 124px); }
   .tn20 .pp-ketju span { align-items: stretch; gap: 0; font-size: 0; }

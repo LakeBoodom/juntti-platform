@@ -105,13 +105,13 @@ export const tuplaPromo = (aihe: string, href: string): Pelipromo => ({
   avain: "tupla", ...promoTeksti("tupla", POTTI.length), tagi: aihe, href, kuva: { laji: "tupla", potti: POTTI[TUPLAN_OIKEITA - 1], turva: turvassa(TUPLAN_OIKEITA) },
 });
 
-/** Päivän maa: siluetti ja ensimmäinen vihje. */
+/** Tutka ja kysymysmerkki sekä päivän ensimmäinen vihje. Päivän maan siluetti on pelissä vihje 4, joten kortti ei näytä sitä (Heikki 31.12.2026). */
 export async function mikaMaaPromo(iso: string, euroviisut = false): Promise<Pelipromo | null> {
   const k = euroviisut ? euroviisuKierros(iso, null) : await maaKierros(iso, null);
   if (!k) return null;
   return {
     avain: "mika-maa", ...promoTeksti("mika-maa", MIKA_MAA_YRITYKSIA), tagi: euroviisut ? "Euroviisut" : undefined, href: euroviisut ? EV_SIVU : MM_SIVU,
-    kuva: { laji: "mika-maa", siluetti: k.oikea.siluetti, laatikko: k.oikea.laatikko, vihje: k.vihjeet[0] },
+    kuva: { laji: "mika-maa", vihje: k.vihjeet[0] },
   };
 }
 
