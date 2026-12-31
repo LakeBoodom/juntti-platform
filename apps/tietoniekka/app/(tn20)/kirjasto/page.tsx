@@ -19,12 +19,13 @@ import { LeveaPromo } from "@/components/tn20/runko3/Kaista";
 import { Promokortti } from "@/components/tn20/runko3/Mainospaikka";
 import TuplaPromo from "@/components/tn20/runko3/TuplaPromo";
 import { helsinginPaiva } from "@/lib/aika";
+import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { vapaaTehtava } from "@/lib/alypelit/paiva";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
@@ -76,6 +77,8 @@ export default async function Kirjasto() {
   ].flatMap((p) => p ?? []);
   const tupla = omat.find((p) => p.avain === "tupla");
   const pelipromot = (koko: Koko, pois: string[] = []) => promot.filter((p) => !pois.includes(p.avain)).map((p) => <Kortti key={`${p.avain}:${p.href}`} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko={koko}><Pelipromo promo={p} entry={LAHDE} /></Kortti>);
+  /** Päivän pelin kortti kolmessa tilassa: pelaamatta, kesken ja tehty. */
+  const sudokut = (koko: Koko) => ([["", undefined], [", kesken", "kesken"], [", tehty", "tehty"]] as const).map(([n, tila]) => <Kortti key={`sudoku${n}`} peli={`${KAHVISUDOKU.nimi}${n}`} koko={koko}><Pelipromo promo={sudokuPromo()} tila={tila} entry={LAHDE} /></Kortti>);
   const leveat = omat.filter((p) => kirjasto.pelit.levea.includes(p.avain) && (p.avain !== "saaniekka" || saaniekka));
   return (
     <main className="kr3 kirjasto">
@@ -84,9 +87,10 @@ export default async function Kirjasto() {
       <Ryhma koko="levea">
         {leveat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="levea"><LeveaPromo promo={p} elavat={elavat} iso={iso} entry={LAHDE} /></Kortti>)}
         {pelipromot("levea", leveat.map((p) => p.avain))}
+        {sudokut("levea")}
       </Ryhma>
-      <Ryhma koko="vaaka">{pelipromot("vaaka")}</Ryhma>
-      <Ryhma koko="pelirivi">{pelipromot("pelirivi")}</Ryhma>
+      <Ryhma koko="vaaka">{pelipromot("vaaka")}{sudokut("vaaka")}</Ryhma>
+      <Ryhma koko="pelirivi">{pelipromot("pelirivi")}{sudokut("pelirivi")}</Ryhma>
       <Ryhma koko="tiivis">
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}

@@ -31,6 +31,7 @@ const PELIT = [
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
   // Älypelit 1.0 (18.12.2026): kaikki alkavat suoraan laudalta.
   ["/peli/alypelit/kerrostalokyttaaja", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/kahvisudoku", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/sanasokkelo", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/rakenna-rivi", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/etsi-virhe", "/peli/alypelit", "lauta"],

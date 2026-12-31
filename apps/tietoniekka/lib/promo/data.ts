@@ -176,6 +176,9 @@ export function riviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
   };
 }
 
+/** Kahvisudoku: pelin tila (kesken, tehty) tulee selaimesta. */
+export const sudokuPromo = (l?: string): Pelipromo => ({ avain: "kahvisudoku", ...promoTeksti("kahvisudoku"), href: alyHref("kahvisudoku", { l }), kuva: { laji: "sudoku" } });
+
 type Elavat = { saaniekka: SaaKorttiData | null; kelikamera: KkNosto | null };
 /** Sivuston omat promot (mainospaikat, kaista, Tänään kartalla) uudella pohjalla. */
 export async function omaPromo(p: Promo, { saaniekka, kelikamera }: Elavat, iso: string): Promise<Pelipromo | null> {

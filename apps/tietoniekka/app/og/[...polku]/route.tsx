@@ -53,6 +53,7 @@ import { yhdistaNosto } from "@/lib/yhdista/sivu";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
+import { Jakokuva as KahvisudokuKuva } from "@/lib/alypelit/kahvisudoku/jakokuva";
 
 export const runtime = "nodejs";
 
@@ -799,6 +800,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
     vastaus = await pelisivunEsikatselu({ nimi: "Mikä maa? Euroviisut", muoto: "vihjepeli", kuva: "/20/mika-maa/tunnus.webp", accent: "#B4532A", lause: k?.vihjeet[0] });
   } else if (tyyppi === "sivu" && avain === "alypelit-kerrostalokyttaaja") {
     vastaus = await kerrostaloKortti();
+  } else if (tyyppi === "sivu" && avain === "alypelit-kahvisudoku") {
+    vastaus = await jpeg(new ImageResponse(<KahvisudokuKuva leveys={W} korkeus={H} />, { width: W, height: H, fonts: await haePostiFontit() }));
   } else if (tyyppi === "sivu" && PELISIVUT[avain]) {
     vastaus = await pelisivunEsikatselu(PELISIVUT[avain]);
   } else if (tyyppi === "sivu" && SIVUT[avain]) {

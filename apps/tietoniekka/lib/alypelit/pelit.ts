@@ -1,6 +1,7 @@
 // ÄLYPELIT 1.0 — pelimuodot, osoitteet ja julkaisukytkin (Heikki 18.12.2026, proto 1.4).
 // Hubi /peli/alypelit, pelit /peli/alypelit/<peli>. Tavallinen moduuli: kelpaa selaimeen.
 import { helsinginPaiva } from "../aika";
+import { KAHVISUDOKU } from "./kahvisudoku/asetukset";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
 
 export const ALYPELIT_SIVU = "/peli/alypelit";
@@ -35,6 +36,9 @@ export const kerrostaloNakyvissa = (iso: string = helsinginPaiva().iso) => {
   return alku !== null && iso >= alku;
 };
 
+/** Kahvisudoku: tuotannossa asetustiedoston alkupäivästä, esikatselussa ja paikallisesti rakennuspäivästä alkaen. */
+export const kahvisudokuNakyvissa = (iso: string = helsinginPaiva().iso) => iso >= (TUOTANNOSSA ? KAHVISUDOKU.alku : "2026-12-31");
+
 export type AlyPeliMaarittely = {
   id: AlyPeli;
   nimi: string;
@@ -52,6 +56,7 @@ export type AlyPeliMaarittely = {
 export const ALYPELIT: AlyPeliMaarittely[] = [
   { id: "kerrostalokyttaaja", nimi: "Kerrostalokyttääjä", vari: "#ffb27a", cta: "Ala rakentaa", mittari: "Kortteli ratkaistu", max: 1 },
   { id: "sanasokkelo", nimi: "Sanasokkelo", vari: "#c7abff", cta: "Etsi reitti", mittari: "Sokkelo ratkaistu", max: 1 },
+  { id: "kahvisudoku", nimi: KAHVISUDOKU.nimi, vari: KAHVISUDOKU.vari, cta: KAHVISUDOKU.kehote.pelaamatta, mittari: "Sudoku ratkaistu", max: 1 },
   { id: "rakenna-rivi", nimi: "Rakenna rivi", vari: "#90d9ff", cta: "Rakenna rivi", mittari: "Oikeita sijoituksia", max: 4 },
   { id: "etsi-virhe", nimi: "Etsi virhe", vari: "#ff997d", cta: "Etsi virhe", mittari: "Virheitä löydetty", max: 3 },
   { id: "loyda-yhteys", nimi: "Löydä yhteys", vari: "#7ae7cd", cta: "Löydä yhteys", mittari: "Ryhmiä löydetty", max: 3 },
@@ -60,7 +65,7 @@ export const ALYPELIT: AlyPeliMaarittely[] = [
 ];
 
 /** Päivän pelit hubissa, passissa, sivukartassa ja ehdotuksissa. */
-export const alypelitNyt = (iso: string = helsinginPaiva().iso) => ALYPELIT.filter((p) => p.id !== "kerrostalokyttaaja" || kerrostaloNakyvissa(iso));
+export const alypelitNyt = (iso: string = helsinginPaiva().iso) => ALYPELIT.filter((p) => (p.id === "kerrostalokyttaaja" ? kerrostaloNakyvissa(iso) : p.id === "kahvisudoku" ? kahvisudokuNakyvissa(iso) : true));
 /** Älypassin merkintöjen määrä lasketaan pelilistasta. Seitsemän on katto (Heikki 22.12.2026): jos pelejä tulee lisää,
  *  ne vuorottelevat passissa (rajaus tehdään alypelitNyt-listaan). */
 export const PASSIN_KATTO = 7;

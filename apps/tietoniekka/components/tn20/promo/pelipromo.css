@@ -253,6 +253,15 @@
 .tn20 .pp-lauta img { display: block; width: 100%; height: auto; }
 .tn20 .pp-lauta b { position: absolute; top: 28%; left: 75%; transform: translateX(-50%); font: 700 12.6cqi/1 "Archivo", sans-serif; }
 
+/* Päivän pelin tila (Claude Design 30.12.2026): merkki kuva-alueen kulmassa, tietorivi ja himmennetty lauta. */
+.tn20 .pp-merkki { position: absolute; z-index: 3; top: 10px; right: 10px; display: flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 13px/1.4 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tn20 .pp-merkki[data-tila="tehty"] { background: #0f6b3c; color: #fff; }
+.tn20 .pp-merkki svg { width: 14px; height: 14px; }
+.tn20 .pp-tieto[data-tila] { display: flex; align-items: center; gap: 6px; }
+.tn20 .pp-tieto[data-tila="tehty"] { color: #5be08f; }
+.tn20 .pp-tieto svg { flex: none; width: 16px; height: 16px; }
+.tn20 .pp[data-tila="tehty"] .pp-alue > :not(.pp-merkki) { opacity: .5; }
+
 /* Vaaka: kuva vasemmalla */
 @container pp (min-width: 440px) {
   .tn20 .pp { flex-direction: row; }

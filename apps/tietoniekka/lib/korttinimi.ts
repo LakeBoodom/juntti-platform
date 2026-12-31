@@ -47,6 +47,9 @@ export function jakoRivit(nimi: string, tulos: string | null): string {
 /** Visan tuloslause jakoikkunaan: "Sain 8/10 oikein.", kuva- ja äänivisassa "Tunnistin 8/10." */
 export const visanTuloslause = (oikein: number, kaikki: number, tunnistus = false) => (tunnistus ? `Tunnistin ${oikein}/${kaikki}.` : `Sain ${oikein}/${kaikki} oikein.`);
 
+/** Kahvisudokun tuloslause jakoikkunaan (Heikki 31.12.2026). */
+export const sudokunTuloslause = (aika: string) => `Ratkaisin Kahvisudokun ajassa ${aika}. Kokeile itse:`;
+
 /** Viesti osoitteineen: osoite omalla rivillään. */
 export const jakoviesti = (teksti: string, url: string) => `${teksti}\n${url}`;
 

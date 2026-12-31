@@ -34,7 +34,7 @@ export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(
 
 const MUUT_NIMET: Record<string, string> = {
   "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", alypelit: "Älypelit", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
-  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", "rakenna-rivi": "Rakenna rivi", junankuljettaja: "Junankuljettaja",
+  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", kahvisudoku: "Kahvisudoku", "rakenna-rivi": "Rakenna rivi", junankuljettaja: "Junankuljettaja",
 };
 const MUUT_KUVAVISAT: Record<string, string> = { viikko: "Viikon kuvavisa", kaupungit: "Kaupungit", vaakuna: "Vaakunat" };
 

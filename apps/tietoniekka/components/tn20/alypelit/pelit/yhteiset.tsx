@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 
-export type Valmis = { pisteet: number; max: number; ratkaisut: ReactNode; luovutus?: boolean; /** Kerrostalokyttääjä, mittaus. */ vihjeet?: number; kesto?: number };
+export type Valmis = { pisteet: number; max: number; ratkaisut: ReactNode; luovutus?: boolean; /** Kerrostalokyttääjä, mittaus. */ vihjeet?: number; kesto?: number; /** Kahvisudoku: tuloksen rivi, ja aiemmin ratkaistun palautus muistista ilman kirjauksia. */ selite?: string; palautettu?: boolean };
 export type LautaProps<T> = { t: T; onAloitus: () => void; onValmis: (v: Valmis) => void };
 
 export function Tila({ vasen, oikea }: { vasen: ReactNode; oikea?: ReactNode }) {

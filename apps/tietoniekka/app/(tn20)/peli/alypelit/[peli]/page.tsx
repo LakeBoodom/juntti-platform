@@ -8,9 +8,12 @@ import { notFound } from "next/navigation";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import AlyPeliClient from "@/components/tn20/alypelit/AlyPeliClient";
 import KerrostaloSivu from "@/components/tn20/alypelit/KerrostaloSivu";
+import KahvisudokuSivu from "@/components/tn20/alypelit/KahvisudokuSivu";
 import { helsinginPaiva } from "@/lib/aika";
 import { ALYPELIT_SIVU, alypelitNakyvissa, alyPeli, alypelitNyt, onAlyPeli, onSokkeloTaso } from "@/lib/alypelit/pelit";
 import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, vapaatTunnisteet, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
+import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
+import { lueKoko, lueTaso, paivanSudoku, siemenAvaimesta, sudokuTehtava } from "@/lib/alypelit/kahvisudoku/peli";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
@@ -38,6 +41,10 @@ async function valitse(peli: Parameters<typeof alyPeli>[0], q: Haku): Promise<{ 
     return { t: await paivanTehtava(peli, tanaan, taso), linkkiVirhe: true };
   }
   const k = yksi(q.k);
+  if (peli === "kahvisudoku") {
+    const [koko, sudokunTaso] = [lueKoko(yksi(q.koko)) ?? 6, lueTaso(yksi(q.taso)) ?? "helppo"];
+    return { t: k ? sudokuTehtava(koko, sudokunTaso, siemenAvaimesta(`vapaa:${k.slice(0, 80)}`), null) : paivanSudoku(tanaan, koko, sudokunTaso), linkkiVirhe: false };
+  }
   const aihe = yksi(q.aihe);
   if (k || aihe) {
     const t = await vapaaTehtava(peli, { aihe, siemen: `${k ?? Math.random()}:${peli}:${aihe ?? ""}`.slice(0, 80), taso, ohita: yksi(q.ohita), valinta: yksi(q.v), iso: tanaan });
@@ -53,14 +60,14 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const q = await searchParams;
   if (!onAlyPeli(peli)) return {};
   const nimi = alyPeli(peli).nimi;
-  const versio = ["t", "k", "v", "aihe", "pv", "taso", "l", "j", "tulos", "paluu"].some((x) => q[x] !== undefined);
+  const versio = ["t", "k", "v", "aihe", "pv", "taso", "koko", "uusi", "l", "j", "tulos", "paluu"].some((x) => q[x] !== undefined);
   return {
-    title: `${nimi} – Älypelit | Tietoniekka`,
-    description: peli === "kerrostalokyttaaja" ? "Rakenna talo joka pihan viereen niin, etteivät naapurit näe toisiaan. Uusi päättelypulma joka päivä, kolme vaikeustasoa." : `Pelaa päivän ${nimi}-pulma Tietoniekan Älypeleissä. Uusi tehtävä joka päivä, ei kirjautumista.`,
+    title: peli === "kahvisudoku" ? KAHVISUDOKU.hakuotsikko : `${nimi} – Älypelit | Tietoniekka`,
+    description: peli === "kahvisudoku" ? KAHVISUDOKU.hakukuvaus : peli === "kerrostalokyttaaja" ? "Rakenna talo joka pihan viereen niin, etteivät naapurit näe toisiaan. Uusi päättelypulma joka päivä, kolme vaikeustasoa." : `Pelaa päivän ${nimi}-pulma Tietoniekan Älypeleissä. Uusi tehtävä joka päivä, ei kirjautumista.`,
     alternates: { canonical: `${ALYPELIT_SIVU}/${peli}` },
     robots: !auki(peli) || versio ? { index: false, follow: true } : undefined,
     /* og:url = jaettu osoite (?t= ja ?j=), jotta vastaanottaja saa saman tehtävän; kuvassa ei ratkaisua. */
-    ...jakoMeta({ title: `${nimi} – Älypelit`, description: peli === "kerrostalokyttaaja" ? "Saatko talot piiloon Mikon katseilta?" : "Kokeile samaa pulmaa Tietoniekan Älypeleissä.", url: jakoOsoite(`${ALYPELIT_SIVU}/${peli}`, q, ["t"]), kuva: `/og/sivu/alypelit-${peli}` }),
+    ...jakoMeta({ title: `${nimi} – Älypelit`, description: peli === "kahvisudoku" ? KAHVISUDOKU.lause : peli === "kerrostalokyttaaja" ? "Saatko talot piiloon Mikon katseilta?" : "Kokeile samaa pulmaa Tietoniekan Älypeleissä.", url: jakoOsoite(`${ALYPELIT_SIVU}/${peli}`, q, ["t"]), kuva: `/og/sivu/alypelit-${peli}` }),
   };
 }
 
@@ -76,6 +83,13 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
     return (
       <PeliKehys iho="tumma" className="aly aly-pk">
         <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kerrostalokyttaaja" />} />
+      </PeliKehys>
+    );
+  }
+  if (t.peli === "kahvisudoku") {
+    return (
+      <PeliKehys iho="tumma" className="aly aly-pk ksu-pk">
+        <KahvisudokuSivu t={t} kiintea={!!(yksi(q.t) || yksi(q.koko) || yksi(q.taso)) || !t.paiva} uusi={!!yksi(q.uusi)} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kahvisudoku" />} />
       </PeliKehys>
     );
   }
