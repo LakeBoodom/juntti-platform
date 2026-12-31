@@ -22,6 +22,8 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
+| Sanaetsivän pelipromo, kaikki koot | `promo/Pelipromo.tsx`, kuva `promo/SanaKuva.tsx` | Älypelit-hubi, kirjasto | Heikin design 30.12.2026 |
+| pelipromon tila: Kesken ja Tehty tänään | `promo/Pelipromo.tsx`, prop `tila` | Sanaetsivän kortti hubissa | Heikin design 30.12.2026 |
 | etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | 27.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 

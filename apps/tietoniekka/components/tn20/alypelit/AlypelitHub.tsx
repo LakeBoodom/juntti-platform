@@ -10,7 +10,9 @@ import { ALYPASSI_TAPAHTUMA, alypassinMerkinnat, type AlyMerkinta } from "@/lib/
 import { KAHVISUDOKU_TAPAHTUMA, sudokunTila } from "@/lib/alypelit/kahvisudoku/tallenne";
 import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
+import { SANAETSIVA_TAPAHTUMA, pelinTila, type PelinTila } from "@/lib/alypelit/sanaetsiva/tila";
 import type { AlyPeli, SokkeloTaso } from "@/lib/alypelit/tyypit";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import AlyDialogi from "./AlyDialogi";
 
 export type HubKortti = {
@@ -26,13 +28,14 @@ export type HubKortti = {
   /** Vaihda aihetta (järjestyspelit) tai tasot (Sanasokkelo). */
   vaihda?: { href: string; teksti: string; vapaat?: string[]; nykyinen?: string } | null;
   tasot?: { id: SokkeloTaso; nimi: string; href: string }[];
-  /** Pelipromo valmiina kolmessa tilassa: selain valitsee oman muistinsa mukaan. */
-  promo?: Record<"uusi" | "kesken" | "tehty", ReactNode>;
+  /** Hyllyn kortti yhteisenä pelipromona, palvelimella piirretty jokaiseen tilaan. */
+  promo?: Record<"uusi" | PelinTila, ReactNode>;
 };
 
 export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { paiva: string; paivaTeksti: string; nosto: HubKortti; kortit: HubKortti[] }) {
   const router = useRouter();
   const [m, setM] = useState<Partial<Record<AlyPeli, AlyMerkinta>>>({});
+  const [sana, setSana] = useState<PelinTila | null>(null);
   const [passi, setPassi] = useState(false);
   const [sudoku, setSudoku] = useState<"uusi" | "kesken" | "tehty">("uusi");
   /* Toinen tehtävä: selain valitsee pelaamattoman vapaan (vasta mountin jälkeen → ei hydraatioeroa). */
@@ -45,7 +48,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
   };
 
   useEffect(() => {
-    const lue = () => { setM(alypassinMerkinnat()); setSudoku(sudokunTila(paiva)?.tila ?? "uusi"); };
+    const lue = () => { setM(alypassinMerkinnat()); setSana(pelinTila(helsinginPaiva().iso)); setSudoku(sudokunTila(paiva)?.tila ?? "uusi"); };
     lue();
     if (window.location.hash === "#passi") setPassi(true);
     const tarkista = () => {
@@ -56,6 +59,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
     const sivu = (e: PageTransitionEvent) => { if (e.persisted) tarkista(); };
     window.addEventListener(ALYPASSI_TAPAHTUMA, lue);
     window.addEventListener(KAHVISUDOKU_TAPAHTUMA, lue);
+    window.addEventListener(SANAETSIVA_TAPAHTUMA, lue);
     window.addEventListener("storage", lue);
     document.addEventListener("visibilitychange", tarkista);
     window.addEventListener("pageshow", sivu);
@@ -66,6 +70,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       window.clearInterval(ajastin);
       window.removeEventListener(ALYPASSI_TAPAHTUMA, lue);
       window.removeEventListener(KAHVISUDOKU_TAPAHTUMA, lue);
+      window.removeEventListener(SANAETSIVA_TAPAHTUMA, lue);
       window.removeEventListener("storage", lue);
       document.removeEventListener("visibilitychange", tarkista);
       window.removeEventListener("pageshow", sivu);
@@ -80,6 +85,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
   const tulos = (p: AlyPeli) => {
     const x = m[p];
     if (!x) return null;
+    if (p === "sanaetsiva") return "✓ Tehty tänään";
     if (p === "sanasokkelo") return `✓ Ratkaistu ${Object.keys(x.tasot ?? {}).length}/3 tasoa`;
     if (p === "kerrostalokyttaaja") {
       const n = Object.keys(x.tasot ?? {}).length;
@@ -108,7 +114,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
           <h2 data-tavut={nosto.otsikko.includes("\u00AD") || undefined}>{nosto.otsikko}</h2>
           <p>{nosto.kysymys}</p>
           {tulos(nosto.peli) && <p className="aly-kortti-tulos">{tulos(nosto.peli)}</p>}
-          <span className="aly-cta">{m[nosto.peli] ? "Pelaa uudelleen" : nosto.cta}</span>
+          <span className="aly-cta">{nosto.peli === "sanaetsiva" && sana ? SANAETSIVA.kehote[sana] : m[nosto.peli] ? "Pelaa uudelleen" : nosto.cta}</span>
         </div>
       </a>
       {(nosto.vaihda || nosto.tasot) && (
@@ -121,7 +127,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
       <h2 className="aly-h2">Muut päivän pelit</h2>
       <section className="aly-hylly" aria-label="Muut päivän pelit">
         {jarjestys.map((k) => k.promo ? (
-          <div key={k.peli} className="aly-promo" onClick={() => kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" })}>{k.promo[sudoku]}</div>
+          <div key={k.peli} className="aly-promo" onClick={(e) => { if ((e.target as Element).closest("a")) kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" }); }}>{k.promo[k.peli === "kahvisudoku" ? sudoku : sana ?? "uusi"]}</div>
         ) : (
           <article key={k.peli} className="aly-kortti" style={{ ["--c" as string]: k.vari }}>
             <a href={k.href} onClick={() => kirjaaAly("kortti_avaus", { peli: k.peli, lahde: "hubi" })}>
@@ -157,7 +163,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, kortit }: { pai
           const k = [nosto, ...kortit].find((y) => y.peli === p.id);
           return (
             <a key={p.id} className={`aly-passirivi${x ? " on-pelattu" : ""}`} href={k?.href ?? alyHref(p.id)}>
-              <span><small>{p.nimi}</small>{p.id === "kerrostalokyttaaja" || p.id === "kahvisudoku" ? k?.kysymys : k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
+              <span><small>{p.nimi}</small>{p.id === "kerrostalokyttaaja" || p.id === "sanaetsiva" || p.id === "kahvisudoku" ? k?.kysymys : k?.otsikko}{p.id === "sanasokkelo" && x?.tasot ? ` · ${Object.keys(x.tasot).length}/3 tasoa` : ""}</span>
               <strong>{x ? p.id === "kerrostalokyttaaja" || p.id === "kahvisudoku" ? "✓ Ratkaistu" : `✓ ${x.tulos}` : "Pelaa →"}</strong>
             </a>
           );

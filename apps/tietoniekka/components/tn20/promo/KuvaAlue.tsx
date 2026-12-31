@@ -8,6 +8,7 @@ import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/K
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { KumpiKohde, KuvaTiedot, PromoKuva, PromoTila } from "@/lib/promo/tyypit";
 import Paita from "./Paita";
+import SanaKuva from "./SanaKuva";
 
 const koko = (...t: string[]) => ({ "--lw": Math.max(...t.map(pisinSana)) }) as CSSProperties;
 const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
@@ -150,6 +151,7 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
     case "saa": return <><Kartta paikat={k.paikat} koko="promo" />{k.lukema && <span className="pp-lukema"><b>{sidottu(k.lukema)}</b><i>?</i></span>}</>;
     case "kelikamera": return <><Kuva kuva={k.kuva} luokka="pp-taysi" />{k.paikat && <span className="pp-kyltit"><span>{k.paikat[0]}</span><b>?</b><span>{k.paikat[1]}</span></span>}</>;
     case "kerrostalo": return <span className="pp-lauta"><img src="/20/promo/kerrostalo-lauta.svg" alt="" width={350} height={170} loading="lazy" decoding="async" /><b>0/3</b></span>;
+    case "sana": return <SanaKuva tehty={tila === "tehty"} />;
   }
 }
 

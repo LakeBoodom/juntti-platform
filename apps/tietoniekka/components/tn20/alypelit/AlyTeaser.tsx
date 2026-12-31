@@ -7,6 +7,8 @@ import { KURKKIJAT, paivanKurkkija } from "@/lib/alypelit/kerrostalo/peli";
 import { helsinginPaiva } from "@/lib/aika";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { Sudokukuvio } from "./kahvisudoku/Kuvio";
+import KuvaAlue from "@/components/tn20/promo/KuvaAlue";
+import "@/components/tn20/promo/pelipromo.css";
 import { alyPeli } from "@/lib/alypelit/pelit";
 import { virheenKohde } from "@/lib/alypelit/jako";
 import { arpoja, sekoitettu } from "@/lib/alypelit/jako";
@@ -99,6 +101,9 @@ export default function AlyTeaser({ t, sizes = "(min-width: 820px) 520px, 100vw"
         </div>
       );
     }
+    /* Sama kuva-alue kuin pelin kortissa. */
+    case "sanaetsiva":
+      return <div className="aly-teaser aly-teaser--sana"><KuvaAlue kuva={{ laji: "sana" }} /></div>;
     case "rakenna-rivi": {
       const [a, b] = t.kohteet.slice(0, 2).sort((x, y) => x.arvo - y.arvo);
       const uusi = t.kohteet[2];
