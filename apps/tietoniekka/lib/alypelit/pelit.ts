@@ -37,8 +37,8 @@ export const kerrostaloNakyvissa = (iso: string = helsinginPaiva().iso) => {
 
 /** Kahvisudoku: tuotannossa asetustiedoston alkupäivästä, esikatselussa ja paikallisesti rakennuspäivästä alkaen. */
 export const kahvisudokuNakyvissa = (iso: string = helsinginPaiva().iso) => iso >= (TUOTANNOSSA ? KAHVISUDOKU.alku : "2026-12-31");
-/** Sanaetsivä avautuu tuotannossa päivän vaihtuessa kuten Kerrostalokyttääjä, esikatselussa ja paikallisesti aina auki. */
-export const sanaetsivaNakyvissa = (iso: string = helsinginPaiva().iso) => !TUOTANNOSSA || iso >= SANAETSIVA.alku;
+/** Sanaetsivä avautuu tuotannossa päivän vaihtuessa kuten Kerrostalokyttääjä, esikatselussa ja paikallisesti rakennuspäivästä alkaen. */
+export const sanaetsivaNakyvissa = (iso: string = helsinginPaiva().iso) => iso >= (TUOTANNOSSA ? SANAETSIVA.alku : "2026-12-31");
 
 export type AlyPeliMaarittely = {
   id: AlyPeli;

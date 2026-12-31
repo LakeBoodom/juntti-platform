@@ -59,6 +59,8 @@
 @media (max-width: 359px) {
   .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-erotin { display: none; }
   .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-tunnus { font-size: 13px; }
+  /* 320 px: "Sanaetsivä" tarvitsee 87 px, tilaa oli 86; kolme väliä 8 → 6 antaa 6 px lisää (31.12.2026). */
+  .tn20 .pk-palkki[data-pelissa][data-tunnus] .pk-palkki-rivi { gap: 6px; }
 }
 @media (min-width: 900px) {
   /* Desktopilla paluu samalle riville palkin oikeaan reunaan ei tarvita — rivit pysyvät, mutta paluurivi on ohut. */
