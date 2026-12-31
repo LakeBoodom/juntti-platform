@@ -5,14 +5,14 @@
 // (EUROVIISUT_JULKAISTU); ennen sitä sivu aukeaa vain esikatselussa.
 // Selaimen ja palvelimen yhteinen: ei tuo maat.jsonia.
 
-import type { MaaPeli } from "./mikamaa";
+import { MM_KOTI, type MaaPeli } from "./mikamaa";
 
 export const EV_SIVU = "/peli/mika-maa/euroviisut";
 
 export const EV_PELI: MaaPeli = {
   nimi: "Mikä maa? Euroviisut",
   sivu: EV_SIVU,
-  koti: { href: "/kokoelma/euroviisut", nimi: "Euroviisut", linkki: "Kaikki Euroviisut-pelit" },
+  koti: { ...MM_KOTI, linkki: "Kaikki karttapelit" }, kokoelma: { href: "/kokoelma/euroviisut", linkki: "Kaikki Euroviisut-pelit" },
   eyebrow: "Euroviisut · päivän maa",
   /* Tilasto omalla aiheellaan (migraatio vihjepeli_pelit_aihe_euroviisut, julkaisu 8.12.2026): ei sekoitu Mikä maa? -tilastoon. */
   tilastoAihe: "euroviisut",

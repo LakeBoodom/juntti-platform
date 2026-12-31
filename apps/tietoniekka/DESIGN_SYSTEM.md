@@ -231,8 +231,8 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 1. **NUOLISÄÄNTÖ (Heikki 31.12.2026): pelin nuoli vie aina oman perheen hubiin,** kesken pelin ja tuloksesta, myös kun peli aloitettiin
    kokoelmasta tai henkilösivulta. Ei koskaan luettelosivulle. Kohde ja teksti tulevat funktiosta `pelinKoti(peli)` (`lib/peliperheet.ts`),
    ei käsin kirjoitettuna. Tietopelit ja Älypelit käyttävät sitä. Lähtökokoelma ja henkilö ovat linkkinä tuloksen alla ("Takaisin: …").
-2. **Vielä siirtymättä:** Karttapelit-perheen Vaalipiiriketju (→ Vaalit), Sääniekka (→ sääpelit) ja Mikä maa? Euroviisut (→ Euroviisut)
-   siirtyvät vaiheessa 5, muut karttapelit vievät jo `/peli/karttapelit`-hubiin. Megavisat → `/megavisat`, kunnes Porukalle-hubi on tehty (vaihe 6).
+2. **Vielä siirtymättä:** Megavisat → `/megavisat`, kunnes Porukalle-hubi on tehty (vaihe 6). Tietopelit, Älypelit ja Karttapelit ovat
+   säännössä kokonaan; Vaalipiiriketju, Sääniekka ja Mikä maa? Euroviisut siirtyivät vaiheessa 5 (Euroviisut-pelit linkkinä tuloksen alla).
 3. Aikamatka → Aikamatkan hubi. Henkilöhaaste (visa) palaa henkilösivulle.
 4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
 5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
@@ -348,36 +348,22 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
 ## Karttapelit 2.4 (17.12.2026, CD-paketti Karttapelit-2.4)
 
 Heikki hyväksyi ilmeen, pelikonseptin ja tumman sinisen pohjan (kokeilu). Tiedostot: hubi `app/(tn20)/peli/karttapelit/page.tsx`
-+ `components/tn20/karttapelit/KarttapelitHub.tsx`, tyylit `karttapelit24.css` (sama tiedosto tuodaan reitti- ja Mikä maa?
--peleihin), karttapassi `lib/karttapassi.ts`, pelilista ja päivän nosto `lib/karttapelit.ts` (`KARTTAPELIT_24`,
-`KARTTAPELIT_NOSTOT`, `paivanNosto`).
++ `components/tn20/karttapelit/KarttapelitHub.tsx`, pelien tyylit `karttapelit24.css` (reittipelit ja Mikä maa?), karttapassi `lib/karttapassi.ts`, päivän peli ja kärki
+`lib/karttapelit.ts` (`KARTTAPELIT_KARKI`), päivän peli etusivun kierrosta (`lib/paivanPaikka.ts`, `hubinPaivanPeli`).
 
 **Teema.** `.kp24` pelien juureen (`PeliKehys`/`.kl`/`.mm`/`.mm-in-sivu`) vaihtaa pohjan sinikartaksi: tausta #081c2e,
 palkki #071828, pinta #102c42, viiva #315067, heikko teksti #bad0da, kulta #ffbd48, lime #c0fa46. Ohitukset spesifisyydellä
 (`.tn20 .kp24[data-iho]`, `.tn20 .kl.kp24`, `.tn20 .mm.kp24`), ei muutoksia pelien omiin tiedostoihin. Kelikamera pitää
 oman 1.6-ilmeensä ja tulosnäkymänsä (ks. Pelikehys → Kelikamera 1.6 -poikkeus); 2.4 lisää siihen vain passimerkinnän ja mittauksen.
 
-**Hubi (poikkeus HUB-RUNGOSTA, CD:n korttiruudukko).** Otsikko + päivämäärä + Karttapassi-nappi → päivän peli
-(ensimmäinen pelaamaton: nosto, sitten `KARTTAPELIT_24`-järjestys; tunnus "Päivän peli" / "Seuraavaksi" / "Kaikki
-pelattu") → suodattimet Kaikki / Tunnista paikka / Löydä reitti (`aria-pressed`) → kortit (mobiili 1 sarake kuva 33 %,
-≥ 651 px 2, ≥ 851 px 3; pelatut viimeisinä "Pelattu" + tulos) → `NainPelaat` (3 korttia) → `HubOhjeet` (Lähteet ja rajaukset).
-HubHero/HubRivit eivät ole käytössä tällä sivulla. Kuvat: reittipeleille `/og/reitti/<peli>/juliste|juliste_kortti|juliste_ruutu`
-(teemoitettu SVG, viikon reitti), Junankuljettajalle `/20/karttapelit/juna-{640,1200}.webp`, Kelikameralle päivän kuva
-storage-pienennöksenä, Mikä maa? -kortissa tutka-SVG "?" (päivän siluettia ei näytetä, koska se on tuotannossa vihje 4).
+**Hubi** siirtyi vaiheessa 5 (31.12.2026) yhteiselle hubipohjalle ilman sinistä teemaa: ks. Hubipohja → Karttapelit-hubi.
 
-**Karttapassi (x/6).** Paikallinen (`localStorage` `tn-karttapassi`, ei kantaa): päivä (Suomen aika) → peli → paras tulos +
-viimeisin. Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai paljastus), yksi per peli päivässä; ei
-klikkauksesta eikä vanhan tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja uusi Kelikameran arkistokierros käyvät.
-Kelikamera merkitsee itse kierroksen päättyessä (`KelikameraClient` → `merkitseKarttapassiin("kelikamera", …)`), samoin
-Sääniekka kuudennen kohteen jälkeen (`SaaniekkaClient` → `merkitseKarttapassiin("saaniekka", …)`, 22.12.2026; Sääniekka on
-hubissa "Tunnista paikka" -ryhmässä Mikä maa? -kortin jälkeen). Jos
-Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite mukautuu (x/5) ja kortti näyttää "Uusi kamera {päivä}".
-Nimittäjä (napissa, ikkunassa ja palkissa) on päivän pelattavien määrä: 5/5 on täysi passi, kun Kelikamera odottaa. Kun kaikki
-on pelattu, nosto ja "Pelaa uudelleen" osoittavat päivän peliin tai, jos se on odottava Kelikamera, ensimmäiseen pelattavaan.
-Ohje passi-ikkunassa: "Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy." Haasteen
-ensitulos (`yhteiset`) talteen viikon/päivän reitille ja päivän maalle. Säilytys 21 päivää. Hubi kuuntelee `tn-karttapassi`-,
-`pageshow`- ja `visibilitychange`-tapahtumia. Päivänvaihto (talvi- ja kesäaika), usean päivän käyttö, karsinta ja estetty
-tallennus testattu 17.12.2026.
+**Karttapassi.** Paikallinen (`localStorage` `tn-karttapassi`, ei kantaa): päivä (Suomen aika) → peli → paras tulos + viimeisin.
+Merkintä tulee pelin päättyessä (ratkaistu, yritykset loppu tai paljastus), yksi per peli päivässä; ei klikkauksesta eikä vanhan
+tuloksen avaamisesta. Vapaa aluepeli, arvottu reitti ja Kelikameran arkistokierros käyvät. Nimittäjä on hubissa näkyvien pelien määrä
+(`PERHEEN_PELIT`), joten uusi peli kasvattaa sitä itse. Osavaltionaapurit merkitsee Rajanaapurit (`pelinMerkinta`). Jos
+Kelikamerassa ei ole tässä selaimessa pelaamatonta kierrosta, tavoite on yhtä pienempi ja kortissa lukee "Uusi kamera {päivä}".
+Merkintä kasvattaa myös karttapelien putkea (`lib/peliputki.ts`). Haasteen ensitulos (`yhteiset`) talteen, säilytys 21 päivää.
 
 **Valintanäkymä (reittipelit ja Mikä maa?).** Yhteinen haaste ylimpänä (juliste + merkki + h1 + lime CTA), sen alla
 "Valitse oma alue": Kuntaliitos 18 maakuntaa, Rajanaapurit maanosat, Osavaltionaapurit Länsi/Keskilänsi/Koillinen/Etelä
@@ -425,7 +411,7 @@ ei ratkaisua eikä tulosta): reittipelit `/og/reitti/<peli>?…` (teemakartta, l
 Koot 19–142 kt.
 
 **Mittaus** (`karttapelit_tapahtumat`, `lib/karttamittaus.ts`, sama malli kuin `seuraavaksi_tapahtumat`: vain insert,
-testiliikenne `testi = true`, vierailu = `vierailu()`): nosto/kortti näyttö ja aloitus, suodatin, passi_avaus (määrä/tavoite),
+testiliikenne `testi = true`, vierailu = `vierailu()`): nosto/kortti näyttö ja aloitus, passi_avaus (määrä/tavoite),
 valinta (yhteinen/alue/satunnainen + alue), aloitus ja valmis (tapa, alue), saapuminen jaetusta linkistä, jako_avaus,
 jako_kanava, jako_vahvistettu (+ tulos mukana). Päämittari näkymässä `karttapelit_vierailut`: `osuus_2plus_pct` (vierailut,
 joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapelit_mittarit`.
@@ -436,8 +422,8 @@ joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapel
 
 **Kartanlukija** ks. oma luku alla.
 
-**KORTTISÄÄNTÖ-kalibroinnit.** `.kp-nosto-h` ja `.kv-h1`: min(CD-koko, säiliö / (pisin sana × 0,6)), pisin sana CSS-muuttujana
-(`--kp-lw`, `--kv-lw`). Korttinimet 24 px + tavuviiva (`tavut`, "Osavaltio|naapurit"), `word-break: normal`. Mitattu 0
+**KORTTISÄÄNTÖ-kalibroinnit.** `.kv-h1`: min(CD-koko, säiliö / (pisin sana × 0,6)), pisin sana CSS-muuttujana
+(`--kv-lw`). Mitattu 0
 ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 320/375/390/430 (17.12.2026).
 
 
@@ -487,7 +473,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 
 Viisi perhettä (Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle) ja niiden pelit ovat tiedostossa `lib/peliperheet.ts`.
-Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit- ja Tietopelit-hubi ovat valmiit (vaiheet 3 ja 4), muut hubit tulevat vaiheissa 5–6. Perhekortin `nyt` on väliaikainen linkki, kunnes perheen oma hubi on olemassa.
+Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit-, Tietopelit- ja Karttapelit-hubi ovat valmiit (vaiheet 3–5), muut hubit tulevat vaiheessa 6. Perhekortin `nyt` on väliaikainen linkki, kunnes perheen oma hubi on olemassa.
 
 - **Päivän pelin kortti** on tavallinen pelipromo: `alypeliPromo(peli, iso, lahde)` (`lib/promo/alypelit.ts`). Hubissa `PaivanPromo`, joka
   lukee tilan selaimessa, joten sivu pysyy välimuistissa.
@@ -511,13 +497,26 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit- ja Tietopelit-hubi ov
   Laura ja Mikko suosittelevat pienellä juontajakuvalla (`HubiSuositukset`) → Tupla tai kuitti (`HubiTupla`) → Muut pelit (`MuutPelit`).
 - **Hero puhelimessa:** koukku, päiväys ja passi, päivän peli, teksti. Päivän pelin painike näkyy ensimmäisellä ruudulla (375 × 667).
   Tietokoneella teksti ja pelien laatat vasemmalla, päivän peli oikealla. Peliä ei toisteta listassa.
-- **Päivän pelin kortti:** `Nostokortti` (`alypelit/AlypelitHub.tsx`), tilat pelaamatta, kesken ja tehty. Koko ja taso valitaan kortin
+- **Päivän pelin kortti:** `hubi/Nostokortti.tsx`, tilat ja kuva perheen selainosasta (`AlypelitHub.tsx`, `KarttapelitHub.tsx`), tilat pelaamatta, kesken ja tehty. Koko ja taso valitaan kortin
   alta; uudelle pelaajalle helpoin, muille viimeksi pelattu. Tehtynä kortti vie muihin pulmiin.
 - **Sanaetsivä ei tuo päivän sanaa hubiin:** kesken olevasta näkyvät vain pelaajan omat arvaukset ilman värejä.
 - **Lista:** kaksi saraketta puhelimessa, neljä ≥ 768 px. Kahvisudoku ja Kerrostalokyttääjä eivät ole vierekkäin
   (`lib/peliperheet.ts`, tarkistus `scripts/alypelit-paiva0.ts`).
 - **Pituus 375 px:llä enintään noin 3 700 px.** Sivu tulee välimuistista, ja selain lukee tilat omasta muististaan.
 - **Lime ei kuulu hubiin:** päivän pelin painike on reunaviivalla, korostus on kultaa.
+
+### Karttapelit-hubi (vaihe 5, 31.12.2026)
+
+`/peli/karttapelit`, sama hubipohja. Uusi karttapeli = rivi `PERHEEN_PELIT`-listaan ja haara `lib/promo/karttapelit.ts`:ään; hubi, passin luku
+ja heron teksti seuraavat listaa.
+
+- **Järjestys:** hero (koukku, päiväys ja Karttapassi, päivän peli, teksti) → paluurivi → kärki (uusi peli leveänä, `KARTTAPELIT_KARKI`) →
+  Muut karttapelit → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta → Näin pelaat ja
+  Lähteet suljettuina → Laura ja Mikko → Tupla tai kuitti: Maantieto → Muut pelit. Ei suodattimia. Peli on sivulla kerran.
+- **Valokuva vain tietokoneella** (`kuva` ilman puhelinrajausta): päivän peli on tekstipalstassa kuvan vasemmalla puolella.
+- **Lista:** puhelimessa kaksi saraketta; tietokoneella kolme, kun pelejä on kolmella jaollinen määrä (`data-kolme`), muuten neljä.
+- **Ei Karttapeli-tunnistetta** korteissa omassa hubissa. Alle 260 px:n kuva-alueessa reitti on pystyssä (`pelipromo-hubit.css`).
+- **Mittaus:** `onMitattava` rajaa pelit, jotka kannan rajoite sallii. Vaalipiiriketju lisätään, kun migraatio on ajettu.
 
 ### Tietopelit-hubi (vaihe 4, 31.12.2026)
 

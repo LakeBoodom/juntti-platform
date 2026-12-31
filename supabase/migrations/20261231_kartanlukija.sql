@@ -1,8 +1,8 @@
 -- KARTANLUKIJA (vaihe 5, 31.12.2026). Ajetaan samalla, kun peli viedään tuotantoon.
--- 1) Karttapelien mittaus hyväksyy pelin. Muut arvot ennallaan.
+-- 1) Karttapelien mittaus hyväksyy pelin ja Vaalipiiriketjun (Karttapelit-hubi, PR 61). Muut arvot ennallaan.
 alter table public.karttapelit_tapahtumat drop constraint if exists karttapelit_tapahtumat_peli_check;
 alter table public.karttapelit_tapahtumat add constraint karttapelit_tapahtumat_peli_check
-  check (peli = any (array['rajanaapurit', 'osavaltiot', 'kuntaliitos', 'junankuljettaja', 'mika-maa', 'kelikamera', 'saaniekka', 'kartanlukija']));
+  check (peli = any (array['rajanaapurit', 'osavaltiot', 'kuntaliitos', 'junankuljettaja', 'mika-maa', 'kelikamera', 'saaniekka', 'kartanlukija', 'vaalipiiriketju']));
 
 -- 2) Visasivun suositusmoottori: Kartanlukija rallivisojen Pelaa myös -peliksi (paino 5) ja kaupunkivisoihin samalla painolla
 --    kuin Junankuljettaja (1,5). Suositukset päivittyvät yöajossa (laske_suositukset).

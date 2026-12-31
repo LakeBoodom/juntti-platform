@@ -20,9 +20,9 @@ export const KK_JULKAISU = "2026-12-17";
 /** Tahti (Heikki 14.12.2026): uusi kamera tiistaisin ja torstaisin, jotta kuvat riittävät ja pysyvät hyvinä. Uusin kuva on
  *  pelattavissa seuraavaan asti. Päivät viikonpäivänumeroina (0 = su). */
 export const KK_VIIKONPAIVAT = [2, 4];
-/** Arkisto avautuu 31.12.2026; aina kahdeksan edellistä kameraa pelattavissa (Heikki 12. ja 14.12.2026). */
+/** Arkisto avautuu 31.12.2026; aina kymmenen edellistä kameraa pelattavissa (Heikki 31.12.2026, ennen kahdeksan). */
 export const KK_ARKISTO = "2026-12-31";
-export const KK_ARKISTO_KPL = 8;
+export const KK_ARKISTO_KPL = 10;
 export const siirraPaivaa = (iso: string, n: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 export const onJulkaisupaiva = (iso: string) => KK_VIIKONPAIVAT.includes(new Date(`${iso}T12:00:00Z`).getUTCDay());
 /** Viimeisin julkaisupäivä, joka on viimeistään iso. */
@@ -54,7 +54,7 @@ export function arkistonAlku(tanaan: string): string {
 export const arkistossa = (pvm: string, tanaan: string) =>
   tanaan >= KK_ARKISTO && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan) && pvm >= arkistonAlku(tanaan);
 /** Jaettu kierros (?pvm=) aukeaa myöhemminkin (Kelikamera 1.6, Heikki 17.12.2026): mikä tahansa julkaistu, jo vaihtunut
- *  kamera. Arkistolista näyttää silti vain kahdeksan edellistä. Tulevat päivät eivät aukea. */
+ *  kamera. Arkistolista näyttää silti vain kymmenen edellistä. Tulevat päivät eivät aukea. */
 export const jaettuKierros = (pvm: string, tanaan: string) =>
   pvm >= KK_JULKAISU && onJulkaisupaiva(pvm) && pvm < uusinJulkaisu(tanaan);
 /** Kelikamera 1.5:n jakolinkit olivat muotoa /peli/kelikamera?j=<tunnus> ilman päivää. 1.5 ehti jakaa vain avauskierroksen

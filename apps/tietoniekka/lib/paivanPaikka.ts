@@ -32,8 +32,20 @@ const maanantainPeli = (iso: string): PaikanPeli =>
 export const KK_JOKA_PAIVA_ASTI = "2027-01-06";
 export const kelikameraJokaPaiva = (iso: string) => iso >= KK_JULKAISU && iso <= KK_JOKA_PAIVA_ASTI;
 
+const viikonPeli = (iso: string): PaikanPeli => KIERTO[new Date(`${iso}T12:00:00Z`).getUTCDay()] ?? maanantainPeli(iso);
+
 export const paivanPaikka = (iso: string): PaikanPeli =>
-  iso < KK_JULKAISU ? "mika-maa" : kelikameraJokaPaiva(iso) ? "kelikamera" : KIERTO[new Date(`${iso}T12:00:00Z`).getUTCDay()] ?? maanantainPeli(iso);
+  iso < KK_JULKAISU ? "mika-maa" : kelikameraJokaPaiva(iso) ? "kelikamera" : viikonPeli(iso);
+
+/** Karttapelit-hubin päivän peli: sama kierto kuin etusivulla. saatavilla = pelit, joilla on tänään uusi tehtävä. Jos päivän peli ei ole
+ *  niiden joukossa (Kelikamera päivänä, jona kamera ei ole uusi), seuraavien päivien kierrosta ensimmäinen, joka on. */
+export function hubinPaivanPeli(iso: string, saatavilla: string[]): string | undefined {
+  for (let i = 0; i < 7; i++) {
+    const p = i ? viikonPeli(new Date(Date.parse(`${iso}T12:00:00Z`) + i * 864e5).toISOString().slice(0, 10)) : paivanPaikka(iso);
+    if (saatavilla.includes(p)) return p;
+  }
+  return saatavilla[0];
+}
 
 /** Reittipelin tai Kartanlukijan nosto: pelin nimi, päivän tai viikon reitti (Kartanlukijassa kysymys) otsikkona ja kuva (kartta, tai junalla lähtö, määränpää ja kaksi asemaa). */
 export type ReittiNosto = {

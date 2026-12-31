@@ -34,7 +34,9 @@ import { kaksiTotta } from "@/lib/luontopelit";
 import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import { jarjestaPromo } from "@/lib/promo/jarjesta";
 import { alypeliPromo, kartanlukijaPromo } from "@/lib/promo/alypelit";
-import { pelinPerhe, PELIPERHEET } from "@/lib/peliperheet";
+import { pelinPerhe, PELIPERHEET, perheenPelit } from "@/lib/peliperheet";
+import { karttahubinPromo } from "@/lib/promo/karttapelit";
+import { Karttanosto } from "@/components/tn20/karttapelit/KarttapelitHub";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
@@ -81,8 +83,9 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
-  const [saaniekka, kelikamera, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet] = await Promise.all([
-    saaniekkaNosto().catch(() => null), kelikameraNosto(iso, false, true).catch(() => null), haeMegavisa("suomen-kaupungit-mega", iso),
+  const kelikamera = await kelikameraNosto(iso, false, true).catch(() => null);
+  const [saaniekka, kartat, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet] = await Promise.all([
+    saaniekkaNosto().catch(() => null), Promise.all(perheenPelit("karttapelit").map((p) => karttahubinPromo(p, iso, kelikamera))), haeMegavisa("suomen-kaupungit-mega", iso),
     Promise.all(JARJESTA_PAKAT.map((p) => jarjestaPromo(p, iso).catch(() => null))), haeTahdet(),
     Promise.all(PULMAT.map((p) => alypeliPromo(p, iso, LAHDE))), Promise.all(HUBILISTA.map((p) => alypeliPromo(p, iso, LAHDE))),
     Promise.all([yhdistaYleinenPromo(iso), ...YHDISTA_TEEMAT.map((t) => yhdistaPromo(t, iso))]),
@@ -121,9 +124,12 @@ export default async function Kirjasto() {
       </Ryhma>
       <Ryhma koko="hubilista">
         {lista.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubilista"><PaivanPromo promo={p} koko="hubilista" entry={LAHDE} /></Kortti>, <Kortti key={`${p.avain}:tehty`} peli={`${p.nimi}, tehty`} koko="hubilista"><Pelipromo promo={p} tila="tehty" koko="hubilista" entry={LAHDE} /></Kortti>] : [])}
+        {kartat.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubilista"><Pelipromo promo={p} koko="hubilista" entry={LAHDE} /></Kortti>, <Kortti key={`${p.avain}:tehty`} peli={`${p.nimi}, tehty`} koko="hubilista"><Pelipromo promo={p} tila="tehty" koko="hubilista" entry={LAHDE} /></Kortti>] : [])}
       </Ryhma>
       <Ryhma koko="hubin-nosto">
         {lista.flatMap((p) => p ? ([["", null], [", kesken", "kesken"], [", tehty", "tehty"]] as const).filter(([, tila]) => tila !== "kesken" || !["sanasokkelo", "leffailta"].includes(p.avain)).map(([n, tila]) => <Kortti key={`${p.avain}${n}`} peli={`${p.nimi}${n}`} koko="hubin-nosto"><Nostokortti nosto={{ peli: p.avain as AlyPeli, nimi: p.nimi, kehote: p.kehote, kuva: p.kuva }} paiva={iso} tila={tila} href={p.href} /></Kortti>) : [])}
+        {kartat.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubin-nosto"><Karttanosto promo={p} tehty={false} href={p.href} /></Kortti>] : [])}
+        {kartat[0] && <Kortti peli={`${kartat[0].nimi}, tehty`} koko="hubin-nosto"><Karttanosto promo={kartat[0]} tehty href={kartat[0].href} /></Kortti>}
       </Ryhma>
       <Ryhma koko="perhekortti">
         {PELIPERHEET.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="perhekortti"><Perhekortti perhe={p} /></Kortti>)}
