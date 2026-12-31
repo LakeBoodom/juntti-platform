@@ -3,9 +3,8 @@
 // käyttävät omaa järjestystään (lib/kumpi15/muutAiheet.ts).
 import type { AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { helsinginPaiva } from "@/lib/aika";
-import { AIHEET } from "@/lib/kumpi15/aiheet";
 import { MUITA_AIHEITA } from "@/lib/kumpi15/muutAiheet";
-import { muodonAiheet } from "./aiheet";
+import { aiheenKuvio, muodonAiheet } from "./aiheet";
 import type { MuotoAvain } from "./muodot";
 
 export async function toinenAihe(muoto: MuotoAvain, avain: string): Promise<AiheLinkki[]> {
@@ -17,5 +16,5 @@ export async function toinenAihe(muoto: MuotoAvain, avain: string): Promise<Aihe
   const ryhmat = [...new Set(loput.map((a) => a.ryhma))].map((r) => loput.filter((a) => a.ryhma === r));
   const vuorotellen = Array.from({ length: MUITA_AIHEITA }, (_, i) => ryhmat.flatMap((r) => r[i] ?? [])).flat();
   return [...lahi, ...sama, ...vuorotellen].slice(0, MUITA_AIHEITA)
-    .map((a) => ({ nimi: a.nimi, href: a.href, kuvio: AIHEET.find((x) => x.slug === a.kokoelma)?.kuvio ?? "yleis" }));
+    .map((a) => ({ nimi: a.nimi, href: a.href, kuvio: aiheenKuvio(a) }));
 }

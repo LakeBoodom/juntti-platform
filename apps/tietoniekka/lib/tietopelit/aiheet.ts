@@ -5,6 +5,7 @@ import { JULKAISTUT, pakkaHref } from "@/lib/jarjesta/pakat";
 import { kaudella } from "@/lib/kausi";
 import { KT_TEEMAT } from "@/lib/kaksitotta/teemat";
 import { hubinTeemat } from "@/lib/kumpi/sivu";
+import type { AihekuvioAvain } from "@/lib/aihekuviot";
 import { AIHEET, aiheHref } from "@/lib/kumpi15/aiheet";
 import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
@@ -23,6 +24,9 @@ export type PeliAihe = {
   kokoelma: string | null;
   ryhma: RyhmaAvain;
 };
+
+/** Aiheen kuvake: kokoelman kuvake, muuten yleinen. */
+export const aiheenKuvio = (a: PeliAihe): AihekuvioAvain => AIHEET.find((x) => x.slug === a.kokoelma)?.kuvio ?? "yleis";
 
 const SUOMI = new Set(["kaupungit", "matkakohteet", "luonto", "historia", "vaalit", "tiede"]);
 const URHEILU = new Set(["jaakiekko", "jalkapallo", "urheilu"]);

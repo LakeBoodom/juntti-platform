@@ -1,20 +1,10 @@
-/* Pelaa toinen aihe: mitat Kumpi?-pelin loppunäkymästä (Claude Design, lukittu 29.12.2026). Kuvakkeen väri = pelimuodon väri
-   (hubi/Muotolaatta). KORTTISÄÄNTÖ: laatta levenee pisimmän sanan mukaan (li:n min-width auto), joten sana ei leikkaudu. */
-.ma { --ma-alue: #45C8F0; --ma-muste: #0B1F2A; --ma-reuna: 16px; align-self: stretch; min-width: 0; color: #F4EFE1; }
+/* Pelaa toinen aihe: rivin asettelu, kortti aihekortti.css:ssä. KORTTISÄÄNTÖ: kortti levenee pisimmän sanan mukaan (li:n min-width auto). */
+.ma { --ma-reuna: 16px; align-self: stretch; min-width: 0; color: #F4EFE1; }
 .ma:is([data-muoto="kumpi"], [data-muoto="yhdista"]) { --ma-reuna: 12px; }
-.ma[data-muoto="yhdista"] { --ma-alue: #B8A6FF; --ma-muste: #1D1147; }
-.ma[data-muoto="jarjesta"] { --ma-alue: #A78BFA; --ma-muste: #1B1237; }
-.ma[data-muoto="tupla"] { --ma-alue: #F2C230; --ma-muste: #131109; }
-.ma[data-muoto="kaksi-totta"] { --ma-alue: #FF7A59; --ma-muste: #2A0E06; }
 .tn20 .ma-h { margin: 18px 0 8px; font: 700 14px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .14em; text-transform: uppercase; color: #B5AD98; }
 .tn20 .ma-rivi { display: flex; gap: 8px; margin: 0 calc(-1 * var(--ma-reuna)); padding: 0 var(--ma-reuna); list-style: none; overflow-x: auto; scrollbar-width: none; }
 .ma-rivi::-webkit-scrollbar { display: none; }
 .ma-rivi li { flex: 0 0 104px; display: flex; }
-.tn20 .ma-rivi a { flex: 1; min-height: 88px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; border: 1.5px solid transparent; border-radius: 14px; background: #221D13; color: #F4EFE1; text-decoration: none; font: 600 14px/1.15 var(--tn-font-body); overflow-wrap: normal; }
-.ma-rivi a > span { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ma-alue); color: var(--ma-muste); }
-.tn20 .ma-rivi a:focus-visible { outline: 3px solid #E8A320; outline-offset: -3px; }
-.tn20 .ma-rivi a[data-kaikki] { border-color: rgba(244, 239, 225, .45); background: transparent; }
-.ma-rivi a[data-kaikki] > span { background: transparent; color: #F4EFE1; }
 @media (min-width: 900px) {
   .tn20 .ma-rivi { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
   .ma-rivi li { flex-basis: 122px; }

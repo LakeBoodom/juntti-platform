@@ -172,8 +172,11 @@ aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`). Oma luettelo vain, kun aihei
   Ajankohtaista → aiheryhmät → Muut tietopelit 2 × 2 → Pelin tausta suljettuna. Ei promoa.
 - **Näin pelaat on Pelin tausta -kohdan sisällä,** samoin pelin historia ja hakuteksti. Teksti on sivun HTML:ssä myös suljettuna.
 - **Ensimmäinen ruutu 375 × 667:** otsikko ja vähintään ensimmäiset aiheet, ei ohjelaatikoita.
-- **Aiherivi:** nimi ja nuoli. Toinen rivi vain, kun se erottaa aiheet: Järjestässä peruste ("Syntymävuosi"), Kumpi?- ja Yhdistä-peleissä
-  pelaajan oma paras mitali (`OmaTulos`, selaimen muistista). Kaikille samaa lukua ei toisteta. Rivi ≥ 44 px, ei kuvaa.
+- **Aihekortti** (`luettelo/AiheKortti.tsx`, Heikki 31.12.2026) on sama kuin tuloksen Pelaa toinen aihe -rivillä: kuvake ja nimi. Alarivi vain,
+  kun se erottaa aiheet: Järjestässä peruste ("Syntymävuosi"), muissa pelaajan paras tulos selaimen muistista (`OmaTulos`: mitali tai Tupla tai
+  kuitin suurin potti). Ajankohtaisella aiheella Nyt- tai Uusin-merkki.
+- **Asettelu:** puhelimessa kaksi korttia rinnakkain. Leveällä (≥ 768 px) pienet ryhmät ovat vierekkäin, ja sarakkeita on niin monta, että rivi
+  täyttyy oikeaan reunaan (`sarakkeet`, enintään 7). Mitattu 0 vajaata reunaa leveyksillä 1024 ja 1440.
 - **Ajankohtaista** näkyy vain, kun kalenterissa on aihe tai aihe on uusi. Aihe ei toistu omassa ryhmässään.
 
 ### Tietopelin tulos: toinen aihe ja paluu hubiin (Heikin testiraportti 31.12.2026)

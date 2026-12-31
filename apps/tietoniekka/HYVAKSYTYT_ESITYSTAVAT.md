@@ -28,7 +28,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit-hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| luettelosivu ja sen aiherivi | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
@@ -127,7 +127,7 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
-| Pelaa toinen aihe (aiheet laattoina) | `luettelo/MuutAiheet.tsx`, aiheet `lib/tietopelit/toinenAihe.ts` | Kumpi?-, Yhdistä-, Järjestä-, Tupla tai kuitti- ja Kaksi totta -pelien tulos | 29.12.2026 (Kumpi? ja Yhdistä), laajennus 31.12.2026 Heikin testiraportista |
+| aihekortti ja Pelaa toinen aihe -rivi | `luettelo/AiheKortti.tsx`, `luettelo/MuutAiheet.tsx`, aiheet `lib/tietopelit/toinenAihe.ts` | luettelosivut sekä Kumpi?-, Yhdistä-, Järjestä-, Tupla tai kuitti- ja Kaksi totta -pelien tulos | 29.12.2026 (Kumpi? ja Yhdistä), laajennus 31.12.2026 Heikin testiraportista |
 | Jaa peli | `jako/JaaPainike.tsx` (`laji="peli"`) → `jako/JakoIkkuna.tsx` | kaikkien pelien tulos | 17.12.2026, laajennettu 27.12.2026 |
 | Jaa visa | `tulos/JaaVisa.tsx` → `jako/JaaPainike.tsx` → `jako/JakoIkkuna.tsx` | visojen, megavisojen, kuvavisojen, viikkovisan ja äänivisojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |

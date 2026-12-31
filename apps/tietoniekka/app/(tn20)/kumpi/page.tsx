@@ -1,8 +1,9 @@
 // KUMPI? — luettelosivu /kumpi (pelimuotojen vaihe 4, 31.12.2026): yhteinen pohja components/tn20/luettelo/. Aiheet ovat uuden pelin 18
-// aihetta (lib/kumpi15/aiheet.ts) ja Liigan seurat avattavana rivinä. Päivän Kumpi? ja Putki ovat vielä kymmenen kysymyksen peliä.
+// aihetta (lib/kumpi15/aiheet.ts) ja Liigan seurat avattavana korttina. Päivän Kumpi? ja Putki ovat vielä kymmenen kysymyksen peliä.
 import type { Metadata } from "next";
 import { PaivanRivi } from "@/components/tn20/kumpi/Pelitavat";
-import Luettelo, { LuetteloRivi, type LuettelonLisa } from "@/components/tn20/luettelo/Luettelo";
+import AiheKortti, { AiheKortinSisalto } from "@/components/tn20/luettelo/AiheKortti";
+import Luettelo, { type LuettelonLisa } from "@/components/tn20/luettelo/Luettelo";
 import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
@@ -28,13 +29,13 @@ export const metadata: Metadata = {
 export default async function KumpiLuettelo() {
   const { iso } = helsinginPaiva();
   const [aiheet, seurat] = await Promise.all([muodonAiheet("kumpi", iso), kumpiSeurat(iso)]);
-  const lisat: LuettelonLisa[] = [{ ryhma: "kaikki", sisalto: <LuetteloRivi href="/kumpi/putki" nimi="Putki" lisa={<small>Yksi virhe päättää pelin</small>} /> }];
+  const lisat: LuettelonLisa[] = [{ ryhma: "kaikki", sisalto: <AiheKortti href="/kumpi/putki" nimi="Putki" kuva={{ viiva: "M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9v4l2.5 2.5M9 2h6" }} lisa={<small>Yksi virhe päättää pelin</small>} /> }];
   if (seurat.length) lisat.push({
     ryhma: "urheilu",
     sisalto: (
       <details className="lu-avattava">
-        <summary className="lu-rivi"><span className="lu-nimi">Liigaseurat ({seurat.length})</span><span className="lu-nuoli" aria-hidden="true">↓</span></summary>
-        <ul className="lu-rivit">{seurat.map((s) => <li key={s.slug}><LuetteloRivi href={`/kumpi/seura/${s.slug}`} nimi={s.nimi} /></li>)}</ul>
+        <summary className="ak"><AiheKortinSisalto nimi={`Liigaseurat (${seurat.length})`} kuva={{ kuvio: "kiekko" }} /><span className="lu-avaa" aria-hidden="true" /></summary>
+        <ul className="lu-kortit">{seurat.map((s) => <li key={s.slug}><AiheKortti href={`/kumpi/seura/${s.slug}`} nimi={s.nimi} kuva={{ kuvio: "kiekko" }} /></li>)}</ul>
       </details>
     ),
   });
