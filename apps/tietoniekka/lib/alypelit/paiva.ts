@@ -7,6 +7,7 @@
 import { kaudella } from "../kausi";
 import { ALYPELIT_ALKU, ALYPELIT_JULKAISTU, KERROSTALO_NOSTOPAIVAT, alypelitNyt, kerrostaloAlku, kerrostaloNakyvissa } from "./pelit";
 import { kerrostaloTehtava, lueKerrostaloTunniste, paivanSiemen, siemenAvaimesta, type KerrostaloTehtava } from "./kerrostalo/peli";
+import { sanaetsivaTehtava, type SanaetsivaTehtava } from "./sanaetsiva/tehtava";
 import { RIVI_AIHEET, riviAihe, virheAiheet, type RiviAihe } from "./aiheet";
 import { aiheenKohteet } from "./rivit";
 import { kelvollinenVirheRivi, rakennaRivi, rakennaVirheet, sekoitettu, arpoja } from "./jako";
@@ -55,6 +56,7 @@ export type Tehtava = Yhteinen &
     | { peli: "leffailta"; pulmat: LeffaPulma[] }
     | { peli: "sanasokkelo"; sokkelo: Sokkelo }
     | KerrostaloTehtava
+    | SanaetsivaTehtava
   );
 
 const aiheTiedot = (a: RiviAihe): RiviAiheTiedot => ({
@@ -117,6 +119,8 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
   switch (peli) {
     case "kerrostalokyttaaja":
       return kerrostaloTehtava(taso, paivanSiemen(iso, taso), iso);
+    case "sanaetsiva":
+      return sanaetsivaTehtava(iso);
     case "rakenna-rivi": {
       const a = paivanRiviAihe(iso);
       return riviTehtava(a, `paiva-${d}:rivi:${a.avain}`, iso);
@@ -150,6 +154,8 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
 
 /** Tehtävä jaetusta tunnisteesta (?t=). Virheellinen tai vanhentunut tunniste → null (sivu näyttää päivän tehtävän). */
 export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Tehtava | null> {
+  /* Sanaetsivässä vain päivän tehtävä, ei jaettuja eikä vapaita. */
+  if (peli === "sanaetsiva") return null;
   if (peli === "kerrostalokyttaaja") {
     const k = lueKerrostaloTunniste(t);
     return k && kerrostaloTehtava(k.taso, k.siemen, null);
@@ -197,7 +203,7 @@ export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Teh
  * (?t=) avaavat aina juuri jaetun tehtävän varauksesta riippumatta. */
 export const VARAUS_PAIVAT = 7;
 export type KiinteaPeli = "loyda-yhteys" | "joukko" | "leffailta" | "sanasokkelo";
-export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe" && p !== "kerrostalokyttaaja";
+export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe" && p !== "kerrostalokyttaaja" && p !== "sanaetsiva";
 
 /** Pelin vapaan pelin pooli tunnisteina (Leffailta: kolmen pulman setit, Sanasokkelo: valittu taso). */
 function pooli(peli: KiinteaPeli, taso: SokkeloTaso): string[] {
@@ -250,6 +256,7 @@ export function vapaatTunnisteet(peli: AlyPeli, iso: string, taso: SokkeloTaso =
 export async function vapaaTehtava(peli: AlyPeli, o: {
   aihe?: string | null; siemen: string; taso?: SokkeloTaso; ohita?: string | null; laji?: string; valinta?: string | null; iso: string;
 }): Promise<Tehtava | null> {
+  if (peli === "sanaetsiva") return sanaetsivaTehtava(o.iso);
   if (peli === "kerrostalokyttaaja") return kerrostaloTehtava(o.taso ?? "helppo", siemenAvaimesta(`vapaa:${o.siemen}`), null);
   const r = arpoja(o.siemen);
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false };
@@ -271,7 +278,7 @@ export async function vapaaTehtava(peli: AlyPeli, o: {
     id = sekoitettu(muut.length ? muut : vapaat, r)[0];
   }
   const t = await tehtavaTunnisteesta(peli, id);
-  return t ? { ...t, ...yhteinen } : null;
+  return t && t.peli !== "sanaetsiva" ? { ...t, ...yhteinen } : null;
 }
 
 /** Aiheet, jotka pelaaja voi valita (Vaihda aihetta). Kausiaiheet vain kaudella. */

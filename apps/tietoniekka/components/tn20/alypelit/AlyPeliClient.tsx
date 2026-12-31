@@ -26,7 +26,10 @@ import Sanasokkelo from "./pelit/Sanasokkelo";
 import Kerrostalo from "./pelit/Kerrostalo";
 import AlyDialogi from "./AlyDialogi";
 
-function aiheNimi(t: Tehtava): string {
+/** Sanaetsivällä on oma pelisivunsa (sanaetsiva/SanaetsivaClient). */
+type LautaTehtava = Exclude<Tehtava, { peli: "sanaetsiva" }>;
+
+function aiheNimi(t: LautaTehtava): string {
   switch (t.peli) {
     case "rakenna-rivi": case "etsi-virhe": return t.aihe.nimi;
     case "loyda-yhteys": return t.ruudukko.aihe;
@@ -36,10 +39,10 @@ function aiheNimi(t: Tehtava): string {
     case "kerrostalokyttaaja": return kerrostaloTasonNimi(t.taso);
   }
 }
-const taso = (t: Tehtava): SokkeloTaso | null => (t.peli === "sanasokkelo" ? t.sokkelo.taso : t.peli === "kerrostalokyttaaja" ? t.taso : null);
+const taso = (t: LautaTehtava): SokkeloTaso | null => (t.peli === "sanasokkelo" ? t.sokkelo.taso : t.peli === "kerrostalokyttaaja" ? t.taso : null);
 
 export type AlyPeliProps = {
-  t: Tehtava;
+  t: LautaTehtava;
   /** Vaihda aihetta -valinnat (järjestyspelit). */
   aiheet: { avain: string; nimi: string }[];
   /** Lähtökokoelma (kokoelman nosto): paluu ja linkki. */

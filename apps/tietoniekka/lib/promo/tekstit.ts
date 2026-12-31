@@ -2,6 +2,7 @@
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
 import { ELAMIA } from "@/lib/kumpi15/mitalit";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import type { PromoKuva } from "./tyypit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
@@ -55,6 +56,7 @@ export const PROMOTEKSTIT = {
   aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", tieto: () => "Valitse oma vuotesi", kehote: "Valitse vuosi" },
   saaniekka: { nimi: SN_NIMI, lause: "Aito säädata Ilmatieteen laitokselta. Päättele, missä päin Suomea mitattiin.", tieto: () => "Uusi kierros aamuin illoin", kehote: "Arvaa paikka" },
   kelikamera: { nimi: "Kelikamera", lause: `Yksi Suomen yli ${KK_KAMEROITA} kelikamerasta. Tunnistatko, missä ollaan?`, kehote: "Tunnista paikka" },
+  sanaetsiva: { nimi: SANAETSIVA.nimi, lause: SANAETSIVA.lause, kehote: SANAETSIVA.kehote.uusi },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna talo jokaisen pihan viereen niin, etteivät naapurit näe toisiaan.", tieto: () => "Älypeli · uusi pulma joka päivä", kehote: "Ala rakentaa" },
 } satisfies Record<string, PromoTeksti>;
 

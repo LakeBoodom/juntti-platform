@@ -4,6 +4,7 @@
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { alyHref } from "@/lib/alypelit/pelit";
 import type { Tehtava } from "@/lib/alypelit/paiva";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { nostoTeksti } from "@/lib/alypelit/nosto";
 import { JK_TEAMS } from "@/lib/jaakiekko";
 import { haePakka } from "@/lib/jarjesta/pakat";
@@ -175,6 +176,11 @@ export function riviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
     kuva: { laji: "rivi", kohde: t.kohteet[2].nimi, vuodet: [a.teksti, b.teksti] },
   };
 }
+
+/** Sanaetsivä: tila (kesken, tehty) tulee selaimesta kortin propsina. */
+export const sanaetsivaPromo = (lahde?: string): Pelipromo => ({
+  avain: "sanaetsiva", ...promoTeksti("sanaetsiva"), tilaKehote: { kesken: SANAETSIVA.kehote.kesken, tehty: SANAETSIVA.kehote.tehty }, href: alyHref("sanaetsiva", { l: lahde }), kuva: { laji: "sana" },
+});
 
 type Elavat = { saaniekka: SaaKorttiData | null; kelikamera: KkNosto | null };
 /** Sivuston omat promot (mainospaikat, kaista, Tänään kartalla) uudella pohjalla. */

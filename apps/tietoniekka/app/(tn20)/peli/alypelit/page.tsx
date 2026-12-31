@@ -11,12 +11,15 @@ import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import AlypelitHub, { type HubKortti } from "@/components/tn20/alypelit/AlypelitHub";
+import Pelipromo from "@/components/tn20/promo/Pelipromo";
 import AlyTeaser from "@/components/tn20/alypelit/AlyTeaser";
 import { helsinginPaiva } from "@/lib/aika";
-import { alypelitNyt, alyPeli, ALYPELIT_SIVU, alyHref, alypelitNakyvissa, kerrostaloNakyvissa, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
+import { alypelitNyt, alyPeli, ALYPELIT_SIVU, alyHref, alypelitNakyvissa, kerrostaloNakyvissa, sanaetsivaNakyvissa, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
 import { paivanNosto, paivanTehtava, vapaatTunnisteet, type Tehtava } from "@/lib/alypelit/paiva";
 import { KERROSTALO_TASOT } from "@/lib/alypelit/kerrostalo/peli";
 import { nostoTeksti } from "@/lib/alypelit/nosto";
+import { sanaetsivaPromo } from "@/lib/promo/data";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { jakoMeta } from "@/lib/jakoMeta";
 import "./alypelit.css";
 
@@ -53,9 +56,12 @@ export default async function AlypelitSivu() {
       teaser: <AlyTeaser t={t} sizes={paa ? "(min-width: 820px) 520px, 100vw" : "(min-width: 1000px) 340px, (min-width: 700px) 50vw, 100vw"} />,
       vaihda: t.peli === "rakenna-rivi" || t.peli === "etsi-virhe"
         ? { href: `${alyHref(t.peli, { l })}#aihe`, teksti: "Vaihda aihetta" }
-        : t.peli === "sanasokkelo" || t.peli === "kerrostalokyttaaja" ? null : { href: alyHref(t.peli, { k: `${iso}-${t.peli}`, ohita: t.tunniste, l }), teksti: "Toinen tehtävä", vapaat: vapaatTunnisteet(t.peli, iso), nykyinen: t.tunniste },
+        : t.peli === "sanasokkelo" || t.peli === "kerrostalokyttaaja" || t.peli === "sanaetsiva" ? null : { href: alyHref(t.peli, { k: `${iso}-${t.peli}`, ohita: t.tunniste, l }), teksti: "Toinen tehtävä", vapaat: vapaatTunnisteet(t.peli, iso), nykyinen: t.tunniste },
       tasot: t.peli === "sanasokkelo" ? SOKKELO_TASOT.map((x) => ({ ...x, href: alyHref("sanasokkelo", { taso: x.id, pv: iso, l }) }))
         : t.peli === "kerrostalokyttaaja" ? KERROSTALO_TASOT.map((x) => ({ ...x, href: alyHref(t.peli, { taso: x.id, pv: iso, l }) })) : undefined,
+      promo: t.peli === "sanaetsiva" && !paa ? {
+        uusi: <Pelipromo promo={sanaetsivaPromo(l)} />, kesken: <Pelipromo promo={sanaetsivaPromo(l)} tila="kesken" />, tehty: <Pelipromo promo={sanaetsivaPromo(l)} tila="tehty" />,
+      } : undefined,
     };
   };
   const nosto = tehtavat.find((t) => t.peli === nostoPeli) ?? tehtavat[0];
@@ -82,6 +88,7 @@ export default async function AlypelitSivu() {
                   <li><b>Löydä yhteys ja Kuka kuuluu joukkoon?</b> Toimitetut tehtävät, joissa jokaisella kohteella on yksi oikea ryhmä.</li>
                   <li><b>Kuka istuu missä?</b> Jokaisella pulmalla on täsmälleen yksi ratkaisu. Kaikki tieto on vihjeissä.</li>
                   {kerrostaloNakyvissa(iso) && <li><b>Kerrostalokyttääjä.</b> Jokaisella korttelilla on täsmälleen yksi ratkaisu. Näkyvyys kulkee vain suoraan riviä ja saraketta pitkin.</li>}
+                  {sanaetsivaNakyvissa(iso) && <li><b>{SANAETSIVA.nimi}.</b> Sanat: Kotimaisten kielten keskus, Nykysuomen sanalista.</li>}
                   <li><b>Sanasokkelo.</b> Pelin sanasto tunnistaa vakiintuneet yhdyssanat. Kaikki sanaston mukaiset reitit hyväksytään.</li>
                 </ul>
               ),

@@ -2,6 +2,7 @@
 // yöllä, mikä peli sopii visaan; tämä kertoo, miten peli näytetään ja onko se nyt pelattavissa (kausi, julkaisu).
 // null = ei näytetä, jolloin listan seuraava peli tulee tilalle.
 import { helsinginPaiva } from "@/lib/aika";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
@@ -34,7 +35,7 @@ export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(
 
 const MUUT_NIMET: Record<string, string> = {
   "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", alypelit: "Älypelit", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
-  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", "rakenna-rivi": "Rakenna rivi", junankuljettaja: "Junankuljettaja",
+  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", sanaetsiva: SANAETSIVA.nimi, "rakenna-rivi": "Rakenna rivi", junankuljettaja: "Junankuljettaja",
 };
 const MUUT_KUVAVISAT: Record<string, string> = { viikko: "Viikon kuvavisa", kaupungit: "Kaupungit", vaakuna: "Vaakunat" };
 

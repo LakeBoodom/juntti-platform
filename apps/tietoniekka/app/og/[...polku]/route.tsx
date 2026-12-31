@@ -53,6 +53,7 @@ import { yhdistaNosto } from "@/lib/yhdista/sivu";
 import { haeSivu, kierrosmaarat, kysymysmaarat, metarivi, sarjaNimi } from "@/lib/visapaketit";
 import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { helsinginPaiva } from "@/lib/aika";
+import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 
 export const runtime = "nodejs";
 
@@ -703,6 +704,37 @@ async function kerrostaloKortti() {
   ));
 }
 
+/* Sanaetsivän jakokuva (Claude Design 30.12.2026, Jakokuva): arvausruudut ilman kirjaimia, joten kuva ei vihjaa sanaan. */
+const SANARUUDUT = ["cpcaa", "cacap", "e----"];
+async function sanaetsivaKortti() {
+  const ruutu = (m: string, i: number) => (
+    <div key={i} style={{
+      width: 89, height: 89, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 20, boxSizing: "border-box",
+      ...(m === "c" ? { background: "#6fdc9f" } : m === "p" ? { background: "#4b1e48", border: "7px solid #ffcf5c" } : m === "a" ? { background: "#6a2570" } : { border: "3px solid #c698ca" }),
+    }}>
+      {m === "e" && <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#f4efe1" strokeWidth="2.6" strokeLinecap="round"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>}
+    </div>
+  );
+  return jpeg(new ImageResponse(
+    (
+      <div style={{ width: W, height: H, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "60px 64px", background: SANAETSIVA.vari, color: "#f4efe1", fontFamily: "Barlow" }}>
+        <div style={{ height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", fontFamily: "Barlow Condensed", fontWeight: 800, fontSize: 28, letterSpacing: 4 }}>TIETONIEKKA · ÄLYPELIT</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontFamily: "Archivo Condensed", fontWeight: 900, fontSize: 104, lineHeight: 1.05 }}>{SANAETSIVA.nimi}</div>
+            <div style={{ display: "flex", marginTop: 12, fontWeight: 700, fontSize: 38 }}>{SANAETSIVA.tagi} · uusi joka päivä</div>
+          </div>
+          <div style={{ display: "flex", fontWeight: 700, fontSize: 30 }}>Sama sana kaikille.</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {SANARUUDUT.map((r) => <div key={r} style={{ display: "flex", gap: 14 }}>{[...r].map(ruutu)}</div>)}
+        </div>
+      </div>
+    ),
+    { width: W, height: H, fonts: await haePostiFontit() },
+  ));
+}
+
 async function kokoelmaKortti(avain: string): Promise<Kortti | null> {
   const nav = NAV_COLLECTIONS.find((c) => c.slug === avain);
   const r = resolveCollection({ collection: avain, category: avain === "tiede" ? "tiede-teknologia" : avain === "kaupungit" ? "kaupungit" : null, genre: avain === "jaakiekko" || avain === "jalkapallo" ? avain : null });
@@ -799,6 +831,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ polku: string[]
     vastaus = await pelisivunEsikatselu({ nimi: "Mikä maa? Euroviisut", muoto: "vihjepeli", kuva: "/20/mika-maa/tunnus.webp", accent: "#B4532A", lause: k?.vihjeet[0] });
   } else if (tyyppi === "sivu" && avain === "alypelit-kerrostalokyttaaja") {
     vastaus = await kerrostaloKortti();
+  } else if (tyyppi === "sivu" && avain === "alypelit-sanaetsiva") {
+    vastaus = await sanaetsivaKortti();
   } else if (tyyppi === "sivu" && PELISIVUT[avain]) {
     vastaus = await pelisivunEsikatselu(PELISIVUT[avain]);
   } else if (tyyppi === "sivu" && SIVUT[avain]) {
