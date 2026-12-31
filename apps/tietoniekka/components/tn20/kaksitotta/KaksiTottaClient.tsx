@@ -3,6 +3,8 @@
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
+import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
@@ -35,6 +37,7 @@ export default function KaksiTottaClient({
   teema,
   siemen,
   polku,
+  aiheet,
   jatko,
   kaverinOikein,
   alkuKortti = null,
@@ -45,6 +48,7 @@ export default function KaksiTottaClient({
   siemen: string;
   polku: string;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
+  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). */ aiheet: AiheLinkki[];
   /** Haastelinkki (?sarja=…&oikein=n): kaverin tulos samasta kierroksesta. */
   kaverinOikein: number | null;
   /** Kokoelman bannerin kortti (tarun fakta-id): pysyy jaetussa linkissä, jotta kaveri saa saman kierroksen. */
@@ -173,8 +177,10 @@ export default function KaksiTottaClient({
               onJaettu: (kanava) => plausible("kt_share", { kanava, teema: teema.slug }),
             }}
             jatka={{ teksti: "Uusi kierros", href: polku }}
+            aiheet={aiheet.length > 0 && <MuutAiheet muoto="kaksi-totta" aiheet={aiheet} />}
             toiminnot={[
               { teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href },
+              { teksti: TIETOPELIT_LINKKI, href: TIETOPELIT_SIVU },
             ]}
           />
         </main>
@@ -231,7 +237,7 @@ export default function KaksiTottaClient({
                 <PeliPalaute
                   ref={seuraavaRef}
                   tulos={osui ? "ok" : "bad"}
-                  otsikko={osui ? "Löysit tarun!" : "Väärin!"}
+                  otsikko={osui ? "Löysit tarun" : "Väärin"}
                   jatkoTeksti={i + 1 < n ? "Seuraava" : "Katso tulos"}
                   onJatko={seuraava}
                 >

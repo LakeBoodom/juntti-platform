@@ -192,7 +192,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
 
   const koti = p.kokoelma ?? { href: perhe.href, nimi: perhe.nimi };
   const j = jatko();
-  const otsikko = valmis ? (valmis.luovutus ? "Ratkaisu" : valmis.pisteet === valmis.max ? "Täydet pisteet!" : valmis.pisteet ? "Hyvin pelattu!" : "Kierros päättyi") : "";
+  const otsikko = valmis ? (valmis.luovutus ? "Ratkaisu" : valmis.pisteet === valmis.max ? "Täydet pisteet" : valmis.pisteet ? "Hyvin pelattu" : "Kierros päättyi") : "";
 
   return (
     <>

@@ -79,7 +79,7 @@ export default function Joukko({ t, onAloitus, onValmis }: LautaProps<T>) {
         </>
       ) : (
         <>
-          <Palaute ok={tulos} otsikko={tulos ? "✓ Oikein!" : "Ratkaisu"}>{e.perustelu} {[...e.lahto, ...e.oikeat].join(", ")}.</Palaute>
+          <Palaute ok={tulos} otsikko={tulos ? "✓ Oikein" : "Ratkaisu"}>{e.perustelu} {[...e.lahto, ...e.oikeat].join(", ")}.</Palaute>
           <button type="button" className="aly-cta ei-nuolta" onClick={jatka} autoFocus>{askel + 1 === s.tehtavat.length ? "Katso tulos" : "Jatka"}</button>
         </>
       )}

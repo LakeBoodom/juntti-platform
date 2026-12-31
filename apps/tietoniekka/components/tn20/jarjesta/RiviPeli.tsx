@@ -10,6 +10,7 @@ import Pelipalkki, { type PeliKoti } from "@/components/tn20/pelikehys/Pelipalkk
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
+import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { KohdeNimi, Muotokuva, Palaute, RatkaisuRivi, Tila } from "@/components/tn20/alypelit/pelit/yhteiset";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 import { jarjestaKaveri } from "@/lib/kaveri";
@@ -20,6 +21,7 @@ import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
 
 type Props = {
@@ -34,13 +36,15 @@ type Props = {
   haaste?: HaasteJatkoTiedot | null;
   /** Tilastopäivä ratkaisujen alle. */
   alaviite?: string | null;
+  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). Tyhjä = henkilösivun oma rivi, jolla ei ole aihetta. */
+  aiheet?: AiheLinkki[];
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko: ReactNode;
 };
 
 const aloitusrivi = (k: RiviKohde[]) => k.slice(0, ALOITUS).sort((a, b) => a.arvo - b.arvo);
 
-export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null, haaste = null, alaviite, jatko }: Props) {
+export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null, haaste = null, alaviite, aiheet = [], jatko }: Props) {
   const [kortit, setKortit] = useState(alku);
   const [rivi, setRivi] = useState(() => aloitusrivi(alku));
   const [askel, setAskel] = useState(0);
@@ -132,7 +136,7 @@ export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null
         {valmis ? (
           <section className="aly-tulos" aria-labelledby="jr-tulos-h">
             <p className="aly-merkki">Järjestä · {tiedot.nimi}</p>
-            <h1 id="jr-tulos-h">{oikein === lisayksia ? "Täydet pisteet!" : oikein ? "Hyvin pelattu!" : "Kierros päättyi"}</h1>
+            <h1 id="jr-tulos-h">{oikein === lisayksia ? "Täydet pisteet" : oikein ? "Hyvin pelattu" : "Kierros päättyi"}</h1>
             <p className="aly-pisteet">{oikein} / {lisayksia}</p>
             <p className="aly-selite">oikeaa paikkaa</p>
             {haaste && <HaasteJatko {...haaste} pelattu="jarjesta" />}
@@ -144,8 +148,10 @@ export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null
             </details>
             <button type="button" className="aly-cta" onClick={uusiRivi} disabled={haku === "kesken"}>{haku === "kesken" ? "Arvotaan…" : slug ? "Uusi rivi" : "Yritä uudelleen"}</button>
             {haku === "virhe" && <p className="aly-status" role="alert">Uuden rivin arvonta ei onnistunut. Yritä hetken päästä uudelleen.</p>}
+            {aiheet.length > 0 && <MuutAiheet muoto="jarjesta" aiheet={aiheet} kaikki={JARJESTA_HREF} />}
             <div className="aly-linkit">
-              <a className="aly-linkki" href={JARJESTA_HREF}>Vaihda aihetta</a>
+              {aiheet.length === 0 && <a className="aly-linkki" href={JARJESTA_HREF}>Vaihda aihetta</a>}
+              <a className="aly-linkki" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
               <JaaPainike laji="peli" jako={jako()} />
             </div>
           </section>

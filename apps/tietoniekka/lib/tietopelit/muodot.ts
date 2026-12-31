@@ -12,7 +12,7 @@ export type Tietopelimuoto = {
   luettelo?: { href: string; linkki: (n: number) => string };
 };
 
-export const TIETOPELIT_SIVU = "/peli/tietopelit";
+export { TIETOPELIT_SIVU } from "./osoite";
 
 export const TIETOPELIT: Tietopelimuoto[] = [
   { avain: "kumpi", nimi: "Kumpi?", aiheet: ["jaakiekko", "luonto", "elokuvat", "historia", "musiikki"], luettelo: { href: "/kumpi", linkki: (n) => `Kaikki Kumpi?-pelit (${n})` } },

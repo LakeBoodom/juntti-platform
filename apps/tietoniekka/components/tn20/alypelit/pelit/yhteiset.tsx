@@ -19,7 +19,7 @@ export function Tila({ vasen, oikea }: { vasen: ReactNode; oikea?: ReactNode }) 
 export function Palaute({ ok, otsikko, children }: { ok: boolean; otsikko?: string; children?: ReactNode }) {
   return (
     <div role="status" className={`aly-palaute ${ok ? "ok" : "ei"}`}>
-      <b>{otsikko ?? (ok ? "✓ Oikein!" : "× Ei aivan")}</b>
+      <b>{otsikko ?? (ok ? "✓ Oikein" : "× Ei aivan")}</b>
       {children && <span>{children}</span>}
     </div>
   );

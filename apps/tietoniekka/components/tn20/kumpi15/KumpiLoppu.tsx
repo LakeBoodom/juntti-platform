@@ -4,14 +4,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import type { AihekuvioAvain } from "@/lib/aihekuviot";
+import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { tulosjakoteksti } from "@/lib/korttinimi";
 import { plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
 import { ERASSA, ERAT, MITALIT, PAREJA, mitaliTaso } from "@/lib/kumpi15/mitalit";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import PeliPalkki, { type KolmenElamanPeli, type PelinAihe } from "./PeliPalkki";
-import { Aihekuvake, Aihekuviokaista, Mitali, Viivakuva } from "./Kuviot";
+import { Aihekuviokaista, Mitali } from "./Kuviot";
 
-export type AiheLinkki = { nimi: string; href: string; kuvio: AihekuvioAvain };
+export type { AiheLinkki };
 
 const SANAT = {
   kumpi: { nimi: "Kumpi?", erotin: " ", verbi: "selvitetty", mina: "selvitin" },
@@ -67,14 +68,9 @@ export default function KumpiLoppu({ peli = "kumpi", n, edellinen, aihe, siemen,
             </section>
             <div className="k3-jatko">
               {paivan ? <a className="tn-cta-lime k3-cta" href="/kumpi/yleisvisa">Pelaa Yleisvisa</a> : <a className="tn-cta-lime k3-cta" href={polku}>Pelaa uudelleen</a>}
-              <h2 className="k3-h2">{paivan ? "Pelaa aihe" : "Pelaa toinen aihe"}</h2>
-              <ul className="k3-aiheet">
-                {aiheet.map((a) => (
-                  <li key={a.href}><a href={a.href}><span aria-hidden="true"><Aihekuvake kuvio={a.kuvio} koko={22} paksuus={1.9} /></span>{a.nimi}</a></li>
-                ))}
-                <li><a href={`/${peli}`} data-kaikki><span aria-hidden="true"><Viivakuva d="M5 6h14M5 12h14M5 18h14" koko={22} paksuus={1.9} /></span>Kaikki aiheet</a></li>
-              </ul>
+              <MuutAiheet muoto={peli} aiheet={aiheet} kaikki={`/${peli}`} otsikko={paivan ? "Pelaa aihe" : undefined} />
               <div className="k3-jako">
+                <a href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
                 <JaaPainike
                   laji="peli"
                   jako={{

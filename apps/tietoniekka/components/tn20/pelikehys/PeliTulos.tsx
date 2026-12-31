@@ -24,6 +24,7 @@ export default function PeliTulos({
   vertailu,
   jalki,
   jakoNappi,
+  aiheet,
 }: {
   /** Iso luku: "32", "6/7", "41/50". */
   luku: ReactNode;
@@ -49,6 +50,8 @@ export default function PeliTulos({
   jalki?: ReactNode;
   /** Karttapelien jako omilla teksteillään: painike omien linkkien alussa, peli renderöi JakoIkkunan itse (Sääniekka 22.12.2026). */
   jakoNappi?: ReactNode;
+  /** Pelaa toinen aihe -rivi (luettelo/MuutAiheet) jatkonapin ja jaon välissä. */
+  aiheet?: ReactNode;
 }) {
   const linkit = toiminnot.length > 0 || jakoNappi ? (
     <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
@@ -95,6 +98,7 @@ export default function PeliTulos({
       {jako ? (
         <div className="pk-tulos-jatko">
           {jatka && <PeliJatka {...jatka} />}
+          {aiheet}
           <JaaPainike laji={jakolaji} jako={jako} />
           {linkit}
         </div>

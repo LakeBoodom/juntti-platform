@@ -9,6 +9,7 @@
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { tulosjakoteksti } from "@/lib/korttinimi";
@@ -334,7 +335,7 @@ export default function KumpiKierros({
                 <PeliPalaute
                   ref={jatkoRef}
                   tulos={osui ? "ok" : "bad"}
-                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein!" : "Väärin!"}
+                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein" : "Väärin"}
                   lisa={onPutki && osui ? `Putki ${putkessa}` : undefined}
                   jatkoTeksti={viimeinen ? "Katso tulos" : "Seuraava"}
                   onJatko={seuraava}
@@ -425,6 +426,7 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, jatko, versio }: {
               <a className="kp-nappi" href={polku}>Uusi kierros: {teema.nimi}</a>
             </>
           )}
+          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
           <JaaPainike
             laji="peli"
             jako={{
@@ -479,6 +481,7 @@ function PutkiTulos({ tulos, jatko }: { tulos: { n: number; edellinen: number };
           <a className="tn-cta-lime kp-cta" href="/kumpi/putki">Yritä uudelleen</a>
           <a className="kp-nappi" href="/kumpi/paivan">Päivän Kumpi?</a>
           <a className="kp-nappi" href="/kumpi">Valitse aihe</a>
+          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
           <JaaPainike
             laji="peli"
             jako={{

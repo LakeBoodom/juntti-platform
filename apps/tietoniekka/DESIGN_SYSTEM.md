@@ -172,6 +172,15 @@ aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`). Oma luettelo vain, kun aihei
   pelaajan oma paras mitali (`OmaTulos`, selaimen muistista). Kaikille samaa lukua ei toisteta. Rivi ≥ 44 px, ei kuvaa.
 - **Ajankohtaista** näkyy vain, kun kalenterissa on aihe tai aihe on uusi. Aihe ei toistu omassa ryhmässään.
 
+### Tietopelin tulos: toinen aihe ja paluu hubiin (Heikin testiraportti 31.12.2026)
+
+Tulos → saman pelin uusi kierros (lime) → **Pelaa toinen aihe** → jako ja omat linkit, joista yksi on **Kaikki tietopelit** → ehdotukset.
+
+- **Pelaa toinen aihe** on aina `luettelo/MuutAiheet.tsx`: enintään kuusi aihetta ja Kaikki aiheet -laatta, joka vie luettelosivulle. Aiheet
+  `lib/tietopelit/toinenAihe.ts`: saman kokoelman aiheet, saman ryhmän aiheet, muut vuorotellen. Kumpi? ja Yhdistä: `lib/kumpi15/muutAiheet.ts`.
+- **Kaikki tietopelit** (`lib/tietopelit/osoite.ts`) on viidessä pelimuodossa ja päivän tietopulmissa, myös Päivän Kumpi? -pelissä ja Putkessa.
+- Palautteessa ja tulosotsikossa ei ole huutomerkkiä: Oikein, Täydet pisteet, Hyvin pelattu.
+
 ### Ajankohtaisen aiheen sääntö (31.12.2026)
 
 `lib/ajankohtaista.ts`. Sama lista ohjaa Tietopelit-hubin kärkeä ja luettelosivujen Ajankohtaista-osiota.
@@ -191,8 +200,8 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
   kysymyksen peliä (`lib/kumpi/`, `components/tn20/kumpi/`). Juhlat (joulu) näkyy vain joulukaudella. Yli 18 merkin sana ei pääse pariin.
 - **Sääntö** (`lib/kumpi15/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
   Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
-- **Näkymät** `components/tn20/kumpi15/`: `PeliPalkki`, `KumpiPeli`, `KumpiLoppu` (tulos → Pelaa uudelleen → toinen aihe → Jaa peli →
-  suosittelumallin ehdotukset), `Kuviot`. Palvelinosa `PelinSivu.tsx`, tyylit `kumpi3.css`. Ei Näin pelaat -osiota eikä ohjetekstejä.
+- **Näkymät** `components/tn20/kumpi15/`: `PeliPalkki`, `KumpiPeli`, `KumpiLoppu` (tulos → Pelaa uudelleen → Pelaa toinen aihe → Kaikki tietopelit ja
+  Jaa peli → suosittelumallin ehdotukset), `Kuviot`. Palvelinosa `PelinSivu.tsx`, tyylit `kumpi3.css`. Ei Näin pelaat -osiota eikä ohjetekstejä.
 - **Kortin korkeus** seuraa ikkunan korkeutta (`--k3-muu`): pari ja kysymys mahtuvat ruudulle 320 × 568 -koosta alkaen ilman vieritystä.
 - **Kuva** (`lib/kumpi15/laatat.ts`): henkilö, lippu, pelipaita, levy tai aiheen kuvake. Ei julisteita, ei seuralogoja.
 - **Promo** (`promo/KuvaAlue.tsx`, laji `kumpi15`): pelin ensimmäinen pari, vaihtoehdon napautus aloittaa pelin vastaus annettuna.

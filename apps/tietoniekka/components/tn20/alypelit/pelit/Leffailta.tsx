@@ -104,7 +104,7 @@ export default function Leffailta({ t, onAloitus, onValmis }: LautaProps<T>) {
           <div className="aly-status" role="status">{viesti}</div>
         </>
       ) : (
-        <Palaute ok={tulos} otsikko={tulos ? "✓ Oikein!" : "Ratkaisu"}>{tulos ? "Kaikki vihjeet täsmäävät." : "Näet oikean järjestyksen yllä."}</Palaute>
+        <Palaute ok={tulos} otsikko={tulos ? "✓ Oikein" : "Ratkaisu"}>{tulos ? "Kaikki vihjeet täsmäävät." : "Näet oikean järjestyksen yllä."}</Palaute>
       )}
       <ol className="aly-vihjeet">
         {p.vihjeet.map((v, i) => <li key={i}>{vihjeTeksti(v, p.nimet)}</li>)}
