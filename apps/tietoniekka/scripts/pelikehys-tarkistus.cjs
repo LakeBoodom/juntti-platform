@@ -17,16 +17,16 @@ const MOOTTORI = process.argv[3] || "webkit";
 //   k2    = K2-aloitus (.pk-aloitus .pk-nappi): Tupla tai kuitti -aihe, Järjestä-pakat, Megavisat.
 //   intro = reittipelien valintanäkymä (.kv-cta, Karttapelit 2.4, 17.12.2026; ent. .rh-cta): Kuntaliitos, Rajanaapurit; ei K2-aloitusta.
 //   lauta = alkaa suoraan laudalta (Heikki 21.10.2026): Vaalipiiriketju, Kelikamera 1.5 (16.12.2026); ei K2-aloitusta.
-// Paluu (K1) on pelimuodon hubiin, kun sellainen on (Heikki 16.12.2026): Järjestä, Karttapelit, Tupla tai kuitti, Megavisat.
+// Paluu (K1) on pelin oman perheen hubiin (nuolisääntö, Heikki 31.12.2026): tietopelit → /peli/tietopelit.
 // /peli/tupla-tai-kuitti on hub-sivu (HUB-RUNKO 12.11.2026) eikä pelin aloitus → aiheen aloitus tarkistetaan SM-liigasta.
 // /peli/ikajarjestys ohjaa Järjestä-hubiin (31.10.2026) → henkilöpakka tarkistetaan suoraan.
 const PELIT = [
-  ["/peli/tupla-tai-kuitti/sm-liiga", "/peli/tupla-tai-kuitti", "k2"],
+  ["/peli/tupla-tai-kuitti/sm-liiga", "/peli/tietopelit", "k2"],
   ["/peli/kuntaliitos", "/peli/karttapelit", "intro"],
   ["/peli/rajanaapurit", "/peli/karttapelit", "intro"],
   ["/peli/vaalipiiriketju", "/kokoelma/vaalit", "lauta"],
-  ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "lauta"],
-  ["/peli/jarjesta/paaministerit", "/peli/jarjesta", "lauta"],
+  ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/tietopelit", "lauta"],
+  ["/peli/jarjesta/paaministerit", "/peli/tietopelit", "lauta"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
   // Älypelit 1.0 (18.12.2026): kaikki alkavat suoraan laudalta.
