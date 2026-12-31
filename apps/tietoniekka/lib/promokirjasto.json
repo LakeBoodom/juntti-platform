@@ -6,7 +6,10 @@
     "kapea": { "nimi": "kapea", "min": 280, "max": 740, "paikat": "Tupla tai kuitti kokoelmasivun promokaistassa 768–1023 px" },
     "mainos": { "nimi": "mainos 300 × 250", "min": 300, "max": 300, "paikat": "Kokoelmasivun mainospaikka puhelimessa" },
     "tiivis": { "nimi": "etusivun Päivän pelit", "min": 335, "max": 704, "paikat": "Etusivun Päivän pelit, sivupalsta, ja visasivun Ajankohtaista nyt tietokoneella" },
-    "etusivu-alypeli": { "nimi": "etusivun päivän älypeli", "min": 280, "max": 760, "paikat": "Etusivun Päivän pelit, alarivi" }
+    "etusivu-alypeli": { "nimi": "etusivun päivän älypeli", "min": 280, "max": 760, "paikat": "Etusivun Päivän pelit, alarivi" },
+    "hubilista": { "nimi": "hubin puhelinlista", "min": 134, "max": 219, "paikat": "Peliperheen hubin lista puhelimessa, kaksi saraketta" },
+    "perhekortti": { "nimi": "perhekortti", "min": 134, "max": 284, "paikat": "Hubin Muut pelit: tietokoneella neljä rinnakkain, puhelimessa kaksi" },
+    "paluurivi": { "nimi": "paluurivi", "min": 280, "max": 1184, "paikat": "Hubin heron alla" }
   },
   "pelit": {
     "levea": ["saaniekka", "kerrostalokyttaaja", "tupla"]

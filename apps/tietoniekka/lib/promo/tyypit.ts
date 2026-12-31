@@ -1,6 +1,7 @@
 // PELIPROMOT (brief 27.12.2026) — yhden promon data. Palvelin täyttää tekstit ja kuva-alueen (lib/promo/data.ts), komponentti
 // (components/tn20/promo/Pelipromo.tsx) vain näyttää ne. Data on pelkkää JSONia: sama promo kulkee myös selaimeen (visasivu).
 import type { AihekuvioAvain } from "@/lib/aihekuviot";
+import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { Laatta } from "@/lib/kumpi15/tyypit";
 import type { BanneriPaikka } from "@/lib/saaniekka/saa";
 
@@ -42,7 +43,14 @@ export type PromoKuva =
   | { laji: "kuvavisa"; kuvat: string[] }
   | { laji: "kasvot"; kuvat: KuvaTiedot[] }
   | { laji: "sprintti"; kuva: KuvaTiedot }
-  | { laji: "rivi"; kohde: string; vuodet: [string, string] }
+  | { laji: "rivi"; kohde: string; vuodet: [string, string]; /** Järjestä: sama kuva-alue pelin violetilla. */ vari?: "jarjesta" }
+  /* Hubien uudet kortit (Claude Design 30.12.2026, lib/promo/alypelit.ts). Kuva ei paljasta päivän tehtävän ratkaisua. */
+  | { laji: "yhteys"; ryhma: string; laatat: string[]; virheita: number }
+  | { laji: "virhe"; peruste: string; /** Rivissä on ihmisiä; muuten tyhjät kortit ilman hahmoa. */ henkiloita: boolean }
+  | { laji: "joukko"; kysymys: string; kortit: string[] }
+  | { laji: "sokkelo"; lahto: string; askel: string; muut: string[]; maali: string }
+  | { laji: "paikat"; vihje: string }
+  | { laji: "viitta"; matkat: [paikka: string, km: number][] }
   | { laji: "ketju"; ketju: [string, string, string]; irto: string[] }
   | { laji: "kuva"; kuva: KuvaTiedot }
   | { laji: "saa"; paikat: BanneriPaikka[]; lukema: string | null }
@@ -61,4 +69,9 @@ export type Pelipromo = {
   /** Muualta tulevan linkin kohde sivulla (Tähdet: henkilösivun paluulinkki teemavisaan). */
   ankkuri?: string;
   kuva: PromoKuva;
+  /** Päivän älypeli: kortti lukee Älypassista, onko päivän tehtävä tehty (PaivanPromo). */
+  paivan?: { peli: AlyPeli; /** Tehdyn päivän kehote ja osoite, joka arpoo uuden tehtävän. */ uusi: { kehote: string; href: string } };
 };
+
+/** Päivän pelin tila kortissa. */
+export type PromoTila = "kesken" | "tehty";

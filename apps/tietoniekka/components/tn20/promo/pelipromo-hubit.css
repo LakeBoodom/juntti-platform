@@ -1,0 +1,156 @@
+/* PELIPROMO HUBEISSA (Claude Design "Pelimuotohubien puuttuvat osat" 29.–30.12.2026, pelimuotojen vaihe 2). Kuuden pelin kuva-alueet,
+   Järjestän väri, päivän pelin tila ja hubin puhelinlistan tiivis kortti. Kortin runko ja koot: pelipromo.css.
+   Poikkeamat designista: Archivo 800 → 700 (staattinen), Kartanlukijan merkki keskellä karttaa (design leikkasi sen matalassa kartassa),
+   leveän kortin laattateksti 16 px (designin sääntö ei osunut, koska laatta on oma säiliönsä). */
+.tn20 :is(.pp-l, .pp-tila, .pp-ryhma, .pp-joukko > b, .pp-viisi > span, .pp-tuolit > b, .pp-vihje, .pp-v, .pp-merkki) { box-sizing: border-box; }
+.tn20 .pp-alue :is(.pp-l, .pp-ryhma, .pp-viisi, .pp-vihje, .pp-kartta) svg { display: block; }
+
+/* ── UUDET KUVA-ALUEET ─────────────────────────────────────────────────────────────────────────────── */
+@container pp (max-width: 439px) { .tn20 .pp-alue:is([data-laji="yhteys"], [data-laji="virhe"], [data-laji="joukko"], [data-laji="sokkelo"], [data-laji="paikat"], [data-laji="viitta"]) { flex: 0 0 auto; min-height: 214px; } }
+.tn20 .pp-tila { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 700 12px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.tn20 .pp-pisteet { display: flex; gap: 4px; }
+.tn20 .pp-pisteet i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* Laatta, jonka teksti kutistuu pisimmän sanan mukaan (--lw), aina vähintään 12 px. Sama sääntö kuin kirjaston Yhdistä-osassa. */
+.tn20 .pp-l { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 3px 6px; container-type: inline-size; text-align: center; }
+.tn20 .pp-l > span { flex: 1; min-width: 0; font: 700 clamp(12px, calc(100cqi / (var(--lw, 8) * .6)), 13px)/1.12 "Barlow", sans-serif; overflow-wrap: normal; }
+.tn20 .pp-l[data-pitka] > span { font-family: "Barlow Condensed", sans-serif; font-size: clamp(12px, calc(100cqi / (var(--lw, 8) * .47)), 14px); }
+
+/* Löydä yhteys: yksi ryhmä löydetty, kahdeksan laattaa jäljellä, neljä virhettä sallitaan */
+.tn20 .pp-alue[data-laji="yhteys"] { gap: 7px; background: #7ae7cd; color: #0b2a24; }
+.tn20 .pp-ryhma { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px 4px 10px; border-radius: 9px; background: #0b2a24; color: #f4efe1; font: 700 13px/1.15 "Barlow", sans-serif; }
+.tn20 .pp-ryhma > span { flex: 1; min-width: 0; }
+.tn20 .pp-ryhma svg { flex: none; width: 20px; height: 20px; padding: 4px; border-radius: 50%; background: #0f6b3c; color: #fff; }
+.tn20 .pp-laatat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tn20 .pp-laatat .pp-l { min-height: 27px; border-radius: 8px; background: #f4efe1; color: #131109; box-shadow: 0 2px 0 rgba(11, 42, 36, .25); }
+.tn20 .pp-laatat .pp-l[data-valittu] { background: #0b2a24; color: #f4efe1; box-shadow: 0 0 0 2px #f4efe1; }
+
+/* Etsi virhe: viiden rivi, yksi kortti koholla */
+.tn20 .pp-alue[data-laji="virhe"] { gap: 16px; background: #ff9ec4; color: #3a0d22; }
+.tn20 .pp-viisi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; align-items: end; }
+.tn20 .pp-viisi > span { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 3px 4px; border-radius: 9px; background: #f4efe1; color: #131109; box-shadow: 0 2px 0 rgba(58, 13, 34, .25); font: 700 13px/1 "Archivo", sans-serif; }
+.tn20 .pp-viisi svg { width: 100%; max-width: 54px; height: auto; border-radius: 6px; background: #e3d9c2; color: #8d8470; }
+.tn20 .pp-viisi > span[data-koholla] { transform: translateY(-9px); background: #3a0d22; color: #f4efe1; box-shadow: 0 0 0 2px #f4efe1, 0 9px 0 -2px rgba(58, 13, 34, .3); }
+.tn20 .pp-viisi > span[data-koholla] svg { background: #f4efe1; color: #3a0d22; }
+
+/* Kuka kuuluu joukkoon?: kolme korttia ja kaksi tyhjää paikkaa */
+.tn20 .pp-alue[data-laji="joukko"] { gap: 8px; background: #ffd84d; color: #2e2400; }
+.tn20 .pp-joukko { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.tn20 .pp-joukko .pp-l { grid-column: span 2; min-height: 29px; border-radius: 8px; background: #f4efe1; color: #131109; box-shadow: 0 2px 0 rgba(46, 36, 0, .25); }
+.tn20 .pp-joukko > b { display: grid; place-items: center; height: 32px; border: 2px dashed currentColor; border-radius: 8px; font: 700 15px/1 "Archivo", sans-serif; }
+
+/* Sanasokkelo: lähtö, ensimmäinen askel ja maali. Reittiä ei näytetä. */
+.tn20 .pp-alue[data-laji="sokkelo"] { gap: 8px; background: #1d5c4a; color: #f4efe1; }
+.tn20 .pp-sokkelo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.tn20 .pp-sokkelo .pp-l { position: relative; min-height: 36px; border-radius: 9px; background: #2f7a64; color: #f4efe1; box-shadow: 0 2px 0 #0d3328; }
+.tn20 .pp-sokkelo .pp-l[data-leveassa] { display: none; }
+.tn20 .pp-sokkelo .pp-l[data-lahto] { background: #e8a320; color: #131109; }
+.tn20 .pp-sokkelo .pp-l[data-askel] { background: #f4efe1; color: #131109; }
+.tn20 .pp-sokkelo .pp-l[data-askel]::before { content: ""; position: absolute; top: 50%; left: -7px; width: 7px; height: 5px; margin-top: -3px; background: #e8a320; }
+.tn20 .pp-sokkelo .pp-l[data-maali] { background: none; box-shadow: inset 0 0 0 2px #f4efe1; }
+.tn20 .pp-reitti { display: flex; align-items: center; justify-content: space-between; font: 700 12px/1.15 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.tn20 .pp-reitti b:first-child { color: #f3c05c; }
+.tn20 .pp-reitti[data-loppu] { justify-content: flex-end; }
+
+/* Kuka istuu missä?: viisi paikkaa rivissä ja yksi vihje */
+.tn20 .pp-alue[data-laji="paikat"] { gap: 12px; background: #8f2740; color: #f4efe1; }
+.tn20 .pp-tuolit { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.tn20 .pp-tuolit > b { display: grid; place-items: center; height: 46px; border-radius: 12px 12px 5px 5px; background: #f4efe1; color: #131109; font: 700 17px/1 "Archivo", sans-serif; box-shadow: 0 7px 0 -1px #5c1527, 0 7px 0 1px #f4efe1; margin-bottom: 8px; }
+.tn20 .pp-vihje { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px; align-items: center; min-height: 44px; padding: 6px 10px; border-radius: 10px; background: #5c1527; font: 600 13px/1.2 "Barlow", sans-serif; }
+.tn20 .pp-vihje > b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f4efe1; color: #131109; font: 700 13px/1 "Archivo", sans-serif; }
+
+/* Kartanlukija: tienviitta kolmella ajomatkalla ja kartta. Kapeassa kortissa viitat ovat koko leveydellä ja kartta niiden alla,
+   jotta pitkäkin paikannimi mahtuu. Rinnakkain vasta, kun kortti on vähintään 840 px. */
+.tn20 .pp-alue[data-laji="viitta"] { justify-content: flex-start; gap: 8px; background: #e9e2d0; color: #1b3a63; }
+.tn20 .pp-viitat { position: relative; display: flex; flex: none; flex-direction: column; gap: 5px; min-width: 0; padding: 2px 0 8px 10px; }
+.tn20 .pp-viitat::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 6px; border-radius: 3px; background: #6b6455; }
+.tn20 .pp-v { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 28px; padding: 3px 18px 3px 9px; background: #1b5faa; color: #fff; clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%); }
+.tn20 .pp-v .pp-l { justify-content: flex-start; padding: 0; text-align: left; }
+.tn20 .pp-v > b { font: 700 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .04em; white-space: nowrap; }
+.tn20 .pp-kartta { position: relative; flex: 1 1 0; min-width: 0; min-height: 62px; border-radius: 8px; overflow: hidden; }
+.tn20 .pp-kartta > b { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #c0392b; color: #fff; font: 700 20px/1 "Archivo", sans-serif; transform: translate(-50%, -50%); }
+.tn20 .pp-kartta svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@container pp (min-width: 840px) {
+  .tn20 .pp-alue[data-laji="viitta"] { flex-direction: row; align-items: center; justify-content: center; gap: 20px; }
+  .tn20 .pp-viitat { flex: 1.4 1 0; gap: 10px; padding: 6px 0 40px 14px; }
+  .tn20 .pp-v { min-height: 44px; padding-left: 14px; }
+  .tn20 .pp-v > b { font-size: 17px; }
+  .tn20 .pp-kartta { align-self: stretch; }
+  .tn20 .pp-kartta > b { width: 60px; height: 60px; font-size: 30px; }
+}
+/* Järjestän rivi: myös asukasluvut ("51 551") mahtuvat, 700 px:n kortissa vuodet vaativat 1 px liikaa */
+@container pp (min-width: 440px) and (max-width: 519px) {
+  .tn20 .pp-alue[data-vari="jarjesta"] .pp-jana { gap: 2px; padding: 6px 5px; font-size: 14px; }
+  .tn20 .pp-alue[data-vari="jarjesta"] .pp-jana i { width: 24px; height: 24px; }
+}
+@container pp (min-width: 700px) and (max-width: 839px) {
+  .tn20 .pp-alue[data-vari="jarjesta"] .pp-jana { gap: 5px; padding: 9px 12px; font-size: 18px; }
+  .tn20 .pp-alue[data-vari="jarjesta"] .pp-jana i { width: 30px; height: 30px; font-size: 15px; }
+}
+
+/* Leveä kortti: kuva-alueen sisältö vähintään 420 px (kortti noin 970 px). */
+@container (min-width: 420px) {
+  .tn20 .pp-laatat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  .tn20 .pp-laatat .pp-l { min-height: 44px; }
+  .tn20 .pp-ryhma { min-height: 44px; padding-left: 16px; font-size: 16px; }
+  .tn20 .pp-joukko { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+  .tn20 .pp-joukko .pp-l { grid-column: auto; min-height: 76px; padding-inline: 2px; }
+  .tn20 .pp-joukko > b { height: 76px; font-size: 22px; }
+  .tn20 .pp-sokkelo { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .tn20 .pp-sokkelo .pp-l { min-height: 52px; }
+  .tn20 .pp-sokkelo .pp-l[data-leveassa] { display: flex; }
+  .tn20 .pp-sokkelo .pp-l[data-maali="kapea"] { display: none; }
+  .tn20 .pp-sokkelo .pp-l[data-askel]::before { left: -10px; width: 10px; }
+  .tn20 .pp-viisi { gap: 10px; }
+  .tn20 .pp-viisi > span { padding: 8px 6px 7px; font-size: 16px; }
+  .tn20 .pp-viisi svg { max-width: 84px; }
+  .tn20 .pp-tuolit { gap: 10px; }
+  .tn20 .pp-tuolit > b { height: 72px; font-size: 24px; }
+  .tn20 .pp-vihje { min-height: 54px; padding: 8px 14px; font-size: 16px; }
+}
+
+/* ── JÄRJESTÄ: Rakenna rivin kuva-alue Järjestän violetilla ───────────────────────────────────────── */
+.tn20 .pp-alue[data-laji="rivi"][data-vari="jarjesta"] { background: #a78bfa; color: #f4efe1; }
+.tn20 .pp-alue[data-vari="jarjesta"] .pp-jana { background: #1b1237; }
+
+/* ── TEHTY-MERKINTÄ päivän pelin kortissa. Sama tapa kuin Kerrostalokyttääjän lautakortissa: tietorivi vaihtuu. ── */
+.tn20 .pp-tieto[data-tila] { display: flex; align-items: center; gap: 6px; }
+.tn20 .pp-tieto[data-tila="tehty"] { color: #5be08f; }
+.tn20 .pp-tieto[data-tila] svg { flex: none; width: 16px; height: 16px; }
+.tn20 .pp-merkki { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 13px/1.4 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.tn20 .pp-merkki[data-tila="tehty"] { background: #0f6b3c; color: #fff; }
+.tn20 .pp-merkki svg { width: 14px; height: 14px; }
+.tn20 .pp[data-tila="tehty"] .pp-alue > :not(.pp-merkki) { opacity: .5; }
+
+@container pp (min-width: 970px) { .tn20 .pp-l > span { font-size: clamp(12px, calc(100cqi / (var(--lw, 8) * .6)), 16px); } }
+/* Tilamerkki on kuva-alueen oikeassa yläkulmassa: virhepisteet väistyvät ja ylimmäinen kysymys alkaa sen alta. */
+.tn20 .pp[data-tila] .pp-pisteet { display: none; }
+.tn20 .pp[data-tila] .pp-alue:is([data-laji="virhe"], [data-laji="joukko"], [data-laji="viitta"]) { padding-top: 44px; }
+
+/* Peliperheen nimi nimen yllä, kun kortti on oman hubinsa ulkopuolella */
+.tn20 .pp-perhe { margin-bottom: -2px; font: 700 14px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #e8a320; }
+
+/* Hubin puhelinlista: kaksi saraketta, kortti alle 220 px. Sama kortti ilman arvolupausta, tietorivi vain tilana. */
+@container pp (max-width: 219px) {
+  /* Sama korkeus pelatulla ja pelaamattomalla: nimet ovat rivillä samassa linjassa. */
+  .tn20 .pp-paikka .pp-alue[data-laji] { flex: 0 0 auto; min-height: 182px; padding: 10px; gap: 6px; }
+  .tn20 .pp-paikka .pp[data-tila] .pp-alue[data-laji] { padding-top: 36px; }
+  /* Kerrostalokyttääjän kuvasta näkyy vain lauta */
+  .tn20 .pp-lauta { width: min(100%, 132px); }
+  .tn20 .pp-lauta img { aspect-ratio: 1; object-fit: cover; object-position: 19% 50%; }
+  .tn20 .pp-lauta b { display: none; }
+  .tn20 .pp-merkki { top: 8px; right: 8px; }
+  .tn20 .pp-sokkelo { gap: 6px; }
+  .tn20 .pp-sokkelo .pp-l { min-height: 28px; padding: 2px 3px; }
+  .tn20 .pp-tuolit { gap: 3px; }
+  .tn20 .pp-tuolit > b { height: 38px; font-size: 14px; }
+  .tn20 .pp-vihje { gap: 6px; min-height: 0; padding: 5px 7px; font-size: 12px; }
+  .tn20 .pp-vihje > b { width: 20px; height: 20px; font-size: 12px; }
+  .tn20 .pp-teksti { gap: 6px; padding: 10px 12px 12px; }
+  .tn20 .pp-nimi { font-size: 16px; }
+  .tn20 .pp-lause, .tn20 .pp-tieto:not([data-tila]) { display: none; }
+  .tn20 .pp-tieto { font-size: 13px; letter-spacing: .08em; }
+  .tn20 .pp-kehote { min-height: 44px; padding: 0 4px; font-size: 14px; letter-spacing: .06em; }
+  .tn20 .pp-kehote > span[aria-hidden] { display: none; }
+}
+/* Kapein puhelin (320 px, kortti 134 px): "sunnuntai" vaatii 53 px, laatassa tilaa 50 px */
+@container pp (max-width: 149px) { .tn20 .pp-sokkelo .pp-l > span { font-family: "Barlow Condensed", sans-serif; font-size: 13px; } }

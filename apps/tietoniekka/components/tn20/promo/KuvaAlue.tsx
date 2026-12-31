@@ -5,7 +5,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Kartta } from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/Kuviot";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
-import type { KumpiKohde, KuvaTiedot, PromoKuva } from "@/lib/promo/tyypit";
+import type { KumpiKohde, KuvaTiedot, PromoKuva, PromoTila } from "@/lib/promo/tyypit";
 import Paita from "./Paita";
 
 const koko = (...t: string[]) => ({ "--lw": Math.max(...t.map(pisinSana)) }) as CSSProperties;
@@ -59,6 +59,14 @@ function Yhdistaparit({ k: { parit: [valmis, a, b] } }: { k: Yhdista }) {
     </span>
   );
 }
+
+const Ok = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+
+/** Hubien uusien korttien laatta: teksti kutistuu pisimmän sanan mukaan, pitkä sana kapealla kirjasimella. */
+const PITKA = 11;
+const L = ({ t, ...data }: { t: string; [k: `data-${string}`]: string | boolean | undefined }) => (
+  <span className="pp-l" style={koko(t)} data-pitka={pisinSana(t) >= PITKA || undefined} {...data}><span>{katko(t)}</span></span>
+);
 
 /** Lukittu vihje. */
 const Lukko = () => (
@@ -135,6 +143,57 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
     case "kasvot": return <span className="pp-kasvot">{k.kuvat.map((kuva) => <span key={kuva.src}><Kuva kuva={kuva} /></span>)}</span>;
     case "sprintti": return <><Kuva kuva={k.kuva} luokka="pp-taysi" /><span className="pp-kello"><i /></span></>;
     case "rivi": return <><b className="pp-kortti">{katko(k.kohde)}</b><span className="pp-jana"><i>?</i><u />{k.vuodet[0]}<u /><i>?</i><u />{k.vuodet[1]}<u /><i>?</i></span></>;
+    case "yhteys": return (
+      <>
+        <span className="pp-tila"><span>1/3 ryhmää</span><span className="pp-pisteet">{Array.from({ length: k.virheita }, (_, i) => <i key={i} />)}</span></span>
+        <span className="pp-ryhma"><span>{katko(k.ryhma)}</span><Ok /></span>
+        <span className="pp-laatat">{k.laatat.map((t, i) => <L key={t} t={t} data-valittu={i === 1 || i === 6 || undefined} />)}</span>
+      </>
+    );
+    /* Koholla on aina neljäs kortti, joten kuva ei kerro väärää kohtaa. */
+    case "virhe": return (
+      <>
+        <span className="pp-kysymys">{katko(k.peruste)}</span>
+        <span className="pp-viisi">{[1, 2, 3, 4, 5].map((n) => (
+          <span key={n} data-koholla={n === 4 || undefined}>
+            <svg viewBox="0 0 40 48">{k.henkiloita
+              ? <><circle cx="20" cy="18" r="8" fill="currentColor" /><path d="M6 48c0-9 6-15 14-15s14 6 14 15z" fill="currentColor" /></>
+              : <path d="M9 16h22M9 24h22M9 32h13" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" />}</svg>
+            {n}
+          </span>
+        ))}</span>
+      </>
+    );
+    case "joukko": return <><span className="pp-kysymys">{katko(k.kysymys)}</span><span className="pp-joukko">{k.kortit.map((t) => <L key={t} t={t} />)}<b>?</b><b>?</b></span></>;
+    /* Kapeassa kortissa kuusi laattaa, leveässä yhdeksän: maali on aina viimeinen, joten se on ruudukossa kahdesti (CSS näyttää toisen). */
+    case "sokkelo": return (
+      <>
+        <span className="pp-reitti"><b>Lähtö</b></span>
+        <span className="pp-sokkelo">
+          <L t={k.lahto} data-lahto="" /><L t={k.askel} data-askel="" />
+          {k.muut.slice(0, 3).map((t) => <L key={t} t={t} />)}
+          <L t={k.maali} data-maali="kapea" />
+          {k.muut.slice(3, 6).map((t) => <L key={t} t={t} data-leveassa="" />)}
+          <L t={k.maali} data-maali="levea" data-leveassa="" />
+        </span>
+        <span className="pp-reitti" data-loppu=""><b>Maali</b></span>
+      </>
+    );
+    case "paikat": return <><span className="pp-tuolit">{[1, 2, 3, 4, 5].map((n) => <b key={n}>{n}</b>)}</span><span className="pp-vihje"><b>1</b><span>{katko(k.vihje)}</span></span></>;
+    /* Kysymysmerkki on kartan keskellä kaikissa ko'oissa: matalassa kartassa se ei leikkaudu. */
+    case "viitta": return (
+      <>
+        <span className="pp-viitat">{k.matkat.map(([paikka, km]) => <span key={paikka} className="pp-v"><L t={paikka} /><b>{km} km</b></span>)}</span>
+        <span className="pp-kartta">
+          <svg viewBox="12 -23 100 150" preserveAspectRatio="xMidYMid slice">
+            <rect x="-250" y="-120" width="600" height="400" fill="#d6ccb1" /><path d="M0 -120v400M33 -120v400M66 -120v400M99 -120v400" stroke="#e9e2d0" strokeWidth="2" />
+            <path d="M-50 42C10 28 36 64 70 50s40-22 80-12M-50 108c50-16 80 14 115 4s45-10 85 0" fill="none" stroke="#fff" strokeWidth="5" />
+            <path d="M18 150C30 110 60 104 62 52" fill="none" stroke="#1b5faa" strokeWidth="3" strokeDasharray="6 6" />
+          </svg>
+          <b>?</b>
+        </span>
+      </>
+    );
     case "ketju": {
       const [a, b, c] = k.ketju;
       return (
@@ -154,6 +213,13 @@ function Sisalto({ k }: { k: PromoKuva }): ReactNode {
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
 const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "jarjesta", "kaksi-totta"]);
 
-export default function KuvaAlue({ kuva }: { kuva: PromoKuva }) {
-  return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}><Sisalto k={kuva} /></span>;
+const MERKKI = { kesken: "Kesken", tehty: "Tehty" } as const;
+
+export default function KuvaAlue({ kuva, tila }: { kuva: PromoKuva; tila?: PromoTila }) {
+  return (
+    <span className="pp-alue" data-laji={kuva.laji} data-vari={kuva.laji === "rivi" ? kuva.vari : undefined} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>
+      {tila && <span className="pp-merkki" data-tila={tila} aria-hidden="true">{tila === "tehty" && <Ok />}{MERKKI[tila]}</span>}
+      <Sisalto k={kuva} />
+    </span>
+  );
 }

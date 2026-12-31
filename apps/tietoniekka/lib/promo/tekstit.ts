@@ -2,6 +2,7 @@
 // koskematta komponenttiin. Tietorivin luvut tulevat aina pelistä tai kannasta, eivät täältä.
 import { KK_KAMEROITA } from "@/lib/kelikamera/kelikamera";
 import { ELAMIA } from "@/lib/kumpi15/mitalit";
+import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { PromoKuva } from "./tyypit";
 import { SN_NIMI } from "@/lib/saaniekka/nimet";
 
@@ -50,6 +51,15 @@ export const PROMOTEKSTIT = {
   "television-tutut-kasvot": { nimi: "Television tutut kasvot", lause: "Kasvot ovat tutut ruudusta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "kuka-kuvassa": { nimi: "Kuka kuvassa? -sprintti", lause: "Tunnista niin monta tähteä kuin ehdit, kun kello käy.", tieto: (n) => `${n} tähteä`, kehote: "Aloita sprintti" },
   "rakenna-rivi": { nimi: "Rakenna rivi", lause: "Sijoita tapahtumat aikajanalle oikeaan kohtaan. Rivi kasvaa joka osumalla.", kehote: "Rakenna rivi" },
+  /* Järjestä uudella mekaniikalla (vaihe 4): kortti kerrallaan oikeaan väliin. */
+  "jarjesta-rivi": { nimi: "Järjestä", lause: "Rakenna rivi kortti kerrallaan: mihin väliin seuraava kuuluu?", tieto: (n) => `${n} korttia`, kehote: "Rakenna rivi" },
+  /* Hubien uudet kortit (Claude Design 30.12.2026, vaihtoehto A). Älypelikortissa ei ole "ei vaadi tietoa" -riviä (Heikki 30.12.2026). */
+  "loyda-yhteys": { nimi: "Löydä yhteys", lause: "Kaksitoista laattaa, kolme neljän ryhmää. Keksitkö, mikä laattoja yhdistää?", tieto: () => "Uusi ruudukko joka päivä", kehote: "Etsi ryhmät" },
+  "etsi-virhe": { nimi: "Etsi virhe", lause: "Viisi henkilöä järjestyksessä, mutta yksi on väärässä paikassa. Huomaatko, kuka?", tieto: () => "Uusi rivi joka päivä", kehote: "Etsi virhe" },
+  joukko: { nimi: "Kuka kuuluu joukkoon?", lause: "Kolmea yhdistää jokin. Valitse kaksi, jotka täydentävät viiden joukon.", tieto: () => "Uusi joukko joka päivä", kehote: "Täydennä joukko" },
+  sanasokkelo: { nimi: "Sanasokkelo", lause: "Kulje sokkelon läpi sanasta toiseen niin, että jokainen askel on yhdyssana.", kehote: "Etsi reitti" },
+  leffailta: { nimi: "Kuka istuu missä?", lause: "Viisi ystävää, viisi paikkaa. Päättele vihjeistä, kuka istuu missä.", kehote: "Päättele paikat" },
+  kartanlukija: { nimi: "Kartanlukija", lause: "Juontaja Mikko on jossain päin Suomea. Tienviitta kertoo ajomatkat kolmeen kaupunkiin: löydätkö hänet kartalta?", tieto: (n) => `${n} paikkaa · enintään ${(n * 1000).toLocaleString("fi-FI")} pistettä`, kehote: "Etsi Mikko" },
   /* Reittipelit: nimi = tunniste, arvolupaus pelikohtainen (REITTILAUSEET). */
   ketju: { nimi: "Karttapeli", lause: "", kehote: "Rakenna reitti" },
   aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", tieto: () => "Valitse oma vuotesi", kehote: "Valitse vuosi" },
@@ -72,6 +82,18 @@ export const REITTILAUSEET = {
   vaalipiiriketju: "Kulje vaalipiiristä toiseen naapurien kautta. Löydätkö reitin lähdöstä maaliin?",
   junankuljettaja: "Aja asemalta toiselle rataa pitkin. Muistatko, missä järjestyksessä paikkakunnat tulevat vastaan?",
 };
+
+/** Etsi virhe: arvolupaus kertoo, mitä rivissä on (aiheen kohde, lib/alypelit/aiheet.ts). */
+export const VIRHELAUSEET: Record<string, string> = {
+  tapahtuma: "Viisi tapahtumaa järjestyksessä, mutta yksi on väärässä paikassa. Huomaatko, mikä?",
+  kappale: "Viisi esiintyjää järjestyksessä, mutta yksi on väärässä paikassa. Huomaatko, kuka?",
+  sarja: "Viisi ohjelmaa järjestyksessä, mutta yksi on väärässä paikassa. Huomaatko, mikä?",
+};
+/** Tehdyn päivän pelin kehote. */
+export const UUSI_KEHOTE = {
+  "loyda-yhteys": "Arvo uusi ruudukko", "etsi-virhe": "Arvo uusi rivi", joukko: "Arvo uusi joukko", sanasokkelo: "Arvo uusi sokkelo", leffailta: "Arvo uusi pulma",
+  "rakenna-rivi": "Arvo uusi rivi", kerrostalokyttaaja: "Arvo uusi kortteli",
+} satisfies Record<AlyPeli, string>;
 
 /** Järjestä-pakan otsikko kuva-alueella. Muut pakat: pakan oma suunta ("Korkein ylimmäksi" → "Korkein ensin"). */
 const JARJESTA_OTSIKOT: Record<string, string> = {
