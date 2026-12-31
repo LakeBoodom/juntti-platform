@@ -1,26 +1,25 @@
 // KARTTAPELIT-HUBI /peli/karttapelit (pelimuotojen vaihe 5, 31.12.2026): perhehubi yhteisellä pohjalla (components/tn20/hubi/Hubipohja.tsx).
 // Päivän karttapeli herossa, uusi peli kärjessä ja muut listassa, jokainen vain kerran. Pelit tulevat perheen pelilistasta
-// (lib/peliperheet.ts) ja kortit kirjastosta (lib/promo/karttapelit.ts). Sivu tulee välimuistista, ja selain lukee Karttapassin.
+// (lib/peliperheet.ts), ja banneri ja kortit näyttävät pelin nyt auki olevan tehtävän (lib/promo/karttapelit.ts). Sivu tulee välimuistista, ja selain lukee Karttapassin.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
 import { HubiAiheet, HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
-import KarttapelitHub, { KarttaKortti, KarttapelitPaluu } from "@/components/tn20/karttapelit/KarttapelitHub";
+import KarttapelitHub, { Karttakortit, KarttapelitPaluu } from "@/components/tn20/karttapelit/KarttapelitHub";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { JK_LAHDE } from "@/lib/junankuljettaja/vuoro";
 import { KARTTAPELIT, KARTTAPELIT_KARKI, KARTTAPELIT_SIVU } from "@/lib/karttapelit";
-import { kelikameraArkisto, kelikameraKierros, kelikameraNosto } from "@/lib/kelikamera/data";
+import { kelikameraArkisto, kelikameraKierros } from "@/lib/kelikamera/data";
 import { KK_JULKAISU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { KL_LAHDE } from "@/lib/kuntaliitos/reitti";
 import { hubinPaivanPeli } from "@/lib/paivanPaikka";
 import { perheenPelit } from "@/lib/peliperheet";
-import { karttahubinPromo } from "@/lib/promo/karttapelit";
-import { RN_USA_SIVU } from "@/lib/rajanaapurit";
+import { karttahubinKortti } from "@/lib/promo/karttapelit";
 import { USA_LAHDE } from "@/lib/rajanaapurit/osavaltiot";
 import { RN_LAHDE } from "@/lib/rajanaapurit/reitti";
 import { SN_HUBI } from "@/lib/saaniekka/nimet";
@@ -54,17 +53,17 @@ const SUOSITUKSET: Suosituskortti[] = [
 export default async function KarttapelitSivu() {
   const iso = helsinginPaiva().iso;
   const kamerat = iso >= KK_JULKAISU || process.env.VERCEL_ENV !== "production";
-  const [kierros, kamera, arkisto] = await Promise.all([
-    kamerat ? kelikameraKierros(iso) : null, kamerat ? kelikameraNosto(iso, false, true) : null, kelikameraArkisto(iso),
-  ]);
-  const promot = (await Promise.all(PELIT.map((p) => karttahubinPromo(p, iso, kamera)))).flatMap((p) => p ?? []);
+  const [kierros, arkisto] = await Promise.all([kamerat ? kelikameraKierros(iso) : null, kelikameraArkisto(iso)]);
+  const kortit = (await Promise.all(PELIT.map((p) => karttahubinKortti(p, iso, kierros)))).flatMap((k) => k ?? []);
   /* Kelikamera on päivän peli vain päivänä, jona kamera on uusi. */
-  const nostoPeli = hubinPaivanPeli(iso, promot.map((p) => p.avain).filter((p) => p !== "kelikamera" || kierros?.iso === iso));
-  const nosto = promot.find((p) => p.avain === nostoPeli) ?? promot[0];
+  const nostoPeli = hubinPaivanPeli(iso, kortit.map((k) => k.peli).filter((p) => p !== "kelikamera" || kierros?.iso === iso));
+  const nosto = kortit.find((k) => k.peli === nostoPeli) ?? kortit[0];
   if (!nosto) notFound();
-  const karki = promot.find((p) => p.avain === KARTTAPELIT_KARKI?.peli && p !== nosto);
-  const muut = promot.filter((p) => p !== nosto && p !== karki);
-  const pelit = promot.map((p) => ({ peli: p.avain, nimi: p.nimi, href: p.href }));
+  /* Osavaltionaapurit on Rajanaapureiden Yhdysvaltain kartta: oma kortti Rajanaapureiden perässä, passissa sama rivi. */
+  const osavaltiot = await karttahubinKortti("osavaltiot", iso, null);
+  const muut = kortit.flatMap((k) => (k.peli === "rajanaapurit" && osavaltiot ? [k, osavaltiot] : [k])).filter((k) => k !== nosto)
+    .sort((a, b) => Number(b.peli === KARTTAPELIT_KARKI) - Number(a.peli === KARTTAPELIT_KARKI));
+  const pelit = kortit.map(({ peli, nimi, href }) => ({ peli, nimi, href }));
   /* Kelikameran pelattavat kierrokset: jos pelaaja on pelannut ne kaikki aiemmin, passin tavoite on yhtä pienempi. */
   const kk = kierros ? { kierrokset: [...new Set([kierros.iso, ...arkisto.map((a) => a.iso)])], seuraava: seuraavaKameraTeksti(iso) } : null;
   const aiemmat = arkisto.filter((a) => !a.uusin);
@@ -84,9 +83,8 @@ export default async function KarttapelitSivu() {
       />
       <div className="hb-sivu">
         <KarttapelitPaluu pelit={pelit} kk={kk} />
-        {karki && <HubiOsio id="karki" otsikko={karki.nimi} merkki={KARTTAPELIT_KARKI?.merkki} entry="karttapelit:karki"><KarttaKortti promo={karki} kk={kk} /></HubiOsio>}
         <HubiOsio id={MUUT} otsikko="Muut karttapelit" entry="karttapelit:lista">
-          <div className="hb-lista" data-kolme={muut.length % 3 === 0 ? "" : undefined}>{muut.map((p) => <KarttaKortti key={p.avain} promo={p} kk={kk} />)}</div>
+          <Karttakortit kortit={muut} kk={kk} />
         </HubiOsio>
         {aiemmat.length > 0 && (
           <HubiOsio id="aiemmat-paikat" otsikko="Pelaa aiemmat paikat" merkki="Kelikamera" entry="karttapelit:kelikamera-arkisto">
@@ -95,7 +93,7 @@ export default async function KarttapelitSivu() {
         )}
         <HubiOsio id="samasta-aiheesta" otsikko="Samasta aiheesta" entry="karttapelit:samasta-aiheesta">
           <HubiAiheet nimi="Samasta aiheesta" aiheet={[
-            ...kokoelmat, { nimi: "Osavaltionaapurit", href: RN_USA_SIVU }, { nimi: "Sääpelit", href: SN_HUBI }, { nimi: "Mikä maa? Euroviisut", href: EV_SIVU },
+            ...kokoelmat, { nimi: "Sääpelit", href: SN_HUBI }, { nimi: "Mikä maa? Euroviisut", href: EV_SIVU },
           ]} />
         </HubiOsio>
         <HubOhjeet

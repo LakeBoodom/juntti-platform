@@ -46,5 +46,5 @@ export const karttapelinRivikuva = (k: Karttapeli, viikko: string) => `/og/reitt
 // ── KARTTAPELIT-HUBI (pelimuotojen vaihe 5) ─────────────────────────────────────────────────────────────────
 // Pelit ja niiden järjestys: PERHEEN_PELIT (lib/peliperheet.ts). Kortit: lib/promo/karttapelit.ts. Karttapassin luku lasketaan samasta listasta.
 
-/** Hubin kärki heron alla: uusi peli leveänä korttina. Näkyy vain, kun peli on hubissa eikä ole samana päivänä päivän peli. */
-export const KARTTAPELIT_KARKI: { peli: string; merkki: string } | null = { peli: "kartanlukija", merkki: "Uusi peli" };
+/** Uusi peli: hubin listan ensimmäinen kortti, kun se ei ole samana päivänä päivän peli. */
+export const KARTTAPELIT_KARKI: string | null = "kartanlukija";

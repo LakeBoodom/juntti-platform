@@ -510,12 +510,16 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit-, Tietopelit- ja Kartt
 `/peli/karttapelit`, sama hubipohja. Uusi karttapeli = rivi `PERHEEN_PELIT`-listaan ja haara `lib/promo/karttapelit.ts`:ään; hubi, passin luku
 ja heron teksti seuraavat listaa.
 
-- **Järjestys:** hero (koukku, päiväys ja Karttapassi, päivän peli, teksti) → paluurivi → kärki (uusi peli leveänä, `KARTTAPELIT_KARKI`) →
-  Muut karttapelit → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta → Näin pelaat ja
+- **Järjestys:** hero (koukku, päiväys ja Karttapassi, päivän peli, teksti) → paluurivi →
+  Muut karttapelit (myös Osavaltionaapurit, passissa Rajanaapureiden rivillä) → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta → Näin pelaat ja
   Lähteet suljettuina → Laura ja Mikko → Tupla tai kuitti: Maantieto → Muut pelit. Ei suodattimia. Peli on sivulla kerran.
-- **Valokuva vain tietokoneella** (`kuva` ilman puhelinrajausta): päivän peli on tekstipalstassa kuvan vasemmalla puolella.
-- **Lista:** puhelimessa kaksi saraketta; tietokoneella kolme, kun pelejä on kolmella jaollinen määrä (`data-kolme`), muuten neljä.
-- **Ei Karttapeli-tunnistetta** korteissa omassa hubissa. Alle 260 px:n kuva-alueessa reitti on pystyssä (`pelipromo-hubit.css`).
+- **Banneri ja kortit ovat Karttapelit 2.4:n omat** (`Karttabanneri`, `Karttakortit`, `karttapelit/hubikortit.css`; Heikki 31.12.2026), eivät
+  kirjaston pelipromoja: otsikko ja kuva näyttävät nyt auki olevan tehtävän (viikon reitti kartalla, päivän vuoro, uusin kamera). Data
+  `lib/promo/karttapelit.ts`. Bannerin nappi on lime (poikkeus hubipohjan lime-sääntöön). Vaalipiiriketjulla on kirjaston ketjukuva. Kartanlukijan banneri ja
+  kortti (pelin kuva `/20/kartanlukija/kortti.webp`) ovat ehdotus Heikille. Uusi peli on listan ensimmäinen kortti (`KARTTAPELIT_KARKI`).
+- **Valokuva vain tietokoneella** (`kuva` ilman puhelinrajausta) bannerin yläpuolella; banneri on koko leveydellä heron alaosassa. Puhelimessa
+  banneri on heti passin alla, ja matalassa näytössä lupausrivi jää pois, jotta nappi mahtuu ensimmäiselle ruudulle.
+- **Lista:** puhelimessa yksi sarake (kuva vasemmalla), 651 px:stä kaksi, 851 px:stä kolme; neljä, jos viimeiselle riville jäisi yksi kortti.
 - **Mittaus:** `onMitattava` rajaa pelit, jotka kannan rajoite sallii. Vaalipiiriketju lisätään, kun migraatio on ajettu.
 
 ### Tietopelit-hubi (vaihe 4, 31.12.2026)
