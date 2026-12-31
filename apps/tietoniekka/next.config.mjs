@@ -7,7 +7,7 @@ const RAKENNA_RIVI = {
 const POISTETUT_PAKAT = [
   "jarvet-pinta-ala", "maakunnat-pinta-ala", "kansallispuistot-pinta-ala", "tunturit-korkeus", "vuoret-korkeus", "vaalipiirit-paikat", "paaministerit-kesto",
   "eduskunta-pisimpaan", "euroviisut-suomen-sijoitukset", "nostalgia-suomen-euroviisut", "tv-sarjat-kaudet", "elokuvat-oscarit", "elokuvat-lipputulot",
-  "koripallomestaruudet", "pesapallomestaruudet",
+  "koripallomestaruudet", "pesapallomestaruudet", "joulun-perinteet",
 ];
 
 /** @type {import('next').NextConfig} */

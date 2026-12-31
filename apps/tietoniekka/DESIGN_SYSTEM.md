@@ -158,7 +158,9 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 - **Koodi:** `components/tn20/jarjesta/RiviPeli.tsx`, kysymys ja nappien tekstit `lib/jarjesta/rivipeli.ts`, kierroksen arvonta `lib/jarjesta/rivit.ts`
   ja `kierros.ts`. Samassa rivissä ei ole kahta samaa arvoa. Ikäpakoissa vuosien ero on vähintään viisi (Heikki 31.12.2026).
 - **Kausipakat** (joulu, uusivuosi) näkyvät luettelossa ja ehdotuksissa vain kaudella. Osoite toimii ympäri vuoden, kauden ulkopuolella noindex.
-- **Poistetut pakat** (15) ja Rakenna rivin vanhat osoitteet ohjataan `next.config.mjs`:ssä (`POISTETUT_PAKAT`, `RAKENNA_RIVI`).
+- **Vain oman kokoelman pakat** (`ryhma: null` tiedostossa `lib/jarjesta/pakat.ts`, Heikki 31.12.2026): kaupungit asukasluvun mukaan, F1-voitot,
+  olympiamitalit ja kolme jalkapallopakkaa. Pelattavissa omassa osoitteessaan, mutta ei luettelossa, hubissa eikä Pelaa toinen aihe -rivillä.
+- **Poistetut pakat** (16) ja Rakenna rivin vanhat osoitteet ohjataan `next.config.mjs`:ssä (`POISTETUT_PAKAT`, `RAKENNA_RIVI`).
 - **Laatuportti** `scripts/jarjesta-laatu.ts`: arvot, vähimmäisero, nimen pituus (enintään 72 merkkiä), koukkupari ja päivän rivi.
 
 ### Luettelosivu (31.12.2026, pelimuotojen vaihe 4)

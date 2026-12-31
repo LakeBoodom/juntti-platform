@@ -70,7 +70,12 @@ async function lataa(lahde: string): Promise<RiviKohde[]> {
   const ika = haeIkaPakka(lahde), p = pakka(lahde);
   return ika ? henkilokohteet(ika.kategoria) : p ? datakohteet(p) : [];
 }
-const valimuisti = unstable_cache(lataa, ["jarjesta-kohteet-v1"], { revalidate: 3600 });
+/* Tyhjää listaa ei tallenneta: hetken tietokantakatko sulkisi pakan tunniksi. Poikkeus ohittaa välimuistin, ja pakka haetaan suoraan. */
+const valimuisti = unstable_cache(async (lahde: string) => {
+  const kohteet = await lataa(lahde);
+  if (!kohteet.length) throw new Error(`Järjestä: ei kohteita (${lahde})`);
+  return kohteet;
+}, ["jarjesta-kohteet-v1"], { revalidate: 3600 });
 
 /** Pakan kaikki kohteet. Tyhjä lista, jos kanta ei vastaa. */
 export async function pakanKohteet(slug: string): Promise<RiviKohde[]> {

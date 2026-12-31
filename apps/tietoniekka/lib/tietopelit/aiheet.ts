@@ -12,7 +12,7 @@ import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
 import { TIETOPELIT, type MuotoAvain } from "./muodot";
 
-export type RyhmaAvain = "kaikki" | "suomi" | "viihde" | "urheilu" | "politiikka" | "henkilot" | "tiede" | "luvut";
+export type RyhmaAvain = "kaikki" | "suomi" | "viihde" | "urheilu" | "politiikka" | "henkilot" | "tiede";
 export type PeliAihe = {
   /** Aiheen tunnus omassa pelissään (slug). */
   avain: string;
@@ -40,7 +40,7 @@ export async function muodonAiheet(muoto: MuotoAvain, iso: string): Promise<Peli
     case "kumpi": return AIHEET.filter((a) => a.osat.some((o) => kaudella(o.kausi, iso))).map((a) => ({ avain: a.slug, nimi: a.nimi, href: aiheHref(a), kokoelma: a.kokoelma, ryhma: ryhma(a.kokoelma) }));
     case "yhdista": return (await pelattavatAiheet()).map((a) => ({ avain: a.slug, nimi: a.nimi, href: yhdistaHref(a), kokoelma: a.kokoelma, ryhma: ryhma(a.kokoelma) }));
     case "jarjesta": return [
-      ...JULKAISTUT.filter((p) => kaudella(p.kausi, iso)).map((p) => ({ avain: p.slug, nimi: p.luettelonimi ?? p.kortti.otsikko, peruste: p.kortti.meta, href: pakkaHref(p), kokoelma: p.collection.slug, ryhma: p.ryhma })),
+      ...JULKAISTUT.filter((p) => kaudella(p.kausi, iso)).flatMap((p) => (!p.ryhma ? [] : [{ avain: p.slug, nimi: p.luettelonimi ?? p.kortti.otsikko, peruste: p.kortti.meta, href: pakkaHref(p), kokoelma: p.collection.slug, ryhma: p.ryhma }])),
       ...IKA_PAKAT.map((p) => ({ avain: p.slug, nimi: p.nimi, peruste: p.meta, href: p.href, kokoelma: "tunnetut-henkilot", ryhma: "henkilot" as const })),
     ];
     case "tupla": return TEEMAT.map((t) => { const kokoelma = TUPLAN_KOKOELMA[t.slug] ?? t.slug; return { avain: t.slug, nimi: t.painos?.nimi ?? t.nimi, href: `${TUPLA_SIVU}/${t.slug}?aloita=1`, kokoelma, ryhma: ryhma(kokoelma) }; });
