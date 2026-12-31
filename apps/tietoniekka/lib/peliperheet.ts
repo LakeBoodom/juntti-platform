@@ -1,0 +1,46 @@
+// PELIPERHEET (arkkitehtuuri lukittu 29.12.2026): viisi perhettä ja niiden pelit yhdessä paikassa. Uusi peli = yksi rivi PERHEEN_PELIT-
+// listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
+export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
+export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string };
+
+/** Tietopelit, Kuva- ja äänivisat ja Porukalle saavat hubinsa vaiheissa 4 ja 6: siihen asti osoitteita ei linkitetä sivuilta. */
+export const PELIPERHEET: Peliperhe[] = [
+  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit" },
+  { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit" },
+  { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit" },
+  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat" },
+  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle" },
+];
+
+/** Pelin tunnus = pelipromon avain (lib/promo). Järjestys = järjestys hubissa. */
+export const PERHEEN_PELIT: { peli: string; perhe: PerheAvain; /** Ryhmä Päivän tietopulmat. */ paivan?: true }[] = [
+  { peli: "kumpi", perhe: "tietopelit" },
+  { peli: "yhdista", perhe: "tietopelit" },
+  { peli: "jarjesta", perhe: "tietopelit" },
+  { peli: "tupla", perhe: "tietopelit" },
+  { peli: "kaksi-totta", perhe: "tietopelit" },
+  { peli: "loyda-yhteys", perhe: "tietopelit", paivan: true },
+  { peli: "etsi-virhe", perhe: "tietopelit", paivan: true },
+  { peli: "joukko", perhe: "tietopelit", paivan: true },
+  { peli: "kerrostalokyttaaja", perhe: "alypelit" },
+  { peli: "sanaetsiva", perhe: "alypelit" },
+  { peli: "sanasokkelo", perhe: "alypelit" },
+  { peli: "kahvisudoku", perhe: "alypelit" },
+  { peli: "leffailta", perhe: "alypelit" },
+  { peli: "mika-maa", perhe: "karttapelit" },
+  { peli: "rajanaapurit", perhe: "karttapelit" },
+  { peli: "kuntaliitos", perhe: "karttapelit" },
+  { peli: "junankuljettaja", perhe: "karttapelit" },
+  { peli: "vaalipiiriketju", perhe: "karttapelit" },
+  { peli: "kelikamera", perhe: "karttapelit" },
+  { peli: "saaniekka", perhe: "karttapelit" },
+  { peli: "kuvavisat", perhe: "kuva-ja-aanivisat" },
+  { peli: "aanivisa-linnut", perhe: "kuva-ja-aanivisat" },
+  { peli: "megavisa", perhe: "porukalle" },
+  { peli: "visapaketti", perhe: "porukalle" },
+];
+
+export const pelinPerhe = (peli: string): Peliperhe | undefined => {
+  const rivi = PERHEEN_PELIT.find((p) => p.peli === peli);
+  return rivi && PELIPERHEET.find((p) => p.avain === rivi.perhe);
+};

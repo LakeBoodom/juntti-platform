@@ -417,6 +417,23 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Etusivun banneri** (`KerrostaloBanneri.tsx`, tausta `#a8430f`, teksti `#fff1d6`): Mikko ja Laura vuorottelevat päivittäin (`paivanKurkkija`), nappi reunaviivalla. Kun päivän tehtävä on ratkaistu, nappi on "Pelaa muut älypelit". Vain tämä banneri: ei muiden osioiden tyyliksi. Mittaus `banneri_klikkaus` (nappi, kuva).
 - **Julkaisukytkin:** `ALYPELIT_JULKAISTU` (`lib/alypelit/pelit.ts`). Pois päältä: tuotannossa 404 + noindex, valikko ja nostot piilossa; esikatselussa ja paikallisesti auki.
 
+## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
+
+Viisi perhettä (Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle) ja niiden pelit ovat tiedostossa `lib/peliperheet.ts`.
+Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Osat ovat toistaiseksi vain `/kirjasto`-sivulla; hubit tulevat vaiheissa 3–6.
+
+- **Päivän pelin kortti** on tavallinen pelipromo: `alypeliPromo(peli, iso, lahde)` (`lib/promo/alypelit.ts`). Hubissa `PaivanPromo`, joka
+  lukee tilan Älypassista selaimessa, joten sivu pysyy välimuistissa.
+- **Kuva ei paljasta ratkaisua.** Löydä yhteys näyttää eilisen ruudukon, Etsi virheessä koholla on aina neljäs kortti ja Sanasokkelossa
+  näkyvät lähtö, ensimmäinen askel ja maali.
+- **Tila:** pelaamaton, Kesken ("Jatka") tai Tehty tänään ("Arvo uusi …", `UUSI_KEHOTE`), joka arpoo joka kerralla uuden tehtävän.
+  Sanaetsivän ja Kahvisudokun kehotteet ovat pelien asetuksissa (`tilaKehote`), eikä `PaivanPromo` lue vielä niiden tilaa.
+  `PaivanPromo` tunnistaa nyt vain tehdyn; Kesken-tila annetaan kortille `tila`-ominaisuutena.
+- **Ei "Älypeli · ei vaadi tietoa" -riviä.** Hubin ulkopuolella kortin nimen yllä on perheen nimi (`perhe`).
+- **Hubin puhelinlista:** kaksi saraketta, kortti 134–219 px, ei arvolupausta. Asettelu tulee kortin leveydestä.
+- **Perhekortti** ja **paluurivi** (`components/tn20/hubi/`). Putki on perhekohtainen ja selaimen muistissa samalla mallilla kuin Päivän
+  putki. Hubin vaihe kutsuu `kasvataPeliputki(perhe)`, kun päivän peli on pelattu loppuun.
+
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
 
 - **Korvaa Tunnetut henkilöt -kokoelman** samassa osoitteessa `/kokoelma/tunnetut-henkilot` (Heikki 20.12.2026). Näkyvä nimi on kaikkialla "Tähdet ja legendat" (navigaatio, kokoelmarekisteri, murupolut, paluulinkit, OG-eyebrow, llms.txt). URL, slug, SEO-otsikko (page_content) ja A–Ö-sivun oma nimi "Tunnetut henkilöt A–Ö" pysyvät. Ensimmäinen Kokoelmat 2.0 -sukupolven kokoelma.

@@ -4,28 +4,12 @@
 // virheestä kerrotaan montako istuu oikein. Kolme yritystä pulmaa kohti, kolme pulmaa, enintään 3 oikein.
 import { useRef, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
-import type { LeffaVihje } from "@/lib/alypelit/tyypit";
+import { vihjeTeksti } from "@/lib/alypelit/leffavihje";
 import { Palaute, Tila, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "leffailta" }>;
 const YRITYKSIA = 3;
 const TASO = ["", "Alkulämmittely", "Pähkinä", "Haaste"];
-
-/** Genetiivi: nimi + n (sisältö käyttää vain nimiä, joiden genetiivi muodostuu näin). */
-const gen = (n: string) => `${n}n`;
-
-export function vihjeTeksti([tyyppi, a, b]: LeffaVihje, nimet: string[]): string {
-  const x = nimet[a], y = nimet[b];
-  switch (tyyppi) {
-    case 0: return `${x} istuu keskellä.`;
-    case 1: return `${x} istuu jommassakummassa päässä.`;
-    case 2: return `${x} istuu heti ${gen(y)} vasemmalla puolella.`;
-    case 3: return `${x} istuu jossain ${gen(y)} vasemmalla puolella.`;
-    case 4: return `${gen(x)} ja ${gen(y)} välissä istuu yksi ystävä.`;
-    case 5: return `${x} ja ${y} istuvat vierekkäin.`;
-    case 6: return `${x} ja ${y} eivät istu vierekkäin.`;
-  }
-}
 
 export default function Leffailta({ t, onAloitus, onValmis }: LautaProps<T>) {
   const [askel, setAskel] = useState(0);
