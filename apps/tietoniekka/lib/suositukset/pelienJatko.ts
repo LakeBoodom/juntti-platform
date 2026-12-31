@@ -129,6 +129,6 @@ export function kaikkiPelit(): string[] {
     ...["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat", "henkilot", "kaupungit", "viikko"].map((k) => `kuvavisa:${k}`), "aanivisa:suomen-linnut",
     ...["suuri-mega-50", ...MEGA_GRID.map((m) => m.slug)].map((m) => `mega:${m}`),
     ...["mika-maa", "mika-maa-euroviisut", "saaniekka", "kelikamera", "kuntaliitos", "rajanaapurit", "osavaltiot", "junankuljettaja", "vaalipiiriketju"].map((k) => `kartta:${k}`),
-    "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:alypelit", "muu:tahdet",
+    "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku", "muu:alypelit", "muu:tahdet",
   ];
 }

@@ -112,15 +112,6 @@
 .tn20 .pp-alue[data-laji="rivi"][data-vari="jarjesta"] { background: #a78bfa; color: #f4efe1; }
 .tn20 .pp-alue[data-vari="jarjesta"] .pp-jana { background: #1b1237; }
 
-/* ── TEHTY-MERKINTÄ päivän pelin kortissa. Sama tapa kuin Kerrostalokyttääjän lautakortissa: tietorivi vaihtuu. ── */
-.tn20 .pp-tieto[data-tila] { display: flex; align-items: center; gap: 6px; }
-.tn20 .pp-tieto[data-tila="tehty"] { color: #5be08f; }
-.tn20 .pp-tieto[data-tila] svg { flex: none; width: 16px; height: 16px; }
-.tn20 .pp-merkki { position: absolute; z-index: 2; top: 10px; right: 10px; display: flex; align-items: center; gap: 5px; padding: 3px 10px 3px 6px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 13px/1.4 "Barlow Condensed", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-.tn20 .pp-merkki[data-tila="tehty"] { background: #0f6b3c; color: #fff; }
-.tn20 .pp-merkki svg { width: 14px; height: 14px; }
-.tn20 .pp[data-tila="tehty"] .pp-alue > :not(.pp-merkki) { opacity: .5; }
-
 @container pp (min-width: 970px) { .tn20 .pp-l > span { font-size: clamp(12px, calc(100cqi / (var(--lw, 8) * .6)), 16px); } }
 /* Tilamerkki on kuva-alueen oikeassa yläkulmassa: virhepisteet väistyvät ja ylimmäinen kysymys alkaa sen alta. */
 .tn20 .pp[data-tila] .pp-pisteet { display: none; }

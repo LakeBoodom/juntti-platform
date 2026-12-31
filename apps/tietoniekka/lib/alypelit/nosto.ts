@@ -3,6 +3,8 @@
 import { naytettavaNimi } from "./pelit";
 import { helsinginPaiva } from "../aika";
 import { kurkkijaLause, paivanKurkkija } from "./kerrostalo/peli";
+import { KAHVISUDOKU } from "./kahvisudoku/asetukset";
+import { SANAETSIVA } from "./sanaetsiva/asetukset";
 import type { Tehtava } from "./paiva";
 import type { SokkeloTaso } from "./tyypit";
 
@@ -17,6 +19,10 @@ export function nostoTeksti(t: Tehtava): NostoTeksti {
     /* Merkki tyhjä: pelin nimi on jo otsikossa. */
     case "kerrostalokyttaaja":
       return { merkki: "", otsikko: "Kerrostalo\u00ADkyttääjä", kysymys: kurkkijaLause(paivanKurkkija(t.paiva ?? helsinginPaiva().iso)) };
+    case "kahvisudoku":
+      return { merkki: "", otsikko: KAHVISUDOKU.nimi, kysymys: KAHVISUDOKU.lause };
+    case "sanaetsiva":
+      return { merkki: "", otsikko: SANAETSIVA.nimi, kysymys: SANAETSIVA.lause };
     case "rakenna-rivi":
       return { merkki: naytettavaNimi(t.peli), otsikko: t.aihe.nimi, kysymys: riviNosto(t) };
     case "etsi-virhe":

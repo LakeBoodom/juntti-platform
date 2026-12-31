@@ -55,7 +55,12 @@ export type PromoKuva =
   | { laji: "kuva"; kuva: KuvaTiedot }
   | { laji: "saa"; paikat: BanneriPaikka[]; lukema: string | null }
   | { laji: "kelikamera"; kuva: KuvaTiedot; paikat: [string, string] | null }
-  | { laji: "kerrostalo" };
+  | { laji: "kerrostalo" }
+  | { laji: "sudoku" }
+  | { laji: "sana" };
+
+/** Päivän pelin tila tässä selaimessa. Puuttuu = pelaamatta. */
+export type PromoTila = "kesken" | "tehty";
 
 export type Pelipromo = {
   /** Pelin tunnus: mittaus, kirjasto ja tarkistukset (data-promo). */
@@ -65,6 +70,8 @@ export type Pelipromo = {
   lause: string;
   tieto?: string;
   kehote: string;
+  /** Kehote, kun päivän peli on kesken tai pelattu. */
+  tilaKehote?: Record<PromoTila, string>;
   href: string;
   /** Muualta tulevan linkin kohde sivulla (Tähdet: henkilösivun paluulinkki teemavisaan). */
   ankkuri?: string;
@@ -72,6 +79,3 @@ export type Pelipromo = {
   /** Päivän älypeli: kortti lukee Älypassista, onko päivän tehtävä tehty (PaivanPromo). */
   paivan?: { peli: AlyPeli; /** Tehdyn päivän kehote ja osoite, joka arpoo uuden tehtävän. */ uusi: { kehote: string; href: string } };
 };
-
-/** Päivän pelin tila kortissa. */
-export type PromoTila = "kesken" | "tehty";

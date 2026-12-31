@@ -24,11 +24,12 @@ import TuplaPromo from "@/components/tn20/runko3/TuplaPromo";
 import { helsinginPaiva } from "@/lib/aika";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { paivanRiviAihe, vapaaTehtava } from "@/lib/alypelit/paiva";
+import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import { alypeliPromo, jarjestaRiviPromo, KARTANLUKIJA_ESIMERKKI, kartanlukijaPromo } from "@/lib/promo/alypelit";
 import { pelinPerhe, PELIPERHEET } from "@/lib/peliperheet";
 import kirjasto from "@/lib/promokirjasto.json";
@@ -85,12 +86,14 @@ export default async function Kirjasto() {
   const promot = [
     ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
     mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
-    ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
+    ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
   const hubit = [...pulmat, jarjestaRivi && jarjestaRiviPromo(jarjestaRivi, "nostalgia"), kartanlukijaPromo(KARTANLUKIJA_ESIMERKKI, "/peli/karttapelit")].flatMap((p) => p ?? []);
   const sokkelo = hubit.find((p) => p.avain === "sanasokkelo");
   const tupla = omat.find((p) => p.avain === "tupla");
   const pelipromot = (koko: Koko, pois: string[] = []) => [...promot, ...hubit].filter((p) => !pois.includes(p.avain)).map((p) => <Kortti key={`${p.avain}:${p.href}`} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko={koko}><Pelipromo promo={p} entry={LAHDE} /></Kortti>);
+  /** Päivän pelin kortti kolmessa tilassa: pelaamatta, kesken ja tehty. */
+  const sudokut = (koko: Koko) => ([["", undefined], [", kesken", "kesken"], [", tehty", "tehty"]] as const).map(([n, tila]) => <Kortti key={`sudoku${n}`} peli={`${KAHVISUDOKU.nimi}${n}`} koko={koko}><Pelipromo promo={sudokuPromo()} tila={tila} entry={LAHDE} /></Kortti>);
   const leveat = omat.filter((p) => kirjasto.pelit.levea.includes(p.avain) && (p.avain !== "saaniekka" || saaniekka));
   return (
     <main className="kr3 kirjasto">
@@ -99,10 +102,13 @@ export default async function Kirjasto() {
       <Ryhma koko="levea">
         {leveat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="levea"><LeveaPromo promo={p} elavat={elavat} iso={iso} entry={LAHDE} /></Kortti>)}
         {pelipromot("levea", leveat.map((p) => p.avain))}
+        {sudokut("levea")}
       </Ryhma>
-      <Ryhma koko="vaaka">{pelipromot("vaaka")}</Ryhma>
+      <Ryhma koko="vaaka">{pelipromot("vaaka")}{sudokut("vaaka")}</Ryhma>
       <Ryhma koko="pelirivi">
         {pelipromot("pelirivi")}
+        {(["kesken", "tehty"] as const).map((tila) => <Kortti key={tila} peli={`${sanaetsivaPromo().nimi}, ${tila}`} koko="pelirivi"><Pelipromo promo={sanaetsivaPromo()} tila={tila} entry={LAHDE} /></Kortti>)}
+        {sudokut("pelirivi")}
         {hubit.filter((p) => p.paivan).flatMap((p) => (["kesken", "tehty"] as const).map((tila) => <Kortti key={`${p.avain}:${tila}`} peli={`${p.nimi}, ${tila}`} koko="pelirivi"><Pelipromo promo={p} tila={tila} entry={LAHDE} /></Kortti>))}
         {sokkelo && <Kortti peli={`${sokkelo.nimi}, oman hubin ulkopuolella`} koko="pelirivi"><Pelipromo promo={sokkelo} perhe={pelinPerhe(sokkelo.avain)?.nimi} entry={LAHDE} /></Kortti>}
       </Ryhma>

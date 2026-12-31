@@ -6,7 +6,7 @@ import { paivanTehtava, type Tehtava } from "@/lib/alypelit/paiva";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { pisinSana } from "@/lib/kokoelmat/data";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
-import { riviPromo } from "./data";
+import { riviPromo, sanaetsivaPromo, sudokuPromo } from "./data";
 import { promoTeksti, UUSI_KEHOTE, VIRHELAUSEET, type PromoTekstiAvain } from "./tekstit";
 import type { Pelipromo, PromoKuva } from "./tyypit";
 
@@ -17,6 +17,9 @@ const edellinen = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`); d.s
 
 /** Päivän älypelin kortti. `lahde` = mittauksen lähde (l). null = pelistä ei ole korttia. */
 export async function alypeliPromo(peli: AlyPeli, iso: string, lahde: string): Promise<Pelipromo | null> {
+  /* Näiden kuva ei tule päivän tehtävästä, ja tilan kehotteet ovat pelin omat (tilaKehote). */
+  if (peli === "sanaetsiva") return sanaetsivaPromo(lahde);
+  if (peli === "kahvisudoku") return sudokuPromo(lahde);
   const t = await paivanTehtava(peli, iso).catch(() => null);
   const osat = t && (await kortinOsat(t, iso));
   if (!osat) return null;
@@ -60,7 +63,9 @@ async function kortinOsat(t: Tehtava, iso: string): Promise<Osat | null> {
     /* Tavuviiva yhdyssanan rajaan: kapeassa kortissa nimi on kahdella rivillä. */
     case "kerrostalokyttaaja": return { avain: t.peli, nimi: "Kerrostalo\u00ADkyttääjä", kuva: { laji: "kerrostalo" } };
     /* Rakenna rivi on tulevan Järjestän mekaniikka: jarjestaRiviPromo. */
-    case "rakenna-rivi": return null;
+    case "rakenna-rivi":
+    case "sanaetsiva":
+    case "kahvisudoku": return null;
   }
 }
 

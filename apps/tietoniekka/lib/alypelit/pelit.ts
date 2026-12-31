@@ -1,6 +1,8 @@
 // ÄLYPELIT 1.0 — pelimuodot, osoitteet ja julkaisukytkin (Heikki 18.12.2026, proto 1.4).
 // Hubi /peli/alypelit, pelit /peli/alypelit/<peli>. Tavallinen moduuli: kelpaa selaimeen.
 import { helsinginPaiva } from "../aika";
+import { KAHVISUDOKU } from "./kahvisudoku/asetukset";
+import { SANAETSIVA } from "./sanaetsiva/asetukset";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
 
 export const ALYPELIT_SIVU = "/peli/alypelit";
@@ -35,8 +37,15 @@ export const kerrostaloNakyvissa = (iso: string = helsinginPaiva().iso) => {
   return alku !== null && iso >= alku;
 };
 
+/** Kahvisudoku: tuotannossa asetustiedoston alkupäivästä, esikatselussa ja paikallisesti rakennuspäivästä alkaen. */
+export const kahvisudokuNakyvissa = (iso: string = helsinginPaiva().iso) => iso >= (TUOTANNOSSA ? KAHVISUDOKU.alku : "2026-12-31");
+/** Sanaetsivä avautuu tuotannossa päivän vaihtuessa kuten Kerrostalokyttääjä, esikatselussa ja paikallisesti aina auki. */
+export const sanaetsivaNakyvissa = (iso: string = helsinginPaiva().iso) => !TUOTANNOSSA || iso >= SANAETSIVA.alku;
+
 export type AlyPeliMaarittely = {
   id: AlyPeli;
+  /** Osoitteen loppuosa, jos eri kuin id. */
+  osoite?: string;
   nimi: string;
   /** Pelin tunnusväri (proto 1.4). Teksti, tunnus ja väri yhdessä, ei pelkkä väri. */
   vari: string;
@@ -51,7 +60,9 @@ export type AlyPeliMaarittely = {
 /** Kaikki pelit, myös vielä julkaisemattomat. Näkyvät pelit ja passin koko: alypelitNyt() ja passinKoko(). */
 export const ALYPELIT: AlyPeliMaarittely[] = [
   { id: "kerrostalokyttaaja", nimi: "Kerrostalokyttääjä", vari: "#ffb27a", cta: "Ala rakentaa", mittari: "Kortteli ratkaistu", max: 1 },
+  { id: "sanaetsiva", osoite: SANAETSIVA.osoite, nimi: SANAETSIVA.nimi, vari: SANAETSIVA.tekstivari, cta: SANAETSIVA.kehote.uusi, mittari: "Sana ratkaistu", max: 1 },
   { id: "sanasokkelo", nimi: "Sanasokkelo", vari: "#c7abff", cta: "Etsi reitti", mittari: "Sokkelo ratkaistu", max: 1 },
+  { id: "kahvisudoku", nimi: KAHVISUDOKU.nimi, vari: KAHVISUDOKU.vari, cta: KAHVISUDOKU.kehote.pelaamatta, mittari: "Sudoku ratkaistu", max: 1 },
   { id: "rakenna-rivi", nimi: "Rakenna rivi", vari: "#90d9ff", cta: "Rakenna rivi", mittari: "Oikeita sijoituksia", max: 4 },
   { id: "etsi-virhe", nimi: "Etsi virhe", vari: "#ff997d", cta: "Etsi virhe", mittari: "Virheitä löydetty", max: 3 },
   { id: "loyda-yhteys", nimi: "Löydä yhteys", vari: "#7ae7cd", cta: "Löydä yhteys", mittari: "Ryhmiä löydetty", max: 3 },
@@ -60,19 +71,19 @@ export const ALYPELIT: AlyPeliMaarittely[] = [
 ];
 
 /** Päivän pelit hubissa, passissa, sivukartassa ja ehdotuksissa. */
-export const alypelitNyt = (iso: string = helsinginPaiva().iso) => ALYPELIT.filter((p) => p.id !== "kerrostalokyttaaja" || kerrostaloNakyvissa(iso));
-/** Älypassin merkintöjen määrä lasketaan pelilistasta. Seitsemän on katto (Heikki 22.12.2026): jos pelejä tulee lisää,
- *  ne vuorottelevat passissa (rajaus tehdään alypelitNyt-listaan). */
-export const PASSIN_KATTO = 7;
-export const passinKoko = (iso?: string) => Math.min(PASSIN_KATTO, alypelitNyt(iso).length);
+export const alypelitNyt = (iso: string = helsinginPaiva().iso) =>
+  ALYPELIT.filter((p) => (p.id === "kerrostalokyttaaja" ? kerrostaloNakyvissa(iso) : p.id === "sanaetsiva" ? sanaetsivaNakyvissa(iso) : p.id === "kahvisudoku" ? kahvisudokuNakyvissa(iso) : true));
+/** Älypassin merkintöjen määrä lasketaan pelilistasta, ei kattoa (brief 30.12.2026, korvaa seitsemän merkinnän katon). */
+export const passinKoko = (iso?: string) => alypelitNyt(iso).length;
 
 export const alyPeli = (id: AlyPeli) => ALYPELIT.find((p) => p.id === id)!;
-export const onAlyPeli = (s: string): s is AlyPeli => ALYPELIT.some((p) => p.id === s);
+/** Osoitteen loppuosa → peli. */
+export const peliOsoitteesta = (s: string): AlyPeli | null => ALYPELIT.find((p) => (p.osoite ?? p.id) === s)?.id ?? null;
 export const alyHref = (id: AlyPeli, q?: Record<string, string | undefined | null>) => {
   const u = new URLSearchParams();
   for (const [k, v] of Object.entries(q ?? {})) if (v) u.set(k, v);
   const s = u.toString();
-  return `${ALYPELIT_SIVU}/${id}${s ? `?${s}` : ""}`;
+  return `${ALYPELIT_SIVU}/${alyPeli(id).osoite ?? id}${s ? `?${s}` : ""}`;
 };
 
 export const SOKKELO_TASOT: { id: SokkeloTaso; nimi: string }[] = [
