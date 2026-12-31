@@ -82,9 +82,6 @@
 }
 .tn20 .pmk-esittaja { font-size: 13px; font-weight: 600; line-height: 1.25; color: #c9c0af; text-wrap: balance; }
 /* Järjestä: rivi siinä järjestyksessä, jossa se on pelilaudalla. */
-.tn20 .pmk-jono { flex: 1; display: grid; gap: 5px; padding: 12px 12px 0; }
-.tn20 .pmk-kohde { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 36px; padding: 4px 10px 4px 6px; box-sizing: border-box; border-radius: 9px; background: #2a2419; font-size: 15px; font-weight: 600; line-height: 1.2; }
-.tn20 .pmk-kohde .pmk-nro { width: 24px; height: 24px; border-radius: 7px; font-size: 14px; }
 .tn20 .pmk-haaste .pmk-cta {
   display: flex; align-items: center; gap: 4px; min-height: 44px; margin: 0; padding: 0 14px; color: #e8a320;
   font-family: var(--tn-font-cond, "Barlow Condensed"), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 17px; letter-spacing: .04em; text-transform: uppercase;
@@ -102,8 +99,6 @@
   .tn20 .pmk[data-haasteet] .pmk-rivi { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .tn20 .pmk-haaste .pmk-paa { flex-direction: row; }
   .tn20 .pmk-vaitteet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .tn20 .pmk-jono { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tn20 .pmk-kohde { flex: 1 1 30%; min-height: 44px; }
 }
 /* Desktop: kolme yhtä korkeaa korttia, väripinta nauhana ylhäällä. */
 @container (min-width: 900px) {
@@ -114,7 +109,6 @@
   .tn20 .pmk-haaste .pmk-teksti { justify-content: flex-start; padding: 14px 16px 2px; min-height: 84px; box-sizing: border-box; }
   .tn20 .pmk-haaste .pmk-otsikko { font-size: clamp(22px, 2.4cqi, 28px); }
   .tn20 .pmk-vaitteet, .tn20 .pmk-pari { padding: 10px 14px 14px; }
-  .tn20 .pmk-jono { padding: 10px 14px 0; }
   .tn20 .pmk-pari a.pmk-vastaus { padding: 14px 18px; }
   .tn20 .pmk-nimi { font-size: 24px; }
 }

@@ -5,17 +5,17 @@ import { kerranPaivassa as paivassa } from "@/lib/paivavalimuisti";
 import { helsinginPaiva } from "@/lib/aika";
 import { aikamatkaNakyvissa, vuosikymmenPolku, vuosiPolku, VUOSIKYMMENET, type Vuosikymmen } from "@/lib/aikamatka";
 import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
-import { vapaaTehtava } from "@/lib/alypelit/paiva";
-import { ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { kaudella } from "@/lib/kausi";
 import { haeVisa } from "@/lib/luonto2/data";
 import type { Kysymys } from "@/lib/luonto2/tyypit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, omaSeuraPromo, riviPromo, tuplaPromo, visapakettiPromo, yhdistaPromo } from "@/lib/promo/data";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, omaSeuraPromo, tuplaPromo, visapakettiPromo, yhdistaPromo } from "@/lib/promo/data";
+import { jarjestaPromo } from "@/lib/promo/jarjesta";
+import { HUB_HREF as JARJESTA_SIVU } from "@/lib/jarjesta/hub";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { getSiteId } from "@/lib/queries";
 import { getSupabase, getSupabaseListat } from "@/lib/supabase";
 import { TUPLA_SIVU, teema as tuplaTeema } from "@/lib/tuplaTaiKuitti";
-import { haePaivanVisaHeti, jarjestaHaaste, kumpiHaaste, visakortit } from "@/lib/visa2/data";
+import { haePaivanVisaHeti, kumpiHaaste, visakortit } from "@/lib/visa2/data";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { haeTahdet } from "@/lib/tahdet/data";
 import { haeRunkoData, type RunkoData, type RunkoOsio } from "../data";
@@ -90,7 +90,7 @@ const AJANKOHTAISTA_MAX = 4;
 /** Synttärit ja juhlapäivät: tänään ja kuusi seuraavaa päivää. */
 const IKKUNA = 7;
 
-const kerranPaivassa = <T,>(avain: string[], hae: () => Promise<T | null | undefined>) => paivassa(["runko3-v5", ...avain], hae);
+const kerranPaivassa = <T,>(avain: string[], hae: () => Promise<T | null | undefined>) => paivassa(["runko3-v6", ...avain], hae);
 
 const osionVisat = (o: RunkoOsio): RunkoVisa[] => [...(o.b ? [o.b] : []), ...o.kortit];
 
@@ -125,8 +125,8 @@ const paivanAihe = <T,>(aiheet: T[], iso: string): T | undefined => aiheet[paivi
 async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus, iso: string): Promise<Pelipromo[]> {
   const kumpiAihe = paivanAihe(p.kumpi ?? [], iso);
   const tupla = p.tupla ? tuplaTeema(p.tupla) : null;
-  const { alypeli } = p;
   const haaste = (avain: string[], hae: () => Promise<PelimuotoKortti | null>) => kerranPaivassa(["promo", ...avain, iso], async () => { const k = await hae(); return k && haastePromo(k); });
+  const rivi = (pakka: string) => kerranPaivassa(["promo", "jarjesta", pakka, iso], () => jarjestaPromo(pakka, iso));
   /* Yhdistä tulee Järjestä-kortin paikalle, muuten rivin loppuun (Heikki 29.12.2026). Järjestä pysyy, kunnes kokoelma on pelattavissa. */
   const yhdista = await kerranPaivassa(["promo", "yhdista", slug, iso], () => yhdistaPromo(slug, iso));
   const jarjestaHaasteissa = p.haasteet?.some((k) => k.tyyppi === "jarjesta");
@@ -138,11 +138,9 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
     ...(p.kuvavisat ?? []).slice(0, 1).map(kuvavisaPromo),
     kumpiAihe ? haaste(["kumpi15-v3", kumpiAihe], () => kumpiHaaste(kumpiAihe, iso)) : null,
     ...(yhdista && p.jarjesta?.length && !jarjestaHaasteissa ? [yhdista] : []),
-    ...(yhdista ? [] : p.jarjesta ?? []).map((pakka) => haaste(["jarjesta", pakka], () => jarjestaHaaste(pakka, "", iso))),
+    ...(yhdista ? [] : p.jarjesta ?? []).map((pakka) => rivi(pakka)),
     tupla && tuplaPromo(tupla.nimi, `${TUPLA_SIVU}/${tupla.slug}?aloita=1`),
-    alypeli && alypelitNakyvissa()
-      ? kerranPaivassa(["alypeli", slug, alypeli.peli, alypeli.aihe ?? "", iso], () => vapaaTehtava(alypeli.peli, { aihe: alypeli.aihe, siemen: `${iso}:runko3:${slug}`, iso })).then((t) => t && riviPromo(t, slug))
-      : null,
+    p.rivi ? rivi(p.rivi) : null,
     p.omaSeura ? omaSeuraPromo(iso) : null,
     ...(p.kuvavisat ?? []).slice(1).map(kuvavisaPromo),
     p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href) : null,
@@ -152,11 +150,11 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
   return kortit.flatMap((k) => k || []);
 }
 
-/** "Kaikki Kumpi?-pelit", kun kortin aihe vaihtuu useasta, ja "Kaikki älypelit" älypelin parina. */
+/** "Kaikki Kumpi?-pelit", kun kortin aihe vaihtuu useasta, ja "Kaikki Järjestä-pelit" rivin parina. */
 const haePelilinkit = ({ pelit: p }: Runko3Asetus) => [
   ...((p.kumpi?.length ?? 0) > 1 ? [{ nimi: "Kaikki Kumpi?-pelit", href: "/kumpi" }] : []),
   ...(p.linkit ?? []),
-  ...(p.alypeli && alypelitNakyvissa() ? [{ nimi: "Kaikki älypelit", href: ALYPELIT_SIVU }] : []),
+  ...(p.rivi ? [{ nimi: "Kaikki Järjestä-pelit", href: JARJESTA_SIVU }] : []),
 ];
 
 type Synttari = { nimi: string; /** Henkilön oma visa. */ href: string; pvm: string; ika: number; etaisyys: number };
@@ -301,7 +299,7 @@ export async function haeMegavisa(slug: string | undefined, iso: string): Promis
   return mega && { ...mega, nimi: mega.nimi.replace(/ -/g, "\u00a0-"), href: `/peli?mega=${kortti.slug}`, kuva: kortti.img, kuvaPos: kortti.pos };
 }
 
-/** Kumpi? tai Järjestä vaakakorttina kaistan parina, kun kokoelman omat promot eivät riitä pareihin (Maantieto). */
+/** Kumpi? vaakakorttina kaistan parina, kun kokoelman omat promot eivät riitä pareihin (Maantieto). */
 export async function haeKaistapari({ kaistapari }: Pick<Runko3Asetus, "kaistapari">, iso: string): Promise<Promo | null> {
   if (!kaistapari) return null;
   const teema = kaistapari.kumpi;

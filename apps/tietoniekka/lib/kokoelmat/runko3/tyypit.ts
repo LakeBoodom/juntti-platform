@@ -3,7 +3,6 @@
 // nykyisestä kokoelma-asetuksesta (Kokoelma, lib/kokoelmat/<slug>.ts); tässä on vain uuden rungon oma sisältö.
 import type { Kausi } from "@/lib/kausi";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
-import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { SeuranTiedot } from "@/lib/jaakiekko";
 import type { RyhmaKey } from "@/lib/henkiloRyhmat";
 import type { UlkoinenKohde } from "../data";
@@ -88,8 +87,8 @@ export type Runko3Asetus = {
     jarjesta?: string[];
     /** Tupla tai kuitti -teema. */
     tupla?: string;
-    /** Älypeli ja sen aihe. */
-    alypeli?: { peli: AlyPeli; aihe?: string };
+    /** Järjestä-pakka omana korttinaan: ei väisty Yhdistän tieltä. */
+    rivi?: string;
     /** Kumpi? omasta seurasta (seuravalinta). */
     omaSeura?: true;
     kuvavisat?: KuvavisaAvain[];

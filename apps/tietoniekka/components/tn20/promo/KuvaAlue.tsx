@@ -108,13 +108,6 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
         <Yhdistaparit k={k} />
       </>
     );
-    case "jarjesta": return (
-      <>
-        <span className="pp-kysymys">{katko(k.otsikko)}</span>
-        <span className="pp-paikat" aria-hidden="true">{Array.from({ length: k.paikkoja }, (_, i) => <b key={i}>{i + 1}</b>)}</span>
-        <span className="pp-kortit" style={koko(...k.kortit)}>{k.kortit.map((n) => <span key={n}><span>{katko(n)}</span></span>)}</span>
-      </>
-    );
     case "kaksi-totta": return <span className="pp-vaitteet">{k.vaitteet.map((v) => <span key={v}><i aria-hidden="true">?</i><span>{katko(v)}</span></span>)}</span>;
     case "tupla": return (
       <span className="pp-tupla">
@@ -215,8 +208,8 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
 }
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
-const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "jarjesta", "kaksi-totta"]);
+const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "kaksi-totta"]);
 
 export default function KuvaAlue({ kuva, tila, merkki }: { kuva: PromoKuva; tila?: PromoTila; /** Tilan merkki oikeassa yläkulmassa. */ merkki?: ReactNode }) {
-  return <span className="pp-alue" data-laji={kuva.laji} data-vari={kuva.laji === "rivi" ? kuva.vari : undefined} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;
+  return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;
 }

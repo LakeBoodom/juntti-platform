@@ -23,8 +23,8 @@ export const KAIKKI_ALAT = "tunnetut-suomalaiset";
 const POLITIIKAN_PAKKA: Array<[string, string]> = [
   ["presidentti", "jarjesta-presidentit"],
   ["paaministeri", "jarjesta-paaministerit"],
-  ["ministeri_kansanedustaja", "jarjesta-eduskunta-pisimpaan"],
-  ["puoluejohtaja", "jarjesta-eduskunta-pisimpaan"],
+  ["ministeri_kansanedustaja", "jarjesta-eduskuntaryhmat"],
+  ["puoluejohtaja", "jarjesta-puolueet-ika"],
   ["puoliso", "jarjesta-presidentit"],
 ];
 
@@ -58,7 +58,7 @@ export function alaHenkilolle(ryhma: RyhmaKey, laji: string | null, roolit: stri
         return { pelit: ["tupla-historia"], ikaPakka: null, kokoelmat: [{ collection: "historia" }, { collection: "vaalit" }] };
       }
       const oma = POLITIIKAN_PAKKA.find(([rooli]) => r.includes(rooli))?.[1] ?? "jarjesta-presidentit";
-      const muut = ["jarjesta-presidentit", "jarjesta-paaministerit", "jarjesta-eduskunta-pisimpaan"].filter((s) => s !== oma);
+      const muut = ["jarjesta-presidentit", "jarjesta-paaministerit", "jarjesta-puolueet-ika"].filter((s) => s !== oma);
       return { pelit: [oma, ...muut], ikaPakka: null, kokoelmat: [{ collection: "vaalit" }, { collection: "historia" }] };
     }
     case "vaikuttajat":

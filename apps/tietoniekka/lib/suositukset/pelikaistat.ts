@@ -3,7 +3,6 @@
 // kierto, joka siirtyy päivittäin. Pelatut ohitetaan selaimessa (jatkoValinta.ts).
 import type { JatkoPromo } from "@/components/tn20/jatko/Jatkokaista";
 import { aikamatkaNakyvissa } from "@/lib/aikamatka";
-import { vapaaTehtava } from "@/lib/alypelit/paiva";
 import { sanaetsivaNakyvissa } from "@/lib/alypelit/pelit";
 import { KARTTAPASSI_PELIT, type PassiPeli } from "@/lib/karttapassi";
 import { ktTeema, KT_TEEMAT } from "@/lib/kaksitotta/teemat";
@@ -15,7 +14,7 @@ import { AIHEET } from "@/lib/kumpi15/aiheet";
 import { MEGA_GRID } from "@/lib/megavisat";
 import { TUPLA_KOKOELMA } from "@/lib/pelimuodot";
 import { kahvisudokuNakyvissa } from "@/lib/alypelit/pelit";
-import { kuvavisaPromo, omaPromo, riviPromo, sanaetsivaPromo, sudokuPromo, yhdistaPromo, type KuvavisaAvain } from "@/lib/promo/data";
+import { kuvavisaPromo, omaPromo, sanaetsivaPromo, sudokuPromo, yhdistaPromo, type KuvavisaAvain } from "@/lib/promo/data";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
@@ -35,8 +34,8 @@ const LAHIN: Record<string, string[]> = {
   "kartta:rajanaapurit": ["kartta:mika-maa", "kuvavisa:liput"],
   "kartta:osavaltiot": ["kartta:mika-maa", "kartta:rajanaapurit"],
   "jarjesta:presidentit": ["jarjesta:paaministerit"],
-  "jarjesta:vaalipiirit-paikat": ["kartta:vaalipiiriketju"],
-  "kartta:vaalipiiriketju": ["jarjesta:vaalipiirit-paikat"],
+  "jarjesta:eduskuntaryhmat": ["kartta:vaalipiiriketju"],
+  "kartta:vaalipiiriketju": ["jarjesta:eduskuntaryhmat"],
   "kartta:saaniekka": ["kartta:kelikamera"],
   "kartta:kelikamera": ["kartta:saaniekka"],
   "kartta:kuntaliitos": ["kartta:junankuljettaja", "kuvavisa:vaakunat"],
@@ -53,7 +52,7 @@ const KUVAVISAT = ["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "
 const YLEISPELIT = ["yhdista:yleisvisa", "kuvavisa:elaimet", "kartta:mika-maa", "tupla:musiikki", "mega:kaikki-suomesta-mega", "jarjesta:presidentit", "kuvavisa:liput"];
 
 /** 2. kaistan pelit. Päivän Kumpi? on Yleisvisan päivän sarja. */
-const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:rakenna-rivi", "muu:kahvisudoku"];
+const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku"];
 const SOPIVIN: Record<string, string> = { kaupungit: "kartta:kelikamera", luonto: "kartta:saaniekka", historia: "muu:aikamatka", nostalgia: "muu:aikamatka" };
 
 /** Varalla: ensimmäinen pelaamaton näytetään. */
@@ -79,7 +78,7 @@ function kokoelmanPelit(kokoelma: string, iso: string): string[] {
 }
 
 /** Pelimuoto: samaa muotoa ei ole kahdella kaistalla. Jokainen karttapeli on omansa. */
-const OMA_MUOTO: Record<string, string> = { "mika-maa-euroviisut": "mika-maa", "paivan-kumpi": "kumpi", putki: "kumpi", "jarjesta-oma": "jarjesta", alypelit: "rakenna-rivi" };
+const OMA_MUOTO: Record<string, string> = { "mika-maa-euroviisut": "mika-maa", "paivan-kumpi": "kumpi", putki: "kumpi", "jarjesta-oma": "jarjesta" };
 const muoto = (peli: string) => { const [laji, slug] = jaa(peli); return OMA_MUOTO[slug] ?? (laji === "kartta" || laji === "muu" ? slug : laji); };
 
 /** 1. kaistan järjestys: lähimmät, Järjestä-pelin jälkeen aiheen muut pakat ja Kuvavisa, sitten pelimuodot kierrossa. */
@@ -113,7 +112,6 @@ function paivanPelit(peli: string, iso: string): string[] {
 
 /** Sivuston oma promo samoilla teksteillä ja kuvilla kuin kokoelmasivuilla. */
 const banneri = (avain: PromoAvain, tuplaPromo?: string) => sopivat({ promot: [avain], tuplaPromo, pelit: { otsikko: "" } })[0];
-const RIVIN_AIHE = "muistojen-suomi", RIVIN_KOKOELMA = "nostalgia";
 
 function pelattu(peli: string): Pelattu | undefined {
   const [laji, slug] = jaa(peli);
@@ -122,7 +120,6 @@ function pelattu(peli: string): Pelattu | undefined {
     case "muu:aikamatka": return { peli: "aikamatka:" };
     case "muu:kerrostalokyttaaja": return { aly: "kerrostalokyttaaja" };
     case "muu:sanaetsiva": return { aly: "sanaetsiva" };
-    case "muu:rakenna-rivi": return { aly: "rakenna-rivi" };
     case "muu:kahvisudoku": return { aly: "kahvisudoku" };
     case "aanivisa:suomen-linnut": return { peli: "aanivisa:suomen_linnut" };
   }
@@ -139,7 +136,6 @@ async function haePromo(peli: string, iso: string): Promise<(JatkoPromo & { pela
     case "muu:kerrostalokyttaaja": { const b = banneri("kerrostalokyttaaja"); return b ? { banneri: b } : null; }
     case "muu:kahvisudoku": return kahvisudokuNakyvissa(iso) ? pelipromo(sudokuPromo("tulos")) : null;
     case "muu:sanaetsiva": return sanaetsivaNakyvissa(iso) ? pelipromo(sanaetsivaPromo("tulos")) : null;
-    case "muu:rakenna-rivi": { const t = await vapaaTehtava("rakenna-rivi", { aihe: RIVIN_AIHE, siemen: `${iso}:ehdotus`, iso }); return pelipromo(t && riviPromo(t, RIVIN_KOKOELMA)); }
     case "kartta:saaniekka": { const b = banneri("saaniekka"), saaniekka = await saaniekkaNosto(); return b && saaniekka ? { banneri: b, saaniekka } : null; }
     case "aanivisa:suomen-linnut": return pelipromo(kuvavisaPromo("aanivisa-linnut"));
     case "kuvavisa:liput": case "kuvavisa:vaakunat": return pelipromo(kuvavisaPromo(`kuvavisa-${slug}` as KuvavisaAvain));

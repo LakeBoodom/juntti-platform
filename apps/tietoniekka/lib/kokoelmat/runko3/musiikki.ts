@@ -20,7 +20,7 @@ export const MUSIIKKI3: Runko3Asetus = {
   ajankohtaista: {
     synttarit: [{ ryhma: "muusikot" }],
     laskennat: [{ pvm: `${umk.y}-${kaksi(umk.m)}-${kaksi(umk.d)}`, teksti: "UMK-finaaliin: lämmittele Euroviisuilla", tanaan: "UMK-finaali: lämmittele Euroviisuilla", href: "/kokoelma/euroviisut" }],
-    kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut?aloita=1" }],
+    kaudet: [{ kausi: { alku: JOULUKAUSI.alku, loppu: "2027-01-06" }, merkki: "Joulu", teksti: "Tunnetko joululaulut?", href: "/peli/jarjesta/joululaulut" }],
   },
   /* Heikki 30.12.2026: Aikamatka ennen Kelikameraa, Ajankohtaista vasta Kelikameran jälkeen (toisen promopaikan perässä). */
   jarjestys: { ajankohtaista: 3 },

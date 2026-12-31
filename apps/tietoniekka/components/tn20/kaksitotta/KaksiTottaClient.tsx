@@ -3,6 +3,8 @@
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
+import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
@@ -15,6 +17,7 @@ import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
+import { pelinKoti } from "@/lib/peliperheet";
 
 const NIMI = "Kaksi totta, yksi tarua";
 const KIRJAIMET = ["A", "B", "C"] as const;
@@ -35,6 +38,7 @@ export default function KaksiTottaClient({
   teema,
   siemen,
   polku,
+  aiheet,
   jatko,
   kaverinOikein,
   alkuKortti = null,
@@ -45,6 +49,7 @@ export default function KaksiTottaClient({
   siemen: string;
   polku: string;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
+  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). */ aiheet: AiheLinkki[];
   /** Haastelinkki (?sarja=…&oikein=n): kaverin tulos samasta kierroksesta. */
   kaverinOikein: number | null;
   /** Kokoelman bannerin kortti (tarun fakta-id): pysyy jaetussa linkissä, jotta kaveri saa saman kierroksen. */
@@ -121,7 +126,7 @@ export default function KaksiTottaClient({
   if (vaihe === "aloitus") {
     return (
       <PeliKehys iho="tumma" className="kt">
-        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} />
+        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} />
         <main id="main" className="kt-aloitus">
           <PeliAloitus
             otsikko={<>{NIMI} <span className="kt-h1-teema">{teema.nimi}</span></>}
@@ -145,7 +150,7 @@ export default function KaksiTottaClient({
     const peliNimi = `${NIMI}: ${teema.nimi}`;
     return (
       <PeliKehys iho="tumma" className="kt">
-        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} />
+        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} />
         <main id="main" className="kt-tulos">
           <PeliTulos
             luku={`${oikein}/${n}`}
@@ -173,8 +178,10 @@ export default function KaksiTottaClient({
               onJaettu: (kanava) => plausible("kt_share", { kanava, teema: teema.slug }),
             }}
             jatka={{ teksti: "Uusi kierros", href: polku }}
+            aiheet={aiheet.length > 0 && <MuutAiheet muoto="kaksi-totta" aiheet={aiheet} />}
             toiminnot={[
               { teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href },
+              { teksti: TIETOPELIT_LINKKI, href: TIETOPELIT_SIVU },
             ]}
           />
         </main>
@@ -191,7 +198,7 @@ export default function KaksiTottaClient({
   const askeleet: Askel[] = kortit.map((x, j) => (j < valinnat.length && valinnat[j] !== undefined ? (valinnat[j] === x.taru ? "ok" : "bad") : j === i ? "now" : "todo"));
   return (
     <PeliKehys iho="tumma" className="kt">
-      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} pelissa paluuNuoli />
+      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} pelissa paluuNuoli />
       <main id="main">
         <PeliAlue laji="kolme">
           <PeliEteneminen
@@ -231,7 +238,7 @@ export default function KaksiTottaClient({
                 <PeliPalaute
                   ref={seuraavaRef}
                   tulos={osui ? "ok" : "bad"}
-                  otsikko={osui ? "Löysit tarun!" : "Väärin!"}
+                  otsikko={osui ? "Löysit tarun" : "Väärin"}
                   jatkoTeksti={i + 1 < n ? "Seuraava" : "Katso tulos"}
                   onJatko={seuraava}
                 >

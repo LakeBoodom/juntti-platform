@@ -14,8 +14,7 @@ export const HISTORIA3: Runko3Asetus = {
   pelit: {
     otsikko: "Historiapelit",
     kumpi: ["historia"],
-    jarjesta: ["presidentit"],
-    alypeli: { peli: "rakenna-rivi", aihe: "paaministerit" },
+    rivi: "paaministerit",
     tupla: "historia",
   },
   ajankohtaista: {},

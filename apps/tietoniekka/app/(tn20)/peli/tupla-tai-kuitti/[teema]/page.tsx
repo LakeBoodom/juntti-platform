@@ -15,6 +15,7 @@ import { arvoSarja, teema as haeTeema, type KysymysRivi } from "@/lib/tuplaTaiKu
 import TuplaClient from "./TuplaClient";
 import "../tupla.css";
 import { haeKysymysKoukku } from "@/lib/koukku";
+import { toinenAihe } from "@/lib/tietopelit/toinenAihe";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -74,7 +75,7 @@ export default async function TuplaSivu({ params, searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: `Tupla tai kuitti – ${t.nimi}`, url: `/peli/tupla-tai-kuitti/${t.slug}`, description: t.kuvaus ?? "Tupla tai kuitti -pelimuoto Tietoniekassa." })} />
       {/* Haastetun polku (v4 §5): kaverin oikeat peräkkäin (?oikein=) vain saman sarjan linkissä. */}
-      <TuplaClient teema={t} sarja={sarja} siemen={siemen} paivanSarja={!pyydetty} paivays={`${pv}.${kk}.`} kaverinOikein={kaverinOikein} jatko={<PelinJalkeen peli={`tupla:${t.slug}`} />} />
+      <TuplaClient teema={t} sarja={sarja} siemen={siemen} paivanSarja={!pyydetty} paivays={`${pv}.${kk}.`} kaverinOikein={kaverinOikein} aiheet={await toinenAihe("tupla", t.slug)} jatko={<PelinJalkeen peli={`tupla:${t.slug}`} />} />
     </>
   );
 }

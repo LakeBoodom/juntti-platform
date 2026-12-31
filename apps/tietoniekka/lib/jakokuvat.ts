@@ -66,8 +66,8 @@ const JARJESTA: Record<string, Jakokuva> = {
   "tunnetut-suomalaiset": { src: "/20/teema-tunnetut-henkilot.webp" }, // tekoälykuva, ei oikeita ihmisiä
 };
 
-/** Järjestä-hubin ja omien rivien kuva: sama vaakunakuva kuin pelin omissa korteissa. */
-export const JARJESTA_YLEISKUVA: Jakokuva = { src: "/20/jarjesta/maakunnat.webp" };
+/** Järjestä-luettelon ja omien rivien kuva: korttirivi pöydällä (Tietopelit-hubin herokuva). */
+export const JARJESTA_YLEISKUVA: Jakokuva = { src: "/20/tietopelit/hero-puhelin.webp" };
 
 /** Aiheen jakokuva; null vain, jos aiheen oma kuva on henkilökuva eikä sille ole valittu tilalle muuta (kehys saa kuvion). */
 export function jarjestaJakokuva(slug: string, omaKuva?: string | null): Jakokuva | null {

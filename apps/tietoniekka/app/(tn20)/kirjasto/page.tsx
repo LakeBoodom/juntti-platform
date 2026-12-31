@@ -17,6 +17,7 @@ import KelikameraNosto from "@/components/tn20/etusivu5/KelikameraNosto";
 import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { PaluuriviNakyma } from "@/components/tn20/hubi/Paluurivi";
+import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
 import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
@@ -25,20 +26,22 @@ import { Promokortti } from "@/components/tn20/runko3/Mainospaikka";
 import TuplaPromo from "@/components/tn20/runko3/TuplaPromo";
 import { helsinginPaiva } from "@/lib/aika";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
-import { paivanRiviAihe, vapaaTehtava } from "@/lib/alypelit/paiva";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
-import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, riviPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
-import { alypeliPromo, jarjestaRiviPromo, KARTANLUKIJA_ESIMERKKI, kartanlukijaPromo } from "@/lib/promo/alypelit";
+import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { jarjestaPromo } from "@/lib/promo/jarjesta";
+import { alypeliPromo, KARTANLUKIJA_ESIMERKKI, kartanlukijaPromo } from "@/lib/promo/alypelit";
 import { pelinPerhe, PELIPERHEET } from "@/lib/peliperheet";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeTahdet } from "@/lib/tahdet/data";
+import { PROMOTEKSTIT } from "@/lib/promo/tekstit";
+import { TIETOPELIT } from "@/lib/tietopelit/muodot";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
-import { jarjestaHaaste, kumpiHaaste } from "@/lib/visa2/data";
+import { kumpiHaaste } from "@/lib/visa2/data";
 
 export const revalidate = 86400;
 export const metadata: Metadata = { title: "Promokirjasto", robots: { index: false, follow: false } };
@@ -51,6 +54,9 @@ const KUMPI_TEEMAT = ["musiikki", "politiikka", "liiga", "maailma", "elokuvat"];
 const YHDISTA_TEEMAT = ["musiikki", "jaakiekko", "luonto", "kulttuuri"];
 const KARTTAPELIT: Karttapeli[] = ["rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju"];
 const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit", "kuvavisa-maalaukset", "kuvavisa-rakennukset", "kuvavisa-liput", "kuvavisa-vaakunat", "aanivisa-linnut"];
+
+/** Järjestä: henkilö, pitkä tapahtuma ja luku. */
+const JARJESTA_PAKAT = ["presidentit", "nostalgia-80-ja-90-luvun-suomi", "kaupungit-asukasluku"];
 
 /** Päivän pulmat: kolme tietopulmaa ja kaksi älypeliä (Kerrostalokyttääjä on omissa promoissaan). */
 const PULMAT: AlyPeli[] = ["loyda-yhteys", "etsi-virhe", "joukko", "sanasokkelo", "leffailta"];
@@ -75,22 +81,21 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
-  const [saaniekka, kelikamera, mega, rivi, tahdet, jarjestaRivi, pulmat, lista, yhdista, haasteet] = await Promise.all([
+  const [saaniekka, kelikamera, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet] = await Promise.all([
     saaniekkaNosto().catch(() => null), kelikameraNosto(iso, false, true).catch(() => null), haeMegavisa("suomen-kaupungit-mega", iso),
-    vapaaTehtava("rakenna-rivi", { aihe: "muistojen-suomi", siemen: iso, iso }).catch(() => null), haeTahdet(),
-    vapaaTehtava("rakenna-rivi", { aihe: paivanRiviAihe(iso).avain, siemen: `jarjesta:${iso}`, iso }).catch(() => null),
+    Promise.all(JARJESTA_PAKAT.map((p) => jarjestaPromo(p, iso).catch(() => null))), haeTahdet(),
     Promise.all(PULMAT.map((p) => alypeliPromo(p, iso, LAHDE))), Promise.all(HUBILISTA.map((p) => alypeliPromo(p, iso, LAHDE))),
     Promise.all([yhdistaYleinenPromo(iso), ...YHDISTA_TEEMAT.map((t) => yhdistaPromo(t, iso))]),
-    Promise.all([...KUMPI_TEEMAT.map((t) => kumpiHaaste(t, iso)), jarjestaHaaste("tunturit-korkeus", "", iso), kaksiTotta(paivaIndeksi(iso))].map(async (h) => { const k = await h.catch(() => null); return k && haastePromo(k); })),
+    Promise.all([...KUMPI_TEEMAT.map((t) => kumpiHaaste(t, iso)), kaksiTotta(paivaIndeksi(iso))].map(async (h) => { const k = await h.catch(() => null); return k && haastePromo(k); })),
   ]);
   const elavat = { saaniekka, kelikamera };
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
   const promot = [
     ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
     mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
-    ...KUVAVISAT.map(kuvavisaPromo), rivi && riviPromo(rivi, "nostalgia"), sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
+    ...KUVAVISAT.map(kuvavisaPromo), ...jarjesta, sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
-  const hubit = [...pulmat, jarjestaRivi && jarjestaRiviPromo(jarjestaRivi, "nostalgia"), kartanlukijaPromo(KARTANLUKIJA_ESIMERKKI, "/peli/karttapelit")].flatMap((p) => p ?? []);
+  const hubit = [...pulmat, kartanlukijaPromo(KARTANLUKIJA_ESIMERKKI, "/peli/karttapelit")].flatMap((p) => p ?? []);
   const sokkelo = hubit.find((p) => p.avain === "sanasokkelo");
   const tupla = omat.find((p) => p.avain === "tupla");
   const pelipromot = (koko: Koko, pois: string[] = []) => [...promot, ...hubit].filter((p) => !pois.includes(p.avain)).map((p) => <Kortti key={`${p.avain}:${p.href}`} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko={koko}><Pelipromo promo={p} entry={LAHDE} /></Kortti>);
@@ -123,6 +128,9 @@ export default async function Kirjasto() {
       <Ryhma koko="perhekortti">
         {PELIPERHEET.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="perhekortti"><Perhekortti perhe={p} /></Kortti>)}
         {PELIPERHEET.map((p) => <Kortti key={`${p.avain}:puhelin`} peli={`${p.nimi}, puhelin`} koko="perhekortti"><div className="kirjasto-puhelin"><Perhekortti perhe={p} /></div></Kortti>)}
+      </Ryhma>
+      <Ryhma koko="hubin-vaaka">
+        {TIETOPELIT.map((m) => <Kortti key={m.avain} peli={m.nimi} koko="hubin-vaaka"><Vaakakortti muoto={m.avain} nimi={m.nimi} lause={PROMOTEKSTIT[m.avain === "kumpi" ? "kumpi15" : m.avain].lause} aihe="Aihe" href={m.luettelo?.href ?? "/peli/tietopelit"} /></Kortti>)}
       </Ryhma>
       <Ryhma koko="paluurivi">
         <Kortti peli="Ei putkea" koko="paluurivi"><PaluuriviNakyma sana="pulmat" putki={0} kaikki={false} /></Kortti>

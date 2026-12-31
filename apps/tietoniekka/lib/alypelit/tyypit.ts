@@ -1,9 +1,9 @@
 // ÄLYPELIT 1.0 — yhteiset tietotyypit (Heikki 18.12.2026, paketti Alypelit-1.0, proto 1.4).
-// Pelimuodot (luettelo ja määrä: pelit.ts): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä? (Leffailta).
+// Pelimuodot (luettelo ja määrä: pelit.ts): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä? (Leffailta).
 // Sisältömoduulit (lib/alypelit/sisalto/*) tuottavat näitä tyyppejä; päivän valinta (paiva.ts) ja pelit lukevat samaa
 // tehtävää, joten hubin nosto ja peli näyttävät aina saman version. Tavallinen moduuli: kelpaa selaimeen.
 
-export type AlyPeli = "kerrostalokyttaaja" | "sanaetsiva" | "sanasokkelo" | "rakenna-rivi" | "etsi-virhe" | "loyda-yhteys" | "joukko" | "leffailta" | "kahvisudoku";
+export type AlyPeli = "kerrostalokyttaaja" | "sanaetsiva" | "sanasokkelo" | "etsi-virhe" | "loyda-yhteys" | "joukko" | "leffailta" | "kahvisudoku";
 
 /* ───────── Sanasokkelo ───────── */
 export type SokkeloTaso = "helppo" | "keskivaikea" | "vaikea";
@@ -81,7 +81,7 @@ export type JoukkoSarja = {
   lahde: string;
 };
 
-/* ───────── Rakenna rivi ja Etsi virhe (järjestyspakoista) ───────── */
+/* ───────── Etsi virhe ja Järjestä (järjestyspakoista) ───────── */
 export type RiviKohde = {
   /** Pysyvä tunniste (fact_entities.id:n alku tai sisällön oma avain). */
   id: string;

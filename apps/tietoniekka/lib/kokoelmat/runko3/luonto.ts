@@ -62,7 +62,6 @@ export async function luonto3(iso: string): Promise<Runko3Asetus> {
       otsikko: "Luontopelit",
       haasteet: kaksi ? [kaksi] : [],
       kuvavisat: ["kuvavisat", "kuvavisa-linnut", "kuvavisa-elaimet", "kuvavisa-kasvit"],
-      jarjesta: ["tunturit-korkeus"],
       kumpi: ["luonto"],
       tupla: "luonto",
     },

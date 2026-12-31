@@ -9,10 +9,10 @@ import type { PeliHaaste } from "@/components/tn20/pelimuotokortti/PelimuotoKort
 import type { Runko3Asetus } from "./tyypit";
 
 /** Tunnus on myös mittauksen lähteessä: kokoelma:<slug>:promo:<tunnus>. */
-export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla" | "kumpi" | "jarjesta";
-export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla enintään kaksi riviä; kuva kutistuu toisen rivin verran. */ lause: string; href: string; kuva: string; kuvaPos?: string; /** Kumpi? ja Järjestä: kortin kuvana päivän kysymys. */ haaste?: PeliHaaste };
+export type PromoAvain = "aikamatka" | "kerrostalokyttaaja" | "kelikamera" | "saaniekka" | "mika-maa" | "tupla" | "kumpi";
+export type Promo = { avain: PromoAvain; nimi: string; /** Tuplalla aihe. Muilla enintään kaksi riviä; kuva kutistuu toisen rivin verran. */ lause: string; href: string; kuva: string; kuvaPos?: string; /** Kumpi?: kortin kuvana päivän kysymys. */ haaste?: PeliHaaste };
 
-const PROMOT: Record<Exclude<PromoAvain, "tupla" | "kumpi" | "jarjesta">, Omit<Promo, "avain"> & { nakyvissa?: () => boolean }> = {
+const PROMOT: Record<Exclude<PromoAvain, "tupla" | "kumpi">, Omit<Promo, "avain"> & { nakyvissa?: () => boolean }> = {
   aikamatka: { nimi: "Aikamatka", lause: "Pelaa vuosi, jona täytit 18, 30 tai 50.", href: AIKAMATKA_POLKU, kuva: "/20/aikamatka/hero-900.webp", kuvaPos: "50% 0%", nakyvissa: () => aikamatkaNakyvissa() },
   kerrostalokyttaaja: { nimi: "Kerrostalokyttääjä", lause: "Rakenna niin, ettei Mikko näe.", href: alyHref("kerrostalokyttaaja"), kuva: "/20/kerrostalo/mikko-kurkkii-800.webp", kuvaPos: "50% 15%", nakyvissa: () => kerrostaloNakyvissa() },
   kelikamera: { nimi: "Kelikamera", lause: "Tunnistatko, missä ollaan?", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
@@ -33,7 +33,7 @@ export function sopivat({ promot, tuplaPromo, pelit }: PromoAsetus): Promo[] {
       const t = !pelit.tupla && tuplaPromo ? teema(tuplaPromo) : null;
       return t ? [{ avain, nimi: "Tupla tai kuitti", lause: t.nimi, href: `${TUPLA_SIVU}/${t.slug}`, kuva: "/20/tupla/logo.webp" }] : [];
     }
-    if (avain === "kumpi" || avain === "jarjesta") return []; // vain kaistan parina (kaistaPari)
+    if (avain === "kumpi") return []; // vain kaistan parina (kaistaPari)
     const { nakyvissa, ...p } = PROMOT[avain];
     return nakyvissa?.() ?? true ? [{ avain, ...p }] : [];
   });

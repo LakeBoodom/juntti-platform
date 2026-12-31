@@ -12,8 +12,6 @@
 .yh .yh-peli .k3-kysymys { flex: none; margin-bottom: calc(var(--yh-kys-vali) - 10px); }
 .yh .yh-peli .k3-sarja { flex: none; }
 .yh-poyta { flex: 0 1 auto; min-height: 0; margin: 0 calc(-1 * var(--k3-pad)) calc(-1 * var(--k3-pad)); padding: 10px var(--k3-pad) var(--k3-pad); overflow-y: auto; overscroll-behavior: contain; }
-
-.yh-nosto { margin-top: 24px; }
 .yh-sarakkeet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--yh-palstavali); align-items: start; }
 .yh-sarakkeet[data-kuvia] { grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); }
 .yh-sarakkeet > div { display: flex; flex-direction: column; gap: var(--yh-vali); }

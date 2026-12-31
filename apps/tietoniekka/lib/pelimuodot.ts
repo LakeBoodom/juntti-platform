@@ -142,12 +142,12 @@ export const PELIMUODOT: Pelimuoto[] = [
     serves: [a.kokoelma],
     kuva: YHDISTAN_KUVA[a.slug] ?? { src: `/20/rivi/kokoelma-${a.slug}.webp` },
   }] : [])),
-  /* Laita järjestykseen -pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
+  /* Järjestä-pakat (julkaistut, lib/jarjesta/pakat.ts) palvelevat oman kokoelmansa sivua
      (runko vaihe 3, 20.10.2026: Vaalit-hubin pakkakortit → V6). */
   /* Esikatselupakat (Euroviisut) mukana julkaisemattomina: vain oman kokoelmansa sivulla. */
   ...PAKAT.filter((p) => p.julkaistu || p.esikatselu).map((p) => ({
     slug: `jarjesta-${p.slug}`,
-    nimi: `Laita järjestykseen: ${p.kortti.otsikko}`,
+    nimi: `Järjestä: ${p.kortti.otsikko}`,
     ikoni: "jarjestys" as const,
     kuvaus: p.kortti.meta,
     href: pakkaHref(p),
@@ -287,10 +287,8 @@ export const ETUSIVUN_PELIMUODOT: EtusivunPelimuoto[] = [
   /* Sääniekka (CD B3, Heikki 14.12.2026): koko ryhmän levyinen kuten Junankuljettaja, jotta neljän kortin ruudukko pysyy ehjänä. */
   { slug: "saaniekka", ryhma: "kartta", laji: "Päivän peli", nimi: SN_NIMI, etusivu_rivi: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", href: "/saaniekka", kuva: null, aksentti: "#8CCBFF", tila: "pelattava", julkaisu: null, leve: true },
   /* CD "TN Etusivu Järjestä-kortti" (Heikki 31.10.2026): Laita järjestykseen ja Ikäjärjestys yhdeksi Järjestä-kortiksi → hub.
-     Kuvitus PeliKuvitus "jarjesta". 11.11.: lajimerkki ja kuvaus kuten muissa korteissa; pakat (lib/jarjesta) = henkilöt
-     syntymävuoden mukaan, presidentit, pääministerit, kansanedustajat, eduskuntaryhmät ja puolueet sekä tunturit, vuoret,
-     järvet, kaupungit, maakunnat ja kansallispuistot koon mukaan. */
-  { slug: "jarjesta", ryhma: "jarjesta", laji: "Järjestyspeli", nimi: "Järjestä", etusivu_rivi: "Laita ihmiset, paikat ja puolueet oikeaan järjestykseen", href: "/peli/jarjesta", kuva: null, aksentti: "#F0A24B", tila: "pelattava", julkaisu: null },
+     Kuvitus PeliKuvitus "jarjesta". */
+  { slug: "jarjesta", ryhma: "jarjesta", laji: "Järjestyspeli", nimi: "Järjestä", etusivu_rivi: "Rakenna rivi kortti kerrallaan", href: "/peli/jarjesta", kuva: null, aksentti: "#F0A24B", tila: "pelattava", julkaisu: null },
   { slug: "vaalipiiriketju", ryhma: "jarjesta", laji: "Järjestä", nimi: "Vaalipiiriketju", tavut: "Vaali|piiri|ketju", etusivu_rivi: "Ketjuta kansanedustajat vaalipiireittäin", href: "/peli/vaalipiiriketju", kuva: "/20/vaalit/vaalipiiriketju.webp", aksentti: JARJ, tila: "pelattava", julkaisu: null },
 ];
 

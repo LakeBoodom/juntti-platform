@@ -9,6 +9,7 @@
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { tulosjakoteksti } from "@/lib/korttinimi";
@@ -17,6 +18,7 @@ import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimitta
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
+import { pelinKoti } from "@/lib/peliperheet";
 import KumpiLogo from "./KumpiLogo";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
@@ -47,7 +49,6 @@ export default function KumpiKierros({
   putki,
   jatko,
   alkuValinta = null,
-  koti = { href: "/kumpi", nimi: "Kumpi?" },
   kuva = null,
   versio = null,
 }: {
@@ -63,8 +64,6 @@ export default function KumpiKierros({
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
-  /** Pelipalkin paluu (1.5): teeman kotikokoelma tai Kumpi?-hubi. */
-  koti?: { href: string; nimi: string };
   /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
   kuva?: string | null;
   /** Haastelinkin kierrosversio (&v=2, lib/kumpi/generate.ts KIERROSVERSIO). null = vanha linkki: vastahaaste avaa saman
@@ -270,7 +269,7 @@ export default function KumpiKierros({
         iho="tumma"
         peli={pelitapa === "paivan" ? "Päivän Kumpi?" : "Kumpi?"}
         muunnelma={onPutki ? "Putki" : pelitapa === "paivan" ? undefined : teema.nimi}
-        koti={koti}
+        koti={pelinKoti("kumpi")}
         pelissa
         paluuNuoli
       />
@@ -334,7 +333,7 @@ export default function KumpiKierros({
                 <PeliPalaute
                   ref={jatkoRef}
                   tulos={osui ? "ok" : "bad"}
-                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein!" : "Väärin!"}
+                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein" : "Väärin"}
                   lisa={onPutki && osui ? `Putki ${putkessa}` : undefined}
                   jatkoTeksti={viimeinen ? "Katso tulos" : "Seuraava"}
                   onJatko={seuraava}
@@ -425,6 +424,7 @@ function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, jatko, versio }: {
               <a className="kp-nappi" href={polku}>Uusi kierros: {teema.nimi}</a>
             </>
           )}
+          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
           <JaaPainike
             laji="peli"
             jako={{
@@ -479,6 +479,7 @@ function PutkiTulos({ tulos, jatko }: { tulos: { n: number; edellinen: number };
           <a className="tn-cta-lime kp-cta" href="/kumpi/putki">Yritä uudelleen</a>
           <a className="kp-nappi" href="/kumpi/paivan">Päivän Kumpi?</a>
           <a className="kp-nappi" href="/kumpi">Valitse aihe</a>
+          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
           <JaaPainike
             laji="peli"
             jako={{

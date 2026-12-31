@@ -3,12 +3,10 @@
 // null = pelistä ei saada dataa, jolloin korttia ei ole.
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { alyHref } from "@/lib/alypelit/pelit";
-import type { Tehtava } from "@/lib/alypelit/paiva";
+import { helsinginPaiva } from "@/lib/aika";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
-import { nostoTeksti } from "@/lib/alypelit/nosto";
 import { JK_TEAMS } from "@/lib/jaakiekko";
-import { haePakka } from "@/lib/jarjesta/pakat";
 import { sekoitaSiemenella, siemen as siemenLuku } from "@/lib/jarjesta/siemen";
 import { KIERROS as KAKSI_TOTTA_KIERROS } from "@/lib/kaksitotta/arvonta";
 import { ktTeema } from "@/lib/kaksitotta/teemat";
@@ -34,12 +32,10 @@ import { euroviisuKierros, maaKierros } from "@/lib/vihjepeli/data";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { kumpiKohteet } from "./kumpikuvat";
-import { jarjestaOtsikko, promoTeksti, PROMOTEKSTIT, REITTILAUSEET, SEURAKYSYMYS, type PromoTekstiAvain } from "./tekstit";
+import { jarjestaPromo } from "./jarjesta";
+import { promoTeksti, PROMOTEKSTIT, REITTILAUSEET, SEURAKYSYMYS, type PromoTekstiAvain } from "./tekstit";
 import type { KuvaTiedot, Pelipromo } from "./tyypit";
 
-/** Järjestä-kortin kuva-alueella näkyvät kortit: rivin neljä lyhyintä nimeä, loput numeroituina paikkoina. */
-const KORTTEJA = 4;
-const nakyvatKortit = (rivi: string[]) => { const lyhyet = [...rivi].sort((a, b) => a.length - b.length).slice(0, KORTTEJA); return rivi.filter((n) => lyhyet.includes(n)); };
 const MIKA_MAA_YRITYKSIA = 6;
 const KUVAVISAN_KUVIA = 10;
 const viimeinen = (polku: string) => polku.split("?")[0].split("/").pop()!;
@@ -71,19 +67,14 @@ export async function yhdistaYleinenPromo(iso: string): Promise<Pelipromo | null
   return promo && { ...promo, avain: "yhdista-yleinen", ...promoTeksti("yhdista-yleinen", aiheet.length), tagi: undefined, href: "/yhdista" };
 }
 
-/** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen, rivin tai väitekolmikon. */
+/** Päivän haaste (visa2/data, luontopelit, jouluhaasteet) → promo. Osoite avaa saman kysymyksen tai väitekolmikon, Järjestässä pakan päivän rivin. */
 export async function haastePromo({ tyyppi, href, haaste }: PelimuotoKortti): Promise<Pelipromo | null> {
-  if (!haaste) return null;
   const aihe = viimeinen(href);
+  if (tyyppi === "jarjesta") return jarjestaPromo(aihe, helsinginPaiva().iso);
+  if (!haaste) return null;
   if (tyyppi === "kumpi") {
     const kumpiAihe = aiheOsoitteesta(haaste.href);
     return kumpiAihe && kumpi15Promo(kumpiAihe, haaste.href, haaste.kysymys);
-  }
-  if (tyyppi === "jarjesta") {
-    const pakka = haePakka(aihe);
-    const kortit = haaste.rivi ?? [];
-    if (!pakka || !kortit.length) return null;
-    return { avain: "jarjesta", ...promoTeksti("jarjesta", kortit.length), tagi: PAKAN_TAGI[pakka.slug] ?? pakka.kortti.otsikko, href: haaste.href, kuva: { laji: "jarjesta", otsikko: jarjestaOtsikko(pakka), kortit: nakyvatKortit(kortit), paikkoja: kortit.length } };
   }
   const vaitteet = haaste.vaihtoehdot?.map((v) => v.teksti) ?? [];
   if (vaitteet.length !== 3) return null;
@@ -100,8 +91,6 @@ export function henkilonKaksiTottaPromo(slug: string, nimi: string, href: string
     kuva: { laji: "kaksi-totta", vaitteet: sekoitaSiemenella(vaitteet, siemenLuku(`henkilo:${slug}:${iso}`)) },
   };
 }
-/** Aihetunniste, kun pakan kortti.otsikko on pitkä kysymys. */
-const PAKAN_TAGI: Record<string, string> = { "uusi-vuosi-alkaa": "Uusivuosi" };
 
 /** Oma seura avaa seuravalinnan: kuvassa kaksi Liiga-seuran paitaa, jotka vaihtuvat päivittäin. */
 export function omaSeuraPromo(iso: string): Pelipromo {
@@ -168,16 +157,6 @@ export function karttapeliPromo(slug: Karttapeli): Pelipromo | null {
   return m ? { avain: slug, ...teksti, lause: REITTILAUSEET[slug], nimi: m.nimi, tagi, href: m.href, kuva: { laji: "ketju", ...KETJUT[slug] } } : null;
 }
 
-/** Rakenna rivi: kaksi vuotta rivillä ja seuraava sijoitettava kortti. */
-export function riviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
-  if (t.peli !== "rakenna-rivi") return null;
-  const [a, b] = t.kohteet.slice(0, 2).sort((x, y) => x.arvo - y.arvo);
-  return {
-    avain: "rakenna-rivi", ...promoTeksti("rakenna-rivi"), tagi: nostoTeksti(t).otsikko, href: alyHref(t.peli, { t: t.tunniste, l: `kokoelma:${kokoelma}`, paluu: kokoelma }),
-    kuva: { laji: "rivi", kohde: t.kohteet[2].nimi, vuodet: [a.teksti, b.teksti] },
-  };
-}
-
 /** Kahvisudoku: pelin tila (kesken, tehty) tulee selaimesta. */
 export const sudokuPromo = (l?: string): Pelipromo => ({
   avain: "kahvisudoku", ...promoTeksti("kahvisudoku"), href: alyHref("kahvisudoku", { l }), kuva: { laji: "sudoku" },
@@ -204,7 +183,7 @@ export async function omaPromo(p: Promo, { saaniekka, kelikamera }: Elavat, iso:
       avain: p.avain, ...promoTeksti("saaniekka"), nimi: VUORON_NIMI[saaniekka.slotti], href: saaniekka.href,
       kuva: { laji: "saa", paikat: saaniekka.paikat, lukema: saaniekka.uutinen?.lukema ?? null },
     };
-    case "kumpi": case "jarjesta": return p.haaste ? haastePromo({ tyyppi: p.avain, href: p.haaste.href.split("?")[0], otsikko: p.lause, haaste: p.haaste }) : null;
+    case "kumpi": return p.haaste ? haastePromo({ tyyppi: p.avain, href: p.haaste.href.split("?")[0], otsikko: p.lause, haaste: p.haaste }) : null;
   }
 }
 

@@ -1,12 +1,8 @@
-// JÄRJESTÄ — Näin pelaat -kortit (jaettu NainPelaat, Heikki 22.11.2026: Järjestä sai kortit). Yhteinen pakkapeleille ja
-// Ikäjärjestykselle: korttien määrä kierroksen koosta, järjestysohje pakan ylä- ja alapään merkeistä.
+// JÄRJESTÄ: Näin pelaat -kortit luettelosivulle (jaettu NainPelaat).
 import type { OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
-import { VAIHTO_OHJE } from "@/lib/jarjesta/rivi";
 
-export function jarjestaKortit(maara: number, jarjestys: string): [OhjeKortti, OhjeKortti, OhjeKortti] {
-  return [
-    { merkki: String(maara), otsikko: "Korjaa rivi", teksti: `${jarjestys} ${VAIHTO_OHJE}` },
-    { merkki: { kuvake: "lukko" }, otsikko: "Lukitse valintasi", teksti: "Kun rivi on valmis, lukitse se. Oikeat paikat paljastuvat yksi kerrallaan." },
-    { merkki: { kuvake: "nuoli" }, otsikko: "Uusi rivi heti", teksti: "Jokaiseen kierrokseen arvotaan uudet kortit, eikä sama kortti toistu peräkkäisillä kierroksilla." },
-  ];
-}
+export const JARJESTA_OHJEET: [OhjeKortti, OhjeKortti, OhjeKortti] = [
+  { merkki: "6", otsikko: "Rakenna rivi", teksti: "Rivissä on aluksi kaksi korttia. Sijoita neljä uutta yksi kerrallaan niiden väliin tai reunoille." },
+  { merkki: { kuvake: "nuoli" }, otsikko: "Väli kapenee", teksti: "Oikea paikka paljastuu heti jokaisen kortin jälkeen. Mitä pidempi rivi, sitä vaikeampi valinta." },
+  { merkki: { kuvake: "vaihto" }, otsikko: "Uusi rivi heti", teksti: "Jokaiseen kierrokseen arvotaan uudet kortit. Jaa rivi kaverille, niin hän saa samat kortit." },
+];

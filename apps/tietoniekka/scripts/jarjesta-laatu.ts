@@ -1,71 +1,66 @@
-// JÄRJESTÄ — pakkojen laatuportti (Heikki 24.12.2026). Jokaisesta julkaistusta pakasta:
-//   - pooli kannasta (sama haePool kuin pelissä) ja sata arvottua kierrosta sekä kolmekymmentä päivän riviä: täysi määrä kortteja,
-//     ei tasapelejä, järjestys pakan suunnan mukainen
-//   - ei samaa nimeä kahdesti, nimi mahtuu korttiin (pisin sana ja koko pituus), vuosipakan vastaus ei näy nimessä
-//   - yksikkö taipuu ("1 mitali"), koukun kohteet ovat poolissa eri arvoilla ja vaihtoehdot aakkosjärjestyksessä.
+// JÄRJESTÄ — pakkojen laatuportti (Heikki 24. ja 31.12.2026). Jokaisesta julkaistusta pakasta ja henkilöpakasta:
+//   - kohteet kannasta (samat kuin pelissä) ja sata arvottua riviä sekä kolmekymmentä päivän riviä: täysi rivi, ei samoja arvoja,
+//     henkilöpakoissa vähintään viisi vuotta peräkkäisten korttien välissä
+//   - ei samaa nimeä ja tarkennetta kahdesti, nimi mahtuu korttiin, vuosi ei näy nimessä
+//   - koukun kohteet ovat pakassa eri arvoilla ja vaihtoehdot aakkosjärjestyksessä.
 // Ajo (apps/tietoniekka): NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_ANON_KEY=… node scripts/run-ts.cjs scripts/jarjesta-laatu.ts [slugin alku …]
 // Poistumiskoodi 1, jos jokin tarkistus kaatuu.
+import type { RiviKohde } from "@/lib/alypelit/tyypit";
+import { IKA_PAKAT } from "@/lib/jarjesta/hub";
+import { JULKAISTUT } from "@/lib/jarjesta/pakat";
+import { paivanSiemen, pakanKohteet, riviKohteista } from "@/lib/jarjesta/rivit";
 
-import { JULKAISTUT, oikeaJarjestys, type Pakka } from "@/lib/jarjesta/pakat";
-import { arvoPaivanRivi, poimi, type Ehdokas } from "@/lib/jarjesta/arvonta";
-import { haePool } from "@/lib/jarjesta/pooli";
-import { pisinTavu, tavuta } from "@/lib/jarjesta/rivi";
-import { RIVIN_PITUUS, siemen } from "@/lib/jarjesta/siemen";
-
-const KIERROKSIA = 100;
+const RIVIN_PITUUS = 6;
+const RIVEJA = 100;
 const PAIVIA = 30;
-/** Pisin rivitettävä sana kortissa @320 (Vaalit: "Kristillis-demokraatit" tavutettuna) ja nimen enimmäispituus. */
-const MAX_SANA = 18;
+const IKAERO = 5;
 const MAX_NIMI = 72;
 
-function tarkista(p: Pakka, pool: Ehdokas[]): string[] {
-  const v: string[] = [];
-  const rng = siemen(`laatu:${p.slug}`);
-  const kierros = (k: Ehdokas[], pituus: number, mika: string) => {
-    if (k.length < pituus) v.push(`${mika}: ${k.length}/${pituus} korttia`);
-    if (new Set(k.map((x) => x.value)).size !== k.length) v.push(`${mika}: tasapeli`);
-    const oikein = oikeaJarjestys(k, p.direction).map((x) => x.value);
-    if (oikein.some((x, i) => i > 0 && (p.direction === "asc" ? x < oikein[i - 1] : x > oikein[i - 1]))) v.push(`${mika}: väärä suunta`);
+type Pakka = { slug: string; ika: boolean; koukku?: [string, string] };
+const PAKAT: Pakka[] = [
+  ...JULKAISTUT.map((p) => ({ slug: p.slug, ika: false, koukku: p.koukku?.vaihtoehdot as [string, string] | undefined })),
+  ...IKA_PAKAT.map((p) => ({ slug: p.slug, ika: true, koukku: p.koukku?.vaihtoehdot as [string, string] | undefined })),
+];
+
+function tarkista(p: Pakka, kohteet: RiviKohde[]): string[] {
+  const v = new Set<string>();
+  const rivi = (k: RiviKohde[], mika: string) => {
+    if (k.length !== RIVIN_PITUUS) v.add(`${mika}: ${k.length}/${RIVIN_PITUUS} korttia`);
+    const arvot = k.map((x) => x.arvo).sort((a, b) => a - b);
+    if (new Set(arvot).size !== arvot.length) v.add(`${mika}: sama arvo kahdesti`);
+    if (p.ika && arvot.some((x, i) => i > 0 && x - arvot[i - 1] < IKAERO)) v.add(`${mika}: ikäero alle ${IKAERO} vuotta`);
   };
-  for (let i = 0; i < KIERROKSIA; i++) kierros(poimi(p, pool, p.vali, rng), p.pick, "kierros");
-  for (let i = 0; i < PAIVIA; i++) {
-    const paiva = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
-    kierros(arvoPaivanRivi(p, pool, p.slug, paiva), RIVIN_PITUUS, "päivän rivi");
-  }
+  for (let i = 0; i < RIVEJA; i++) rivi(riviKohteista(p.slug, kohteet, `laatu:${i}`), "rivi");
+  for (let i = 0; i < PAIVIA; i++) rivi(riviKohteista(p.slug, kohteet, paivanSiemen(p.slug, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))), "päivän rivi");
   const nimet = new Set<string>();
-  for (const k of pool) {
-    if (nimet.has(k.name)) v.push(`nimi kahdesti: ${k.name}`);
-    nimet.add(k.name);
-    if (pisinTavu(tavuta(k.name)) > MAX_SANA) v.push(`nimen sana liian pitkä: ${k.name}`);
-    if (k.name.length > MAX_NIMI) v.push(`nimi liian pitkä (${k.name.length}): ${k.name}`);
-    if (/^\d{4}$/.test(k.valueLabel) && k.name.includes(k.valueLabel)) v.push(`vuosi nimessä: ${k.name}`);
-    if (p.yksikkoYksi && k.valueLabel === `1 ${p.yksikko}`) v.push(`yksikkö ei taivu: ${k.valueLabel} (${k.name})`);
+  for (const k of kohteet) {
+    const nimi = [k.nimi, k.tarkenne].filter(Boolean).join(": ");
+    if (nimet.has(nimi) && !p.ika) v.add(`nimi kahdesti: ${nimi}`);
+    nimet.add(nimi);
+    if (k.nimi.length > MAX_NIMI) v.add(`nimi liian pitkä (${k.nimi.length}): ${k.nimi}`);
+    if (/^\d{4}$/.test(k.teksti) && k.nimi.includes(k.teksti)) v.add(`vuosi nimessä: ${k.nimi}`);
   }
-  const koukunParit = p.koukku?.vaihtoehdot;
-  if (koukunParit) {
-    const [a, b] = koukunParit.map((n) => pool.find((k) => k.name === n));
-    if (!a || !b) v.push(`koukun kohde ei ole poolissa: ${koukunParit.join(" / ")}`);
-    else if (a.value === b.value) v.push("koukku on tasapeli");
-    if (koukunParit[0].localeCompare(koukunParit[1], "fi") > 0) v.push("koukun vaihtoehdot eivät ole aakkosjärjestyksessä");
+  if (p.koukku) {
+    const [a, b] = p.koukku.map((n) => kohteet.find((k) => k.nimi === n || n.startsWith(`${k.nimi}: `)));
+    if (!a || !b) v.add(`koukun kohde ei ole pakassa: ${p.koukku.join(" / ")}`);
+    else if (a.arvo === b.arvo) v.add("koukku on tasapeli");
+    if (p.koukku[0].localeCompare(p.koukku[1], "fi") > 0) v.add("koukun vaihtoehdot eivät ole aakkosjärjestyksessä");
   }
-  return [...new Set(v)];
+  return [...v];
 }
 
 async function main() {
   const alut = process.argv.slice(3);
-  const pakat = JULKAISTUT.filter((p) => !alut.length || alut.some((a) => p.slug.startsWith(a)));
-  const tulokset = await Promise.all(pakat.map(async (p) => ({ p, pool: await haePool(p) })));
+  const pakat = PAKAT.filter((p) => !alut.length || alut.some((a) => p.slug.startsWith(a)));
   let kaatui = 0;
-  for (const { p, pool } of tulokset) {
-    const virheet = tarkista(p, pool);
+  for (const p of pakat) {
+    const kohteet = await pakanKohteet(p.slug);
+    const virheet = tarkista(p, kohteet);
     if (virheet.length) kaatui++;
-    const arvoja = new Set(pool.map((k) => k.value)).size;
-    const esim = oikeaJarjestys(pool, p.direction).slice(0, 2).map((k) => `${k.name} (${k.valueLabel})`).join(", ");
-    console.log(`${virheet.length ? "VIRHE" : "ok   "} ${p.slug.padEnd(30)} pooli ${String(pool.length).padStart(3)}  eri arvoja ${String(arvoja).padStart(3)}  kortteja ${p.pick}  ${esim}`);
+    console.log(`${virheet.length ? "VIRHE" : "ok   "} ${p.slug.padEnd(32)} kohteita ${String(kohteet.length).padStart(3)}  eri arvoja ${String(new Set(kohteet.map((k) => k.arvo)).size).padStart(3)}`);
     for (const x of virheet) console.log(`      ${x}`);
   }
   console.log(`\n${pakat.length} pakkaa, virheellisiä ${kaatui}`);
   process.exit(kaatui ? 1 : 0);
 }
-
 main();

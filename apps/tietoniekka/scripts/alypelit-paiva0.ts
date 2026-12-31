@@ -22,7 +22,6 @@ async function kokonaisuus(iso: string) {
   const ok =
     tulokset[0].join() === tulokset[1].join() &&
     odotettu.every((x) => tulokset[1].includes(x)) &&
-    tulokset[1].some((x) => x.startsWith("rakenna-rivi=muistojen-suomi~")) &&
     tulokset[1].some((x) => x.startsWith("etsi-virhe=paaministerit~")) &&
     !tulokset[1].some((x) => /PUUTTUU|UUSINTA/.test(x)) &&
     tulokset[2].join() !== tulokset[1].join();

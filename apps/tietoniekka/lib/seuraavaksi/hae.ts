@@ -21,7 +21,7 @@ import { henkiloKuva } from "@/lib/henkilokuvat";
 import { PELIMUODOT, viikonKuvat, type Pelimuoto } from "@/lib/pelimuodot";
 import { helsinginPaiva } from "@/lib/aika";
 import { ryhmaOf, ryhma as ryhmaTieto, type RyhmaKey } from "@/lib/henkiloRyhmat";
-import { aloitaHref, haeIkaPakka } from "@/lib/jarjesta/hub";
+import { haeIkaPakka } from "@/lib/jarjesta/hub";
 import { URHEILULAJIT, YLEINEN, lajiAvaimella, visanAiheet, visanLaji, type Aihe, type Laji } from "./urheilu";
 import { ikaRivi, pelinRivi } from "./pelirivit";
 import { KAIKKI_ALAT, alaHenkilolle, type AlanKokoelma } from "./alat";
@@ -138,8 +138,8 @@ function visaEhdokas(hv: Map<string, string>, v: Rivi & { henkilo: Henkilo | nul
   };
 }
 
-/** Ikäjärjestyksen pakka pelikorttina: "Ikäjärjestys · Muusikot", rivi "Laita kahdeksan muusikkoa ikäjärjestykseen".
- *  Kortti vie suoraan pelilaudalle (?aloita=1) kuten Järjestä-hubin kortit. */
+/** Ikäjärjestyksen pakka pelikorttina: "Ikäjärjestys · Muusikot", rivi "Laita kuusi muusikkoa ikäjärjestykseen".
+ *  Kortti vie suoraan pelilaudalle. */
 function ikaEhdokas(slug: string, porras: string): Ehdokas | null {
   const p = haeIkaPakka(slug);
   if (!p) return null;
@@ -147,7 +147,7 @@ function ikaEhdokas(slug: string, porras: string): Ehdokas | null {
     tyyppi: "peli",
     id: `ika-${p.slug}`,
     nimi: `Ikäjärjestys · ${p.hubNimi ?? p.nimi}`,
-    href: aloitaHref(p),
+    href: p.href,
     kuva: "/20/pelit/k/ikajarjestys.webp",
     merkki: "Järjestä",
     rivi: ikaRivi(p.slug),

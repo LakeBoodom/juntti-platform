@@ -4,11 +4,11 @@
 
 import { getSupabaseAdmin } from "@juntti/db";
 import { getSupabase } from "../supabase";
-import { vaakunaKuva } from "./vaakunat";
 import { puolueNimi } from "../vaalit/puolue";
-import type { Pakka } from "./pakat";
-import type { Ehdokas } from "./arvonta";
+import type { JarjestysKohde, Pakka } from "./pakat";
 import { maarittelynKindit } from "../vertailu";
+
+export type Ehdokas = JarjestysKohde & { mittari: string | null };
 
 type Rivi = {
   num_value: number | string | null;
@@ -120,9 +120,8 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
   }
 
   const enint = p.pool?.attrEnintaan;
-  const [syntyneet, ehto, rooli, rajaArvot] = await Promise.all([
+  const [syntyneet, rooli, rajaArvot] = await Promise.all([
     p.pool?.syntynytVahintaan ? attrKartta(sb, kinds, "birth") : null,
-    p.pool?.ehto ? attrKartta(sb, kinds, p.pool.ehto.attrKey) : null,
     p.rooliAttr ? attrKartta(sb, kinds, p.rooliAttr) : null,
     enint ? attrKartta(sb, kinds, enint.attrKey) : null,
   ]);
@@ -132,7 +131,6 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
     const b = syntyneet.get(id);
     return !b || new Date(b.num * 1000).getUTCFullYear() >= minVuosi;
   };
-  const ehtoOk = (id: string) => !p.pool?.ehto || ehto?.get(id)?.num === p.pool.ehto.num;
   const enintOk = (id: string) => {
     if (!enint) return true;
     const v = rajaArvot?.get(id)?.num;
@@ -146,27 +144,23 @@ export async function haePool(p: Pakka): Promise<Ehdokas[]> {
   const nimiOk = (nimi: string) => (!vain || vain.has(nimi)) && !pois.has(nimi);
 
   const maxProm = p.pool?.maxProminence;
-  const tunn = p.pool?.tunnettuja;
   return (data as Rivi[])
     .filter((r) => r.fact_entities && (!maxProm || (r.fact_entities.prominence ?? 1) <= maxProm))
-    .filter((r) => vuosiOk(r.fact_entities!.id) && ehtoOk(r.fact_entities!.id) && enintOk(r.fact_entities!.id) && nimiOk(r.fact_entities!.name) && tagitOk(r.fact_entities!.tags))
+    .filter((r) => vuosiOk(r.fact_entities!.id) && enintOk(r.fact_entities!.id) && nimiOk(r.fact_entities!.name) && tagitOk(r.fact_entities!.tags))
     .map((r) => {
       const e = r.fact_entities!;
       const value = Number(r.num_value);
-      const nimi = p.nimiKentta === "role_label" ? e.role_label ?? e.name : p.kind === "party" ? puolueNimi(e.name) ?? e.name : e.kind === "team" ? seuranNimi(e.name) : e.name;
+      const nimi = p.kind === "party" ? puolueNimi(e.name) ?? e.name : e.kind === "team" ? seuranNimi(e.name) : e.name;
       const roolinArvo = rooli?.get(e.id)?.text ?? null;
       return {
         id: e.id,
         name: nimi,
         role: p.rooliAttr ? puolueNimi(roolinArvo) ?? "" : p.naytaRooli ? (e.role_label ?? "").replace(/^[^·]*·\s*/, "") : "",
-        /* Tunnus (maakunnat): vaakunan oma kopio nimen mukaan, kannan image_url on täysikokoinen alkuperäinen. */
-        image_url: p.piilotaKuva ? null : p.tunnus ? vaakunaKuva(e.name) : e.image_url,
+        image_url: p.piilotaKuva ? null : e.image_url,
         hideThumb: p.piilotaKuva || undefined,
-        tunnus: p.tunnus || undefined,
         value,
         valueLabel: arvoTeksti(p, r, value),
         lahde: lahdeDomain(r.source),
-        tunnettu: !!tunn && (!!e.celebrity_id || value >= tunn.arvoVahintaan),
         mittari: r.metric ?? null,
       };
     })

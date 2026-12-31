@@ -14,6 +14,7 @@ import { arvoKierros, korttiFaktasta } from "@/lib/kaksitotta/arvonta";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import KaksiTottaClient from "@/components/tn20/kaksitotta/KaksiTottaClient";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
+import { toinenAihe } from "@/lib/tietopelit/toinenAihe";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +67,7 @@ export default async function KaksiTottaSivu({ params, searchParams }: Props) {
         teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi }, kuva: kokoelmaKortti(t.koti.kokoelma)?.img ?? null }}
         siemen={siemen}
         polku={polku}
+        aiheet={await toinenAihe("kaksi-totta", t.slug)}
         jatko={<PelinJalkeen peli={`kaksi-totta:${t.slug}`} />}
         kaverinOikein={kaverinOikein}
         alkuKortti={alku ? alku.faktaId : null}

@@ -132,40 +132,12 @@
 .k3-erat li[data-tila="ei"] { border-style: dashed; border-color: rgba(11, 31, 42, .6); }
 .k3-jatko { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tn20 .k3-cta { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 20px; text-decoration: none; text-transform: none; font: 900 18px/1.1 var(--tn-font-display); }
-.k3-h2 { margin: 18px 0 8px; font: 700 14px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .14em; text-transform: uppercase; color: #B5AD98; }
-.k3-aiheet { display: flex; gap: 8px; margin: 0 -12px; padding: 0 12px; list-style: none; overflow-x: auto; scrollbar-width: none; }
-.k3-aiheet::-webkit-scrollbar { display: none; }
-.k3-aiheet li { flex: 0 0 104px; display: flex; }
-.k3-aiheet a { flex: 1; min-width: 0; min-height: 88px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; border: 1.5px solid transparent; border-radius: 14px; background: #221D13; color: var(--k3-kortti); text-decoration: none; font: 600 14px/1.15 var(--tn-font-body); }
-.k3-aiheet a > span { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--k3-alue); color: var(--k3-muste); }
-.k3-aiheet a[data-kaikki] { border-color: rgba(244, 239, 225, .45); background: transparent; }
-.k3-aiheet a[data-kaikki] > span { background: transparent; color: var(--k3-kortti); }
-.k3-jako { display: flex; justify-content: center; margin-top: 16px; }
+.k3-jako { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 24px; margin-top: 16px; }
+.tn20 .k3-jako > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--k3-kortti); font: 700 15px/1.2 var(--tn-font-body); text-decoration: underline; text-underline-offset: 4px; }
 
 /* ─── Aiheen valinta /kumpi ja seurat ─── */
-.k3-valikko { width: 100%; max-width: 1040px; box-sizing: border-box; margin: 0 auto; padding: 0 12px 40px; }
-.k3-valikko > .k3-logo { padding: 14px 2px 12px; font-size: 26px; }
-.k3-valikko > .k3-logo > span { color: var(--k3-kulta); }
-.k3-paivan { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 132px; box-sizing: border-box; padding: 16px; border-radius: 22px; background: var(--k3-alue); color: var(--k3-muste); text-decoration: none; overflow: hidden; }
-.k3-paivan > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.k3-paivan-nimi { position: relative; font: var(--k3-otsikko); font-size: 32px; line-height: 1.05; overflow-wrap: normal; word-break: keep-all; }
-.k3-laatat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
-.k3-laatat a { display: flex; align-items: center; gap: 8px; min-height: 68px; height: 100%; box-sizing: border-box; padding: 10px; border-radius: 16px; background: #221D13; color: var(--k3-kortti); text-decoration: none; transition: transform var(--dur-fast) var(--ease-standard); }
-.k3-laatat a:active { transform: translateY(2px); }
-.k3-laatan-kuvake { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--k3-alue); color: var(--k3-muste); }
-.k3-laatan-teksti { flex: 1; min-width: 0; container-type: inline-size; display: flex; flex-direction: column; gap: 3px; }
-.k3-laatan-nimi { font: var(--k3-otsikko); font-size: min(15px, calc(100cqi / (var(--sana) * .68))); line-height: 1.12; overflow-wrap: normal; word-break: keep-all; }
-.k3-laatan-tulos { position: relative; display: flex; align-items: center; gap: 5px; font: 700 13px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .06em; color: #D9D2C0; white-space: nowrap; }
-.k3-laatan-tulos > span { flex: none; box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; }
-.k3-laatan-tulos > span[data-ei] { border: 1.5px solid currentColor; }
-.k3-paivan .k3-laatan-tulos { gap: 6px; margin-top: 8px; color: inherit; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
-.k3-paivan .k3-laatan-tulos > span { width: 12px; height: 12px; border: 2px solid var(--k3-muste); }
 .k3-erikoiset { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 8px 2px 24px; padding: 0; list-style: none; }
 .k3-erikoiset a { display: flex; align-items: center; min-height: 44px; color: var(--k3-kortti); text-decoration: underline; font: 600 15px/1.2 var(--tn-font-body); text-underline-offset: 3px; }
-.k3-teksti { max-width: 640px; margin-top: 32px; font: 400 16px/1.5 var(--tn-font-body); color: #D9D2C0; }
-.k3-teksti h2, .k3-teksti h3 { margin: 20px 0 6px; color: var(--k3-kortti); font: var(--k3-otsikko); line-height: 1.2; font-size: 20px; }
-.k3-teksti h3 { font-size: 16px; }
-.k3-teksti p { margin: 0 0 8px; }
 .k3-seurat { padding: 4px 12px 32px; }
 .k3-seurat ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .k3-seurat a { display: flex; align-items: center; min-height: 52px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; background: #221D13; color: var(--k3-kortti); text-decoration: none; font: var(--k3-otsikko); font-size: 16px; line-height: 1.15; }
@@ -189,7 +161,7 @@
   .k3-kaista { min-height: 36px; }
   .k3-merkinta { width: 112px; letter-spacing: .05em; }
 }
-@media (max-width: 359px) { .k3-laatat a { gap: 6px; padding: 6px; } .k3-laatan-kuvake { width: 26px; height: 26px; border-radius: 8px; } .k3-laatan-kuvake svg { width: 18px; height: 18px; } .k3-laatan-tulos { letter-spacing: 0; } .k3-aihe svg { display: none; } .k3-aihe { padding-left: 10px; } }
+@media (max-width: 359px) { .k3-aihe svg { display: none; } .k3-aihe { padding-left: 10px; } }
 @media (min-width: 900px) {
   .k3 { --k3-pad: 40px; --k3-kys: 40px; --k3-nimi: 26px; --k3-nimi-pitka: 20px; --k3-arvo: 32px; --k3-arvo-h: 40px; --k3-laatta: 132px; --k3-kortti-min: 300px; --k3-kortti-max: 300px; --k3-era: 80px; --k3-erakys: 52px; --k3-leima: 150px; }
   .k3-palkki { height: 56px; }
@@ -208,17 +180,12 @@
   .k3-vai { grid-area: 1 / 2; min-width: 44px; height: 44px; font-size: 16px; }
   .k3-vai[data-ero] { padding: 0 18px; }
   .k3-arvo[data-teksti] { font-size: 18px; line-height: 20px; }
-  .k3-valikko { padding: 0 14px 56px; }
-  .k3-paivan { min-height: 170px; }
-  .k3-paivan-nimi { font-size: 44px; }
-  .k3-laatat, .k3-seurat ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .k3-seurat ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .k3-loppu { flex-direction: row; align-items: flex-start; gap: 32px; padding: 10px 14px 28px; }
   .k3-tulos { flex: 0 0 400px; padding-bottom: 32px; }
   .k3-tulos-yla { padding: 32px 24px 16px; }
   .k3-loppumitali { width: 150px; }
   .k3-luku { font-size: 88px; }
-  .k3-aiheet { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
-  .k3-aiheet li { flex-basis: 122px; }
 }
 @media (min-width: 1000px) { .k3-tulos { flex-basis: 460px; } }
 @media (prefers-reduced-motion: reduce) { .k3 *, .k3 *::before, .k3 *::after { animation: none !important; transition: none !important; } }

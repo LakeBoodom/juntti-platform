@@ -7,6 +7,7 @@
 import { helsinginPaiva } from "../aika";
 import { pelinPerhe } from "../peliperheet";
 import { kasvataPeliputki } from "../peliputki";
+import { onAlypeli } from "./pelit";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
 
 export type AlyMerkinta = {
@@ -41,6 +42,9 @@ function lue(): Passi {
 export function alypassinMerkinnat(paiva = alypassinPaiva()): Partial<Record<AlyPeli, AlyMerkinta>> {
   return lue().paivat[paiva] ?? {};
 }
+
+/** Älypassin luku: vain Älypelit-perheen merkinnät (Tietopelien tietopulmat tallentuvat samaan muistiin). */
+export const passinMaara = (paiva?: string) => (Object.keys(alypassinMerkinnat(paiva)) as AlyPeli[]).filter(onAlypeli).length;
 
 /** Kirjaa loppuun pelatun kierroksen. Päivän paras tulos säilyy; Sanasokkelon tasot kertyvät. Palauttaa false, jos
  *  selain ei salli tallennusta (peli jatkuu silti). */

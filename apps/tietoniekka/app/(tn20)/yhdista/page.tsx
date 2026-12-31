@@ -1,20 +1,16 @@
-// YHDISTÄ — aiheen valinta /yhdista (Heikki 29.12.2026): Yleisvisa ylimpänä ja laatta jokaiselle pelattavalle kokoelmalle.
-// Napautus aloittaa pelin suoraan. Ei Näin pelaat -osiota eikä ohjetekstejä. Hakutekstit taulusta page_content.
+// YHDISTÄ — luettelosivu /yhdista (pelimuotojen vaihe 4, 31.12.2026): yhteinen pohja components/tn20/luettelo/. Hakutekstit taulusta page_content.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import Crumbs from "@/components/tn20/Crumbs";
-import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
-import Aihelaatat from "@/components/tn20/kumpi15/Aihelaatat";
-import { PelinLogo } from "@/components/tn20/kumpi15/PeliPalkki";
-import { JsonLd, peliLd } from "@/lib/jsonLd";
+import Luettelo from "@/components/tn20/luettelo/Luettelo";
+import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
+import { JsonLd, peliLd } from "@/lib/jsonLd";
+import { ELAMIA, PAREJA } from "@/lib/kumpi15/mitalit";
 import { getPageContent } from "@/lib/pageContent";
-import { pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
-import "@/components/tn20/kumpi15/kumpi3.css";
-import "@/components/tn20/yhdista/yhdista.css";
+import { PROMOTEKSTIT } from "@/lib/promo/tekstit";
+import { muodonAiheet } from "@/lib/tietopelit/aiheet";
 
-export const revalidate = 3600;
+export const revalidate = 300;
 
 const KUVAUS = "Mikä kuuluu yhteen? Yhdistä parit ja kerää mitalit pronssista kultaan.";
 
@@ -25,26 +21,30 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title, description, alternates: { canonical: "/yhdista" }, ...jakoMeta({ title, description, url: "/yhdista", kuva: "/og/yhdista/hubi" }) };
 }
 
-export default async function YhdistaAiheet() {
-  const [sivu, aiheet] = await Promise.all([getPageContent("yhdista"), pelattavatAiheet()]);
+export default async function YhdistaLuettelo() {
+  const { iso } = helsinginPaiva();
+  const [sivu, aiheet] = await Promise.all([getPageContent("yhdista"), muodonAiheet("yhdista", iso)]);
   if (!aiheet.length) notFound();
   const teksti = sivu?.learn;
   return (
-    <PeliKehys iho="tumma" className="k3 yh">
+    <>
       <JsonLd data={peliLd({ name: "Yhdistä", url: "/yhdista", description: KUVAUS })} />
-      <Crumbs items={[{ label: "Yhdistä" }]} />
-      <main id="main" className="k3-valikko">
-        <h1 className="k3-logo"><PelinLogo peli="yhdista" /></h1>
-        <Aihelaatat peli="yhdista" aiheet={aiheet.map((a) => ({ slug: a.slug, nimi: a.nimi, href: yhdistaHref(a), kuvio: a.kuvio }))} />
-        <div className="yh-nosto"><AikamatkaNosto entry="yhdista:aikamatka" /></div>
+      <Luettelo
+        muoto="yhdista" nimi="Yhdistä" lupaus={PROMOTEKSTIT.yhdista.lause} iso={iso} aiheet={aiheet}
+        ohjeet={[
+          { merkki: String(PAREJA), otsikko: "Yhdistä parit", teksti: "Valitse kohde ja sille kuuluva pari. Jokaisessa kolmesta erästä on viisi paria." },
+          { merkki: String(ELAMIA), otsikko: "Kolme elämää", teksti: "Väärä pari vie yhden elämän, ja virheetön erä palauttaa yhden. Peli päättyy, kun elämät loppuvat." },
+          { merkki: { kuvake: "nuoli" }, otsikko: "Pronssista kultaan", teksti: "Viidestä parista saat pronssin, kymmenestä hopean ja viidestätoista kullan. Erät vaikeutuvat matkan varrella." },
+        ]}
+      >
         {teksti ? (
-          <section className="k3-teksti" aria-labelledby="k3-teksti">
-            <h2 id="k3-teksti">{teksti.title}</h2>
+          <section className="lu-teksti" aria-labelledby="lu-teksti">
+            <h2 id="lu-teksti">{teksti.title}</h2>
             <p>{teksti.intro}</p>
             {teksti.sections.map((s) => <div key={s.h}><h3>{s.h}</h3>{s.p.map((p) => <p key={p}>{p}</p>)}</div>)}
           </section>
         ) : null}
-      </main>
-    </PeliKehys>
+      </Luettelo>
+    </>
   );
 }

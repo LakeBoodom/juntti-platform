@@ -4,7 +4,8 @@
 // Törmäykset 27.12.2026: 0 (5 985 kohdetta, 407 henkilöä). Jos kaksi kohdetta saisi saman lyhenteen, sitä ei arvata.
 const MERKIT = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const PITUUS = 5;
-const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+/* Koko uuid tai sen kahdeksan ensimmäistä merkkiä (RiviKohde.id). */
+const UUID = /^[0-9a-f]{8}(-[0-9a-f-]{27})?$/i;
 
 /** uuid → viisi merkkiä. */
 export function lyhenne(id: string): string {
@@ -23,12 +24,6 @@ export function lyhytRivi(ids: string[]): string | null {
   const osat = ids.map(lyhenne);
   return new Set(osat).size === osat.length ? osat.join("") : null;
 }
-
-/** Jaetun rivin osoiteparametri: lyhyt, tai varalla vanha pitkä muoto. */
-export const riviParametri = (ids: string[], pitka: string): string => {
-  const r = lyhytRivi(ids);
-  return r ? `r=${r}` : pitka;
-};
 
 /** ?r= → lyhenteet, tai null (puuttuu tai virheellinen). */
 export function puraRivi(raw: string | string[] | undefined): string[] | null {
