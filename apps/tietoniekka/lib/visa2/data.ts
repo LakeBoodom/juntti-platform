@@ -1,4 +1,4 @@
-// VISASIVU 2.0 — palvelimen data: Päivän visa vastattavana korttina, Kumpi?-haaste teemasta ja Järjestä-rivi pakasta.
+// VISASIVU 2.0 — palvelimen data: Päivän visa vastattavana korttina ja Kumpi?-haaste teemasta.
 import { cache } from "react";
 import { getSupabase, getSupabaseListat, SITE_SLUG } from "@/lib/supabase";
 import { joulupelit } from "@/lib/joulupelit";
@@ -11,7 +11,6 @@ import { rajausKuvalle } from "@/lib/luonto2/rajaukset";
 import type { VisaKortti } from "@/lib/luonto2/tyypit";
 import { aiheHref, pelinOsoite } from "@/lib/kumpi15/aiheet";
 import { teemanNosto } from "@/lib/kumpi15/sivu";
-import { haePaivanRivi } from "@/lib/jarjesta/kierros";
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 
 export type PaivanVisaHeti = PaivanVisaKortti & {
@@ -79,8 +78,6 @@ export async function visakortit(slugit: string[], kokoelma = false, nro = 1): P
   });
 }
 
-const osoite = (polku: string, p: Record<string, string>) => `${polku}?${new URLSearchParams(p)}`;
-
 /** `vari` vaihtaa kysymyksen sivulta toiselle: seuraavan visan sivulla ei ole samaa kysymystä uudestaan. */
 export async function kumpiHaaste(teema: string, iso: string, vari = 0, aiheet?: string[]): Promise<PelimuotoKortti | null> {
   const nosto = await teemanNosto(teema, vari ? `${iso}-s${vari}` : iso, aiheet && ((q) => aiheet.includes(q.attr)));
@@ -92,15 +89,5 @@ export async function kumpiHaaste(teema: string, iso: string, vari = 0, aiheet?:
       kysymys: q.lause, href: pelinOsoite(aihe, { sarja: siemen }),
       vaihtoehdot: q.vaihtoehdot.map((v, i) => ({ teksti: v.nimi, href: pelinOsoite(aihe, { sarja: siemen, valinta: String(i + 1) }) })),
     },
-  };
-}
-
-export async function jarjestaHaaste(pakka: string, kysymys: string, iso: string): Promise<PelimuotoKortti | null> {
-  const rivi = await haePaivanRivi(pakka, iso);
-  if (!rivi.length) return null;
-  const polku = `/peli/jarjesta/${pakka}`;
-  return {
-    tyyppi: "jarjesta", href: polku, otsikko: kysymys,
-    haaste: { kysymys, href: osoite(polku, { kohteet: rivi.map((r) => r.id).join(",") }), rivi: rivi.map((r) => r.name) },
   };
 }

@@ -25,3 +25,5 @@
   .kirjasto-puhelin { width: 162px; }
   [data-ryhma="paluurivi"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); }
 }
+/* Hubissa vaakakortti on piilossa tietokoneella; kirjasto näyttää sen aina. */
+.tn20 .kirjasto .hb-vaaka { display: grid; }

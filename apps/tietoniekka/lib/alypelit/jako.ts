@@ -1,6 +1,5 @@
 // ÄLYPELIT — siemenellä toistettava arvonta ja järjestyspelien tehtävien rakentaminen (puhdas moduuli, ei kantaa).
-// Rakenna rivi: kuusi kohdetta, kaikilla eri näytettävä arvo (02-PELIT: "valitse kuusi eri arvoa, älä ratkaise
-// tasatilanteita piilotetulla päivämäärällä"). Etsi virhe: kolme viiden kohteen riviä, joissa täsmälleen yhden kohteen
+// Järjestä: kuusi kohdetta, kaikilla eri näytettävä arvo, ettei tasatilannetta ratkaista piilotetulla päivämäärällä. Etsi virhe: kolme viiden kohteen riviä, joissa täsmälleen yhden kohteen
 // poistaminen jättää muut oikeaan järjestykseen (kaikki viisi poistoa testataan, vierekkäisten vaihto hylätään).
 import type { RiviKohde } from "./tyypit";
 
@@ -38,16 +37,24 @@ export function sekoitettu<T>(a: readonly T[], r: () => number): T[] {
 const jarjestetty = (a: RiviKohde[]) => a.slice().sort((x, y) => x.arvo - y.arvo);
 const nousevat = (a: RiviKohde[]) => a.every((k, i) => i === 0 || a[i - 1].arvo < k.arvo);
 
-/** Poimii n kohdetta, joiden näytettävät arvot (teksti) ja lajitteluarvot ovat kaikki eri. */
-/** minEro: lukuaiheissa suhteellinen vähimmäisero (0.05 = 5 %, kuten Järjestä-pakoissa), jotta tilastovuoden tai
- *  ennakkoluvun vaihtelu ei voi kääntää järjestystä. Vuosiaiheissa riittää eri vuosi. */
-function poimiEri(kohteet: RiviKohde[], n: number, r: () => number, kielletyt = new Set<string>(), minEro = 0): RiviKohde[] | null {
+/** Arvojen vähimmäisero: suhteellinen (0.05 = 5 %) tai absoluuttinen (vuosina tai kappaleina). */
+type Vali = { tapa: "suhteellinen" | "absoluuttinen"; min: number };
+/** Poimii n kohdetta, joiden näytettävät arvot (teksti) ja lajitteluarvot ovat kaikki eri. Ahne poiminta voi jäädä vajaaksi, kun
+ *  eri arvoja on vähän ja `vali` on suuri, siksi muutama yritys. */
+function poimiEri(kohteet: RiviKohde[], n: number, r: () => number, vali?: Vali): RiviKohde[] | null {
+  for (let yritys = 0; yritys < (vali ? 24 : 1); yritys++) {
+    const v = poimiKerran(kohteet, n, r, vali);
+    if (v) return v;
+  }
+  return null;
+}
+function poimiKerran(kohteet: RiviKohde[], n: number, r: () => number, vali?: Vali): RiviKohde[] | null {
   const out: RiviKohde[] = [];
   const tekstit = new Set<string>();
   const arvot = new Set<number>();
-  const liianLahella = (a: number) => minEro > 0 && out.some((k) => Math.abs(k.arvo - a) < minEro * Math.max(Math.abs(k.arvo), Math.abs(a)));
+  const liianLahella = (a: number) => !!vali && out.some((k) => Math.abs(k.arvo - a) < vali.min * (vali.tapa === "suhteellinen" ? Math.max(Math.abs(k.arvo), Math.abs(a)) : 1));
   for (const k of sekoitettu(kohteet, r)) {
-    if (kielletyt.has(k.id) || tekstit.has(k.teksti) || arvot.has(k.arvo) || liianLahella(k.arvo)) continue;
+    if (tekstit.has(k.teksti) || arvot.has(k.arvo) || liianLahella(k.arvo)) continue;
     out.push(k);
     tekstit.add(k.teksti);
     arvot.add(k.arvo);
@@ -56,27 +63,23 @@ function poimiEri(kohteet: RiviKohde[], n: number, r: () => number, kielletyt = 
   return null;
 }
 
-/* ───────── Rakenna rivi ───────── */
+/* ───────── Järjestä ───────── */
 export const RIVI_KOHTEITA = 6;
-export const RIVI_LISAYKSIA = 4;
 
 /** Kuusi kohdetta esitysjärjestyksessä: kaksi ensimmäistä ovat aloitusrivi, loput neljä lisätään yksi kerrallaan. */
-export function rakennaRivi(kohteet: RiviKohde[], siemen: string, minEro = 0): RiviKohde[] | null {
+export function rakennaRivi(kohteet: RiviKohde[], siemen: string, vali?: Vali): RiviKohde[] | null {
   const r = arpoja(siemen);
   /* Aloituspari ei saa olla koko joukon ääripäät, jotta jokainen kolmesta paikasta voi olla oikea. */
   for (let yritys = 0; yritys < 40; yritys++) {
-    const v = poimiEri(kohteet, RIVI_KOHTEITA, r, undefined, minEro);
+    const v = poimiEri(kohteet, RIVI_KOHTEITA, r, vali);
     if (!v) return null;
     const s = jarjestetty(v);
     const pari = [v[0], v[1]];
     if (pari.includes(s[0]) && pari.includes(s[5])) continue;
     return v;
   }
-  return poimiEri(kohteet, RIVI_KOHTEITA, r, undefined, minEro);
+  return poimiEri(kohteet, RIVI_KOHTEITA, r, vali);
 }
-
-/** Oikea lisäyskohta (0 = ennen ensimmäistä) nykyiseen järjestettyyn riviin. */
-export const oikeaKohta = (rivi: RiviKohde[], uusi: RiviKohde) => rivi.filter((k) => k.arvo < uusi.arvo).length;
 
 /* ───────── Etsi virhe ───────── */
 export const VIRHE_KOHTEITA = 5;

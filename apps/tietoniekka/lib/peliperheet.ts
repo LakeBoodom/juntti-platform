@@ -1,11 +1,11 @@
 // PELIPERHEET (arkkitehtuuri lukittu 29.12.2026): viisi perhettä ja niiden pelit yhdessä paikassa. Uusi peli = yksi rivi PERHEEN_PELIT-
 // listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
 export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
-export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; /** Linkin väliaikainen kohde, kunnes perheen hubi on tehty (vaiheet 4 ja 6). */ nyt?: string };
+export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; /** Linkin väliaikainen kohde, kunnes perheen hubi on tehty (vaihe 6). */ nyt?: string };
 
-/** Tietopelit, Kuva- ja äänivisat ja Porukalle saavat hubinsa vaiheissa 4 ja 6: siihen asti linkit vievät osoitteeseen `nyt`. */
+/** Kuva- ja äänivisat ja Porukalle saavat hubinsa vaiheessa 6: siihen asti linkit vievät osoitteeseen `nyt`. */
 export const PELIPERHEET: Peliperhe[] = [
-  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit", nyt: "/kumpi" },
+  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit" },
   { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit" },
   { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit" },
   { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat", nyt: "/kokoelma/kuvavisat" },

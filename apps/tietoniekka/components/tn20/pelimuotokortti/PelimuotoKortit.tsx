@@ -9,8 +9,8 @@ import "./pelimuotokortit.css";
 
 export type PelimuotoTyyppi = "kaksi-totta" | "kumpi" | "jarjesta";
 /** Kortissa pelattava haaste (lib/jouluhaasteet.ts): napautus avaa pelin samasta kohdasta. `vaihtoehdot` = vastaus annettuna
- *  (Kaksi totta, Kumpi?), `rivi` = järjestettävät kohteet (koko kortti on linkki). */
-export type PeliHaaste = { kysymys: string; href: string; vaihtoehdot?: Array<{ teksti: string; href: string }>; rivi?: string[] };
+ *  (Kaksi totta, Kumpi?). */
+export type PeliHaaste = { kysymys: string; href: string; vaihtoehdot?: Array<{ teksti: string; href: string }> };
 export type PelimuotoKortti = { haaste?: PeliHaaste;  href: string; tyyppi: PelimuotoTyyppi; /** Kysymys tai aihe, esim. "Mikä jouluväitteistä on keksitty?" */ otsikko: string };
 
 /** Pelimuodon nimi kortissa. */
@@ -37,17 +37,6 @@ function HaasteKortti({ tyyppi, haaste }: { tyyppi: PelimuotoTyyppi; haaste: Pel
       </span>
     </>
   );
-  if (haaste.rivi) {
-    return (
-      <a className="pmk-kortti pmk-haaste" href={haaste.href} data-tyyppi={tyyppi}>
-        <span className="pmk-paa">{paa}</span>
-        <span className="pmk-jono">
-          {haaste.rivi.map((r, i) => <span key={r} className="pmk-kohde"><span className="pmk-nro" aria-hidden="true">{i + 1}</span>{r}</span>)}
-        </span>
-        <span className="pmk-cta">Järjestä <span aria-hidden="true">→</span></span>
-      </a>
-    );
-  }
   const kumpi = tyyppi === "kumpi";
   return (
     <div className="pmk-kortti pmk-haaste" data-tyyppi={tyyppi}>

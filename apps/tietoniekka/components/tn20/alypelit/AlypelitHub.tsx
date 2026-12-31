@@ -15,7 +15,7 @@ import { ratkaistutTanaan, sudokunTila, viimeksiPelattu } from "@/lib/alypelit/k
 import { KERROSTALO_TASOT } from "@/lib/alypelit/kerrostalo/peli";
 import { kirjaaAly } from "@/lib/alypelit/mittaus";
 import { alypassinMerkinnat, type AlyMerkinta } from "@/lib/alypelit/passi";
-import { alyHref, alypelitNyt, onSokkeloTaso, passinKoko, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
+import { alyHref, onSokkeloTaso, passinPelit, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
 import { KIRJAIMIA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { lueTila } from "@/lib/alypelit/sanaetsiva/tila";
 import { alypelinTila, keskenKorttelit, seuraaAlypeleja } from "@/lib/alypelit/tila";
@@ -133,8 +133,8 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, muut }: { paiva
     };
   }, [paiva, router, peli]);
 
-  const koko = passinKoko(paiva);
-  const pelattu = Object.keys(m).length;
+  const pelit = passinPelit(paiva), koko = pelit.length;
+  const pelattu = pelit.filter((p) => m[p.id]).length;
   const ryhmat = VALINNAT[peli];
   const tunnus = (v: Valinta) => (peli === "kahvisudoku" ? `${v.koko}-${v.taso}` : v.taso);
   const nyt: PromoTila | null = !vaihdettu ? tila : vaihdot.tehdyt.has(tunnus(valinta)) ? "tehty" : vaihdot.kesken.has(tunnus(valinta)) ? "kesken" : null;
@@ -164,7 +164,7 @@ export default function AlypelitHub({ paiva, paivaTeksti, nosto, muut }: { paiva
       ))}
       <AlyDialogi auki={passi} sulje={() => setPassi(false)} otsikko={`Älypassi ${pelattu}/${koko}`} ala={`Tänään · ${paivaTeksti}`}>
         <p>Pelaa jokainen peli loppuun kerran. Merkinnät säilyvät tässä selaimessa Suomen keskiyöhön asti.</p>
-        {alypelitNyt(paiva).map((p) => {
+        {pelit.map((p) => {
           const x = m[p.id];
           const tasoja = p.id === "sanasokkelo" || p.id === "kerrostalokyttaaja" ? Object.keys(x?.tasot ?? {}).length : 0;
           return (
@@ -187,9 +187,9 @@ export function AlypelitPaluu({ paiva, pelit }: { paiva: string; pelit: AlyPeli[
 }
 
 /** Korttien avaukset mittaukseen. */
-export function KorttiMittaus({ className, children }: { className: string; children: ReactNode }) {
+export function KorttiMittaus({ className, kolme, children }: { className: string; /** Kolmen kortin rivi (hubipohja.css). */ kolme?: boolean; children: ReactNode }) {
   return (
-    <div className={className} onClick={(e) => {
+    <div className={className} data-kolme={kolme ? "" : undefined} onClick={(e) => {
       const kortti = (e.target as Element).closest("a")?.closest<HTMLElement>("[data-promo]");
       if (kortti) kirjaaAly("kortti_avaus", { peli: kortti.dataset.promo as AlyPeli, lahde: "hubi" });
     }}>{children}</div>

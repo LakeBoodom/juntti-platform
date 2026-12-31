@@ -13,29 +13,47 @@ import Perhekortti from "./Perhekortti";
 import "./hubi.css";
 import "./hubipohja.css";
 
-export function HubiHero({ nimi, koukku, teksti, paivan, laatat }: {
+export function HubiHero({ nimi, koukku, teksti, paivan, laatat, kuva, laajuus }: {
   nimi: string;
   koukku: string;
   teksti: string;
   /** Tilarivi ja päivän peli. */
-  paivan: ReactNode;
-  /** Pelien laatat (SVG 80 × 64), näkyvät tietokoneella. */
-  laatat: ReactNode;
+  paivan?: ReactNode;
+  /** Pelien laatat (SVG 80 × 64), näkyvät tietokoneella. Kuvallisessa herossa ei laattoja. */
+  laatat?: ReactNode;
+  /** Valokuva: tietokoneella heron taustana tekstin oikealla puolella, puhelimessa kaistana tekstin yllä omalla rajauksellaan. */
+  kuva?: { tietokone: string; puhelin: string };
+  /** Montako pelimuotoa ja peliä (luvut datasta). */
+  laajuus?: string;
 }) {
   return (
-    <header className="hb-hero">
+    <header className="hb-hero" data-kuva={kuva && ""}>
+      {kuva && (
+        <picture className="hb-hero-kuva">
+          <source media="(min-width: 900px)" srcSet={kuva.tietokone} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={kuva.puhelin} alt="" width={954} height={477} fetchPriority="high" decoding="async" />
+        </picture>
+      )}
       <div className="hb-hero-sis">
         <div className="hb-alku"><p className="hb-yla">{nimi}</p><h1 className="hb-koukku">{koukku}</h1></div>
-        <div className="hb-paivan">{paivan}</div>
-        <div className="hb-loppu"><p className="hb-teksti">{teksti}</p><div className="hb-laatat" aria-hidden="true">{laatat}</div></div>
+        {paivan && <div className="hb-paivan">{paivan}</div>}
+        <div className="hb-loppu"><p className="hb-teksti">{teksti}</p>{laajuus && <p className="hb-laajuus">{laajuus}</p>}{laatat && <div className="hb-laatat" aria-hidden="true">{laatat}</div>}</div>
       </div>
     </header>
   );
 }
 
-export function HubiOsio({ id, otsikko, entry, children }: { id: string; otsikko: string; /** Mittauksen lähde. */ entry?: string; children: ReactNode }) {
-  return <section id={id} className="hb-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry}><h2 id={`${id}-h`}>{otsikko}</h2>{children}</section>;
+export function HubiOsio({ id, otsikko, merkki, entry, children }: { id: string; otsikko: string; /** Pieni kultainen merkintä otsikon perässä ("Uusi joka päivä"). */ merkki?: string; /** Mittauksen lähde. */ entry?: string; children: ReactNode }) {
+  const h = <h2 id={`${id}-h`}>{otsikko}</h2>;
+  return <section id={id} className="hb-osio" aria-labelledby={`${id}-h`} data-tn-entry={entry}>{merkki ? <div className="hb-osio-paa">{h}<span className="hb-merkki">{merkki}</span></div> : h}{children}</section>;
 }
+
+/** Aiherivi: puhelimessa sivuun vieritettävä, tietokoneella rivittyvä. */
+export const HubiAiheet = ({ aiheet, nimi }: { aiheet: { nimi: string; href: string }[]; /** Ruudunlukijalle. */ nimi: string }) =>
+  <ul className="hb-aiheet" aria-label={nimi}>{aiheet.map((a) => <li key={a.href}><a href={a.href}>{a.nimi}</a></li>)}</ul>;
+
+export const HubiLinkki = ({ href, children }: { href: string; children: ReactNode }) => <a className="hb-linkki" href={href}>{children}</a>;
 
 /** Neljä muuta perhettä. */
 export function MuutPelit({ oma, entry }: { oma: PerheAvain; entry?: string }) {

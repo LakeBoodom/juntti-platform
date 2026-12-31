@@ -2,7 +2,7 @@ import { SN_NIMI } from "@/lib/saaniekka/nimet";
 import { getSiteStats, yliVisaa } from "@/lib/siteStats";
 import { helsinginPaiva } from "@/lib/aika";
 import { KK_JULKAISU, KK_SIVU } from "@/lib/kelikamera/kelikamera";
-import { ALYPELIT_SIVU, alypelitNyt, alypelitNakyvissa } from "@/lib/alypelit/pelit";
+import { ALYPELIT_SIVU, alypelitNakyvissa, passinPelit } from "@/lib/alypelit/pelit";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tietoniekka.fi";
 
 /**
@@ -46,8 +46,9 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
   ["/peli/mika-maa", "Mikä maa?", "Päivän maa vihjeistä: kuusi yritystä, jokainen väärä vastaus avaa uuden vihjeen ja kertoo etäisyyden ja suunnan oikeaan maahan; sama maa kaikille"],
   ["/peli/kelikamera", "Kelikamera", "Kelikamerapeli: tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
+  ["/peli/tietopelit", "Tietopelit", "Kaikki tietopelit yhdessä: Kumpi?, Yhdistä, Järjestä, Tupla tai kuitti, Kaksi totta, yksi tarua ja päivän tietopulmat (Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?)"],
   ["/peli/alypelit", "Älypelit", "Päivän pulmat: {pelit}; uudet tehtävät joka päivä ja vapaata pelattavaa"],
-  ["/peli/jarjesta", "Järjestä", "Järjestyspelit: presidentit, pääministerit, puolueet, tunturit, vuoret, järvet, kaupungit, maakunnat, kansallispuistot, elokuvat, tv-sarjat, keksinnöt, yhtiöt, olympiamitalistit, Suomen mestarit ja tunnettujen suomalaisten ikäjärjestys; uusi päivän rivi joka päivä"],
+  ["/peli/jarjesta", "Järjestä", "Rakenna rivi kortti kerrallaan: presidentit, pääministerit, puolueet, euroviisut, elokuvat, tv-sarjat, keksinnöt, yhtiöt, urheiluhetket ja tunnettujen suomalaisten ikäjärjestys"],
   ["/yhdista", "Yhdistä", "Yhdistä kohde ja siihen kuuluva fakta: 15 paria kolmessa erässä, kolme elämää ja mitalit; Yleisvisa ja oma aihe jokaiselle kokoelmalle"],
   ["/kuvavisa/viikko", "Viikkovisa", "Viikoittain vaihtuva kuvavisa, sama kaikille koko viikon"],
   ["/megavisat", "Megavisat", "Pitkät visat yhteen istuntoon"],
@@ -85,7 +86,7 @@ export async function GET() {
   /* Älypelit julkaisuhetkestä 19.12.2026 klo 00.00 (alypelitNakyvissa). */
   const alyJulki = alypelitNakyvissa();
   for (const [polku, title, desc] of PELIMUODOT.filter(([p]) => (kkJulki || p !== KK_SIVU) && (alyJulki || p !== ALYPELIT_SIVU))) {
-    lines.push(`- [${title}](${SITE_URL}${polku}): ${desc.replace("{pelit}", alypelitNyt().map((p) => p.nimi).join(", "))}.`);
+    lines.push(`- [${title}](${SITE_URL}${polku}): ${desc.replace("{pelit}", passinPelit().map((p) => p.nimi).join(", "))}.`);
   }
   lines.push("");
   lines.push("## Tähdet ja legendat (tunnetut henkilöt)");

@@ -111,15 +111,7 @@
 /* ─── Hubi ─── */
 
 /* Oma seura -valinta: mobiilissa alapaneeli, desktopilla ponnahdus. */
-.tn20 .kp-seuravalinta { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 7, 4, .66); }
-.tn20 .kp-seuravalinta-paneeli {
-  width: 100%; max-width: 560px; max-height: 86vh; overflow: auto; padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
-  border-radius: 20px 20px 0 0; background: var(--kp-hubi-pinta); color: var(--kp-teksti);
-  animation: kp-paneeli var(--dur-base) var(--ease-emphasized);
-}
 @keyframes kp-paneeli { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
-.tn20 .kp-seuravalinta-yla { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.tn20 .kp-seuravalinta-yla h2 { margin: 0; font-family: var(--tn-font-display); font-weight: 900; text-transform: uppercase; font-size: 22px; }
 .tn20 .kp-sulje { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgba(244, 237, 224, .08); color: var(--kp-teksti); font-size: 22px; cursor: pointer; }
 .tn20 .kp-seurat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tn20 .kp-seurat a {
@@ -127,10 +119,8 @@
   background: #17140d; color: var(--kp-teksti); text-decoration: none; font: 800 17px/1.1 var(--tn-font-display); text-transform: uppercase;
 }
 .tn20 .kp-seurat a[aria-current="true"] { border-color: var(--kp-kulta); }
-.tn20 .kp-seuravalinta button:focus-visible, .tn20 .kp-seurat a:focus-visible { outline: 2px solid var(--kp-lime); outline-offset: 3px; }
+.tn20 .kp-seurat a:focus-visible { outline: 2px solid var(--kp-lime); outline-offset: 3px; }
 @media (min-width: 768px) {
-  .tn20 .kp-seuravalinta { align-items: center; }
-  .tn20 .kp-seuravalinta-paneeli { border-radius: 20px; padding: 22px 22px 24px; }
   .tn20 .kp-seurat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -138,7 +128,7 @@
   /* Kello pelkkänä numerona (CD spec). */
   .tn20 .kp-kello-palkki { display: none; }
   .tn20 .kp-kello { justify-content: flex-end; }
-  .tn20 .kp-peli *, .tn20 .kp-peli *::before, .tn20 .kp-peli *::after, .tn20 .kp-seuravalinta-paneeli {
+  .tn20 .kp-peli *, .tn20 .kp-peli *::before, .tn20 .kp-peli *::after {
     animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
   }
 }

@@ -1,6 +1,7 @@
 // ÄLYPELIT 1.0 — pelimuodot, osoitteet ja julkaisukytkin (Heikki 18.12.2026, proto 1.4).
 // Hubi /peli/alypelit, pelit /peli/alypelit/<peli>. Tavallinen moduuli: kelpaa selaimeen.
 import { helsinginPaiva } from "../aika";
+import { pelinPerhe } from "../peliperheet";
 import { KAHVISUDOKU } from "./kahvisudoku/asetukset";
 import { SANAETSIVA } from "./sanaetsiva/asetukset";
 import type { AlyPeli, SokkeloTaso } from "./tyypit";
@@ -49,30 +50,32 @@ export type AlyPeliMaarittely = {
   vari: string;
   /** Hubin pääpainikkeen verbi. */
   cta: string;
-  /** Tulosmittarin selite ("Oikeita sijoituksia"). */
+  /** Tulosmittarin selite ("Virheitä löydetty"). */
   mittari: string;
   /** Enimmäispisteet kierroksella (Sanasokkelossa ratkaistu = 1). */
   max: number;
 };
 
-/** Kaikki pelit, myös vielä julkaisemattomat. Näkyvät pelit ja passin koko: alypelitNyt() ja passinKoko(). */
+/** Kaikki pelit, myös vielä julkaisemattomat. Näkyvät pelit: alypelitNyt(), Älypassi: passinPelit(). */
 export const ALYPELIT: AlyPeliMaarittely[] = [
   { id: "kerrostalokyttaaja", nimi: "Kerrostalokyttääjä", vari: "#ffb27a", cta: "Ala rakentaa", mittari: "Kortteli ratkaistu", max: 1 },
   { id: "sanaetsiva", osoite: SANAETSIVA.osoite, nimi: SANAETSIVA.nimi, vari: SANAETSIVA.tekstivari, cta: SANAETSIVA.kehote.uusi, mittari: "Sana ratkaistu", max: 1 },
   { id: "sanasokkelo", nimi: "Sanasokkelo", vari: "#c7abff", cta: "Etsi reitti", mittari: "Sokkelo ratkaistu", max: 1 },
   { id: "kahvisudoku", nimi: KAHVISUDOKU.nimi, vari: KAHVISUDOKU.vari, cta: KAHVISUDOKU.kehote.pelaamatta, mittari: "Sudoku ratkaistu", max: 1 },
-  { id: "rakenna-rivi", nimi: "Rakenna rivi", vari: "#90d9ff", cta: "Rakenna rivi", mittari: "Oikeita sijoituksia", max: 4 },
   { id: "etsi-virhe", nimi: "Etsi virhe", vari: "#ff997d", cta: "Etsi virhe", mittari: "Virheitä löydetty", max: 3 },
   { id: "loyda-yhteys", nimi: "Löydä yhteys", vari: "#7ae7cd", cta: "Löydä yhteys", mittari: "Ryhmiä löydetty", max: 3 },
   { id: "joukko", nimi: "Kuka kuuluu joukkoon?", vari: "#ffce71", cta: "Ratkaise", mittari: "Joukkoja ratkaistu", max: 3 },
   { id: "leffailta", nimi: "Kuka istuu missä?", vari: "#c3ff57", cta: "Jaa paikat", mittari: "Istumajärjestyksiä ratkaistu", max: 3 },
 ];
 
-/** Päivän pelit hubissa, passissa, sivukartassa ja ehdotuksissa. */
+/** Osoitteessa /peli/alypelit/<peli> auki olevat pelit: sivukartta ja ehdotukset. Mukana Tietopelien päivän tietopulmat. */
 export const alypelitNyt = (iso: string = helsinginPaiva().iso) =>
   ALYPELIT.filter((p) => (p.id === "kerrostalokyttaaja" ? kerrostaloNakyvissa(iso) : p.id === "sanaetsiva" ? sanaetsivaNakyvissa(iso) : p.id === "kahvisudoku" ? kahvisudokuNakyvissa(iso) : true));
-/** Älypassin merkintöjen määrä lasketaan pelilistasta, ei kattoa (brief 30.12.2026, korvaa seitsemän merkinnän katon). */
-export const passinKoko = (iso?: string) => alypelitNyt(iso).length;
+/** Kuuluuko peli Älypelit-perheeseen (lib/peliperheet.ts)? Päivän tietopulmat kuuluvat Tietopeleihin. */
+export const onAlypeli = (id: AlyPeli) => pelinPerhe(id)?.avain === "alypelit";
+/** Älypassin pelit ja koko lasketaan pelilistasta, ei kattoa (brief 30.12.2026). */
+export const passinPelit = (iso?: string) => alypelitNyt(iso).filter((p) => onAlypeli(p.id));
+export const passinKoko = (iso?: string) => passinPelit(iso).length;
 
 export const alyPeli = (id: AlyPeli) => ALYPELIT.find((p) => p.id === id)!;
 /** Osoitteen loppuosa → peli. */

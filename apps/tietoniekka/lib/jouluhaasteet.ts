@@ -1,8 +1,7 @@
 // JOULUPELIEN HAASTEET (Heikki 14.12.2026): Juhlat-sivun pelikorteissa on päivän oikea väitekolmikko, kysymys ja rivi.
 // Napautus avaa pelin samasta kohdasta: Kaksi totta (?kortti=&valinta=) ja Kumpi? (?sarja=&valinta=) vastaus annettuna,
-// Järjestä (?kohteet=) samalla rivillä. Sama kaikille koko päivän. Kohteet otetaan kauden listasta järjestyksessä, joten sama
+// Järjestä-kortilla ei ole omaa haastetta: rivi tulee pakasta. Sama kaikille koko päivän. Kohteet otetaan kauden listasta järjestyksessä, joten sama
 // väite tai pari ei toistu ennen kuin lista on käyty läpi. Jos haastetta ei synny, kortti näkyy ilman sitä.
-import { haePaivanRivi } from "./jarjesta/kierros";
 import { lyhyetKortit } from "./kaksitotta/arvonta";
 import { ktTeema } from "./kaksitotta/teemat";
 import type { KtKortti } from "./kaksitotta/tyypit";
@@ -92,12 +91,6 @@ export async function haasteet(pelit: Joulupelit, iso: string): Promise<Joulupel
       if (q) haaste = {
         kysymys: q.kysymys, href: osoite(polku, { sarja: q.siemen }),
         vaihtoehdot: q.nimet.map((teksti, i) => ({ teksti, href: osoite(polku, { sarja: q.siemen, valinta: String(i + 1) }) })),
-      };
-    } else {
-      const rivi = await haePaivanRivi(polku.split("/").pop()!, iso);
-      if (rivi.length) haaste = {
-        kysymys: polku.endsWith("/joululaulut") ? "Laita laulut vanhimmasta uusimpaan" : k.otsikko, href: osoite(polku, { kohteet: rivi.map((r) => r.id).join(",") }),
-        rivi: rivi.map((r) => r.name.slice(r.name.indexOf(": ") + 1).trim()),
       };
     }
     return haaste ? { ...k, haaste } : k;

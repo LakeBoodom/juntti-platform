@@ -1,12 +1,12 @@
-// PELIPROMOT HUBEIHIN (Claude Design 30.12.2026, pelimuotojen vaihe 2), vain palvelimella: päivän pulmat, Järjestä uudella
-// mekaniikalla ja Kartanlukija. Kuva-alue tulee pelin omasta datasta eikä saa paljastaa päivän tehtävän ratkaisua.
+// PELIPROMOT HUBEIHIN (Claude Design 30.12.2026, pelimuotojen vaihe 2), vain palvelimella: päivän pulmat ja
+// Kartanlukija. Kuva-alue tulee pelin omasta datasta eikä saa paljastaa päivän tehtävän ratkaisua.
 import { alyHref, naytettavaNimi } from "@/lib/alypelit/pelit";
 import { vihjeTeksti } from "@/lib/alypelit/leffavihje";
 import { paivanTehtava, type Tehtava } from "@/lib/alypelit/paiva";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { pisinSana } from "@/lib/kokoelmat/data";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
-import { riviPromo, sanaetsivaPromo, sudokuPromo } from "./data";
+import { sanaetsivaPromo, sudokuPromo } from "./data";
 import { promoTeksti, UUSI_KEHOTE, VIRHELAUSEET, type PromoTekstiAvain } from "./tekstit";
 import type { Pelipromo, PromoKuva } from "./tyypit";
 
@@ -62,21 +62,9 @@ async function kortinOsat(t: Tehtava, iso: string): Promise<Osat | null> {
     }
     /* Tavuviiva yhdyssanan rajaan: kapeassa kortissa nimi on kahdella rivillä. */
     case "kerrostalokyttaaja": return { avain: t.peli, nimi: "Kerrostalo\u00ADkyttääjä", kuva: { laji: "kerrostalo" } };
-    /* Rakenna rivi on tulevan Järjestän mekaniikka: jarjestaRiviPromo. */
-    case "rakenna-rivi":
     case "sanaetsiva":
     case "kahvisudoku": return null;
   }
-}
-
-/** "51 551 as." → "51 551": yksikkö ei mahdu kapeimpaan riviin. */
-const ilmanYksikkoa = (t: string) => t.replace(/\s*\p{L}+[²³]?\.?$/u, "");
-
-/** Järjestä kortti kerrallaan (Rakenna rivin mekaniikka). Avaa Rakenna rivin, kunnes Järjestä vaihtuu siihen vaiheessa 4. */
-export function jarjestaRiviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
-  const p = riviPromo(t, kokoelma);
-  if (t.peli !== "rakenna-rivi" || p?.kuva.laji !== "rivi") return null;
-  return { ...p, avain: "jarjesta-rivi", ...promoTeksti("jarjesta-rivi", t.kohteet.length), kuva: { ...p.kuva, vuodet: [ilmanYksikkoa(p.kuva.vuodet[0]), ilmanYksikkoa(p.kuva.vuodet[1])], vari: "jarjesta" } };
 }
 
 /** Kartanlukija: kierroksen ensimmäinen tienviitta. Peli tulee vaiheessa 5; siihen asti kortti on vain kirjastossa, ja

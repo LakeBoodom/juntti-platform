@@ -32,7 +32,9 @@ const KOKOELMA_SANAT: Record<string, string> = {
 };
 const PELI_SANAT: Record<string, string> = {
   "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
-  "/peli/jarjesta": "ikäjärjestys järjestys presidentit elokuvat oscarit tv-sarjat keksinnöt yhtiöt olympiamitalit f1 formula jalkapallo koripallo pesäpallo",
+  "/peli/jarjesta": "ikäjärjestys järjestys rakenna rivi aikajana presidentit elokuvat euroviisut tv-sarjat keksinnöt yhtiöt olympiamitalit f1 formula jalkapallo",
+  "/peli/tietopelit": "tietopeli tietopulmat löydä yhteys etsi virhe kuka kuuluu joukkoon kaksi totta yksi tarua",
+  "/yhdista": "yhdistä parit pari muisti mitali",
   "/peli/mika-maa": "maa liput arvaa maa",
   "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",
@@ -49,7 +51,7 @@ const PELI_SANAT: Record<string, string> = {
 const LISAPELIT: HakuKohde[] = [
   { t: "p", n: "Rajanaapurit", h: "/peli/rajanaapurit", a: "valtiot kartta naapurit" },
   { t: "p", n: "Kuntaliitos", h: "/peli/kuntaliitos", a: "kunnat kartta" },
-  { t: "p", n: "Ikäjärjestys", h: "/peli/ikajarjestys", a: "kuka on vanhin järjestä" },
+  { t: "p", n: "Ikäjärjestys", h: "/peli/jarjesta/tunnetut-suomalaiset", a: "kuka on vanhin järjestä" },
 ];
 
 type Kortti = {

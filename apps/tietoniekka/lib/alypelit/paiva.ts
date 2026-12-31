@@ -5,15 +5,14 @@
 // sisällön päivitys ei muuta jo lähetettyä haastetta. Kun valmis sisältö loppuu, päivä toistaa vanhan tehtävän ja
 // tehtävä merkitään uusinnaksi (uusinta = true) — ei koskaan hiljaista sekoitusta uutena sisältönä.
 import { helsinginPaiva } from "../aika";
-import { kaudella } from "../kausi";
 import { perheenPelit } from "../peliperheet";
 import { ALYPELIT_ALKU, ALYPELIT_JULKAISTU, alypelitNyt } from "./pelit";
 import { kerrostaloTehtava, lueKerrostaloTunniste, paivanSiemen, siemenAvaimesta, type KerrostaloTehtava } from "./kerrostalo/peli";
 import { paivanSudoku, siemenAvaimesta as sudokunSiemen, sudokuTehtava, sudokuTunnisteesta, type KahvisudokuTehtava } from "./kahvisudoku/peli";
 import { sanaetsivaTehtava, type SanaetsivaTehtava } from "./sanaetsiva/tehtava";
-import { RIVI_AIHEET, riviAihe, virheAiheet, type RiviAihe } from "./aiheet";
-import { aiheenKohteet } from "./rivit";
-import { kelvollinenVirheRivi, rakennaRivi, rakennaVirheet, sekoitettu, arpoja } from "./jako";
+import { pakanKohteet } from "../jarjesta/rivit";
+import { VIRHE_AIHEET, virheAihe, type VirheAihe } from "./aiheet";
+import { kelvollinenVirheRivi, rakennaVirheet, sekoitettu, arpoja } from "./jako";
 import { SOKKELOT } from "./sisalto/sokkelot";
 import { LEFFAPULMAT } from "./sisalto/leffailta";
 import { YHTEYDET } from "./sisalto/yhteys";
@@ -30,10 +29,10 @@ export const paivaEro = (a: string, b: string) => Math.round((Date.parse(`${a}T1
 export const paivaIndeksi = (iso: string) => (ALYPELIT_ALKU ? Math.max(0, paivaEro(iso, ALYPELIT_ALKU)) : 0);
 
 /** Päivän 0 suunniteltu kokonaisuus (paketin vertailunäkymä 18.12.2026). Kierto ankkuroidaan näihin avaimiin eikä
- *  kalenteripäivään, joten julkaisupäivän siirto ei muuta ensimmäistä päivää: Rakenna rivi Muistojen
- *  Suomi, Etsi virhe Pääministerit, Löydä yhteys y-001, Joukko j-001, Leffailta pulmat 1–3, Sanasokkelo kunkin tason
- *  ensimmäinen. Järjestyspelien rivit arvotaan päivän indeksistä, joten päivän 0 rivit ovat samat päivämäärästä riippumatta. */
-export const PAIVA_0 = { rivi: "muistojen-suomi", virhe: "paaministerit" } as const;
+ *  kalenteripäivään, joten julkaisupäivän siirto ei muuta ensimmäistä päivää:
+ *  Etsi virhe Pääministerit, Löydä yhteys y-001, Joukko j-001, Leffailta pulmat 1–3, Sanasokkelo kunkin tason
+ *  ensimmäinen. Etsi virheen rivit arvotaan päivän indeksistä, joten päivän 0 rivit ovat samat päivämäärästä riippumatta. */
+export const PAIVA_0 = { virhe: "paaministerit" } as const;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 type Yhteinen = {
@@ -45,15 +44,9 @@ type Yhteinen = {
   uusinta: boolean;
 };
 
-export type RiviAiheTiedot = Pick<RiviAihe, "avain" | "nimi" | "mitta" | "tyyppi" | "kohde" | "riviKysymys" | "riviNosto" | "kuva"> & {
-  virhe: RiviAihe["virhe"] | null;
-  kokoelma: RiviAihe["kokoelma"] | null;
-};
-
 export type Tehtava = Yhteinen &
   (
-    | { peli: "rakenna-rivi"; aihe: RiviAiheTiedot; kohteet: RiviKohde[] }
-    | { peli: "etsi-virhe"; aihe: RiviAiheTiedot; rivit: RiviKohde[][] }
+    | { peli: "etsi-virhe"; aihe: VirheAihe; rivit: RiviKohde[][] }
     | { peli: "loyda-yhteys"; ruudukko: YhteysRuudukko }
     | { peli: "joukko"; sarja: JoukkoSarja }
     | { peli: "leffailta"; pulmat: LeffaPulma[] }
@@ -62,11 +55,6 @@ export type Tehtava = Yhteinen &
     | KahvisudokuTehtava
     | SanaetsivaTehtava
   );
-
-const aiheTiedot = (a: RiviAihe): RiviAiheTiedot => ({
-  avain: a.avain, nimi: a.nimi, mitta: a.mitta, tyyppi: a.tyyppi, kohde: a.kohde, riviKysymys: a.riviKysymys, riviNosto: a.riviNosto, kuva: a.kuva,
-  virhe: a.virhe ?? null, kokoelma: a.kokoelma ?? null,
-});
 
 /* ───────── Päivän nosto ja aiheet ───────── */
 
@@ -84,12 +72,9 @@ export const hubinPelit = (iso: string): AlyPeli[] => {
 /** Päivän älypeli vaihtuu joka päivä perheen pelien kesken. */
 export const paivanNosto = (iso: string): AlyPeli => { const l = hubinPelit(iso); return l[mod(paivaIndeksi(iso), l.length)]; };
 
-const riviKierto = (iso: string) => RIVI_AIHEET.filter((a) => kaudella(a.kausi, iso));
-/** Rakenna rivin päivän aihe (päivä 0 Muistojen Suomi). */
-export const paivanRiviAihe = (iso: string) => ankkuroitu(riviKierto(iso), (a) => a.avain === PAIVA_0.rivi, paivaIndeksi(iso));
 /** Etsi virheen päivän aihe (päivä 0 Pääministerit). */
 export const paivanVirheAihe = (iso: string) =>
-  ankkuroitu(virheAiheet().filter((a) => kaudella(a.kausi, iso)), (a) => a.avain === PAIVA_0.virhe, paivaIndeksi(iso));
+  ankkuroitu(VIRHE_AIHEET, (a) => a.avain === PAIVA_0.virhe, paivaIndeksi(iso));
 
 /** Kiinteän sisällön päivän kohta: indeksi d, kunnes sisältö loppuu; sen jälkeen uusinta. */
 function kohta<T>(lista: T[], d: number, perPaiva = 1): { i: number; uusinta: boolean } {
@@ -101,19 +86,12 @@ export const sokkelotTasolla = (taso: SokkeloTaso) => SOKKELOT.filter((s) => s.t
 
 /* ───────── Tehtävän rakentaminen ───────── */
 
-export async function riviTehtava(a: RiviAihe, siemen: string, paiva: string | null): Promise<Tehtava | null> {
-  const kohteet = await aiheenKohteet(a);
-  const v = rakennaRivi(kohteet, siemen, a.tyyppi === "luku" ? 0.05 : 0);
-  if (!v) return null;
-  return { peli: "rakenna-rivi", aihe: aiheTiedot(a), kohteet: v, paiva, tunniste: `${a.avain}~${v.map((k) => k.id).join(".")}`, versio: SISALTOVERSIO, uusinta: false };
-}
-
-export async function virheTehtava(a: RiviAihe, siemen: string, paiva: string | null): Promise<Tehtava | null> {
-  const kohteet = await aiheenKohteet(a);
+export async function virheTehtava(a: VirheAihe, siemen: string, paiva: string | null): Promise<Tehtava | null> {
+  const kohteet = await pakanKohteet(a.pakka);
   const rivit = rakennaVirheet(kohteet, siemen);
   if (!rivit) return null;
   return {
-    peli: "etsi-virhe", aihe: aiheTiedot(a), rivit, paiva, versio: SISALTOVERSIO, uusinta: false,
+    peli: "etsi-virhe", aihe: a, rivit, paiva, versio: SISALTOVERSIO, uusinta: false,
     tunniste: `${a.avain}~${rivit.map((r) => r.map((k) => k.id).join(".")).join("_")}`,
   };
 }
@@ -129,10 +107,6 @@ export async function paivanTehtava(peli: AlyPeli, iso: string, taso: SokkeloTas
       return paivanSudoku(iso);
     case "sanaetsiva":
       return sanaetsivaTehtava(iso);
-    case "rakenna-rivi": {
-      const a = paivanRiviAihe(iso);
-      return riviTehtava(a, `paiva-${d}:rivi:${a.avain}`, iso);
-    }
     case "etsi-virhe": {
       const a = paivanVirheAihe(iso);
       return virheTehtava(a, `paiva-${d}:virhe:${a.avain}`, iso);
@@ -170,22 +144,16 @@ export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Teh
   }
   if (peli === "kahvisudoku") return sudokuTunnisteesta(t, helsinginPaiva().iso);
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false, tunniste: t };
-  if (peli === "rakenna-rivi" || peli === "etsi-virhe") {
+  if (peli === "etsi-virhe") {
     const [avain, ids] = t.split("~");
-    const a = riviAihe(avain ?? "");
+    const a = virheAihe(avain ?? "");
     if (!a || !ids) return null;
-    const kohteet = await aiheenKohteet(a);
+    const kohteet = await pakanKohteet(a.pakka);
     const kartta = new Map(kohteet.map((k) => [k.id, k]));
     const hae = (s: string) => s.split(".").map((id) => kartta.get(id) ?? null);
-    if (peli === "rakenna-rivi") {
-      const v = hae(ids);
-      if (v.length !== 6 || v.some((k) => !k) || new Set(v.map((k) => k!.arvo)).size !== 6) return null;
-      return { ...yhteinen, peli, aihe: aiheTiedot(a), kohteet: v as RiviKohde[] };
-    }
-    if (!a.virhe) return null;
     const rivit = ids.split("_").map(hae);
     if (rivit.length !== 3 || rivit.some((r) => r.some((k) => !k) || !kelvollinenVirheRivi(r as RiviKohde[]))) return null;
-    return { ...yhteinen, peli, aihe: aiheTiedot(a), rivit: rivit as RiviKohde[][] };
+    return { ...yhteinen, peli, aihe: a, rivit: rivit as RiviKohde[][] };
   }
   if (peli === "loyda-yhteys") {
     const r = YHTEYDET.find((x) => x.id === t);
@@ -208,11 +176,11 @@ export async function tehtavaTunnisteesta(peli: AlyPeli, t: string): Promise<Teh
  * päivän tehtävät on varattu päivän peleille: vapaa peli ja kokoelmanostot eivät arvo niitä, joten tuleva päivän tehtävä
  * ei ole pelaajalle jo tuttu. Kaikki muu on vapaasti pelattavissa, myös myöhemmin päivän tehtäviksi tulevat. Jos sisältöä
  * on niin vähän, että kaikki olisi varattu, varaus lyhenee kaukaisimmasta päästä (päivä +7 vapautuu ensin), ja viimeisenä
- * keinona koko sisältö kelpaa. Rakenna rivi ja Etsi virhe kootaan aina uudelleen, joten niissä ei varausta. Haastelinkit
+ * keinona koko sisältö kelpaa. Etsi virhe kootaan aina uudelleen, joten siinä ei ole varausta. Haastelinkit
  * (?t=) avaavat aina juuri jaetun tehtävän varauksesta riippumatta. */
 export const VARAUS_PAIVAT = 7;
 export type KiinteaPeli = "loyda-yhteys" | "joukko" | "leffailta" | "sanasokkelo";
-export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "rakenna-rivi" && p !== "etsi-virhe" && p !== "kerrostalokyttaaja" && p !== "sanaetsiva" && p !== "kahvisudoku";
+export const onKiinteaPeli = (p: AlyPeli): p is KiinteaPeli => p !== "etsi-virhe" && p !== "kerrostalokyttaaja" && p !== "sanaetsiva" && p !== "kahvisudoku";
 
 /** Pelin vapaan pelin pooli tunnisteina (Leffailta: kolmen pulman setit, Sanasokkelo: valittu taso). */
 function pooli(peli: KiinteaPeli, taso: SokkeloTaso): string[] {
@@ -254,12 +222,12 @@ export const varatutPaivalle = (peli: KiinteaPeli, d: number, taso: SokkeloTaso 
 export const vapaatPaivalle = (peli: KiinteaPeli, d: number, taso: SokkeloTaso = "helppo", lista = pooli(peli, taso), viimeisenaKaikki = true) =>
   vapaatVarauksella(lista, (x) => paivanTunniste(peli, x, taso), d, viimeisenaKaikki);
 
-/** Vapaan pelin tunnisteet pelille (selain valitsee näistä pelaamattoman). Järjestyspeleissä tyhjä = rajoittamaton. */
+/** Vapaan pelin tunnisteet pelille (selain valitsee näistä pelaamattoman). Etsi virheessä tyhjä = rajoittamaton. */
 export function vapaatTunnisteet(peli: AlyPeli, iso: string, taso: SokkeloTaso = "helppo"): string[] {
   return onKiinteaPeli(peli) ? vapaatListasta(peli, iso, taso, pooli(peli, taso)) : [];
 }
 
-/** Vapaa peli: valittu aihe (järjestyspelit) tai sisältö vapaasta poolista. Selaimen valinta (valinta) hyväksytään vain,
+/** Vapaa peli: valittu aihe (Etsi virhe) tai sisältö vapaasta poolista. Selaimen valinta (valinta) hyväksytään vain,
  *  jos se on vapaa; muuten arvonta siemenellä (toistettava), ohita-tunnisteet pois jos muuta on jäljellä. laji rajaa
  *  kokoelmanoston (Löydä yhteys); jos lajin kaikki tehtävät ovat varattuja, nostoa ei näytetä (null). */
 export async function vapaaTehtava(peli: AlyPeli, o: {
@@ -270,11 +238,7 @@ export async function vapaaTehtava(peli: AlyPeli, o: {
   if (peli === "kahvisudoku") return sudokuTehtava(6, "helppo", sudokunSiemen(`vapaa:${o.siemen}`), null);
   const r = arpoja(o.siemen);
   const yhteinen = { paiva: null, versio: SISALTOVERSIO, uusinta: false };
-  if (!onKiinteaPeli(peli)) {
-    const a = riviAihe(o.aihe ?? "") ?? (peli === "rakenna-rivi" ? RIVI_AIHEET[0] : virheAiheet()[0]);
-    if (peli === "etsi-virhe" && !a.virhe) return null;
-    return peli === "rakenna-rivi" ? riviTehtava(a, o.siemen, null) : virheTehtava(a, o.siemen, null);
-  }
+  if (!onKiinteaPeli(peli)) return virheTehtava(virheAihe(o.aihe ?? "") ?? VIRHE_AIHEET[0], o.siemen, null);
   const taso = o.taso ?? "helppo";
   let vapaat: string[];
   if (peli === "loyda-yhteys" && o.laji) {
@@ -291,9 +255,6 @@ export async function vapaaTehtava(peli: AlyPeli, o: {
   return t && t.peli !== "sanaetsiva" ? { ...t, ...yhteinen } : null;
 }
 
-/** Aiheet, jotka pelaaja voi valita (Vaihda aihetta). Kausiaiheet vain kaudella. */
-export function valittavatAiheet(peli: AlyPeli, iso: string): { avain: string; nimi: string }[] {
-  if (peli === "rakenna-rivi") return riviKierto(iso).map((a) => ({ avain: a.avain, nimi: a.nimi }));
-  if (peli === "etsi-virhe") return virheAiheet().filter((a) => kaudella(a.kausi, iso)).map((a) => ({ avain: a.avain, nimi: a.nimi }));
-  return [];
-}
+/** Aiheet, jotka pelaaja voi valita (Vaihda aihetta). */
+export const valittavatAiheet = (peli: AlyPeli): { avain: string; nimi: string }[] =>
+  peli === "etsi-virhe" ? VIRHE_AIHEET.map((a) => ({ avain: a.avain, nimi: a.nimi })) : [];

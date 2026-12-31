@@ -9,9 +9,10 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { passinKoko, ALYPELIT_SIVU, alyPeli, alyHref, SOKKELO_TASOT, naytettavaNimi } from "@/lib/alypelit/pelit";
-import { alypassinMerkinnat, merkitseAlypassiin } from "@/lib/alypelit/passi";
+import { pelinPerhe } from "@/lib/peliperheet";
+import { alypassinMerkinnat, merkitseAlypassiin, passinMaara } from "@/lib/alypelit/passi";
 import { kirjaaAly, uusiYritys, type AlyYritys } from "@/lib/alypelit/mittaus";
-import { nostoTeksti } from "@/lib/alypelit/nosto";
+import { sokkeloOtsikko } from "@/lib/alypelit/nosto";
 import type { SokkeloTaso } from "@/lib/alypelit/tyypit";
 import type { Valmis } from "./pelit/yhteiset";
 import { KERROSTALO_TASOT, kerrostaloTasonNimi, type KerrostaloTaso } from "@/lib/alypelit/kerrostalo/peli";
@@ -21,7 +22,6 @@ import { lueTallenne, ratkaistutTanaan, tallennaYritys } from "@/lib/alypelit/ka
 import { jaaPeliTeksti, sudokunTuloslause } from "@/lib/korttinimi";
 import { tiiviste } from "@/lib/alypelit/jako";
 import { merkitseNahdyksi, nahdyt, valitseVapaa } from "@/lib/alypelit/nahdyt";
-import RakennaRivi from "./pelit/RakennaRivi";
 import EtsiVirhe from "./pelit/EtsiVirhe";
 import LoydaYhteys from "./pelit/LoydaYhteys";
 import Joukko from "./pelit/Joukko";
@@ -36,11 +36,11 @@ type LautaTehtava = Exclude<Tehtava, { peli: "sanaetsiva" }>;
 
 function aiheNimi(t: LautaTehtava): string {
   switch (t.peli) {
-    case "rakenna-rivi": case "etsi-virhe": return t.aihe.nimi;
+    case "etsi-virhe": return t.aihe.nimi;
     case "loyda-yhteys": return t.ruudukko.aihe;
     case "joukko": return t.sarja.aihe;
     case "leffailta": return "Leffailta";
-    case "sanasokkelo": return nostoTeksti(t).otsikko;
+    case "sanasokkelo": return sokkeloOtsikko(t.sokkelo.sanat, t.sokkelo.maali);
     case "kerrostalokyttaaja": return kerrostaloTasonNimi(t.taso);
     /* Mittauksessa aihe = koko (6 tai 9) ja taso = helppo, keskitaso tai vaikea, ei kahvinimiä. */
     case "kahvisudoku": return String(t.koko);
@@ -50,13 +50,13 @@ const taso = (t: LautaTehtava): string | null => (t.peli === "sanasokkelo" ? t.s
 
 export type AlyPeliProps = {
   t: LautaTehtava;
-  /** Vaihda aihetta -valinnat (järjestyspelit). */
+  /** Vaihda aihetta -valinnat (Etsi virhe). */
   aiheet: { avain: string; nimi: string }[];
   /** Lähtökokoelma (kokoelman nosto): paluu ja linkki. */
   kokoelma: { href: string; nimi: string } | null;
   /** Linkin tehtävää ei löytynyt → päivän tehtävä ja ilmoitus. */
   linkkiVirhe: boolean;
-  /** Vapaan pelin tunnisteet (päivän pelien varaus pois); järjestyspeleissä tyhjä. */
+  /** Vapaan pelin tunnisteet (päivän pelien varaus pois); Etsi virheessä tyhjä. */
   vapaat: string[];
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko: ReactNode;
@@ -78,6 +78,8 @@ export default function AlyPeliClient(p: AlyPeliProps) {
   const [uusinta, setUusinta] = useState(false);
   const [passi, setPassi] = useState(0);
   const koko = passinKoko();
+  /* Päivän tietopulmat asuvat Tietopelit-hubissa eivätkä ole Älypassissa. */
+  const perhe = pelinPerhe(t.peli)!, passissa = perhe.avain === "alypelit";
   const [jako, setJako] = useState(false);
   const [vaihto, setVaihto] = useState(false);
   const [solved, setSolved] = useState<Partial<Record<SokkeloTaso, true>>>({});
@@ -115,14 +117,14 @@ export default function AlyPeliClient(p: AlyPeliProps) {
 
   function onValmis(v: Valmis) {
     valmisRef.current = true;
-    if (v.palautettu) { setPassi(Object.keys(alypassinMerkinnat()).length); return setValmis(v); }
+    if (v.palautettu) { setPassi(passinMaara()); return setValmis(v); }
     if (t.peli === "kahvisudoku") onAloitus(); /* Pelkillä vihjeillä ratkaistu: aloitus ennen loppua. */
     if (t.peli === "kerrostalokyttaaja") try { sessionStorage.removeItem(`tn-kerrostalo-yritys:${t.tunniste}`); } catch { /* ei muistia */ }
     merkitseNahdyksi(t.peli, t.tunniste);
     setNahty(nahdyt(t.peli));
     const tulos = `${v.pisteet}/${v.max}`;
     const merkitaan = !v.luovutus && (t.peli !== "kahvisudoku" || !!t.paiva) && (t.peli !== "sanasokkelo" || v.pisteet > 0);
-    const ennen = Object.keys(alypassinMerkinnat()).length;
+    const ennen = passinMaara();
     if (merkitaan) {
       merkitseAlypassiin(t.peli, {
         tulos, pisteet: v.pisteet, max: v.max, aihe, paivan: !!t.paiva,
@@ -131,10 +133,10 @@ export default function AlyPeliClient(p: AlyPeliProps) {
       });
     }
     const m = alypassinMerkinnat();
-    setPassi(Object.keys(m).length);
+    setPassi(passinMaara());
     setSolved(m.sanasokkelo?.tasot ?? {});
-    kirjaaAly(v.luovutus ? "luovutus" : "valmis", { yritys: yritys.current, pisteet: v.pisteet, max: v.max, passi: Object.keys(m).length, vihjeet: v.vihjeet, kesto: v.kesto });
-    if (ennen < koko && Object.keys(m).length >= koko) kirjaaAly("passi_taysi", { yritys: yritys.current, passi: koko });
+    kirjaaAly(v.luovutus ? "luovutus" : "valmis", { yritys: yritys.current, pisteet: v.pisteet, max: v.max, passi: passinMaara(), vihjeet: v.vihjeet, kesto: v.kesto });
+    if (passissa && ennen < koko && passinMaara() >= koko) kirjaaAly("passi_taysi", { yritys: yritys.current, passi: koko });
     setValmis(v);
     requestAnimationFrame(() => { ylos.current?.focus(); window.scrollTo(0, 0); });
   }
@@ -147,7 +149,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
     lahde(alyHref(t.peli, { ...lisa, k: satunnainen(), v: valitseVapaa(p.vapaat, nahty, t.tunniste, tiiviste(`${t.tunniste}:v`) / 4294967296), ohita: t.tunniste.split("_")[0] }));
   const jatko = (): { teksti: string; href: string } => {
     switch (t.peli) {
-      case "rakenna-rivi": case "etsi-virhe":
+      case "etsi-virhe":
         return { teksti: `Uusi kierros · ${t.aihe.nimi}`, href: lahde(alyHref(t.peli, { aihe: t.aihe.avain, k: satunnainen(t.aihe.avain) })) };
       case "sanasokkelo": {
         const seur = SOKKELO_TASOT.find((x) => !solved[x.id] && x.id !== t.sokkelo.taso);
@@ -178,7 +180,6 @@ export default function AlyPeliClient(p: AlyPeliProps) {
   const lauta = (() => {
     const lp = { onAloitus, onValmis };
     switch (t.peli) {
-      case "rakenna-rivi": return <RakennaRivi t={t} {...lp} />;
       case "etsi-virhe": return <EtsiVirhe t={t} {...lp} />;
       case "loyda-yhteys": return <LoydaYhteys t={t} {...lp} />;
       case "joukko": return <Joukko t={t} {...lp} />;
@@ -189,7 +190,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
     }
   })();
 
-  const koti = p.kokoelma ?? { href: ALYPELIT_SIVU, nimi: "Älypelit" };
+  const koti = p.kokoelma ?? { href: perhe.href, nimi: perhe.nimi };
   const j = jatko();
   const otsikko = valmis ? (valmis.luovutus ? "Ratkaisu" : valmis.pisteet === valmis.max ? "Täydet pisteet!" : valmis.pisteet ? "Hyvin pelattu!" : "Kierros päättyi") : "";
 
@@ -200,7 +201,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {p.linkkiVirhe && <p className="aly-uusinta">Linkin tehtävää ei löytynyt. Tässä tämän päivän tehtävä.</p>}
         {t.uusinta && !valmis && <p className="aly-uusinta">Uusinta: tämä tehtävä on nähty aiemmin. Uusia tehtäviä on tulossa.</p>}
-        {!valmis && (t.peli === "rakenna-rivi" || t.peli === "etsi-virhe") && p.aiheet.length > 1 && (
+        {!valmis && t.peli === "etsi-virhe" && p.aiheet.length > 1 && (
           <div className="aly-aiherivi">
             <b>{t.aihe.nimi}</b>
             <button type="button" className="aly-linkki" onClick={() => { setVaihto(true); kirjaaAly("aihe_vaihto", { yritys: yritys.current }); }}>Vaihda aihetta ›</button>
@@ -231,7 +232,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
             <p className="aly-pisteet">{valmis.pisteet} / {valmis.max}</p>
             <p className="aly-selite">{peli.mittari}</p>
             </>)}
-            {uusinta && <p className="aly-uusinta">Uusinta: tämän päivän tulos oli jo Älypassissa, joten luku ei kasva.</p>}
+            {uusinta && <p className="aly-uusinta">{passissa ? "Uusinta: tämän päivän tulos oli jo Älypassissa, joten luku ei kasva." : "Uusinta: pelasit tämän päivän tehtävän jo aiemmin."}</p>}
             {!kortteli && !sudoku && (
               <details open={valmis.pisteet < valmis.max}>
                 <summary>Katso ratkaisut</summary>
@@ -244,7 +245,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
               if (p.kahvisudoku && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); p.kahvisudoku.onUusi(); }
             }}>{j.teksti}</a>
             <div className="aly-linkit">
-              {(t.peli === "rakenna-rivi" || t.peli === "etsi-virhe") && p.aiheet.length > 1 && (
+              {t.peli === "etsi-virhe" && p.aiheet.length > 1 && (
                 <button type="button" className="aly-linkki" onClick={() => { setVaihto(true); kirjaaAly("aihe_vaihto", { yritys: yritys.current }); }}>Vaihda aihetta</button>
               )}
               {(t.peli === "sanasokkelo" || kortteli) && (
@@ -252,9 +253,9 @@ export default function AlyPeliClient(p: AlyPeliProps) {
               )}
               {sudoku && <button type="button" className="aly-linkki" onClick={() => setVaihto(true)}>Vaihda kokoa tai tasoa</button>}
               <button type="button" className="aly-linkki" onClick={() => { setJako(true); kirjaaAly("jako_avaus", { yritys: yritys.current }); }}>Jaa peli</button>
-              <a className="aly-linkki" href={ALYPELIT_SIVU}>Kaikki älypelit</a>
+              <a className="aly-linkki" href={perhe.href}>Kaikki {perhe.nimi.toLowerCase()}</a>
               {p.kokoelma && <a className="aly-linkki" href={p.kokoelma.href}>Takaisin: {p.kokoelma.nimi}</a>}
-              <a className="aly-linkki" href={ALYPELIT_SIVU + "#passi"}>Älypassi {passi}/{koko}</a>
+              {passissa && <a className="aly-linkki" href={ALYPELIT_SIVU + "#passi"}>Älypassi {passi}/{koko}</a>}
             </div>
           </section>
         )}
@@ -268,7 +269,7 @@ export default function AlyPeliClient(p: AlyPeliProps) {
         nimi={kuvaus}
         kuva={null}
         viesti={{ perus: sudoku ? jaaPeliTeksti(KAHVISUDOKU.nimi) : kortteli ? "Saatko talot piiloon Mikon katseilta?" : `${kuvaus}. Kokeile samaa pulmaa!` }}
-        linkkikortti={{ otsikko: kuvaus, kuvaus: sudoku ? KAHVISUDOKU.lause : "Tietoniekan Älypelit: sama pulma sinulle." }}
+        linkkikortti={{ otsikko: kuvaus, kuvaus: sudoku ? KAHVISUDOKU.lause : `Tietoniekan ${perhe.nimi}: sama pulma sinulle.` }}
         tuloslause={sudoku ? sudokunTuloslause(sudokuAika(valmis?.kesto ?? 0)) : kortteli ? `Sain ${aihe === "Vaikea" ? "vaikean" : aihe === "Helppo" ? "helpon" : "keskitason"} korttelin talot piiloon Mikon katseilta. Pystytkö samaan?` : valmis ? `${kuvaus}. Sain ${valmis.pisteet}/${valmis.max}. Pystytkö parempaan?` : `${kuvaus}.`}
         url={jako ? url() : null}
         tulosUrl={jako && valmis ? `${url()}&tulos=${valmis.pisteet}-${valmis.max}` : null}

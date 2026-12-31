@@ -31,6 +31,8 @@ export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 /** Pelimuodon rivikuva (scripts/rivikuvat.py). Uusi pelimuoto ilman kuvaa saa kuvattoman rivin (nimi kuva-alueella). */
 const PELIMUOTOKUVAT: Record<string, Pick<RiviKortti, "kuva" | "sovitus">> = {
   "/peli/tupla-tai-kuitti": { kuva: "/20/rivi/peli-tupla-logo.webp", sovitus: "logo" },
+  "/peli/tietopelit": { kuva: "/20/rivi/peli-tietopelit.webp" },
+  "/yhdista": { kuva: "/20/rivi/peli-yhdista.svg" },
   "/peli/karttapelit": { kuva: "/20/rivi/peli-karttapelit.webp" },
   "/peli/mika-maa": { kuva: "/20/rivi/peli-mika-maa.webp" },
   "/saaniekka": { kuva: "/20/rivi/peli-saaniekka.webp" },

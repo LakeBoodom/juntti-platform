@@ -33,6 +33,7 @@ import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera
 import { paivaPolku, SN_EILEN, SN_HUBI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { julkaisuhetki, siirra } from "@/lib/saaniekka/saa";
 import { ARKISTO_ALKU, viimeisinPvm } from "@/lib/saaniekka/paiva";
+import { TIETOPELIT_SIVU } from "@/lib/tietopelit/muodot";
 import { alypelitNyt, ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
@@ -177,8 +178,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u(RN_SIVU, "daily", 0.7, viikko),
     u(RN_USA_SIVU, "weekly", 0.6, viikko),
     u(JK_SIVU, "daily", 0.7, tanaan),
-    /* Järjestä-hub (päivän väärä rivi) ja kaikki pakat (osa C 31.10.2026: Ikäjärjestyksen aiheet pakkoina). */
-    u(HUB_HREF, "daily", 0.7, tanaan),
+    /* Järjestän luettelosivu ja kaikki pakat, kausipakat vain kaudella. */
+    u(HUB_HREF, "weekly", 0.7),
     ...IKA_PAKAT.map((p) => u(p.href, "weekly", 0.6)),
     ...JULKAISTUT.filter((p) => kaudella(p.kausi)).map((p) => u(pakkaHref(p), "monthly", 0.6)),
     u(VPK_SIVU, "daily", 0.7, tanaan),
@@ -192,6 +193,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Eilen Suomessa -arkisto: päättynyt päivä ei muutu, lastmod = julkaisuhetki. */
     ...saaPaivat().map((p) => u(paivaPolku(p), "yearly", 0.4, new Date(julkaisuhetki(siirra(p, 1), "aamu")))),
     /* Älypelit 1.0 julkaisuhetkestä 19.12.2026 klo 00.00 alkaen: hubi ja kuusi peliä (päivän tehtävä vaihtuu päivittäin). */
+    u(TIETOPELIT_SIVU, "daily", 0.8, tanaan),
     ...(alypelitNakyvissa() ? [u(ALYPELIT_SIVU, "daily", 0.7, tanaan), ...alypelitNyt().map((p) => u(`${ALYPELIT_SIVU}/${p.osoite ?? p.id}`, "daily", 0.6, tanaan))] : []),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */

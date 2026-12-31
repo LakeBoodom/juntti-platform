@@ -1,3 +1,15 @@
+/** Vanhan Rakenna rivin aihe → Järjestä-pakka. */
+const RAKENNA_RIVI = {
+  presidentit: "presidentit", paaministerit: "paaministerit", "muistojen-suomi": "nostalgia-80-ja-90-luvun-suomi", "tv-sarjat": "nostalgia-tv-sarjat",
+  "suomen-euroviisut": "euroviisut-suomen-edustajat", viisuvoittajat: "euroviisut-voittajat", kaupungit: "kaupungit-asukasluku", joululaulut: "joululaulut",
+  urheilijat: "urheilijat", muusikot: "muusikot", nayttelijat: "nayttelijat", "tunnetut-suomalaiset": "tunnetut-suomalaiset",
+};
+const POISTETUT_PAKAT = [
+  "jarvet-pinta-ala", "maakunnat-pinta-ala", "kansallispuistot-pinta-ala", "tunturit-korkeus", "vuoret-korkeus", "vaalipiirit-paikat", "paaministerit-kesto",
+  "eduskunta-pisimpaan", "euroviisut-suomen-sijoitukset", "nostalgia-suomen-euroviisut", "tv-sarjat-kaudet", "elokuvat-oscarit", "elokuvat-lipputulot",
+  "koripallomestaruudet", "pesapallomestaruudet",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -39,6 +51,11 @@ const nextConfig = {
       /* Järjestä (CD 5a, 31.10.2026; v0.2 3.11.2026): vanhat ikäjärjestyspakat → alan pakka tai henkilöpakka; kysely (?henkilot=, ?tulos=) säilyy. */
       { source: "/peli/jarjesta/ikajarjestys-:ala(urheilijat|muusikot|nayttelijat|kirjailijat)", destination: "/peli/jarjesta/:ala", permanent: true },
       { source: "/peli/jarjesta/ikajarjestys-:aihe", destination: "/peli/jarjesta/tunnetut-suomalaiset", permanent: true },
+      /* Rakenna rivi on nyt Järjestä (Heikki 31.12.2026): aihe → sama pakka, muut luetteloon. Kysely säilyy, uusi peli ohittaa vanhat tunnukset. */
+      ...Object.entries(RAKENNA_RIVI).map(([aihe, pakka]) => ({ source: "/peli/alypelit/rakenna-rivi", has: [{ type: "query", key: "aihe", value: aihe }], destination: `/peli/jarjesta/${pakka}`, permanent: true })),
+      { source: "/peli/alypelit/rakenna-rivi", destination: "/peli/jarjesta", permanent: true },
+      /* Järjestän 15 poistettua pakkaa (Heikki 31.12.2026) → luettelosivu. */
+      { source: `/peli/jarjesta/:pakka(${POISTETUT_PAKAT.join("|")})`, destination: "/peli/jarjesta", permanent: true },
       /* Haaran esikatseluosoitteet → juuri */
       { source: "/2-0", destination: "/", permanent: true },
       { source: "/2-0/:path*", destination: "/:path*", permanent: true },

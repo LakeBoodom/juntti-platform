@@ -7,15 +7,19 @@ import { esikatselu } from "@/lib/esikatselu";
 import { getSupabase } from "@/lib/supabase";
 import { arvoTeksti, haeLaatuArvot, haeLaatuDefit } from "@/lib/laadullinen";
 import { fiPvm, parsePvm } from "@/lib/henkilo";
-import { haeHenkiloIdt } from "@/lib/ikajarjestys";
+import { haeHenkiloIdt } from "@/lib/jarjesta/henkilot";
 import { puraRivi } from "@/lib/jarjesta/lyhytRivi";
 import { henkiloSlug } from "@/lib/henkiloSlug";
-import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { PILOTTI, onPilotissa } from "@/lib/henkilohaaste/vaitteet";
 import { henkiloKuva } from "@/lib/henkilokuvat";
-import OmaJarjestysClient, { type OmaKohde } from "./OmaJarjestysClient";
+import { lyhytId, sekoitettu } from "@/lib/alypelit/jako";
+import type { RiviKohde } from "@/lib/alypelit/tyypit";
+import { ALOITUS, napit } from "@/lib/jarjesta/rivipeli";
+import { kuvatKaikille } from "@/lib/jarjesta/rivit";
+import RiviPeli, { EiRivia } from "@/components/tn20/jarjesta/RiviPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
+
+const TAHDET = { href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" };
 
 export const dynamic = "force-dynamic";
 /* Ilman omaa openGraphia og:url oli juuren SITE_URL → Facebook vei kaverin etusivulle (Heikki 23.10.2026).
@@ -46,48 +50,40 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
   const defit = sb ? await haeLaatuDefit(sb) : new Map();
   const def = defit.get(a);
   if (!sb || !def || ids.length < 3) {
-    return (
-      <PeliKehys iho="tumma">
-        <Pelipalkki iho="tumma" peli="Laita järjestykseen" koti={{ href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" }} />
-        <main className="tk-page">
-          <p className="tk-loading" role="alert">
-            Tätä järjestystä ei löytynyt. <a href={p ? `/henkilo/${p}` : "/kokoelma/tunnetut-henkilot"}>Takaisin</a>
-          </p>
-        </main>
-      </PeliKehys>
-    );
+    return <EiRivia koti={p ? { href: `/henkilo/${p}`, nimi: "Takaisin" } : TAHDET} />;
   }
   const [arvot, { data: celebs }] = await Promise.all([
     haeLaatuArvot(sb, [a], ids),
     sb.from("celebrities").select("id, name, image_url, trivia_quiz_id").in("id", ids),
   ]);
   const henkilot = new Map(((celebs ?? []) as Array<{ id: string; name: string; image_url: string | null; trivia_quiz_id: string | null }>).map((c) => [c.id, c]));
-  const kohteet: OmaKohde[] = (arvot.get(a) ?? [])
+  const vuosi = def.akseli[0] === "Ensin", nouseva = def.winner === "low" || vuosi;
+  const kohteet: RiviKohde[] = (arvot.get(a) ?? [])
     .filter((x) => henkilot.has(x.celebId))
     .map((x) => {
       const c = henkilot.get(x.celebId)!;
-      return { id: c.id, name: c.name, role: "", image_url: c.image_url, value: x.value, valueLabel: arvoTeksti(def, x) };
+      /* Vuosimittareissa (pm_start, pres_start epoch-sekunteina, mp_first_year vuosina) kortin arvo on vuosi. */
+      const v = vuosi && Math.abs(x.value) > 4000 ? new Date(x.value * 1000).getUTCFullYear() : x.value;
+      return { id: lyhytId(c.id), nimi: c.name, arvo: nouseva ? v : -v, teksti: vuosi ? String(v) : arvoTeksti(def, x), kuva: henkiloKuva(c.image_url) };
     });
-  // Sekoitus palvelimella (ei Math.randomia renderissä → ei hydraatiovirhettä, ks. Ikäjärjestys).
-  for (let i = kohteet.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [kohteet[i], kohteet[j]] = [kohteet[j], kohteet[i]];
-  }
+  if (kohteet.length <= ALOITUS) return <EiRivia koti={TAHDET} />;
+  /* Jaetun linkin järjestys säilyy, henkilösivulta tultaessa rivi sekoitetaan. */
+  const jarjestys = ids.map(lyhytId);
+  const alku = lyhyt ? kohteet.sort((x, y) => jarjestys.indexOf(x.id) - jarjestys.indexOf(y.id)) : sekoitettu(kohteet, Math.random);
   const asOf = parsePvm((arvot.get(a) ?? []).map((x) => x.asOf).filter(Boolean).sort().pop() ?? null);
   const oma = p ? [...henkilot.values()].find((c) => henkiloSlug(c.name) === p) : null;
+  const otsikko = def.otsikko.charAt(0).toUpperCase() + def.otsikko.slice(1);
+  const t = jaettuTulos(sp.tulos);
   return (
-    <OmaJarjestysClient
-      attr={a}
-      jatko={<PelinJalkeen peli="muu:jarjesta-oma" />}
+    <RiviPeli
+      tiedot={{ nimi: otsikko, href: "/peli/jarjesta/oma", kysymys: "Mihin {n} sijoittuu?", ...napit(vuosi, nouseva), lause: `${otsikko}.`, kirjaus: { pelimuoto: "jarjesta_oma", avain: a } }}
+      alku={kuvatKaikille(alku)}
+      slug={null}
+      koti={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : TAHDET}
+      kaverinTulos={t?.kaikki === kohteet.length - ALOITUS ? t : null}
       haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
-      otsikko={def.otsikko.charAt(0).toUpperCase() + def.otsikko.slice(1)}
-      ylin={def.akseli[0]}
-      alin={def.akseli[1]}
-      direction={def.winner === "high" ? "desc" : "asc"}
-      kohteet={kohteet}
-      kaverinTulos={(() => { const t = jaettuTulos(sp.tulos); return t && t.kaikki === kohteet.length ? t : null; })()}
-      tilastot={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
-      takaisin={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : { href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" }}
+      alaviite={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
+      jatko={<PelinJalkeen peli="muu:jarjesta-oma" />}
     />
   );
 }

@@ -33,7 +33,6 @@ export type PromoKuva =
     }
   /** Ensimmäinen pari näytetään yhdistettynä, kaksi muuta ristissä ja niistä ylempi kohde valittuna. */
   | { laji: "yhdista"; era: string; kysymys: string; kuvio: AihekuvioAvain; parit: [string, string][] }
-  | { laji: "jarjesta"; otsikko: string; kortit: string[]; paikkoja: number }
   | { laji: "kaksi-totta"; vaitteet: string[] }
   | { laji: "tupla"; potti: number; turva: number }
   | { laji: "mika-maa"; siluetti: string; laatikko: [number, number, number, number]; vihje: string }
@@ -43,7 +42,8 @@ export type PromoKuva =
   | { laji: "kuvavisa"; kuvat: string[] }
   | { laji: "kasvot"; kuvat: KuvaTiedot[] }
   | { laji: "sprintti"; kuva: KuvaTiedot }
-  | { laji: "rivi"; kohde: string; vuodet: [string, string]; /** Järjestä: sama kuva-alue pelin violetilla. */ vari?: "jarjesta" }
+  /** Järjestä: kaksi korttia rivillä ja seuraava sijoitettava. */
+  | { laji: "rivi"; kohde: string; vuodet: [string, string] }
   /* Hubien uudet kortit (Claude Design 30.12.2026, lib/promo/alypelit.ts). Kuva ei paljasta päivän tehtävän ratkaisua. */
   | { laji: "yhteys"; ryhma: string; laatat: string[]; virheita: number }
   | { laji: "virhe"; peruste: string; /** Rivissä on ihmisiä; muuten tyhjät kortit ilman hahmoa. */ henkiloita: boolean }

@@ -1,14 +1,15 @@
-// TUPLA TAI KUITTI — pelimuodon hub-sivu (hub-runko, Heikki 12.11.2026): hero (studiokuva + nimi + intro), aiheet
-// jaettuina riveinä, ohjeet suljettuina. Toteutus TuplaHub.tsx; aiheen pelisivun aloitus on [teema]/ (TuplaAloitus).
-
-import { JsonLd, peliLd } from "@/lib/jsonLd";
-import { jakoMeta } from "@/lib/jakoMeta";
+// TUPLA TAI KUITTI — luettelosivu /peli/tupla-tai-kuitti (pelimuotojen vaihe 4, 31.12.2026): yhteinen pohja components/tn20/luettelo/.
+// Rivin napautus aloittaa pelin sillä aiheella. Aiheen pelisivun oma aloitus on [teema]/ (TuplaAloitus).
 import type { Metadata } from "next";
-import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
+import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
+import Luettelo from "@/components/tn20/luettelo/Luettelo";
+import { helsinginPaiva } from "@/lib/aika";
+import { jakoMeta } from "@/lib/jakoMeta";
+import { JsonLd, peliLd } from "@/lib/jsonLd";
+import { PROMOTEKSTIT } from "@/lib/promo/tekstit";
+import { muodonAiheet } from "@/lib/tietopelit/aiheet";
+import { TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { TUPLA_KORTIT, TuplaTausta } from "./ohjeet";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import Crumbs from "@/components/tn20/Crumbs";
-import TuplaHub from "./TuplaHub";
 
 export const revalidate = 300; // SEO-erä A4
 
@@ -26,22 +27,14 @@ export const metadata: Metadata = {
   }),
 };
 
-export default function TuplaTaiKuittiSivu() {
-  /* Rivi = aiheen nimi + kuvausrivi (TEEMAT.nosto); kuva = kokoelman korttikuvan pieni rivikopio (scripts/rivikuvat.py). */
-  const aiheet = TEEMAT.map((t) => ({
-    href: `/peli/tupla-tai-kuitti/${t.slug}?aloita=1`,
-    kuva: `/20/rivi/tupla-${t.slug}.webp`,
-    kuvaton: t.nimi,
-    nimi: t.painos?.nimi ?? t.nimi,
-    rivi: t.nosto,
-  }));
+export default async function TuplaTaiKuittiSivu() {
+  const { iso } = helsinginPaiva();
   return (
-    <PeliKehys iho="tumma">
+    <>
       <JsonLd data={peliLd({ name: "Tupla tai kuitti", url: TUPLA_SIVU, description: "Kymmenen yhä vaikeampaa kysymystä; jokainen oikea vastaus tuplaa potin, väärä päättää pelin. Tuplaatko vielä vai otatko kuitin?" })} />
-      <Crumbs items={[{ label: "Tupla tai kuitti" }]} />
-      <main>
-        <TuplaHub aiheet={aiheet} saannot={TUPLA_KORTIT} tausta={<TuplaTausta />} />
-      </main>
-    </PeliKehys>
+      <Luettelo muoto="tupla" nimi="Tupla tai kuitti" lupaus={PROMOTEKSTIT.tupla.lause} iso={iso} aiheet={await muodonAiheet("tupla", iso)} ohjeet={TUPLA_KORTIT}>
+        <HubOhjeet className="lu-tausta" kohdat={[{ otsikko: "Pelin tausta", sisalto: <TuplaTausta /> }]} />
+      </Luettelo>
+    </>
   );
 }

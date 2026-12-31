@@ -31,7 +31,7 @@ export const PROMOTEKSTIT = {
   "yhdista-yleinen": { nimi: "Yhdistä", lause: YHDISTA_LAUSE, tieto: (n) => `${n} aihetta · ${ELAMIA} elämää`, kehote: "Valitse aihe" },
   /* Seuravalinta avaa seurojen listan, ei yhtä kierrosta. */
   "oma-seura": { nimi: "Kumpi?", lause: "Valitse Liiga-seurasi ja vertaa sen pelaajia. Montako paria saat oikein?", tieto: (n) => `${n} seuraa`, kehote: "Valitse seura" },
-  jarjesta: { nimi: "Järjestä", lause: "Siirrä kortit oikeille paikoille ja katso, montako osui kohdalleen.", tieto: (n) => `${n} korttia`, kehote: "Laita järjestykseen" },
+  jarjesta: { nimi: "Järjestä", lause: "Rakenna rivi kortti kerrallaan: mihin väliin seuraava kuuluu?", tieto: (n) => `${n} korttia`, kehote: "Rakenna rivi" },
   "kaksi-totta": { nimi: "Kaksi totta, yksi tarua", lause: "Kolme väitettä, joista yksi on keksitty. Huomaatko, mikä?", tieto: (n) => `${n} kierrosta`, kehote: "Etsi taru" },
   tupla: { nimi: "Tupla tai kuitti", lause: "Tuplaatko vielä kerran vai otatko kuitin ja pidät pisteesi?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita tuplaus" },
   "mika-maa": { nimi: "Mikä maa?", lause: "Kuusi vihjettä, yksi maa. Mitä vähemmällä arvaat, sitä parempi tulos.", tieto: (n) => `${n} yritystä · uusi maa joka päivä`, kehote: "Arvaa maa" },
@@ -54,9 +54,6 @@ export const PROMOTEKSTIT = {
   "suomipopin-tahdet": { nimi: "Suomipopin tähdet", lause: "Kasvot ovat tutut lavoilta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "television-tutut-kasvot": { nimi: "Television tutut kasvot", lause: "Kasvot ovat tutut ruudusta. Mitä muistat heidän urastaan?", tieto: (n) => `${n} kysymystä`, kehote: "Aloita visa" },
   "kuka-kuvassa": { nimi: "Kuka kuvassa? -sprintti", lause: "Tunnista niin monta tähteä kuin ehdit, kun kello käy.", tieto: (n) => `${n} tähteä`, kehote: "Aloita sprintti" },
-  "rakenna-rivi": { nimi: "Rakenna rivi", lause: "Sijoita tapahtumat aikajanalle oikeaan kohtaan. Rivi kasvaa joka osumalla.", kehote: "Rakenna rivi" },
-  /* Järjestä uudella mekaniikalla (vaihe 4): kortti kerrallaan oikeaan väliin. */
-  "jarjesta-rivi": { nimi: "Järjestä", lause: "Rakenna rivi kortti kerrallaan: mihin väliin seuraava kuuluu?", tieto: (n) => `${n} korttia`, kehote: "Rakenna rivi" },
   /* Hubien uudet kortit (Claude Design 30.12.2026, vaihtoehto A). Älypelikortissa ei ole "ei vaadi tietoa" -riviä (Heikki 30.12.2026). */
   "loyda-yhteys": { nimi: "Löydä yhteys", lause: "Kaksitoista laattaa, kolme neljän ryhmää. Keksitkö, mikä laattoja yhdistää?", tieto: () => "Uusi ruudukko joka päivä", kehote: "Etsi ryhmät" },
   "etsi-virhe": { nimi: "Etsi virhe", lause: "Viisi henkilöä järjestyksessä, mutta yksi on väärässä paikassa. Huomaatko, kuka?", tieto: () => "Uusi rivi joka päivä", kehote: "Etsi virhe" },
@@ -99,17 +96,8 @@ export const VIRHELAUSEET: Record<string, string> = {
 /** Tehdyn päivän pelin kehote. Sanaetsivän ja Kahvisudokun kehotteet ovat pelien asetuksissa (tilaKehote). */
 export const UUSI_KEHOTE = {
   "loyda-yhteys": "Arvo uusi ruudukko", "etsi-virhe": "Arvo uusi rivi", joukko: "Arvo uusi joukko", sanasokkelo: "Arvo uusi sokkelo", leffailta: "Arvo uusi pulma",
-  "rakenna-rivi": "Arvo uusi rivi", kerrostalokyttaaja: "Arvo uusi kortteli",
+  kerrostalokyttaaja: "Arvo uusi kortteli",
 } satisfies Record<Exclude<AlyPeli, "sanaetsiva" | "kahvisudoku">, string>;
-
-/** Järjestä-pakan otsikko kuva-alueella. Muut pakat: pakan oma suunta ("Korkein ylimmäksi" → "Korkein ensin"). */
-const JARJESTA_OTSIKOT: Record<string, string> = {
-  presidentit: "Virkaanastumisen mukaan",
-  "jalkapallo-maaottelut": "Eniten maaotteluita ensin",
-  "jalkapallo-maaottelumaalit": "Eniten maaleja ensin",
-  "uusi-vuosi-alkaa": "Missä vuosi vaihtuu ensin?",
-};
-export const jarjestaOtsikko = (pakka: { slug: string; suunta: string }) => JARJESTA_OTSIKOT[pakka.slug] ?? pakka.suunta.replace(/ ylimmäksi$/, " ensin");
 
 /** Seuravalinnan kysymys: kaksi seurapaitaa rinnakkain. */
 export const SEURAKYSYMYS = "Kumpi on sinun seurasi?";

@@ -57,7 +57,8 @@ Commit-viestiin tulee leima `Verifioitu: …` (myös `Verifioitu: ei`).
 Vercelin build-kulut: `claude/*`-haarojen Tietoniekka-previewt eivät enää rakennu jokaisesta pushista
 (`scripts/vercel-ohita.sh`). Preview rakentuu vain, kun pushin **viimeisen** commitin viestissä on `[preview]`.
 Tilaa preview vasta, kun sitä tarvitaan testaukseen (esikatselutesti, verify-skillin näkymätarkistus, Heikin
-katselmointi), ja kerralla valmiille kokonaisuudelle: `git commit --allow-empty -m "[preview] esikatselua varten"`.
+katselmointi), ja kerralla valmiille kokonaisuudelle. Commitin pitää muuttaa tiedostoa kansiossa `apps/tietoniekka`: tyhjää committia Vercel ei
+enää rakenna (31.12.2026).
 Tuotanto (main) ja muut haarat toimivat kuten ennen. Juntin, juntti-adminin ja synttäreiden preview rakentuu vain, kun haara on
 muuttanut niiden omia polkuja, `packages`-kansiota (ei synttärit) tai juuren package-tiedostoja (Heikki 27.12.2026).
 
@@ -300,9 +301,9 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä, tietokoneella kartan vieressä.
 7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
    korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
-   **Toinen poikkeus: `/yhdista`** (Heikki 29.12.2026) on aiheen valinta: Yleisvisa ja laatta jokaiselle kokoelmalle, ei HubHeroa, HubRivejä eikä Näin pelaat
-   -osiota. `DESIGN_SYSTEM.md` → Yhdistä · Kolme elämää.
-   **Kolmas poikkeus: perhehubit** (Heikin paketti 31.12.2026, ensimmäisenä `/peli/alypelit`) käyttävät yhteistä hubipohjaa
+   **Toinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta` ja `/peli/tupla-tai-kuitti`: nimi, arvolupaus,
+   Näin pelaat ja aiherivit ryhmittäin, ei HubHeroa eikä HubRivejä. `DESIGN_SYSTEM.md` → Luettelosivu.
+   **Kolmas poikkeus: perhehubit** (Heikin paketti 31.12.2026, `/peli/alypelit` ja `/peli/tietopelit`) käyttävät yhteistä hubipohjaa
    (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona.
    `DESIGN_SYSTEM.md` → Hubipohja.
 8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`

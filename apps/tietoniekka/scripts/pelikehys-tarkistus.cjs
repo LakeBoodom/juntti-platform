@@ -25,8 +25,8 @@ const PELIT = [
   ["/peli/kuntaliitos", "/peli/karttapelit", "intro"],
   ["/peli/rajanaapurit", "/peli/karttapelit", "intro"],
   ["/peli/vaalipiiriketju", "/kokoelma/vaalit", "lauta"],
-  ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "k2"],
-  ["/peli/jarjesta/paaministerit-kesto", "/peli/jarjesta", "k2"],
+  ["/peli/jarjesta/tunnetut-suomalaiset", "/peli/jarjesta", "lauta"],
+  ["/peli/jarjesta/paaministerit", "/peli/jarjesta", "lauta"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
   // Älypelit 1.0 (18.12.2026): kaikki alkavat suoraan laudalta.
@@ -34,10 +34,9 @@ const PELIT = [
   ["/peli/alypelit/sanaetsiva", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/kahvisudoku", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/sanasokkelo", "/peli/alypelit", "lauta"],
-  ["/peli/alypelit/rakenna-rivi", "/peli/alypelit", "lauta"],
-  ["/peli/alypelit/etsi-virhe", "/peli/alypelit", "lauta"],
-  ["/peli/alypelit/loyda-yhteys", "/peli/alypelit", "lauta"],
-  ["/peli/alypelit/joukko", "/peli/alypelit", "lauta"],
+  ["/peli/alypelit/etsi-virhe", "/peli/tietopelit", "lauta"],
+  ["/peli/alypelit/loyda-yhteys", "/peli/tietopelit", "lauta"],
+  ["/peli/alypelit/joukko", "/peli/tietopelit", "lauta"],
   ["/peli/alypelit/leffailta", "/peli/alypelit", "lauta"],
 ];
 // Aloituselementti tyypeittäin. Haetaan ensimmäinen NÄKYVÄ osuma: Vaalipiiriketjun desktop-pino on DOMissa piilotettuna

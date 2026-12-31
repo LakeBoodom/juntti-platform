@@ -15,9 +15,7 @@ import { makeRankTask } from "@/lib/rank";
 import { mittaritSopivat, mittariSopiiKaikille, maarittelynKindit } from "@/lib/vertailu";
 import { allowedNotability, getFacts, getTimeline, type Level, type PoolScope } from "@/lib/factPool";
 import { JULKAISTUT } from "@/lib/jarjesta/pakat";
-import { haeJarjestysKierros, haePaivanRivi } from "@/lib/jarjesta/kierros";
-import { arvoPaivanRivi } from "@/lib/jarjesta/arvonta";
-import { haePool } from "@/lib/jarjesta/pooli";
+import { haePaivanRivi } from "@/lib/jarjesta/rivit";
 import { paivaAvain } from "@/lib/jarjesta/siemen";
 import { VAKAA_JARJESTYS_ALKAEN, vakaasti } from "@/lib/vakaaJarjestys";
 import { arvoSarja, type KysymysRivi } from "@/lib/tuplaTaiKuitti";
@@ -164,9 +162,8 @@ async function main() {
     console.log(`  (B1) uran liiga_points ${seura} pelaajalla; Tappara-rivit eivät ole Kumpi?-datassa`);
   }
   for (const p of JULKAISTUT) {
-    const k = await haeJarjestysKierros(p.slug);
     const rivi = await haePaivanRivi(p.slug, "2026-11-11");
-    ok(k.length === p.pick, `Laita järjestykseen ${p.slug}: kierros ${k.length}/${p.pick}, päivän rivi ${rivi.map((x) => x.name).join(" | ")}`);
+    ok(rivi.length === 6, `Järjestä ${p.slug}: ${rivi.map((x) => x.nimi).join(" | ")}`);
   }
 
   console.log("7. Vaihe B2: päivän rivien vakaa järjestys");
@@ -179,35 +176,6 @@ async function main() {
   const huomenna = new Date(Date.now() + 86_400_000);
   const alku = paivaAvain(huomenna) > VAKAA_JARJESTYS_ALKAEN ? paivaAvain(huomenna) : VAKAA_JARJESTYS_ALKAEN;
   const paivat = [0, 1, 2].map((n) => new Date(Date.parse(`${alku}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10));
-  let eroja = 0;
-  let riveja = 0;
-  for (const p of JULKAISTUT) {
-    const pooli = await haePool(p);
-    for (const pv of paivat) {
-      const a = arvoPaivanRivi(p, pooli, p.slug, pv).map((x) => x.id).join();
-      for (const toinen of [sekaisin(pooli), pooli.slice().reverse()]) {
-        riveja++;
-        if (arvoPaivanRivi(p, toinen, p.slug, pv).map((x) => x.id).join() !== a) {
-          eroja++;
-          virhe(`${p.slug} ${pv}: rivi muuttui, kun pooli sekoitettiin`);
-        }
-      }
-      if (p.slug === "presidentit")
-        console.log(`  ${pv} presidentit: ${arvoPaivanRivi(p, pooli, p.slug, pv).map((x) => x.name).join(" | ")}`);
-    }
-  }
-  // Kontrolli: ennen rajaa (vanha käytös) sama sekoitus muuttaa rivejä, eli testi todella mittaa järjestysriippuvuutta.
-  let kontrolli = 0;
-  for (const p of JULKAISTUT) {
-    const pooli = await haePool(p);
-    if (arvoPaivanRivi(p, pooli, p.slug, ennen).map((x) => x.id).join() !== arvoPaivanRivi(p, pooli.slice().reverse(), p.slug, ennen).map((x) => x.id).join()) kontrolli++;
-  }
-  ok(kontrolli > 0, `kontrolli: ilman vakaata järjestystä käänteinen pooli muuttaa ${kontrolli}/${JULKAISTUT.length} pakan rivin`);
-  ok(eroja === 0, `Laita järjestykseen: ${JULKAISTUT.length} pakkaa × ${paivat.length} päivää (${paivat.join(", ")}), ${riveja} vertailua sekoitettuun pooliin, eroja ${eroja}`);
-  // Ennen rajaa sama kuin ennen muutosta: kannan järjestyksessä (haePaivanRivi = arvoPaivanRivi kannan poolilla).
-  const pres = JULKAISTUT.find((p) => p.slug === "presidentit")!;
-  ok((await haePaivanRivi(pres.slug, ennen)).map((x) => x.id).join() === arvoPaivanRivi(pres, await haePool(pres), pres.slug, ennen).map((x) => x.id).join(), `presidentit ${ennen}: ennen rajaa kannan järjestys (ennallaan)`);
-
   const sb = getSupabase()!;
   const { data: kys } = await sb.from("questions").select("id, quiz_id, question_text, explanation, answers, taso").not("taso", "is", null).is("image_url", null).limit(600);
   const kysRivit = (kys ?? []) as unknown as KysymysRivi[];

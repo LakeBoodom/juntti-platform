@@ -1,12 +1,11 @@
 // VISASIVU 3 — päivän Kumpi?-pari ja Järjestä-rivi pelipromona (lib/promo/data.ts). Kerran päivässä teemaa kohti (yhteinen
 // välimuisti), koska sama pari näkyy monella sivulla. Siemen kulkee linkissä, joten eilinen välimuistisivukin avaa oman parinsa.
 import { helsinginPaiva } from "@/lib/aika";
-import { haePaivanRivi } from "@/lib/jarjesta/kierros";
-import { haePakka } from "@/lib/jarjesta/pakat";
 import { aiheHref, pelinOsoite } from "@/lib/kumpi15/aiheet";
 import { teemanNosto } from "@/lib/kumpi15/sivu";
 import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import { haastePromo } from "@/lib/promo/data";
+import { jarjestaPromo } from "@/lib/promo/jarjesta";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 
 /** Kortissa kysymyksen ja nimien pitää mahtua. */
@@ -19,10 +18,4 @@ export const paivanKumpi = (slug: string, iso = helsinginPaiva().iso): Promise<P
   });
 
 export const paivanPakka = (slug: string, iso = helsinginPaiva().iso): Promise<Pelipromo | null> =>
-  kerranPaivassa(["visa3-jarjesta-v2", slug, iso], async () => {
-    const p = haePakka(slug);
-    const rivi = p ? await haePaivanRivi(slug, iso) : [];
-    if (!p || rivi.length < 4) return null;
-    const polku = `/peli/jarjesta/${slug}`;
-    return haastePromo({ tyyppi: "jarjesta", href: polku, otsikko: p.otsikko, haaste: { kysymys: p.otsikko, href: `${polku}?kohteet=${rivi.map((r) => r.id).join(",")}`, rivi: rivi.map((r) => r.name) } });
-  });
+  kerranPaivassa(["visa3-jarjesta-v3", slug, iso], () => jarjestaPromo(slug, iso));

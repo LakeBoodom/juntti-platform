@@ -581,15 +581,14 @@ const SIVUT: Record<string, { eyebrow: string; otsikko: string; kuva: string; ac
   vaalipiiriketju: { eyebrow: "Päivän peli", otsikko: "Vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF" },
   karttapelit: { eyebrow: "Pelimuoto", otsikko: "Karttapelit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4ADE80" },
   // Älypelit 1.0 (18.12.2026): jakokuvassa vain pelin nimi ja teemakuva, ei koskaan tehtävän ratkaisua.
+  tietopelit: { eyebrow: "Pelimuoto", otsikko: "Tietopelit", kuva: "/20/tietopelit/hero.webp", accent: "#E8A320" },
   alypelit: { eyebrow: "Pelimuoto", otsikko: "Älypelit", kuva: "/20/alypelit/stage-1200.webp", accent: "#C6A9FF" },
   "alypelit-sanasokkelo": { eyebrow: "Älypelit", otsikko: "Sanasokkelo", kuva: "/20/alypelit/isles-1200.webp", accent: "#C7ABFF" },
-  "alypelit-rakenna-rivi": { eyebrow: "Älypelit", otsikko: "Rakenna rivi", kuva: "/20/alypelit/nostalgia-1200.webp", accent: "#90D9FF" },
-  "alypelit-etsi-virhe": { eyebrow: "Älypelit", otsikko: "Etsi virhe", kuva: "/20/alypelit/euro-1200.webp", accent: "#FF997D" },
-  "alypelit-loyda-yhteys": { eyebrow: "Älypelit", otsikko: "Löydä yhteys", kuva: "/20/alypelit/animal-1200.webp", accent: "#7AE7CD" },
-  "alypelit-joukko": { eyebrow: "Älypelit", otsikko: "Kuka kuuluu joukkoon?", kuva: "/20/alypelit/band-1200.webp", accent: "#FFCE71" },
+  "alypelit-etsi-virhe": { eyebrow: "Päivän tietopulmat", otsikko: "Etsi virhe", kuva: "/20/alypelit/euro-1200.webp", accent: "#FF997D" },
+  "alypelit-loyda-yhteys": { eyebrow: "Päivän tietopulmat", otsikko: "Löydä yhteys", kuva: "/20/alypelit/animal-1200.webp", accent: "#7AE7CD" },
+  "alypelit-joukko": { eyebrow: "Päivän tietopulmat", otsikko: "Kuka kuuluu joukkoon?", kuva: "/20/alypelit/band-1200.webp", accent: "#FFCE71" },
   "alypelit-leffailta": { eyebrow: "Älypelit", otsikko: "Kuka istuu missä?", kuva: "/20/etusivu/aihe-elokuvat.webp", accent: "#C3FF57" },
   rajanaapurit: { eyebrow: "Pelimuoto", otsikko: "Rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
-  ikajarjestys: { eyebrow: "Tietoketju", otsikko: "Ikäjärjestys", kuva: "/20/teema-tunnetut-henkilot.webp", accent: "#C9A96A" },
   megavisat: { eyebrow: "Pitkät visat", otsikko: "Megavisat", kuva: "/20/megavisa.webp", accent: KULTA },
   aikamatka: { eyebrow: "Vuosivisat", otsikko: "Aikamatka", kuva: "/20/aikamatka/hero.webp", accent: KULTA },
   kokoelmat: { eyebrow: "Tietoniekka", otsikko: "Kaikki kokoelmat", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
@@ -615,7 +614,7 @@ const PELISIVUT: Record<string, Pelisivu> = {
   kuntaliitos: { nimi: "Kuntaliitos", muoto: "kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", accent: "#E8A320" },
   rajanaapurit: { nimi: "Rajanaapurit", muoto: "rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
   vaalipiiriketju: { nimi: VPK_JAKONIMI, muoto: "vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF", koukku: VPK_KOUKKU },
-  ikajarjestys: { nimi: "Laita järjestykseen", muoto: "jarjesta", kuva: JARJESTA_YLEISKUVA.src, accent: "#C9A96A" },
+  ikajarjestys: { nimi: "Järjestä", muoto: "jarjesta", kuva: JARJESTA_YLEISKUVA.src, accent: "#C9A96A" },
 };
 
 async function pelisivunEsikatselu(o: Pelisivu) {

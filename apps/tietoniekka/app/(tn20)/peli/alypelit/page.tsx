@@ -10,17 +10,14 @@ import { HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/com
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import { helsinginPaiva } from "@/lib/aika";
-import { ALYPELIT_SIVU, alyHref, alypelitNakyvissa, alypelitNyt } from "@/lib/alypelit/pelit";
-import { hubinPelit, paivanNosto, paivanTehtava } from "@/lib/alypelit/paiva";
+import { ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
+import { hubinPelit, paivanNosto } from "@/lib/alypelit/paiva";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { jakoMeta } from "@/lib/jakoMeta";
 import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { alypeliPromo } from "@/lib/promo/alypelit";
-import { riviPromo } from "@/lib/promo/data";
-import { UUSI_KEHOTE } from "@/lib/promo/tekstit";
-import type { Pelipromo } from "@/lib/promo/tyypit";
 import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import "./alypelit.css";
 
@@ -51,27 +48,12 @@ const SUOSITUKSET: Suosituskortti[] = [
   { avain: "kelikamera", merkki: "Karttapelit", vari: "#e8a320", nimi: "Kelikamera", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
 ];
 
-/** Neljä päivän tietopulmaa siirtyy Tietopelit-hubiin vaiheessa 4; siihen asti niiden koti on täällä. */
-async function tietopulmat(iso: string): Promise<Pelipromo[]> {
-  const pelit = new Set(alypelitNyt(iso).map((p) => p.id));
-  const rivi = async (): Promise<Pelipromo | null> => {
-    const t = await paivanTehtava("rakenna-rivi", iso).catch(() => null);
-    const p = t && riviPromo(t, "");
-    return p && t.peli === "rakenna-rivi" ? {
-      ...p, href: alyHref("rakenna-rivi", { l: "hubi" }),
-      paivan: { peli: "rakenna-rivi", uusi: { kehote: UUSI_KEHOTE["rakenna-rivi"], href: alyHref("rakenna-rivi", { aihe: t.aihe.avain, l: "hubi" }) } },
-    } : null;
-  };
-  const muut = (["loyda-yhteys", "etsi-virhe", "joukko"] as const).filter((p) => pelit.has(p)).map((p) => alypeliPromo(p, iso, "hubi"));
-  return (await Promise.all([rivi(), ...muut])).filter((p): p is Pelipromo => !!p);
-}
-
 export default async function AlypelitSivu() {
   if (!alypelitNakyvissa()) notFound();
   const iso = helsinginPaiva().iso;
   const pelit = hubinPelit(iso);
   const nostoPeli = paivanNosto(iso);
-  const [promot, pulmat] = await Promise.all([Promise.all(pelit.map(async (p) => ({ peli: p, promo: await alypeliPromo(p, iso, "hubi") }))), tietopulmat(iso)]);
+  const promot = await Promise.all(pelit.map(async (p) => ({ peli: p, promo: await alypeliPromo(p, iso, "hubi") })));
   const auki = promot.flatMap(({ peli, promo }) => (promo ? [{ peli, promo }] : []));
   const nosto = auki.find((x) => x.peli === nostoPeli) ?? auki[0];
   if (!nosto) notFound();
@@ -93,11 +75,6 @@ export default async function AlypelitSivu() {
         <HubiOsio id={MUUT} otsikko="Muut päivän pulmat">
           <KorttiMittaus className="hb-lista">{auki.filter((x) => x !== nosto).map(({ peli, promo }) => <PaivanPromo key={peli} promo={promo} />)}</KorttiMittaus>
         </HubiOsio>
-        {pulmat.length > 0 && (
-          <HubiOsio id="tietopulmat" otsikko="Päivän tietopulmat">
-            <KorttiMittaus className="hb-selaus">{pulmat.map((p) => <PaivanPromo key={p.avain} promo={p} />)}</KorttiMittaus>
-          </HubiOsio>
-        )}
         <HubOhjeet
           className="hb-ohjeet"
           kohdat={[{
@@ -118,8 +95,6 @@ export default async function AlypelitSivu() {
                 {pelit.includes("kahvisudoku") && <li><b>{KAHVISUDOKU.nimi}.</b> Jokaisella sudokulla on täsmälleen yksi ratkaisu, ja se löytyy päättelemällä ilman arvaamista.</li>}
                 {pelit.includes("sanaetsiva") && <li><b>{SANAETSIVA.nimi}.</b> Sanat: Kotimaisten kielten keskus, Nykysuomen sanalista.</li>}
                 <li><b>Sanasokkelo.</b> Pelin sanasto tunnistaa vakiintuneet yhdyssanat. Kaikki sanaston mukaiset reitit hyväksytään.</li>
-                <li><b>Rakenna rivi ja Etsi virhe.</b> Samat aineistot kuin Järjestä-peleissä: presidentit virkaanastumisen, pääministerit ensimmäisen kauden ja henkilöt syntymävuoden mukaan. Samana vuonna alkaneet eivät ole samalla rivillä.</li>
-                <li><b>Löydä yhteys ja Kuka kuuluu joukkoon?</b> Toimitetut tehtävät, joissa jokaisella kohteella on yksi oikea ryhmä.</li>
               </ul>
             ),
           }]}

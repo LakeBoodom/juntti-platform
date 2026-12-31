@@ -80,7 +80,6 @@
 .tn20 .tg-kysymys:focus-visible { outline: 2px solid var(--tg-ink); outline-offset: 4px; border-radius: 4px; }
 /* Yksi korostettu ilmaus (Kumpi?:n avainsana, "tarua?"). Lyhyt, joten saa olla yhtenä lohkona. */
 .tn20 .tg-korostus { display: inline-block; max-width: 100%; padding: 0 .22em .06em; margin: 0 .04em; border-radius: 6px; background: var(--tg-accent); color: var(--tg-accent-ink); transform: rotate(-2deg); }
-.tn20 .tg-suunta { margin: -4px 0 10px; font-size: 14px; font-weight: 700; color: var(--tg-muted); }
 
 /* ── Vastausvaihtoehdot ─────────────────────────────────────────────────────────────── */
 .tn20 .tg-vaihtoehdot { display: flex; flex-direction: column; gap: var(--tg-gap); }
@@ -131,11 +130,7 @@
 .tn20 .tg-oljenkorsi:focus-visible { outline: 3px solid var(--tg-ink); outline-offset: 3px; }
 .tn20 .tg-vihje { display: none; }
 .tn20 .tg-ohje { flex: 1 1 160px; margin: 0; font-size: 14px; line-height: 1.35; color: var(--tg-dim); }
-.tn20 .tg-toiminto {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; margin-left: auto; border: 0;
-  font-family: var(--tg-cond); font-weight: 800; font-size: 18px; letter-spacing: .02em; white-space: nowrap; cursor: pointer; text-decoration: none;
-}
-.tn20 .tg-toiminto:focus-visible, .tn20 .tg-jatko:focus-visible { outline: 3px solid var(--tg-ink); outline-offset: 3px; }
+.tn20 .tg-jatko:focus-visible { outline: 3px solid var(--tg-ink); outline-offset: 3px; }
 
 /* ── Palaute ja jatko ─────────────────────────────────────────────────────────────────
    Mobiilissa alareunaan tarttuva: tulos ja Seuraava näkyvät aina. Turva-alue lasketaan vain tässä. */
@@ -188,41 +183,9 @@
 .tn20 .tg-kumpi-kuva { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
 
 /* ── Järjestä: samat pinnat riveissä (RankingCard) ───────────────────────────────────── */
-.tn20 .tg[data-laji="rivi"] .tk-chainlist, .tn20 .tg[data-laji="rivi"] .tg-rivit { display: flex; flex-direction: column; gap: 5px; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard { --tk-r: 48px; --tk-sarake: 32px; grid-template-columns: minmax(0, 1fr); gap: 0; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-pos { display: none; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-kortti {
-  gap: 10px; min-height: 48px; padding: 4px 6px 4px 8px; border: 2px solid var(--tg-border); border-radius: var(--tg-radius); background: var(--tg-panel);
-  transform: none; animation: none;
-}
-.tn20 .tg[data-laji="rivi"] .tk-rcard-kortti::before {
-  content: attr(data-sija); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: #393429; color: #ffe1a3;
-  font-family: var(--tg-cond); font-weight: 800; font-size: 19px; line-height: 1;
-}
-.tn20 .tg[data-laji="rivi"] .tk-rcard-nimi { font-family: var(--tn-font-body, "Barlow", sans-serif); font-weight: 600; font-size: 16px; line-height: 1.2; text-transform: none; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-role { font-size: 13px; color: var(--tg-dim); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-note { font-size: 13px; font-weight: 700; color: var(--tg-error); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-value { font-family: var(--tn-font-body, "Barlow", sans-serif); font-weight: 700; font-size: 14px; color: var(--tg-muted); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-handle { width: 44px; height: 44px; margin: -2px -4px -2px 0; color: #d9cdb6; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--selected .tk-rcard-kortti { border-color: var(--tg-accent); background: #3e3018; transform: none; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--selected .tk-rcard-kortti::before { background: var(--tg-accent); color: var(--tg-accent-ink); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--correct .tk-rcard-kortti { border-color: var(--tg-correct); background: var(--tg-correct-bg); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--correct .tk-rcard-kortti::before { background: var(--tg-correct); color: #0d2318; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--wrong .tk-rcard-kortti { border-color: var(--tg-error); background: var(--tg-error-bg); transform: none; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--wrong .tk-rcard-kortti::before { background: var(--tg-error); color: #2b0f0a; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--correct .tk-rcard-note { color: var(--tg-correct); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-ok { display: none; }
 /* Raahaus (15.12.2026): yllä olevat pinnat ovat tarkempia kuin tietoketju.css:n aave- ja paikkasäännöt, joten ne
    toistetaan tässä. Paikka jää katkoviivaiseksi tyhjäksi, aave nousee korostusreunuksella ja näyttää nykyisen paikkansa. */
-.tn20 .tg[data-laji="rivi"] .tk-rcard--ghost-source .tk-rcard-kortti { border-style: dashed; border-color: #5f594c; background: transparent; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard--ghost-source .tk-rcard-kortti::before { visibility: hidden; }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-ghost .tk-rcard-kortti { border-color: var(--tg-accent); background: #2c271d; transform: scale(1.03); box-shadow: 0 14px 28px rgba(0, 0, 0, .55); }
-.tn20 .tg[data-laji="rivi"] .tk-rcard-ghost .tk-rcard-handle { color: var(--tg-accent); }
-.tn20 .tg-raja { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tg-dim); }
-.tn20 .tg-raja--ala { margin: 4px 0 0; }
 /* Paljastus rivi kerrallaan: rivi on paikallaan, tila vaihtuu. */
-.tn20 .tg-rivi-odottaa .tk-rcard-kortti { opacity: .72; }
-.tn20 .tg-lopputoiminnot { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
 
 /* ── Kaksi palstaa ≥ 851 px ─────────────────────────────────────────────────────────── */
 @media (min-width: 851px) {
@@ -257,9 +220,6 @@
   .tn20 .tg-vaihtoehdot[data-ruudukko] .tg-vaihtoehto { padding: 10px 15px; }
   .tn20 .tg-vaihtoehdot[data-ruudukko] .tg-tunnus { display: grid; }
   .tn20 .tg-suurenna { left: auto; top: auto; right: 10px; bottom: 10px; padding: 6px 11px; font-size: 13px; }
-  .tn20 .tg[data-laji="rivi"] .tk-rcard-kortti { min-height: 54px; padding: 5px 8px 5px 12px; }
-  .tn20 .tg[data-laji="rivi"] .tk-rcard-kortti::before { width: 38px; height: 38px; font-size: 21px; }
-  .tn20 .tg[data-laji="rivi"] .tk-rcard-nimi { font-size: 18px; }
 }
 /* Matala työpöytäikkuna (1024 × 600, 1366 × 768): kuvitusta ja välejä pienemmiksi ensin. */
 @media (min-width: 851px) and (max-height: 820px) {
@@ -269,7 +229,6 @@
   .tn20 .tg-vaihtoehto { min-height: 52px; padding: 6px 12px; }
   .tn20 .tg-tunnus { width: 36px; height: 36px; font-size: 20px; }
   .tn20 .tg[data-laji="kaksi"] .tg-vaihtoehto { min-height: 88px; }
-  .tn20 .tg[data-laji="rivi"] .tk-rcard-kortti { min-height: 46px; padding-block: 3px; }
   .tn20 .tg-palaute { margin-top: 10px; padding-top: 10px; }
   .tn20 .tg-palaute-otsikko { font-size: 24px; }
   .tn20 .tg-jatko { min-height: 48px; font-size: 19px; }
@@ -280,7 +239,6 @@
   .tn20 .tg-media { min-height: 62px; padding: 9px 14px; }
   .tn20 .tg-ala { display: none; }
   .tn20 .tg-grid { gap: 8px; }
-  .tn20 .tg[data-laji="rivi"] .tk-rcard-kortti { min-height: 44px; padding-block: 2px; }
 }
 /* Vaakapuhelin: kuvitus pois, palaute virtaa (ei tarttuvaa alapalkkia matalaan ruutuun). */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -305,24 +263,11 @@
 .tn20 .tg[data-laji="kaksi"] .tg-arvo { max-width: 100%; white-space: normal; text-align: right; overflow-wrap: normal; word-break: keep-all; }
 
 /* Järjestä: Lukitse rivi mobiilissa alareunassa kuten palaute (nappi näkyy aina rivien kanssa). */
-.tn20 .tg-tyokalut--kiinni {
-  position: sticky; bottom: 0; z-index: 3; margin: 10px -16px 0; padding: 10px 16px calc(10px + var(--tg-safe-bottom));
-  border-top: 1px solid rgba(255, 255, 255, .14); background: var(--tg-bg);
-}
-.tn20 .tg-tyokalut--kiinni .tg-toiminto { width: 100%; }
-.tn20 .tg .jr-kaveri { margin-bottom: 12px; }
-.tn20 .tg .jr-alaviite { margin: 0; font-size: 13px; color: var(--tg-dim); }
-@media (min-width: 851px) {
-  .tn20 .tg-tyokalut--kiinni { position: static; margin: 14px 0 0; padding: 0; border: 0; background: none; }
-  .tn20 .tg-tyokalut--kiinni .tg-toiminto { width: auto; margin-left: auto; }
-}
-@media (max-height: 480px) { .tn20 .tg-tyokalut--kiinni { position: static; } }
 
 /* Järjestä työpöydällä: otsikko on pitkä lause (peruste ja suunta), joten pienempi koko, ja Lukitse rivi sekä palaute
    tarttuvat palstan alareunaan, jotta tulos ja Seuraava rivi näkyvät rivien kanssa myös 8 rivillä 1366 × 768:lla. */
 @media (min-width: 851px) {
   .tn20 .tg[data-laji="rivi"] .tg-kysymys { font-size: clamp(28px, 2.4vw, 38px); }
-  .tn20 .tg[data-laji="rivi"] .tg-tyokalut--kiinni,
   .tn20 .tg[data-laji="rivi"] .tg-palaute { position: sticky; bottom: 0; z-index: 3; margin: 12px 0 0; padding: 12px 0 calc(12px + var(--tg-safe-bottom)); border-top: 1px solid rgba(255, 255, 255, .14); background: var(--tg-bg); }
 }
 

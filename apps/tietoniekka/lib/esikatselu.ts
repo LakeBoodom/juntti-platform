@@ -53,8 +53,8 @@ export function tehtavalause(m: Pelimuoto, n?: number): string {
     case "kuntaliitos": return "Kulje naapurikunnasta toiseen.";
     case "junankuljettaja": return "Järjestä kuusi väliasemaa radan varrelle.";
     case "vaalipiiriketju": return "Arvaa kuuden kansanedustajan vaalipiiri.";
-    case "jarjesta": return "Laita kahdeksan oikeaan järjestykseen.";
-    case "ikajarjestys": return "Laita kahdeksan tunnettua ikäjärjestykseen.";
+    case "jarjesta": return "Rakenna rivi kortti kerrallaan.";
+    case "ikajarjestys": return "Laita kuusi tunnettua ikäjärjestykseen.";
     case "visapaketti": return "Valmiit kysymykset ja vastaukset.";
     /* Koukku = päivän vihje 1 (CD §5): "{vihje 1} Arvaa maa mahdollisimman vähillä vihjeillä." */
     case "vihjepeli": return "Arvaa maa mahdollisimman vähillä vihjeillä.";
@@ -69,8 +69,8 @@ export const megaJatko = (n: number) => `Ja ${n - 1} muuta kysymystä.`;
 export function kuvalause(m: Pelimuoto, n?: number): string {
   if (m === "tupla") return "Montako saat oikein peräkkäin?";
   if (m === "megavisa") return n ? `${n} kysymystä` : "Pitkä visa";
-  if (m === "jarjesta") return "Laita kahdeksan järjestykseen";
-  if (m === "ikajarjestys") return "Laita kahdeksan ikäjärjestykseen";
+  if (m === "jarjesta") return "Rakenna rivi kortti kerrallaan";
+  if (m === "ikajarjestys") return "Laita kuusi ikäjärjestykseen";
   if (m === "vaalipiiriketju") return "Kuusi kansanedustajaa";
   return tehtavalause(m, n).replace(/\.$/, "");
 }

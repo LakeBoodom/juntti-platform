@@ -28,6 +28,3 @@
   .tn20 .ks-logo { display: inline-block; }
 }
 /* Älypelit-hubin päivän nosto: sama lauta kuva-alueella. */
-.tn20 .aly-teaser--sudoku { background: #c79f74; }
-.tn20 .aly-teaser--sudoku::after { display: none; }
-.tn20 .aly-teaser--sudoku .ss-poyta { width: min(46%, 230px); }

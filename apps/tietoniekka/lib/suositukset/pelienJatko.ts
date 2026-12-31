@@ -51,14 +51,8 @@ const TARKAT: Record<string, Partial<JatkoAihe>> = {
   "kuvavisa:kasvit": { tagit: ["kasvit-sienet"] },
   "kuvavisa:maalaukset": { tagit: ["taide-design"] },
   "kuvavisa:rakennukset": { ensin: ["maailman-korkeimmat-rakennukset-visa", "suomen-tunnetuimmat-rakennukset"] },
-  "jarjesta:tunturit-korkeus": { ensin: ["tunturin-salainen-elama-lappi-visa", ...LUONTOKOHTEET] },
-  "jarjesta:jarvet-pinta-ala": { ensin: ["jarvien-katketyt-ihmeet-visa", "jokien-salainen-elama-visa", "itameri-visa"] },
-  "jarjesta:kansallispuistot-pinta-ala": { ensin: [...LUONTOKOHTEET, "suomen-metsat-visa", "suomen-suot-visa"] },
-  "jarjesta:vuoret-korkeus": { ensin: ["maailman-korkeimmat-vuoret-visa"], tagit: ["maapallon-ennatykset"] },
   "jarjesta:leijonat-maaottelut": { tagit: ["leijonat"] },
   "jarjesta:f1-voitot": { tagit: ["f1"] },
-  "jarjesta:koripallomestaruudet": { ensin: ["korisliigan-historia-ja-mestarit", "susijengin-arvokisatarina", "koripallon-suomalaislegendat", "tapiolan-honka", "kouvolan-kouvot"] },
-  "jarjesta:pesapallomestaruudet": { ensin: ["lauri-tahko-pihkala-pesapallon-isa"] },
   "jarjesta:olympiamitalit": { ensin: ["suomalaiset-hiihtajat-olympialaisissa-visa", "suomalaiset-talviolympiahetket-visa", "susijengin-arvokisatarina"] },
   "jarjesta:urheiluhetket": { ensin: ["suomalaiset-talviolympiahetket-visa", "suomalaiset-hiihtajat-olympialaisissa-visa", "susijengin-arvokisatarina"] },
   "jarjesta:keksinnot": { tagit: ["keksinnot-ja-tiedehistoria"] },
@@ -83,7 +77,7 @@ const KOKOELMA: Record<string, string | string[]> = {
   "muu:tahdet": "tunnetut-henkilot", "muu:jarjesta-oma": "tunnetut-henkilot",
   "mega:sm-liiga-megavisa": "jaakiekko", "mega:valioliiga-megavisa": "jalkapallo", "mega:tv-ja-suoratoisto-mega": "tv", "mega:suomen-kaupungit-mega": "kaupungit",
   "mega:maailman-kolkat-mega": "matkakohteet", "mega:viihdemaailman-megavisa": ["musiikki", "tv", "elokuvat"], "mega:kaikki-suomesta-mega": ["historia", "luonto", "kaupungit", "kulttuuri"],
-  "jarjesta:nostalgia-suomen-euroviisut": "euroviisut", "kumpi:harry-potter": "elokuvat",
+  "kumpi:harry-potter": "elokuvat",
 };
 
 export const jaa = (peli: string) => { const i = peli.indexOf(":"); return [peli.slice(0, i), peli.slice(i + 1)] as const; };

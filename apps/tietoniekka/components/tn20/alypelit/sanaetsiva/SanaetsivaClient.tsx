@@ -7,7 +7,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { helsinginPaiva } from "@/lib/aika";
 import { kirjaaAly, uusiYritys, type AlyYritys } from "@/lib/alypelit/mittaus";
-import { alypassinMerkinnat, merkitseAlypassiin } from "@/lib/alypelit/passi";
+import { merkitseAlypassiin, passinMaara } from "@/lib/alypelit/passi";
 import { ALYPELIT_SIVU, alyHref, passinKoko } from "@/lib/alypelit/pelit";
 import { AIHEEN_NIMI, KIRJAIMIA, SANAETSIVA, YRITYKSELLA, YRITYKSIA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { arvio, kirjaimet, MERKIN_NIMI } from "@/lib/alypelit/sanaetsiva/arvio";
@@ -75,7 +75,7 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
       kesto.current = m.kesto || 0;
       setTulos(m.valmis);
     }
-    setPassi(Object.keys(alypassinMerkinnat()).length);
+    setPassi(passinMaara());
     setLuettu(true);
     if (new URLSearchParams(window.location.search).has("j")) kirjaaAly("saapuminen", { yritys: yritys.current });
   }, [aihe, paiva, t.tunniste, t.versio]);
@@ -104,9 +104,9 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
   }, [arvaukset, kesken, paiva, talleta, vihjeet]);
 
   function valmis(a: string[], voitto: boolean) {
-    const ennen = Object.keys(alypassinMerkinnat()).length;
+    const ennen = passinMaara();
     merkitseAlypassiin("sanaetsiva", { tulos: voitto ? `${a.length}/${YRITYKSIA}` : "Pelattu", pisteet: voitto ? 1 : 0, max: 1, aihe: SANAETSIVA.nimi, paivan: true });
-    const n = Object.keys(alypassinMerkinnat()).length;
+    const n = passinMaara();
     setPassi(n);
     /* pisteet 1 = ratkaistu, 0 = ei; max = käytetyt arvaukset. Sama pari peli_tapahtumat-taulussa (oikein, yhteensa). */
     kirjaaAly("valmis", { yritys: yritys.current, pisteet: voitto ? 1 : 0, max: a.length, passi: n, vihjeet, kesto: kesto.current });
