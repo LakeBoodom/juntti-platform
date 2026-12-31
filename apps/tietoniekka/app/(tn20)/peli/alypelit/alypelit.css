@@ -1,6 +1,6 @@
 /* ÄLYPELIT 1.0 (Heikki 18.12.2026, proto 1.4). Tummanvioletti pohja (#110e1c), vaalea teksti (#fff8e9), lime vain
    päätoimintoon (.tn-cta-lime / .aly-cta), pelien omat tunnusvärit (--c). Tyylit rajattu .aly-luokkaan.
-   Liike vain transform/opacity (UI-sääntö 1). Fontit: sivuston Barlow + rungon Barlow Condensed 800 (--rk-cond-font). */
+   Hubin ilme on omassa pohjassaan: components/tn20/hubi/hubipohja.css. Liike vain transform/opacity (UI-sääntö 1). Fontit: sivuston Barlow + rungon Barlow Condensed 800 (--rk-cond-font). */
 
 .tn20 .aly, .tn20 .pk.aly-pk {
   --aly-bg: #110e1c; --aly-pinta: #211a33; --aly-pinta-2: #2b243f; --aly-viiva: #ffffff26; --aly-teksti: #fff8e9;
@@ -11,44 +11,14 @@
 }
 .tn20 .pk.aly-pk { --pk-bg: #110e1c; min-height: 100vh; }
 .tn20 .aly-pk .pk-palkki { background: #100c19; border-bottom-color: #ffffff22; }
-
-.tn20 .aly-sivu { width: min(1060px, 100% - 2 * clamp(16px, 4vw, 40px)); margin: 0 auto; padding: 18px 0 56px; font-family: var(--tn-font-body, "Barlow", sans-serif); }
 .tn20 .aly .tn-crumbrow { background: #100c19; border-bottom: 1px solid #ffffff1f; }
 .tn20 .aly .tn-crumbrow, .tn20 .aly .tn-crumbrow a { color: #ddd3f0; }
 
-/* ── Yläosa: otsikko, päivä, passi ── */
-.tn20 .aly-yla { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 8px 0 18px; }
-/* KORTTISÄÄNTÖ: "ÄLYPELIT" 8 merkkiä, proto clamp(44px, 6vw, 78px); 320 px:llä tarve ≤ 288/(8×0,55) ≈ 65 px → mahtuu. */
-.tn20 .aly-h1 { margin: 0; font: 800 clamp(40px, 6vw, 72px)/1 var(--aly-cond); text-transform: uppercase; letter-spacing: -.01em; overflow-wrap: normal; word-break: keep-all; }
-.tn20 .aly-paiva { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--aly-heikko); }
-.tn20 .aly-passi-nappi {
-  min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid #ffffff33; background: #ffffff12; color: var(--aly-teksti);
-  font: 700 15px/1.1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer;
-}
-.tn20 .aly-passi-nappi:focus-visible, .tn20 .aly :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.tn20 .aly :is(button, a):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* ── Päivän nosto ── */
-.tn20 .aly-nosto {
-  position: relative; display: grid; grid-template-columns: 1fr; overflow: hidden; border-radius: 22px; border: 1px solid #ba94ff55;
-  background: linear-gradient(112deg, #2a1a58 10%, #43277f 60%, #5b3aa6); color: inherit; text-decoration: none;
-}
-.tn20 .aly-nosto-kuva { position: relative; aspect-ratio: 16 / 9; overflow: clip; }
-.tn20 .aly-nosto-teksti { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+/* ── Merkit ja napit ── */
 .tn20 .aly-merkki { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--c, var(--aly-violetti)); }
 .tn20 .aly-merkki span { color: #f0e6ff; }
-/* KORTTISÄÄNTÖ: pisin aihe "Tunnetut suomalaiset" (11 merkin sana) 320 px:llä: 286/(11×0,5) ≈ 52 → max 46 px. */
-.tn20 .aly-nosto h2, .tn20 .aly-nosto .aly-otsikko {
-  margin: 0; font: 800 clamp(32px, 4.6vw, 54px)/1.02 var(--aly-cond); overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
-}
-.tn20 .aly-nosto p { margin: 0; font-size: 17px; line-height: 1.4; color: #f4efff; max-width: 34em; }
-.tn20 .aly-nosto .aly-cta { align-self: stretch; margin-top: 6px; }
-.tn20 .aly-nosto-rivi { display: flex; flex-wrap: wrap; gap: 8px; }
-@media (min-width: 820px) {
-  .tn20 .aly-nosto { grid-template-columns: 1fr 1.08fr; align-items: stretch; }
-  .tn20 .aly-nosto-kuva { order: 2; aspect-ratio: auto; min-height: 320px; }
-  .tn20 .aly-nosto-teksti { padding: 34px 30px; justify-content: center; }
-  .tn20 .aly-nosto .aly-cta { align-self: flex-start; }
-}
 
 .tn20 .aly-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 26px; border: 0; border-radius: 999px;
@@ -62,29 +32,6 @@
   background: #ffffff10; color: var(--aly-teksti); font: 700 15px/1.1 var(--tn-font-body, "Barlow", sans-serif); text-decoration: none; cursor: pointer;
 }
 .tn20 .aly-linkki { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--aly-violetti); font: 700 15px/1.2 var(--tn-font-body, "Barlow", sans-serif); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-
-/* ── Muut päivän pelit ── */
-.tn20 .aly-h2 { margin: 30px 0 14px; font: 800 clamp(26px, 3.4vw, 34px)/1.05 var(--aly-cond); }
-.tn20 .aly-hylly { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media (min-width: 700px) { .tn20 .aly-hylly { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1000px) { .tn20 .aly-hylly { grid-template-columns: repeat(3, 1fr); } }
-.tn20 .aly-promo { display: grid; min-width: 0; }
-.tn20 .aly-kortti { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; border: 1px solid var(--aly-viiva); background: var(--aly-pinta); }
-.tn20 .aly-kortti > a { display: flex; flex-direction: column; color: inherit; text-decoration: none; flex: 1; }
-.tn20 .aly-kortti-kuva { position: relative; aspect-ratio: 16 / 9; overflow: clip; }
-.tn20 .aly-kortti-kuva .aly-pelaa { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #110e1ccc; color: #fff; font-size: 14px; }
-.tn20 .aly-kortti-teksti { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
-/* KORTTISÄÄNTÖ: kortti ≥ 288 px (320 px näyttö), pisin sana 11 merkkiä → 28 px mahtuu (≈ 0,5 em/merkki). */
-.tn20 .aly-kortti h3 { margin: 0; font: 800 28px/1.05 var(--aly-cond); overflow-wrap: normal; word-break: keep-all; }
-.tn20 .aly-kortti-kysymys { margin: 0; font-size: 15px; line-height: 1.4; color: var(--aly-heikko); }
-.tn20 .aly-kortti-tulos { margin: 0; font-size: 15px; font-weight: 800; color: var(--aly-ok-t); }
-.tn20 .aly-kortti-ala { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #ffffff14; }
-.tn20 .aly-kortti-ala .aly-linkki { margin-right: auto; }
-.tn20 .aly-tasot { display: flex; gap: 8px; flex-wrap: wrap; }
-.tn20 .aly-taso { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ffffff33; background: none; color: inherit; font: 700 15px/1 var(--tn-font-body, "Barlow", sans-serif); text-decoration: none; display: inline-flex; align-items: center; }
-.tn20 .aly-taso[aria-current="true"] { background: #ffffff1c; border-color: #ffffff66; }
-
-.tn20 .aly-ala { margin-top: 36px; }
 
 /* Tavuviivallinen nimi (Kerrostalo­kyttääjä): keep-all estäisi katkon WebKitissä (KORTTISÄÄNTÖ 5). */
 .tn20 .aly :is(h2, h3)[data-tavut] { word-break: normal; -webkit-hyphens: manual; hyphens: manual; }

@@ -104,10 +104,10 @@ const isoKuva = (src: string) => { const iso = pieniKuva(src, "640"); return iso
 /** Sama kuva jokaisessa kokoelmassa (Heikki 24.12.2026), siksi vakio eikä asetus. */
 const JUONTAJAT = "/juontajat/molemmat-innostuneet-800.webp";
 
-export function Suosittelevat({ kortit, entry }: { kortit: Suosituskortti[]; entry: string }) {
+export function Suosittelevat({ kortit, entry, pieni }: { kortit: Suosituskortti[]; entry: string; /** Hubit: pieni juontajakuva otsikon vieressä (hubipohja.css). */ pieni?: boolean }) {
   if (!kortit.length) return null;
   return (
-    <section className="kr3-suositus" aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
+    <section className="kr3-suositus" data-pieni={pieni || undefined} aria-labelledby="kr3-suositus-h" data-tn-entry={entry}>
       <div className="kr3-suositus-sisus">
         <div className="kr3-suositus-paa">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -20,6 +20,7 @@
   [data-ryhma="etusivu-alypeli"] > .kirjasto-kortit { grid-template-columns: minmax(0, 700px); }
   [data-ryhma="kapea"] > .kirjasto-kortit { grid-template-columns: 358px; }
   [data-ryhma="hubilista"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 161px); }
+  [data-ryhma="hubin-nosto"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 540px)); }
   [data-ryhma="perhekortti"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 284px); }
   .kirjasto-puhelin { width: 162px; }
   [data-ryhma="paluurivi"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); }

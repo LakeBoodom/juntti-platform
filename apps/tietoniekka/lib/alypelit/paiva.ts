@@ -6,7 +6,8 @@
 // tehtävä merkitään uusinnaksi (uusinta = true) — ei koskaan hiljaista sekoitusta uutena sisältönä.
 import { helsinginPaiva } from "../aika";
 import { kaudella } from "../kausi";
-import { ALYPELIT_ALKU, ALYPELIT_JULKAISTU, KERROSTALO_NOSTOPAIVAT, alypelitNyt, kerrostaloAlku, kerrostaloNakyvissa } from "./pelit";
+import { perheenPelit } from "../peliperheet";
+import { ALYPELIT_ALKU, ALYPELIT_JULKAISTU, alypelitNyt } from "./pelit";
 import { kerrostaloTehtava, lueKerrostaloTunniste, paivanSiemen, siemenAvaimesta, type KerrostaloTehtava } from "./kerrostalo/peli";
 import { paivanSudoku, siemenAvaimesta as sudokunSiemen, sudokuTehtava, sudokuTunnisteesta, type KahvisudokuTehtava } from "./kahvisudoku/peli";
 import { sanaetsivaTehtava, type SanaetsivaTehtava } from "./sanaetsiva/tehtava";
@@ -29,10 +30,10 @@ export const paivaEro = (a: string, b: string) => Math.round((Date.parse(`${a}T1
 export const paivaIndeksi = (iso: string) => (ALYPELIT_ALKU ? Math.max(0, paivaEro(iso, ALYPELIT_ALKU)) : 0);
 
 /** Päivän 0 suunniteltu kokonaisuus (paketin vertailunäkymä 18.12.2026). Kierto ankkuroidaan näihin avaimiin eikä
- *  kalenteripäivään, joten julkaisupäivän siirto ei muuta ensimmäistä päivää: nosto Etsi virhe, Rakenna rivi Muistojen
+ *  kalenteripäivään, joten julkaisupäivän siirto ei muuta ensimmäistä päivää: Rakenna rivi Muistojen
  *  Suomi, Etsi virhe Pääministerit, Löydä yhteys y-001, Joukko j-001, Leffailta pulmat 1–3, Sanasokkelo kunkin tason
  *  ensimmäinen. Järjestyspelien rivit arvotaan päivän indeksistä, joten päivän 0 rivit ovat samat päivämäärästä riippumatta. */
-export const PAIVA_0 = { nosto: "etsi-virhe", rivi: "muistojen-suomi", virhe: "paaministerit" } as const;
+export const PAIVA_0 = { rivi: "muistojen-suomi", virhe: "paaministerit" } as const;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 type Yhteinen = {
@@ -75,11 +76,13 @@ function ankkuroitu<T>(l: T[], onAnkkuri: (x: T) => boolean, d: number): T {
   return l[mod(i + d, l.length)];
 }
 
-/** Päivän nosto kiertää kaikkia pelejä; päivä 0 = Etsi virhe. Kerrostalokyttääjä on nostona kaksi ensimmäistä viikkoaan. */
-export function paivanNosto(iso: string): AlyPeli {
-  if (kerrostaloNakyvissa(iso) && paivaEro(iso, kerrostaloAlku()!) < KERROSTALO_NOSTOPAIVAT) return "kerrostalokyttaaja";
-  return ankkuroitu(alypelitNyt(iso), (p) => p.id === PAIVA_0.nosto, paivaIndeksi(iso)).id;
-}
+/** Hubin viisi älypeliä päivänä iso, perheen järjestyksessä. */
+export const hubinPelit = (iso: string): AlyPeli[] => {
+  const nyt = new Set<string>(alypelitNyt(iso).map((p) => p.id));
+  return perheenPelit("alypelit").filter((p): p is AlyPeli => nyt.has(p));
+};
+/** Päivän älypeli vaihtuu joka päivä perheen pelien kesken. */
+export const paivanNosto = (iso: string): AlyPeli => { const l = hubinPelit(iso); return l[mod(paivaIndeksi(iso), l.length)]; };
 
 const riviKierto = (iso: string) => RIVI_AIHEET.filter((a) => kaudella(a.kausi, iso));
 /** Rakenna rivin päivän aihe (päivä 0 Muistojen Suomi). */

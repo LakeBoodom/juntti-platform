@@ -1,0 +1,108 @@
+/* HUBIPOHJA (Claude Design 29.–30.12.2026, pelimuotojen vaihe 3): perhehubien yhteinen hero, osiot, listat ja vaakarivi.
+   Poikkeamat designista: Archivo 800 → 700 (staattinen), puhelimen reuna 16 px alle 360 px:n näytössä. */
+.tn20 .hb.hb { --hb-reuna: 20px; background: #131109; color: #f4efe1; font: 400 16px/1.35 "Barlow", sans-serif; padding-bottom: 40px; }
+@media (max-width: 359px) { .tn20 .hb.hb { --hb-reuna: 16px; } }
+.tn20 .hb.hb .tn-crumbrow { background: none; border-color: #3a3526; }
+.tn20 .hb.hb :is(.tn-crumbrow, .tn-crumbrow a) { color: #c9c1ab; }
+.tn20 .hb :where(h1, h2, h3, p) { margin: 0; }
+/* Älypassin ikkuna (alypelit.css) hubin väreillä. */
+.tn20 .hb.hb { --aly-cond: "Barlow Condensed", "Arial Narrow", sans-serif; --aly-heikko: #c9c1ab; --aly-violetti: #e8a320; }
+.tn20 .hb .aly-dialogi { background: #1e1b12; border-color: #3a3526; color: #f4efe1; }
+.tn20 .hb :where(a, button):focus-visible { outline: 2px solid #f4efe1; outline-offset: 3px; }
+
+/* ── HERO: koukku, päivän peli, teksti ja pelien laatat. Puhelimessa päivän peli heti koukun alla. ── */
+.tn20 .hb-hero { container: hero / inline-size; padding: 16px var(--hb-reuna) 20px; }
+.tn20 .hb-hero-sis { display: flex; flex-direction: column; gap: 16px; max-width: 1184px; margin: 0 auto; }
+.tn20 .hb-hero-sis > * { min-width: 0; }
+.tn20 .hb-yla { font: 700 14px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e8a320; }
+.tn20 .hb-koukku { margin-top: 6px; font: 700 26px/1.12 "Archivo", sans-serif; letter-spacing: -.01em; text-transform: none; text-wrap: balance; overflow-wrap: normal; }
+.tn20 .hb-teksti { max-width: 760px; font: 400 16px/1.45 "Barlow", sans-serif; color: #e6dfcc; text-wrap: pretty; }
+.tn20 .hb-laatat { display: none; }
+.tn20 .hb-tila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; font: 700 15px/1.3 "Barlow", sans-serif; color: #e6dfcc; font-variant-numeric: tabular-nums; }
+.tn20 .hb-passi { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #6a6247; border-radius: 999px; background: #2a261a; color: #f4efe1; font: 700 15px/1.1 "Barlow", sans-serif; cursor: pointer; }
+.tn20 .hb-passi b { color: #e8a320; }
+.tn20 .hb-paivan { display: flex; flex-direction: column; gap: 10px; }
+@container hero (min-width: 900px) {
+  .tn20 .hb-hero-sis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); grid-template-rows: auto auto; gap: 16px 48px; align-content: center; padding: 28px 0 12px; }
+  .tn20 .hb-alku { grid-column: 1; grid-row: 1; align-self: end; }
+  .tn20 .hb-loppu { grid-column: 1; grid-row: 2; align-self: start; }
+  .tn20 .hb-paivan { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .tn20 .hb-yla { font-size: 16px; }
+  .tn20 .hb-koukku { margin-top: 10px; font-size: 38px; line-height: 1.08; }
+  .tn20 .hb-teksti { font-size: 18px; }
+  .tn20 .hb-laatat { display: flex; gap: 8px; max-width: 520px; margin-top: 20px; }
+  .tn20 .hb-laatat > svg { flex: 1 1 0; min-width: 0; height: 60px; border-radius: 10px; }
+}
+
+/* ── OSIOT ── */
+.tn20 .hb-sivu { box-sizing: border-box; max-width: calc(1184px + 2 * var(--hb-reuna)); margin: 0 auto; padding: 0 var(--hb-reuna); }
+.tn20 .hb-osio { margin-top: 36px; scroll-margin-top: 72px; }
+.tn20 .hb-osio > h2 { margin-bottom: 14px; font: 700 24px/1.15 "Archivo", sans-serif; letter-spacing: 0; text-transform: none; overflow-wrap: normal; }
+.tn20 .hb-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tn20 .hb-selaus { display: flex; gap: 12px; margin: 0 calc(-1 * var(--hb-reuna)); padding: 3px var(--hb-reuna) 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--hb-reuna); scrollbar-width: none; }
+.tn20 .hb-selaus::-webkit-scrollbar { display: none; }
+.tn20 .hb-selaus > * { flex: 0 0 200px; scroll-snap-align: start; }
+@media (min-width: 768px) {
+  .tn20 .hb-osio { margin-top: 48px; }
+  .tn20 .hb-osio > h2 { font-size: 30px; }
+  .tn20 .hb-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+}
+
+/* Vaakarivi muuttuu ruudukoksi vasta 1024 px:stä: neljä korttia rinnakkain 768 px:llä olisi liian kapea Löydä yhteyden laatoille ("Ruskosammakko"). */
+@media (min-width: 1024px) { .tn20 .hb-selaus { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; overflow: visible; } }
+
+/* ── LAURA JA MIKKO, pieni: juontajakuva otsikon vieressä, muuten sama kuin kokoelmissa (runko3.css) ── */
+.tn20 .kr3-suositus[data-pieni] .kr3-suositus-sisus { display: block; }
+.tn20 .kr3-suositus[data-pieni] .kr3-suositus-paa { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.tn20 .kr3-suositus[data-pieni] .kr3-juontajat { flex: none; width: 96px; height: 96px; aspect-ratio: 1; object-position: 50% 30%; }
+.tn20 .kr3-suositus[data-pieni] .kr3-suositus-h { margin: 0; }
+@media (min-width: 900px) { .tn20 .kr3-suositus[data-pieni] .kr3-suositus-kortit { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── PÄIVÄN PELI herossa: sama kortti kuin etusivun päivän älypeli (.tn-es-krt, etusivu-v5.css) ── */
+.tn20 .hb-nosto { display: grid; grid-template-columns: 156px minmax(0, 1fr); min-height: 204px; border: 1px solid #3a3526; border-radius: 18px; background: #1e1b12; color: #f4efe1; text-decoration: none; overflow: hidden; transition: border-color var(--dur-fast) var(--ease-standard); }
+@media (hover: hover) { .tn20 .hb-nosto:hover { border-color: #6a6247; } }
+.tn20 .hb-nosto-kuva { display: grid; place-items: center; background: #2a261a; }
+.tn20 .hb-nosto-kuva > .pp-alue { width: 100%; height: 100%; }
+.tn20 .hb-nosto-kuva > svg { width: 140px; height: 140px; }
+.tn20 .hb-nosto[data-peli="sanaetsiva"] .hb-nosto-kuva { background: #8f2d9c; }
+.tn20 .hb-nosto[data-peli="kahvisudoku"] .hb-nosto-kuva { background: #c79f74; color: #2e1a10; }
+.tn20 .hb-nosto-kuva i { font-style: normal; }
+.tn20 .hb-nosto-kuva > .ss-rivit { gap: 5px; width: 126px; }
+.tn20 .hb-nosto-kuva > .ss-rivit .ss-rivi { gap: 5px; }
+.tn20 .hb-nosto-kuva > .ss-rivit i { border-radius: 6px; font-size: 14px; }
+.tn20 .hb-nosto-kuva > .ss-poyta { width: 112px; }
+.tn20 .hb-nosto-kuva > .ss-poyta .ss-sudoku i { font-size: 12px; }
+.tn20 .hb-nosto-teksti { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; padding: 16px; container-type: inline-size; }
+.tn20 .hb-nosto-yla { display: flex; flex-direction: column; gap: 6px; }
+.tn20 .hb-nosto-merkki { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #e8a320; }
+.tn20 .hb-nosto-merkki[data-tehty] { color: #5be08f; }
+.tn20 .hb-nosto-merkki svg { width: 16px; height: 16px; }
+/* Nimi mitattu: SANASOKKELO vie 8,52 x fonttikoon, KAHVISUDOKU 8,37 x. 100cqw / 9 jättää 5 % varaa (CD: 21 px kapealla Archivolla). Nappi: RATKAISE SUDOKU 10,58 x fonttikoko, yhdellä rivillä 375 px:llä. */
+.tn20 .hb-nosto-nimi { font: 900 min(21px, calc(100cqw / 9))/1.05 "Archivo", sans-serif; letter-spacing: 0; text-transform: uppercase; hyphens: manual; overflow-wrap: normal; }
+.tn20 .hb-nosto-nappi { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; box-sizing: border-box; min-height: 44px; padding: 8px 6px; border: 1.5px solid #f4efe1; border-radius: 999px; font: 900 clamp(12px, calc(100cqw / 11.9), 14px)/1.1 "Archivo", sans-serif; text-transform: uppercase; text-align: center; }
+@media (max-width: 359px) { .tn20 .hb-nosto { grid-template-columns: 124px minmax(0, 1fr); } .tn20 .hb-nosto-kuva > svg { width: 112px; height: 112px; } .tn20 .hb-nosto-kuva > .ss-rivit { width: 104px; } .tn20 .hb-nosto-kuva > .ss-poyta { width: 92px; } }
+/* Koko ja taso: valittu näkyy vaaleana. */
+.tn20 .hb-valinta { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tn20 .hb-valinta > button { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; min-height: 44px; padding: 5px 10px; border: 1px solid #6a6247; border-radius: 12px; background: none; color: #f4efe1; text-align: left; cursor: pointer; }
+.tn20 .hb-valinta > button[aria-pressed="true"] { border-color: #f4efe1; background: #f4efe1; color: #131109; }
+.tn20 .hb-valinta b { display: flex; align-items: center; gap: 4px; font: 700 15px/1.15 "Barlow Condensed", sans-serif; }
+.tn20 .hb-valinta small { display: flex; align-items: center; gap: 4px; font: 600 13px/1.15 "Barlow", sans-serif; }
+.tn20 .hb-valinta small::first-letter { text-transform: uppercase; }
+.tn20 .hb-valinta svg { flex: none; width: 12px; height: 12px; }
+@container hero (min-width: 900px) {
+  .tn20 .hb-nosto { grid-template-columns: 236px minmax(0, 1fr); border-radius: 22px; }
+  .tn20 .hb-nosto-kuva > svg { width: 172px; height: 172px; }
+  .tn20 .hb-nosto-kuva > .ss-rivit { gap: 7px; width: 176px; }
+  .tn20 .hb-nosto-kuva > .ss-rivit .ss-rivi { gap: 7px; }
+  .tn20 .hb-nosto-kuva > .ss-rivit i { border-radius: 8px; font-size: 20px; }
+  .tn20 .hb-nosto-kuva > .ss-poyta { width: 160px; }
+  .tn20 .hb-nosto-kuva > .ss-poyta .ss-sudoku i { font-size: 15px; }
+  .tn20 .hb-nosto-teksti { justify-content: center; gap: 20px; padding: 24px 32px; }
+  .tn20 .hb-nosto-nimi { font-size: min(32px, calc(100cqw / 9)); }
+  .tn20 .hb-nosto-nappi { align-self: flex-start; min-height: 48px; padding: 0 20px; font-size: 15px; }
+}
+/* Kokoelmarungon osat (suositukset, promopaikka) hubissa: sama taustaväri, ei rungon omaa alareunaa. */
+.tn20 .hb > .kr3 { padding-bottom: 0; }
+.tn20 .hb > .kr3 > .kr3-suositus { margin-top: 36px; }
+.tn20 .hb .kr3-mainos { margin-top: 36px; }
+.tn20 .hb .hb-promokaista { padding-inline: var(--kr3-reuna); }

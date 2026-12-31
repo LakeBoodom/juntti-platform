@@ -398,8 +398,8 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 ## Älypelit 1.0 (18.12.2026, paketti Alypelit-1.0, proto 1.4)
 
-- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = hubi tai lähtökokoelma). Pelit (`ALYPELIT`, näkyvät `alypelitNyt()`): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä?. Hubissa yksi vaihtuva päivän nosto (`paivanNosto`) ja muut pelit kortteina; pelatut siirtyvät loppuun ja näyttävät tuloksen.
-- **Ilme:** tummanvioletti `#110e1c`, teksti `#fff8e9`, lime vain päätoimintoon (`.aly-cta`), pelien tunnusvärit `--c` (`lib/alypelit/pelit.ts`). Tyylit rajattu `.aly`-luokkaan (`app/(tn20)/peli/alypelit/alypelit.css`); muilla sivuilla nosto `AlypelitNosto` + `alypelit-nosto.css`.
+- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = hubi tai lähtökokoelma). Pelit (`ALYPELIT`, näkyvät `alypelitNyt()`): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku, Rakenna rivi, Etsi virhe, Löydä yhteys, Kuka kuuluu joukkoon?, Kuka istuu missä?. Hubi on yhteisellä hubipohjalla (ks. Hubipohja): päivän älypeli vaihtuu joka päivä viiden pelin kesken (`paivanNosto`), muut neljä ovat listassa. Rakenna rivi, Löydä yhteys, Etsi virhe ja Joukko ovat osiossa Päivän tietopulmat, kunnes Tietopelit-hubi (vaihe 4) valmistuu.
+- **Ilme (pelisivut; hubi on hubipohjan lämpimän tumma):** tummanvioletti `#110e1c`, teksti `#fff8e9`, lime vain päätoimintoon (`.aly-cta`), pelien tunnusvärit `--c` (`lib/alypelit/pelit.ts`). Tyylit rajattu `.aly`-luokkaan (`app/(tn20)/peli/alypelit/alypelit.css`); muilla sivuilla nosto `AlypelitNosto` + `alypelit-nosto.css`.
 - **Pelinostot:** kuva + oikea HTML-teksti (`AlyTeaser`, `nostoTeksti`). Ratkaisu ei saa näkyä kuvassa, alt-tekstissä, tiedostonimessä, jakokuvassa (`/og/sivu/alypelit-<peli>` = vain pelin nimi ja teemakuva) eikä jakotekstissä.
 - **Tehtävän osoite:** `?t=` vakaa tunniste (kohteiden id:t), joten pakan päivitys ei muuta lähetettyä haastetta; `?pv=` pitää hubin päivän version keskiyön yli; `?aihe=&k=` vapaa peli. Virheellinen `t` → päivän tehtävä ja ilmoitus. Parametriversiot noindex, canonical perusosoite.
 - **Ei aloitusvalikkoa:** lauta alkaa heti (`.aly-lauta`, pelikehys-tarkistus tyyppi `lauta`). Tuloksen järjestys PELINÄKYMÄSÄÄNTÖJEN mukaan: tulos → Katso ratkaisut → lime jatko samassa pelissä → Vaihda aihetta/tasoa, Jaa peli, Kaikki älypelit, Älypassi → suosittelumallin ehdotukset.
@@ -413,26 +413,42 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Pelipromon tila:** `Pelipromo` `tila="kesken" | "tehty"` (merkki kuva-alueella, tilarivi tietorivin paikalla, kehote Jatka / Katso tulos). Tehty-kortin kuva ei näytä kirjaimia.
 - **Kahvisudoku (31.12.2026):** `/peli/alypelit/kahvisudoku`, 6 × 6 (Pieni kuppi) ja 9 × 9 (Iso kuppi), kolme tasoa. Nimi, väri, tekstit, koot ja tasot yhdessä tiedostossa `lib/alypelit/kahvisudoku/asetukset.ts`; kahvinimen alla aina selkokielinen nimi. Moottori `moottori.ts` (versioitu, ei muutoksia ilman `MOOTTORIN_VERSIO`n nostoa; tarkistus `scripts/kahvisudoku-moottori.ts`, lukitut tarkisteet), säännöt ja tunniste `peli.ts`, muisti `tallenne.ts` (`localStorage tn-kahvisudoku`). Päivän tehtävä jokaiselle koolle ja tasolle Suomen päivästä, ei kantaa; yksi ratkaistu päivän sudoku antaa Älypassin merkinnän. 9 × 9 vaikea arvotaan taustasäikeessä. Oma tausta `#1d120b` (`ksu-pk`), lauta paperia, omat numerot `#3a2fc4`, päänappi `#ffcf5c` limen sijaan (Heikin brief 30.12.2026). Sääntörivi ja palaute samassa paikassa laudan alla. Hyväksytyt poikkeukset: 9 × 9 -ruutu noin 40 px puhelimessa. Osoitteen `?koko=&taso=` avaa päivän sudokun, `?t=` jaetun ja `?uusi=1` arpoo uuden viimeksi pelatulla koolla ja tasolla. Mittaus: aloitus = ensimmäinen oma numero, `aihe` = 6 tai 9, `taso`, `vihjeet`, `kesto_s`; `haaste_paiva` erottaa päivän sudokun arvotusta.
 - **Kahvisudokun nimitunnus** (viimeinen u on kahvikuppi, `kahvisudoku/Kuvio.tsx`): vain leveässä kortissa ja jakokuvassa, vähintään 40 px, muualla tavallinen teksti. Ruudunlukija lukee "Kahvisudoku".
-- **Kytkin `KERROSTALO_ALKU`** (`lib/alypelit/pelit.ts`) avaa yhtä aikaa pelin, passin seitsemännen merkinnän, hubin 14 päivän noston, etusivun bannerin ja Valitse peli -ryhmän Älypelit. null = tuotannossa piilossa.
+- **Kytkin `KERROSTALO_ALKU`** (`lib/alypelit/pelit.ts`) avaa yhtä aikaa pelin, passin merkinnän, paikan hubin päivän pelien kierrossa, etusivun bannerin ja Valitse peli -ryhmän Älypelit. null = tuotannossa piilossa.
 - **Etusivun banneri** (`KerrostaloBanneri.tsx`, tausta `#a8430f`, teksti `#fff1d6`): Mikko ja Laura vuorottelevat päivittäin (`paivanKurkkija`), nappi reunaviivalla. Kun päivän tehtävä on ratkaistu, nappi on "Pelaa muut älypelit". Vain tämä banneri: ei muiden osioiden tyyliksi. Mittaus `banneri_klikkaus` (nappi, kuva).
 - **Julkaisukytkin:** `ALYPELIT_JULKAISTU` (`lib/alypelit/pelit.ts`). Pois päältä: tuotannossa 404 + noindex, valikko ja nostot piilossa; esikatselussa ja paikallisesti auki.
 
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 
 Viisi perhettä (Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle) ja niiden pelit ovat tiedostossa `lib/peliperheet.ts`.
-Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Osat ovat toistaiseksi vain `/kirjasto`-sivulla; hubit tulevat vaiheissa 3–6.
+Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit-hubi on valmis (vaihe 3), muut hubit tulevat vaiheissa 4–6. Perhekortin `nyt` on väliaikainen linkki, kunnes perheen oma hubi on olemassa.
 
 - **Päivän pelin kortti** on tavallinen pelipromo: `alypeliPromo(peli, iso, lahde)` (`lib/promo/alypelit.ts`). Hubissa `PaivanPromo`, joka
-  lukee tilan Älypassista selaimessa, joten sivu pysyy välimuistissa.
+  lukee tilan selaimessa, joten sivu pysyy välimuistissa.
 - **Kuva ei paljasta ratkaisua.** Löydä yhteys näyttää eilisen ruudukon, Etsi virheessä koholla on aina neljäs kortti ja Sanasokkelossa
   näkyvät lähtö, ensimmäinen askel ja maali.
 - **Tila:** pelaamaton, Kesken ("Jatka") tai Tehty tänään ("Arvo uusi …", `UUSI_KEHOTE`), joka arpoo joka kerralla uuden tehtävän.
-  Sanaetsivän ja Kahvisudokun kehotteet ovat pelien asetuksissa (`tilaKehote`), eikä `PaivanPromo` lue vielä niiden tilaa.
-  `PaivanPromo` tunnistaa nyt vain tehdyn; Kesken-tila annetaan kortille `tila`-ominaisuutena.
+  Sanaetsivän ja Kahvisudokun kehotteet ovat pelien asetuksissa (`tilaKehote`). Hero ja kortit lukevat tilan samasta paikasta
+  (`lib/alypelit/tila.ts`). Sanasokkelo ja Kuka istuu missä? eivät tallenna keskeneräistä, joten niillä ei ole Kesken-tilaa.
 - **Ei "Älypeli · ei vaadi tietoa" -riviä.** Hubin ulkopuolella kortin nimen yllä on perheen nimi (`perhe`).
 - **Hubin puhelinlista:** kaksi saraketta, kortti 134–219 px, ei arvolupausta. Asettelu tulee kortin leveydestä.
 - **Perhekortti** ja **paluurivi** (`components/tn20/hubi/`). Putki on perhekohtainen ja selaimen muistissa samalla mallilla kuin Päivän
-  putki. Hubin vaihe kutsuu `kasvataPeliputki(perhe)`, kun päivän peli on pelattu loppuun.
+  putki. Älypassin merkintä kasvattaa perheen putkea (`lib/alypelit/passi.ts` → `kasvataPeliputki`).
+
+### Hubipohja (vaihe 3, 31.12.2026)
+
+`components/tn20/hubi/Hubipohja.tsx` ja `hubipohja.css`. Kaikki perhehubit käyttävät samaa pohjaa, eikä hubi tee omia versioita osista.
+
+- **Järjestys:** murupolku → hero (`HubiHero`) → paluurivi → Muut päivän pulmat (`HubiOsio`) → Näin pelaat ja Lähteet suljettuina →
+  Laura ja Mikko suosittelevat pienellä juontajakuvalla (`HubiSuositukset`) → Tupla tai kuitti (`HubiTupla`) → Muut pelit (`MuutPelit`).
+- **Hero puhelimessa:** koukku, päiväys ja passi, päivän peli, teksti. Päivän pelin painike näkyy ensimmäisellä ruudulla (375 × 667).
+  Tietokoneella teksti ja pelien laatat vasemmalla, päivän peli oikealla. Peliä ei toisteta listassa.
+- **Päivän pelin kortti:** `Nostokortti` (`alypelit/AlypelitHub.tsx`), tilat pelaamatta, kesken ja tehty. Koko ja taso valitaan kortin
+  alta; uudelle pelaajalle helpoin, muille viimeksi pelattu. Tehtynä kortti vie muihin pulmiin.
+- **Sanaetsivä ei tuo päivän sanaa hubiin:** kesken olevasta näkyvät vain pelaajan omat arvaukset ilman värejä.
+- **Lista:** kaksi saraketta puhelimessa, neljä ≥ 768 px. Kahvisudoku ja Kerrostalokyttääjä eivät ole vierekkäin
+  (`lib/peliperheet.ts`, tarkistus `scripts/alypelit-paiva0.ts`).
+- **Pituus 375 px:llä enintään noin 3 700 px.** Sivu tulee välimuistista, ja selain lukee tilat omasta muististaan.
+- **Lime ei kuulu hubiin:** päivän pelin painike on reunaviivalla, korostus on kultaa.
 
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
 

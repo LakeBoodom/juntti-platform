@@ -4,6 +4,7 @@
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
 import { alyHref } from "@/lib/alypelit/pelit";
 import type { Tehtava } from "@/lib/alypelit/paiva";
+import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import { nostoTeksti } from "@/lib/alypelit/nosto";
 import { JK_TEAMS } from "@/lib/jaakiekko";
@@ -178,10 +179,13 @@ export function riviPromo(t: Tehtava, kokoelma: string): Pelipromo | null {
 }
 
 /** Kahvisudoku: pelin tila (kesken, tehty) tulee selaimesta. */
-export const sudokuPromo = (l?: string): Pelipromo => ({ avain: "kahvisudoku", ...promoTeksti("kahvisudoku"), href: alyHref("kahvisudoku", { l }), kuva: { laji: "sudoku" } });
+export const sudokuPromo = (l?: string): Pelipromo => ({
+  avain: "kahvisudoku", ...promoTeksti("kahvisudoku"), href: alyHref("kahvisudoku", { l }), kuva: { laji: "sudoku" },
+  paivan: { peli: "kahvisudoku", uusi: { kehote: KAHVISUDOKU.kehote.tehty, href: alyHref("kahvisudoku", { uusi: "1", l }) } },
+});
 /** Sanaetsivä: tila (kesken, tehty) tulee selaimesta kortin propsina. */
 export const sanaetsivaPromo = (lahde?: string): Pelipromo => ({
-  avain: "sanaetsiva", ...promoTeksti("sanaetsiva"), tilaKehote: { kesken: SANAETSIVA.kehote.kesken, tehty: SANAETSIVA.kehote.tehty }, href: alyHref("sanaetsiva", { l: lahde }), kuva: { laji: "sana" },
+  avain: "sanaetsiva", ...promoTeksti("sanaetsiva"), tilaKehote: { kesken: SANAETSIVA.kehote.kesken, tehty: SANAETSIVA.kehote.tehty }, href: alyHref("sanaetsiva", { l: lahde }), kuva: { laji: "sana" }, paivan: { peli: "sanaetsiva" },
 });
 
 type Elavat = { saaniekka: SaaKorttiData | null; kelikamera: KkNosto | null };

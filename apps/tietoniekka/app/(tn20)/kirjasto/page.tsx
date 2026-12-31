@@ -8,9 +8,11 @@ import "@/components/tn20/runko3/runko3.css";
 import "@/components/tn20/runko3/runko3-tietokone.css";
 import "@/app/(tn20)/etusivu-v5.css";
 import "@/app/(tn20)/peli/alypelit/alypelit.css";
+import "@/components/tn20/hubi/hubipohja.css";
 import "./kirjasto.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Nostokortti } from "@/components/tn20/alypelit/AlypelitHub";
 import KelikameraNosto from "@/components/tn20/etusivu5/KelikameraNosto";
 import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
@@ -53,7 +55,7 @@ const KUVAVISAT: KuvavisaAvain[] = ["kuvavisat", "kuvavisa-linnut", "kuvavisa-el
 /** Päivän pulmat: kolme tietopulmaa ja kaksi älypeliä (Kerrostalokyttääjä on omissa promoissaan). */
 const PULMAT: AlyPeli[] = ["loyda-yhteys", "etsi-virhe", "joukko", "sanasokkelo", "leffailta"];
 /** Hubin puhelinlistan pelit: Älypelit-perhe. */
-const HUBILISTA: AlyPeli[] = ["sanasokkelo", "kerrostalokyttaaja", "leffailta"];
+const HUBILISTA: AlyPeli[] = ["kahvisudoku", "sanasokkelo", "leffailta", "sanaetsiva", "kerrostalokyttaaja"];
 
 type Koko = keyof typeof kirjasto.koot;
 
@@ -114,6 +116,9 @@ export default async function Kirjasto() {
       </Ryhma>
       <Ryhma koko="hubilista">
         {lista.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubilista"><PaivanPromo promo={p} koko="hubilista" entry={LAHDE} /></Kortti>, <Kortti key={`${p.avain}:tehty`} peli={`${p.nimi}, tehty`} koko="hubilista"><Pelipromo promo={p} tila="tehty" koko="hubilista" entry={LAHDE} /></Kortti>] : [])}
+      </Ryhma>
+      <Ryhma koko="hubin-nosto">
+        {lista.flatMap((p) => p ? ([["", null], [", kesken", "kesken"], [", tehty", "tehty"]] as const).filter(([, tila]) => tila !== "kesken" || !["sanasokkelo", "leffailta"].includes(p.avain)).map(([n, tila]) => <Kortti key={`${p.avain}${n}`} peli={`${p.nimi}${n}`} koko="hubin-nosto"><Nostokortti nosto={{ peli: p.avain as AlyPeli, nimi: p.nimi, kehote: p.kehote, kuva: p.kuva }} paiva={iso} tila={tila} href={p.href} /></Kortti>) : [])}
       </Ryhma>
       <Ryhma koko="perhekortti">
         {PELIPERHEET.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="perhekortti"><Perhekortti perhe={p} /></Kortti>)}

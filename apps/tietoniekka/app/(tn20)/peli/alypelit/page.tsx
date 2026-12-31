@@ -1,35 +1,34 @@
-// ÄLYPELIT 1.0 /peli/alypelit (Heikki 18.12.2026, paketti Alypelit-1.0, proto 1.4 hyväksytty esikuvaksi).
-// Yksi vaihtuva päivän nosto ja muut päivän pelit suoraan pelattavaa tehtävää ("Muut päivän pelit"). Päivän
-// sisältö näkyy jo kuvassa; suora napautus avaa juuri sen tehtävän (?pv= pitää version samana keskiyön yli). Oma aihe ja
-// taso ovat erillisiä painikkeita. Älypassi, pelattujen siirto loppuun ja päivän vaihtuminen: AlypelitHub (selain).
-// Tummanvioletti ilme vain Älypeleissä (alypelit.css). Sivuston ylänavigaatio ja murupolku (lib/nav.ts PELIMUOTOHUBIT).
-// Julkaisu lib/alypelit/pelit.ts alypelitNakyvissa: tuotannossa 404 ja noindex 19.12.2026 klo 00.00 asti (Suomen aika).
+// ÄLYPELIT-HUBI /peli/alypelit (pelimuotojen vaihe 3, 31.12.2026): ensimmäinen perhehubi yhteisellä pohjalla (components/tn20/hubi/
+// Hubipohja.tsx). Päivän älypeli vaihtuu joka päivä viiden pelin kesken, muut neljä ovat listassa. Sivu tulee välimuistista ja
+// tilat (kesken, tehty, passi, putki) luetaan selaimessa. Pelisivujen violetti ilme (alypelit.css) ei koske hubia.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
+import AlypelitHub, { AlypelitPaluu, KorttiMittaus } from "@/components/tn20/alypelit/AlypelitHub";
+import Laatat from "@/components/tn20/alypelit/Laatat";
+import { HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
-import AlypelitHub, { type HubKortti } from "@/components/tn20/alypelit/AlypelitHub";
-import Pelipromo from "@/components/tn20/promo/Pelipromo";
-import AlyTeaser from "@/components/tn20/alypelit/AlyTeaser";
+import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import { helsinginPaiva } from "@/lib/aika";
-import { alypelitNyt, alyPeli, ALYPELIT_SIVU, alyHref, alypelitNakyvissa, kahvisudokuNakyvissa, kerrostaloNakyvissa, sanaetsivaNakyvissa, SOKKELO_TASOT } from "@/lib/alypelit/pelit";
-import { paivanNosto, paivanTehtava, vapaatTunnisteet, type Tehtava } from "@/lib/alypelit/paiva";
+import { ALYPELIT_SIVU, alyHref, alypelitNakyvissa, alypelitNyt } from "@/lib/alypelit/pelit";
+import { hubinPelit, paivanNosto, paivanTehtava } from "@/lib/alypelit/paiva";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
-import { sudokuPromo } from "@/lib/promo/data";
-import { KERROSTALO_TASOT } from "@/lib/alypelit/kerrostalo/peli";
-import { nostoTeksti } from "@/lib/alypelit/nosto";
-import { sanaetsivaPromo } from "@/lib/promo/data";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
+import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { jakoMeta } from "@/lib/jakoMeta";
+import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
+import { alypeliPromo } from "@/lib/promo/alypelit";
+import { riviPromo } from "@/lib/promo/data";
+import { UUSI_KEHOTE } from "@/lib/promo/tekstit";
+import type { Pelipromo } from "@/lib/promo/tyypit";
+import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import "./alypelit.css";
 
 /* Päivä vaihtuu Suomen keskiyöllä: sivu uusitaan 5 minuutin välein (selain päivittää lisäksi itse, AlypelitHub). */
 export const revalidate = 300;
 
 const OTSIKKO = "Älypelit – Päivän pulmat ja päättelypelit";
-const KUVAUS = "Uudet älypelit joka päivä: rakenna aikajana, etsi virhe, löydä yhteys, päättele istumajärjestys ja kulje sanasokkelon läpi.";
+const KUVAUS = "Uudet älypelit joka päivä: ratkaise sana-arvoitus ja sudoku, rakenna kortteli, kulje sanasokkelon läpi ja päättele istumajärjestys.";
 
 export const metadata: Metadata = {
   title: `${OTSIKKO} | Tietoniekka`,
@@ -39,70 +38,96 @@ export const metadata: Metadata = {
   ...jakoMeta({ title: "Älypelit", description: KUVAUS, url: ALYPELIT_SIVU, kuva: "/og/sivu/alypelit" }),
 };
 
-const VIIKONPAIVA = ["su", "ma", "ti", "ke", "to", "pe", "la"];
+const VIIKONPAIVA = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
+const LUKUSANA = ["", "Yksi pulma", "Kaksi pulmaa", "Kolme pulmaa", "Neljä pulmaa", "Viisi pulmaa"];
+/** Heron teksti ja laatat tässä järjestyksessä. Peli, joka ei ole vielä auki, jää pois molemmista. */
+const HERON_PELIT: [AlyPeli, string][] = [
+  ["sanaetsiva", "sana-arvoitus"], ["kahvisudoku", "sudoku"], ["kerrostalokyttaaja", "Kerrostalokyttääjä"], ["sanasokkelo", "Sanasokkelo"], ["leffailta", "Kuka istuu missä?"],
+];
+const MUUT = "muut-pulmat";
+
+const SUOSITUKSET: Suosituskortti[] = [
+  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
+  { avain: "kelikamera", merkki: "Karttapelit", vari: "#e8a320", nimi: "Kelikamera", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
+];
+
+/** Neljä päivän tietopulmaa siirtyy Tietopelit-hubiin vaiheessa 4; siihen asti niiden koti on täällä. */
+async function tietopulmat(iso: string): Promise<Pelipromo[]> {
+  const pelit = new Set(alypelitNyt(iso).map((p) => p.id));
+  const rivi = async (): Promise<Pelipromo | null> => {
+    const t = await paivanTehtava("rakenna-rivi", iso).catch(() => null);
+    const p = t && riviPromo(t, "");
+    return p && t.peli === "rakenna-rivi" ? {
+      ...p, href: alyHref("rakenna-rivi", { l: "hubi" }),
+      paivan: { peli: "rakenna-rivi", uusi: { kehote: UUSI_KEHOTE["rakenna-rivi"], href: alyHref("rakenna-rivi", { aihe: t.aihe.avain, l: "hubi" }) } },
+    } : null;
+  };
+  const muut = (["loyda-yhteys", "etsi-virhe", "joukko"] as const).filter((p) => pelit.has(p)).map((p) => alypeliPromo(p, iso, "hubi"));
+  return (await Promise.all([rivi(), ...muut])).filter((p): p is Pelipromo => !!p);
+}
 
 export default async function AlypelitSivu() {
   if (!alypelitNakyvissa()) notFound();
   const iso = helsinginPaiva().iso;
+  const pelit = hubinPelit(iso);
   const nostoPeli = paivanNosto(iso);
-  const tehtavat = (await Promise.all(alypelitNyt(iso).map((p) => paivanTehtava(p.id, iso)))).filter((t): t is Tehtava => !!t);
+  const [promot, pulmat] = await Promise.all([Promise.all(pelit.map(async (p) => ({ peli: p, promo: await alypeliPromo(p, iso, "hubi") }))), tietopulmat(iso)]);
+  const auki = promot.flatMap(({ peli, promo }) => (promo ? [{ peli, promo }] : []));
+  const nosto = auki.find((x) => x.peli === nostoPeli) ?? auki[0];
+  if (!nosto) notFound();
   const [, kk, pv] = iso.split("-").map(Number);
-  const paivaTeksti = `${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kk}.`;
-  const kortti = (t: Tehtava, paa: boolean): HubKortti => {
-    const p = alyPeli(t.peli);
-    const n = nostoTeksti(t);
-    const l = paa ? "nosto" : "hubi";
-    return {
-      peli: t.peli, nimi: p.nimi, vari: p.vari, merkki: n.merkki, otsikko: n.otsikko, kysymys: n.kysymys, cta: p.cta,
-      href: alyHref(t.peli, { pv: iso, l }),
-      teaser: <AlyTeaser t={t} sizes={paa ? "(min-width: 820px) 520px, 100vw" : "(min-width: 1000px) 340px, (min-width: 700px) 50vw, 100vw"} />,
-      vaihda: t.peli === "rakenna-rivi" || t.peli === "etsi-virhe"
-        ? { href: `${alyHref(t.peli, { l })}#aihe`, teksti: "Vaihda aihetta" }
-        : t.peli === "sanasokkelo" || t.peli === "kerrostalokyttaaja" || t.peli === "sanaetsiva" || t.peli === "kahvisudoku" ? null : { href: alyHref(t.peli, { k: `${iso}-${t.peli}`, ohita: t.tunniste, l }), teksti: "Toinen tehtävä", vapaat: vapaatTunnisteet(t.peli, iso), nykyinen: t.tunniste },
-      tasot: t.peli === "sanasokkelo" ? SOKKELO_TASOT.map((x) => ({ ...x, href: alyHref("sanasokkelo", { taso: x.id, pv: iso, l }) }))
-        : t.peli === "kerrostalokyttaaja" ? KERROSTALO_TASOT.map((x) => ({ ...x, href: alyHref(t.peli, { taso: x.id, pv: iso, l }) })) : undefined,
-      promo: t.peli === "sanaetsiva" && !paa ? {
-        uusi: <Pelipromo promo={sanaetsivaPromo(l)} />, kesken: <Pelipromo promo={sanaetsivaPromo(l)} tila="kesken" />, tehty: <Pelipromo promo={sanaetsivaPromo(l)} tila="tehty" />,
-      } : t.peli === "kahvisudoku" && !paa ? {
-        uusi: <Pelipromo promo={sudokuPromo(l)} />,
-        kesken: <Pelipromo promo={sudokuPromo(l)} tila="kesken" />,
-        tehty: <Pelipromo promo={{ ...sudokuPromo(l), href: alyHref("kahvisudoku", { uusi: "1", l }) }} tila="tehty" />,
-      } : undefined,
-    };
-  };
-  const nosto = tehtavat.find((t) => t.peli === nostoPeli) ?? tehtavat[0];
-  const muut = tehtavat.filter((t) => t !== nosto).map((t) => kortti(t, false));
+  const hero = HERON_PELIT.filter(([p]) => pelit.includes(p));
+  const nimet = hero.map(([, nimi]) => nimi);
+  const tupla = teema("suomen-kaupungit");
   return (
-    <PeliKehys iho="tumma" className="aly">
+    <main className="aly hb">
       <Crumbs items={[{ label: "Älypelit" }]} />
-      <main className="aly-sivu">
-        <AlypelitHub paiva={iso} paivaTeksti={paivaTeksti} nosto={kortti(nosto, true)} kortit={muut} />
-        <div className="aly-ala">
-          <NainPelaat
-            kohdat={[
-              { merkki: { kuvake: "kello" }, otsikko: "Päivän pulmat", teksti: "Joka päivä uusi tehtävä jokaiseen peliin. Sama tehtävä kaikille Suomen ajassa." },
-              { merkki: { kuvake: "passi" }, otsikko: "Kerää Älypassi", teksti: "Jokaisesta loppuun pelatusta pelistä saat merkinnän. Myös oma aihe lasketaan." },
-              { merkki: { kuvake: "reitti" }, otsikko: "Valitse oma aihe", teksti: "Vaihda aihetta tai tasoa, kun haluat lisää pelattavaa." },
-            ]}
-          />
-          <HubOhjeet
-            kohdat={[{
-              otsikko: "Lähteet ja rajaukset",
-              sisalto: (
-                <ul>
-                  <li><b>Rakenna rivi ja Etsi virhe.</b> Samat aineistot kuin Järjestä-peleissä: presidentit virkaanastumisen, pääministerit ensimmäisen kauden ja henkilöt syntymävuoden mukaan. Samana vuonna alkaneet eivät ole samalla rivillä.</li>
-                  <li><b>Löydä yhteys ja Kuka kuuluu joukkoon?</b> Toimitetut tehtävät, joissa jokaisella kohteella on yksi oikea ryhmä.</li>
-                  <li><b>Kuka istuu missä?</b> Jokaisella pulmalla on täsmälleen yksi ratkaisu. Kaikki tieto on vihjeissä.</li>
-                  {kerrostaloNakyvissa(iso) && <li><b>Kerrostalokyttääjä.</b> Jokaisella korttelilla on täsmälleen yksi ratkaisu. Näkyvyys kulkee vain suoraan riviä ja saraketta pitkin.</li>}
-                  {kahvisudokuNakyvissa(iso) && <li><b>{KAHVISUDOKU.nimi}.</b> Jokaisella sudokulla on täsmälleen yksi ratkaisu, ja se löytyy päättelemällä ilman arvaamista.</li>}
-                  {sanaetsivaNakyvissa(iso) && <li><b>{SANAETSIVA.nimi}.</b> Sanat: Kotimaisten kielten keskus, Nykysuomen sanalista.</li>}
-                  <li><b>Sanasokkelo.</b> Pelin sanasto tunnistaa vakiintuneet yhdyssanat. Kaikki sanaston mukaiset reitit hyväksytään.</li>
-                </ul>
-              ),
-            }]}
-          />
-        </div>
-      </main>
-    </PeliKehys>
+      <HubiHero
+        nimi="Älypelit" koukku="Päivän pulmat, joihin ei tarvita tietoa vaan päättelyä"
+        teksti={`${LUKUSANA[nimet.length]} joka päivä: ${nimet.slice(0, -1).join(", ")} ja ${nimet[nimet.length - 1]}`.replace(/([^?])$/, "$1.")}
+        laatat={<Laatat pelit={hero.map(([p]) => p)} />}
+        paivan={<AlypelitHub paiva={iso} paivaTeksti={`${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kk}.`} nosto={{ peli: nosto.peli, nimi: nosto.promo.nimi, kehote: nosto.promo.kehote, kuva: nosto.promo.kuva }} muut={MUUT} />}
+      />
+      <div className="hb-sivu">
+        <AlypelitPaluu paiva={iso} pelit={pelit} />
+        <HubiOsio id={MUUT} otsikko="Muut päivän pulmat">
+          <KorttiMittaus className="hb-lista">{auki.filter((x) => x !== nosto).map(({ peli, promo }) => <PaivanPromo key={peli} promo={promo} />)}</KorttiMittaus>
+        </HubiOsio>
+        {pulmat.length > 0 && (
+          <HubiOsio id="tietopulmat" otsikko="Päivän tietopulmat">
+            <KorttiMittaus className="hb-selaus">{pulmat.map((p) => <PaivanPromo key={p.avain} promo={p} />)}</KorttiMittaus>
+          </HubiOsio>
+        )}
+        <HubOhjeet
+          className="hb-ohjeet"
+          kohdat={[{
+            otsikko: "Näin pelaat",
+            sisalto: (
+              <ul>
+                <li><b>Päivän pulmat.</b> Joka päivä uusi tehtävä jokaiseen peliin. Sama tehtävä kaikille Suomen ajassa.</li>
+                <li><b>Kerää Älypassi.</b> Jokaisesta loppuun pelatusta pelistä saat merkinnän.</li>
+                <li><b>Pidä putki käynnissä.</b> Yksikin loppuun pelattu älypeli päivässä riittää.</li>
+              </ul>
+            ),
+          }, {
+            otsikko: "Lähteet ja rajaukset",
+            sisalto: (
+              <ul>
+                <li><b>Kuka istuu missä?</b> Jokaisella pulmalla on täsmälleen yksi ratkaisu. Kaikki tieto on vihjeissä.</li>
+                {pelit.includes("kerrostalokyttaaja") && <li><b>Kerrostalokyttääjä.</b> Jokaisella korttelilla on täsmälleen yksi ratkaisu. Näkyvyys kulkee vain suoraan riviä ja saraketta pitkin.</li>}
+                {pelit.includes("kahvisudoku") && <li><b>{KAHVISUDOKU.nimi}.</b> Jokaisella sudokulla on täsmälleen yksi ratkaisu, ja se löytyy päättelemällä ilman arvaamista.</li>}
+                {pelit.includes("sanaetsiva") && <li><b>{SANAETSIVA.nimi}.</b> Sanat: Kotimaisten kielten keskus, Nykysuomen sanalista.</li>}
+                <li><b>Sanasokkelo.</b> Pelin sanasto tunnistaa vakiintuneet yhdyssanat. Kaikki sanaston mukaiset reitit hyväksytään.</li>
+                <li><b>Rakenna rivi ja Etsi virhe.</b> Samat aineistot kuin Järjestä-peleissä: presidentit virkaanastumisen, pääministerit ensimmäisen kauden ja henkilöt syntymävuoden mukaan. Samana vuonna alkaneet eivät ole samalla rivillä.</li>
+                <li><b>Löydä yhteys ja Kuka kuuluu joukkoon?</b> Toimitetut tehtävät, joissa jokaisella kohteella on yksi oikea ryhmä.</li>
+              </ul>
+            ),
+          }]}
+        />
+      </div>
+      <HubiSuositukset kortit={SUOSITUKSET} entry="alypelit:suosittelevat" />
+      {tupla && <HubiTupla aihe={tupla.nimi} href={`${TUPLA_SIVU}/${tupla.slug}`} entry="alypelit:promo:tupla" />}
+      <div className="hb-sivu"><MuutPelit oma="alypelit" entry="alypelit:muut-pelit" /></div>
+    </main>
   );
 }

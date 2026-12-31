@@ -302,6 +302,9 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
    **Toinen poikkeus: `/yhdista`** (Heikki 29.12.2026) on aiheen valinta: Yleisvisa ja laatta jokaiselle kokoelmalle, ei HubHeroa, HubRivejä eikä Näin pelaat
    -osiota. `DESIGN_SYSTEM.md` → Yhdistä · Kolme elämää.
+   **Kolmas poikkeus: perhehubit** (Heikin paketti 31.12.2026, ensimmäisenä `/peli/alypelit`) käyttävät yhteistä hubipohjaa
+   (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona.
+   `DESIGN_SYSTEM.md` → Hubipohja.
 8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
    `koti`), kun sellainen on: Tupla tai kuitti, Megavisat, Karttapelit, Järjestä, Kumpi?, Aikamatka. Poikkeukset
    (kokoelman oma peli, henkilösivulta aloitettu peli, tavallinen tietovisa) ja lista: `DESIGN_SYSTEM.md` → Pelikehys.
