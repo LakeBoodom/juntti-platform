@@ -1,10 +1,10 @@
 // LUETTELOSIVU (rautalanka 4, pelimuotojen vaihe 4, 31.12.2026): yksi pohja Kumpi?-, Yhdistä-, Järjestä- ja Tupla tai kuitti -sivuille.
-// Otsikko ja arvolupaus ilman heroa, Näin pelaat, päivän peli (jos pelissä on sellainen), aiheet riveinä ryhmittäin (ajankohtaiset
-// ensin), yksi promo ja muut tietopelit. Uusi luettelo antaa vain tekstit ja ryhmät, ei omaa asettelua.
+// Otsikko ja arvolupaus ilman heroa, päivän peli (jos pelissä on sellainen), aiheet riveinä ryhmittäin (ajankohtaiset ensin), muut
+// tietopelit ja viimeisenä suljettuna Pelin tausta, jossa on myös Näin pelaat (Heikki 31.12.2026). Uusi luettelo antaa vain tekstit ja ryhmät, ei omaa asettelua.
 import type { ReactNode } from "react";
-import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import Crumbs from "@/components/tn20/Crumbs";
 import { HubiOsio } from "@/components/tn20/hubi/Hubipohja";
+import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import { ajankohtaiset } from "@/lib/ajankohtaista";
 import type { PeliAihe, RyhmaAvain } from "@/lib/tietopelit/aiheet";
@@ -43,7 +43,7 @@ export default async function Luettelo({ muoto, nimi, lupaus, ohjeet, iso, aihee
   paivan?: ReactNode;
   /** Ryhmän loppuun omat rivit (Kumpi?: Putki ja seurat). */
   lisat?: LuettelonLisa[];
-  /** Sivun oma loppuosa ennen muita tietopelejä (hakuteksti, pelin tausta). */
+  /** Pelin tausta -kohdan oma loppuosa ohjeiden alla (hakuteksti, pelin historia). */
   children?: ReactNode;
 }) {
   /* Nostettu aihe siirtyy omasta ryhmästään, joten sama aihe on sivulla kerran. */
@@ -57,7 +57,6 @@ export default async function Luettelo({ muoto, nimi, lupaus, ohjeet, iso, aihee
       <Crumbs items={[{ label: "Tietopelit", href: TIETOPELIT_SIVU }, { label: nimi }]} />
       <div className="hb-sivu">
         <header className="lu-paa"><h1>{nimi}</h1><p>{lupaus}</p></header>
-        <NainPelaat className="lu-nain" kohdat={ohjeet} />
         {paivan && <ul className="lu-paivan sk-rivi sk-rivi--hub"><li className="sk-li">{paivan}</li></ul>}
         {karki.length > 0 && (
           <HubiOsio id="ajankohtaista" otsikko="Ajankohtaista" entry={`${muoto}:ajankohtaista`}>
@@ -75,11 +74,10 @@ export default async function Luettelo({ muoto, nimi, lupaus, ohjeet, iso, aihee
             </HubiOsio>
           );
         })}
-        <div className="lu-promo"><AikamatkaNosto entry={`${muoto}:aikamatka`} /></div>
-        {children}
         <HubiOsio id="muut-tietopelit" otsikko="Muut tietopelit" entry={`${muoto}:muut-tietopelit`}>
           <ul className="lu-muut">{TIETOPELIT.filter((m) => m.avain !== muoto).map((m) => <li key={m.avain}><a href={m.luettelo?.href ?? `${TIETOPELIT_SIVU}#${m.avain}`}>{m.nimi}</a></li>)}</ul>
         </HubiOsio>
+        <HubOhjeet className="lu-tausta" kohdat={[{ otsikko: "Pelin tausta", sisalto: <><NainPelaat kohdat={ohjeet} />{children}</> }]} />
       </div>
     </main>
   );

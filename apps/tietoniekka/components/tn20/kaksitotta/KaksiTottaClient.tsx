@@ -17,6 +17,7 @@ import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
+import { pelinKoti } from "@/lib/peliperheet";
 
 const NIMI = "Kaksi totta, yksi tarua";
 const KIRJAIMET = ["A", "B", "C"] as const;
@@ -125,7 +126,7 @@ export default function KaksiTottaClient({
   if (vaihe === "aloitus") {
     return (
       <PeliKehys iho="tumma" className="kt">
-        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} />
+        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} />
         <main id="main" className="kt-aloitus">
           <PeliAloitus
             otsikko={<>{NIMI} <span className="kt-h1-teema">{teema.nimi}</span></>}
@@ -149,7 +150,7 @@ export default function KaksiTottaClient({
     const peliNimi = `${NIMI}: ${teema.nimi}`;
     return (
       <PeliKehys iho="tumma" className="kt">
-        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} />
+        <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} />
         <main id="main" className="kt-tulos">
           <PeliTulos
             luku={`${oikein}/${n}`}
@@ -197,7 +198,7 @@ export default function KaksiTottaClient({
   const askeleet: Askel[] = kortit.map((x, j) => (j < valinnat.length && valinnat[j] !== undefined ? (valinnat[j] === x.taru ? "ok" : "bad") : j === i ? "now" : "todo"));
   return (
     <PeliKehys iho="tumma" className="kt">
-      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={teema.koti} pelissa paluuNuoli />
+      <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} pelissa paluuNuoli />
       <main id="main">
         <PeliAlue laji="kolme">
           <PeliEteneminen

@@ -45,5 +45,10 @@ export const pelinPerhe = (peli: string): Peliperhe | undefined => {
   const rivi = PERHEEN_PELIT.find((p) => p.peli === peli);
   return rivi && PELIPERHEET.find((p) => p.avain === rivi.perhe);
 };
+/** NUOLISÄÄNTÖ (Heikki 31.12.2026): pelin nuoli vie aina oman perheen hubiin, ei pelimuodon luettelosivulle eikä kokoelmaan. */
+export const pelinKoti = (peli: string): { href: string; nimi: string } => {
+  const p = pelinPerhe(peli) ?? PELIPERHEET[0];
+  return { href: p.nyt ?? p.href, nimi: p.nimi };
+};
 /** Perheen pelit hubin järjestyksessä. */
 export const perheenPelit = (perhe: PerheAvain): string[] => PERHEEN_PELIT.filter((p) => p.perhe === perhe).map((p) => p.peli);

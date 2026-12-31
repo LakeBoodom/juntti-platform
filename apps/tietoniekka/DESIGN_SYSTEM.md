@@ -139,7 +139,7 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 ### Aloitus
 
 - **K2-aloitus** (`.pk-aloitus`, lime Aloita) peleissä, joissa valitaan ennen pelaamista: Tupla tai kuitti -aihe, Megavisat.
-- **Järjestä alkaa suoraan rivistä** (31.12.2026): ei aloitusnäkymää, ohje on luettelosivulla.
+- **Järjestä alkaa suoraan rivistä** (31.12.2026): ei aloitusnäkymää, ohje on luettelosivun Pelin tausta -kohdassa.
 - **Reittipeleillä oma valintanäkymä** (Karttapelit 2.4, 17.12.2026; ent. intro 1.11.2026): Kuntaliitos, Rajanaapurit ja
   Osavaltionaapurit alkavat yhteisestä haasteesta (viikon reitin juliste + lime `.kv-cta`) ja sen alla "Valitse oma alue"
   -pillereistä (`.kv-alueet`) + "Arvo reitti". Junankuljettaja alkaa tasovalinnasta. Ei K2-aloitusta. Ks. Karttapelit 2.4.
@@ -166,8 +166,12 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
 Yhden pelimuodon kaikki aiheet: `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`. Pohja `components/tn20/luettelo/Luettelo.tsx`,
 aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`). Oma luettelo vain, kun aiheita on vähintään kahdeksan (Kaksi totta, yksi tarua jää ilman).
 
-- **Järjestys:** murupolku (Etusivu / Tietopelit / peli) → nimi ja arvolupaus ilman herokuvaa → Näin pelaat → päivän peli, jos sellainen on →
-  Ajankohtaista → aiheryhmät → yksi promo (Aikamatka) → Muut tietopelit 2 × 2.
+- **Sivuovi, ei välietappi** (Heikki 31.12.2026): pelaajan polku on etusivu → perheen hubi → peli. Luetteloon tullaan hakukoneesta ja linkistä
+  Kaikki aiheet, ei pelin nuolesta.
+- **Järjestys:** murupolku (Etusivu / Tietopelit / peli) → nimi ja arvolupaus ilman herokuvaa → päivän peli, jos sellainen on →
+  Ajankohtaista → aiheryhmät → Muut tietopelit 2 × 2 → Pelin tausta suljettuna. Ei promoa.
+- **Näin pelaat on Pelin tausta -kohdan sisällä,** samoin pelin historia ja hakuteksti. Teksti on sivun HTML:ssä myös suljettuna.
+- **Ensimmäinen ruutu 375 × 667:** otsikko ja vähintään ensimmäiset aiheet, ei ohjelaatikoita.
 - **Aiherivi:** nimi ja nuoli. Toinen rivi vain, kun se erottaa aiheet: Järjestässä peruste ("Syntymävuosi"), Kumpi?- ja Yhdistä-peleissä
   pelaajan oma paras mitali (`OmaTulos`, selaimen muistista). Kaikille samaa lukua ei toisteta. Rivi ≥ 44 px, ei kuvaa.
 - **Ajankohtaista** näkyy vain, kun kalenterissa on aihe tai aihe on uusi. Aihe ei toistu omassa ryhmässään.
@@ -220,16 +224,16 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 
 ### Paluu (K1, `Pelipalkki` `koti`) — Heikki 16.12.2026
 
-1. **Pelimuodon oma hubi on ensisijainen paluukohde, kun sellainen on.** Tupla tai kuitti → `/peli/tupla-tai-kuitti`,
-   Megavisat → `/megavisat`, Karttapelit (Kuntaliitos, Rajanaapurit, Junankuljettaja, Mikä maa?, Kelikamera) → `/peli/karttapelit`,
-   Järjestä → `/peli/jarjesta`, Kumpi? → `/kumpi`, Yhdistä → `/yhdista`, Aikamatka → Aikamatkan hubi.
-2. **Peli, joka elää vain kokoelmassa, palaa kokoelmaan:** kokoelman omat Kumpi?- ja Kaksi totta -teemat (Luonto,
-   Euroviisut, Joulu, TV-sarjat, Elokuvat, Jalkapallo, Politiikka), Mikä maa? Euroviisut. Peli ilman omaa hubia palaa kotikokoelmaansa (Vaalipiiriketju → Vaalit).
-3. **Henkilösivulta aloitettu peli palaa henkilösivulle** (henkilöhaaste, henkilön oma järjestyspakka).
+1. **NUOLISÄÄNTÖ (Heikki 31.12.2026): pelin nuoli vie aina oman perheen hubiin,** kesken pelin ja tuloksesta, myös kun peli aloitettiin
+   kokoelmasta tai henkilösivulta. Ei koskaan luettelosivulle. Kohde ja teksti tulevat funktiosta `pelinKoti(peli)` (`lib/peliperheet.ts`),
+   ei käsin kirjoitettuna. Tietopelit ja Älypelit käyttävät sitä. Lähtökokoelma ja henkilö ovat linkkinä tuloksen alla ("Takaisin: …").
+2. **Vielä siirtymättä:** Karttapelit-perheen Vaalipiiriketju (→ Vaalit), Sääniekka (→ sääpelit) ja Mikä maa? Euroviisut (→ Euroviisut)
+   siirtyvät vaiheessa 5, muut karttapelit vievät jo `/peli/karttapelit`-hubiin. Megavisat → `/megavisat`, kunnes Porukalle-hubi on tehty (vaihe 6).
+3. Aikamatka → Aikamatkan hubi. Henkilöhaaste (visa) palaa henkilösivulle.
 4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
 5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
    ilman aloitusnäkymää ja jolla ei ole palkissa tilaa (Älypelit), näyttää myös tunnuksen: `tunnusAina`.
-6. Uusi pelimuoto, jolla on hubi: `koti` = hubi, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
+6. Uusi peli: rivi `PERHEEN_PELIT`-listaan, `koti={pelinKoti("<peli>")}`, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
 
 ### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
 
@@ -433,14 +437,14 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 ## Älypelit 1.0 (18.12.2026, paketti Alypelit-1.0, proto 1.4)
 
-- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = hubi tai lähtökokoelma). Pelit (`ALYPELIT`, näkyvät `alypelitNyt()`): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku ja Kuka istuu missä? sekä Tietopelit-hubiin 31.12.2026 siirretyt Etsi virhe, Löydä yhteys ja Kuka kuuluu joukkoon?, joiden osoitteet ovat ennallaan. Siirretyt eivät kerrytä Älypassia. Hubi on yhteisellä hubipohjalla (ks. Hubipohja): päivän älypeli vaihtuu joka päivä viiden pelin kesken (`paivanNosto`), muut neljä ovat listassa.
+- **Rakenne:** hubi `/peli/alypelit` (PELIMUOTOHUBIT → sivuston navi) ja pelit `/peli/alypelit/<peli>` (Pelipalkki, `koti` = perheen hubi, nuolisääntö). Pelit (`ALYPELIT`, näkyvät `alypelitNyt()`): Kerrostalokyttääjä, Sanaetsivä, Sanasokkelo, Kahvisudoku ja Kuka istuu missä? sekä Tietopelit-hubiin 31.12.2026 siirretyt Etsi virhe, Löydä yhteys ja Kuka kuuluu joukkoon?, joiden osoitteet ovat ennallaan. Siirretyt eivät kerrytä Älypassia. Hubi on yhteisellä hubipohjalla (ks. Hubipohja): päivän älypeli vaihtuu joka päivä viiden pelin kesken (`paivanNosto`), muut neljä ovat listassa.
 - **Ilme (pelisivut; hubi on hubipohjan lämpimän tumma):** tummanvioletti `#110e1c`, teksti `#fff8e9`, lime vain päätoimintoon (`.aly-cta`), pelien tunnusvärit `--c` (`lib/alypelit/pelit.ts`). Tyylit rajattu `.aly`-luokkaan (`app/(tn20)/peli/alypelit/alypelit.css`); muilla sivuilla nosto `AlypelitNosto` + `alypelit-nosto.css`.
 - **Pelinostot:** kuva + oikea HTML-teksti (`AlyTeaser`, `nostoTeksti`). Ratkaisu ei saa näkyä kuvassa, alt-tekstissä, tiedostonimessä, jakokuvassa (`/og/sivu/alypelit-<peli>` = vain pelin nimi ja teemakuva) eikä jakotekstissä.
 - **Tehtävän osoite:** `?t=` vakaa tunniste (kohteiden id:t), joten pakan päivitys ei muuta lähetettyä haastetta; `?pv=` pitää hubin päivän version keskiyön yli; `?aihe=&k=` vapaa peli. Virheellinen `t` → päivän tehtävä ja ilmoitus. Parametriversiot noindex, canonical perusosoite.
 - **Ei aloitusvalikkoa:** lauta alkaa heti (`.aly-lauta`, pelikehys-tarkistus tyyppi `lauta`). Tuloksen järjestys PELINÄKYMÄSÄÄNTÖJEN mukaan: tulos → Katso ratkaisut → lime jatko samassa pelissä → Vaihda aihetta/tasoa, Jaa peli, Kaikki älypelit, Älypassi → suosittelumallin ehdotukset.
 - **Älypassi:** `localStorage tn-alypassi`, ei kirjautumista, Suomen päivä, yksi merkintä per peli (Sanasokkelossa yksi ratkaistu taso riittää), uusinta ei kasvata lukua.
 - **Mittaus:** `alypelit_tapahtumat` (`lib/alypelit/mittaus.ts`); lähde `?l=hubi|nosto|tulos|kokoelma:<slug>`.
-- **Päivä 0 ja kokoelmapaluu (18.12.2026 kierros 2):** päivälaskenta alkaa `ALYPELIT_ALKU` = julkaisupäivä (null ennen julkaisua → aina päivä 0); kierto ankkuroitu `PAIVA_0`-avaimiin (`scripts/alypelit-paiva0.ts`). Kokoelmasta tulleen jatkokierrokset säilyttävät `paluu`-parametrin, joten Takaisin-linkki pysyy. Hubi tarkistaa päivän vaihtumisen myös minuutin välein näkyvällä sivulla.
+- **Päivä 0 ja kokoelmapaluu (18.12.2026 kierros 2):** päivälaskenta alkaa `ALYPELIT_ALKU` = julkaisupäivä (null ennen julkaisua → aina päivä 0); kierto ankkuroitu `PAIVA_0`-avaimiin (`scripts/alypelit-paiva0.ts`). Kokoelmasta tulleen jatkokierrokset säilyttävät `paluu`-parametrin, joten tuloksen Takaisin-linkki pysyy (nuoli vie hubiin, 31.12.2026). Hubi tarkistaa päivän vaihtumisen myös minuutin välein näkyvällä sivulla.
 - **Vapaan pelin varaus (18.12.2026 kierros 3):** Löydä yhteydessä, Joukossa, Leffaillassa ja Sanasokkelossa tämän päivän ja seuraavien 7 päivän päivän tehtävät eivät tule vapaaseen peliin, hubin Toinen tehtävä -linkkiin eivätkä kokoelmanostoon (`vapaatTunnisteet`, `VARAUS_PAIVAT`). Vähäisellä sisällöllä varaus lyhenee kaukaisimmasta päästä; kokoelmanosto piiloutuu mieluummin kuin näyttää varatun. Selain suosii pelaamattomia (`lib/alypelit/nahdyt.ts`, localStorage `tn-alypelit-nahdyt`) ja valitsee `?v=`-parametrin, jonka palvelin hyväksyy vain vapaista. Kun kaikki on pelattu, uusinnat sallitaan. Etsi virhe on rajoittamaton, ja haastelinkki `?t=` avaa aina jaetun tehtävän. Tarkistus: `scripts/alypelit-vapaa.ts`.
 - **Kerrostalokyttääjä (22.12.2026):** moottori `lib/alypelit/kerrostalo/moottori.ts` (versioitu, ei muutoksia ilman `MOOTTORIN_VERSIO`n nostoa; tarkistus `scripts/kerrostalo-moottori.ts`), säännöt ja tunniste `peli.ts`, piirto `components/tn20/alypelit/kerrostalo/piirto.ts`. Moottori ja piirto erillään: Mökkirauha tuo oman piirtonsa. Päivän tehtävä = siemen Suomen päivästä, oma joka tasolle, ei kantaa. Arvonta taustasäikeessä. Lauta alle 344 px:n näytöllä reunasta reunaan (7 × 7: ruutu ≥ 44 px). Tulos pistelukeman sijaan: vihreä "Onnistuit luomaan kotirauhan!" ensin, sitten ratkaistu lauta ja pettynyt Mikko (puhelin allekkain, ≥ 600 px rinnakkain). "Näytä ratkaisu" ensimmäisen siirron jälkeen: otsikko "Ratkaisu", ei Mikkoa, ei Älypassimerkintää eikä tuloksen jakoa, tapahtuma `luovutus`.
 - **Älypassin koko** = `passinKoko()` pelilistasta, ei kattoa. Ei kirjoiteta lukua teksteihin.
@@ -472,6 +476,8 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit- ja Tietopelit-hubi ov
 ### Hubipohja (vaihe 3, 31.12.2026)
 
 `components/tn20/hubi/Hubipohja.tsx` ja `hubipohja.css`. Kaikki perhehubit käyttävät samaa pohjaa, eikä hubi tee omia versioita osista.
+
+- **Nuolisääntö:** jokaisen perheen pelin nuoli vie tähän hubiin (`pelinKoti`, ks. Paluu). Koskee myös vaiheiden 5 ja 6 hubeja.
 
 - **Järjestys:** murupolku → hero (`HubiHero`) → paluurivi → Muut päivän pulmat (`HubiOsio`) → Näin pelaat ja Lähteet suljettuina →
   Laura ja Mikko suosittelevat pienellä juontajakuvalla (`HubiSuositukset`) → Tupla tai kuitti (`HubiTupla`) → Muut pelit (`MuutPelit`).

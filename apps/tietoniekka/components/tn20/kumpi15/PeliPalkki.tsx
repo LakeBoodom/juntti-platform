@@ -1,6 +1,7 @@
-// KUMPI? JA YHDISTÄ — pelin ja loppunäkymän yläpalkki: paluu aiheisiin, pelin nimi, aihetunniste ja oikealla elämät tai ennätys.
+// KUMPI? JA YHDISTÄ — pelin ja loppunäkymän yläpalkki: paluu Tietopelit-hubiin, pelin nimi, aihetunniste ja oikealla elämät tai ennätys.
 import type { ReactNode } from "react";
 import type { AihekuvioAvain } from "@/lib/aihekuviot";
+import { pelinKoti } from "@/lib/peliperheet";
 import { Aihekuvake, Viivakuva } from "./Kuviot";
 
 export type PelinAihe = { slug: string; nimi: string; kuvio: AihekuvioAvain };
@@ -18,9 +19,10 @@ export const Renkaat = ({ className }: { className?: string }) => (
 export const PelinLogo = ({ peli }: { peli: KolmenElamanPeli }) => (peli === "kumpi" ? <>Kumpi<span>?</span></> : <>Yhdistä<Renkaat className="k3-renkaat" /></>);
 
 export default function PeliPalkki({ peli = "kumpi", aihe, paivan = false, children }: { peli?: KolmenElamanPeli; aihe: PelinAihe; paivan?: boolean; children?: ReactNode }) {
+  const koti = pelinKoti(peli);
   return (
     <header className="k3-palkki">
-      <a className="k3-paluu" href={`/${peli}`} aria-label="Takaisin aiheisiin"><Viivakuva d="M15 5l-7 7 7 7" koko={22} paksuus={2.4} /></a>
+      <a className="k3-paluu" href={koti.href} aria-label={koti.nimi}><Viivakuva d="M15 5l-7 7 7 7" koko={22} paksuus={2.4} /></a>
       <h1 className="k3-logo"><PelinLogo peli={peli} /><span className="k3-sr"> {paivan ? "Päivän Kumpi?" : aihe.nimi}</span></h1>
       <span className="k3-aihe" aria-hidden="true"><Aihekuvake kuvio={aihe.kuvio} koko={15} />{paivan ? "Päivän peli" : aihe.nimi}</span>
       {children}

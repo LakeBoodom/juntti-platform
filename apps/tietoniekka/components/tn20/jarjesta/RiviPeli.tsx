@@ -23,6 +23,7 @@ import { kirjaaAloitus } from "@/lib/pelimittaus";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
 import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
+import { pelinKoti } from "@/lib/peliperheet";
 
 type Props = {
   tiedot: Tiedot;
@@ -30,7 +31,8 @@ type Props = {
   alku: RiviKohde[];
   /** Pakka, josta "Uusi rivi" arvotaan. null = kiinteä rivi (/oma): "Yritä uudelleen". */
   slug: string | null;
-  koti: PeliKoti;
+  /** Henkilö, jonka sivulta rivi aloitettiin: linkki tuloksen alla. */
+  takaisin?: PeliKoti | null;
   /** Kaverin tulos samalla rivillä (?tulos=oikein-lisäyksiä). */
   kaverinTulos?: { n: number; kaikki: number } | null;
   haaste?: HaasteJatkoTiedot | null;
@@ -44,7 +46,7 @@ type Props = {
 
 const aloitusrivi = (k: RiviKohde[]) => k.slice(0, ALOITUS).sort((a, b) => a.arvo - b.arvo);
 
-export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null, haaste = null, alaviite, aiheet = [], jatko }: Props) {
+export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinTulos = null, haaste = null, alaviite, aiheet = [], jatko }: Props) {
   const [kortit, setKortit] = useState(alku);
   const [rivi, setRivi] = useState(() => aloitusrivi(alku));
   const [askel, setAskel] = useState(0);
@@ -130,7 +132,7 @@ export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null
 
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <Pelipalkki peli="Järjestä" muunnelma={tiedot.nimi} koti={koti} pelissa={!valmis} paluuNuoli tunnusAina />
+      <Pelipalkki peli="Järjestä" muunnelma={tiedot.nimi} koti={pelinKoti("jarjesta")} pelissa={!valmis} paluuNuoli tunnusAina />
       <main id="main" className="aly-peli" style={{ ["--c" as string]: "#c79bff" }}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {valmis ? (
@@ -152,6 +154,7 @@ export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null
             <div className="aly-linkit">
               {aiheet.length === 0 && <a className="aly-linkki" href={JARJESTA_HREF}>Vaihda aihetta</a>}
               <a className="aly-linkki" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
+              {takaisin && <a className="aly-linkki" href={takaisin.href}>Takaisin: {takaisin.nimi}</a>}
               <JaaPainike laji="peli" jako={jako()} />
             </div>
           </section>
@@ -201,7 +204,7 @@ export default function RiviPeli({ tiedot, alku, slug, koti, kaverinTulos = null
 export function EiRivia({ koti }: { koti: PeliKoti }) {
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <Pelipalkki peli="Järjestä" koti={koti} />
+      <Pelipalkki peli="Järjestä" koti={pelinKoti("jarjesta")} />
       <main id="main" className="aly-peli">
         <h1 className="aly-kysymys">Tätä riviä ei löytynyt</h1>
         <a className="aly-cta" href={koti.href}>{koti.nimi}</a>

@@ -3,7 +3,6 @@
 /* Mitattu: "Tupla tai kuitti" 1 rivi 320 px:llä 30 px:n koolla. */
 .tn20 .lu-paa h1 { font: 900 clamp(30px, 6vw, 44px)/1.05 "Archivo", sans-serif; letter-spacing: -.01em; text-transform: none; overflow-wrap: normal; }
 .tn20 .lu-paa p { max-width: 640px; margin-top: 10px; font: 400 17px/1.45 "Barlow", sans-serif; color: #e6dfcc; text-wrap: pretty; }
-.tn20 .lu-nain { margin-top: 24px; }
 .tn20 .lu-paivan { grid-template-columns: minmax(0, 1fr); max-width: 584px; margin-top: 24px; }
 .tn20 .lu .hb-osio { margin-top: 32px; }
 .tn20 .lu .hb-osio > h2 { margin-bottom: 6px; font-size: 20px; }
@@ -21,8 +20,6 @@
 .tn20 .lu-avattava > summary::-webkit-details-marker { display: none; }
 .tn20 .lu-avattava[open] > summary .lu-nuoli { transform: rotate(180deg); }
 .tn20 .lu-avattava .lu-rivit { padding-left: 16px; }
-.tn20 .lu-promo { margin-top: 36px; }
-.tn20 .lu-promo:empty { display: none; }
 .tn20 .lu-muut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 8px; }
 .tn20 .lu-muut a { box-sizing: border-box; display: flex; align-items: center; min-height: 52px; height: 100%; padding: 8px 14px; border: 1px solid #3a3526; border-radius: 14px; background: #1e1b12; color: #f4efe1; font: 700 16px/1.2 "Barlow", sans-serif; text-decoration: none; }
 .tn20 .lu-teksti { max-width: 720px; margin-top: 36px; color: #e6dfcc; }
@@ -37,3 +34,7 @@
   .tn20 .lu-muut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) { .tn20 .lu-rivit { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Näin pelaat -kortit Pelin tausta -kohdan sisällä: avattavan osan luettelosisennys (pelikehys.css) ei koske kortteja. */
+.tn20 .lu-tausta .pk-ohje-sisalto .tn-ohjeet-kortit { padding-left: 0; gap: 10px; }
+.tn20 .lu-tausta .tn-ohjeet { margin-bottom: 20px; }
+@container (min-width: 720px) { .tn20 .lu-tausta .pk-ohje-sisalto .tn-ohjeet-kortit { display: grid; gap: 14px; } }

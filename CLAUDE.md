@@ -301,14 +301,14 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä, tietokoneella kartan vieressä.
 7. **Poikkeus: Karttapelit 2.4** (Heikki hyväksyi CD-paketin 17.12.2026): `/peli/karttapelit` on päivän peli + suodattimet +
    korttiruudukko + karttapassi HubHeron ja HubRivien sijaan; Näin pelaat ja HubOhjeet pysyvät. `DESIGN_SYSTEM.md` → Karttapelit 2.4.
-   **Toinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta` ja `/peli/tupla-tai-kuitti`: nimi, arvolupaus,
-   Näin pelaat ja aiherivit ryhmittäin, ei HubHeroa eikä HubRivejä. `DESIGN_SYSTEM.md` → Luettelosivu.
+   **Toinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta` ja `/peli/tupla-tai-kuitti`: nimi, arvolupaus
+   ja aiheet ryhmittäin, ei HubHeroa eikä HubRivejä. Näin pelaat on sivun lopussa suljetussa Pelin tausta -kohdassa. `DESIGN_SYSTEM.md` → Luettelosivu.
    **Kolmas poikkeus: perhehubit** (Heikin paketti 31.12.2026, `/peli/alypelit` ja `/peli/tietopelit`) käyttävät yhteistä hubipohjaa
    (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona.
    `DESIGN_SYSTEM.md` → Hubipohja.
-8. **Paluu pelistä hubiin** (Heikki 16.12.2026): pelimuodon oma hubi on pelin ensisijainen paluukohde (`Pelipalkki`
-   `koti`), kun sellainen on: Tupla tai kuitti, Megavisat, Karttapelit, Järjestä, Kumpi?, Aikamatka. Poikkeukset
-   (kokoelman oma peli, henkilösivulta aloitettu peli, tavallinen tietovisa) ja lista: `DESIGN_SYSTEM.md` → Pelikehys.
+8. **Nuolisääntö** (Heikki 31.12.2026, korvaa 16.12.2026 paluusäännön): pelin nuoli vie aina oman perheen hubiin (`pelinKoti`,
+   `lib/peliperheet.ts`), ei luettelosivulle eikä kokoelmaan. Polku on etusivu → perheen hubi → peli. Tavallinen tietovisa palaa
+   kokoelmaansa. Siirtymättömät pelit: `DESIGN_SYSTEM.md` → Paluu.
 
 
 ## PELINÄKYMÄSÄÄNNÖT — CD-paketit, syöte ja tulos (Heikki 8.–9.11.2026)

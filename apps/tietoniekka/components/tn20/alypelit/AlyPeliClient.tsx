@@ -9,7 +9,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { passinKoko, ALYPELIT_SIVU, alyPeli, alyHref, SOKKELO_TASOT, naytettavaNimi } from "@/lib/alypelit/pelit";
-import { pelinPerhe } from "@/lib/peliperheet";
+import { pelinKoti, pelinPerhe } from "@/lib/peliperheet";
 import { alypassinMerkinnat, merkitseAlypassiin, passinMaara } from "@/lib/alypelit/passi";
 import { kirjaaAly, uusiYritys, type AlyYritys } from "@/lib/alypelit/mittaus";
 import { sokkeloOtsikko } from "@/lib/alypelit/nosto";
@@ -190,13 +190,12 @@ export default function AlyPeliClient(p: AlyPeliProps) {
     }
   })();
 
-  const koti = p.kokoelma ?? { href: perhe.href, nimi: perhe.nimi };
   const j = jatko();
   const otsikko = valmis ? (valmis.luovutus ? "Ratkaisu" : valmis.pisteet === valmis.max ? "Täydet pisteet" : valmis.pisteet ? "Hyvin pelattu" : "Kierros päättyi") : "";
 
   return (
     <>
-      <Pelipalkki peli={nimi} muunnelma={t.peli === "sanasokkelo" || kortteli || sudoku ? undefined : aihe} koti={koti} pelissa={!valmis} paluuNuoli tunnusAina />
+      <Pelipalkki peli={nimi} muunnelma={t.peli === "sanasokkelo" || kortteli || sudoku ? undefined : aihe} koti={pelinKoti(t.peli)} pelissa={!valmis} paluuNuoli tunnusAina />
       <main id="main" className="aly-peli" style={{ ["--c" as string]: peli.vari }}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {p.linkkiVirhe && <p className="aly-uusinta">Linkin tehtävää ei löytynyt. Tässä tämän päivän tehtävä.</p>}

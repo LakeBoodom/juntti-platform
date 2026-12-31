@@ -18,6 +18,7 @@ import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimitta
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
+import { pelinKoti } from "@/lib/peliperheet";
 import KumpiLogo from "./KumpiLogo";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
@@ -48,7 +49,6 @@ export default function KumpiKierros({
   putki,
   jatko,
   alkuValinta = null,
-  koti = { href: "/kumpi", nimi: "Kumpi?" },
   kuva = null,
   versio = null,
 }: {
@@ -64,8 +64,6 @@ export default function KumpiKierros({
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
-  /** Pelipalkin paluu (1.5): teeman kotikokoelma tai Kumpi?-hubi. */
-  koti?: { href: string; nimi: string };
   /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
   kuva?: string | null;
   /** Haastelinkin kierrosversio (&v=2, lib/kumpi/generate.ts KIERROSVERSIO). null = vanha linkki: vastahaaste avaa saman
@@ -271,7 +269,7 @@ export default function KumpiKierros({
         iho="tumma"
         peli={pelitapa === "paivan" ? "Päivän Kumpi?" : "Kumpi?"}
         muunnelma={onPutki ? "Putki" : pelitapa === "paivan" ? undefined : teema.nimi}
-        koti={koti}
+        koti={pelinKoti("kumpi")}
         pelissa
         paluuNuoli
       />

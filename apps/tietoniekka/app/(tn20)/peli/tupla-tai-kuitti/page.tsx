@@ -1,7 +1,6 @@
 // TUPLA TAI KUITTI — luettelosivu /peli/tupla-tai-kuitti (pelimuotojen vaihe 4, 31.12.2026): yhteinen pohja components/tn20/luettelo/.
 // Rivin napautus aloittaa pelin sillä aiheella. Aiheen pelisivun oma aloitus on [teema]/ (TuplaAloitus).
 import type { Metadata } from "next";
-import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import Luettelo from "@/components/tn20/luettelo/Luettelo";
 import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
@@ -33,7 +32,7 @@ export default async function TuplaTaiKuittiSivu() {
     <>
       <JsonLd data={peliLd({ name: "Tupla tai kuitti", url: TUPLA_SIVU, description: "Kymmenen yhä vaikeampaa kysymystä; jokainen oikea vastaus tuplaa potin, väärä päättää pelin. Tuplaatko vielä vai otatko kuitin?" })} />
       <Luettelo muoto="tupla" nimi="Tupla tai kuitti" lupaus={PROMOTEKSTIT.tupla.lause} iso={iso} aiheet={await muodonAiheet("tupla", iso)} ohjeet={TUPLA_KORTIT}>
-        <HubOhjeet className="lu-tausta" kohdat={[{ otsikko: "Pelin tausta", sisalto: <TuplaTausta /> }]} />
+        <TuplaTausta />
       </Luettelo>
     </>
   );

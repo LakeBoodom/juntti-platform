@@ -14,6 +14,7 @@ import { arvio, kirjaimet, MERKIN_NIMI } from "@/lib/alypelit/sanaetsiva/arvio";
 import { SANAT } from "@/lib/alypelit/sanaetsiva/sanat";
 import type { SanaetsivaTehtava } from "@/lib/alypelit/sanaetsiva/tehtava";
 import { lueTila, tallennaTila } from "@/lib/alypelit/sanaetsiva/tila";
+import { pelinKoti } from "@/lib/peliperheet";
 import "./sanaetsiva.css";
 
 const NAPPAIMET = ["qwertyuiop", "asdfghjklöä", ">zxcvbnm<"];
@@ -169,7 +170,7 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
 
   return (
     <>
-      <Pelipalkki peli={SANAETSIVA.nimi} tila={paivaTeksti} koti={kokoelma ?? { href: ALYPELIT_SIVU, nimi: "Älypelit" }} pelissa={!tulos} paluuNuoli tunnusAina />
+      <Pelipalkki peli={SANAETSIVA.nimi} tila={paivaTeksti} koti={pelinKoti("sanaetsiva")} pelissa={!tulos} paluuNuoli tunnusAina />
       <main id="main" className="aly-peli se" data-luettu={luettu || undefined} style={{ "--c": SANAETSIVA.tekstivari } as CSSProperties}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {!tulos ? (

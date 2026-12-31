@@ -79,7 +79,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
       tiedot={{ nimi: otsikko, href: "/peli/jarjesta/oma", kysymys: "Mihin {n} sijoittuu?", ...napit(vuosi, nouseva), lause: `${otsikko}.`, kirjaus: { pelimuoto: "jarjesta_oma", avain: a } }}
       alku={kuvatKaikille(alku)}
       slug={null}
-      koti={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : TAHDET}
+      takaisin={oma ? { href: `/henkilo/${p}`, nimi: oma.name } : null}
       kaverinTulos={t?.kaikki === kohteet.length - ALOITUS ? t : null}
       haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
       alaviite={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
