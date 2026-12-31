@@ -29,6 +29,7 @@ const PELIT = [
   ["/peli/jarjesta/paaministerit", "/peli/tietopelit", "lauta"],
   ["/peli?mega=suuri-mega-50", "/megavisat", "k2"],
   ["/peli/kelikamera", "/peli/karttapelit", "lauta"],
+  ["/peli/kartanlukija", "/peli/karttapelit", "lauta"],
   // Älypelit 1.0 (18.12.2026): kaikki alkavat suoraan laudalta.
   ["/peli/alypelit/kerrostalokyttaaja", "/peli/alypelit", "lauta"],
   ["/peli/alypelit/sanaetsiva", "/peli/alypelit", "lauta"],

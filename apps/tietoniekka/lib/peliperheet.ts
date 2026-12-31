@@ -35,6 +35,7 @@ export const PERHEEN_PELIT: { peli: string; perhe: PerheAvain; /** Ryhmä Päiv�
   { peli: "vaalipiiriketju", perhe: "karttapelit" },
   { peli: "kelikamera", perhe: "karttapelit" },
   { peli: "saaniekka", perhe: "karttapelit" },
+  { peli: "kartanlukija", perhe: "karttapelit" },
   { peli: "kuvavisat", perhe: "kuva-ja-aanivisat" },
   { peli: "aanivisa-linnut", perhe: "kuva-ja-aanivisat" },
   { peli: "megavisa", perhe: "porukalle" },

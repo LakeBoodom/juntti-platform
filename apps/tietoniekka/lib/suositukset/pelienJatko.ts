@@ -44,6 +44,8 @@ const TARKAT: Record<string, Partial<JatkoAihe>> = {
     ensin: ["hurjimmat-myrskyt-suomessa", "maailman-kylmimmat-kolkat", "saa-ja-ilmakeha-taivaan-pikkuprintti", "maailman-kuumimmat-kolkat", "maailman-sateisimmat-kolkat"],
   },
   "kartta:kelikamera": { otsikko: "Suomen kaupungit ja sää", ensin: ["suomen-kaupunkien-sekavisa", "hurjimmat-myrskyt-suomessa", "saa-ja-ilmakeha-taivaan-pikkuprintti"] },
+  /* Kaupunkivisojen jälkeen rallivisat (Heikin lisäbrief 31.12.2026). */
+  "kartta:kartanlukija": { otsikko: "Suomen kaupungit ja ralli", ensin: ["suomen-kaupunkien-sekavisa", "suomen-mm-ralli-jyvaskyla", "suomalaiset-rallin-mm-sarjassa-visa"] },
   "kartta:osavaltiot": { karki: ["new-york-big-apple", "abraham-lincoln-hirsimokista-historiankirjoihin"] },
   "aanivisa:suomen-linnut": { ensin: LINNUT },
   "kuvavisa:linnut": { ensin: LINNUT },
@@ -73,7 +75,7 @@ const KOKOELMA: Record<string, string | string[]> = {
   "kuvavisa:liput": "matkakohteet", "kuvavisa:vaakunat": "kaupungit", "kuvavisa:vaakuna": "kaupungit", "kuvavisa:kaupungit": "kaupungit", "kuvavisa:henkilot": "tunnetut-henkilot",
   "aanivisa:suomen-linnut": "luonto",
   "kartta:mika-maa": "matkakohteet", "kartta:mika-maa-euroviisut": "euroviisut", "kartta:kuntaliitos": "kaupungit", "kartta:rajanaapurit": "matkakohteet",
-  "kartta:osavaltiot": "matkakohteet", "kartta:junankuljettaja": "kaupungit", "kartta:vaalipiiriketju": "vaalit", "kartta:kelikamera": "kaupungit", "kartta:saaniekka": "matkakohteet",
+  "kartta:osavaltiot": "matkakohteet", "kartta:junankuljettaja": "kaupungit", "kartta:vaalipiiriketju": "vaalit", "kartta:kelikamera": "kaupungit", "kartta:kartanlukija": "kaupungit", "kartta:saaniekka": "matkakohteet",
   "muu:tahdet": "tunnetut-henkilot", "muu:jarjesta-oma": "tunnetut-henkilot",
   "mega:sm-liiga-megavisa": "jaakiekko", "mega:valioliiga-megavisa": "jalkapallo", "mega:tv-ja-suoratoisto-mega": "tv", "mega:suomen-kaupungit-mega": "kaupungit",
   "mega:maailman-kolkat-mega": "matkakohteet", "mega:viihdemaailman-megavisa": ["musiikki", "tv", "elokuvat"], "mega:kaikki-suomesta-mega": ["historia", "luonto", "kaupungit", "kulttuuri"],
@@ -122,7 +124,7 @@ export function kaikkiPelit(): string[] {
     ...JARJESTAPAKAT.filter((p) => p.julkaistu).map((p) => `jarjesta:${p.slug}`), "jarjesta:tunnetut-suomalaiset", "muu:jarjesta-oma",
     ...["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat", "henkilot", "kaupungit", "viikko"].map((k) => `kuvavisa:${k}`), "aanivisa:suomen-linnut",
     ...["suuri-mega-50", ...MEGA_GRID.map((m) => m.slug)].map((m) => `mega:${m}`),
-    ...["mika-maa", "mika-maa-euroviisut", "saaniekka", "kelikamera", "kuntaliitos", "rajanaapurit", "osavaltiot", "junankuljettaja", "vaalipiiriketju"].map((k) => `kartta:${k}`),
+    ...["mika-maa", "mika-maa-euroviisut", "saaniekka", "kelikamera", "kartanlukija", "kuntaliitos", "rajanaapurit", "osavaltiot", "junankuljettaja", "vaalipiiriketju"].map((k) => `kartta:${k}`),
     "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku", "muu:alypelit", "muu:tahdet",
   ];
 }

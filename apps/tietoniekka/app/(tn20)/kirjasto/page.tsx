@@ -33,7 +33,7 @@ import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
 import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import { jarjestaPromo } from "@/lib/promo/jarjesta";
-import { alypeliPromo, KARTANLUKIJA_ESIMERKKI, kartanlukijaPromo } from "@/lib/promo/alypelit";
+import { alypeliPromo, kartanlukijaPromo } from "@/lib/promo/alypelit";
 import { pelinPerhe, PELIPERHEET } from "@/lib/peliperheet";
 import kirjasto from "@/lib/promokirjasto.json";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
@@ -95,7 +95,7 @@ export default async function Kirjasto() {
     mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
     ...KUVAVISAT.map(kuvavisaPromo), ...jarjesta, sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
-  const hubit = [...pulmat, kartanlukijaPromo(KARTANLUKIJA_ESIMERKKI, "/peli/karttapelit")].flatMap((p) => p ?? []);
+  const hubit = [...pulmat, kartanlukijaPromo()].flatMap((p) => p ?? []);
   const sokkelo = hubit.find((p) => p.avain === "sanasokkelo");
   const tupla = omat.find((p) => p.avain === "tupla");
   const pelipromot = (koko: Koko, pois: string[] = []) => [...promot, ...hubit].filter((p) => !pois.includes(p.avain)).map((p) => <Kortti key={`${p.avain}:${p.href}`} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko={koko}><Pelipromo promo={p} entry={LAHDE} /></Kortti>);

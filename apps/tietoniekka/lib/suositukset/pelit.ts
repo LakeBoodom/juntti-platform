@@ -16,6 +16,7 @@ import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { kaksiTotta } from "@/lib/luontopelit";
 import { haastePromo, henkilonKaksiTottaPromo, karttapeliPromo, KETJUT, kuvavisaPromo, megavisaPromo, mikaMaaPromo, omaPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
+import { kartanlukijaPromo } from "@/lib/promo/alypelit";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { teema } from "@/lib/tuplaTaiKuitti";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
@@ -88,6 +89,7 @@ async function pelinPromo(tunniste: string, henkilot: Map<string, string>): Prom
     }
     case "kartta": {
       if (!kartta(slug)) return null;
+      if (slug === "kartanlukija") return kartanlukijaPromo();
       if (slug in KETJUT) return karttapeliPromo(slug as Karttapeli);
       if (slug === "mika-maa" || slug === "mika-maa-euroviisut") return mikaMaaPromo(iso, slug !== "mika-maa");
       const [oma] = slug === "saaniekka" || slug === "kelikamera" ? sopivat({ promot: [slug], pelit: { otsikko: "" } }) : [];

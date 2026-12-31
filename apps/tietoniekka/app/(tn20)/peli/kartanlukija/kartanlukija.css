@@ -1,0 +1,102 @@
+/* KARTANLUKIJA (vaihe 5, 31.12.2026). Puhelin ja iPad pystyssä: kysymys → tienviitta → kartta → vihjeet, lukitusnappi alareunassa.
+   ≥ 900 px: viitta ja vihjeet vasemmalla, kartta oikealla, kaikki yhdellä näytöllä. */
+.tn20 .ka { --ka-cond: var(--rk-cond), "Barlow Condensed", sans-serif; min-height: 100dvh; background: var(--pk-bg); color: var(--pk-ink); }
+.tn20 .ka-main { max-width: 1240px; margin: 0 auto; padding: 10px 16px 40px; box-sizing: border-box; }
+.tn20 .ka-kaveri { margin-bottom: 10px; }
+.tn20 .ka-peli { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+.tn20 .ka-yla { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tn20 .ka-yla img { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.tn20 .ka-yla > div { flex: 1; min-width: 0; }
+/* KORTTISÄÄNTÖ: pisin sana "Uudessakaupungissa" (18 merkkiä) saa tavuviivan yhdyssanan rajalle (kierros.ts), joten pisin osa on
+   11 merkkiä. Mitattu 31.12.2026 Chromium 320–2450 ja WebKit 320–430, prototyypin koko 27–38 px. */
+.tn20 .ka-yla h1 { margin: 0; font-family: var(--ka-cond); font-weight: 800; font-size: clamp(20px, 6.6vw, 34px); line-height: 1.05; color: var(--pk-ink); overflow-wrap: normal; word-break: normal; text-wrap: balance; }
+.tn20 .ka-yla h1:focus { outline: none; }
+.tn20 .ka-yla h1:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 4px; }
+.tn20 .ka-yla p { margin: 2px 0 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.tn20 .ka-pisteet { flex: none; font-family: var(--ka-cond); font-weight: 800; font-size: 24px; color: var(--pk-acc); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tn20 .ka-yla[data-tulos] { padding: 10px 12px; border-radius: 16px; background: #006843; }
+.tn20 .ka-yla[data-tulos="vaarin"] { background: #a02b21; }
+.tn20 .ka-yla[data-tulos] .ka-pisteet { color: #fff; }
+
+/* ── Tienviitta ── */
+.tn20 .ka-viitta { position: relative; margin: 0; display: grid; place-items: start center; padding: 12px 0 26px; border-radius: 16px; overflow: clip; background: radial-gradient(circle 17px at 88% 26px, #fff3ac 96%, transparent) #8ecbe2; }
+.tn20 .ka-maisema { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tn20 .ka-kyltti { position: relative; width: min(80%, 420px); box-sizing: border-box; margin: 0; padding: 3px 12px; list-style: none; border: 3px solid #fff; border-radius: 9px; box-shadow: 0 0 0 3px #07458b; background: #0756ae; color: #fff;
+  /* Pisin rivi "Hämeenlinna 104 km" 320 px:llä: 230 − 30 px → 25 px mahtuu (mitattu). */
+  font-family: var(--ka-cond); font-weight: 700; font-size: clamp(22px, 6.6vw, 30px); line-height: 1.2; letter-spacing: .02em; text-transform: uppercase; }
+.tn20 .ka-kyltti::before, .tn20 .ka-kyltti::after { content: ""; position: absolute; top: calc(100% + 6px); left: 11%; width: 7px; height: 40px; background: #a9adb0; }
+.tn20 .ka-kyltti::after { left: auto; right: 11%; }
+.tn20 .ka-kyltti li { display: flex; justify-content: space-between; gap: 12px; }
+.tn20 .ka-kyltti li[data-ostettu] { color: #ffe28d; }
+.tn20 .ka-kyltti li span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn20 .ka-kyltti small { font-size: .72em; text-transform: none; }
+
+/* ── Ostetut tiedot ja paljastus ── */
+.tn20 .ka-tiedot { display: flex; flex-direction: column; gap: 6px; }
+.tn20 .ka-tiedot:empty { display: none; }
+.tn20 .ka-vihje { margin: 0; padding: 8px 12px; border-radius: 10px; background: #ffdc88; color: #241b09; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.tn20 .ka-vihje b { margin-right: 4px; color: #664400; }
+.tn20 .ka-paljastus { display: flex; flex-direction: column; align-items: flex-start; }
+.tn20 .ka-paljastus p { margin: 0; font-size: 15px; line-height: 1.45; color: #d9d1c0; }
+.tn20 .ka-paljastus b { color: var(--pk-ink); }
+.tn20 a.ka-linkki { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--pk-ink); text-decoration: underline; text-underline-offset: 3px; }
+.tn20 a.ka-linkki:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+
+/* ── Kartta ── */
+.tn20 .ka-karttaosa { height: clamp(300px, 47svh, 560px); min-width: 0; }
+.tn20 .ka-kartta { position: relative; height: 100%; border-radius: 16px; overflow: clip; background: #a6d7e7; }
+.tn20 .ka-svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.tn20 .ka-svg:focus { outline: none; }
+.tn20 .ka-svg:focus-visible { outline: 3px solid #07458b; outline-offset: -3px; border-radius: 16px; }
+.tn20 .ka-svg text { font-family: var(--tn-font-body, "Barlow", sans-serif); font-size: 13px; font-weight: 700; fill: #fff; }
+.tn20 .ka-svg .ka-nimi { cursor: pointer; }
+.tn20 .ka-svg .ka-nimi[data-laji="muu"] text { fill: #1f3842; stroke: #fffdf1; stroke-width: 3px; paint-order: stroke; }
+.tn20 .ka-svg .ka-mitta { font-size: 12px; font-weight: 800; fill: #153345; }
+.tn20 .ka-zoom { position: absolute; top: 8px; right: 8px; display: grid; gap: 6px; }
+.tn20 .ka-zoom button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: #fffef7; color: #182c38; box-shadow: 0 2px 6px rgb(0 0 0 / .2); cursor: pointer; }
+.tn20 .ka-zoom button:focus-visible { outline: 3px solid #07458b; outline-offset: 1px; }
+
+/* ── Vihjeet ja lukitus ── */
+.tn20 .ka-vihjeet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tn20 .ka-vihjeet h2 { grid-column: 1 / -1; margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--pk-ink); }
+.tn20 .ka-vihjeet button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 6px 12px; border: 1px solid #3a3120; border-radius: 12px; background: var(--pk-kortti); color: var(--pk-ink); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+.tn20 .ka-vihjeet button:last-child { grid-column: 1 / -1; }
+.tn20 .ka-vihjeet button span { flex: none; color: var(--pk-acc); white-space: nowrap; }
+.tn20 .ka-vihjeet button:disabled { background: transparent; color: var(--pk-dim); cursor: default; }
+.tn20 .ka-vihjeet button:disabled span { color: var(--pk-dim); }
+.tn20 .ka-vihjeet button:focus-visible { outline: 2px solid var(--tn-lime, #b6ff3c); outline-offset: 2px; }
+.tn20 .ka-ala { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); background: var(--pk-bg); }
+.tn20 .ka-ala .tn-cta-lime { width: 100%; min-height: 48px; padding: 8px 20px; border: 0; font: inherit; font-size: 17px; font-weight: 800; line-height: 1.15; cursor: pointer; }
+.tn20 .ka-ala .tn-cta-lime:disabled { background: #393830; color: #f5efdf; cursor: default; }
+.tn20 .ka-ala .tn-cta-lime:focus-visible { outline: 2px solid var(--pk-ink); outline-offset: 2px; }
+.tn20 .ka-ohjeet { margin-top: 28px; }
+@media (max-width: 359px) { .tn20 .ka-vihjeet button { padding: 6px 9px; font-size: 14px; } .tn20 .ka-yla { gap: 8px; } .tn20 .ka-pisteet { font-size: 20px; } }
+/* Puhelimessa paljastuksen kartta näkyy heti: viitta väistyy. */
+@media (max-width: 899px) { .tn20 .ka-peli[data-lukittu] .ka-viitta { display: none; } }
+
+@media (min-width: 900px) {
+  .tn20 .ka-main { padding: 18px clamp(24px, 4vw, 48px) 40px; }
+  .tn20 .ka-peli { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto; column-gap: 28px; row-gap: 12px; height: max(560px, 100dvh - 101px - 36px); }
+  .tn20 .ka-peli > * { grid-column: 1; }
+  .tn20 .ka-karttaosa { grid-column: 2; grid-row: 1 / 6; height: auto; min-height: 0; }
+  .tn20 .ka-ala { position: static; grid-column: 2; grid-row: 6; margin: 0; padding: 0; }
+  .tn20 .ka-yla img { width: 64px; height: 64px; }
+  .tn20 .ka-pisteet { font-size: 32px; }
+  .tn20 .ka-viitta { padding: 20px 0 44px; }
+}
+@media (min-width: 900px) and (max-height: 760px) { .tn20 .ka-viitta { padding: 14px 0 26px; } .tn20 .ka-peli { row-gap: 8px; } .tn20 .ka-kyltti { font-size: 26px; } }
+/* Kapea vasen palsta: "kaupungissa" 34 px:n koossa olisi 37 px liian leveä. */
+@media (min-width: 900px) and (max-width: 1199px) { .tn20 .ka-yla[data-tulos] h1 { font-size: 26px; } .tn20 .ka-yla[data-tulos] .ka-pisteet { font-size: 26px; } }
+/* Haastelinkin kaveririvi vie 82 px: kartta ja nappi pysyvät silti näytöllä. */
+@media (min-width: 900px) { .tn20 .ka-kaveri + .ka-peli { height: max(540px, 100dvh - 219px); } }
+
+/* ── Tulos ── */
+.tn20 .ka-uusinta { display: block; margin-top: 4px; color: #e8a320; font-weight: 600; }
+.tn20 .ka-rivit { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--pk-line); }
+.tn20 .ka-rivit li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--pk-line); }
+.tn20 .ka-rivit li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; font-size: 14px; line-height: 1.4; color: var(--pk-dim); }
+.tn20 .ka-rivit b { font-size: 17px; line-height: 1.3; color: var(--pk-ink); }
+.tn20 .ka-rivit strong { flex: none; font-family: var(--ka-cond); font-weight: 800; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tn20 .ka-ruksi { flex: none; margin-top: 1px; color: #ff998b; }
+.tn20 .ka-ruksi[data-ok] { color: #86ecad; }

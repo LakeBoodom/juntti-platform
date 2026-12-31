@@ -125,6 +125,7 @@ export const PELIMUODOT: Pelimuoto[] = [
      Ennen Järjestä-pakkoja, jotta se on kokoelman pelirivin ensimmäinen (Heikki 5.12.2026). */
   /* Kelikamera (CC-brief 11.12.2026): "Pelaa seuraavaksi" -ehdotuksiin julkaisupäivästä alkaen. */
   { slug: "kelikamera", nimi: "Kelikamera", ikoni: "kartta", kuvaus: "Kelikamerapeli: tunnista paikka tiekameran kuvasta.", href: "/peli/kelikamera", tila: "pelattava", serves: ["matkakohteet", "kaupungit"], kuva: { src: "/20/maantieto/kelikamera.webp" }, get julkaistu() { return helsinginPaiva().iso >= KK_JULKAISU; } },
+  { slug: "kartanlukija", nimi: "Kartanlukija", ikoni: "kartta", kuvaus: "Tienviitta kertoo ajomatkat. Etsi paikka Suomen kartalta.", href: "/peli/kartanlukija", tila: "pelattava", serves: ["kaupungit", "matkakohteet"], kuva: { src: "/20/kartanlukija/kortti.webp" } },
   /* Sääniekka (Heikki 14.12.2026): päivän sää kartalla; pääpeli sääpelien hubissa /saaniekka. */
   { slug: "saaniekka", nimi: SN_NIMI, ikoni: "kartta", kuvaus: "Arvaa kartalta, missä Suomessa oli kylmintä, tuulisinta tai lumisinta.", href: "/peli/saaniekka", tila: "pelattava", serves: ["luonto", "matkakohteet"], kuva: { src: "/20/saaniekka/kortti.webp" } },
   { slug: "mika-maa-euroviisut", nimi: "Mikä maa? Euroviisut", ikoni: "kartta", kuvaus: "Tunnista päivän maa sen euroviisuhistoriasta.", href: "/peli/mika-maa/euroviisut", tila: "pelattava", serves: ["euroviisut"], kuva: { src: "/20/mika-maa/tunnus.webp" }, julkaistu: EUROVIISUT_JULKAISTU },

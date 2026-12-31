@@ -148,6 +148,7 @@ Tarkistus: `scripts/pelikehys-tarkistus.cjs` (aloitus, paluu, palkki, megan tulo
   hinnoiteltua vihjenappia (aihe + hinta) ja arvauskenttä ensimmäisessä ruudussa. Desktop ≥ 900 px kaksi saraketta
   (kuva | vihjeet + syöte), 1366 × 768:ssa kuva, vihjeet ja Arvaa näkyvät yhtä aikaa. Sydämet + pisteet `Pelipalkki`n
   tilana. Luovutus on hillitty tekstilinkki vahvistuksella.
+- **Kartanlukija alkaa suoraan tienviitasta ja kartasta** (vaihe 5, 31.12.2026): ei aloitusnäkymää, Näin pelaat pelin alla. Ks. Kartanlukija.
 - **Pelimuodon hubi ei ole pelin aloitus.** Kumpi?, Yhdistä, Järjestä ja Tupla tai kuitti: Luettelosivu (alla). Karttapelit 2.4: oma
   rakenne. `/megavisat`: HUB-RUNKO (`CLAUDE.md`).
 
@@ -433,10 +434,34 @@ joissa ≥ 2 eri karttapeliä valmiiksi) ja `eri_peleja_ka`; erittely `karttapel
 
 **Nimi.** USA-variantti on kaikkialla "Osavaltionaapurit" (osoite `/peli/rajanaapurit/osavaltiot` ennallaan).
 
+**Kartanlukija** ks. oma luku alla.
+
 **KORTTISÄÄNTÖ-kalibroinnit.** `.kp-nosto-h` ja `.kv-h1`: min(CD-koko, säiliö / (pisin sana × 0,6)), pisin sana CSS-muuttujana
 (`--kp-lw`, `--kv-lw`). Korttinimet 24 px + tavuviiva (`tavut`, "Osavaltio|naapurit"), `word-break: normal`. Mitattu 0
 ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 320/375/390/430 (17.12.2026).
 
+
+## Kartanlukija (31.12.2026, pelimuotojen vaihe 5, prototyyppi Kartanlukija 1.2)
+
+`/peli/kartanlukija`: "Missä Mikko on?" Kolme paikkaa päivässä, 1 000 p/paikka, yksi arvaus. Säännöt ja tallennus
+`lib/kartanlukija/kartanlukija.ts`, päivän paikat `kierros.ts`, näkymä `components/tn20/kartanlukija/`, tyylit `kartanlukija.css`.
+
+- **Järjestys** puhelimessa ja iPadissa pystyssä: kysymys ja pisteet → tienviitta → ostetut vihjeet → kartta → Osta vihje → lime
+  lukitusnappi alareunassa. ≥ 900 px viitta ja vihjeet vasemmalla, kartta ja nappi oikealla, kaikki yhdellä näytöllä. Paljastuksessa viitta
+  väistyy puhelimessa, jotta kartta näkyy heti.
+- **Tienviitta** (`Tienviitta.tsx`) on kuvitusta: ajomatka Mikon luota. Ostetut rivit keltaisina. Ensimmäinen viitta on ilmainen.
+- **Vihjeet** missä järjestyksessä tahansa: Etäisyys A 110, Etäisyys B 140, Ilmansuunta 130, Maakunta 220, Tuntomerkki 260 p.
+- **Kartta** (`Kartta.tsx`): SVG, zoom 1–24 nipistämällä, rullalla, painikkeilla ja näppäimillä. Nimi tai piste valitsee kaupungin, vapaa
+  merkki tarttuu 5 km:n säteellä. Lukitusnappi kertoo valitun paikan nimen. Koko Suomen näkymässä vain suurimmat kaupungit ja Lapin kunnat.
+- **Väärä arvaus** saa sitä enemmän pisteitä, mitä lähempänä se on (`osuus`). Tulos: "Löysit Mikon 2/3", paikat, omat linkit, `PelinJalkeen`.
+- **Kaupunkisivun linkki** ("Jyväskylä-visat") näkyy vasta lukitsemisen jälkeen ja vain, jos sivu on olemassa. Tavallinen `<a href>`.
+- **Paikat** (`paikat.ts`): 54 paikkaa kolmessa tasossa (17, 18 ja 19), yksi joka tasosta päivässä. Koska luvut ovat keskenään jaottomia, sama
+  kolmikko toistuu vasta 5 814 päivän ja sama paikka aikaisintaan 17 päivän päästä. Uuden paikan jälkeen
+  `node scripts/run-ts.cjs scripts/kartanlukija-tarkistus.ts`.
+- **Etusivun kolmas paikka** (`lib/paivanPaikka.ts`, Heikki 31.12.2026, alkaa 7.1.2027): ma Rajanaapurit ja Kuntaliitos vuoroviikoin, ti ja
+  to Kelikamera, ke ja su Kartanlukija, pe Junankuljettaja, la Mikä maa?. Periaate: paikalla on peli, jonka sisältö on uusi samana päivänä.
+- **Linkit:** `?pvm=` avaa sen päivän kierroksen, `&tulos=` näyttää kaverin tuloksen. Jakoteksti ei kerro paikkoja. Ajomatkat Overture Maps
+  -tieverkosta, kartta Natural Earth (`lib/kuvalahteet.ts`).
 
 ## Älypelit 1.0 (18.12.2026, paketti Alypelit-1.0, proto 1.4)
 

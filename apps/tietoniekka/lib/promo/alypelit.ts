@@ -4,6 +4,7 @@ import { alyHref, naytettavaNimi } from "@/lib/alypelit/pelit";
 import { vihjeTeksti } from "@/lib/alypelit/leffavihje";
 import { paivanTehtava, type Tehtava } from "@/lib/alypelit/paiva";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
+import { KA_PAIKKOJA, KA_SIVU } from "@/lib/kartanlukija/kartanlukija";
 import { pisinSana } from "@/lib/kokoelmat/data";
 import { sekoitaSiemenella, siemen } from "@/lib/jarjesta/siemen";
 import { sanaetsivaPromo, sudokuPromo } from "./data";
@@ -67,10 +68,8 @@ async function kortinOsat(t: Tehtava, iso: string): Promise<Osat | null> {
   }
 }
 
-/** Kartanlukija: kierroksen ensimmäinen tienviitta. Peli tulee vaiheessa 5; siihen asti kortti on vain kirjastossa, ja
- *  esimerkki on prototyypin kierros Jämsä. */
-const PAIKKOJA = 3;
-export const KARTANLUKIJA_ESIMERKKI: [string, number][] = [["Tampere", 94], ["Jyväskylä", 57], ["Lahti", 118]];
-export const kartanlukijaPromo = (matkat: [string, number][], href: string): Pelipromo => ({
-  avain: "kartanlukija", ...promoTeksti("kartanlukija", PAIKKOJA), href, kuva: { laji: "viitta", matkat },
+/** Kartanlukija: esimerkkiviitta (Riihimäki ei ole pelin paikkalistassa). Päivän viittoja ei näytetä, koska kaksi niistä on maksullisia vihjeitä. */
+const KARTANLUKIJA_ESIMERKKI: [string, number][] = [["Helsinki", 71], ["Tampere", 114], ["Lahti", 62]];
+export const kartanlukijaPromo = (): Pelipromo => ({
+  avain: "kartanlukija", ...promoTeksti("kartanlukija", KA_PAIKKOJA), href: KA_SIVU, kuva: { laji: "viitta", matkat: KARTANLUKIJA_ESIMERKKI },
 });

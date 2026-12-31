@@ -38,6 +38,7 @@ const PELI_SANAT: Record<string, string> = {
   "/peli/mika-maa": "maa liput arvaa maa",
   "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",
+  "/peli/kartanlukija": "kartanlukija karttapeli tienviitta mikko suomi kartta kaupungit etäisyys paikka",
   "/peli/tupla-tai-kuitti": "riski tuplaa",
   "/megavisat": "megavisa iso visa",
   "/kokoelma/kuvavisat": "kuvat liput vaakunat",

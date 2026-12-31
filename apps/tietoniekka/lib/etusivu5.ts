@@ -142,7 +142,7 @@ export async function haeEtusivu(opts: {
   const mmConf = pelimuodot.find((p) => p.slug === "mika-maa");
   const mmNakyy = mmConf && mmConf.tila === "pelattava" && nakyyEtusivulla(mmConf, today.iso) && mmConf.href ? mmConf : null;
   /* Kolmannen paikan viikkokierto 17.12.2026 alkaen (Heikki 14.12.2026): Kelikamera tiistaisin ja torstaisin oikealla
-     kamerakuvalla, muina päivinä Mikä maa? ja reittipelit (lib/paivanPaikka.ts). Ilman sisältöä paikalla on Mikä maa?.
+     kamerakuvalla, muina päivinä Kartanlukija, Mikä maa? ja reittipelit (lib/paivanPaikka.ts). Ilman sisältöä paikalla on Mikä maa?.
      Tilapäisesti (Heikki 18.12.2026) Kelikamera joka päivä uusimmalla kierroksella, ks. KK_JOKA_PAIVA_ASTI. */
   const paikanPaiva = opts.kkPaiva ?? today.iso;
   const paikanPeli = paivanPaikka(paikanPaiva);

@@ -29,6 +29,7 @@ import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
 import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
+import { KA_SIVU } from "@/lib/kartanlukija/kartanlukija";
 import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera";
 import { paivaPolku, SN_EILEN, SN_HUBI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { julkaisuhetki, siirra } from "@/lib/saaniekka/saa";
@@ -187,6 +188,7 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Mikä maa? julkaisupäivästä (MM_JULKAISU, 7.11.2026) alkaen; sitä ennen sivu oli noindex. */
     ...(tanaan >= MAA_JULKAISU ? [u(MM_SIVU, "daily", 0.7, tanaan)] : []),
     ...(tanaan >= KK_JULKAISU ? [u(KK_SIVU, "weekly", 0.7, uusinJulkaisu(tanaan))] : []),
+    u(KA_SIVU, "daily", 0.7, tanaan),
     u(SN_HUBI, "daily", 0.8, tanaan),
     u(SN_SIVU, "daily", 0.7, tanaan),
     u(SN_EILEN, "daily", 0.7, tanaan),

@@ -47,7 +47,6 @@ export const karttapelinRivikuva = (k: Karttapeli, viikko: string) => `/og/reitt
 // Hubi: yksi päivän nosto, sen alla Lisää karttapelejä (Kaikki / Tunnista paikka / Löydä reitti) ja Karttapassi.
 // Nosto on toimituksellinen paikka: KARTTAPELIT_NOSTOT (päivä → peli) voittaa, muuten viikonpäivän kierto.
 // Pelien omat kierrokset vaihtuvat omalla aikataulullaan (reitit maanantaina, maa ja vuoro päivittäin, kamera ti ja to).
-// Kartanlukija ei ole vielä tuotannossa (erillinen paketti Kartanlukija 1.2), joten hubissa on kuusi peliä.
 
 import type { PassiPeli } from "./karttapassi";
 import { SN_NIMI } from "./saaniekka/nimet";
@@ -58,6 +57,7 @@ export type KarttapeliRyhma = "tunnista" | "reitti";
 /** tavut = tavuviivakohta kapeaan korttiin (KORTTISÄÄNTÖ: "Osavaltionaapurit" ei mahdu 320 px:llä 24 px:n koossa). */
 export const KARTTAPELIT_24: Array<{ id: PassiPeli; nimi: string; tavut?: string; ryhma: KarttapeliRyhma }> = [
   { id: "junankuljettaja", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", ryhma: "reitti" },
+  { id: "kartanlukija", nimi: "Kartanlukija", ryhma: "tunnista" },
   { id: "kelikamera", nimi: "Kelikamera", ryhma: "tunnista" },
   { id: "mika-maa", nimi: "Mikä maa?", ryhma: "tunnista" },
   { id: "saaniekka", nimi: SN_NIMI, ryhma: "tunnista" },
