@@ -27,3 +27,6 @@
 }
 /* Hubissa vaakakortti on piilossa tietokoneella; kirjasto näyttää sen aina. */
 .tn20 .kirjasto .hb-vaaka { display: grid; }
+/* Runko 3:n nollaukset (h2-väli, linkin väri) eivät saa muuttaa karttapelien banneria. */
+.tn20 .kirjasto .kp-nosto-h { margin: 14px 0 10px; }
+.tn20 .kirjasto .kp-cta { color: #131109; }
