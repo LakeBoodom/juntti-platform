@@ -26,6 +26,7 @@ const pieniAlkukirjain = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).
 import { visaHref } from "@/lib/visaHref";
 import { getSupabase } from "@/lib/supabase";
 import { getKuvavisat, getKuvavisatByIds } from "@/lib/queries";
+import { pelinKoti } from "@/lib/peliperheet";
 import { TASOT, MAANOSAT, KATEGORIAT, variaationNimi, alueRajaus, poolinHarhauttimet, getViikkovisa, getViikkoKollaasi, levynSavy, VIIKKOVISA_KUVIA, kuvavisanKansi, kuvavisanNimi } from "@/lib/kuvavisat2026";
 import { viikkoInfo, viikkoNimi, viikkoAvaimesta, VIIKKO_AKSENTTI } from "@/lib/viikkovisa";
 import { haeHaaste } from "@/lib/haaste";
@@ -326,6 +327,7 @@ export default async function Peli20({
         "kasvit ja puut. Sama visa kaikille koko viikon.",
       collectionLabel: "Kuvavisat",
       hubHref: "/kokoelma/kuvavisat",
+      koti: pelinKoti("kuvavisat"),
       bgImg: "", // K1: kuvavisoissa ei taustakuvaa
       jakoKuva: "/20/kuvavisat/hero-800.webp", // sama kuva kuin /og/kuvavisa/viikko
       /* Formaatin oma aksentti (10A Sinetti), ei putken ja pääpainikkeiden limeä. */
@@ -499,11 +501,11 @@ export default async function Peli20({
         const t = jaettuTulos(params.tulos);
         return t && t.kaikki === questions.length ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined;
       })(),
-      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu, K2 aloitus, K4 tulos. Paluu pelimuodon hubiin /megavisat
-         (Heikki 16.12.2026: pelimuodon oma hubi on ensisijainen paluukohde). */
+      /* Pelikehys (TOTEUTUSBRIEF §4, 20.10.2026): K1 paluu, K2 aloitus, K4 tulos. Paluu perheen hubiin Porukalle
+         (nuolisääntö, Heikki 31.12.2026). */
       kehys: {
         peli: "Megavisat",
-        koti: { href: "/megavisat", nimi: "Megavisat" },
+        koti: pelinKoti("megavisa"),
         lause: mq.teaser ? maaraTekstiin(mq.teaser, questions.length) : "Yksi istunto ilman taukoja: pelaa loppuun asti. Vain pisteet ja putki.",
         alarivi: `${questions.length} kysymystä · ${megaDuration(questions.length)} · yksi istunto`,
         /* Näin pelaat (Heikki 22.11.2026): kolme korttia auki, merkkinä kysymysmäärä. */
@@ -659,6 +661,7 @@ export default async function Peli20({
       teaser: deck.teaser,
       collectionLabel: "Kuvavisat",
       hubHref: "/kokoelma/kuvavisat",
+      koti: pelinKoti("kuvavisat"),
       /* K1: ei taustakuvaa kuvavisoissa — tasainen brändipohja, ks. GameClient. */
       bgImg: "",
       hero: kansi

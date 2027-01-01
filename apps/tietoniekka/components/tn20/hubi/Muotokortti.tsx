@@ -3,7 +3,7 @@
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
 import type { MuodonOsio } from "@/lib/tietopelit/hubi";
 import { HubiAiheet, HubiLinkki } from "./Hubipohja";
-import Muotolaatta from "./Muotolaatta";
+import Muotolaatta, { type LaattaAvain } from "./Muotolaatta";
 
 export default function Muotokortti({ osio: { muoto, aihe, promo, aiheet, maara } }: { osio: MuodonOsio }) {
   return (
@@ -16,7 +16,7 @@ export default function Muotokortti({ osio: { muoto, aihe, promo, aiheet, maara 
   );
 }
 
-export function Vaakakortti({ muoto, nimi, lause, aihe, href }: { muoto: MuodonOsio["muoto"]["avain"]; nimi: string; lause: string; /** Kortin avaama aihe. */ aihe: string; href: string }) {
+export function Vaakakortti({ muoto, nimi, lause, aihe, href }: { muoto: LaattaAvain; nimi: string; lause: string; /** Kortin avaama aihe. */ aihe: string; href: string }) {
   return (
     <a className="hb-vaaka" href={href}>
       <Muotolaatta muoto={muoto} />

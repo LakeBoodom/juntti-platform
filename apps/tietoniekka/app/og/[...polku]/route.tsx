@@ -582,6 +582,8 @@ const SIVUT: Record<string, { eyebrow: string; otsikko: string; kuva: string; ac
   karttapelit: { eyebrow: "Pelimuoto", otsikko: "Karttapelit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4ADE80" },
   // Älypelit 1.0 (18.12.2026): jakokuvassa vain pelin nimi ja teemakuva, ei koskaan tehtävän ratkaisua.
   tietopelit: { eyebrow: "Pelimuoto", otsikko: "Tietopelit", kuva: "/20/tietopelit/hero.webp", accent: "#E8A320" },
+  "kuva-ja-aanivisat": { eyebrow: "Pelimuoto", otsikko: "Kuva- ja äänivisat", kuva: "/20/kuvavisat/hero.webp", accent: KULTA },
+  porukalle: { eyebrow: "Yhdessä pelattavaksi", otsikko: "Porukalle", kuva: "/20/hero-mikko-laura.webp", accent: KULTA },
   alypelit: { eyebrow: "Pelimuoto", otsikko: "Älypelit", kuva: "/20/alypelit/stage-1200.webp", accent: "#C6A9FF" },
   "alypelit-sanasokkelo": { eyebrow: "Älypelit", otsikko: "Sanasokkelo", kuva: "/20/alypelit/isles-1200.webp", accent: "#C7ABFF" },
   "alypelit-etsi-virhe": { eyebrow: "Päivän tietopulmat", otsikko: "Etsi virhe", kuva: "/20/alypelit/euro-1200.webp", accent: "#FF997D" },

@@ -300,14 +300,16 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    Lisätiedot (pelin tausta, lähteet) suljettuina `HubOhjeet`-osiona korttien alla. Tavallinen tietovisa ilman ohjeita.
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä, tietokoneella kartan vieressä.
 7. **Poikkeukset HUB-RUNGOSTA.** Karttapelit on 31.12.2026 alkaen perhehubi (ks. alla), ei enää oma poikkeuksensa.
-   **Ensimmäinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta` ja `/peli/tupla-tai-kuitti`: nimi, arvolupaus
-   ja aiheet ryhmittäin, ei HubHeroa eikä HubRivejä. Näin pelaat on sivun lopussa suljetussa Pelin tausta -kohdassa. `DESIGN_SYSTEM.md` → Luettelosivu.
-   **Toinen poikkeus: perhehubit** (Heikin paketti 31.12.2026, `/peli/alypelit`, `/peli/tietopelit` ja `/peli/karttapelit`) käyttävät yhteistä hubipohjaa
-   (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona.
+   **Ensimmäinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` ja
+   `/kokoelma/kuvavisat`: nimi, arvolupaus ja aiheet ryhmittäin, ei HubHeroa eikä HubRivejä. Näin pelaat on sivun lopussa suljetussa Pelin tausta -kohdassa. `DESIGN_SYSTEM.md` → Luettelosivu.
+   **Toinen poikkeus: perhehubit** (Heikin paketti 31.12.2026, `/peli/alypelit`, `/peli/tietopelit`, `/peli/karttapelit`,
+   `/peli/kuva-ja-aanivisat` ja `/peli/porukalle`) käyttävät yhteistä hubipohjaa
+   (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona (Porukallessa
+   auki: porukan pelitavat).
    `DESIGN_SYSTEM.md` → Hubipohja.
 8. **Nuolisääntö** (Heikki 31.12.2026, korvaa 16.12.2026 paluusäännön): pelin nuoli vie aina oman perheen hubiin (`pelinKoti`,
    `lib/peliperheet.ts`), ei luettelosivulle eikä kokoelmaan. Polku on etusivu → perheen hubi → peli. Tavallinen tietovisa palaa
-   kokoelmaansa. Siirtymättömät pelit: `DESIGN_SYSTEM.md` → Paluu.
+   kokoelmaansa. Tarkemmin `DESIGN_SYSTEM.md` → Paluu.
 
 
 ## PELINÄKYMÄSÄÄNNÖT — CD-paketit, syöte ja tulos (Heikki 8.–9.11.2026)

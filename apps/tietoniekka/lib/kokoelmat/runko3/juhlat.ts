@@ -84,7 +84,7 @@ export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
     sisaanheitto: tila.sisaanheitto,
     jatkotOsioittain: true,
     /* Pelejä on vain joulukaudella (lib/joulupelit.ts). Ilman pelejä osio jää pois. */
-    pelit: { otsikko: pelit?.otsikko ?? "Juhlapelit", haasteet: pelit?.kortit, visapaketti: paketti && { nimi: k!.paketti!.nimi, href: korttiHref(paketti) } },
+    pelit: { otsikko: pelit?.otsikko ?? "Juhlapelit", haasteet: pelit?.kortit, visapaketti: paketti && { nimi: k!.paketti!.nimi, href: korttiHref(paketti), kuva: paketti.hero_image } },
     ajankohtaista: {
       otsikko: "Seuraavaksi kalenterissa",
       laskennat: kalenteri.filter((o) => o.julkaistut.length && o.slug !== k?.juhla)

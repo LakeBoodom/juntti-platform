@@ -233,10 +233,9 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 1. **NUOLISÄÄNTÖ (Heikki 31.12.2026): pelin nuoli vie aina oman perheen hubiin,** kesken pelin ja tuloksesta, myös kun peli aloitettiin
    kokoelmasta tai henkilösivulta. Ei koskaan luettelosivulle. Kohde ja teksti tulevat funktiosta `pelinKoti(peli)` (`lib/peliperheet.ts`),
    ei käsin kirjoitettuna. Tietopelit ja Älypelit käyttävät sitä. Lähtökokoelma ja henkilö ovat linkkinä tuloksen alla ("Takaisin: …").
-2. **Vielä siirtymättä:** Megavisat → `/megavisat`, kunnes Porukalle-hubi on tehty (vaihe 6). Tietopelit, Älypelit ja Karttapelit ovat
-   säännössä kokonaan; Vaalipiiriketju, Sääniekka ja Mikä maa? Euroviisut siirtyivät vaiheessa 5 (Euroviisut-pelit linkkinä tuloksen alla).
+2. **Kaikki viisi perhettä ovat säännössä** (vaihe 6, 1.1.2027): kuvavisat ja äänivisat → `/peli/kuva-ja-aanivisat`, Megavisat → `/peli/porukalle`. Vaalipiiriketju, Sääniekka ja Mikä maa? Euroviisut siirtyivät vaiheessa 5 (Euroviisut-pelit linkkinä tuloksen alla).
 3. Aikamatka → Aikamatkan hubi. Henkilöhaaste (visa) palaa henkilösivulle.
-4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi (kuvavisat → `/kokoelma/kuvavisat`).
+4. **Tavallinen tietovisa palaa kokoelmaansa**: kokoelma on visan hubi.
 5. **Pelin aikana puhelimessa on aina tie pois** (Heikki 22.12.2026): `paluuNuoli` jokaisessa pelissä. Peli, joka alkaa suoraan
    ilman aloitusnäkymää ja jolla ei ole palkissa tilaa (Älypelit), näyttää myös tunnuksen: `tunnusAina`.
 6. Uusi peli: rivi `PERHEEN_PELIT`-listaan, `koti={pelinKoti("<peli>")}`, ja peli lisätään `pelikehys-tarkistus.cjs`:n PELIT-listaan.
@@ -475,7 +474,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 
 Viisi perhettä (Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle) ja niiden pelit ovat tiedostossa `lib/peliperheet.ts`.
-Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit-, Tietopelit- ja Karttapelit-hubi ovat valmiit (vaiheet 3–5), muut hubit tulevat vaiheessa 6. Perhekortin `nyt` on väliaikainen linkki, kunnes perheen oma hubi on olemassa.
+Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Kaikilla viidellä perheellä on oma hubi (vaiheet 3–6).
 
 - **Päivän pelin kortti** on tavallinen pelipromo: `alypeliPromo(peli, iso, lahde)` (`lib/promo/alypelit.ts`). Hubissa `PaivanPromo`, joka
   lukee tilan selaimessa, joten sivu pysyy välimuistissa.
@@ -538,6 +537,31 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 - **Muut päivän tietopulmat:** ne kaksi, jotka eivät ole herossa (Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?). Puhelimessa vaakaan vieritettävä
   rivi, 768 px:stä kaksi vaakakorttia.
 - **Pituus 375 px:llä noin 5 000 px.** Luvut lasketaan aineistosta. Lime ei kuulu hubiin.
+
+### Kuva- ja äänivisat -hubi (vaihe 6, 1.1.2027)
+
+`/peli/kuva-ja-aanivisat`, sama hubipohja. Data `lib/kuvaAani.ts`, heron selainosa `hubi/KuvaAaniHub.tsx`.
+
+- **Järjestys:** hero (Viikon kuvavisa) → kärki → Pelimuodot (Kuvavisa ja Äänivisa vaakakortteina) → Laura ja Mikko suosittelevat → Tupla tai kuitti
+  → Näin pelaat ja Lähteet suljettuina → Muut pelit.
+- **Viikon kuvavisa** on päivän pelin paikalla: viikon numero, päiviä jäljellä, kuvien määrä tai oma tulos. Kortin neljä kuvaa eivät ole viikon
+  visassa. Pelattuna nappi on "Katso tuloksesi".
+- **Kärki** on ajankohtainen aihe, josta on vähintään kaksi kuvavisaa; muuten Luonto. Kuvavisa-kortin aihe vaihtuu päivittäin eikä toistu aiherivillä.
+- **Äänivisan kuva-alue** on pelin oma lintukuva puhekuplineen (`KuvaAlue.tsx`, `laji: "aanivisa"`, kuva ja kuplat `lib/aanivisat.ts`) kaikkialla, myös
+  ehdotuksissa. Lähes neliössä alueessa näkyy pystykuva. Laatassa on käki samasta kuvasta (Heikki 1.1.2027).
+- **Visapaketin kuva-alue** on paketin oma kuva (`quiz_packs.hero_image`), sama kuin Visapaketit-sivulla ja etusivulla. Ilman kuvaa
+  `PAKETTI_KUVA_VARA` (Heikki 1.1.2027).
+- **Kuka olen? ei ole hubissa**, ennen kuin peli on tehty.
+- **`/kokoelma/kuvavisat` on luettelosivu:** Viikon kuvavisan rivi, aiheet, liput maanosittain, vaikeustasot avattavina kortteina, Pelin tausta suljettuna.
+
+### Porukalle-hubi (vaihe 6, 1.1.2027)
+
+`/peli/porukalle`, sama hubipohja. Data `lib/porukalle.ts`: uusi sisältölaji = oma `PorukkaOsio`, uusi megavisa = rivi `MEGAT`-listaan (`lib/megavisat.ts`).
+
+- **Järjestys:** hero → kärki (yksi visapaketti leveänä) → Visapaketit → Megavisat → Näin pelaatte porukalla → Laura ja Mikko suosittelevat → Aikamatka → Muut pelit.
+- **Ei päivän peliä:** sen paikalla on läpinäkyvä juontajakuva (`HubiHero` `kuva`), ei valokuvataustaa. Puhelimessa kuva on koukun yläpuolella.
+- **Kärki:** kauden paketti, muuten uusin. Osioissa enintään neljä korttia, ajankohtaiset ensin, sitten uusimmat; kärki ei toistu.
+- **Näin pelaatte porukalla** on auki (`NainPelaat`): se kertoo porukan tavoista pelata, ei yhden pelin säännöistä.
 
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
 

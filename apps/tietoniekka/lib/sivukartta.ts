@@ -13,6 +13,8 @@
 //   visapaketit      muokattu() (updated_at tai julkaisu)
 //   päivittäin vaihtuvat (etusivu, päivän pelit)  tämä päivä Suomen aikaa
 //   viikoittain vaihtuvat (viikon reitit, Viikkovisa)  kuluvan viikon maanantai Suomen aikaa
+import { KUVA_AANI_SIVU } from "@/lib/kuvaAani";
+import { PORUKALLE_SIVU } from "@/lib/porukalle";
 import type { MetadataRoute } from "next";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { KL_SIVU } from "@/lib/kuntaliitos";
@@ -196,6 +198,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     ...saaPaivat().map((p) => u(paivaPolku(p), "yearly", 0.4, new Date(julkaisuhetki(siirra(p, 1), "aamu")))),
     /* Älypelit 1.0 julkaisuhetkestä 19.12.2026 klo 00.00 alkaen: hubi ja kuusi peliä (päivän tehtävä vaihtuu päivittäin). */
     u(TIETOPELIT_SIVU, "daily", 0.8, tanaan),
+    u(KUVA_AANI_SIVU, "daily", 0.7, tanaan),
+    u(PORUKALLE_SIVU, "weekly", 0.7),
     ...(alypelitNakyvissa() ? [u(ALYPELIT_SIVU, "daily", 0.7, tanaan), ...alypelitNyt().map((p) => u(`${ALYPELIT_SIVU}/${p.osoite ?? p.id}`, "daily", 0.6, tanaan))] : []),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */

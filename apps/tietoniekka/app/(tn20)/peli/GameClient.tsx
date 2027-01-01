@@ -96,6 +96,8 @@ export type GameQuiz = {
   teaser: string | null;
   collectionLabel: string;
   hubHref: string;
+  /** Pelin nuolen kohde, kun se ei ole hubHref (nuolisääntö: kuvavisa → perheen hubi). */
+  koti?: { href: string; nimi: string };
   bgImg: string;
   topicImg?: string | null;
   /** Kysymysnäkymän kuva, kun se on eri kuin bgImg: visan oma kuva tai henkilön oma kuva, null = ei kuvaa
@@ -1194,7 +1196,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
     return (
       <PeliKehys iho="tumma" style={accentVars}>
         <div ref={pageRef}>
-          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={{ href: quiz.hubHref || "/kokoelmat", nimi: category }} />
+          <Pelipalkki iho="tumma" peli={vk ? quiz.title : lyhyt} koti={quiz.koti ?? { href: quiz.hubHref || "/kokoelmat", nimi: category }} />
           <main>
             {/* Kuvavisat ja viikkovisa. Tietovisan tulos on yllä (Tulos3). */}
             <TulosNakyma
@@ -1225,7 +1227,7 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
      finish yllä). Viimeinen jatko ("Katso tulos") kutsuu finishiä kerran kuten ennenkin. */
   if (phase === "play" && q) {
     const peliNimi = kehys ? kehys.peli : vk ? quiz.title : quiz.isSankari ? "Päivän visa" : isKuva ? "Kuvavisa" : "Tietovisa";
-    const koti = kehys?.koti ?? { href: quiz.hubHref || "/kokoelmat", nimi: quiz.hubHref ? category : "Kokoelmat" };
+    const koti = kehys?.koti ?? quiz.koti ?? { href: quiz.hubHref || "/kokoelmat", nimi: quiz.hubHref ? category : "Kokoelmat" };
     const askeleet: Askel[] = questions.map((_, i) => (hist[i] === "ok" ? "ok" : hist[i] === "bad" ? "bad" : i === qi ? "now" : "todo"));
     const voitto = oikeinNyt ? BASE_POINTS + (streak > 1 ? (streak - 1) * STREAK_BONUS : 0) : 0;
     const viimeinen = qi >= total - 1;

@@ -18,6 +18,8 @@ import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { PaluuriviNakyma } from "@/components/tn20/hubi/Paluurivi";
 import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
+import { Viikonkortti, type ViikonKuva } from "@/components/tn20/hubi/KuvaAaniHub";
+import { esikatselukopio } from "@/lib/kuvavisat2026";
 import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
@@ -65,6 +67,8 @@ const PULMAT: AlyPeli[] = ["loyda-yhteys", "etsi-virhe", "joukko", "sanasokkelo"
 /** Hubin puhelinlistan pelit: Älypelit-perhe. */
 const HUBILISTA: AlyPeli[] = ["kahvisudoku", "sanasokkelo", "leffailta", "sanaetsiva", "kerrostalokyttaaja"];
 
+const VIIKON_KUVAT: ViikonKuva[] = (["rakennukset", "liput", "vaakunat", "linnut"] as const).map((t, i) => ({ src: esikatselukopio(t, 0), sovitus: i === 1 || i === 2 ? "contain" : "cover" }));
+
 type Koko = keyof typeof kirjasto.koot;
 
 function Ryhma({ koko, children }: { koko: Koko; children: ReactNode }) {
@@ -95,7 +99,7 @@ export default async function Kirjasto() {
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
   const promot = [
     ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
-    mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
+    mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu", "/20/juhlat/joulupoyta-800.webp"), ...KARTTAPELIT.map(karttapeliPromo),
     ...KUVAVISAT.map(kuvavisaPromo), ...jarjesta, sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
   const hubit = [...pulmat, kartanlukijaPromo()].flatMap((p) => p ?? []);
@@ -123,10 +127,15 @@ export default async function Kirjasto() {
         {sokkelo && <Kortti peli={`${sokkelo.nimi}, oman hubin ulkopuolella`} koko="pelirivi"><Pelipromo promo={sokkelo} perhe={pelinPerhe(sokkelo.avain)?.nimi} entry={LAHDE} /></Kortti>}
       </Ryhma>
       <Ryhma koko="hubilista">
+        {mega && <Kortti peli={mega.nimi} koko="hubilista"><Pelipromo promo={megavisaPromo(mega)} koko="hubilista" entry={LAHDE} /></Kortti>}
+        <Kortti peli="Joulun visapaketti" koko="hubilista"><Pelipromo promo={visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu", "/20/juhlat/joulupoyta-800.webp")} koko="hubilista" entry={LAHDE} /></Kortti>
         {lista.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubilista"><PaivanPromo promo={p} koko="hubilista" entry={LAHDE} /></Kortti>, <Kortti key={`${p.avain}:tehty`} peli={`${p.nimi}, tehty`} koko="hubilista"><Pelipromo promo={p} tila="tehty" koko="hubilista" entry={LAHDE} /></Kortti>] : [])}
       </Ryhma>
       <Ryhma koko="hubin-nosto">
         {lista.flatMap((p) => p ? ([["", null], [", kesken", "kesken"], [", tehty", "tehty"]] as const).filter(([, tila]) => tila !== "kesken" || !["sanasokkelo", "leffailta"].includes(p.avain)).map(([n, tila]) => <Kortti key={`${p.avain}${n}`} peli={`${p.nimi}${n}`} koko="hubin-nosto"><Nostokortti nosto={{ peli: p.avain as AlyPeli, nimi: p.nimi, kehote: p.kehote, kuva: p.kuva }} paiva={iso} tila={tila} href={p.href} /></Kortti>) : [])}
+      </Ryhma>
+      <Ryhma koko="hubin-nosto">
+        {([null, "tehty"] as const).map((tila) => <Kortti key={tila ?? "auki"} peli={`Viikon kuvavisa${tila ? ", pelattu" : ""}`} koko="hubin-nosto"><Viikonkortti tila={tila} kuvat={VIIKON_KUVAT} /></Kortti>)}
       </Ryhma>
       <Ryhma koko="karttabanneri">
         {kartat.flatMap((k) => k ? [<Kortti key={k.peli} peli={k.nimi} koko="karttabanneri"><Karttabanneri k={k} tehty={false} /></Kortti>] : [])}
@@ -143,6 +152,7 @@ export default async function Kirjasto() {
         {PELIPERHEET.map((p) => <Kortti key={`${p.avain}:puhelin`} peli={`${p.nimi}, puhelin`} koko="perhekortti"><div className="kirjasto-puhelin"><Perhekortti perhe={p} /></div></Kortti>)}
       </Ryhma>
       <Ryhma koko="hubin-vaaka">
+        {(["kuvavisat", "aanivisa"] as const).map((m) => { const p = kuvavisaPromo(m === "aanivisa" ? "aanivisa-linnut" : m); return <Kortti key={m} peli={p.nimi} koko="hubin-vaaka"><Vaakakortti muoto={m} nimi={p.nimi} lause={p.lause} aihe="Aihe" href={p.href} /></Kortti>; })}
         {TIETOPELIT.map((m) => <Kortti key={m.avain} peli={m.nimi} koko="hubin-vaaka"><Vaakakortti muoto={m.avain} nimi={m.nimi} lause={PROMOTEKSTIT[m.avain === "kumpi" ? "kumpi15" : m.avain].lause} aihe="Aihe" href={m.luettelo?.href ?? "/peli/tietopelit"} /></Kortti>)}
       </Ryhma>
       <Ryhma koko="paluurivi">

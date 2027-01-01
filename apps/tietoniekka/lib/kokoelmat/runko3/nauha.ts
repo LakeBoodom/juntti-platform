@@ -53,8 +53,8 @@ export function aihepillerit(nimi: string): string[] {
 export type Pelimuotolinkki = { nimi: string; href: string };
 /** Pelikortin pelimuoto: sama nimi eri aiheilla on yksi linkki. null = ei peli (tulostettava visapaketti). */
 function pelimuoto({ avain, nimi, kuva }: Pelipromo): string | null {
+  if (avain === "visapaketti") return null;
   switch (kuva.laji) {
-    case "visapaketti": return null;
     case "kasvot": return TIETOVISAT;
     case "megavisa": return "Megavisa";
     case "kuvavisa": return "Kuvavisat";

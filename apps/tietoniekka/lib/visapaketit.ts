@@ -9,6 +9,8 @@ import { helsinginPaiva } from "./aika";
 import { visaHref } from "./visaHref";
 import { pieniKuva } from "./pienetKuvat";
 
+/** Paketti ilman kuvaa saa visailtakuvan (Heikki 30.10.2026). */
+export const PAKETTI_KUVA_VARA = "/20/visapaketit/pubivisa.webp";
 export const VP_LANDING = "/visapaketit";
 export const VP_SARJA_PUBIVISA = "pubivisa";
 

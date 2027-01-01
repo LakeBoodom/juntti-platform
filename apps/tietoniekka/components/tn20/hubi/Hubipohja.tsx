@@ -13,12 +13,14 @@ import Perhekortti from "./Perhekortti";
 import "./hubi.css";
 import "./hubipohja.css";
 
-export function HubiHero({ nimi, koukku, teksti, paivan, laatat, laajuus }: {
+export function HubiHero({ nimi, koukku, teksti, paivan, kuva, laatat, laajuus }: {
   nimi: string;
   koukku: string;
   teksti: string;
   /** Tilarivi ja päivän peli. */
   paivan?: ReactNode;
+  /** Juontajakuva päivän pelin paikalla hubissa, jossa ei ole päivän peliä (Porukalle). Läpinäkyvä, suoraan heron pohjalla. */
+  kuva?: { src: string; srcSet: string; leveys: number; korkeus: number };
   /** Pelien laatat (SVG 80 × 64), näkyvät tietokoneella. */
   laatat?: ReactNode;
   /** Montako pelimuotoa ja peliä (luvut datasta). */
@@ -26,9 +28,11 @@ export function HubiHero({ nimi, koukku, teksti, paivan, laatat, laajuus }: {
 }) {
   return (
     <header className="hb-hero">
-      <div className="hb-hero-sis">
+      <div className="hb-hero-sis" data-kuva={kuva ? "" : undefined}>
         <div className="hb-alku"><p className="hb-yla">{nimi}</p><h1 className="hb-koukku">{koukku}</h1></div>
         {paivan && <div className="hb-paivan">{paivan}</div>}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {kuva && <img className="hb-juontajat" src={kuva.src} srcSet={kuva.srcSet} sizes="(min-width: 940px) 460px, 220px" alt="" width={kuva.leveys} height={kuva.korkeus} fetchPriority="high" />}
         <div className="hb-loppu"><p className="hb-teksti">{teksti}</p>{laajuus && <p className="hb-laajuus">{laajuus}</p>}{laatat && <div className="hb-laatat" aria-hidden="true">{laatat}</div>}</div>
       </div>
     </header>

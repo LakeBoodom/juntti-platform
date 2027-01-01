@@ -179,17 +179,6 @@
 .tn20 .pp-maara { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: baseline; gap: 8px; padding: 4px 12px 6px; border-radius: 12px; background: #131109e6; font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .tn20 .pp-maara b { font: 700 44px/1 "Archivo", sans-serif; letter-spacing: 0; color: #e8a320; }
 
-/* Visapaketti */
-.tn20 .pp-alue[data-laji="visapaketti"] { background: #2d4a2a; }
-.tn20 .pp-paperit { position: relative; align-self: center; width: 136px; height: 160px; }
-.tn20 .pp-paperit > span { position: absolute; inset: 0; box-sizing: border-box; border-radius: 6px; background: #efe8d6; box-shadow: 0 3px 10px #0005; transform: rotate(-7deg) translate(-16px, 4px); }
-.tn20 .pp-paperit > span:nth-child(2) { background: #f7f1e2; transform: rotate(5deg) translate(14px, 2px); }
-.tn20 .pp-paperit > span:nth-child(3) { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #fffdf6; color: #131109; transform: none; }
-.tn20 .pp-paperit b { font: 700 14px/1.1 "Archivo", sans-serif; }
-.tn20 .pp-paperit u { height: 6px; border-radius: 3px; background: #d9d1bc; }
-.tn20 .pp-paperit u:nth-of-type(3) { width: 70%; }
-.tn20 .pp-paperit em { margin-top: auto; font: 700 12px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #2d4a2a; }
-
 /* Kuka olen? */
 .tn20 .pp-alue[data-laji="kuka-olen"] { background: #2e2350; }
 .tn20 .pp-kuka { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
@@ -207,6 +196,14 @@
 .tn20 .pp-viuhka img:nth-child(2) { z-index: 1; }
 .tn20 .pp-viuhka img:nth-child(3) { transform: rotate(7deg) translateX(-18px); }
 .tn20 .pp-viuhka b { position: absolute; z-index: 2; top: -11px; left: calc(50% + 34px); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #45c8f0; color: #131109; font: 700 18px/1 "Archivo", sans-serif; }
+
+/* Äänivisa: kuva on kuva-aluetta suurempi ja kiinni oikeassa yläkulmassa, jossa puhekuplat ovat. Lähes neliössä pystykuva. */
+.tn20 .pp-alue[data-laji="aanivisa"] { container-type: size; background: #131109; }
+.tn20 .pp-linnut { position: absolute; top: 0; right: 0; width: max(100cqw, 300cqh); container-type: inline-size; }
+.tn20 .pp-linnut[data-koko="pysty"] { display: none; width: max(165cqw, 80cqh); }
+@container (max-aspect-ratio: 23/20) { .tn20 .pp-linnut[data-koko] { display: none; } .tn20 .pp-linnut[data-koko="pysty"] { display: block; } }
+.tn20 .pp-linnut img { display: block; width: 100%; height: 100%; }
+.tn20 .pp-linnut > span { position: absolute; transform: translate(-50%, -50%); font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 900; font-variation-settings: "wdth" 74; line-height: 1; white-space: nowrap; text-transform: uppercase; color: #131109; }
 
 /* Teemavisan kasvot ja sprintti */
 .tn20 .pp-kasvot { position: absolute; inset: 0; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; }
@@ -345,7 +342,7 @@
   .tn20 .pp-vihjeet > i { width: 44px; height: 44px; }
   .tn20 .pp-maara { left: 28px; bottom: 24px; font-size: 18px; }
   .tn20 .pp-maara b { font-size: 72px; }
-  .tn20 .pp-paperit, .tn20 .pp-viuhka { transform: scale(1.35); }
+  .tn20 .pp-viuhka { transform: scale(1.35); }
   .tn20 .pp-kuka > b { width: 110px; height: 136px; }
   .tn20 .pp-kuka > span { font-size: 17px; }
   .tn20 .pp-kortti { font-size: 24px; }

@@ -2,6 +2,7 @@
 // lib/promo/tekstit.ts:stä, luvut pelistä tai kannasta ja kuva-alueen samasta kierroksesta tai pakasta, jonka kortti avaa.
 // null = pelistä ei saada dataa, jolloin korttia ei ole.
 import type { PelimuotoKortti } from "@/components/tn20/pelimuotokortti/PelimuotoKortit";
+import { AANI_RYHMAT } from "@/lib/aanivisat";
 import { alyHref } from "@/lib/alypelit/pelit";
 import { helsinginPaiva } from "@/lib/aika";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
@@ -21,6 +22,7 @@ import { ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { PAIVAN_AIHE, aiheenSeura, arvoPeli } from "@/lib/kumpi15/sivu";
 import { ETUSIVUN_PELIMUODOT } from "@/lib/pelimuodot";
 import { pieniKuva } from "@/lib/pieniKuva";
+import { PAKETTI_KUVA_VARA } from "@/lib/visapaketit";
 import { VUORON_NIMI } from "@/lib/saaniekka/nimet";
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import type { TahdetData } from "@/lib/tahdet/data";
@@ -120,7 +122,10 @@ export const megavisaPromo = (m: Megavisa): Pelipromo => ({
   kuva: { laji: "megavisa", kuva: m.kuva ? { src: pieniKuva(m.kuva, "640"), pos: m.kuvaPos } : null, maara: m.kysymyksia },
 });
 
-export const visapakettiPromo = (nimi: string, href: string): Pelipromo => ({ avain: "visapaketti", ...promoTeksti("visapaketti"), nimi, href, kuva: { laji: "visapaketti", nimi } });
+/** Visapaketin kuva on sama kuin Visapaketit-sivulla ja etusivulla (Heikki 1.1.2027). */
+export const visapakettiPromo = (nimi: string, href: string, kuva: string | null): Pelipromo => ({
+  avain: "visapaketti", ...promoTeksti("visapaketti"), nimi, href, kuva: { laji: "kuva", kuva: { src: pieniKuva(kuva ?? PAKETTI_KUVA_VARA, "640") } },
+});
 
 const LAJI = (nimi: string) => `/20/promo/lajit/${nimi}.webp`;
 const KOHDE = (nimi: string) => `/20/promo/kuvavisat/${nimi}.webp`;
@@ -135,12 +140,12 @@ const KUVAVISAT = {
   "kuvavisa-rakennukset": { tagi: "Rakennukset", href: "/kuvavisa/rakennukset", kuvat: [KOHDE("eiffel-torni"), KOHDE("colosseum"), KOHDE("big-ben")] },
   "kuvavisa-liput": { tagi: "Liput", href: "/kuvavisa/liput", kuvat: [LIPPU("jpn"), LIPPU("bra"), LIPPU("che")] },
   "kuvavisa-vaakunat": { tagi: "Vaakunat", href: "/kuvavisa/vaakunat", kuvat: [VAAKUNA("tampere"), VAAKUNA("helsinki"), VAAKUNA("oulu")] },
-  "aanivisa-linnut": { tagi: "Linnut", href: "/aanivisa/suomen-linnut", kuvat: [LAJI("kaki"), LAJI("mustarastas"), LAJI("peippo")] },
-} satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; kuvat: string[] }>>;
+  "aanivisa-linnut": { tagi: "Linnut", href: "/aanivisa/suomen-linnut", kuvat: null },
+} satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; /** null = äänivisa: pelin oma lintukuva. */ kuvat: string[] | null }>>;
 export type KuvavisaAvain = keyof typeof KUVAVISAT;
 export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {
   const { tagi, href, kuvat } = KUVAVISAT[avain];
-  return { avain, ...promoTeksti(avain, KUVAVISAN_KUVIA), tagi, href, kuva: { laji: "kuvavisa", kuvat } };
+  return { avain, ...promoTeksti(avain, KUVAVISAN_KUVIA), tagi, href, kuva: kuvat ? { laji: "kuvavisa", kuvat } : { laji: "aanivisa", ...AANI_RYHMAT[0].hero! } };
 };
 
 /** Karttapelien kuva-alue: samat reitin palat kuin etusivun pelikortin kuvituksessa (PeliKuvitus.tsx). */

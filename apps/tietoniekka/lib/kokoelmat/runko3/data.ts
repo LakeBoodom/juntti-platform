@@ -22,7 +22,7 @@ import { haeRunkoData, type RunkoData, type RunkoOsio } from "../data";
 import type { RunkoVisa } from "../tyypit";
 import { promojenPaikat } from "./rivit";
 import { paivanKaistat, paivanKierto, tunnusosanPelit, type Kaista, type Promo } from "./promot";
-import { MEGA_GRID, megaMaarat } from "@/lib/megavisat";
+import { MEGAT, megaMaarat } from "@/lib/megavisat";
 import { kelikameraNosto, type KkNosto } from "@/lib/kelikamera/data";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
@@ -48,7 +48,7 @@ export type AjankohtaistaRivi = { avain: string; merkki: string; /** Lähtölask
 export type Suosituskortti = { avain: string; merkki: string; vari: string; nimi: string; href: string; kuva: string | null; kuvaPos?: string };
 export type VuosikymmenLinkki = Pick<Vuosikymmen, "alku" | "nimi"> & { href: string };
 
-export type Megavisa = { /** quizzes.id: pelattu-tieto. */ id: string; nimi: string; href: string; kysymyksia: number; kuva: string; kuvaPos: string };
+export type Megavisa = { /** quizzes.id: pelattu-tieto. */ id: string; nimi: string; href: string; kysymyksia: number; kuva: string; kuvaPos: string; /** Kannan luontiaika: uusin ensin. */ luotu: string };
 
 export type Runko3Data = {
   a: Runko3Asetus;
@@ -143,7 +143,7 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
     p.rivi ? rivi(p.rivi) : null,
     p.omaSeura ? omaSeuraPromo(iso) : null,
     ...(p.kuvavisat ?? []).slice(1).map(kuvavisaPromo),
-    p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href) : null,
+    p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href, p.visapaketti.kuva) : null,
     haeMegavisa(megavisa, iso).then((m) => m && megavisaPromo(m)),
     jarjestaHaasteissa || p.jarjesta?.length ? null : yhdista,
   ]);
@@ -288,13 +288,13 @@ async function suosituimmatMuualta(oma: Oma, maara: number, pois: Set<string>): 
 
 /** Kokoelman megavisa: nimi ja pelattavien kysymysten määrä kannasta, kuva megavisojen listasta. */
 export async function haeMegavisa(slug: string | undefined, iso: string): Promise<Megavisa | null> {
-  const kortti = MEGA_GRID.find((m) => m.slug === slug);
+  const kortti = MEGAT.find((m) => m.slug === slug);
   if (!kortti) return null;
-  const mega = await kerranPaivassa(["megavisa-v2", kortti.slug, iso], async () => {
+  const mega = await kerranPaivassa(["megavisa-v3", kortti.slug, iso], async () => {
     const sb = getSupabase();
-    const { data } = sb ? await sb.from("quizzes").select("id, title").eq("slug", kortti.slug).eq("status", "published").maybeSingle() : { data: null };
+    const { data } = sb ? await sb.from("quizzes").select("id, title, created_at").eq("slug", kortti.slug).eq("status", "published").maybeSingle() : { data: null };
     const kysymyksia = data && sb ? (await megaMaarat(sb, [data.id])).get(data.id) : 0;
-    return data && kysymyksia ? { id: data.id as string, nimi: data.title, kysymyksia } : null;
+    return data && kysymyksia ? { id: data.id as string, nimi: data.title, kysymyksia, luotu: data.created_at ?? "" } : null;
   });
   return mega && { ...mega, nimi: mega.nimi.replace(/ -/g, "\u00a0-"), href: `/peli?mega=${kortti.slug}`, kuva: kortti.img, kuvaPos: kortti.pos };
 }

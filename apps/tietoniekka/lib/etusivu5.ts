@@ -17,7 +17,7 @@ import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
 import { ETUSIVU_RYHMAT, ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan, ryhmanNimi } from "@/lib/pelimuodot";
 import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { JUONTAJA_NOSTOT, JUONTAJAN_KOKOELMAT, nostoVoimassa } from "@/lib/juontajaSuositukset";
-import { listaaVisapaketit, landinginPaketit, ajankohtainen, kauttaJaljella, korttiHref, paketinKorttinimi } from "@/lib/visapaketit";
+import { PAKETTI_KUVA_VARA, listaaVisapaketit, landinginPaketit, ajankohtainen, kauttaJaljella, korttiHref, paketinKorttinimi } from "@/lib/visapaketit";
 import { JUHLAT_KOKOELMA, pvm, juhlaKalenteri, paavisa, paiviaValissa, vpLyhyt, type Esiintyma } from "@/lib/juhlat";
 import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
 import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
@@ -327,7 +327,6 @@ export async function haeEtusivu(opts: {
   /* ── 9 Visapaketit "Visailta valmiina" (CD v10, Heikki 30.10.2026): julkaistut paketit kannasta (quiz_packs).
      Kauden paketti (kausi käynnissä, lähin loppu ensin) isona kuvakorttina, muut tiiviinä riveinä; sarjasta uusin painos.
      Ei Kaikki visapaketit -linkkiä, kun paketteja on enintään kolme. Paketti ilman kuvaa → visailtakuva (public/20/visapaketit/pubivisa.webp, Heikki 30.10.). */
-  const PAKETTI_KUVA_VARA = "/20/visapaketit/pubivisa.webp";
   const kaikkiPaketit = landinginPaketit(await listaaVisapaketit());
   const kaudenPaketti = ajankohtainen(kaikkiPaketit);
   const isoPaketti = kaudenPaketti && kauttaJaljella(kaudenPaketti) !== null ? kaudenPaketti : null;

@@ -4,7 +4,7 @@
 import { KT_TEEMAT, ktTeema } from "@/lib/kaksitotta/teemat";
 import { PAKAT as JARJESTAPAKAT } from "@/lib/jarjesta/pakat";
 import { AIHEET, aiheTeemalle } from "@/lib/kumpi15/aiheet";
-import { MEGA_GRID } from "@/lib/megavisat";
+import { MEGAT } from "@/lib/megavisat";
 import { TUPLA_KOKOELMA } from "@/lib/pelimuodot";
 import { TEEMAT } from "@/lib/tuplaTaiKuitti";
 
@@ -77,8 +77,7 @@ const KOKOELMA: Record<string, string | string[]> = {
   "kartta:mika-maa": "matkakohteet", "kartta:mika-maa-euroviisut": "euroviisut", "kartta:kuntaliitos": "kaupungit", "kartta:rajanaapurit": "matkakohteet",
   "kartta:osavaltiot": "matkakohteet", "kartta:junankuljettaja": "kaupungit", "kartta:vaalipiiriketju": "vaalit", "kartta:kelikamera": "kaupungit", "kartta:kartanlukija": "kaupungit", "kartta:saaniekka": "matkakohteet",
   "muu:tahdet": "tunnetut-henkilot", "muu:jarjesta-oma": "tunnetut-henkilot",
-  "mega:sm-liiga-megavisa": "jaakiekko", "mega:valioliiga-megavisa": "jalkapallo", "mega:tv-ja-suoratoisto-mega": "tv", "mega:suomen-kaupungit-mega": "kaupungit",
-  "mega:maailman-kolkat-mega": "matkakohteet", "mega:viihdemaailman-megavisa": ["musiikki", "tv", "elokuvat"], "mega:kaikki-suomesta-mega": ["historia", "luonto", "kaupungit", "kulttuuri"],
+  ...Object.fromEntries(MEGAT.filter((m) => m.kokoelmat.length).map((m) => [`mega:${m.slug}`, m.kokoelmat.length === 1 ? m.kokoelmat[0] : m.kokoelmat])),
   "kumpi:harry-potter": "elokuvat",
 };
 
@@ -123,7 +122,7 @@ export function kaikkiPelit(): string[] {
     ...AIHEET.map((a) => `yhdista:${a.slug}`), ...TEEMAT.map((t) => `tupla:${t.slug}`), ...KT_TEEMAT.map((t) => `kaksi-totta:${t.slug}`),
     ...JARJESTAPAKAT.filter((p) => p.julkaistu).map((p) => `jarjesta:${p.slug}`), "jarjesta:tunnetut-suomalaiset", "muu:jarjesta-oma",
     ...["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat", "henkilot", "kaupungit", "viikko"].map((k) => `kuvavisa:${k}`), "aanivisa:suomen-linnut",
-    ...["suuri-mega-50", ...MEGA_GRID.map((m) => m.slug)].map((m) => `mega:${m}`),
+    ...MEGAT.map((m) => `mega:${m.slug}`),
     ...["mika-maa", "mika-maa-euroviisut", "saaniekka", "kelikamera", "kartanlukija", "kuntaliitos", "rajanaapurit", "osavaltiot", "junankuljettaja", "vaalipiiriketju"].map((k) => `kartta:${k}`),
     "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku", "muu:alypelit", "muu:tahdet",
   ];
