@@ -19,6 +19,9 @@ import { nostalgiaKorttikuva } from "@/lib/nostalgiaKuvat";
 
 const KONFIGIT: Kokoelma[] = [TV, ELOKUVAT, MUSIIKKI, MATKAKOHTEET, KULTTUURI, URHEILU, JAAKIEKKO, JALKAPALLO, TIEDE, HISTORIA, KAUPUNGIT_KOKOELMA, LUONTO, VAALIT];
 
+/** Julkaistu visa ilman omaa kuvaa: kokoelman korttikuva (Heikki 1.1.2027). */
+const VARAKUVAT: Record<string, string> = { "euroviisujen-sekavisa": "/20/etusivu/aihe-euroviisut.webp" };
+
 export function visanKorttikuva(r: {
   slug: string | null;
   hero_image?: string | null;
@@ -33,7 +36,7 @@ export function visanKorttikuva(r: {
       if (kuva) return { kuva, kuvaPos: k.korttikuvaPos?.(r.slug) };
     }
   }
-  if (!r.hero_image) return { kuva: null };
+  if (!r.hero_image) return { kuva: VARAKUVAT[r.slug ?? ""] ?? null };
   return {
     kuva: r.hero_image,
     kuvaPos: r.hero_focal_x != null ? `${Math.round(Number(r.hero_focal_x) * 100)}% ${Math.round(Number(r.hero_focal_y ?? 0.5) * 100)}%` : undefined,

@@ -1,4 +1,4 @@
-// VISASIVU 3 — päivän tieto jaettuun lohkoon: Ajankohtaista nyt ja Tietoniekka suosittelee. Sama kaikille
+// VISASIVU 3 — päivän tieto jaettuun lohkoon: Ajankohtaista nyt, Tietoniekka suosittelee ja tuloksen Kokeile heti. Sama kaikille
 // kävijöille. Selain hakee tämän yhdestä kevyestä osoitteesta (app/api/visasivu/paiva), koska visasivun oma
 // välimuistiversio voi olla eiliseltä.
 import { helsinginPaiva } from "@/lib/aika";
@@ -19,6 +19,7 @@ import { MUSIIKKI3 } from "@/lib/kokoelmat/runko3/musiikki";
 import { sopivat } from "@/lib/kokoelmat/runko3/promot";
 import { URHEILU3 } from "@/lib/kokoelmat/runko3/urheilu";
 import { omaPromo } from "@/lib/promo/data";
+import { kokeileHeti } from "@/lib/promo/kokeile";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { voimassaolevat } from "@/lib/suositukset/suosittelee";
 import { paivanKumpi } from "./pelit";
@@ -96,6 +97,13 @@ async function suosittelut(iso: string, pv: number): Promise<Suosittelu3[]> {
   return nostot.flat();
 }
 
+/** Tuloksen Kokeile heti saman aiheen pelien jälkeen: Aikamatka ja etusivun kierto. Tupla tai kuitti ei ole täytteenä (Heikki 1.1.2027). */
+async function kokeile(iso: string): Promise<Pelipromo[]> {
+  const [oma] = sopivat({ promot: ["aikamatka"], pelit: { otsikko: "" } });
+  const [aikamatka, kierto] = await Promise.all([oma && omaPromo(oma, { saaniekka: null, kelikamera: null }, iso), kokeileHeti(iso, [], "tulos").catch(() => [])]);
+  return [...(aikamatka ? [aikamatka] : []), ...kierto];
+}
+
 /** Montako riviä Ajankohtaista nyt -osioon tulee puhelimessa: päivän visa, Sääniekka, Kelikamera, synttärit ja enintään kaksi
  *  tapahtumaa. Samat vuorokauden välimuistit kuin haePaiva3:ssa. Arvio korkeuden varaamiseen, ei sisältöä. */
 export async function tanaanRiveja(visaId: string, onPaivanVisa: boolean, iso = helsinginPaiva().iso): Promise<number> {
@@ -107,13 +115,14 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
   const pv = Math.round(Date.parse(`${iso}T00:00:00Z`) / PAIVA_MS);
   const [, kk, p] = iso.split("-").map(Number);
   const ei = () => null;
-  const [visa, saa, synttari, keli, tapaht, suosittelee] = await Promise.all([
+  const [visa, saa, synttari, keli, tapaht, suosittelee, kokeiltavat] = await Promise.all([
     haePaivanVisaHeti().catch(ei),
     saaniekkaNosto().catch(ei),
     sankari(iso),
     kelikameraNosto(iso, false, true).catch(ei),
     tapahtumat(iso).catch(() => []),
     suosittelut(iso, pv),
+    kokeile(iso).catch(() => []),
   ]);
   return {
     iso,
@@ -127,5 +136,6 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
     kelikamera: keli && { nimi: KK_NIMI, teksti: "Tunnistatko, missä ollaan?", href: keli.href, kortti: keli },
     tapahtumat: tapaht,
     suosittelee,
+    kokeile: kokeiltavat,
   };
 }

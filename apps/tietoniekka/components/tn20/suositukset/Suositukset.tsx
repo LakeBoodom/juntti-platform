@@ -69,8 +69,9 @@ function valitse(d: SuosituksetData, lahto: string, edelliset?: Valittu[]): Vali
   );
 }
 
+const skTunniste = (el: HTMLElement) => el.dataset.skKohde;
 /** Näkyvä näyttö (§3): ≥ 50 % kortista näkyvissä sekunnin yhtäjaksoisesti, kerran per näkymä ja kohde. */
-function useNaytot(juuri: React.RefObject<HTMLElement | null>, avain: string, kun: (el: HTMLElement) => void) {
+export function useNaytot(juuri: React.RefObject<HTMLElement | null>, avain: string, kun: (el: HTMLElement) => void, /** Mitattavat kortit ja niiden tunniste. */ valitsin = "[data-sk-kohde]", tunniste = skTunniste) {
   const kunRef = useRef(kun);
   kunRef.current = kun;
   const kirjatut = useRef(new Set<string>());
@@ -81,7 +82,7 @@ function useNaytot(juuri: React.RefObject<HTMLElement | null>, avain: string, ku
     const io = new IntersectionObserver((rivit) => {
       for (const r of rivit) {
         const t = r.target as HTMLElement;
-        const id = t.dataset.skKohde ?? "";
+        const id = tunniste(t) ?? "";
         if (!id || kirjatut.current.has(id)) continue;
         if (r.intersectionRatio >= 0.5) {
           if (!ajastimet.has(t)) ajastimet.set(t, setTimeout(() => {
@@ -96,9 +97,9 @@ function useNaytot(juuri: React.RefObject<HTMLElement | null>, avain: string, ku
         }
       }
     }, { threshold: [0, 0.5, 1] });
-    el.querySelectorAll<HTMLElement>("[data-sk-kohde]").forEach((k) => io.observe(k));
+    el.querySelectorAll<HTMLElement>(valitsin).forEach((k) => io.observe(k));
     return () => { io.disconnect(); ajastimet.forEach((a) => clearTimeout(a)); };
-  }, [juuri, avain]);
+  }, [juuri, avain, valitsin, tunniste]);
   return kirjatut;
 }
 

@@ -91,6 +91,8 @@ export type GameRelated = {
 export type GameQuiz = {
   /** Visasivu 3 (Heikki 25.12.2026): 1. kysymys heti vastattavana ja jaettu lohko aloituksen ja tuloksen alla. null = muu peli. */
   visa3?: Visa3 | null;
+  /** Vain esikatselussa (?nayta=tulos): näkymä avautuu suoraan esimerkkitulokseen. */
+  naytaTulos?: boolean;
   id: string;
   title: string;
   teaser: string | null;
@@ -484,6 +486,18 @@ export default function GameClient({ quiz }: { quiz: GameQuiz }) {
       setPhase("end");
       setReview(0);
     } catch { /* no-op */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Esikatselun ?nayta=tulos (page.tsx, ei tuotannossa): valmis esimerkkitulos ilman pelaamista. Ei pelikirjausta (recorded). */
+  useEffect(() => {
+    if (!quiz.naytaTulos) return;
+    const oikein = quiz.questions.map((_, i) => i % 4 !== 3);
+    recorded.current = true;
+    setRight(oikein.filter(Boolean).length);
+    setHist(oikein.map((o): Hist => (o ? "ok" : "bad")));
+    setPicks(quiz.questions.map((q, i) => q.options.findIndex((v) => (v === q.correct) === oikein[i])));
+    setPhase("end");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

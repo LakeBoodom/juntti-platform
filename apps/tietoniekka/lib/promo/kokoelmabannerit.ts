@@ -1,5 +1,5 @@
-// KOKOELMABANNERI (Heikki 1.1.2027), vain palvelimella: yhden visakokoelman esittely ja sen kahdeksan visaa. Tekstit, hubien kierrot ja
-// päivän visojen valinta ovat täällä. Uusi kokoelma = rivi KOKOELMAT-tauluun ja slug vähintään yhden hubin listaan. Koonti epäonnistuu,
+// KOKOELMABANNERI (Heikki 1.1.2027), vain palvelimella: yhden visakokoelman esittely ja sen kahdeksan visaa. Tekstit, hubien kierrot,
+// päivän visojen valinta ja tietovisan tuloksen banneri (tuloksenBanneri) ovat täällä. Uusi kokoelma = rivi KOKOELMAT-tauluun ja slug vähintään yhden hubin listaan. Koonti epäonnistuu,
 // jos avoin kokoelma puuttuu.
 import { helsinginPaiva } from "@/lib/aika";
 import { kasinnostot } from "@/lib/ajankohtaista";
@@ -33,10 +33,11 @@ import { lyhennettyNimi } from "@/lib/korttinimi";
 import { kerranPaivassa } from "@/lib/paivavalimuisti";
 import type { PerheAvain } from "@/lib/peliperheet";
 import { pieniKuva } from "@/lib/pieniKuva";
-import { getSupabase } from "@/lib/supabase";
+import { getSupabaseListat } from "@/lib/supabase";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
+import { visanKoti } from "@/lib/visanKokoelma";
 import { VAALIPAIVA } from "@/lib/vaalit/data";
-import { mahtuuKahdelleRiville } from "./bannerinNimi";
+import { bannerinMaara, mahtuuKahdelleRiville, VISOJA } from "./bannerinNimi";
 import henkilorajaus from "./henkilorajaus.json";
 
 export type BannerinVisa = { id: string; nimi: string; href: string; kuva: string; pos?: string; sovitus?: "contain"; osio: string };
@@ -111,13 +112,13 @@ export function paivanKokoelmat(hubi: PerheAvain, iso: string, { kasin = [], ohi
 }
 
 /* ── Päivän visat ── */
-const VISOJA = 8, VAHINTAAN = 4, SUOSITUIMMAT = 24, OSIOITA = 3;
+const SUOSITUIMMAT = 24, OSIOITA = 3;
 /** Juhlissa meneillään olevan juhlan visoja enintään näin monta, loput muista juhlista. */
 const KAUDEN_VISOJA = 6;
-type Ehdokas = RunkoVisa & { kuva: string; osio: string };
+type Ehdokas = BannerinVisa & { playCount: number };
 
 const osioittain = (visat: Ehdokas[]) => [...new Set(visat.map((v) => v.osio))].map((osio) => visat.filter((v) => v.osio === osio));
-const ilmanToistoa = (visat: Ehdokas[]) => visat.filter((v, i) => visat.findIndex((x) => x.id === v.id || x.kuva === v.kuva || lyhennettyNimi(x.nimi) === lyhennettyNimi(v.nimi)) === i);
+const ilmanToistoa = <T extends RunkoVisa>(visat: T[]) => visat.filter((v, i) => visat.findIndex((x) => x.id === v.id || x.kuva === v.kuva || lyhennettyNimi(x.nimi) === lyhennettyNimi(v.nimi)) === i);
 const kierra = <T,>(lista: T[], n: number) => lista.map((_, i) => lista[(n + i) % lista.length]);
 
 /** Kahdeksan visaa suosituimmista, vähintään kolmesta osiosta, jos kokoelmassa on niin monta. Vaihtuu päivittäin, sama kaikille. */
@@ -151,10 +152,11 @@ export function valitseJuhlavisat(ehdokkaat: Ehdokas[], iso: string): Ehdokas[] 
 
 const onKymppi = (slug: string, oma: unknown) => slug === oma || slug.endsWith("-sekavisa");
 
-function ehdokkaat(runko: RunkoData, oma: unknown, pois: Set<string>): Ehdokas[] {
+type Visatieto = { suosio: number; kaudella: boolean };
+function ehdokkaat(runko: RunkoData, oma: unknown, julkaistut: Map<string, Visatieto>): (RunkoVisa & { kuva: string; osio: string })[] {
   /* Vaalit: vain varsinaiset vaalivisat, ei henkilöosioita (Heikki 1.1.2027). */
   return ilmanToistoa(runko.osiot.filter((o) => !o.slug.startsWith("kasvot-")).flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]
-    .flatMap((v) => (v.kuva && !v.lapsille && !v.soon && !pois.has(v.id) && !onKymppi(v.slug, oma) && mahtuuKahdelleRiville(lyhennettyNimi(v.nimi)) ? [{ ...v, kuva: v.kuva, osio: o.slug }] : []))));
+    .flatMap((v) => (v.kuva && !v.lapsille && !v.soon && julkaistut.get(v.id)?.kaudella && !onKymppi(v.slug, oma) && mahtuuKahdelleRiville(lyhennettyNimi(v.nimi)) ? [{ ...v, kuva: v.kuva, osio: o.slug }] : []))));
 }
 
 /** Henkilökuvan kohdistus niin, että kasvot näkyvät 16:10-kortissa (scripts/henkilorajaus.py). Muut kuvat omalla kohdistuksellaan. */
@@ -163,37 +165,80 @@ const kohdistus = (kuva: string, pos?: string) => {
   return y === undefined ? pos : `50% ${y}%`;
 };
 
-/** Visat, joiden kausi ei ole käynnissä. */
-async function kaudenUlkopuolella(iso: string): Promise<Set<string>> {
-  const { data } = (await getSupabase()?.from("quiz_cards" as never).select("id, kausi").neq("kausi", "ympari_vuoden")) ?? { data: null };
-  const nyt = nykyinenKausi(new Date(`${iso}T12:00:00Z`));
-  return new Set(((data ?? []) as unknown as { id: string; kausi: string }[]).filter((r) => r.kausi !== nyt).map((r) => r.id));
+/** Julkaistut visat. Luonnokset eivät ole mukana edes esikatselussa. Luonnoskokoelmien suosio tulee täältä, koska haeRunkoData
+ *  ei tiedä sitä esikatselussa: esikatselu valitsee samat visat kuin tuotanto. */
+async function julkaistutVisat(iso: string): Promise<Map<string, Visatieto>> {
+  const sb = getSupabaseListat(), nyt = nykyinenKausi(new Date(`${iso}T12:00:00Z`));
+  if (!sb) return new Map();
+  const sivut = await Promise.all([0, 1, 2].map((n) => sb.from("quiz_cards" as never).select("id, kausi, suosio_90pv").order("id").range(n * 1000, n * 1000 + 999)));
+  const rivit = sivut.flatMap((s) => { if (s.error) throw s.error; return s.data as unknown as { id: string; kausi: string | null; suosio_90pv: number | null }[]; });
+  return new Map(rivit.map((r) => [r.id, { suosio: r.suosio_90pv ?? 0, kaudella: !r.kausi || r.kausi === "ympari_vuoden" || r.kausi === nyt }]));
 }
 
-/** Kokoelman banneri tälle päivälle. null = kokoelmassa on alle neljä sopivaa visaa tai data puuttuu. */
-export const kokoelmabanneri = (slug: string, iso: string): Promise<Kokoelmabanneri | null> => kerranPaivassa(["kokoelmabanneri-v2", slug, iso], async () => {
+/** Kokoelman tekstit ja kaikki banneriin sopivat visat, kerran vuorokaudessa. */
+type Pohja = Omit<Kokoelmabanneri, "visat"> & { ehdokkaat: Ehdokas[] };
+const pohja = (slug: string, iso: string): Promise<Pohja | null> => kerranPaivassa(["kokoelmabanneri-v4", slug, iso], async () => {
   const k = KOKOELMAT[slug], rekisteri = kokoelmaKortti(slug);
   if (!k || !rekisteri) return null;
   const a = typeof k.asetus === "function" ? await k.asetus(iso) : k.asetus;
   if (!a) return null;
-  const [runko, kortit, pois, maara] = await Promise.all([
-    Promise.resolve(a.kohteet?.()).then((kohteet) => haeRunkoData(a.kokoelma, kohteet)), a.kortit?.(), kaudenUlkopuolella(iso),
+  const [runko, kortit, julkaistut, maara] = await Promise.all([
+    Promise.resolve(a.kohteet?.()).then((kohteet) => haeRunkoData(a.kokoelma, kohteet)), a.kortit?.(), julkaistutVisat(iso),
     slug === "euroviisut" ? euroviisutTila().then((t) => t.maara) : getCounts().then((c) => c[slug]),
   ]);
   if (!runko || (k.teksti && !maara)) return null;
-  const juhlat = slug === "juhlat";
   /* Juhlissa avausvisa on kauden oma visa, ei kymppi. */
-  const sopivat = ehdokkaat(runko, juhlat ? null : a.sisaanheitto, pois);
-  const valitut = (juhlat ? valitseJuhlavisat : valitseVisat)(sopivat, iso);
-  const visat = valitut.slice(0, valitut.length >= VISOJA ? VISOJA : valitut.length >= VAHINTAAN ? VAHINTAAN : 0);
-  return visat.length === 0 ? null : {
+  const sopivat = ehdokkaat(runko, slug === "juhlat" ? null : a.sisaanheitto, julkaistut);
+  return {
     kokoelma: slug, nimi: a.kokoelma.nimi, href: rekisteri.href, vari: a.aksentti, teksti: k.teksti?.replace("{n}", String(maara)) ?? a.koukku, nappi: k.nappi,
-    visat: visat.map((v) => {
+    ehdokkaat: sopivat.map((v) => {
       const kortti = kortit?.get(v.id);
-      return { id: v.id, nimi: kortti?.nimi ?? lyhennettyNimi(v.nimi), href: kortti?.href ?? v.href, kuva: pieniKuva(v.kuva), pos: kohdistus(v.kuva, v.kuvaPos), sovitus: v.kuvaSovitus, osio: v.osio };
+      return { id: v.id, nimi: kortti?.nimi ?? lyhennettyNimi(v.nimi), href: kortti?.href ?? v.href, kuva: pieniKuva(v.kuva), pos: kohdistus(v.kuva, v.kuvaPos), sovitus: v.kuvaSovitus, osio: v.osio, playCount: a.kokoelma.luonnoksetEsikatselussa ? julkaistut.get(v.id)?.suosio ?? 0 : v.playCount };
     }),
   };
 });
+
+const paivanValinta = (slug: string) => (slug === "juhlat" ? valitseJuhlavisat : valitseVisat);
+const banneriksi = ({ ehdokkaat: _, ...tekstit }: Pohja, visat: Ehdokas[]): Kokoelmabanneri => ({ ...tekstit, visat: visat.map(({ playCount: __, ...v }) => v) });
+
+/** Kokoelman banneri tälle päivälle. null = kokoelmassa on alle neljä sopivaa visaa tai data puuttuu. */
+export async function kokoelmabanneri(slug: string, iso: string): Promise<Kokoelmabanneri | null> {
+  const p = await pohja(slug, iso);
+  const visat = p ? paivanValinta(slug)(p.ehdokkaat, iso) : [], maara = bannerinMaara(visat.length);
+  return p && maara ? banneriksi(p, visat.slice(0, maara)) : null;
+}
+
+/* ── Tietovisan tulos (Heikki 1.1.2027) ── */
+/** Ehdokkaita selaimelle, joka valitsee kahdeksan pelaamatonta: kolme päivän valintaa riittää paljon pelanneellekin. */
+const EHDOKKAITA = 24;
+/** Euroviisuvisat ovat kannassa musiikkia. Artistien visat kuuluvat artistin omaan kokoelmaan. */
+const EUROVIISUTAGIT = ["euroviisut-historia", "euroviisut-suomi-umk"];
+type Tulosvisa = Parameters<typeof visanKoti>[0] & { id: string };
+
+function visanBannerikokoelma(v: Tulosvisa): string | null {
+  if (v.slug === "euroviisujen-sekavisa" || (v.collection === "musiikki" && v.section_tags?.some((t) => EUROVIISUTAGIT.includes(t)))) return "euroviisut";
+  const { key } = visanKoti(v);
+  return KOKOELMAT[key] ? key : null;
+}
+
+/** Visan kotikokoelman banneri ja sen ehdokkaat: ensin suositusmoottorin visat (`moottori` = quizzes.id järjestyksessä), loput bannerin
+ *  omalla valinnalla. Visalla ilman kokoelmaa on Tietopelit-hubin päivän kokoelma. */
+export async function tuloksenBanneri(visa: Tulosvisa, moottori: string[], iso = helsinginPaiva().iso): Promise<Kokoelmabanneri | null> {
+  const koti = visanBannerikokoelma(visa);
+  for (const slug of koti ? [koti] : paivanKokoelmat("tietopelit", iso, { kasin: await kasinnostot(iso) })) {
+    const p = await pohja(slug, iso);
+    if (!p) continue;
+    let muut = p.ehdokkaat.filter((v) => v.id !== visa.id);
+    const visat = moottori.flatMap((id) => muut.find((v) => v.id === id) ?? []);
+    for (;;) {
+      muut = muut.filter((v) => !visat.includes(v));
+      if (!muut.length || visat.length >= EHDOKKAITA) break;
+      visat.push(...paivanValinta(slug)(muut, iso));
+    }
+    if (bannerinMaara(visat.length)) return banneriksi(p, visat.slice(0, EHDOKKAITA));
+  }
+  return null;
+}
 
 /** Esikatselun parametrit ?kokoelma=<slug> ja ?pvm=YYYY-MM-DD. Koskevat vain banneria; tuotannossa sivu ei anna niitä. */
 export type BannerinParametrit = { kokoelma?: string | string[]; pvm?: string | string[] };

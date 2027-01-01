@@ -1,6 +1,7 @@
 "use client";
 // VISASIVU 3: näkymä tuloksen jälkeen (Heikki 25.12.2026). Tulos ja taso, vastausrivi ja toiminnot, seuraavan visan
-// ensimmäinen kysymys heti vastattavana (näkymän ainoa lime-kehys) ja jaettu lohko.
+// ensimmäinen kysymys heti vastattavana (näkymän ainoa lime-kehys), oman kokoelman banneri, Kokeile heti, Ajankohtaista nyt ja
+// Lisää pelattavaa (järjestys Heikki 1.1.2027).
 import { useRef, type CSSProperties } from "react";
 import type { GameQuiz } from "@/app/(tn20)/peli/GameClient";
 import TopBar from "@/components/tn20/TopBar";
@@ -10,7 +11,8 @@ import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
-import { Aiheet, Ajankohtaista, Samasta, Sisar, Suosittelee } from "./JaettuLohko";
+import { Aiheet, Ajankohtaista } from "./JaettuLohko";
+import { KokeileHeti, Kokoelma } from "./TuloksenNostot";
 import "../runko3/runko3.css";
 import "./visa3.css";
 
@@ -41,7 +43,9 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
   const kaikki = useSuositukset(quiz.suositukset ?? TYHJA, quiz.id);
   const valitut = kaikki.filter((x) => x.paikka === PAIKKA.paa);
   const ensimmainenVaarin = Math.max(0, vastaukset.findIndex((x) => x === "bad"));
-  const samastaPelit = (v.samasta?.pelit ?? []).map((p) => p.laji);
+  const nakyma = { nakymaId, d: quiz.suositukset ?? TYHJA };
+  /* Sama visa näkyy vain kerran: seuraavan visan kysymys ei ole bannerissa eikä Ajankohtaista nyt -osiossa. */
+  const seuraava = valitut.flatMap(({ e }) => [e.id, e.href, e.visaPolku].filter((x): x is string => !!x));
   return (
     <PelattuTila>
       <TopBar pakota />
@@ -73,10 +77,9 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
             {quiz.suositukset && <Seuraava d={quiz.suositukset} lahtoId={quiz.id} nakymaId={nakymaId} valitut={valitut} />}
           </div>
         </div>
-        {v.samasta && <Samasta d={v.samasta} paikka="tulos" pois={valitut.map((x) => x.e.id)} />}
-        {v.sisar && <Sisar d={v.sisar} paikka="tulos" />}
-        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" pois={samastaPelit} riveja={v.tanaanRiveja} />
-        <Suosittelee paikka="tulos" pois={samastaPelit} />
+        {v.tulos && <Kokoelma b={v.tulos.banneri} linkki={v.tulos.linkki} pois={seuraava} nakyma={nakyma} />}
+        <KokeileHeti pelit={v.tulos?.pelit ?? []} oma={v.kokoelmaHref} nakyma={nakyma} />
+        <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" poisVisat={seuraava} riveja={v.tanaanRiveja} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>
     </PelattuTila>

@@ -1,6 +1,6 @@
 // KOKOELMABANNERI (Heikki 1.1.2027): yhden visakokoelman esittely ja kahdeksan visaa. Väriosa kokoelman värillä, jokainen visa omana
 // linkkinään. Koko omasta leveydestä: leveä 800–1184, puhelin 288–799. Data ja päivän kokoelma: lib/promo/kokoelmabannerit.ts.
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { leveinRivi, nimenRivit } from "@/lib/kokoelmat/runko3/nauha";
 import { katko } from "@/lib/kokoelmat/data";
 import { rivinMerkit } from "@/lib/promo/bannerinNimi";
@@ -8,7 +8,7 @@ import type { Kokoelmabanneri as Data } from "@/lib/promo/kokoelmabannerit";
 import "./varafontti.css";
 import "./kokoelmabanneri.css";
 
-export default function Kokoelmabanneri({ b, entry }: { b: Data; /** Paikan lähde mittaukseen, esim. "karttapelit": data-tn-entry on "karttapelit:kokoelmabanneri:<kokoelma>", napissa ja visoissa oma pääte. */ entry: string }) {
+export default function Kokoelmabanneri({ b, entry, merkinta }: { b: Data; /** Visan merkintä nimen alla (tulosnäkymä: pelattu). */ merkinta?: (id: string) => ReactNode; /** Paikan lähde mittaukseen, esim. "karttapelit": data-tn-entry on "karttapelit:kokoelmabanneri:<kokoelma>", napissa ja visoissa oma pääte. */ entry: string }) {
   const rivit = nimenRivit(b.nimi), lahde = `${entry}:kokoelmabanneri:${b.kokoelma}`, id = `kokoelmabanneri-${b.kokoelma}`;
   return (
     <section className="kob" style={{ "--vari": b.vari } as CSSProperties} aria-labelledby={id} data-tn-entry={lahde}>
@@ -32,6 +32,7 @@ export default function Kokoelmabanneri({ b, entry }: { b: Data; /** Paikan läh
                   <img src={v.kuva} alt="" width={320} height={200} loading="lazy" decoding="async" style={{ objectPosition: v.pos }} />
                 </span>
                 <span className="kob-visa" style={{ "--lw": rivinMerkit(v.nimi) } as CSSProperties}>{katko(v.nimi)}</span>
+                {merkinta?.(v.id)}
               </a>
             </li>
           ))}

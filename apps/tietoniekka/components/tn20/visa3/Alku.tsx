@@ -67,10 +67,10 @@ export default function Alku({ quiz, v, vari, kaveri, vastaa }: { quiz: GameQuiz
             </form>
           </div>
         </div>
-        {v.samasta && <Samasta d={v.samasta} paikka="alku" />}
-        {v.sisar && <Sisar d={v.sisar} paikka="alku" />}
+        {v.samasta && <Samasta d={v.samasta} />}
+        {v.sisar && <Sisar d={v.sisar} />}
         <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="alku" pois={samastaPelit} riveja={v.tanaanRiveja} />
-        <Suosittelee paikka="alku" pois={samastaPelit} />
+        <Suosittelee pois={samastaPelit} />
         <Aiheet paikka="alku" oma={v.kokoelmaHref} />
       </main>
     </PelattuTila>
