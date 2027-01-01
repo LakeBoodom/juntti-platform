@@ -1,6 +1,7 @@
 // TIETONIEKKA 2.0 — ETUSIVU v5 (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
-// Osiot: Päivän pelit → Kerrostalokyttääjä-banneri (22.12.2026) → Tiesitkö? → Aikamatka-banneri (7.12.2026) → Pelaa aiheittain → Valitse peli → Promo 1 → Laura ja Mikko → Promo 2 →
-// Tietoniekka lapsille → Visapaketit. Kaikki datasta (lib/etusivu5.ts), näkymä components/tn20/etusivu5/EtusivuV5.tsx.
+// Osiot (Heikki 1.1.2027): Haku → Päivän pelit → Valitse peli (viisi peliperhettä) → Hubibanneri → Pelaa aiheittain → Tiesitkö? →
+// Aikamatka tai juhlabanneri → Laura ja Mikko → Promo 2 → Lapsille ja Porukalle. Kaikki datasta (lib/etusivu5.ts), näkymä
+// components/tn20/etusivu5/EtusivuV5.tsx. Yksittäiset pelit ovat hubeissaan, eivät etusivulla.
 // Korvasi 28.8.–27.10.2026 bannerisarjan (Juhlat, Tupla, Rajanaapurit, Kuvavisat, Luonto/Äänivisa, Suositut kokoelmat,
 // Kuka on vanhin?, Päivän sankari, Kuntaliitos, juontajat, Uusimmat visat).
 import { PaivaVahti } from "@/components/tn20/PaivaVahti";

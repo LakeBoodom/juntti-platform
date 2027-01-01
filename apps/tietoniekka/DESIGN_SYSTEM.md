@@ -467,9 +467,19 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 - **Pelipromon tila:** `Pelipromo` `tila="kesken" | "tehty"` (merkki kuva-alueella, tilarivi tietorivin paikalla, kehote Jatka / Katso tulos). Tehty-kortin kuva ei näytä kirjaimia.
 - **Kahvisudoku (31.12.2026):** `/peli/alypelit/kahvisudoku`, 6 × 6 (Pieni kuppi) ja 9 × 9 (Iso kuppi), kolme tasoa. Nimi, väri, tekstit, koot ja tasot yhdessä tiedostossa `lib/alypelit/kahvisudoku/asetukset.ts`; kahvinimen alla aina selkokielinen nimi. Moottori `moottori.ts` (versioitu, ei muutoksia ilman `MOOTTORIN_VERSIO`n nostoa; tarkistus `scripts/kahvisudoku-moottori.ts`, lukitut tarkisteet), säännöt ja tunniste `peli.ts`, muisti `tallenne.ts` (`localStorage tn-kahvisudoku`). Päivän tehtävä jokaiselle koolle ja tasolle Suomen päivästä, ei kantaa; yksi ratkaistu päivän sudoku antaa Älypassin merkinnän. 9 × 9 vaikea arvotaan taustasäikeessä. Oma tausta `#1d120b` (`ksu-pk`), lauta paperia, omat numerot `#3a2fc4`, päänappi `#ffcf5c` limen sijaan (Heikin brief 30.12.2026). Sääntörivi ja palaute samassa paikassa laudan alla. Hyväksytyt poikkeukset: 9 × 9 -ruutu noin 40 px puhelimessa. Osoitteen `?koko=&taso=` avaa päivän sudokun, `?t=` jaetun ja `?uusi=1` arpoo uuden viimeksi pelatulla koolla ja tasolla. Mittaus: aloitus = ensimmäinen oma numero, `aihe` = 6 tai 9, `taso`, `vihjeet`, `kesto_s`; `haaste_paiva` erottaa päivän sudokun arvotusta.
 - **Kahvisudokun nimitunnus** (viimeinen u on kahvikuppi, `kahvisudoku/Kuvio.tsx`): vain leveässä kortissa ja jakokuvassa, vähintään 40 px, muualla tavallinen teksti. Ruudunlukija lukee "Kahvisudoku".
-- **Kytkin `KERROSTALO_ALKU`** (`lib/alypelit/pelit.ts`) avaa yhtä aikaa pelin, passin merkinnän, paikan hubin päivän pelien kierrossa, etusivun bannerin ja Valitse peli -ryhmän Älypelit. null = tuotannossa piilossa.
-- **Etusivun banneri** (`KerrostaloBanneri.tsx`, tausta `#a8430f`, teksti `#fff1d6`): Mikko ja Laura vuorottelevat päivittäin (`paivanKurkkija`), nappi reunaviivalla. Kun päivän tehtävä on ratkaistu, nappi on "Pelaa muut älypelit". Vain tämä banneri: ei muiden osioiden tyyliksi. Mittaus `banneri_klikkaus` (nappi, kuva).
+- **Kytkin `KERROSTALO_ALKU`** (`lib/alypelit/pelit.ts`) avaa yhtä aikaa pelin, passin merkinnän, paikan hubin päivän pelien kierrossa, ja Päivän pelien älypelikortin. null = tuotannossa piilossa.
+- **Banneri** (ei etusivulla 1.1.2027 alkaen; `KerrostaloBanneri.tsx`, tausta `#a8430f`, teksti `#fff1d6`): Mikko ja Laura vuorottelevat päivittäin (`paivanKurkkija`), nappi reunaviivalla. Kun päivän tehtävä on ratkaistu, nappi on "Pelaa muut älypelit". Vain tämä banneri: ei muiden osioiden tyyliksi. Mittaus `banneri_klikkaus` (nappi, kuva).
 - **Julkaisukytkin:** `ALYPELIT_JULKAISTU` (`lib/alypelit/pelit.ts`). Pois päältä: tuotannossa 404 + noindex, valikko ja nostot piilossa; esikatselussa ja paikallisesti auki.
+
+## Etusivu (Heikki 1.1.2027)
+
+- **Järjestys:** haku → Päivän pelit → Valitse peli → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
+  Laura ja Mikko → Promo 2 → Lapsille ja Porukalle. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
+- **Valitse peli** on viisi peliperhettä (`ETUSIVUN_PERHEET`), ei yksittäisiä pelejä. Uusi peli lisätään hubiinsa, eikä etusivu pitene.
+- **Hubin väri ja kuvake:** `vari`, `teksti` ja `korostus` ovat perheen rivillä (`lib/peliperheet.ts`), kuvake on `hubi/Hubikuvake.tsx`
+  ja värit tulevat muuttujina (`perheenVarit`). Samat perhekortissa, hubibannerissa ja Porukalle-nostossa. Omia kuvakkeita tai värejä ei tehdä.
+- **Aikamatka ja juhlabanneri ovat samassa paikassa:** kun juhla lähestyy, paikalla on juhlabanneri.
+- **Pelaa aiheittain:** Lasten visat on viimeinen ruutu vain, kun se täyttää rivin.
 
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 
@@ -790,9 +800,6 @@ eikä vanhaa runkoa ole enää varalla. Muut kokoelmat siirtyvät aalloittain He
   - **Järjestys puhelimessa** (Heikki 27.12.2026): ensimmäinen visaosio ennen pelejä. Tietokoneella pelit ovat entisellä paikallaan.
     Pelit ovat siksi sivulla kahtena kopiona, joista toinen on piilossa (`kopio`, `data-ankkuri`).
   - **Pikkukuvat**: `scripts/promo-kuvat.py` → `public/20/promo/`.
-- **Pelikortti** (`components/tn20/pelikortti/PeliKortti.tsx`, `pelikortti.css`) · etusivun Valitse peli -kortti jaettuna osana. Ottaa minkä
-  tahansa pelimuodon rekisteristä `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), ja `href` vie kortista tiettyyn aiheeseen. Kuva, laji, nimi ja
-  kuvausrivi tulevat aina rekisteristä. Kortti täyttää paikkansa ruudukossa, ja kuvitus sovittuu kortin leveyteen.
 - **Sisäänheittovisan kuva ja koti** · kortti- ja jakokuva on rajaus kokoelman pääkuvasta (`<slug>.webp` kokoelman kansiossa). Nostalgian
   sekavisa on kannassa yleistietoa ilman nostalgia-tagia, joten sen koti annetaan koodissa (`NOSTALGIAN_OMAT`, `lib/visanKokoelma.ts`):
   tagi toisi visan sivun osioihin toiseen kertaan.

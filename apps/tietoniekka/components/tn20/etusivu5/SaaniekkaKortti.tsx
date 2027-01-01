@@ -8,20 +8,6 @@ import SaaTila from "./SaaTila";
 import "@/components/tn20/promot/promot.css";
 
 /* eslint-disable @next/next/no-img-element */
-const PISTEET = [[170.9, 101.9], [188.7, 266.4], [210.8, 35.2], [213.3, 99.5], [228.7, 69.9], [242.9, 111.1]];
-
-/** Suomi yötaivaalla (pelikortin kuvitus, PeliKuvitus.tsx): siluetti ja asemapisteet samassa koordinaatistossa. */
-export function SaaSuomi() {
-  return (
-    <span className="tn-es-saa-suomi" aria-hidden="true">
-      <img src="/20/saaniekka/suomi.webp" alt="" width={448} height={900} loading="lazy" />
-      <svg viewBox="96 18 200 402">
-        {PISTEET.map(([x, y]) => <circle key={x} cx={x} cy={y} r="5.5" fill="#8CCBFF" stroke="#10263A" strokeWidth="2.5" />)}
-      </svg>
-    </span>
-  );
-}
-
 export function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof typeof KEHYKSET }) {
   const k = KEHYKSET[koko], s = banneriKartta(paikat, k);
   const { z, tx, ty } = s ?? { z: 0.68, tx: 90, ty: 4 };

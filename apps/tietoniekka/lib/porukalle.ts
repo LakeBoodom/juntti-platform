@@ -39,12 +39,22 @@ function pakettijarjestys(a: PakettiRivi, b: PakettiRivi): number {
   return sija(a) - sija(b) || (kauttaJaljella(a) ?? 0) - (kauttaJaljella(b) ?? 0) || (b.published_at ?? "").localeCompare(a.published_at ?? "");
 }
 
-async function visapaketit(): Promise<{ karki: { promo: Pelipromo; nyt: boolean } | null; osio: PorukkaOsio }> {
+type PorukanKarki = { promo: Pelipromo; nyt: boolean; /** Kysymyksiä paketissa. */ kysymyksia: number } | null;
+const pakettilista = (rivit: PakettiRivi[]) => landinginPaketit(rivit).sort(pakettijarjestys);
+const karjeksi = (nosto: PakettiRivi | undefined): PorukanKarki =>
+  nosto ? { promo: paketinPromo(nosto), nyt: kauttaJaljella(nosto) !== null, kysymyksia: nosto.kysymyksia.aikuiset || nosto.kysymyksia.lapset } : null;
+/** Ajankohtainen visapaketti ilman muita osioita: etusivun Porukalle-nosto ei hae megavisoja. */
+export async function porukanKarki(): Promise<PorukanKarki> {
   const rivit = await listaaVisapaketit();
-  const paketit = landinginPaketit(rivit).sort(pakettijarjestys);
+  return karjeksi(ajankohtainen(rivit) ?? pakettilista(rivit)[0]);
+}
+
+async function visapaketit(): Promise<{ karki: PorukanKarki; osio: PorukkaOsio }> {
+  const rivit = await listaaVisapaketit();
+  const paketit = pakettilista(rivit);
   const nosto = ajankohtainen(rivit) ?? paketit[0];
   return {
-    karki: nosto ? { promo: paketinPromo(nosto), nyt: kauttaJaljella(nosto) !== null } : null,
+    karki: karjeksi(nosto),
     osio: {
       id: "visapaketit", otsikko: "Visapaketit", lause: "Valmis kokonaisuus tilaisuuteen: useita visoja peräkkäin.",
       promot: paketit.filter((p) => korttiHref(p) !== (nosto && korttiHref(nosto))).slice(0, KORTTEJA).map(paketinPromo),

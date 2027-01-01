@@ -12,7 +12,7 @@
     "karttabanneri": { "nimi": "karttapelien banneri", "min": 288, "max": 900, "paikat": "Karttapelit-hubin hero, päivän peli ja sen tehtävä" },
     "karttakortti": { "nimi": "karttapelien kortti", "min": 134, "max": 580, "paikat": "Karttapelit-hubin lista, pelin nyt auki oleva tehtävä" },
     "hubin-vaaka": { "nimi": "hubin vaakakortti", "min": 288, "max": 984, "paikat": "Tietopelit- ja Kuva- ja äänivisat -hubin pelimuodot puhelimessa ja tabletilla, aiherivi alla" },
-    "perhekortti": { "nimi": "perhekortti", "min": 134, "max": 284, "paikat": "Hubin Muut pelit: tietokoneella neljä rinnakkain, puhelimessa kaksi" },
+    "perhekortti": { "nimi": "perhekortti", "min": 134, "max": 500, "paikat": "Etusivun Valitse peli ja hubin Muut pelit: tietokoneella neljä rinnakkain, puhelimessa kaksi" },
     "paluurivi": { "nimi": "paluurivi", "min": 280, "max": 1184, "paikat": "Hubin heron alla" }
   },
   "pelit": {

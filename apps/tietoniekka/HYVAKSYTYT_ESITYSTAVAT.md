@@ -61,10 +61,7 @@ tekstinappia, ja "Kaikki …-pelit" -hubilinkit ovat rivin alla. Alla olevat kor
 
 | Peli | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
-| Järjestä | `pelikortti/PeliKortti.tsx` | etusivu | 11.11.2026 |
-| Rajanaapurit, Osavaltionaapurit, Kuntaliitos, Junankuljettaja | `pelikortti/PeliKortti.tsx` | etusivu | 11.11.2026 |
 | Joulupelit (Kaksi totta, Kumpi?, Järjestä) | `pelimuotokortti/PelimuotoKortit.tsx` | visapaketti, jouluvisan tulos | 14.12.2026 |
-| Vaalipiiriketju | `pelikortti/PeliKortti.tsx` | etusivu | 11.11.2026 |
 
 Järjestä-kortin kuvituksen pitää vastata aihetta, jonka kortti avaa (Heikki 24.12.2026). Pelipromossa kortit tulevat
 avattavasta pakasta, joten ehto täyttyy aina.
@@ -79,9 +76,10 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
 | Rajanaapurit, Kuntaliitos, Junankuljettaja, Kartanlukija | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
 | Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | 27.12.2026 |
-| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
+| Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys, ei enää etusivulla (1.1.2027) | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
-| Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
+| Valitse peli: viisi peliperhettä | `hubi/Perhekortti.tsx`, ruudukko `.hb-perheet--etusivu` | viisi rinnakkain, puhelimessa 2 + 2 + 1 | 1.1.2027 |
+| Porukalle-nosto | `etusivu5/PorukalleNosto.tsx` | Lapsille-kortin vieressä | 1.1.2027 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
 
 ## Kartanlukija (`/peli/kartanlukija`)

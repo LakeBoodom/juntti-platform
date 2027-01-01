@@ -148,7 +148,7 @@ export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {
   return { avain, ...promoTeksti(avain, KUVAVISAN_KUVIA), tagi, href, kuva: kuvat ? { laji: "kuvavisa", kuvat } : { laji: "aanivisa", ...AANI_RYHMAT[0].hero! } };
 };
 
-/** Karttapelien kuva-alue: samat reitin palat kuin etusivun pelikortin kuvituksessa (PeliKuvitus.tsx). */
+/** Karttapelien kuva-alue: reitin palat. */
 export const KETJUT = {
   kuntaliitos: { ketju: ["Kotka", "Kouvola", "Mikkeli"], irto: ["Mäntyharju", "Hamina"] },
   rajanaapurit: { ketju: ["Viro", "Latvia", "Puola"], irto: ["Liettua", "Saksa"] },
