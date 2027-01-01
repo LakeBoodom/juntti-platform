@@ -547,7 +547,10 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 - **Viikon kuvavisa** on päivän pelin paikalla: viikon numero, päiviä jäljellä, kuvien määrä tai oma tulos. Kortin neljä kuvaa eivät ole viikon
   visassa. Pelattuna nappi on "Katso tuloksesi".
 - **Kärki** on ajankohtainen aihe, josta on vähintään kaksi kuvavisaa; muuten Luonto. Kuvavisa-kortin aihe vaihtuu päivittäin eikä toistu aiherivillä.
-- **Äänivisan kuva-alue** on ääniaalto ja toistopainike (`KuvaAlue.tsx`, `laji: "aanivisa"`) kaikkialla, myös Luonnossa ja ehdotuksissa.
+- **Äänivisan kuva-alue** on pelin oma lintukuva puhekuplineen (`KuvaAlue.tsx`, `laji: "aanivisa"`, kuva ja kuplat `lib/aanivisat.ts`) kaikkialla, myös
+  ehdotuksissa. Lähes neliössä alueessa näkyy pystykuva. Laatassa on käki samasta kuvasta (Heikki 1.1.2027).
+- **Visapaketin kuva-alue** on paketin oma kuva (`quiz_packs.hero_image`), sama kuin Visapaketit-sivulla ja etusivulla. Ilman kuvaa
+  `PAKETTI_KUVA_VARA` (Heikki 1.1.2027).
 - **Kuka olen? ei ole hubissa**, ennen kuin peli on tehty.
 - **`/kokoelma/kuvavisat` on luettelosivu:** Viikon kuvavisan rivi, aiheet, liput maanosittain, vaikeustasot avattavina kortteina, Pelin tausta suljettuna.
 

@@ -99,7 +99,7 @@ export default async function Kirjasto() {
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
   const promot = [
     ...haasteet, ...yhdista, ...(await Promise.all(omat.map((p) => omaPromo(p, elavat, iso)))), omaSeuraPromo(iso),
-    mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu"), ...KARTTAPELIT.map(karttapeliPromo),
+    mega && megavisaPromo(mega), visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu", "/20/juhlat/joulupoyta-800.webp"), ...KARTTAPELIT.map(karttapeliPromo),
     ...KUVAVISAT.map(kuvavisaPromo), ...jarjesta, sanaetsivaPromo(), ...(tahdet ? tahtiPromot(tahdet, iso) : []),
   ].flatMap((p) => p ?? []);
   const hubit = [...pulmat, kartanlukijaPromo()].flatMap((p) => p ?? []);
@@ -128,7 +128,7 @@ export default async function Kirjasto() {
       </Ryhma>
       <Ryhma koko="hubilista">
         {mega && <Kortti peli={mega.nimi} koko="hubilista"><Pelipromo promo={megavisaPromo(mega)} koko="hubilista" entry={LAHDE} /></Kortti>}
-        <Kortti peli="Joulun visapaketti" koko="hubilista"><Pelipromo promo={visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu")} koko="hubilista" entry={LAHDE} /></Kortti>
+        <Kortti peli="Joulun visapaketti" koko="hubilista"><Pelipromo promo={visapakettiPromo("Joulun visapaketti", "/visapaketti/joulu", "/20/juhlat/joulupoyta-800.webp")} koko="hubilista" entry={LAHDE} /></Kortti>
         {lista.flatMap((p) => p ? [<Kortti key={p.avain} peli={p.nimi} koko="hubilista"><PaivanPromo promo={p} koko="hubilista" entry={LAHDE} /></Kortti>, <Kortti key={`${p.avain}:tehty`} peli={`${p.nimi}, tehty`} koko="hubilista"><Pelipromo promo={p} tila="tehty" koko="hubilista" entry={LAHDE} /></Kortti>] : [])}
       </Ryhma>
       <Ryhma koko="hubin-nosto">

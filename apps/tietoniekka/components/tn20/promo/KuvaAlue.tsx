@@ -5,6 +5,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Kartta } from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { Sudokukuvio } from "@/components/tn20/alypelit/kahvisudoku/Kuvio";
 import { Aihekuvake, Aihekuviokaista, Laatta } from "@/components/tn20/kumpi15/Kuviot";
+import type { KuvaKuplat } from "@/lib/aanivisat";
 import { katko, pisinSana } from "@/lib/kokoelmat/data";
 import type { KumpiKohde, KuvaTiedot, PromoKuva, PromoTila } from "@/lib/promo/tyypit";
 import Paita from "./Paita";
@@ -75,6 +76,14 @@ const Lukko = () => (
   <svg className="pp-lukko" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" fill="currentColor" /></svg>
 );
 
+/** Äänivisan lintukuva ja puhekuplien tekstit: sama kuva ja samat kohdat kuin pelin aloituksessa (lib/aanivisat.ts). CSS valitsee koon. */
+const Linnut = ({ kuva: { src, pieni, leveys, korkeus, kuplat }, koko }: { kuva: KuvaKuplat; koko: "levea" | "pysty" }) => (
+  <span className="pp-linnut" data-koko={koko} style={{ aspectRatio: `${leveys} / ${korkeus}` }}>
+    <img src={pieni} srcSet={`${pieni} ${pieni.match(/-(\d+)\.webp$/)![1]}w, ${src} ${leveys}w`} sizes={koko === "levea" ? "750px" : "300px"} alt="" loading="lazy" decoding="async" />
+    {kuplat.map((b) => <span key={b.teksti} style={{ left: `${b.x}%`, top: `${b.y}%`, fontSize: `max(${b.fs}cqw, 10px)` }}>{b.teksti}</span>)}
+  </span>
+);
+
 function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
   switch (k.laji) {
     case "kumpi": {
@@ -123,7 +132,6 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
       </>
     );
     case "megavisa": return <>{k.kuva && <Kuva kuva={k.kuva} luokka="pp-taysi" />}<span className="pp-maara"><b>{k.maara}</b>kysymystä</span></>;
-    case "visapaketti": return <span className="pp-paperit"><span /><span /><span><b>{katko(k.nimi)}</b><u /><u /><u /><em>Tulosta</em></span></span>;
     case "kuka-olen": return (
       <span className="pp-kuka">
         <b>?</b>
@@ -131,7 +139,7 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
       </span>
     );
     case "kuvavisa": return <span className="pp-viuhka">{k.kuvat.map((src) => <img key={src} src={src} alt="" loading="lazy" decoding="async" />)}<b>?</b></span>;
-    case "aanivisa": return <span className="pp-aani"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg><span>{AALTO.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span></span>;
+    case "aanivisa": return <><Linnut kuva={k.levea} koko="levea" /><Linnut kuva={k.pysty} koko="pysty" /></>;
     case "kasvot": return <span className="pp-kasvot">{k.kuvat.map((kuva) => <span key={kuva.src}><Kuva kuva={kuva} /></span>)}</span>;
     case "sprintti": return <><Kuva kuva={k.kuva} luokka="pp-taysi" /><span className="pp-kello"><i /></span></>;
     case "rivi": return <><b className="pp-kortti">{katko(k.kohde)}</b><span className="pp-jana"><i>?</i><u />{k.vuodet[0]}<u /><i>?</i><u />{k.vuodet[1]}<u /><i>?</i></span></>;
@@ -206,9 +214,6 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
 const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "kaksi-totta"]);
-
-/** Äänivisan ääniaalto: palkkien korkeus prosentteina. */
-const AALTO = [22, 38, 64, 46, 82, 100, 70, 40, 24, 34, 58, 88, 72, 48, 30, 20, 42, 66, 94, 60, 36, 24];
 
 export default function KuvaAlue({ kuva, tila, merkki }: { kuva: PromoKuva; tila?: PromoTila; /** Tilan merkki oikeassa yläkulmassa. */ merkki?: ReactNode }) {
   return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;

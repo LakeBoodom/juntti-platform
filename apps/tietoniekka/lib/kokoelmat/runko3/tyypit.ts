@@ -93,7 +93,7 @@ export type Runko3Asetus = {
     omaSeura?: true;
     kuvavisat?: KuvavisaAvain[];
     /** Kauden visapaketti. */
-    visapaketti?: { nimi: string; href: string };
+    visapaketti?: { nimi: string; href: string; kuva: string | null };
     /** Listalinkit korttien alla ("Kaikki karttapelit"). Yksittäinen peli ei ole koskaan linkkinä. */
     linkit?: { nimi: string; href: string }[];
   };

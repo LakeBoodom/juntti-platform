@@ -143,7 +143,7 @@ async function haePelit({ kokoelma: { slug }, pelit: p, megavisa }: Runko3Asetus
     p.rivi ? rivi(p.rivi) : null,
     p.omaSeura ? omaSeuraPromo(iso) : null,
     ...(p.kuvavisat ?? []).slice(1).map(kuvavisaPromo),
-    p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href) : null,
+    p.visapaketti ? visapakettiPromo(p.visapaketti.nimi, p.visapaketti.href, p.visapaketti.kuva) : null,
     haeMegavisa(megavisa, iso).then((m) => m && megavisaPromo(m)),
     jarjestaHaasteissa || p.jarjesta?.length ? null : yhdista,
   ]);

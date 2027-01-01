@@ -1,5 +1,6 @@
 // PELIPROMOT (brief 27.12.2026) — yhden promon data. Palvelin täyttää tekstit ja kuva-alueen (lib/promo/data.ts), komponentti
 // (components/tn20/promo/Pelipromo.tsx) vain näyttää ne. Data on pelkkää JSONia: sama promo kulkee myös selaimeen (visasivu).
+import type { KuvaKuplat } from "@/lib/aanivisat";
 import type { AihekuvioAvain } from "@/lib/aihekuviot";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { Laatta } from "@/lib/kumpi15/tyypit";
@@ -37,11 +38,10 @@ export type PromoKuva =
   | { laji: "tupla"; potti: number; turva: number }
   | { laji: "mika-maa"; vihje: string }
   | { laji: "megavisa"; kuva: KuvaTiedot | null; maara: number }
-  | { laji: "visapaketti"; nimi: string }
   | { laji: "kuka-olen"; vihje: string }
   | { laji: "kuvavisa"; kuvat: string[] }
-  /** Äänivisa: ääniaalto ilman lajin nimeä tai kuvaa. */
-  | { laji: "aanivisa" }
+  /** Äänivisa: pelin lintukuva ja puhekuplat, ei lajien nimiä. */
+  | { laji: "aanivisa"; levea: KuvaKuplat; pysty: KuvaKuplat }
   | { laji: "kasvot"; kuvat: KuvaTiedot[] }
   | { laji: "sprintti"; kuva: KuvaTiedot }
   /** Järjestä: kaksi korttia rivillä ja seuraava sijoitettava. */

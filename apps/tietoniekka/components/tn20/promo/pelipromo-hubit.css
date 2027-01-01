@@ -128,7 +128,6 @@
   .tn20 .pp-merkki { top: 8px; right: 8px; }
   .tn20 .pp-maara { left: 8px; bottom: 8px; gap: 5px; padding: 3px 8px 4px; font-size: 12px; letter-spacing: .06em; }
   .tn20 .pp-maara b { font-size: 26px; }
-  .tn20 .pp-paperit { flex: none; width: 108px; height: 132px; }
   .tn20 .pp-sokkelo { gap: 6px; }
   .tn20 .pp-sokkelo .pp-l { min-height: 28px; padding: 2px 3px; }
   .tn20 .pp-tuolit { gap: 3px; }

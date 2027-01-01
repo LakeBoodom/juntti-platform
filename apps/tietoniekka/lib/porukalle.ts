@@ -29,7 +29,7 @@ function paketinLause(p: PakettiRivi): string | undefined {
   return undefined;
 }
 function paketinPromo(p: PakettiRivi): Pelipromo {
-  const promo = visapakettiPromo(paketinKorttinimi(p), korttiHref(p));
+  const promo = visapakettiPromo(paketinKorttinimi(p), korttiHref(p), p.hero_image);
   return { ...promo, lause: paketinLause(p) ?? promo.lause, tieto: metarivi(p, p.kierroksia, p.kysymyksia).slice(0, 2).join(" · ") };
 }
 
