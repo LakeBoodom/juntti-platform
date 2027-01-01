@@ -1,22 +1,16 @@
-// Etusivu — Päivän pelit, Mikä maa? -paikka (CD "Tietoniekka - Mika maa bannerit" v0.2, kierros 2, 2a "Jaettu: teksti
-// vasemmalla, maa oikealla", Heikki 8.11.2026). Asettelu pysyy sovittuna: Päivän visa vasemmalla, Synttärit ja Mikä maa?
-// oikealla allekkain; mobiilissa kaikki allekkain. "Mikä maa?" on kortin suurin elementti, päivän vihje 1 sen alla (kortti
-// vaihtuu päivittäin ilman kuvatuotantoa) ja maa kohdistimessa oikealla, tekstin ulkopuolella. Nappi ääriviivana kuten
-// Synttäreissä — lime on Päivän visan. CSS: app/(tn20)/etusivu-v5.css, luokat .tn-es-mmb-*.
-import type { CSSProperties } from "react";
+// Etusivu — Päivän pelit, Mikä maa? -paikka muodossa "rivi" (PeliRivi, Heikki 1.1.2027; korvasi 8.11.2026 bannerin). Kohdistin ja maa
+// vasemmalla, päivän vihje 1 koukkuna, joten kortti vaihtuu päivittäin ilman kuvatuotantoa. Kuvan maa on pelin tunnus, ei päivän maa.
 import { MAA } from "@/components/tn20/vihjepeli/MikaMaaTunnus";
-
-/** Pisimmän sanan pituus lainausmerkkeineen (KORTTISÄÄNTÖ: --lw). */
-const pisin = (t: string) => Math.max(4, ...t.split(/[\s-]+/).map((w) => w.length));
+import PeliRivi from "./PeliRivi";
 
 const TERRA = { stroke: "#F08A5D", strokeWidth: 5, strokeLinecap: "round" as const };
 
 export default function MikaMaaBanneri({ href, vihje }: { href: string; vihje: string | null }) {
-  const otsikko = vihje ? `”${vihje}”` : null;
   return (
-    <div className="tn-es-mmb-paikka">
-      <a className="tn-es-mmb" href={href} data-paivan-peli="slotti" data-tn-entry="etusivu:mika-maa">
-        <svg className="tn-es-mmb-kuva" viewBox="0 0 400 400" aria-hidden="true">
+    <PeliRivi href={href} entry="etusivu:mika-maa" data-paivan-peli="slotti" vari="#F08A5D" kuvanTausta="#0E3A5C" nimi="Mikä maa?" virke={!!vihje}
+      otsikko={vihje ? `”${vihje}”` : "Tunnistatko päivän maan?"} nappi="Pelaa Mikä maa?"
+      kuva={
+        <svg className="tn-ri-maa" viewBox="0 0 400 400" aria-hidden="true">
           <circle cx={200} cy={200} r={190} fill="none" stroke="#24527A" strokeWidth={1.5} strokeDasharray="4 8" />
           <circle cx={200} cy={200} r={150} fill="none" stroke="#2A5A7E" strokeWidth={1.5} strokeDasharray="4 8" />
           <circle cx={200} cy={200} r={112} fill="none" stroke="#4F7EA2" strokeWidth={2} strokeDasharray="6 8" />
@@ -29,18 +23,6 @@ export default function MikaMaaBanneri({ href, vihje }: { href: string; vihje: s
           <circle cx={200} cy={200} r={24} fill="#F08A5D" stroke="#F2EDE2" strokeWidth={5} />
           <text x={200} y={211} textAnchor="middle" fontFamily="Archivo Variable, Archivo, sans-serif" fontWeight={900} fontSize={32} fill="#0E3A5C">?</text>
         </svg>
-        <span className="tn-es-mmb-teksti">
-          <span className="tn-es-mmb-nimi">
-            <span>Mikä</span> <span>maa?</span>
-          </span>
-          {otsikko && (
-            <span className="tn-es-mmb-vihje" data-pitka={vihje!.length > 50 ? "" : undefined} style={{ "--lw": pisin(otsikko) } as CSSProperties}>
-              {otsikko}
-            </span>
-          )}
-          <span className="tn-es-nappi tn-es-mmb-nappi">Pelaa Mikä maa?</span>
-        </span>
-      </a>
-    </div>
+      } />
   );
 }

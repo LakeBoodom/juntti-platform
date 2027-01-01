@@ -49,8 +49,8 @@ export default function PelattuTanaan({ visaId, sankariId, slotti, saa = false, 
         ))}
       </span>
       <span aria-hidden="true">
-        {n}/{maara}
-        <span className="tn-es-vain-desk"> pelattu tänään</span>
+        {n}/{maara} pelattu
+        <span className="tn-es-vain-desk"> tänään</span>
       </span>
     </div>
   );

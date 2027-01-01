@@ -1,5 +1,5 @@
 /* PELIBANNERIT (Aikamatka, Kelikamera, Sääniekka; Heikki 23.12.2026). Muoto paikan leveydestä (container pb):
-   kapea < 660 px kuva ylhäällä, leveä ≥ 660 px kuva vasemmalla. data-muoto="tiivis" on etusivun Päivän pelit -sivupalsta,
+   kapea < 660 px kuva ylhäällä, leveä ≥ 660 px kuva vasemmalla. data-muoto="tiivis" on visasivun Ajankohtaista nyt -kortti,
    jonka palstat syntyvät 1100 px:n näytöstä; siksi vain tiivis käyttää näytön leveyttä.
    KORTTISÄÄNTÖ: pisin otsikkosana "TUNNISTATKO," 12 merkkiä (Archivo 800, wdth 80) ≤ 0,62 em. */
 .tn20 .tn-pb-paikka { container: pb / inline-size; width: 100%; min-width: 0; }
@@ -97,7 +97,7 @@
   .tn20 .tn-pb-vuosi button { height: 72px; }
 }
 
-/* Tiivis: Päivän pelit -osion sivupalsta tietokoneella (≈ 400–435 px). */
+/* Tiivis: visasivun Ajankohtaista nyt tietokoneella (≈ 400–435 px). Etusivun Päivän pelit: etusivu5/rivi.css. */
 @media (min-width: 1100px) {
   .tn20 [data-muoto="tiivis"] .tn-pb { min-height: 0; grid-template-rows: minmax(172px, 1fr) auto; border-radius: 22px; }
   .tn20 [data-muoto="tiivis"] .tn-pb .tn-pb-kuva { height: auto; }

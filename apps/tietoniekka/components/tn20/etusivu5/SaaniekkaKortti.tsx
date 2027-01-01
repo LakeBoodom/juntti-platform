@@ -1,9 +1,10 @@
 // SÄÄNIEKAN BANNERI (Heikki 23.12.2026): uusimman kierroksen aito lukema ja kysymys "Missä?". Kartalla saman tehtävän muita
 // asemia; vastauksen lukema on kulmakyltissä sumennetun täytetekstin kanssa, ei kartalla. Vastaus ei ole propseissa.
-// Muoto paikan leveydestä (components/tn20/promot/promot.css); muoto="tiivis" = etusivun sivupalsta tietokoneella,
-// muoto="mainos" = kokoelmasivun mainospaikka 300 × 250.
+// Muoto paikan leveydestä (components/tn20/promot/promot.css); muoto="tiivis" = visasivun Ajankohtaista nyt tietokoneella,
+// muoto="mainos" = kokoelmasivun mainospaikka 300 × 250, muoto="rivi" = etusivun Päivän pelit (PeliRivi, 1.1.2027).
 import type { BanneriPaikka, Uutinen } from "@/lib/saaniekka/saa";
 import { banneriKartta, KEHYKSET, LAPPU_H } from "@/lib/saaniekka/bannerikartta";
+import PeliRivi from "./PeliRivi";
 import SaaTila from "./SaaTila";
 import "@/components/tn20/promot/promot.css";
 
@@ -30,7 +31,16 @@ export function Kartta({ paikat, koko }: { paikat: BanneriPaikka[]; koko: keyof 
 const sidottu = (s: string) => s.replace(/ /g, "\u00a0");
 export type SaaKorttiData = { href: string; tunnus: string; slotti: "aamu" | "ilta"; uutinen: Uutinen | null; paikat: BanneriPaikka[] };
 
-export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat, entry, muoto }: SaaKorttiData & { entry: string; muoto?: "tiivis" | "mainos" }) {
+export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat, entry, muoto }: SaaKorttiData & { entry: string; muoto?: "tiivis" | "mainos" | "rivi" }) {
+  const otsikko = uutinen ? <>{uutinen.alku} <em>{sidottu(uutinen.lukema)}</em>. Missä?</> : "Missä päin Suomea oli kylmintä?";
+  if (muoto === "rivi") return (
+    <PeliRivi href={href} entry={entry} vari="#8ccbff" kuvanTausta="#152a40" otsikko={otsikko} otsikkoTeksti={uutinen ? `${uutinen.alku} ${uutinen.lukema}. Missä?` : undefined}
+      nimi={<SaaTila tunnus={tunnus} slotti={slotti} osa="nimi" />} nappi={<SaaTila tunnus={tunnus} slotti={slotti} osa="nappi" />}
+      kuva={<>
+        <img className="tn-ri-suomi" src="/20/saaniekka/suomi.webp" width={448} height={900} alt="" loading="lazy" decoding="async" />
+        <span className="tn-ri-kyltti" aria-hidden="true">{uutinen ? `${sidottu(uutinen.lukema)}\u00a0?` : "?"}</span>
+      </>} />
+  );
   return (
     <div className="tn-pb-paikka" data-muoto={muoto}>
       <div className="tn-pb tn-pb--saa">
@@ -46,7 +56,7 @@ export default function SaaniekkaKortti({ href, tunnus, slotti, uutinen, paikat,
         </div>
         <div className="tn-pb-teksti">
           <span className="tn-pb-nimi"><SaaTila tunnus={tunnus} slotti={slotti} osa="nimi" /></span>
-          <h3 className="tn-pb-ots">{uutinen ? <>{uutinen.alku} <em>{sidottu(uutinen.lukema)}</em>. Missä?</> : "Missä päin Suomea oli kylmintä?"}</h3>
+          <h3 className="tn-pb-ots">{otsikko}</h3>
           {muoto !== "mainos" && <p className="tn-pb-selite"><b>Aito säädata Ilmatieteen laitokselta</b>{uutinen && <span className="tn-pb-pitka">, mitattu {sidottu(uutinen.aika)}.</span>}</p>}
           <a className="tn-pb-cta" href={href} data-tn-entry={entry}><SaaTila tunnus={tunnus} slotti={slotti} osa="nappi" /></a>
         </div>

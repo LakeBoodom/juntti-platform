@@ -15,6 +15,8 @@ import type { ReactNode } from "react";
 import { Nostokortti } from "@/components/tn20/alypelit/AlypelitHub";
 import KelikameraNosto from "@/components/tn20/etusivu5/KelikameraNosto";
 import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
+import MikaMaaBanneri from "@/components/tn20/etusivu5/MikaMaaBanneri";
+import ReittiNosto from "@/components/tn20/etusivu5/ReittiNosto";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { PaluuriviNakyma } from "@/components/tn20/hubi/Paluurivi";
 import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
@@ -48,6 +50,8 @@ import { haeTahdet } from "@/lib/tahdet/data";
 import { PROMOTEKSTIT } from "@/lib/promo/tekstit";
 import { TIETOPELIT } from "@/lib/tietopelit/muodot";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
+import { reittiNosto } from "@/lib/paivanPaikka";
+import { maaKierros } from "@/lib/vihjepeli/data";
 import { kumpiHaaste } from "@/lib/visa2/data";
 
 export const revalidate = 86400;
@@ -113,6 +117,14 @@ export default async function Kirjasto() {
   /** Päivän pelin kortti kolmessa tilassa: pelaamatta, kesken ja tehty. */
   const sudokut = (koko: Koko) => ([["", undefined], [", kesken", "kesken"], [", tehty", "tehty"]] as const).map(([n, tila]) => <Kortti key={`sudoku${n}`} peli={`${KAHVISUDOKU.nimi}${n}`} koko={koko}><Pelipromo promo={sudokuPromo()} tila={tila} entry={LAHDE} /></Kortti>);
   const leveat = omat.filter((p) => kirjasto.pelit.levea.includes(p.avain) && (p.avain !== "saaniekka" || saaniekka));
+  /* Päivän pelien rivi: jokainen kolmannen paikan peli. Mikä maa? päivän vihjeellä. */
+  const vihje = (await maaKierros(iso, null).catch(() => null))?.vihjeet[0] ?? null;
+  const rivit = [
+    saaniekka && { peli: "Aamun Sääniekka", kortti: <SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="rivi" /> },
+    kelikamera && { peli: "Kelikamera", kortti: <KelikameraNosto {...kelikamera} entry={LAHDE} muoto="rivi" /> },
+    { peli: "Mikä maa?", kortti: <MikaMaaBanneri href="/peli/mika-maa" vihje={vihje} /> },
+    ...(["rajanaapurit", "kuntaliitos", "junankuljettaja", "kartanlukija"] as const).map((p) => { const d = reittiNosto(p, iso); return d && { peli: d.nimi, kortti: <ReittiNosto {...d} /> }; }),
+  ].flatMap((r) => r || []);
   return (
     <main className="kr3 kirjasto">
       <h1>Promokirjasto</h1>
@@ -173,7 +185,11 @@ export default async function Kirjasto() {
         {saaniekka && <Kortti peli="Aamun Sääniekka" koko="tiivis"><SaaniekkaKortti {...saaniekka} entry={LAHDE} muoto="tiivis" /></Kortti>}
         {kelikamera && <Kortti peli="Kelikamera" koko="tiivis"><KelikameraNosto {...kelikamera} entry={LAHDE} muoto="tiivis" /></Kortti>}
       </Ryhma>
-      <Ryhma koko="etusivu-alypeli"><Kortti peli="Kerrostalokyttääjä" koko="etusivu-alypeli"><div className="tn-es"><KerrostaloKortti iso={iso} heti /></div></Kortti></Ryhma>
+      <Ryhma koko="rivi">
+        {[false, true].flatMap((puhelin) => rivit.map(({ peli, kortti }) => <Kortti key={`${peli}:${puhelin}`} peli={puhelin ? `${peli}, puhelin` : peli} koko="rivi"><div className={puhelin ? "tn-es kirjasto-puhelinrivi" : "tn-es tn-es-pp-sivu kirjasto-palsta"}>{kortti}</div></Kortti>))}
+        <Kortti peli="Kerrostalokyttääjä, tietokone" koko="rivi"><div className="tn-es tn-es-pp-ala kirjasto-ala"><KerrostaloKortti iso={iso} heti /></div></Kortti>
+        <Kortti peli="Kerrostalokyttääjä, puhelin" koko="rivi"><div className="tn-es kirjasto-puhelinrivi"><KerrostaloKortti iso={iso} heti /></div></Kortti>
+      </Ryhma>
       {tupla && <Ryhma koko="kapea"><Kortti peli={tupla.nimi} koko="kapea"><TuplaPromo aihe={tupla.lause} href={tupla.href} muoto="kapea" /></Kortti></Ryhma>}
       <Ryhma koko="mainos">{omat.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="mainos"><div className="kirjasto-mainos"><Promokortti promo={p} elavat={elavat} entry={LAHDE} /></div></Kortti>)}
         {promot.filter((p) => p.kuva.laji === "kumpi15" || p.kuva.laji === "yhdista").map((p) => <Kortti key={p.href} peli={p.tagi ? `${p.nimi} · ${p.tagi}` : p.nimi} koko="mainos"><Pelipromo promo={p} entry={LAHDE} muoto="mainos" /></Kortti>)}

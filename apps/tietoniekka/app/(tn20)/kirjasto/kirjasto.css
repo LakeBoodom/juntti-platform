@@ -17,7 +17,9 @@
   [data-ryhma="vaaka"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
   :is([data-ryhma="pelirivi"], [data-ryhma="mainos"]) > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
   [data-ryhma="tiivis"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 420px); }
-  [data-ryhma="etusivu-alypeli"] > .kirjasto-kortit { grid-template-columns: minmax(0, 700px); }
+  [data-ryhma="rivi"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(431px, 1fr)); }
+  .tn20 .kirjasto .kirjasto-palsta { display: grid; grid-template-rows: 1fr; width: 431px; height: 249px; }
+  .kirjasto-puhelinrivi { width: 358px; }
   [data-ryhma="kapea"] > .kirjasto-kortit { grid-template-columns: 358px; }
   [data-ryhma="hubilista"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 161px); }
   [data-ryhma="hubin-nosto"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 540px)); }

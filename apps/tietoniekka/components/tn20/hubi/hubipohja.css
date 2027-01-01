@@ -107,7 +107,7 @@
 .tn20 .kr3-suositus[data-pieni] .kr3-suositus-h { margin: 0; }
 @media (min-width: 900px) { .tn20 .kr3-suositus[data-pieni] .kr3-suositus-kortit { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ── PÄIVÄN PELI herossa: sama kortti kuin etusivun päivän älypeli (.tn-es-krt, etusivu-v5.css) ── */
+/* ── PÄIVÄN PELI herossa: omat tyylit (etusivun päivän älypeli on etusivu5/rivi.css) ── */
 .tn20 .hb-nosto { display: grid; grid-template-columns: 156px minmax(0, 1fr); min-height: 204px; border: 1px solid #3a3526; border-radius: 18px; background: #1e1b12; color: #f4efe1; text-decoration: none; overflow: hidden; transition: border-color var(--dur-fast) var(--ease-standard); }
 @media (hover: hover) { .tn20 .hb-nosto:hover { border-color: #6a6247; } }
 .tn20 .hb-nosto-kuva { display: grid; place-items: center; background: #2a261a; }

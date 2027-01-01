@@ -475,6 +475,10 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 - **Järjestys:** haku → Päivän pelit → Valitse peli → Hubibanneri → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
   Laura ja Mikko → Promo 2 → Lapsille ja Porukalle. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
+- **Päivän pelit:** Päivän visa on kuvakortti (tietokone 520 px, puhelin 380 px). Muut pelit ovat rivejä (`etusivu5/PeliRivi.tsx`, `rivi.css`):
+  kuva vasemmalla, pelin nimi ja koukku oikealla, koko rivi linkkinä. Puhelimessa 116 px ilman nappia, tietokoneen sivupalstassa kaksi
+  päällekkäin ja nappi tekstin alla, Päivän älypeli ja Synttärit 112 px:n alarivillä. Kolmannen paikan uusi peli antaa `PeliRivi`lle kuvan,
+  nimen ja koukun, omaa korttia ei tehdä. Muoto `tiivis` on vain visasivulla.
 - **Valitse peli** on viisi peliperhettä (`ETUSIVUN_PERHEET`), ei yksittäisiä pelejä. Uusi peli lisätään hubiinsa, eikä etusivu pitene.
 - **Hubin väri ja kuvake:** `vari`, `teksti` ja `korostus` ovat perheen rivillä (`lib/peliperheet.ts`), kuvake on `hubi/Hubikuvake.tsx`
   ja värit tulevat muuttujina (`perheenVarit`). Samat perhekortissa, hubibannerissa ja Porukalle-nostossa. Omia kuvakkeita tai värejä ei tehdä.
@@ -657,7 +661,7 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
   tai kausi ensin; täytettä samasta kokoelmasta tulee vain, kun omia ehdotuksia ei ole yhtään (Heikki 27.12.2026). Tuloksen seuraava visa on listan ensimmäinen pelaamaton. Käsin: aihe tauluun `quiz_aiheet` (`kasin`), kiinnitys ja esto tauluun
   `quiz_suositus_poikkeukset`. Uusi peli = aiherivit kantaan ja tunniste tiedostoon `lib/suositukset/pelit.ts`.
   Tarkistus: `/kirjasto/suositukset` (sisäinen, noindex).
-- **Kerrostalokyttääjän lauta** etusivun Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, `visa3/KerrostaloLauta.tsx`, 358 × 204) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
+- **Kerrostalokyttääjän lauta** etusivun Päivän pelit -osiossa (`etusivu5/KerrostaloKortti.tsx`, `visa3/KerrostaloLauta.tsx`, muoto `rivi`) piirretään pelin moottorista päivän Helppo-tasolla. Tilat: aloittamatta, kesken
   (talot laudalla), tehty. Moottorin asetuksia ei muuteta kortin takia: muutos vaihtaisi päivän tehtävän.
 - **Pelipalkki:** tunnus keskellä visasivulla.
 - **Mittaus:** pelin lähde `visasivu3:<osio>:alku` tai `:tulos`, osiot `samasta-visa`, `samasta-peli`, `ajankohtaista-<kohde>`, `suosittelee-<kohde>`; seuraava visa `tulos:seuraava`.

@@ -50,7 +50,7 @@ function PaivanPelit({ d }: { d: D }) {
       <div className="tn-es-pp-ruudukko">
         {visa && <PaivanVisaV5 k={visa} />}
         <div className="tn-es-pp-sivu" data-yksi={!slotti || undefined}>
-          {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="tiivis" />}
+          {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="rivi" />}
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
           {sankari && !saa && (
@@ -74,7 +74,7 @@ function PaivanPelit({ d }: { d: D }) {
               </span>
             </a>
           )}
-          {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="tiivis" paivanPeli /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
+          {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="rivi" /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
       <div className="tn-es-pp-ala">
