@@ -7,6 +7,7 @@
 //   /og/reitti/<peli>/hub?reitti=<siemen>         Karttapelit-sivun kortti 4:3 (4a)
 //   /og/reitti/<peli>/ruutu?reitti=<siemen>       neliö pieniin kuviin (etusivun kortti, kokoelmasivun peli), vain tunnus
 //   /og/reitti/<peli>/puolikas?reitti=<siemen>    Maantieto-kortin puolikas (7a): pystyrajaus, päätepisteissä vain tunnus
+//   /og/reitti/<peli>/pysty?reitti=<siemen>       Päivän pelien rivi tietokoneella 4:5 (1.1.2027), vain tunnus, väljä rajaus
 //   /og/reitti/<peli>/leve?reitti=<siemen>        16:9 kaupunkisivun Kuntaliitos-kortille desktopilla (8.11.2026)
 //   /og/reitti/<peli>/rivi?reitti=<siemen>        hub-sivun rivi 288 × 216 (96 × 72 × 3, hub-runko §4, 12.11.2026), vain tunnus
 //   /og/reitti/<peli>/nosto?reitti=<siemen>       etusivun Päivän pelit -nosto 640 × 290 (14.12.2026)
@@ -75,6 +76,7 @@ const MUODOT = {
   kortti: { w: 640, h: 225, viiva: 3, piste: 7, fontti: 12, pilleri: 24, lippu: [30, 20] },
   hub: { w: 640, h: 480, viiva: 4, piste: 11, fontti: 19, pilleri: 38, lippu: [52, 35] },
   ruutu: { w: 400, h: 400, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [44, 29], vainTunnus: true },
+  pysty: { w: 480, h: 600, viiva: 3.5, piste: 10, fontti: 0, pilleri: 0, lippu: [60, 40], vainTunnus: true, reuna: 30, loitonnus: 1.35 },
   puolikas: { w: 388, h: 438, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [44, 29], vainTunnus: true },
   leve: { w: 640, h: 360, viiva: 4, piste: 10, fontti: 17, pilleri: 34, lippu: [48, 32] },
   nosto: { w: 640, h: 290, viiva: 4, piste: 10, fontti: 19, pilleri: 36, lippu: [45, 30] },

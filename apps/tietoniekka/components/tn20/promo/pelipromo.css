@@ -179,6 +179,9 @@
 .tn20 .pp-maara { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: baseline; gap: 8px; padding: 4px 12px 6px; border-radius: 12px; background: #131109e6; font: 700 14px/1 "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .tn20 .pp-maara b { font: 700 44px/1 "Archivo", sans-serif; letter-spacing: 0; color: #e8a320; }
 
+/* Koko alueen kuva: jos kuva jää vajaaksi, tausta jatkuu bannerin palkin tai kortin värisenä eikä väliin jää kaistaletta. */
+.tn20 .pp-alue[data-laji]:has(> .pp-taysi) { background: var(--palkki, #1e1b12); }
+
 /* Kuka olen? */
 .tn20 .pp-alue[data-laji="kuka-olen"] { background: #2e2350; }
 .tn20 .pp-kuka { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }

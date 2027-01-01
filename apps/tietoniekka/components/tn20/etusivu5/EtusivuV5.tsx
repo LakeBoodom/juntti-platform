@@ -1,6 +1,6 @@
 // ETUSIVU v5 — näkymä (design Tietoniekka_Etusivu_v5: 5a desktop 1440, 5b mobiili 390, 5c promopaikka; Heikki 28.10.2026).
 // v7 (CD "TN Etusivu mobiili v7", Heikki 30.10.2026): Päivän visa kuvakorttina, Synttärit A (iso ikä), aiheet 16:10-kuvina
-// kolmeen sarakkeeseen, pelikortit karusellina (< 768 px), juhlabanneri (Promo 1), Lapsille C (kuva pelistä), visapaketti.
+// kolmeen sarakkeeseen, juhlabanneri, Lapsille C (kuva pelistä). 1.1.2027: peliperheet pelikorttien tilalla, Kokeile heti, Lasten visat ja Porukalle-banneri.
 // Desktop johdettu mobiilista (ei erillistä CD-mallia).
 // Data: lib/etusivu5.ts. CSS: app/(tn20)/etusivu-v5.css (luokat .tn-es-*, mobile-first).
 // Seuranta: jokainen osio kantaa data-tn-entry="etusivu:<osio>" (lib/seuranta.ts).
@@ -13,7 +13,6 @@ import SaaniekkaKortti from "./SaaniekkaKortti";
 import PaivanVisaV5 from "./PaivanVisaV5";
 import Juhlabanneri from "./Juhlabanneri";
 import IkaLaskuri from "./IkaLaskuri";
-import PeliKortti from "@/components/tn20/pelikortti/PeliKortti";
 import MikaMaaBanneri from "./MikaMaaBanneri";
 import KelikameraNosto from "./KelikameraNosto";
 import ReittiNosto from "./ReittiNosto";
@@ -21,11 +20,18 @@ import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { Kuva, KUVA_SIZES, lw, pisin } from "./osat";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import KerrostaloKortti from "./KerrostaloKortti";
-import KerrostaloBanneri from "@/components/tn20/alypelit/kerrostalo/KerrostaloBanneri";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import Hubibanneri from "@/components/tn20/hubi/Hubibanneri";
+import Perhekortti from "@/components/tn20/hubi/Perhekortti";
+import { ETUSIVUN_PERHEET, peliperhe } from "@/lib/peliperheet";
+import SynttariTila from "./SynttariTila";
+import Promorivi from "@/components/tn20/promo/Promorivi";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 
 type D = NonNullable<EtusivuData>;
+
+/** Synttärit ovat visa: sama nimi rivissä ja isossa kortissa (Heikki 1.1.2027). */
+const SYNTTARIVISA = { vakio: "Päivän synttärivisa", pyorea: "Pyöreiden synttärivisa", muisto: "Muistopäivän visa" };
 
 function PaivanPelit({ d }: { d: D }) {
   const { pvm, visa, mikaMaa, kelikamera, reittipeli, saa, sankari } = d.paivanPelit;
@@ -48,7 +54,7 @@ function PaivanPelit({ d }: { d: D }) {
       <div className="tn-es-pp-ruudukko">
         {visa && <PaivanVisaV5 k={visa} />}
         <div className="tn-es-pp-sivu" data-yksi={!slotti || undefined}>
-          {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="tiivis" />}
+          {saa && <SaaniekkaKortti {...saa} entry="etusivu:saaniekka" muoto="rivi" />}
           {/* Synttärit A (v7 1b): iso ikä täyttää oikean puolen. Muistopäivänä "vuotta syntymästä".
               Nappi nimeää visan (31.10.); U+200B yhdysmerkin jälkeen, koska Safari ei katkaise siitä keep-all-tilassa. */}
           {sankari && !saa && (
@@ -59,7 +65,7 @@ function PaivanPelit({ d }: { d: D }) {
               <span className="tn-es-synt-teksti">
                 <span className="tn-es-synt-yla">
                   <span className="tn-es-kicker tn-es-kicker--oranssi">
-                    {sankari.tapaus === "muisto" ? "Muistopäivä" : sankari.tapaus === "pyorea" ? "Pyöreät synttärit" : "Synttärit tänään"}
+                    {SYNTTARIVISA[sankari.tapaus]}
                   </span>
                   <span className="tn-es-synt-ika">
                     <IkaLaskuri ika={sankari.ika} />
@@ -72,7 +78,7 @@ function PaivanPelit({ d }: { d: D }) {
               </span>
             </a>
           )}
-          {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="tiivis" paivanPeli /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
+          {kelikamera ? <KelikameraNosto {...kelikamera} entry="etusivu:kelikamera" muoto="rivi" /> : reittipeli ? <ReittiNosto {...reittipeli} /> : mikaMaa && <MikaMaaBanneri href={mikaMaa.href} vihje={mikaMaa.vihje} />}
         </div>
       </div>
       <div className="tn-es-pp-ala">
@@ -83,10 +89,10 @@ function PaivanPelit({ d }: { d: D }) {
           <a className="tn-es-ljn tn-es-synr" href={sankari.playHref} data-tn-entry="etusivu:synttarit" aria-label={`Pelaa ${sankari.nimi} -visa`}>
             <span className="tn-es-ljn-kuva"><Kuva src={sankari.kuva} pos={sankari.kuvaPos} luokka="tn-es-ljn-img" sizes="96px" /></span>
             <span className="tn-es-ljn-teksti">
-              <span className="tn-es-ljn-kicker">{sankari.tapaus === "muisto" ? "Muistopäivä" : sankari.tapaus === "pyorea" ? "Pyöreät synttärit" : "Synttärit tänään"}</span>
-              <span className="tn-es-ljn-h">{sankari.nimi}, {sankari.tapaus === "muisto" ? `${sankari.ika} vuotta syntymästä` : `${sankari.ika} vuotta`}</span>
+              <SynttariTila quizId={sankari.quizId} tanaan={d.today.iso} nimi={SYNTTARIVISA[sankari.tapaus]} />
+              <span className="tn-es-ljn-h" style={lw(sankari.nimi)}>{sankari.nimi}, {sankari.tapaus === "muisto" ? `${sankari.ika}\u00a0vuotta syntymästä` : `${sankari.ika}\u00a0vuotta`}</span>
             </span>
-            <span className="tn-es-ljn-nuoli" aria-hidden="true">→</span>
+            <span className="tn-ri-nappi">Pelaa<span className="tn-es-synr-visa">&nbsp;visa</span></span>
           </a>
         )}
       </div>
@@ -178,23 +184,12 @@ function Aiheet({ a }: { a: D["aiheet"] }) {
   );
 }
 
-function Pelit({ p, lukema }: { p: D["pelit"]; lukema?: string | null }) {
+/* Peliperheet: pelit ovat hubeissaan, joten uusi peli ei pidennä etusivua. */
+function ValitsePeli() {
   return (
-    <section className="tn-es-osio" aria-labelledby="tn-es-pelit-h" data-tn-entry="etusivu:pelimuodot">
-      <div className="tn-es-otsake">
-        <span className="tn-es-kicker">{p.kicker}</span>
-        <h2 id="tn-es-pelit-h" className="tn-es-h2">Valitse peli</h2>
-      </div>
-      {p.ryhmat.map((g) => (
-        <div key={g.avain} className="tn-es-ryhma">
-          <h3 className="tn-es-ryhma-h"><span>{g.nimi}</span>{g.kaikki && <a className="tn-es-ryhma-kaikki" href={g.kaikki.href}>{g.kaikki.teksti} →</a>}</h3>
-          {/* < 768 px karuselli (v7: kortti 242 px, seuraava näkyy reunassa); ≥ 768 px ruudukko, sarakkeet korttimäärästä
-              (analyysi 30.10.): 3 korttia = 3 saraketta; kuvan sizes palstan maksimista 1120 px. */}
-          <div className="tn-es-rivi" data-ryhma={g.avain} data-sar={Math.min(g.kortit.length, 4)} style={{ "--sar": Math.min(g.kortit.length, 4) } as CSSProperties}>
-            {g.kortit.map((m) => <PeliKortti key={m.slug} peli={m} sar={g.kortit.length} lukema={lukema} />)}
-          </div>
-        </div>
-      ))}
+    <section className="tn-es-osio" aria-labelledby="tn-es-pelit-h" data-tn-entry="etusivu:hubit">
+      <h2 id="tn-es-pelit-h" className="tn-es-h2">Valitse peli</h2>
+      <div className="hb-perheet hb-perheet--etusivu">{ETUSIVUN_PERHEET.map((p) => <Perhekortti key={p} perhe={peliperhe(p)} />)}</div>
     </section>
   );
 }
@@ -213,32 +208,13 @@ function LastenJuhla({ l }: { l: NonNullable<D["lastenJuhla"]> }) {
   );
 }
 
-function Promo1({ p, lapset }: { p: NonNullable<D["promo1"]>; lapset: D["lastenJuhla"] }) {
-  if (p.tila === "countdown")
-    return lapset ? (
-      <div className="tn-es-jb-ryhma">
-        <Juhlabanneri b={p} />
-        <LastenJuhla l={lapset} />
-      </div>
-    ) : <Juhlabanneri b={p} />;
-  return (
-    <div className="tn-es-promo-paikka" data-tn-entry="etusivu:promo1">
-      <a className="tn-es-promo tn-es-promo--1" href={p.href}>
-        <span className="tn-es-promo-kuva">
-          <Kuva src={p.kuva} pos={p.kuvaPos} luokka="tn-es-promo-img" sizes="(min-width: 1100px) 970px, 100vw" />
-        </span>
-        {/* Heikki 9.11.: koukku (visan oma kysymys) otsikon alle, Pelaa omalle rivilleen kuten Laura ja Mikko -korteissa. */}
-        <span className="tn-es-promo-teksti">
-          <span className="tn-es-promo-otsake">
-            <span className="tn-es-kicker tn-es-kicker--oranssi">{p.kicker}</span>
-            <span className="tn-es-promo-h" style={lw(p.otsikko)}>{p.otsikko}</span>
-          </span>
-          {p.koukku && <span className="tn-es-promo-koukku">{p.koukku}</span>}
-          <span className="tn-es-nappi">Pelaa</span>
-        </span>
-      </a>
+function Juhla({ b, lapset }: { b: NonNullable<D["juhla"]>; lapset: D["lastenJuhla"] }) {
+  return lapset ? (
+    <div className="tn-es-jb-ryhma">
+      <Juhlabanneri b={b} />
+      <LastenJuhla l={lapset} />
     </div>
-  );
+  ) : <Juhlabanneri b={b} />;
 }
 
 function Juontajat({ j }: { j: D["juontajat"] }) {
@@ -287,65 +263,39 @@ function Promo2({ p }: { p: NonNullable<D["promo2"]> }) {
   );
 }
 
-function LapsetJaPaketit({ l, vp }: { l: D["lapset"]; vp: D["visapaketit"] }) {
-  const paketteja = (vp.iso ? 1 : 0) + vp.rivit.length;
-  if (!l && !paketteja) return null;
+/* Puhelimessa kuva pelistä, leveämmillä matala banneri ja Lasten visojen pääkuva. Selain lataa vain näytettävän kuvan. */
+const LAPSET_LEVEA = "/20/lapset/aihe-elaimet.webp";
+function Lapset({ l }: { l: NonNullable<D["lapset"]> }) {
   return (
-    <div className="tn-es-lp">
-      {l && (
-        <div className="tn-es-lapset" data-tn-entry="etusivu:lapset">
-          {/* Lapsille C (v7 1i): kuva pelistä, otsikko, ikäryhmät — ei kausikuvaa. */}
-          <a className="tn-es-lapset-kuva" href={l.href} tabIndex={-1} aria-hidden="true">
-            <Kuva src="/20/lapset/etusivu-peli.webp" luokka="tn-es-lapset-img" sizes="(min-width: 1100px) 200px, 132px" />
-          </a>
-          <div className="tn-es-lapset-teksti">
-            {/* v9 (Heikki 30.10.): lyhyt esittelyteksti otsikon alla. */}
-            <span className="tn-es-lapset-otsake">
-              <a className="tn-es-lp-h" href={l.href}>Tietoniekka lapsille</a>
-              <span className="tn-es-lapset-rivi">Kuva- ja äänivisoja <span className="tn-es-ehja">4–12-vuotiaille</span>. Vinkit auttavat, jos vastaus ei heti löydy.</span>
-            </span>
-            <div className="tn-es-lapset-iat">
-              <a className="tn-es-nappi" href={`${l.href}?ika=4-7`}>4–7 v</a>
-              <a className="tn-es-nappi" href={`${l.href}?ika=8-12`}>8–12 v</a>
-            </div>
-          </div>
+    <div className="tn-es-lapset" data-tn-entry="etusivu:lapset">
+      <a className="tn-es-lapset-kuva" href={l.href} tabIndex={-1} aria-hidden="true">
+        <picture>
+          <source media="(min-width: 700px)" srcSet={kuvanSrcSet(LAPSET_LEVEA) ?? LAPSET_LEVEA} sizes="(min-width: 1100px) 420px, 240px" />
+          <Kuva src="/20/lapset/etusivu-peli.webp" luokka="tn-es-lapset-img" sizes="132px" />
+        </picture>
+      </a>
+      <div className="tn-es-lapset-teksti">
+        {/* v9 (Heikki 30.10.): lyhyt esittelyteksti otsikon alla. */}
+        <span className="tn-es-lapset-otsake">
+          <a className="tn-es-lp-h" href={l.href}>Tietoniekka lapsille</a>
+          <span className="tn-es-lapset-rivi">Kuva- ja äänivisoja <span className="tn-es-ehja">4–12-vuotiaille</span>. Vinkit auttavat, jos vastaus ei heti löydy.</span>
+        </span>
+        <div className="tn-es-lapset-iat">
+          <a className="tn-es-nappi" href={`${l.href}?ika=4-7`}>4–7 v</a>
+          <a className="tn-es-nappi" href={`${l.href}?ika=8-12`}>8–12 v</a>
         </div>
-      )}
-      {/* Visapaketit "Visailta valmiina" (CD v10): kauden paketti isona, muut riveinä. */}
-      {paketteja > 0 && (
-        <section className="tn-es-osio tn-es-vp" aria-labelledby="tn-es-vp-h" data-tn-entry="etusivu:visapaketit">
-          <div className="tn-es-otsake">
-            <span className="tn-es-kicker">Visapaketit · ilmainen</span>
-            <h2 id="tn-es-vp-h" className="tn-es-h2">Visailta valmiina</h2>
-            <p className="tn-es-vp-ingressi">Valmis tietovisa juhliin, kerhoon tai pubiporukalle. Näytä kysymykset ruudulta tai tulosta paperille, ilmaiseksi.</p>
-          </div>
-          {vp.iso && (
-            <a className="tn-es-vp-iso" href={vp.iso.href}>
-              <span className="tn-es-vp-iso-kuva"><Kuva src={vp.iso.kuva} luokka="tn-es-vp-iso-img" pos="50% 55%" sizes="(min-width: 1100px) 540px, 100vw" /></span>
-              <span className="tn-es-vp-iso-teksti">
-                <span className="tn-es-vp-iso-h">{vp.iso.otsikko}</span>
-                <span className="tn-es-nappi tn-es-vp-nappi">Katso paketti</span>
-              </span>
-            </a>
-          )}
-          {vp.rivit.length > 0 && (
-            <div className="tn-es-vp-rivit">
-              {vp.rivit.map((p) => (
-                <a key={p.avain} className="tn-es-vp-rivi" href={p.href}>
-                  <Kuva src={p.kuva} luokka="tn-es-vp-rivi-img" pos="30% 40%" sizes="64px" />
-                  <span className="tn-es-vp-rivi-teksti">
-                    <span className="tn-es-vp-rivi-h">{p.otsikko}</span>
-                    {p.alarivi && <span className="tn-es-vp-rivi-ala">{p.alarivi}</span>}
-                  </span>
-                  <span className="tn-es-vp-nuoli" aria-hidden="true">→</span>
-                </a>
-              ))}
-            </div>
-          )}
-          {vp.kaikki && <a className="tn-es-nappi" href="/visapaketit">Kaikki visapaketit</a>}
-        </section>
-      )}
+      </div>
     </div>
+  );
+}
+
+/* Neljä hyväksyttyä pelipromoa: puhelimessa vieritettävä rivi, tietokoneella Promorivi. Pelit ja aiheet: lib/promo/kokeile.ts. */
+function KokeileHeti({ promot }: { promot: D["kokeile"] }) {
+  return (
+    <section className="tn-es-osio tn-es-kokeile" aria-labelledby="tn-es-kokeile-h" data-tn-entry="etusivu:kokeile">
+      <h2 id="tn-es-kokeile-h" className="tn-es-h2">Kokeile heti</h2>
+      <Promorivi promot={promot} entry={(avain) => `etusivu:kokeile:${avain}`} tilat />
+    </section>
   );
 }
 
@@ -355,17 +305,16 @@ export default function EtusivuV5({ d }: { d: D }) {
       {/* Haku (Heikki 16.11.2026): näkyvä kenttä Päivän pelien yläpuolella. */}
       <div className="tn-haku-etusivu"><HakuLaatikko id="tn-haku-etusivu-q" entry="etusivu:haku" /></div>
       <PaivanPelit d={d} />
-      {/* Kerrostalokyttääjä ja koko Älypelit-kokoelma heti Päivän pelien alla (Heikki 22.12.2026). */}
-      {kerrostaloNakyvissa(d.today.iso) && <KerrostaloBanneri paiva={d.today.iso} />}
-      {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
-      {/* Aikamatka-banneri Tiesitkö?-osion alla (Heikki 7.12.2026). */}
-      <AikamatkaNosto entry="etusivu:aikamatka" />
+      <ValitsePeli />
+      {d.kokeile.length > 0 && <KokeileHeti promot={d.kokeile} />}
       <Aiheet a={d.aiheet} />
-      <Pelit p={d.pelit} lukema={d.paivanPelit.saa?.uutinen?.lukema} />
-      {d.promo1 && <Promo1 p={d.promo1} lapset={d.lastenJuhla} />}
+      {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
+      {/* Yksi paikka, kaksi sisältöä: juhlan lähestyessä juhlabanneri, muuten Aikamatka. */}
+      {d.juhla ? <Juhla b={d.juhla} lapset={d.lastenJuhla} /> : <AikamatkaNosto entry="etusivu:aikamatka" />}
       {d.juontajat.length > 0 && <Juontajat j={d.juontajat} />}
       {d.promo2 && <Promo2 p={d.promo2} />}
-      <LapsetJaPaketit l={d.lapset} vp={d.visapaketit} />
+      {d.lapset && <Lapset l={d.lapset} />}
+      {d.porukalle && <Hubibanneri b={d.porukalle} entry="etusivu" />}
     </div>
   );
 }

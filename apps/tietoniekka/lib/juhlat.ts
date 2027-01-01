@@ -60,7 +60,7 @@ export type Juhla = {
 /* ── Päivämäärät ── */
 const PV = 864e5;
 export const pvm = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d);
-const lisaa = (t: number, n: number) => t + n * PV;
+export const lisaa = (t: number, n: number) => t + n * PV;
 const viikonpaiva = (t: number) => new Date(t).getUTCDay();
 /** n:s viikonpäivä kuukaudessa (vp 0 = sunnuntai) */
 function nsVp(y: number, m: number, vp: number, n: number) {

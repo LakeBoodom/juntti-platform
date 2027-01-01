@@ -1,0 +1,78 @@
+/* PÄIVÄN PELIEN RIVI (PeliRivi.tsx, Heikki 1.1.2027). Koko paikan leveydestä (container ri):
+   < 520 px puhelin: kuva 124 px, 116 px korkea, ei nappia; ≥ 520 px nappi oikealla (tabletti ja Päivän älypeli).
+   Tietokoneen sivupalsta (.tn-es-pp-sivu, ≥ 1100 px näyttö) on aina kuva 45 % + teksti ja nappi allekkain.
+   KORTTISÄÄNTÖ: Archivo 800 wdth 80 versaali ≤ 0,62 em/merkki → koko ≤ tekstipalsta / (--lw × 0,64). */
+.tn20 .tn-ri-paikka { container: ri / inline-size; display: grid; min-width: 0; }
+.tn20 .tn-ri {
+  display: grid; grid-template: minmax(114px, 1fr) / 124px minmax(0, 1fr); min-width: 0; box-sizing: border-box; border-radius: 18px; overflow: hidden; overflow: clip;
+  border: 1px solid color-mix(in srgb, var(--v) 30%, var(--es-kortti, #16140f)); background: var(--es-kortti, #16140f); color: var(--es-teksti, #f4efe4); text-decoration: none;
+}
+@media (hover: hover) { .tn20 .tn-ri:hover { border-color: color-mix(in srgb, var(--v) 65%, transparent); } }
+.tn20 .tn-ri:focus-visible { outline: 2px solid var(--es-teksti, #f4efe4); outline-offset: 2px; }
+.tn20 .tn-ri-kuva { position: relative; display: block; min-width: 0; overflow: hidden; background: var(--kt, #2a261a); }
+.tn20 .tn-ri-kuva > img, .tn20 .tn-ri-kuva > picture > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .tn-ri-kuva > svg { position: absolute; inset: 0; margin: auto; }
+.tn20 .tn-ri-teksti { container-type: inline-size; align-self: center; display: flex; flex-direction: column; gap: 3px; min-width: 0; margin: 10px 14px 10px 16px; }
+.tn20 .tn-ri-nimi { font: 700 14px/1.25 "Barlow", sans-serif; color: var(--v); }
+.tn20 .tn-ri-nimi[data-tehty] { color: #5be08f; }
+.tn20 .tn-ri-ots {
+  font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 800; font-variation-settings: "wdth" 80; font-size: min(21px, calc(100cqi / (var(--lw) * .64)));
+  line-height: 1.06; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; word-break: normal; hyphens: manual;
+}
+.tn20 .tn-ri-ots em { font-style: normal; text-transform: none; white-space: nowrap; }
+.tn20 .tn-ri-ots[data-virke] { font-size: min(16px, calc(100cqi / (var(--lw) * .6))); line-height: 1.15; text-transform: none; }
+.tn20 .tn-ri-nappi {
+  display: none; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; padding: 6px 24px; border: 2px solid var(--v); border-radius: 999px; text-align: center;
+  font-family: "Archivo Variable", "Archivo", sans-serif; font-weight: 700; font-variation-settings: "wdth" 88; font-size: 15px; line-height: 1.1;
+}
+
+@container ri (max-width: 330px) { .tn20 .tn-ri { grid-template-columns: 104px minmax(0, 1fr); } .tn20 .tn-ri-teksti { margin-inline: 12px 10px; } }
+@container ri (min-width: 520px) {
+  .tn20 .tn-ri { grid-template-columns: 168px minmax(0, 1fr) auto; border-radius: 22px; }
+  .tn20 .tn-ri-teksti { margin-left: 22px; }
+  .tn20 .tn-ri-ots { font-size: min(26px, calc(100cqi / (var(--lw) * .64))); }
+  .tn20 .tn-ri-ots[data-virke] { font-size: 19px; }
+  .tn20 .tn-ri-nappi { display: flex; align-self: center; margin-right: 24px; }
+}
+
+@media (min-width: 1100px) {
+  .tn20 .tn-es-pp-sivu .tn-ri { grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) / minmax(0, 45fr) minmax(0, 55fr); border-radius: 22px; }
+  .tn20 .tn-es-pp-sivu .tn-ri-kuva { grid-area: 1 / 1 / 5 / 2; }
+  .tn20 .tn-es-pp-sivu .tn-ri-teksti { grid-area: 2 / 2; gap: 6px; margin: 16px 18px 0 20px; }
+  .tn20 .tn-es-pp-sivu .tn-ri-nimi { font-size: 15px; }
+  .tn20 .tn-es-pp-sivu .tn-ri-ots { font-size: min(25px, calc(100cqi / (var(--lw) * .64))); }
+  .tn20 .tn-es-pp-sivu .tn-ri-ots[data-virke] { font-size: min(18px, calc(100cqi / (var(--lw) * .6))); }
+  .tn20 .tn-es-pp-sivu .tn-ri-nappi { grid-area: 3 / 2; display: flex; justify-self: start; align-self: start; margin: 14px 18px 16px 20px; }
+  /* Päivän älypeli: pieni kuvaruutu kortin sisällä (malli 100 × 76, kortti 112 px). */
+  .tn20 .tn-es-pp-ala .tn-ri { grid-template: minmax(110px, 1fr) / 118px minmax(0, 1fr) auto; }
+  .tn20 .tn-es-pp-ala .tn-ri-kuva { align-self: center; height: 76px; margin-left: 18px; border-radius: 10px; }
+}
+
+/* Sääniekka: Suomi ilman asemia ja uusin lukema kulmassa. */
+.tn20 .tn-ri-kuva > img.tn-ri-suomi { inset: 6% 0 auto; margin: auto; width: 94%; height: auto; object-fit: fill; transform: translateY(-44%); }
+.tn20 .tn-ri-kyltti {
+  position: absolute; left: 8px; bottom: 8px; padding: 6px 9px; border-radius: 8px; background: var(--v); color: #10202f; white-space: nowrap;
+  font: 800 15px/1.1 "Archivo Variable", "Archivo", sans-serif; font-variation-settings: "wdth" 88;
+}
+@media (min-width: 1100px) { .tn20 .tn-es-pp-sivu .tn-ri-kyltti { left: 14px; bottom: 14px; padding: 9px 12px; font-size: 19px; } }
+
+/* Kartanlukija: viitan pitää näkyä kokonaan, joten kuva on alareunassa ja yläpuolella kuvan oma taivas. */
+.tn20 .tn-ri-kuva > img.tn-ri-viitta { inset: auto auto 0 50%; width: max(134%, 158px); max-width: none; height: auto; transform: translateX(-50%); }
+
+/* Mikä maa? */
+.tn20 .tn-ri-kuva > svg.tn-ri-maa { width: 132%; height: 132%; inset: -16%; }
+
+/* Kerrostalokyttääjän lauta */
+.tn20 .tn-ri-kuva > svg.tn-ri-lauta { width: 84px; height: 84px; }
+@media (min-width: 1100px) { .tn20 .tn-es-pp-ala .tn-ri-kuva > svg.tn-ri-lauta { width: 60px; height: 60px; } }
+
+/* Junankuljettaja: lähtö ja määränpää rataviivalla, alla juna. */
+.tn20 .tn-ri-juna { position: absolute; inset: 0; container-type: size; display: grid; grid-template-rows: 1fr auto 1fr 25%; place-items: center; color: #0e3657; }
+.tn20 .tn-ri-juna b {
+  max-width: 92%; box-sizing: border-box; padding: .32em .6em; border: 2px solid #0e3657; border-radius: 7px; background: #fff; white-space: nowrap;
+  font: 800 min(18px, 12.5cqb, calc(118cqi / var(--lw)))/1.1 "Archivo Variable", "Archivo", sans-serif; font-variation-settings: "wdth" 76;
+}
+.tn20 .tn-ri-juna i { display: flex; align-items: center; gap: 6px; font: 900 min(18px, 14cqb)/1 "Archivo Variable", "Archivo", sans-serif; }
+.tn20 .tn-ri-juna i::before, .tn20 .tn-ri-juna i::after { content: ""; width: 22px; border-top: 2.5px dashed #0e3657; }
+.tn20 .tn-ri-juna > span { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0e3657; }
+.tn20 .tn-ri-juna > span img { position: absolute; right: 0; bottom: 0; height: 100%; width: auto; aspect-ratio: 7 / 1; }

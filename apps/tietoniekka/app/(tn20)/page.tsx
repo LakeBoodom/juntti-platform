@@ -1,6 +1,7 @@
 // TIETONIEKKA 2.0 — ETUSIVU v5 (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
-// Osiot: Päivän pelit → Kerrostalokyttääjä-banneri (22.12.2026) → Tiesitkö? → Aikamatka-banneri (7.12.2026) → Pelaa aiheittain → Valitse peli → Promo 1 → Laura ja Mikko → Promo 2 →
-// Tietoniekka lapsille → Visapaketit. Kaikki datasta (lib/etusivu5.ts), näkymä components/tn20/etusivu5/EtusivuV5.tsx.
+// Osiot (Heikki 1.1.2027): Haku → Päivän pelit → Valitse peli (viisi peliperhettä) → Kokeile heti → Pelaa aiheittain → Tiesitkö? →
+// Aikamatka tai juhlabanneri → Laura ja Mikko → Promo 2 → Lasten visat → Porukalle-banneri. Kaikki datasta (lib/etusivu5.ts), näkymä
+// components/tn20/etusivu5/EtusivuV5.tsx. Yksittäiset pelit ovat hubeissaan; Kokeile heti näyttää niistä päivittäin neljä.
 // Korvasi 28.8.–27.10.2026 bannerisarjan (Juhlat, Tupla, Rajanaapurit, Kuvavisat, Luonto/Äänivisa, Suositut kokoelmat,
 // Kuka on vanhin?, Päivän sankari, Kuntaliitos, juontajat, Uusimmat visat).
 import { PaivaVahti } from "@/components/tn20/PaivaVahti";
@@ -24,7 +25,8 @@ export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
    ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten,
-   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto) kuin olisi se päivä. */
+   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto), Kokeile heti ja Porukalle-banneri kuin olisi se päivä,
+   ?nosto=2 Porukalle-bannerin nosto (1 = visapaketti, 2 = megavisa). */
 const ESIKATSELU = process.env.VERCEL_ENV !== "production";
 const MALLI_INTRO = {
   headline: "Kahdeksankymmentä merkkiä pitkä koukkuotsikko täyttää rivin aivan reunaan asti",
@@ -41,7 +43,7 @@ export default async function Etusivu20({
   const pvMalli = !ESIKATSELU ? undefined
     : sp.pv === "A" ? MALLI_INTRO : sp.pv === "C" ? { headline: null, text: MALLI_INTRO.text } : sp.pv === "B" ? null : undefined;
   const kkPaiva = ESIKATSELU && typeof sp.kk === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.kk) ? sp.kk : null;
-  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi", kkPaiva });
+  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi", kkPaiva, porukanNosto: ESIKATSELU && sp.nosto ? Math.max(1, Number(sp.nosto) || 1) : null });
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   /* Aikamatka-banneri vain, kun Aikamatka on näkyvissä; vuosiväli pelattavista vuosista. */
 

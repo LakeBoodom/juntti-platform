@@ -12,10 +12,10 @@
 .tn20 .hb-perhe { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; border: 1px solid #3a3526; border-radius: 16px; overflow: hidden; background: #1e1b12; color: #f4efe1; text-decoration: none; transition: border-color var(--dur-fast) var(--ease-standard); }
 @media (hover: hover) { .tn20 .hb-perhe:hover { border-color: #6a6247; } }
 .tn20 .hb-perhe:focus-visible { outline: 2px solid #f4efe1; outline-offset: 3px; }
-.tn20 .hb-perhe-kuva { display: block; aspect-ratio: 7 / 3; background: #2a261a; color: #f4efe1; }
-.tn20 .hb-perhe-kuva svg { display: block; width: 100%; height: 100%; }
+.tn20 .hb-perhe-kuva { position: relative; display: block; aspect-ratio: 7 / 3; background: var(--tausta); }
+.tn20 .hb-perhe-kuva svg { position: absolute; inset: 12.5% 0; width: 100%; height: 75%; }
 .tn20 .hb-perhe-teksti { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
-.tn20 .hb-perhe-nimi { font: 700 19px/1.12 "Archivo", sans-serif; overflow-wrap: normal; }
+.tn20 .hb-perhe-nimi { font: 700 19px/1.12 "Archivo Variable", "Archivo", sans-serif; font-stretch: 84%; overflow-wrap: normal; }
 .tn20 .hb-perhe-rivi { font: 500 15px/1.3 "Barlow", sans-serif; color: #c9c1ab; text-wrap: pretty; }
 @container perhe (max-width: 219px) {
   .tn20 .hb-perhe-kuva { aspect-ratio: 2 / 1; }
@@ -25,3 +25,28 @@
 }
 .tn20 .hb-perheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 768px) { .tn20 .hb-perheet { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+
+/* Etusivun Valitse peli (1.1.2027): viisi rinnakkain, tabletissa kolme ja kaksi, puhelimessa kaksi ja kaksi sekä viides vaakakorttina.
+   Kuvausrivi vain ≥ 768 px. KORTTISÄÄNTÖ: pisin nimi "Kuva- ja äänivisat" rivittyy sanoittain, pisin sana "Karttapelit" 11 merkkiä. */
+@media (max-width: 767px) {
+  .tn20 .hb-perheet--etusivu { gap: 12px; }
+  .tn20 .hb-perheet--etusivu .hb-perhe-rivi { display: none; }
+  .tn20 .hb-perheet--etusivu .hb-perhe-teksti { flex: 1; justify-content: center; }
+  .tn20 .hb-perheet--etusivu > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tn20 .hb-perheet--etusivu > :last-child:nth-child(odd) .hb-perhe { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tn20 .hb-perheet--etusivu > :last-child:nth-child(odd) .hb-perhe-kuva { aspect-ratio: auto; height: 92px; }
+  .tn20 .hb-perheet--etusivu > :last-child:nth-child(odd) .hb-perhe-nimi { font-size: 18px; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .tn20 .hb-perheet--etusivu { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tn20 .hb-perheet--etusivu > * { grid-column: span 2; }
+  .tn20 .hb-perheet--etusivu > :nth-child(n + 4) { grid-column: span 3; }
+  .tn20 .hb-perheet--etusivu .hb-perhe-kuva { aspect-ratio: auto; height: 128px; }
+}
+@media (min-width: 1100px) {
+  .tn20 .hb-perheet--etusivu { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tn20 .hb-perheet--etusivu .hb-perhe-kuva { aspect-ratio: auto; height: 128px; }
+  .tn20 .hb-perheet--etusivu .hb-perhe-teksti { padding: 14px 16px 16px; }
+  .tn20 .hb-perheet--etusivu .hb-perhe-nimi { font-size: clamp(17px, 1.45vw, 20px); }
+  .tn20 .hb-perheet--etusivu .hb-perhe-rivi { font-size: 15px; }
+}

@@ -101,3 +101,8 @@ export const UUSI_KEHOTE = {
 
 /** Seuravalinnan kysymys: kaksi seurapaitaa rinnakkain. */
 export const SEURAKYSYMYS = "Kumpi on sinun seurasi?";
+
+/** Älypelin lyhyt rivi hubibannerin Muut pelit -rivillä (Heikki 1.1.2027). */
+export const ALYRIVIT: Partial<Record<AlyPeli, string>> = {
+  sanaetsiva: "Arvaa päivän piilosana", kahvisudoku: "Kahvitauon mittainen", sanasokkelo: "Sanasta toiseen", leffailta: "Viisi ystävää, viisi paikkaa", kerrostalokyttaaja: "Päivän kortteli",
+};

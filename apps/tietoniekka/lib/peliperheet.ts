@@ -1,15 +1,21 @@
 // PELIPERHEET (arkkitehtuuri lukittu 29.12.2026): viisi perhettä ja niiden pelit yhdessä paikassa. Uusi peli = yksi rivi PERHEEN_PELIT-
 // listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
 export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
-export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; };
+export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string;
+  /** Hubin väri, teksti sen päällä ja kuvakkeen korostus (Heikki 1.1.2027): perhekortti ja hubibanneri. */
+  vari: string; teksti: string; korostus: string };
 
 export const PELIPERHEET: Peliperhe[] = [
-  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit" },
-  { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit" },
-  { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit" },
-  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat" },
-  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle" },
+  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit", vari: "#e8a320", teksti: "#131109", korostus: "#131109" },
+  { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit", vari: "#5b2a86", teksti: "#f4efe1", korostus: "#e8a320" },
+  { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit", vari: "#12508a", teksti: "#f4efe1", korostus: "#e8a320" },
+  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat", vari: "#1d6a52", teksti: "#f4efe1", korostus: "#e8a320" },
+  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle", vari: "#a3283f", teksti: "#f4efe1", korostus: "#e8a320" },
 ];
+
+/** Etusivun Valitse peli ja hubibannerin kierto: oma järjestys, hubien Muut pelit pysyy PELIPERHEET-järjestyksessä. */
+export const ETUSIVUN_PERHEET: PerheAvain[] = ["karttapelit", "tietopelit", "alypelit", "kuva-ja-aanivisat", "porukalle"];
+export const peliperhe = (avain: PerheAvain): Peliperhe => PELIPERHEET.find((p) => p.avain === avain)!;
 
 /** Pelin tunnus = pelipromon avain (lib/promo). Järjestys = järjestys hubissa. */
 export const PERHEEN_PELIT: { peli: string; perhe: PerheAvain; /** Ryhmä Päivän tietopulmat. */ paivan?: true }[] = [

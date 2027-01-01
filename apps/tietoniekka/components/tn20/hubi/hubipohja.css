@@ -107,7 +107,7 @@
 .tn20 .kr3-suositus[data-pieni] .kr3-suositus-h { margin: 0; }
 @media (min-width: 900px) { .tn20 .kr3-suositus[data-pieni] .kr3-suositus-kortit { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* ── PÄIVÄN PELI herossa: sama kortti kuin etusivun päivän älypeli (.tn-es-krt, etusivu-v5.css) ── */
+/* ── PÄIVÄN PELI herossa: omat tyylit (etusivun päivän älypeli on etusivu5/rivi.css) ── */
 .tn20 .hb-nosto { display: grid; grid-template-columns: 156px minmax(0, 1fr); min-height: 204px; border: 1px solid #3a3526; border-radius: 18px; background: #1e1b12; color: #f4efe1; text-decoration: none; overflow: hidden; transition: border-color var(--dur-fast) var(--ease-standard); }
 @media (hover: hover) { .tn20 .hb-nosto:hover { border-color: #6a6247; } }
 .tn20 .hb-nosto-kuva { display: grid; place-items: center; background: #2a261a; }
@@ -132,10 +132,6 @@
 @media (max-width: 359px) { .tn20 .hb-nosto { grid-template-columns: 124px minmax(0, 1fr); } .tn20 .hb-nosto-kuva > svg { width: 112px; height: 112px; } .tn20 .hb-nosto-kuva > .ss-rivit { width: 104px; } .tn20 .hb-nosto-kuva > .ss-poyta { width: 92px; } }
 /* Viikon kuvavisa: neljä kuvaa, jotka eivät ole viikon visassa, ja kysymysmerkki. */
 .tn20 .hb-nosto[data-peli="viikon-kuvavisa"] .hb-nosto-kuva { position: relative; }
-.tn20 .hb-viikko { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px; box-sizing: border-box; padding: 8px; }
-.tn20 .hb-viikko img { display: block; width: 100%; height: 100%; min-height: 0; border-radius: 8px; background: #f3ead6; object-fit: cover; }
-.tn20 .hb-viikko img[data-sovitus="contain"] { box-sizing: border-box; padding: 6px; object-fit: contain; }
-.tn20 .hb-viikko b { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 3px solid #1e1b12; border-radius: 50%; background: #e8a320; color: #131109; font: 700 24px/1 "Archivo", sans-serif; }
 /* Löydä yhteys puhelimessa: neljä laattaa allekkain, koska puolikkaaseen ei mahdu pitkä sana ("Ruskosammakko"). */
 @container hero (max-width: 899px) { .tn20 .hb-nosto-kuva .pp-laatat { grid-template-columns: minmax(0, 1fr); } .tn20 .hb-nosto-kuva .pp-laatat > :nth-child(n + 5) { display: none; } }
 /* Koko ja taso: valittu näkyy vaaleana. */

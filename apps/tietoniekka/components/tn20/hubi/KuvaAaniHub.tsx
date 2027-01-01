@@ -4,17 +4,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { helsinginPaiva } from "@/lib/aika";
-import type { KuvaSovitus } from "@/lib/kuvavisat2026";
 import { lueViikkoTulos, type ViikkoTulos } from "@/lib/viikkovisa";
 import Nostokortti from "./Nostokortti";
-
-export type ViikonKuva = { src: string; sovitus: KuvaSovitus };
-
-/** Viikon kuvavisan kuva: neljä kuvaa, jotka eivät ole viikon visassa. */
-export const ViikonKuvat = ({ kuvat }: { kuvat: ViikonKuva[] }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <span className="hb-viikko">{kuvat.map((k) => <img key={k.src} src={k.src} alt="" width={120} height={120} data-sovitus={k.sovitus} />)}<b>?</b></span>
-);
+import ViikonKuvat, { type ViikonKuva } from "./ViikonKuvat";
 
 /** Viikon kuvavisan kortti (kirjasto: hubin päivän peli). */
 export function Viikonkortti({ tila, kuvat }: { tila: "tehty" | null; kuvat: ViikonKuva[] }) {

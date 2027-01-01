@@ -16,7 +16,7 @@ const KARJESSA = 3;
 const AIHERIVILLA = 3;
 
 /** Pelikortti aiheesta. null = aiheesta ei saada tänään korttia. */
-const aiheenPromo = (muoto: MuotoAvain, a: PeliAihe, iso: string): Promise<Pelipromo | null> =>
+export const aiheenPromo = (muoto: MuotoAvain, a: PeliAihe, iso: string): Promise<Pelipromo | null> =>
   kerranPaivassa(["tietopelit-v1", muoto, a.avain, iso], async () => {
     switch (muoto) {
       case "kumpi": { const k = await kumpiHaaste(a.avain, iso); return k && haastePromo(k); }
