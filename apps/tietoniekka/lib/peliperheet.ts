@@ -1,15 +1,14 @@
 // PELIPERHEET (arkkitehtuuri lukittu 29.12.2026): viisi perhettä ja niiden pelit yhdessä paikassa. Uusi peli = yksi rivi PERHEEN_PELIT-
 // listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
 export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
-export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; /** Linkin väliaikainen kohde, kunnes perheen hubi on tehty (vaihe 6). */ nyt?: string };
+export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; };
 
-/** Kuva- ja äänivisat ja Porukalle saavat hubinsa vaiheessa 6: siihen asti linkit vievät osoitteeseen `nyt`. */
 export const PELIPERHEET: Peliperhe[] = [
   { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit" },
   { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit" },
   { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit" },
-  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat", nyt: "/kokoelma/kuvavisat" },
-  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle", nyt: "/visapaketit" },
+  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat" },
+  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle" },
 ];
 
 /** Pelin tunnus = pelipromon avain (lib/promo). Järjestys = järjestys hubissa. */
@@ -49,7 +48,7 @@ export const pelinPerhe = (peli: string): Peliperhe | undefined => {
 /** NUOLISÄÄNTÖ (Heikki 31.12.2026): pelin nuoli vie aina oman perheen hubiin, ei pelimuodon luettelosivulle eikä kokoelmaan. */
 export const pelinKoti = (peli: string): { href: string; nimi: string } => {
   const p = pelinPerhe(peli) ?? PELIPERHEET[0];
-  return { href: p.nyt ?? p.href, nimi: p.nimi };
+  return { href: p.href, nimi: p.nimi };
 };
 /** Perheen pelit hubin järjestyksessä. */
 export const perheenPelit = (perhe: PerheAvain): string[] => PERHEEN_PELIT.filter((p) => p.perhe === perhe).map((p) => p.peli);

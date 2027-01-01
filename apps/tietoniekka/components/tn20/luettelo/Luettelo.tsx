@@ -28,7 +28,38 @@ export type LuettelonLisa = { ryhma: RyhmaAvain; sisalto: ReactNode };
 const sarakkeet = (n: number, max: number) => (n <= max ? n : [0, 1, 2].map((v) => max - v).reduce((a, b) => ((b - (n % b)) % b < (a - (n % a)) % a ? b : a)));
 const korttienTyyli = (n: number) => ({ "--n": n, "--s5": sarakkeet(n, 5), "--s7": sarakkeet(n, 7) }) as CSSProperties;
 
-function Ryhma({ id, otsikko, entry, n, children }: { id: string; otsikko: string; entry: string; n: number; children: ReactNode }) {
+/** Luettelosivun pohja ilman aineistoa: sama kaikille perheille. Ryhmät (`Ryhma`) tulevat sivulta. */
+export function LuetteloPohja({ muoto, koti, nimi, lupaus, paivan, muut, ohjeet, tausta, children }: {
+  /** Kuvakkeiden väri (aihekortti.css). */
+  muoto: string;
+  /** Perheen hubi murupolulla. */
+  koti: { nimi: string; href: string };
+  nimi: string;
+  lupaus: string;
+  paivan?: ReactNode;
+  /** Perheen muut pelimuodot tekstilinkkeinä. */
+  muut: { id: string; otsikko: string; linkit: { nimi: string; href: string }[] };
+  ohjeet: [OhjeKortti, OhjeKortti, OhjeKortti];
+  tausta?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <main id="main" className="hb lu" data-muoto={muoto}>
+      <Crumbs items={[{ label: koti.nimi, href: koti.href }, { label: nimi }]} />
+      <div className="hb-sivu">
+        <header className="lu-paa"><h1>{nimi}</h1><p>{lupaus}</p></header>
+        {paivan && <ul className="lu-paivan sk-rivi sk-rivi--hub"><li className="sk-li">{paivan}</li></ul>}
+        <div className="lu-ryhmat">{children}</div>
+        <HubiOsio id={muut.id} otsikko={muut.otsikko} entry={`${muoto}:${muut.id}`}>
+          <ul className="lu-muut">{muut.linkit.map((m) => <li key={m.href}><a href={m.href}>{m.nimi}</a></li>)}</ul>
+        </HubiOsio>
+        <HubOhjeet className="lu-tausta" kohdat={[{ otsikko: "Pelin tausta", sisalto: <><NainPelaat kohdat={ohjeet} />{tausta}</> }]} />
+      </div>
+    </main>
+  );
+}
+
+export function Ryhma({ id, otsikko, entry, n, children }: { id: string; otsikko: string; entry: string; n: number; children: ReactNode }) {
   return <div className="lu-ryhma" style={korttienTyyli(n)}><HubiOsio id={id} otsikko={otsikko} entry={entry}><ul className="lu-kortit">{children}</ul></HubiOsio></div>;
 }
 
@@ -54,12 +85,10 @@ export default async function Luettelo({ muoto, nimi, lupaus, ohjeet, iso, aihee
   const muut = aiheet.filter((a) => !karki.some((k) => k.aihe === a));
   const lisa = (a: PeliAihe) => (muoto === "kumpi" || muoto === "yhdista" ? <OmaTulos peli={muoto} aihe={a.avain} /> : muoto === "tupla" ? <OmaTulos peli="tupla" aihe={a.avain} /> : a.peruste && <small>{a.peruste}</small>);
   return (
-    <main id="main" className="hb lu" data-muoto={muoto}>
-      <Crumbs items={[{ label: "Tietopelit", href: TIETOPELIT_SIVU }, { label: nimi }]} />
-      <div className="hb-sivu">
-        <header className="lu-paa"><h1>{nimi}</h1><p>{lupaus}</p></header>
-        {paivan && <ul className="lu-paivan sk-rivi sk-rivi--hub"><li className="sk-li">{paivan}</li></ul>}
-        <div className="lu-ryhmat">
+    <LuetteloPohja
+      muoto={muoto} koti={{ nimi: "Tietopelit", href: TIETOPELIT_SIVU }} nimi={nimi} lupaus={lupaus} paivan={paivan} ohjeet={ohjeet} tausta={children}
+      muut={{ id: "muut-tietopelit", otsikko: "Muut tietopelit", linkit: TIETOPELIT.filter((m) => m.avain !== muoto).map((m) => ({ nimi: m.nimi, href: m.luettelo?.href ?? `${TIETOPELIT_SIVU}#${m.avain}` })) }}
+    >
         {karki.length > 0 && (
           <Ryhma id="ajankohtaista" otsikko="Ajankohtaista" entry={`${muoto}:ajankohtaista`} n={karki.length}>
             {karki.map(({ aihe: a, nyt: on }) => <li key={a.avain}><AiheKortti href={a.href} nimi={katko(a.nimi, false, 13)} kuva={{ kuvio: aiheenKuvio(a) }} lisa={lisa(a)} merkki={on ? "Nyt" : "Uusin"} /></li>)}
@@ -74,12 +103,6 @@ export default async function Luettelo({ muoto, nimi, lupaus, ohjeet, iso, aihee
             </Ryhma>
           );
         })}
-        </div>
-        <HubiOsio id="muut-tietopelit" otsikko="Muut tietopelit" entry={`${muoto}:muut-tietopelit`}>
-          <ul className="lu-muut">{TIETOPELIT.filter((m) => m.avain !== muoto).map((m) => <li key={m.avain}><a href={m.luettelo?.href ?? `${TIETOPELIT_SIVU}#${m.avain}`}>{m.nimi}</a></li>)}</ul>
-        </HubiOsio>
-        <HubOhjeet className="lu-tausta" kohdat={[{ otsikko: "Pelin tausta", sisalto: <><NainPelaat kohdat={ohjeet} />{children}</> }]} />
-      </div>
-    </main>
+    </LuetteloPohja>
   );
 }

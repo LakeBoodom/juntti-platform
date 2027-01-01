@@ -50,6 +50,8 @@ const PELI_SANAT: Record<string, string> = {
 };
 /** Pelimuotojen omat pelit, jotka eivät ole valikossa omina riveinään. */
 const LISAPELIT: HakuKohde[] = [
+  { t: "p", n: "Kuva- ja äänivisat", h: "/peli/kuva-ja-aanivisat", a: "tunnista kuva ääni viikon kuvavisa" },
+  { t: "p", n: "Porukalle", h: "/peli/porukalle", a: "visailta juhlat yhdessä ryhmä joukkueet työporukka" },
   { t: "p", n: "Rajanaapurit", h: "/peli/rajanaapurit", a: "valtiot kartta naapurit" },
   { t: "p", n: "Kuntaliitos", h: "/peli/kuntaliitos", a: "kunnat kartta" },
   { t: "p", n: "Ikäjärjestys", h: "/peli/jarjesta/tunnetut-suomalaiset", a: "kuka on vanhin järjestä" },

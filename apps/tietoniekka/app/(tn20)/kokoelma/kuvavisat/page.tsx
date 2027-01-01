@@ -1,26 +1,25 @@
-// KUVAVISAT /kokoelma/kuvavisat hub-rungolla (Heikki 12.11.2026, vaihe 3): 1) hero = nykyinen kollaasikuva + nimi + intro
-// (KUVAVISAT.ingress) ja nappi "Pelaa viikkovisa" / "Katso tuloksesi" (Heikki 13.11.); 2) ei nostoa: viikkovisa on listan ensimmäinen rivi merkillä "Viikkovisa · vk {n}" (sama koko kuin
-// muut); 3) kahdeksan aihetta jaettuina riveinä (kuva 96 px, nimi, kuvausrivi), rivin napautus avaa aiheen visat rivin alle
-// (HubAvattavat, natiivi <details>; "Valitse visa" -pudotusvalikko ja "Pelaa vielä nämä" -osio poistuivat).
-// Aiheiden kuvat = entiset esikatselukuvat rivikopioina (public/20/rivi/kuvavisa-<tyyppi>.webp; grafiikka vaalealla levyllä).
-// Staattinen segmentti ohittaa [collection]-reitin. Tiedot: lib/kuvavisat2026.ts (getKuvavisatHub, getViikkovisa).
+// KUVAVISAT — luettelosivu /kokoelma/kuvavisat (pelimuotojen vaihe 6, 1.1.2027): sama pohja kuin Kumpi?- ja Järjestä-luetteloissa
+// (components/tn20/luettelo/). Viikon kuvavisa päivän pelin paikalla, aiheet kortteina, liput maanosittain ja vaikeustasot avattavina
+// kortteina. Osoite säilyi. Staattinen segmentti ohittaa [collection]-reitin. Tiedot: lib/kuvavisat2026.ts.
 import type { Metadata } from "next";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import Crumbs from "@/components/tn20/Crumbs";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import HubHero from "@/components/tn20/korttirivi/HubHero";
-import ViikkovisaCta from "@/components/tn20/korttirivi/ViikkovisaCta";
-import { HubAvattavat, type AvattavaRivi, type RiviKortti } from "@/components/tn20/korttirivi/KorttiRivi";
+import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
+import AiheKortti, { AiheKortinSisalto } from "@/components/tn20/luettelo/AiheKortti";
+import { LuetteloPohja, Ryhma } from "@/components/tn20/luettelo/Luettelo";
+import { KUVAVISAN_VIIVAT, MAAPALLO } from "@/lib/kuvaAani";
+import { AANI_RYHMAT, aanivisaHref } from "@/lib/aanivisat";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
 import { KUVAVISAT } from "@/lib/kokoelmat/kuvavisat";
-import { getKuvavisatHub, getViikkovisa, ryhmiteltyVariaatiot } from "@/lib/kuvavisat2026";
+import { getKuvavisatHub, getViikkovisa } from "@/lib/kuvavisat2026";
+import { pelinKoti } from "@/lib/peliperheet";
+import { katko } from "@/lib/tavuta";
 import { viikkoInfo } from "@/lib/viikkovisa";
 
-/* Hero-tekstit: CC-brief "Hub-sivujen hero-tekstien yhtenäistys" (Heikki hyväksyi 13.11.2026). Viikkovisan voimassaolo
-   ("voimassa … asti · N pv jäljellä") on viikkovisarivin tietorivinä heron alla, ei herossa. */
-const KOROSTUS = "Yksi kuva, neljä vaihtoehtoa – tunnistatko oikean?";
-const INTRO = "Lippu, vaakuna, lintu vai mestariteos? Kuvavisoissa vastaus on silmiesi edessä, mutta vaihtoehdot näyttävät hämmentävän samalta. Aiheina maailman liput, Suomen vaakunat ja linnut, eläimet, maalaukset, rakennukset ja kasvit.";
+const LUPAUS = "Yksi kuva, neljä vaihtoehtoa. Tunnistatko oikean?";
+const TAUSTA = "Kuvavisoissa vastaus on silmiesi edessä, mutta vaihtoehdot näyttävät hämmentävän samalta. Aiheina ovat maailman liput, Suomen vaakunat ja linnut, eläimet, maalaukset, rakennukset ja kasvit.";
+/** Tasovalinta näytetään, kun aiheella on vähintään näin monta tasoa. */
+const TASOJA = 2;
 
 export const revalidate = 300; // SEO-erä A4 (2.10.2026): ISR 5 min
 
@@ -40,42 +39,48 @@ export default async function KuvavisatLanding() {
   const [hub, vv] = await Promise.all([getKuvavisatHub(), getViikkovisa()]);
   /* Viikkotiedot palvelimella (viikkoInfo), ei selaimen kellosta. */
   const info = vv ? viikkoInfo(vv.vuosi, vv.viikko) : null;
-  const viikko: RiviKortti[] = vv && info
-    ? [{ href: "/kuvavisa/viikko", kuva: "/20/rivi/kuvavisa-viikko.webp", kuvaton: "Viikkovisa", merkki: `Viikkovisa · vk ${info.viikko}`, nimi: "Viikon kuvavisa", rivi: `${vv.kuvaIdt.length} kuvaa kaikista aiheista · ${info.jaljellaTeksti}` }]
-    : [];
-  /* Aiheen visat: "Kaikki <monikko>" ensin, sitten vaikeustasot ja maanosat. */
-  const aiheet: AvattavaRivi[] = hub.kategoriat.map((k) => {
-    const ryhmat = ryhmiteltyVariaatiot(k.variaatiot);
-    const jarj = [...ryhmat.filter((r) => !r.label), ...ryhmat.filter((r) => r.label)];
-    return {
-      avain: `kv-${k.meta.type}`,
-      kortti: { href: `#kv-${k.meta.type}`, kuva: `/20/rivi/kuvavisa-${k.meta.type}.webp`, kuvaton: k.meta.otsikko, nimi: k.meta.otsikko, rivi: k.meta.kuvaus },
-      ryhmat: jarj.map((r) => ({ otsikko: r.label, linkit: r.items.map((v) => ({ href: v.href, nimi: v.label })) })),
-    };
-  });
+  const kortit = hub.kategoriat.map((k) => ({
+    tyyppi: k.meta.type, nimi: k.meta.otsikko, kuva: { viiva: KUVAVISAN_VIIVAT[k.meta.type] ?? MAAPALLO },
+    tasot: k.variaatiot.filter((v) => v.key.startsWith("taso-")), maanosat: k.variaatiot.filter((v) => v.key.startsWith("maanosa-")),
+  }));
+  const maanosat = kortit.flatMap((k) => k.maanosat);
+  const tasot = kortit.filter((k) => k.tasot.length >= TASOJA);
 
   return (
-    <PeliKehys iho="tumma">
+    <>
       <KokoelmaLd avain={KUVAVISAT.slug} nimi={KUVAVISAT.nimi} polku="/kokoelma/kuvavisat" />
-      <Crumbs items={[{ label: "Kokoelmat", href: "/kokoelmat" }, { label: KUVAVISAT.nimi }]} />
-      <main data-tn-entry="kokoelma">
-        <div className="hub">
-          <HubHero
-            kuva={{
-              src: KUVAVISAT.hero.image!,
-              srcSet: "/20/kuvavisat/hero-800.webp 800w, /20/kuvavisat/hero.webp 1915w",
-              alt: KUVAVISAT.hero.alt ?? "",
-              width: 1915,
-              height: 821,
-            }}
-            nimi={KUVAVISAT.nimi}
-            korostus={KOROSTUS}
-            intro={INTRO}
-            cta={info ? <ViikkovisaCta avain={info.avain} /> : undefined}
-          />
-          <HubAvattavat kortit={viikko} avattavat={aiheet} nimi="Kuvavisat" />
-        </div>
-      </main>
-    </PeliKehys>
+      <LuetteloPohja
+        muoto="kuvavisat" koti={pelinKoti("kuvavisat")} nimi={KUVAVISAT.nimi} lupaus={LUPAUS}
+        paivan={vv && info && <RiviLinkki eager k={{ href: "/kuvavisa/viikko", kuva: "/20/rivi/kuvavisa-viikko.webp", kuvaton: "Viikkovisa", merkki: `Viikko ${info.viikko}`, nimi: "Viikon kuvavisa", rivi: `${vv.kuvaIdt.length} kuvaa kaikista aiheista · ${info.jaljellaTeksti.replaceAll(" ", "\u00a0")}` }} />}
+        muut={{ id: "aanivisat", otsikko: "Äänivisat", linkit: AANI_RYHMAT.map((r) => ({ nimi: r.otsikko, href: aanivisaHref(r) })) }}
+        ohjeet={[
+          { merkki: "4", otsikko: "Neljä vaihtoehtoa", teksti: "Katso kuvaa ja valitse oikea. Oljenkorsi poistaa kaksi väärää vaihtoehtoa." },
+          { merkki: { kuvake: "ketju" }, otsikko: "Putki kasvattaa pisteitä", teksti: "Peräkkäiset oikeat vastaukset tuovat lisäpisteitä. Väärä vastaus katkaisee putken." },
+          { merkki: "1", otsikko: "Viikon kuvavisa", teksti: "Samat kuvat kaikille ja yksi yritys viikossa. Uusi visa alkaa maanantaina." },
+        ]}
+        tausta={<div className="lu-teksti"><p>{TAUSTA}</p></div>}
+      >
+        <Ryhma id="aiheet" otsikko="Kaikki aiheet" entry="kuvavisat:aiheet" n={kortit.length}>
+          {kortit.map((k) => <li key={k.tyyppi}><AiheKortti href={`/kuvavisa/${k.tyyppi}`} nimi={katko(k.nimi, false, 13)} kuva={k.kuva} /></li>)}
+        </Ryhma>
+        {maanosat.length > 0 && (
+          <Ryhma id="maanosat" otsikko="Liput maanosittain" entry="kuvavisat:maanosat" n={maanosat.length}>
+            {maanosat.map((v) => <li key={v.key}><AiheKortti href={v.href} nimi={katko(v.label, false, 13)} kuva={{ viiva: MAAPALLO }} /></li>)}
+          </Ryhma>
+        )}
+        {tasot.length > 0 && (
+          <Ryhma id="tasot" otsikko="Valitse vaikeustaso" entry="kuvavisat:tasot" n={tasot.length}>
+            {tasot.map((k) => (
+              <li key={k.tyyppi}>
+                <details className="lu-avattava">
+                  <summary className="ak"><AiheKortinSisalto nimi={katko(k.nimi, false, 13)} kuva={k.kuva} /><span className="lu-avaa" aria-hidden="true" /></summary>
+                  <ul className="lu-kortit">{k.tasot.map((v) => <li key={v.key}><AiheKortti href={v.href} nimi={katko(v.label, false, 13)} kuva={k.kuva} /></li>)}</ul>
+                </details>
+              </li>
+            ))}
+          </Ryhma>
+        )}
+      </LuetteloPohja>
+    </>
   );
 }

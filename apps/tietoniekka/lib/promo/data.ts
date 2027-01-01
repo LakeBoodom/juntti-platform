@@ -135,12 +135,12 @@ const KUVAVISAT = {
   "kuvavisa-rakennukset": { tagi: "Rakennukset", href: "/kuvavisa/rakennukset", kuvat: [KOHDE("eiffel-torni"), KOHDE("colosseum"), KOHDE("big-ben")] },
   "kuvavisa-liput": { tagi: "Liput", href: "/kuvavisa/liput", kuvat: [LIPPU("jpn"), LIPPU("bra"), LIPPU("che")] },
   "kuvavisa-vaakunat": { tagi: "Vaakunat", href: "/kuvavisa/vaakunat", kuvat: [VAAKUNA("tampere"), VAAKUNA("helsinki"), VAAKUNA("oulu")] },
-  "aanivisa-linnut": { tagi: "Linnut", href: "/aanivisa/suomen-linnut", kuvat: [LAJI("kaki"), LAJI("mustarastas"), LAJI("peippo")] },
-} satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; kuvat: string[] }>>;
+  "aanivisa-linnut": { tagi: "Linnut", href: "/aanivisa/suomen-linnut", kuvat: null },
+} satisfies Partial<Record<PromoTekstiAvain, { tagi?: string; href: string; /** null = äänivisa: ääniaalto kuvien paikalla. */ kuvat: string[] | null }>>;
 export type KuvavisaAvain = keyof typeof KUVAVISAT;
 export const kuvavisaPromo = (avain: KuvavisaAvain): Pelipromo => {
   const { tagi, href, kuvat } = KUVAVISAT[avain];
-  return { avain, ...promoTeksti(avain, KUVAVISAN_KUVIA), tagi, href, kuva: { laji: "kuvavisa", kuvat } };
+  return { avain, ...promoTeksti(avain, KUVAVISAN_KUVIA), tagi, href, kuva: kuvat ? { laji: "kuvavisa", kuvat } : { laji: "aanivisa" } };
 };
 
 /** Karttapelien kuva-alue: samat reitin palat kuin etusivun pelikortin kuvituksessa (PeliKuvitus.tsx). */

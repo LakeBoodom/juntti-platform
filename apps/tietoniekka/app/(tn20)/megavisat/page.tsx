@@ -113,7 +113,7 @@ export default async function MegavisatLanding() {
   return (
     <PeliKehys iho="tumma">
       <KokoelmaLd avain="megavisat" nimi="Megavisat" polku="/megavisat" />
-      <Crumbs items={[{ label: "Megavisat" }]} />
+      <Crumbs items={[{ label: "Porukalle", href: "/peli/porukalle" }, { label: "Megavisat" }]} />
       <main>
         <div className="hub">
           <HubHero

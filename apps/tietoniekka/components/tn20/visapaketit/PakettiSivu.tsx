@@ -19,6 +19,7 @@ import {
   metarivi, muokattu, oikeaVastaus, pakettiHref, pelattuAvain, sarjaHref, sivunHakuotsikko, sivunNimi, sivunTekstit, tasonKierrokset, valitsinNakyy,
   viittaaVaihtoehtoihin,
 } from "@/lib/visapaketit";
+import { PORUKALLE_SIVU } from "@/lib/porukalle";
 import { joulupelit } from "@/lib/joulupelit";
 import Kausipelit from "@/components/tn20/kausipelit/Kausipelit";
 import VpAsiakas from "./VpAsiakas";
@@ -45,11 +46,11 @@ export default function PakettiSivu({ sivu, taso, esikatselu }: { sivu: Sivu; ta
   const aiemmat = (painokset ?? []).filter((r) => r.slug !== p.slug);
   const aikuistenHref = pakettiHref(p);
   /* Murupolku: lastenversio aikuisten paketin alle, arkistopainos sarjan pääsivun alle. */
-  const murut = lapsille
+  const murut = [{ label: "Porukalle", href: PORUKALLE_SIVU }, ...(lapsille
     ? [{ label: "Visapaketit", href: VP_LANDING }, { label: p.otsikko, href: aikuistenHref + haku }, { label: "Lapsille" }]
     : sivu.arkisto && p.sarja
       ? [{ label: "Visapaketit", href: VP_LANDING }, { label: sarjaNimi(p.sarja), href: sarjaHref(p.sarja) }, { label: p.painos_nimi ?? p.otsikko }]
-      : [{ label: "Visapaketit", href: VP_LANDING }, { label: otsikko }];
+      : [{ label: "Visapaketit", href: VP_LANDING }, { label: otsikko }])];
 
   return (
     <main

@@ -339,18 +339,6 @@ export function variaatioKuvaus(v: Variaatio[]): string {
   return "Koko kortisto";
 }
 
-/** Variaatioiden ryhmittely designin 1a-listaan: vaikeustasot ensin, sitten maanosat. */
-export function ryhmiteltyVariaatiot(v: Variaatio[]): Array<{ label: string | null; items: Variaatio[] }> {
-  const tasot = v.filter((x) => x.key.startsWith("taso-"));
-  const maanosat = v.filter((x) => x.key.startsWith("maanosa-"));
-  const kaikki = v.filter((x) => x.kaikki);
-  const ryhmat: Array<{ label: string | null; items: Variaatio[] }> = [];
-  if (tasot.length > 0) ryhmat.push({ label: "Vaikeustaso", items: tasot });
-  if (maanosat.length > 0) ryhmat.push({ label: "Maanosat", items: maanosat });
-  if (kaikki.length > 0) ryhmat.push({ label: null, items: kaikki });
-  return ryhmat;
-}
-
 /* ── VIIKKOVISA (17.9.2026, Heikin pyyntö: "tee viikkovisa taulupohjaisena") ──
    15 kuvaa kaikista kahdeksasta kortistosta, sama visa kaikille koko viikon,
    vaihtuu maanantaina Suomen aikaa. Sarja on lukittu kantaan

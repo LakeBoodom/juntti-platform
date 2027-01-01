@@ -26,6 +26,8 @@ export type MegaCard = {
   pos: string;
   /** Aihe perusmuodossa /megavisat-sivun meta descriptioniin ("aiheista X, Y ja Z"). */
   aihe: string;
+  /** Kokoelmat, joiden aihetta mega on: pelin jälkeiset ehdotukset ja Porukalle-hubin ajankohtaiset. Tyhjä = yleistieto. */
+  kokoelmat: string[];
 };
 
 export const MEGA_FEATURED: MegaCard = {
@@ -35,6 +37,7 @@ export const MEGA_FEATURED: MegaCard = {
   img: "/20/megavisat/mega-yleistieto.webp",
   pos: "center 42%",
   aihe: "yleistieto",
+  kokoelmat: [],
 };
 
 export const MEGA_GRID: MegaCard[] = [
@@ -45,6 +48,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-smliiga.webp",
     pos: "center 22%",
     aihe: "SM-liiga",
+    kokoelmat: ["jaakiekko"],
   },
   {
     slug: "valioliiga-megavisa",
@@ -53,6 +57,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-valioliiga.webp",
     pos: "center 40%",
     aihe: "Valioliiga",
+    kokoelmat: ["jalkapallo"],
   },
   {
     slug: "tv-ja-suoratoisto-mega",
@@ -61,6 +66,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-tv.webp",
     pos: "center 40%",
     aihe: "TV-sarjat",
+    kokoelmat: ["tv"],
   },
   {
     slug: "kaikki-suomesta-mega",
@@ -69,6 +75,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-suomi.webp",
     pos: "center 55%",
     aihe: "Suomi",
+    kokoelmat: ["historia", "luonto", "kaupungit", "kulttuuri"],
   },
   {
     slug: "viihdemaailman-megavisa",
@@ -77,6 +84,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-viihde.webp",
     pos: "center 42%",
     aihe: "viihde",
+    kokoelmat: ["musiikki", "tv", "elokuvat"],
   },
   {
     slug: "suomen-kaupungit-mega",
@@ -85,6 +93,7 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/kaupungit/hero-laura-mikko.webp",
     pos: "center 30%",
     aihe: "Suomen kaupungit",
+    kokoelmat: ["kaupungit"],
   },
   {
     slug: "maailman-kolkat-mega",
@@ -93,8 +102,12 @@ export const MEGA_GRID: MegaCard[] = [
     img: "/20/megavisat/mega-maailmankolkat.webp",
     pos: "center 50%",
     aihe: "maailman kolkat",
+    kokoelmat: ["matkakohteet"],
   },
 ];
+
+/** Kaikki megavisat. Uusi mega = yksi rivi MEGA_GRID-listaan. */
+export const MEGAT: MegaCard[] = [MEGA_FEATURED, ...MEGA_GRID];
 
 /** MEGA-kuvamerkki heron oikeaan palstaan (kulta teksti mustalla,
     mix-blend-mode: screen syö mustan pohjan hero-taustaan). */

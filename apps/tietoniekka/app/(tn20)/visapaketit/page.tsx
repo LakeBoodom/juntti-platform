@@ -69,7 +69,7 @@ export default async function VisapaketitSivu() {
 
   return (
     <main className={`tn-vp tn-vp-landing ${runkoCond.variable}`}>
-      <Crumbs items={[{ label: "Visapaketit" }]} />
+      <Crumbs items={[{ label: "Porukalle", href: "/peli/porukalle" }, { label: "Visapaketit" }]} />
       {listaus.length > 0 && (
         <JsonLd data={{
           "@context": "https://schema.org",

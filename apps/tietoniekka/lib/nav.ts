@@ -127,7 +127,7 @@ export const sivunPolku = (pathname: string | null) => (pathname === "/index" ? 
    tulosnäkymässä näkyi kaksi yläpalkkia päällekkäin. */
 /** Pelimuotojen kokoavat sivut ovat sivuston sivuja: ylänavigaatio, murupolku ja alatunniste (Heikki 1.11.2026).
     Pelinäkymät niiden alla pysyvät omalla pelipalkillaan. */
-const PELIMUOTOHUBIT = new Set(["/peli/tietopelit", "/peli/alypelit", "/peli/karttapelit", "/peli/jarjesta", "/peli/tupla-tai-kuitti", "/kumpi/seura"]);
+const PELIMUOTOHUBIT = new Set(["/peli/tietopelit", "/peli/alypelit", "/peli/karttapelit", "/peli/kuva-ja-aanivisat", "/peli/porukalle", "/peli/jarjesta", "/peli/tupla-tai-kuitti", "/kumpi/seura"]);
 export const isGameRoute = (pathname: string) =>
   !PELIMUOTOHUBIT.has(pathname.replace(/\/$/, "")) &&
   // Pelikehys (vaihe 4, 20.10.2026): myös Tupla tai kuitin aihesivu on pelin K2-aloitus omalla pelipalkillaan.

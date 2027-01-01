@@ -40,6 +40,8 @@ export type PromoKuva =
   | { laji: "visapaketti"; nimi: string }
   | { laji: "kuka-olen"; vihje: string }
   | { laji: "kuvavisa"; kuvat: string[] }
+  /** Äänivisa: ääniaalto ilman lajin nimeä tai kuvaa. */
+  | { laji: "aanivisa" }
   | { laji: "kasvot"; kuvat: KuvaTiedot[] }
   | { laji: "sprintti"; kuva: KuvaTiedot }
   /** Järjestä: kaksi korttia rivillä ja seuraava sijoitettava. */

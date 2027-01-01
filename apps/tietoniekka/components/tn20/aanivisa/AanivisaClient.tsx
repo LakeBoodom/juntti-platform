@@ -18,6 +18,10 @@ import {
   KYTKIN_AVAIN, PERUSPISTEET, PUTKIBONUS, arvio, lueTulos, tulosAvain,
   type AaniKysymys, type AaniTallenne, type AaniViikko, type KuvaKuplat,
 } from "@/lib/aanivisat";
+import { pelinKoti } from "@/lib/peliperheet";
+
+/** Nuolisääntö (Heikki 31.12.2026): sulkeminen vie perheen hubiin. */
+const KOTI = pelinKoti("aanivisa-linnut");
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { visanTuloslause } from "@/lib/korttinimi";
 import JaaVisa from "@/components/tn20/tulos/JaaVisa";
@@ -285,7 +289,7 @@ export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniVi
   /* ── Yläpalkki ── */
   const ylapalkki = (
     <div className="av-yla">
-      <a className="av-sulje" href="/kokoelma/luonto" aria-label="Sulje äänivisa">✕</a>
+      <a className="av-sulje" href={KOTI.href} aria-label={`Sulje äänivisa, takaisin: ${KOTI.nimi}`}>✕</a>
       <div className="av-yla-tila">
         <span className="av-yla-merkki">Luonto · Äänivisa</span>
         <span className="av-yla-teksti" data-valmis={vaihe === "tulos" || undefined}>

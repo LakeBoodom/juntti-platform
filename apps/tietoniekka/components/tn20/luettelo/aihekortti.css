@@ -3,6 +3,7 @@
 :is(.ma, .lu)[data-muoto="yhdista"] { --ma-alue: #B8A6FF; --ma-muste: #1D1147; }
 :is(.ma, .lu)[data-muoto="jarjesta"] { --ma-alue: #A78BFA; --ma-muste: #1B1237; }
 :is(.ma, .lu)[data-muoto="tupla"] { --ma-alue: #F2C230; --ma-muste: #131109; }
+:is(.ma, .lu)[data-muoto="kuvavisat"] { --ma-alue: #4C9AFF; --ma-muste: #0B1F3A; }
 :is(.ma, .lu)[data-muoto="kaksi-totta"] { --ma-alue: #FF7A59; --ma-muste: #2A0E06; }
 .tn20 .ak { position: relative; flex: 1; width: 100%; min-height: 88px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; border: 1.5px solid transparent; border-radius: 14px; background: #221D13; color: #F4EFE1; text-decoration: none; font: 600 14px/1.15 var(--tn-font-body); overflow-wrap: normal; cursor: pointer; }
 .ak-kuva { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ma-alue); color: var(--ma-muste); }

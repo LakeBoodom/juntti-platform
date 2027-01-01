@@ -48,6 +48,8 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/kelikamera", "Kelikamera", "Kelikamerapeli: tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
   ["/peli/kartanlukija", "Kartanlukija", "Karttapeli Suomesta: tienviitta kertoo ajomatkat, pelaaja etsii paikan kartalta; kolme uutta paikkaa joka päivä, enintään 3 000 pistettä; sama kierros kaikille"],
   ["/peli/tietopelit", "Tietopelit", "Kaikki tietopelit yhdessä: Kumpi?, Yhdistä, Järjestä, Tupla tai kuitti, Kaksi totta, yksi tarua ja päivän tietopulmat (Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?)"],
+  ["/peli/kuva-ja-aanivisat", "Kuva- ja äänivisat", "Tunnista kuvasta tai äänestä: viikon kuvavisa, kuvavisat lipuista kasveihin ja linnunlaulujen äänivisa"],
+  ["/peli/porukalle", "Porukalle", "Yhdessä pelattavat visat: valmiit visapaketit vastauksineen ja pitkät megavisat"],
   ["/peli/alypelit", "Älypelit", "Päivän pulmat: {pelit}; uudet tehtävät joka päivä ja vapaata pelattavaa"],
   ["/peli/jarjesta", "Järjestä", "Rakenna rivi kortti kerrallaan: presidentit, pääministerit, puolueet, euroviisut, elokuvat, tv-sarjat, keksinnöt, yhtiöt, urheiluhetket ja tunnettujen suomalaisten ikäjärjestys"],
   ["/yhdista", "Yhdistä", "Yhdistä kohde ja siihen kuuluva fakta: 15 paria kolmessa erässä, kolme elämää ja mitalit; Yleisvisa ja oma aihe jokaiselle kokoelmalle"],

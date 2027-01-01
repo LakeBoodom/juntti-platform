@@ -208,6 +208,14 @@
 .tn20 .pp-viuhka img:nth-child(3) { transform: rotate(7deg) translateX(-18px); }
 .tn20 .pp-viuhka b { position: absolute; z-index: 2; top: -11px; left: calc(50% + 34px); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #45c8f0; color: #131109; font: 700 18px/1 "Archivo", sans-serif; }
 
+/* Äänivisa: soittonappi ja ääniaalto, josta kolmannes on soinut */
+.tn20 .pp-alue[data-laji="aanivisa"] { background: #17402f; }
+.tn20 .pp-aani { display: flex; align-items: center; gap: 14px; width: min(100%, 320px); align-self: center; }
+.tn20 .pp-aani > svg { flex: none; box-sizing: border-box; width: 52px; height: 52px; padding: 13px; border-radius: 50%; background: #f4efe1; fill: #17402f; }
+.tn20 .pp-aani > span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 2px; height: 104px; }
+.tn20 .pp-aani i { flex: 0 1 6px; min-width: 2px; border-radius: 3px; background: #7fb89c; }
+.tn20 .pp-aani i:nth-child(-n + 8) { background: #e8a320; }
+
 /* Teemavisan kasvot ja sprintti */
 .tn20 .pp-kasvot { position: absolute; inset: 0; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; }
 .tn20 .pp-kasvot span { position: relative; overflow: hidden; }
@@ -345,7 +353,7 @@
   .tn20 .pp-vihjeet > i { width: 44px; height: 44px; }
   .tn20 .pp-maara { left: 28px; bottom: 24px; font-size: 18px; }
   .tn20 .pp-maara b { font-size: 72px; }
-  .tn20 .pp-paperit, .tn20 .pp-viuhka { transform: scale(1.35); }
+  .tn20 .pp-paperit, .tn20 .pp-viuhka, .tn20 .pp-aani { transform: scale(1.35); }
   .tn20 .pp-kuka > b { width: 110px; height: 136px; }
   .tn20 .pp-kuka > span { font-size: 17px; }
   .tn20 .pp-kortti { font-size: 24px; }

@@ -131,6 +131,7 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
       </span>
     );
     case "kuvavisa": return <span className="pp-viuhka">{k.kuvat.map((src) => <img key={src} src={src} alt="" loading="lazy" decoding="async" />)}<b>?</b></span>;
+    case "aanivisa": return <span className="pp-aani"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg><span>{AALTO.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span></span>;
     case "kasvot": return <span className="pp-kasvot">{k.kuvat.map((kuva) => <span key={kuva.src}><Kuva kuva={kuva} /></span>)}</span>;
     case "sprintti": return <><Kuva kuva={k.kuva} luokka="pp-taysi" /><span className="pp-kello"><i /></span></>;
     case "rivi": return <><b className="pp-kortti">{katko(k.kohde)}</b><span className="pp-jana"><i>?</i><u />{k.vuodet[0]}<u /><i>?</i><u />{k.vuodet[1]}<u /><i>?</i></span></>;
@@ -205,6 +206,9 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
 const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "kaksi-totta"]);
+
+/** Äänivisan ääniaalto: palkkien korkeus prosentteina. */
+const AALTO = [22, 38, 64, 46, 82, 100, 70, 40, 24, 34, 58, 88, 72, 48, 30, 20, 42, 66, 94, 60, 36, 24];
 
 export default function KuvaAlue({ kuva, tila, merkki }: { kuva: PromoKuva; tila?: PromoTila; /** Tilan merkki oikeassa yläkulmassa. */ merkki?: ReactNode }) {
   return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;

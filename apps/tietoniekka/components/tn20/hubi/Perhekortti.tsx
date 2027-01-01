@@ -14,7 +14,7 @@ const KUVAT: Record<PerheAvain, ReactNode> = {
 export default function Perhekortti({ perhe: p }: { perhe: Peliperhe }) {
   return (
     <div className="hb-perhe-paikka">
-      <a className="hb-perhe" href={p.nyt ?? p.href}>
+      <a className="hb-perhe" href={p.href}>
         <span className="hb-perhe-kuva"><svg viewBox="0 0 280 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{KUVAT[p.avain]}</svg></span>
         <span className="hb-perhe-teksti"><span className="hb-perhe-nimi">{p.nimi}</span><span className="hb-perhe-rivi">{p.rivi}</span></span>
       </a>
