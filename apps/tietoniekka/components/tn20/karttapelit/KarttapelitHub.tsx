@@ -102,7 +102,7 @@ function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
       {k.ruutu && <source media="(min-width: 940px)" srcSet={k.ruutu} />}
       {k.mobiili && <source media="(max-width: 650px)" srcSet={k.mobiili} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={k.src} srcSet={k.srcSet} sizes={nosto ? "(max-width: 650px) 92vw, 660px" : "(max-width: 650px) 33vw, 380px"} alt=""
+      <img src={k.src} srcSet={k.srcSet} sizes={nosto ? "(max-width: 650px) 92vw, 660px" : "(max-width: 650px) 46vw, 380px"} alt=""
         loading={nosto ? "eager" : "lazy"} fetchPriority={nosto ? "high" : undefined} decoding="async" />
     </picture>
   );

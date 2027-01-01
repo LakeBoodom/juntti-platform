@@ -80,13 +80,13 @@ const MUODOT = {
   nosto: { w: 640, h: 290, viiva: 4, piste: 10, fontti: 19, pilleri: 36, lippu: [45, 30] },
   rivi: { w: 288, h: 216, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [46, 31], vainTunnus: true },
   /* Karttapelit 2.4: hubin nosto ja pelin valintanäkymä desktopilla (1,6:1), kortti ja mobiilin nosto (2,4:1),
-     mobiilin kapea korttikuva (~1:1). */
+     mobiilin korttikuva (~1:1). */
   /* Karttapelit 2.4 §8: jakokuva koko alalle teemaväreissä; nimilaput ja tunnukset isoina (näkyvät WhatsAppin pienessä
      esikatselussa), merkit pidetään irti reunoista ja vasemman yläkulman merkistä. */
   jako: { w: 1200, h: 630, viiva: 8, piste: 17, fontti: 26, pilleri: 52, lippu: [120, 80], teema: true, reuna: 28, loitonnus: 1.3 },
   juliste: { w: 800, h: 500, viiva: 5, piste: 12, fontti: 0, pilleri: 0, lippu: [78, 52], vainTunnus: true, teema: true },
   juliste_kortti: { w: 720, h: 300, viiva: 4, piste: 10, fontti: 0, pilleri: 0, lippu: [60, 40], vainTunnus: true, teema: true },
-  juliste_ruutu: { w: 320, h: 300, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [46, 31], vainTunnus: true, teema: true },
+  juliste_ruutu: { w: 480, h: 450, viiva: 4.5, piste: 12, fontti: 0, pilleri: 0, lippu: [69, 46], vainTunnus: true, teema: true, loitonnus: 1.1 },
   /* Karttapelit-hubin hero tietokoneella (1.1.2027): bannerin kuva noin 237 × 272–300 px, päätepisteet irti reunoista. */
   juliste_hero: { w: 480, h: 580, viiva: 5, piste: 14, fontti: 0, pilleri: 0, lippu: [84, 56], vainTunnus: true, teema: true, loitonnus: 1.22 },
 } satisfies Record<string, Muoto>;
