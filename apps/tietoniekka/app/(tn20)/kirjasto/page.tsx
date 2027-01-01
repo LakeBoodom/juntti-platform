@@ -18,8 +18,10 @@ import KerrostaloKortti from "@/components/tn20/etusivu5/KerrostaloKortti";
 import SaaniekkaKortti from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import { PaluuriviNakyma } from "@/components/tn20/hubi/Paluurivi";
 import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
-import { Viikonkortti, type ViikonKuva } from "@/components/tn20/hubi/KuvaAaniHub";
+import { Viikonkortti } from "@/components/tn20/hubi/KuvaAaniHub";
+import type { ViikonKuva } from "@/components/tn20/hubi/ViikonKuvat";
 import { esikatselukopio } from "@/lib/kuvavisat2026";
+import Hubibanneri from "@/components/tn20/hubi/Hubibanneri";
 import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
@@ -36,7 +38,8 @@ import { kaksiTotta } from "@/lib/luontopelit";
 import { haastePromo, karttapeliPromo, kuvavisaPromo, megavisaPromo, omaPromo, omaSeuraPromo, sanaetsivaPromo, sudokuPromo, tahtiPromot, visapakettiPromo, yhdistaPromo, yhdistaYleinenPromo, type Karttapeli, type KuvavisaAvain } from "@/lib/promo/data";
 import { jarjestaPromo } from "@/lib/promo/jarjesta";
 import { alypeliPromo, kartanlukijaPromo } from "@/lib/promo/alypelit";
-import { pelinPerhe, PELIPERHEET, perheenPelit } from "@/lib/peliperheet";
+import { pelinPerhe, peliperhe, PELIPERHEET, perheenPelit } from "@/lib/peliperheet";
+import { kirjastonHubibannerit } from "@/lib/promo/hubibannerit";
 import { karttahubinKortti } from "@/lib/promo/karttapelit";
 import { Karttabanneri, KarttakorttiNakyma } from "@/components/tn20/karttapelit/KarttapelitHub";
 import kirjasto from "@/lib/promokirjasto.json";
@@ -88,12 +91,13 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
   const kelikamera = await kelikameraNosto(iso, false, true).catch(() => null);
-  const [saaniekka, kartat, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet] = await Promise.all([
+  const [saaniekka, kartat, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet, hubibannerit] = await Promise.all([
     saaniekkaNosto().catch(() => null), kelikameraKierros(iso).catch(() => null).then((k) => Promise.all([...perheenPelit("karttapelit"), "osavaltiot"].map((p) => karttahubinKortti(p, iso, k)))), haeMegavisa("suomen-kaupungit-mega", iso),
     Promise.all(JARJESTA_PAKAT.map((p) => jarjestaPromo(p, iso).catch(() => null))), haeTahdet(),
     Promise.all(PULMAT.map((p) => alypeliPromo(p, iso, LAHDE))), Promise.all(HUBILISTA.map((p) => alypeliPromo(p, iso, LAHDE))),
     Promise.all([yhdistaYleinenPromo(iso), ...YHDISTA_TEEMAT.map((t) => yhdistaPromo(t, iso))]),
     Promise.all([...KUMPI_TEEMAT.map((t) => kumpiHaaste(t, iso)), kaksiTotta(paivaIndeksi(iso))].map(async (h) => { const k = await h.catch(() => null); return k && haastePromo(k); })),
+    kirjastonHubibannerit(iso),
   ]);
   const elavat = { saaniekka, kelikamera };
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
@@ -147,6 +151,11 @@ export default async function Kirjasto() {
           {kartat[0] && <Kortti peli={`${kartat[0].nimi}, tehty`} koko="karttakortti"><KarttakorttiNakyma k={kartat[0]} tulos="4 p" /></Kortti>}
         </div>
       </Ryhma>
+      {(["hubibanneri-levea", "hubibanneri-puhelin", "hubibanneri-mainos"] as const).map((koko) => (
+        <Ryhma key={koko} koko={koko}>
+          {hubibannerit.map((b) => <Kortti key={`${b.perhe}:${b.nosto.peli}`} peli={`${peliperhe(b.perhe).nimi} · ${b.nosto.nimi}`} koko={koko}><Hubibanneri b={b} entry={LAHDE} muoto={koko === "hubibanneri-mainos" ? "mainos" : undefined} /></Kortti>)}
+        </Ryhma>
+      ))}
       <Ryhma koko="perhekortti">
         {PELIPERHEET.map((p) => <Kortti key={p.avain} peli={p.nimi} koko="perhekortti"><Perhekortti perhe={p} /></Kortti>)}
         {PELIPERHEET.map((p) => <Kortti key={`${p.avain}:puhelin`} peli={`${p.nimi}, puhelin`} koko="perhekortti"><div className="kirjasto-puhelin"><Perhekortti perhe={p} /></div></Kortti>)}

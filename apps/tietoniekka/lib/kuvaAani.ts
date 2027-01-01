@@ -2,9 +2,11 @@
 // (järjestys lib/ajankohtaista.ts:stä kuten muissa hubeissa). Aihe on sivulla kerran: kärjessä, kortissa tai aiherivillä.
 import { ajankohtaiset } from "./ajankohtaista";
 import { kokoelmaKortti } from "./kokoelmat/rekisteri";
+import { getViikkovisa, kuvavisanKansi } from "./kuvavisat2026";
 import { kuvavisaPromo, type KuvavisaAvain } from "./promo/data";
 import type { Pelipromo } from "./promo/tyypit";
 import { paivaIndeksi } from "./tahdet/yhteiset";
+import { viikkoInfo } from "./viikkovisa";
 
 export const KUVA_AANI_SIVU = "/peli/kuva-ja-aanivisat";
 export const KUVAVISAT_SIVU = "/kokoelma/kuvavisat";
@@ -37,6 +39,15 @@ export async function haeKuvaAani(iso: string): Promise<KuvaAaniHubi> {
     kuvavisa,
     aiheet: muut.filter((p) => p !== kuvavisa).map((p) => ({ nimi: p.tagi ?? p.nimi, href: p.href })),
   };
+}
+
+/** Viikon visa ja neljä kuvaa, jotka eivät ole siinä mukana. */
+export async function haeViikko() {
+  const vv = await getViikkovisa();
+  if (!vv) return null;
+  const idt = new Set(vv.kuvaIdt);
+  const kuvat = await Promise.all(["rakennukset", "liput", "vaakunat", "linnut"].map((t) => kuvavisanKansi(t, idt)));
+  return { info: viikkoInfo(vv.vuosi, vv.viikko), kuvia: vv.kuvaIdt.length, kuvat: kuvat.flatMap((k) => (k ? [{ src: k.src, sovitus: k.sovitus }] : [])) };
 }
 
 /** Aiheen viivakuva luettelosivun kortilla (24 × 24). */

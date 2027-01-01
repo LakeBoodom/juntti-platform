@@ -21,6 +21,9 @@ import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
 import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
+import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import type { PerheAvain } from "@/lib/peliperheet";
+import { paivanHubibanneri } from "@/lib/promo/hubibannerit";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { kelikameraJokaPaiva, paivanPaikka, reittiNosto } from "@/lib/paivanPaikka";
 import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
@@ -83,6 +86,8 @@ export async function haeEtusivu(opts: {
   pvUusi?: boolean;
   /** Esikatselu: Päivän pelien kolmas paikka annettuna päivänä (?kk=YYYY-MM-DD). */
   kkPaiva?: string | null;
+  /** Esikatselu: pakotettu hubibanneri. */
+  hubibanneri?: { hubi: PerheAvain; nosto: number } | null;
 } = {}) {
   const sb = getSupabase();
   if (!sb) return null;
@@ -288,8 +293,13 @@ export async function haeEtusivu(opts: {
   /* ── 10 Porukalle ── ajankohtaisen visapaketin kuva. Nosto näkyy myös ilman kuvaa. */
   const paketti = (await porukanKarki().catch(() => null))?.promo.kuva;
 
+  /* ── Hubibanneri ── päivän hubi. Päivän pelien pelejä ei nosteta toiseen kertaan. */
+  const paivanPeleissa = [saa && "saaniekka", kelikamera ? "kelikamera" : reittipeli ? reittipeli.slug : mikaMaa && "mika-maa", kerrostaloNakyvissa(today.iso) && "kerrostalokyttaaja"].filter((p): p is string => !!p);
+  const hubibanneri = await paivanHubibanneri(paikanPaiva, paivanPeleissa, opts.hubibanneri);
+
   return {
     today,
+    hubibanneri,
     paivanPelit: {
       pvm: { pitka: `${VIIKONPAIVAT[vp]} ${today.pv}.${today.kk}.`, lyhyt: `${VP_LYHYT[vp]} ${today.pv}.${today.kk}.` },
       visa: visaKuvalla,

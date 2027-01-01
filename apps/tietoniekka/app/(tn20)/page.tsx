@@ -10,6 +10,7 @@ import { JsonLd, abs } from "@/lib/jsonLd";
 import { haeEtusivu } from "@/lib/etusivu5";
 import EtusivuV5 from "@/components/tn20/etusivu5/EtusivuV5";
 import { jakoMeta } from "@/lib/jakoMeta";
+import { ETUSIVUN_PERHEET } from "@/lib/peliperheet";
 import { ETUSIVU_JAKO } from "@/lib/etusivu";
 import type { Metadata } from "next";
 import "./etusivu.css";
@@ -25,7 +26,8 @@ export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
    ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten,
-   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto) kuin olisi se päivä. */
+   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto) ja hubibanneri kuin olisi se päivä,
+   ?hubi=karttapelit&nosto=2 hubibannerin hubi ja monesko nostoehdokas. */
 const ESIKATSELU = process.env.VERCEL_ENV !== "production";
 const MALLI_INTRO = {
   headline: "Kahdeksankymmentä merkkiä pitkä koukkuotsikko täyttää rivin aivan reunaan asti",
@@ -42,7 +44,8 @@ export default async function Etusivu20({
   const pvMalli = !ESIKATSELU ? undefined
     : sp.pv === "A" ? MALLI_INTRO : sp.pv === "C" ? { headline: null, text: MALLI_INTRO.text } : sp.pv === "B" ? null : undefined;
   const kkPaiva = ESIKATSELU && typeof sp.kk === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.kk) ? sp.kk : null;
-  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi", kkPaiva });
+  const hubi = ESIKATSELU ? ETUSIVUN_PERHEET.find((p) => p === sp.hubi) : undefined;
+  const d = await haeEtusivu({ sankariPaiva: sankari, pvMalli, pvUusi: ESIKATSELU && sp.pv === "uusi", kkPaiva, hubibanneri: hubi ? { hubi, nosto: Math.max(1, Number(sp.nosto) || 1) } : null });
   if (!d) return <main style={{ padding: 32 }}>Ei tietokantayhteyttä.</main>;
   /* Aikamatka-banneri vain, kun Aikamatka on näkyvissä; vuosiväli pelattavista vuosista. */
 

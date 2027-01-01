@@ -79,6 +79,9 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys, ei enää etusivulla (1.1.2027) | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Valitse peli: viisi peliperhettä | `hubi/Perhekortti.tsx`, ruudukko `.hb-perheet--etusivu` | viisi rinnakkain, puhelimessa 2 + 2 + 1 | 1.1.2027 |
+| Hubibanneri: päivän hubi, nosto ja neljä muuta peliä | `hubi/Hubibanneri.tsx` | leveä 700–1184 ja puhelin 288–699 px | 1.1.2027 |
+| Hubibanneri, mainos | `hubi/Hubibanneri.tsx`, muoto `mainos` | 300 × 250, kokoelmien mainospaikkoihin (käyttöönotto erikseen) | 1.1.2027 |
+| Hubien kuvakkeet (viisi) | `hubi/Hubikuvake.tsx` | perhekortti, hubibanneri, Porukalle-nosto | 1.1.2027 |
 | Porukalle-nosto | `etusivu5/PorukalleNosto.tsx` | Lapsille-kortin vieressä | 1.1.2027 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
 

@@ -213,7 +213,7 @@ function Sisalto({ k, tila }: { k: PromoKuva; tila?: PromoTila }): ReactNode {
 }
 
 /** Kysymys, kortit ja väitteet kuuluvat linkin tekstiin; muut kuva-alueet ovat kuvitusta. */
-const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "yhdista", "kaksi-totta"]);
+const TEKSTINA = new Set<PromoKuva["laji"]>(["kumpi", "kumpi15", "yhdista", "kaksi-totta"]);
 
 export default function KuvaAlue({ kuva, tila, merkki }: { kuva: PromoKuva; tila?: PromoTila; /** Tilan merkki oikeassa yläkulmassa. */ merkki?: ReactNode }) {
   return <span className="pp-alue" data-laji={kuva.laji} aria-hidden={TEKSTINA.has(kuva.laji) ? undefined : true}>{merkki}<Sisalto k={kuva} tila={tila} /></span>;

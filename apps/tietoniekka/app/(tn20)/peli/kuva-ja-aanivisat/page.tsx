@@ -14,12 +14,10 @@ import { jakoMeta } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
-import { haeKuvaAani, KUVA_AANI_SIVU, KUVAVISAT_SIVU } from "@/lib/kuvaAani";
-import { getViikkovisa, kuvavisanKansi } from "@/lib/kuvavisat2026";
+import { haeKuvaAani, haeViikko, KUVA_AANI_SIVU, KUVAVISAT_SIVU } from "@/lib/kuvaAani";
 import { kuvavisaPromo } from "@/lib/promo/data";
 import type { Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
 import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
-import { viikkoInfo } from "@/lib/viikkovisa";
 
 export const revalidate = 300;
 
@@ -36,15 +34,6 @@ const SUOSITUKSET: Suosituskortti[] = [
   { avain: "mika-maa", merkki: "Karttapelit", vari: "#e8a320", nimi: "Mikä maa?", href: "/peli/mika-maa", kuva: "/20/mika-maa/tunnus.webp" },
   { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
 ];
-
-/** Viikon visa ja neljä kuvaa, jotka eivät ole siinä mukana. */
-async function haeViikko() {
-  const vv = await getViikkovisa();
-  if (!vv) return null;
-  const idt = new Set(vv.kuvaIdt);
-  const kuvat = await Promise.all(["rakennukset", "liput", "vaakunat", "linnut"].map((t) => kuvavisanKansi(t, idt)));
-  return { info: viikkoInfo(vv.vuosi, vv.viikko), kuvia: vv.kuvaIdt.length, kuvat: kuvat.flatMap((k) => (k ? [{ src: k.src, sovitus: k.sovitus }] : [])) };
-}
 
 const Muoto = ({ muoto, promo, children }: { muoto: LaattaAvain; promo: PelipromoData; children?: React.ReactNode }) => (
   <div className="hb-muoto">

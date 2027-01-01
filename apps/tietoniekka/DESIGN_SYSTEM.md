@@ -473,11 +473,15 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 ## Etusivu (Heikki 1.1.2027)
 
-- **Järjestys:** haku → Päivän pelit → Valitse peli → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
+- **Järjestys:** haku → Päivän pelit → Valitse peli → Hubibanneri → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
   Laura ja Mikko → Promo 2 → Lapsille ja Porukalle. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
 - **Valitse peli** on viisi peliperhettä (`ETUSIVUN_PERHEET`), ei yksittäisiä pelejä. Uusi peli lisätään hubiinsa, eikä etusivu pitene.
 - **Hubin väri ja kuvake:** `vari`, `teksti` ja `korostus` ovat perheen rivillä (`lib/peliperheet.ts`), kuvake on `hubi/Hubikuvake.tsx`
   ja värit tulevat muuttujina (`perheenVarit`). Samat perhekortissa, hubibannerissa ja Porukalle-nostossa. Omia kuvakkeita tai värejä ei tehdä.
+- **Hubibanneri** (`hubi/Hubibanneri.tsx`, data `lib/promo/hubibannerit.ts`): hubi vaihtuu päivittäin järjestyksessä `ETUSIVUN_PERHEET`, nosto
+  joka kierroksella. Päivän pelien peliä ei nosteta eikä listata. Jos nostosta ei saada dataa, tulee seuraava ehdokas, sitten seuraava hubi.
+  Kuva on pelin oma hyväksytty kuva-alue, ja nimi, nappi ja osoite tulevat pelin datasta. Koukku ei paljasta vastausta. Napit reunaviivalla.
+  Uusi nostoehdokas = rivi hubin hakuun. Esikatselussa `?hubi=karttapelit&nosto=2` ja `?kk=2027-01-12` (päivä). Mittaus: `etusivu:hubibanneri:<perhe>`.
 - **Aikamatka ja juhlabanneri ovat samassa paikassa:** kun juhla lähestyy, paikalla on juhlabanneri.
 - **Pelaa aiheittain:** Lasten visat on viimeinen ruutu vain, kun se täyttää rivin.
 

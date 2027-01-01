@@ -21,6 +21,7 @@ import { Kuva, KUVA_SIZES, lw, pisin } from "./osat";
 import HakuLaatikko from "@/components/tn20/haku/HakuLaatikko";
 import KerrostaloKortti from "./KerrostaloKortti";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import Hubibanneri from "@/components/tn20/hubi/Hubibanneri";
 import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import { ETUSIVUN_PERHEET, peliperhe } from "@/lib/peliperheet";
 import PorukalleNosto from "./PorukalleNosto";
@@ -292,6 +293,7 @@ export default function EtusivuV5({ d }: { d: D }) {
       <div className="tn-haku-etusivu"><HakuLaatikko id="tn-haku-etusivu-q" entry="etusivu:haku" /></div>
       <PaivanPelit d={d} />
       <ValitsePeli />
+      {d.hubibanneri && <Hubibanneri b={d.hubibanneri} entry="etusivu" />}
       <Aiheet a={d.aiheet} />
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
       {/* Yksi paikka, kaksi sisältöä: juhlan lähestyessä juhlabanneri, muuten Aikamatka. */}
