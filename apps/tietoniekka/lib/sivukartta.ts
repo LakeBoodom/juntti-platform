@@ -13,8 +13,6 @@
 //   visapaketit      muokattu() (updated_at tai julkaisu)
 //   päivittäin vaihtuvat (etusivu, päivän pelit)  tämä päivä Suomen aikaa
 //   viikoittain vaihtuvat (viikon reitit, Viikkovisa)  kuluvan viikon maanantai Suomen aikaa
-import { KUVA_AANI_SIVU } from "@/lib/kuvaAani";
-import { PORUKALLE_SIVU } from "@/lib/porukalle";
 import type { MetadataRoute } from "next";
 import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { KL_SIVU } from "@/lib/kuntaliitos";
@@ -28,7 +26,6 @@ import { KT_TEEMAT } from "@/lib/kaksitotta/teemat";
 import { HUB_HREF, IKA_PAKAT } from "@/lib/jarjesta/hub";
 import { VPK_SIVU } from "@/lib/vaalipiiriketju";
 import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
-import { KARTTAPELIT_SIVU } from "@/lib/karttapelit";
 import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { KA_SIVU } from "@/lib/kartanlukija/kartanlukija";
@@ -36,13 +33,13 @@ import { KK_JULKAISU, KK_SIVU, uusinJulkaisu } from "@/lib/kelikamera/kelikamera
 import { paivaPolku, SN_EILEN, SN_HUBI, SN_SIVU } from "@/lib/saaniekka/nimet";
 import { julkaisuhetki, siirra } from "@/lib/saaniekka/saa";
 import { ARKISTO_ALKU, viimeisinPvm } from "@/lib/saaniekka/paiva";
-import { TIETOPELIT_SIVU } from "@/lib/tietopelit/muodot";
 import { alypelitNyt, ALYPELIT_SIVU, alypelitNakyvissa } from "@/lib/alypelit/pelit";
 import { maanantai } from "@/lib/reittipeli/viikonReitit";
 import { helsinginPaiva } from "@/lib/aika";
 import { AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, VUOSIKYMMENET, vuosiPolku, vuosikymmen, vuosikymmenPolku } from "@/lib/aikamatka";
 import { haeVuodet, vuosikymmenenKysymykset } from "@/lib/aikamatkaKortit";
 import { NAV_COLLECTIONS } from "@/lib/nav";
+import { PELIPERHEET } from "@/lib/peliperheet";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
@@ -177,7 +174,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     /* Yhdistä: aihesivu ja pelattavat aiheet. */
     ...(yhdistaAiheet.length ? [u("/yhdista", "weekly", 0.8), ...yhdistaAiheet.map((a) => u(yhdistaHref(a), "weekly", 0.6))] : []),
     u(KL_SIVU, "daily", 0.7, viikko),
-    u(KARTTAPELIT_SIVU, "weekly", 0.7, viikko),
+    /* Peliperheiden hubit: päivän tai viikon peli vaihtuu, Porukallessa ei ole päivän peliä. */
+    ...PELIPERHEET.map((p) => (p.avain === "porukalle" ? u(p.href, "weekly", 0.8) : u(p.href, "daily", 0.8, tanaan))),
     u(RN_SIVU, "daily", 0.7, viikko),
     u(RN_USA_SIVU, "weekly", 0.6, viikko),
     u(JK_SIVU, "daily", 0.7, tanaan),
@@ -196,11 +194,8 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u(SN_EILEN, "daily", 0.7, tanaan),
     /* Eilen Suomessa -arkisto: päättynyt päivä ei muutu, lastmod = julkaisuhetki. */
     ...saaPaivat().map((p) => u(paivaPolku(p), "yearly", 0.4, new Date(julkaisuhetki(siirra(p, 1), "aamu")))),
-    /* Älypelit 1.0 julkaisuhetkestä 19.12.2026 klo 00.00 alkaen: hubi ja kuusi peliä (päivän tehtävä vaihtuu päivittäin). */
-    u(TIETOPELIT_SIVU, "daily", 0.8, tanaan),
-    u(KUVA_AANI_SIVU, "daily", 0.7, tanaan),
-    u(PORUKALLE_SIVU, "weekly", 0.7),
-    ...(alypelitNakyvissa() ? [u(ALYPELIT_SIVU, "daily", 0.7, tanaan), ...alypelitNyt().map((p) => u(`${ALYPELIT_SIVU}/${p.osoite ?? p.id}`, "daily", 0.6, tanaan))] : []),
+    /* Älypelit 1.0 julkaisuhetkestä 19.12.2026 klo 00.00 alkaen: pelit (päivän tehtävä vaihtuu päivittäin). */
+    ...(alypelitNakyvissa() ? [...alypelitNyt().map((p) => u(`${ALYPELIT_SIVU}/${p.osoite ?? p.id}`, "daily", 0.6, tanaan))] : []),
     u("/kuvavisa/viikko", "weekly", 0.7, viikko),
     /* Lasten visat (vaihe 5): /lapset vasta kun LAPSET_ENABLED; julkaistut lasten visat tulevat visasivuista. */
     ...(lapsetNakyvissa() ? [u(LAPSET_SIVU, "weekly", 0.8)] : []),

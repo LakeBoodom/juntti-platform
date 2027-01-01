@@ -6,7 +6,9 @@ import { getSupabase } from "@/lib/supabase";
 import { getSiteId } from "@/lib/queries";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { kaupunkiHref, haeKaupungit } from "@/lib/kaupunkisivu";
-import { NAV_COLLECTIONS, navModes, navHref } from "@/lib/nav";
+import { NAV_COLLECTIONS, navHref } from "@/lib/nav";
+import { PELIPERHEET } from "@/lib/peliperheet";
+import { SN_HUBI, SN_NIMI } from "@/lib/saaniekka/nimet";
 import { COLLECTION_LABEL } from "@/lib/visanKokoelma";
 import { KATEGORIAT } from "@/lib/kuvavisat2026";
 import { lapsetNakyvissa } from "@/lib/lapset/data";
@@ -35,6 +37,9 @@ const PELI_SANAT: Record<string, string> = {
   "/peli/jarjesta": "ikäjärjestys järjestys rakenna rivi aikajana presidentit elokuvat euroviisut tv-sarjat keksinnöt yhtiöt",
   "/peli/tietopelit": "tietopeli tietopulmat löydä yhteys etsi virhe kuka kuuluu joukkoon kaksi totta yksi tarua",
   "/yhdista": "yhdistä parit pari muisti mitali",
+  "/peli/alypelit": "älypeli pulma päättely sudoku kahvisudoku sanaetsivä sanasokkelo kerrostalokyttääjä kuka istuu missä",
+  "/peli/kuva-ja-aanivisat": "tunnista kuva ääni viikon kuvavisa",
+  "/peli/porukalle": "visailta juhlat yhdessä ryhmä joukkueet työporukka",
   "/peli/mika-maa": "maa liput arvaa maa",
   "/saaniekka": "eilen suomessa kylmin lämpimin sää säätila sääpeli lämpötila tuuli lumi sade pakkanen ilmatieteen laitos kartta",
   "/peli/kelikamera": "kelikamera kelikamerapeli tiekamera kuva kunta arvaa tunnista paikka suomi",
@@ -48,10 +53,28 @@ const PELI_SANAT: Record<string, string> = {
   "/kumpi": "kumpi kaksi vaihtoehtoa vertailu tv-sarjat elokuvat jalkapallo politiikka",
   "/peli/junankuljettaja": "juna rautatiet asemat radat kartta",
 };
-/** Pelimuotojen omat pelit, jotka eivät ole valikossa omina riveinään. */
+/** Pelimuodot omina hakutuloksinaan. Valikossa on vain viisi perhettä, mutta haku löytää pelin nimellä. */
+const HAUN_PELIT: { n: string; h: string; a: string }[] = [
+  { n: "Tupla tai kuitti", h: "/peli/tupla-tai-kuitti", a: "Tuplaa pottisi tai ota kuitti" },
+  { n: "Mikä maa?", h: "/peli/mika-maa", a: "Tunnista maa vihjeistä ja siluetista" },
+  { n: SN_NIMI, h: SN_HUBI, a: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta" },
+  { n: "Vaalipiiriketju", h: "/peli/vaalipiiriketju", a: "Ketjuta kansanedustajat vaalipiireittäin" },
+  { n: "Järjestä", h: "/peli/jarjesta", a: "Rakenna rivi kortti kerrallaan: presidentit, elokuvat, keksinnöt ja euroviisut" },
+  { n: "Megavisat", h: "/megavisat", a: "Laajat teemavisat yhdellä istumalla" },
+  { n: "Kuvavisat", h: "/kokoelma/kuvavisat", a: "Tunnista kuvista maiden liput, maakuntien vaakunat, eläimiä, lintuja ja monta muuta aihetta" },
+  { n: "Äänivisat", h: "/aanivisa/suomen-linnut", a: "Tunnista lintu laulusta" },
+  { n: "Visapaketit", h: "/visapaketit", a: "Valmis tietovisa juhliin, kerhon tapahtumaan tai pubiporukalle" },
+  { n: "Kumpi?", h: "/kumpi", a: "Kaksi vaihtoehtoa, vain toinen on oikein" },
+  { n: "Yhdistä", h: "/yhdista", a: "Yhdistä parit ja kerää mitalit" },
+  { n: "Junankuljettaja", h: "/peli/junankuljettaja", a: "Järjestä asemat radan varrelle lähdöstä määränpäähän" },
+];
+/** Pelit, joilla ei ole omaa pelimuodon sivua. */
 const LISAPELIT: HakuKohde[] = [
-  { t: "p", n: "Kuva- ja äänivisat", h: "/peli/kuva-ja-aanivisat", a: "tunnista kuva ääni viikon kuvavisa" },
-  { t: "p", n: "Porukalle", h: "/peli/porukalle", a: "visailta juhlat yhdessä ryhmä joukkueet työporukka" },
+  { t: "p", n: "Kahvisudoku", h: "/peli/alypelit/kahvisudoku", a: "sudoku numerot päivän pulma" },
+  { t: "p", n: "Sanaetsivä", h: "/peli/alypelit/sanaetsiva", a: "sanapeli viisi kirjainta päivän sana" },
+  { t: "p", n: "Kerrostalokyttääjä", h: "/peli/alypelit/kerrostalokyttaaja", a: "talot naapurit päättely" },
+  { t: "p", n: "Sanasokkelo", h: "/peli/alypelit/sanasokkelo", a: "yhdyssanat sanapeli" },
+  { t: "p", n: "Kartanlukija", h: "/peli/kartanlukija", a: "kartta kilometrit etäisyys" },
   { t: "p", n: "Rajanaapurit", h: "/peli/rajanaapurit", a: "valtiot kartta naapurit" },
   { t: "p", n: "Kuntaliitos", h: "/peli/kuntaliitos", a: "kunnat kartta" },
   { t: "p", n: "Ikäjärjestys", h: "/peli/jarjesta/tunnetut-suomalaiset", a: "kuka on vanhin järjestä" },
@@ -104,7 +127,8 @@ export async function haeHakuindeksi(): Promise<HakuKohde[]> {
     if (c.slug === "lapset" && !lapsetNakyvissa()) continue;
     kohteet.push({ t: "c", n: c.label, h: navHref(c), a: KOKOELMA_SANAT[c.slug] });
   }
-  for (const m of navModes()) kohteet.push({ t: "p", n: m.label, h: m.href, a: [PELI_SANAT[m.href], m.desc].filter(Boolean).join(" ") });
+  for (const p of PELIPERHEET) kohteet.push({ t: "p", n: p.nimi, h: p.href, a: [PELI_SANAT[p.href], p.rivi].filter(Boolean).join(" ") });
+  for (const p of HAUN_PELIT) kohteet.push({ t: "p", n: p.n, h: p.h, a: [PELI_SANAT[p.h], p.a].filter(Boolean).join(" ") });
   kohteet.push(...LISAPELIT);
   for (const k of KATEGORIAT) kohteet.push({ t: "p", n: `Kuvavisa: ${k.otsikko}`, h: `/kuvavisa/${k.type}`, a: "kuvavisa kuvat" });
   return kohteet;
