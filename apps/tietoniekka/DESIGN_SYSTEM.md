@@ -503,12 +503,14 @@ ja heron teksti seuraavat listaa.
 
 `/peli/tietopelit`, sama hubipohja. Pelimuodot, kortin aihe ja aiherivi ovat dataa: `lib/tietopelit/muodot.ts` (uusi pelimuoto = yksi rivi).
 
-- **Järjestys:** hero → kärki → Pelimuodot → Päivän tietopulmat → Klassiset tietovisat → Laura ja Mikko suosittelevat → promo → Lähteet
+- **Järjestys:** hero (päivän tietopulma) → kärki → Pelimuodot → Muut päivän tietopulmat → Klassiset tietovisat → Laura ja Mikko suosittelevat → promo → Lähteet
   suljettuna → Muut pelit.
-- **Hero on valokuva** (`HubiHero` `kuva`; uusiin hubeihin ei enää valokuvaa, Heikki 1.1.2027): tietokoneella taustana ilman laattariviä, puhelimessa kuvanauhana tekstin yläpuolella omalla rajauksella.
+- **Ei valokuvaa herossa** (Heikki 1.1.2027): sama rakenne kuin Älypeleissä. Tietokoneella teksti ja pelimuotojen laatat (`Muotolaatta`)
+  vasemmalla, päivän tietopulma oikealla (`hubi/TietopelitHub.tsx` + jaettu `Nostokortti`). Tietopulma vaihtuu joka päivä kolmen pelin kesken.
 - **Kärki** on aihe, ei peli: kolme pelimuotoa samasta ajankohtaisesta aiheesta. Aihe ei toistu pelimuodon kortissa eikä aiherivillä.
 - **Pelimuoto** (`Muotokortti`): tietokoneella pelirivin kortti (3 + 2), puhelimessa hubin vaakakortti. Alla enintään kolme aihetta ja linkki luetteloon.
-- **Päivän tietopulmat** on yksi ryhmä: Löydä yhteys, Etsi virhe ja Kuka kuuluu joukkoon?. Puhelimessa vaakaan vieritettävä rivi.
+- **Muut päivän tietopulmat:** ne kaksi, jotka eivät ole herossa (Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?). Puhelimessa vaakaan vieritettävä
+  rivi, 768 px:stä kaksi vaakakorttia.
 - **Pituus 375 px:llä noin 5 000 px.** Luvut lasketaan aineistosta. Lime ei kuulu hubiin.
 
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
