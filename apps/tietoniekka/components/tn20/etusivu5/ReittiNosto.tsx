@@ -1,5 +1,5 @@
 // Etusivu — Päivän pelit, kolmas paikka reittipelille (viikkokierto lib/paivanPaikka.ts, Heikki 14.12.2026): Rajanaapurit,
-// Kuntaliitos, Junankuljettaja ja Kartanlukija (31.12.2026, kuvassa esimerkkiviitta). Kuvassa viikon reitin kartta (lähtö ja maali, ei ratkaisua) tai päivän junavuoron
+// Kuntaliitos, Junankuljettaja ja Kartanlukija (31.12.2026, kuvassa päivän ensimmäisen paikan viitta). Kuvassa viikon reitin kartta (lähtö ja maali, ei ratkaisua) tai päivän junavuoron
 // päätepisteet, joten kortti vaihtuu ilman kuvatuotantoa kuten Mikä maa? ja Kelikamera. Nappi ääriviivana — lime on
 // Päivän visan. CSS: app/(tn20)/etusivu-v5.css, luokat .tn-es-rtn-*.
 import type { ReittiNosto as Nosto } from "@/lib/paivanPaikka";

@@ -516,7 +516,7 @@ ja heron teksti seuraavat listaa.
 - **Banneri ja kortit ovat Karttapelit 2.4:n omat** (`Karttabanneri`, `Karttakortit`, `karttapelit/hubikortit.css`; Heikki 31.12.2026), eivät
   kirjaston pelipromoja: otsikko ja kuva näyttävät nyt auki olevan tehtävän (viikon reitti kartalla, päivän vuoro, uusin kamera). Data
   `lib/promo/karttapelit.ts`. Bannerin nappi on lime (poikkeus hubipohjan lime-sääntöön). Vaalipiiriketjulla on kirjaston ketjukuva. Kartanlukijan banneri ja
-  kortti (pelin kuva `/20/kartanlukija/kortti.webp`) ovat ehdotus Heikille. Uusi peli on listan ensimmäinen kortti (`KARTTAPELIT_KARKI`).
+  kortti: pelin tienviittakuva, jossa on päivän ensimmäisen paikan ajomatkat (`/og/kartanlukija/<päivä>`; Heikki 1.1.2027). Uusi peli on listan ensimmäinen kortti (`KARTTAPELIT_KARKI`).
 - **Valokuva vain tietokoneella** (`kuva` ilman puhelinrajausta) bannerin yläpuolella; banneri on koko leveydellä heron alaosassa. Puhelimessa
   banneri on heti passin alla, ja matalassa näytössä lupausrivi jää pois, jotta nappi mahtuu ensimmäiselle ruudulle.
 - **Lista:** puhelimessa yksi sarake (kuva vasemmalla), 651 px:stä kaksi, 851 px:stä kolme; neljä, jos viimeiselle riville jäisi yksi kortti.

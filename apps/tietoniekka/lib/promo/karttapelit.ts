@@ -4,7 +4,7 @@
 import type { HubKortti } from "@/components/tn20/karttapelit/KarttapelitHub";
 import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
 import { paivanValinta } from "@/lib/junankuljettaja/vuoro";
-import { KA_NIMI, KA_SIVU } from "@/lib/kartanlukija/kartanlukija";
+import { KA_NIMI, KA_SIVU, kartanlukijaKuva } from "@/lib/kartanlukija/kartanlukija";
 import { KK_SIVU } from "@/lib/kelikamera/kelikamera";
 import type { kelikameraKierros } from "@/lib/kelikamera/data";
 import { KL_KUNTIA, KL_SIVU } from "@/lib/kuntaliitos";
@@ -42,10 +42,10 @@ export async function karttahubinKortti(peli: string, iso: string, kamera: Kierr
       lupaus: `Saatko ${VALIT} asemaa oikeaan järjestykseen?`, cta: "Lähde matkaan",
       nosto: { src: "/20/karttapelit/juna-1200.webp", srcSet: "/20/karttapelit/juna-640.webp 640w, /20/karttapelit/juna-1200.webp 1200w" }, kortti: { src: "/20/karttapelit/juna-640.webp" },
     };
-    /* Kuva on pelin oma esimerkkiviitta, ei päivän paikka: päivän matkat näkyvät vasta pelissä. */
+    /* Viitassa päivän ensimmäisen paikan ajomatkat, jotka näkyvät pelissä heti: vastaus ei paljastu. */
     case "kartanlukija": return {
       peli, nimi: KA_NIMI, href: KA_SIVU, tehtava: "Missä Mikko on tänään?", lupaus: "Tienviitta kertoo ajomatkat kolmeen kaupunkiin. Löydätkö hänet kartalta?", cta: "Etsi Mikko",
-      nosto: { src: "/20/kartanlukija/kortti.webp" }, kortti: { src: "/20/kartanlukija/kortti.webp" },
+      nosto: { src: kartanlukijaKuva(iso) }, kortti: { src: kartanlukijaKuva(iso) },
     };
     case "kelikamera": return kamera && {
       peli, nimi: "Kelikamera", href: KK_SIVU, tehtava: "Missä päin Suomea ollaan?", lupaus: "Tunnista paikka aidosta kelikamerakuvasta.", cta: "Arvaa paikka",
@@ -60,7 +60,7 @@ export async function karttahubinKortti(peli: string, iso: string, kamera: Kierr
       peli, nimi: SN_NIMI, href: SN_SIVU, tehtava: "Missä Suomessa oli kylmintä?", lupaus: "Arvaa kartalta päivän sään ääripäät.", cta: "Arvaa kartalta",
       nosto: { src: "/20/saaniekka/hero.webp", srcSet: "/20/saaniekka/hero-800.webp 800w, /20/saaniekka/hero.webp 1600w" }, kortti: { src: "/20/saaniekka/kortti.webp" },
     };
-    /* Ei omaa karttakuvaa (31.12.2026): kirjaston ketjukuva, kunnes Heikki päättää bannerista. */
+    /* Ei omaa karttakuvaa: kirjaston ketjukuva (hyväksytty, Heikki 1.1.2027). */
     case "vaalipiiriketju": {
       const p = karttapeliPromo(peli);
       return p && { peli, nimi: VPK_NIMI, tavut: "Vaalipiiri|ketju", href: VPK_SIVU, tehtava: "Järjestä päivän kansanedustajat", lupaus: "Saatko kuusi kansanedustajaa oikeaan järjestykseen?", cta: "Rakenna ketju", nosto: { alue: p.kuva }, kortti: { alue: p.kuva } };

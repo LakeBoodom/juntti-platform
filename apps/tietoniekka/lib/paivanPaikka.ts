@@ -6,7 +6,7 @@
 
 import { JK_OLETUSTASO, JK_SIVU } from "./junankuljettaja";
 import { paivanValinta, vuoronNimet } from "./junankuljettaja/vuoro";
-import { KA_NIMI, KA_SIVU } from "./kartanlukija/kartanlukija";
+import { KA_NIMI, KA_SIVU, kartanlukijaKuva } from "./kartanlukija/kartanlukija";
 import { KK_JULKAISU } from "./kelikamera/kelikamera";
 import { KL_SIVU } from "./kuntaliitos";
 import { RN_SIVU } from "./rajanaapurit";
@@ -67,7 +67,7 @@ export function reittiNosto(peli: PaikanPeli, iso: string): ReittiNosto | null {
       reitti: otsikko, kuva: `/og/reitti/${peli}/nosto?reitti=${viikonSiemen(viikko)}`, juna: null,
     };
   }
-  if (peli === "kartanlukija") return { slug: peli, nimi: KA_NIMI, href: KA_SIVU, reitti: "Missä Mikko on?", kuva: "/20/kartanlukija/kortti.webp", juna: null };
+  if (peli === "kartanlukija") return { slug: peli, nimi: KA_NIMI, href: KA_SIVU, reitti: "Missä Mikko on?", kuva: kartanlukijaKuva(iso), juna: null };
   if (peli === "junankuljettaja") {
     const v = paivanValinta(iso, JK_OLETUSTASO);
     const n = vuoronNimet(v);

@@ -9,6 +9,8 @@ export const KA_SIVU = "/peli/kartanlukija";
 export const KA_KOTI = pelinKoti("kartanlukija");
 /** Kiertolaskurin alku ja ensimmäinen jaettava päivä. */
 export const KA_ALKU = "2026-12-31";
+/** Promokuva: tienviitassa päivän ensimmäisen paikan ajomatkat (app/og/kartanlukija). */
+export const kartanlukijaKuva = (iso: string) => `/og/kartanlukija/${iso}`;
 export const KA_PAIKKOJA = 3;
 export const KA_PAIKAN_MAX = 1000;
 export const KA_MAX = KA_PAIKKOJA * KA_PAIKAN_MAX;
