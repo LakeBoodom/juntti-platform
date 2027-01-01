@@ -19,7 +19,7 @@ import type { PromoKuva, Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
 
 export type HubinPeli = { peli: string; nimi: string; href: string };
 export type HubKuva =
-  | { src: string; srcSet?: string; /** Alle 651 px: oma rajaus, jottei reitin pää leikkaudu. */ mobiili?: string }
+  | { src: string; srcSet?: string; /** Alle 651 px: oma rajaus, jottei reitin pää leikkaudu. */ mobiili?: string; /** Hubin hero tietokoneella (banneri 540 px): pysty, jotta reitin molemmat päät näkyvät. */ ruutu?: string }
   /** Mikä maa?: tutka ja kysymysmerkki. Päivän maan siluetti on pelissä vihje 4, joten sitä ei näytetä. */
   | { tutka: true }
   /** Peli ilman omaa karttakuvaa: kirjaston kuva-alue. */
@@ -99,6 +99,7 @@ function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
   if ("alue" in k) return <span className="pp-paikka" aria-hidden="true"><KuvaAlue kuva={k.alue} /></span>;
   return (
     <picture>
+      {k.ruutu && <source media="(min-width: 940px)" srcSet={k.ruutu} />}
       {k.mobiili && <source media="(max-width: 650px)" srcSet={k.mobiili} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={k.src} srcSet={k.srcSet} sizes={nosto ? "(max-width: 650px) 92vw, 660px" : "(max-width: 650px) 33vw, 380px"} alt=""

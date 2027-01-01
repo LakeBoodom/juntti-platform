@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
 import { HubiAiheet, HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import KarttapelitHub, { KarttaKarki, Karttakortit, KarttapelitPaluu } from "@/components/tn20/karttapelit/KarttapelitHub";
+import Karttalaatat from "@/components/tn20/karttapelit/Laatat";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
@@ -77,7 +78,7 @@ export default async function KarttapelitSivu() {
       <HubiHero
         nimi="Karttapelit" koukku="Tunnista maa, löydä reitti ja arvaa paikka Suomessa ja maailmalla"
         teksti={`${nimet.slice(0, -1).join(", ")} ja ${nimet[nimet.length - 1]}. Pelilautana Suomi, maailman maat ja Yhdysvaltain osavaltiot. Pelit sopivat myös maantiedon opetteluun.`}
-        kuva={{ tietokone: "/20/karttapelit/hubi-hero.webp" }}
+        laatat={<Karttalaatat pelit={pelit.map((p) => p.peli)} />}
         paivan={<KarttapelitHub paiva={iso} paivaTeksti={`${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kuu}.`} nosto={nosto} pelit={pelit} kk={kk} muut={MUUT} />}
       />
       <div className="hb-sivu">

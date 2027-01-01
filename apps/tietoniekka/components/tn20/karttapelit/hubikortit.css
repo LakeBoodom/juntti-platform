@@ -91,15 +91,17 @@
   .tn20 .kp-kortti-kuva .pp-ketju b { height: 26px; }
 }
 
-/* Banneri hubin herossa. Puhelimessa järjestys on koukku, passi, banneri ja teksti; tietokoneella valokuva ja teksti ylhäällä, banneri koko leveydellä alla. */
-@media (min-width: 900px) {
-  .tn20 .hb-hero[data-kuva]:has(.kp-nosto) .hb-hero-sis { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
-  .tn20 .hb-hero[data-kuva]:has(.kp-nosto) .hb-hero-sis > * { grid-column: 1; }
-  .tn20 .hb-hero:has(.kp-nosto) .hb-paivan { display: contents; }
-  .tn20 .hb-hero:has(.kp-nosto) .hb-paivan > .hb-tila { grid-column: 1; }
-  .tn20 .hb-hero:has(.kp-nosto) .hb-paivan > .kp-paikka { grid-column: 1 / -1; order: 1; margin-top: 12px; }
-  /* Valokuva vain bannerin yläpuolella, jotta kartta ja kompassi näkyvät. */
-  .tn20 .hb-hero:has(.kp-nosto) .hb-hero-kuva { bottom: auto; height: 440px; }
+/* Hubin hero tietokoneella (Heikki 1.1.2027): sama rakenne kuin Älypeleissä, banneri 540 px:n palstassa tekstin oikealla puolella.
+   KORTTISÄÄNTÖ: tekstille jää 56 % − 48 px = 254 px; "kansanedustajat" (15 merkkiä) 28 px, "Tunnistatko" 38 px. */
+@media (min-width: 940px) {
+  .tn20 .kp-nosto { min-height: 272px; border-radius: 22px; }
+  .tn20 .kp-nosto-kuva { flex-basis: 44%; }
+  .tn20 .kp-nosto-kuva::after { width: 9%; }
+  .tn20 .kp-nosto-teksti { padding: 24px; }
+  .tn20 .kp-merkki { font-size: 12px; letter-spacing: .05em; }
+  .tn20 .kp-nosto-h { margin: 10px 0 8px; font-size: min(38px, calc((56cqi - 48px) / (var(--kp-lw, 10) * .6))); }
+  .tn20 .kp-lupaus { font-size: 16px; }
+  .tn20 .kp-cta { min-height: 48px; margin-top: 18px; padding: 0 22px; font-size: 16px; }
 }
 /* Matala puhelin (iPhone SE, Safari palkkeineen): lupausrivi pois, jotta bannerin nappi mahtuu ensimmäiselle ruudulle (375 × 667). */
 @media (max-width: 650px) and (max-height: 700px) { .tn20 .hb-hero .kp-lupaus { display: none; } }

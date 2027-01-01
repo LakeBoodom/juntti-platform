@@ -23,12 +23,12 @@ const VALIT = LUKU[KL_KUNTIA - 2];
 /** Supabase-tallennuksen kuvan pienennös (sama kuin lib/kelikamera/data.ts kelikameraNosto). */
 const pienennos = (src: string, w: number) => `${src.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${w}&quality=72`;
 
-/** Reittipeli: viikon reitin juliste, vain lähtö ja maali. Banneri 1,6:1, kortti ja puhelimen banneri 2,4:1, puhelimen kortti ~1:1. */
+/** Reittipeli: viikon reitin juliste, vain lähtö ja maali. Banneri 1,6:1, kortti ja puhelimen banneri 2,4:1, puhelimen kortti ~1:1, tietokoneen banneri hubissa pysty. */
 function reitti(peli: "rajanaapurit" | "osavaltiot" | "kuntaliitos", nimi: string, href: string, mita: string, iso: string): HubKortti {
   const viikko = maanantai(iso), juliste = (koko: string) => `/og/reitti/${peli}/${koko}?reitti=${viikonSiemen(viikko)}`;
   return {
     peli, nimi, href, tehtava: viikonReitti(peli, viikko)?.otsikko ?? "Viikon reitti", lupaus: `Saatko ${VALIT} ${mita} oikeaan järjestykseen?`, cta: "Valitse reitti",
-    nosto: { src: juliste("juliste"), mobiili: juliste("juliste_kortti") }, kortti: { src: juliste("juliste_kortti"), mobiili: juliste("juliste_ruutu") },
+    nosto: { src: juliste("juliste"), mobiili: juliste("juliste_kortti"), ruutu: juliste("juliste_hero") }, kortti: { src: juliste("juliste_kortti"), mobiili: juliste("juliste_ruutu") },
   };
 }
 
@@ -55,7 +55,7 @@ export async function karttahubinKortti(peli: string, iso: string, kamera: Kierr
       peli, nimi: SN_NIMI, href: SN_SIVU, tehtava: "Missä Suomessa oli kylmintä?", lupaus: "Arvaa kartalta päivän sään ääripäät.", cta: "Arvaa kartalta",
       nosto: { src: "/20/saaniekka/hero.webp", srcSet: "/20/saaniekka/hero-800.webp 800w, /20/saaniekka/hero.webp 1600w" }, kortti: { src: "/20/saaniekka/kortti.webp" },
     };
-    /* Ei omaa karttakuvaa (31.12.2026): kirjaston ketjukuva, kunnes Heikki päättää bannerista. */
+    /* Kirjaston ketjukuva, ei omaa karttakuvaa (Heikki 1.1.2027). */
     case "vaalipiiriketju": {
       const p = karttapeliPromo(peli);
       return p && { peli, nimi: VPK_NIMI, tavut: "Vaalipiiri|ketju", href: VPK_SIVU, tehtava: "Järjestä päivän kansanedustajat", lupaus: "Saatko kuusi kansanedustajaa oikeaan järjestykseen?", cta: "Rakenna ketju", nosto: { alue: p.kuva }, kortti: { alue: p.kuva } };
