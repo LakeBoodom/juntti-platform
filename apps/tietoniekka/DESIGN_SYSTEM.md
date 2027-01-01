@@ -310,7 +310,7 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   `jatko={<PelinJalkeen peli="laji:slug" />}` (`jatko/PelinJalkeen.tsx`, selainosa `jatko/PelinNostot.tsx`) ja näyttää sen tuloksen alla,
   pelin omien linkkien jälkeen. Uutta ehdotusosaa tai omaa pelilistaa ei tehdä.
   Järjestys: Kokeile visaa → kokoelmabanneri → Kokeile heti → Päivän visa → kokoelmat linkkeinä.
-  - *Kokeile visaa*: tietovisan Seuraava visa -kortti (`PaaSuositus`, muoto `kokeile`) ilman edistymispalkkia: rivikuva, visan nimi, 1. kysymys
+  - *Kokeile visaa*: tietovisan Seuraava visa -kortti (`PaaSuositus`, muoto `kokeile`) neutraalilla kehyksellä: rivikuva, visan nimi, edistymispalkki, 1. kysymys
     ja vaihtoehdot. Vastaus avaa visan vastattuna. Visa tulee alla olevasta visarivistä, ensimmäinen pelaamaton. Ei lime-nappia: lime
     on pelin omassa jatkossa. Kaikki pelattu = ei korttia.
   - *Kokoelmabanneri*: pelin aiheen kokoelma (`pelinBanneri`), ilman aihetta päivän kokoelma. Samat säännöt kuin tietovisan tuloksessa.

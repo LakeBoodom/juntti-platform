@@ -105,7 +105,7 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Kaksipalstainen alku: kuva ja nimi samalla pinnalla, 1. kysymys vieressä | `Alku.tsx`, `visa3.css` → `.v3-palstat` | visan alku ja tulos ≥ 768 px | 27.12.2026 |
 | Haaste (`quizzes.haaste`): ≥ 768 px iso teksti ja sen yllä "AIHE · visan nimi", puhelimessa yksi rivi visan nimen alla | `Alku.tsx`, `visa3.css` → `.v3-haaste` | visan alku | 27.12.2026 |
 | Tuloksen yläosa (tulos, rivi oikein ja väärin, Katso vastaukset ja Jaa visa, seuraava visa) | `Tulos.tsx` | visan tulos | 27.12.2026 |
-| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos; pelin tuloksen Kokeile visaa ilman edistymispalkkia (muoto `kokeile`) | 27.12.2026, pelin tulos Heikin brief 1.1.2027, esikatselu vielä |
+| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos; pelin tuloksen Kokeile visaa neutraalilla kehyksellä (muoto `kokeile`) | 27.12.2026, pelin tulos Heikin brief 1.1.2027, esikatselu vielä |
 | Pelaa myös nämä ja sisaraiheen visat (jälkimmäinen vain ≥ 768 px) | `JaettuLohko.tsx` → `Samasta`, `Sisar`, visakortti `.kr3-visa` | visan alku | 27.12.2026 |
 | Ajankohtaista nyt: laatikko puhelimessa, kuvarivit ja etusivun Päivän pelit -kortit ≥ 768 px | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | 27.12.2026 |
 | Pelit (Pelaa myös nämä ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku | 27.12.2026 |
