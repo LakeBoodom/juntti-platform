@@ -473,19 +473,29 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 ## Etusivu (Heikki 1.1.2027)
 
-- **Järjestys:** haku → Päivän pelit → Valitse peli → Hubibanneri → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
-  Laura ja Mikko → Promo 2 → Lapsille ja Porukalle. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
+- **Järjestys:** haku → Päivän pelit → Valitse peli → Kokeile heti → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
+  Laura ja Mikko → Promo 2 → Lasten visat → Porukalle-banneri. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
 - **Päivän pelit:** Päivän visa on kuvakortti (tietokone 520 px, puhelin 380 px). Muut pelit ovat rivejä (`etusivu5/PeliRivi.tsx`, `rivi.css`):
   kuva vasemmalla, pelin nimi ja koukku oikealla, koko rivi linkkinä. Puhelimessa 116 px ilman nappia, tietokoneen sivupalstassa kaksi
   päällekkäin ja nappi tekstin alla, Päivän älypeli ja Synttärit 112 px:n alarivillä. Kolmannen paikan uusi peli antaa `PeliRivi`lle kuvan,
   nimen ja koukun, omaa korttia ei tehdä. Muoto `tiivis` on vain visasivulla.
 - **Valitse peli** on viisi peliperhettä (`ETUSIVUN_PERHEET`), ei yksittäisiä pelejä. Uusi peli lisätään hubiinsa, eikä etusivu pitene.
 - **Hubin väri ja kuvake:** `vari`, `teksti` ja `korostus` ovat perheen rivillä (`lib/peliperheet.ts`), kuvake on `hubi/Hubikuvake.tsx`
-  ja värit tulevat muuttujina (`perheenVarit`). Samat perhekortissa, hubibannerissa ja Porukalle-nostossa. Omia kuvakkeita tai värejä ei tehdä.
-- **Hubibanneri** (`hubi/Hubibanneri.tsx`, data `lib/promo/hubibannerit.ts`): hubi vaihtuu päivittäin järjestyksessä `ETUSIVUN_PERHEET`, nosto
-  joka kierroksella. Päivän pelien peliä ei nosteta eikä listata. Jos nostosta ei saada dataa, tulee seuraava ehdokas, sitten seuraava hubi.
-  Kuva on pelin oma hyväksytty kuva-alue, ja nimi, nappi ja osoite tulevat pelin datasta. Koukku ei paljasta vastausta. Napit reunaviivalla.
-  Uusi nostoehdokas = rivi hubin hakuun. Esikatselussa `?hubi=karttapelit&nosto=2` ja `?kk=2027-01-12` (päivä). Mittaus: `etusivu:hubibanneri:<perhe>`.
+  ja värit tulevat muuttujina (`perheenVarit`). Samat perhekortissa, ja hubibannerissa. Omia kuvakkeita tai värejä ei tehdä.
+- **Kokeile heti** (`lib/promo/kokeile.ts`): neljä hyväksyttyä pelipromoa sellaisinaan, pelkkä otsikko yläpuolella. Paikat: Kumpi?, Yhdistä ja
+  kaksi älypeliä. Aihe ja älypelipari tulevat päivän järjestysnumerosta Suomen ajassa, ei satunnaisuutta. Ajankohtainen aihe näkyy
+  Kumpi?-kortissa parittomina ja Yhdistässä parillisina päivinä, joten sama aihe ei ole molemmissa eikä kahtena päivänä peräkkäin samassa.
+  Älypeliparit muodostetaan listasta, eikä Päivän pelien peliä oteta mukaan. Jos aiheelta puuttuu data, tulee seuraava; alle kolmella
+  kortilla osio jää pois. Vähintään 1264 px neljä rinnakkain, 768–1263 px 2 × 2, alle 768 px vieritettävä rivi (kortti 260–292 px, seuraava
+  kurkistaa). Mittaus `etusivu:kokeile:<peli>`. Esikatselussa `?kk=2027-01-12` (päivä).
+- **Synttärivisa** kertoo, että kyse on visasta: "Päivän synttärivisa", "Pyöreiden synttärivisa" tai "Muistopäivän visa" ja nappi "Pelaa visa"
+  (alle 360 px "Pelaa"). Esikatselussa `?sankari=2027-10-02`.
+- **Lasten visat** on 700 px alkaen matala banneri koko leveydellä, puhelimessa kortti. Vain näkyvä kuva ladataan (`<picture>`).
+- **Porukalle-banneri** on etusivun viimeinen osio ja ainoa hubibanneri etusivulla (`hubi/Hubibanneri.tsx`, data `lib/promo/hubibannerit.ts`).
+  Nosto on vuoropäivin päivän visapaketti ja megavisa, esikatselussa `?nosto=1` tai `?nosto=2`. Kauden ulkopuolinen visapaketti (esim. joulu
+  tammikuussa) ei näy nostossa eikä Muissa peleissä. Muiden hubien bannereita ei käytetä muualla. Mittaus `etusivu:hubibanneri:porukalle`.
+- **Safarin zoomaus:** sivun zoom (esim. 85 %) kutistaa `@container`-kyselyn leveyttä, mutta ei `@media`-leveyttä. Siksi Muut pelit -palstojen
+  määrä lasketaan `auto-fit`illä, ei kyselyllä, ja täyttävän kuvan (`.pp-taysi`) alueella on kuvan palkin väri taustana.
 - **Aikamatka ja juhlabanneri ovat samassa paikassa:** kun juhla lähestyy, paikalla on juhlabanneri.
 - **Pelaa aiheittain:** Lasten visat on viimeinen ruutu vain, kun se täyttää rivin.
 

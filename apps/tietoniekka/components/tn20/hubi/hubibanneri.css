@@ -60,7 +60,8 @@
 .tn20 .hbb-mt b { font: 700 15px/1.2 "Barlow", sans-serif; overflow-wrap: normal; }
 .tn20 .hbb-mt > span { display: none; font: 500 14px/1.25 "Barlow", sans-serif; color: #c9c1ab; }
 
-/* Leveä */
+/* Leveä. Muut pelit: neljä saraketta, kun rivillä on tilaa 890 px, muuten kaksi. Laskettu rivin omasta leveydestä eikä konttiehdolla,
+   koska Safari vertaa zoomatulla sivulla ehtoa pienennettyyn leveyteen (85 %: 1120 px → 952 px) ja pudotti rivin kahteen sarakkeeseen. */
 /* Pystytabletti: leveä ja matala kuva-alue leikkasi pelien otsikkolaput (Sanasokkelo, 768 px). */
 @container hbb (min-width: 520px) and (max-width: 699.98px) { .tn20 .hbb-kuva { height: 260px; } }
 @container hbb (min-width: 700px) {
@@ -76,7 +77,7 @@
   .tn20 .hbb-kuva { height: 271px; }
   .tn20 .hbb-palkki { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; min-height: 89px; box-sizing: border-box; padding: 12px clamp(18px, 2.5cqi, 28px); }
   .tn20 .hbb-koukku { font-size: clamp(20px, 2.35cqi, 27px); }
-  .tn20 .hbb-muut { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; overflow: visible; padding: 20px clamp(22px, 3.2cqi, 36px); }
+  .tn20 .hbb-muut { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(calc(25% - 15px), min(calc(50% - 10px), calc((890px - 100%) * 999))), 1fr)); gap: 14px 20px; overflow: visible; padding: 20px clamp(22px, 3.2cqi, 36px); }
   .tn20 .hbb-muut a { flex-direction: row; align-items: center; gap: 14px; min-height: 48px; }
   .tn20 .hbb-laatta { width: 60px; height: 48px; border-radius: 10px; }
   .tn20 .hbb-mt b { font-size: 16px; }
@@ -100,7 +101,6 @@
   .tn20 .hbb-juna b { padding: 11px 18px; font-size: clamp(12px, calc((100cqi - 260px) / (var(--n) * .62)), 21px); }
   .tn20 .hbb-juna i { width: 46px; height: 46px; font-size: 21px; }
 }
-@container hbb (min-width: 960px) { .tn20 .hbb-muut { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Mainospaikka 300 × 250 */
 .tn20 .hbb[data-muoto="mainos"] { width: 300px; height: 250px; }

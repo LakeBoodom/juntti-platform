@@ -2,7 +2,7 @@
 // listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
 export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
 export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string;
-  /** Hubin väri, teksti sen päällä ja kuvakkeen korostus (Heikki 1.1.2027): perhekortti, hubibanneri ja Porukalle-nosto. */
+  /** Hubin väri, teksti sen päällä ja kuvakkeen korostus (Heikki 1.1.2027): perhekortti ja hubibanneri. */
   vari: string; teksti: string; korostus: string };
 
 export const PELIPERHEET: Peliperhe[] = [

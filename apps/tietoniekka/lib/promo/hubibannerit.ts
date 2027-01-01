@@ -1,5 +1,5 @@
-// HUBIBANNERIT (Heikki 1.1.2027), vain palvelimella: päivän hubi, sen nosto ja neljä muuta peliä. Hubi vaihtuu joka päivä ja nosto joka
-// kierroksella. Tekstit ja ehdokkaat täällä, pelien nimet, kuvat, napit ja osoitteet pelien omasta datasta. Vain päivän hubin data haetaan.
+// HUBIBANNERIT (Heikki 1.1.2027), vain palvelimella: hubin nosto ja neljä muuta peliä. Etusivulla on Porukalle, jonka nosto vaihtuu
+// päivittäin. Tekstit ja ehdokkaat täällä, pelien nimet, kuvat, napit ja osoitteet pelien omasta datasta. Vain näytettävän hubin data haetaan.
 // Uusi hubi = rivi TEKSTIT-tauluun ja haku HAUT-tauluun. Vastaus ei saa näkyä kuvassa, tekstissä eikä osoitteessa.
 import type { ViikonKuva } from "@/components/tn20/hubi/ViikonKuvat";
 import type { LaattaAvain } from "@/components/tn20/hubi/Muotolaatta";
@@ -13,7 +13,6 @@ import { kelikameraKierros } from "@/lib/kelikamera/data";
 import { haeViikko } from "@/lib/kuvaAani";
 import { ETUSIVUN_PERHEET, perheenPelit, type PerheAvain } from "@/lib/peliperheet";
 import { haePorukalle } from "@/lib/porukalle";
-import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { haeTietopelit } from "@/lib/tietopelit/hubi";
 import { alypeliPromo } from "./alypelit";
 import { kuvavisaPromo, type KuvavisaAvain } from "./data";
@@ -143,9 +142,12 @@ const kuvaAani: Haku = async () => {
 };
 
 const porukalle: Haku = async (iso) => {
-  const { karki, osiot } = await haePorukalle(iso);
+  const { karki: paketti, osiot, kaudenUlkopuolella } = await haePorukalle(iso);
+  /* Kausipaketti vain kaudellaan: joulun visapaketti poistuu bannerista itsestään. */
+  const kaudella = (p: Pelipromo) => !kaudenUlkopuolella.includes(p.href);
+  const karki = paketti && kaudella(paketti.promo) ? paketti : null;
   const osio = (id: string) => osiot.find((o) => o.id === id)?.promot ?? [];
-  const megat = osio("megavisat"), paketit = osio("visapaketit");
+  const megat = osio("megavisat"), paketit = osio("visapaketit").filter(kaudella);
   const kuva = (p: Pelipromo): KuvaTiedot | null => (p.kuva.laji === "kuva" || p.kuva.laji === "megavisa" ? p.kuva.kuva : null);
   /* Megavisan kysymysmäärä on jo kuvassa. */
   const nosto = (peli: string, p: Pelipromo, koukku: string): BannerinNosto => ({ peli, nimi: p.nimi, tarkenne: peli === "megavisa" ? undefined : p.tieto?.split(" · ").at(-1), koukku, nappi: p.kehote, href: p.href, palkki: PALKIT[peli], kuva: { laji: "alue", alue: p.kuva } });
@@ -178,14 +180,3 @@ export async function hubinBanneri(perhe: PerheAvain, iso: string, vuoro: number
 /** Hubin bannerit kirjastoon: kaksi ensimmäistä nostoa. */
 export const kirjastonHubibannerit = async (iso: string): Promise<Hubibanneri[]> =>
   (await Promise.all(ETUSIVUN_PERHEET.flatMap((p) => [0, 1].map((n) => hubinBanneri(p, iso, n).catch(() => null))))).filter((b): b is Hubibanneri => !!b);
-
-/** Päivän banneri. `esikatselu` = pakotettu hubi ja ehdokas (1 = ensimmäinen), jolloin Päivän pelejä ei karsita. */
-export async function paivanHubibanneri(iso: string, pois: string[], esikatselu?: { hubi: PerheAvain; nosto: number } | null): Promise<Hubibanneri | null> {
-  if (esikatselu) return hubinBanneri(esikatselu.hubi, iso, esikatselu.nosto - 1).catch(() => null);
-  const n = paivaIndeksi(iso), hubeja = ETUSIVUN_PERHEET.length;
-  for (const perhe of kierra(ETUSIVUN_PERHEET, n % hubeja)) {
-    const b = await hubinBanneri(perhe, iso, Math.floor(n / hubeja), pois).catch((e) => { console.error("hubibanneri", perhe, e); return null; });
-    if (b) return b;
-  }
-  return null;
-}

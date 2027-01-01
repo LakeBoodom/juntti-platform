@@ -34,27 +34,22 @@ function paketinPromo(p: PakettiRivi): Pelipromo {
 }
 
 /** Kausi ensin (lähimmäksi päättyvä), sitten ajattomat uusimmasta alkaen, viimeisenä paketit, joiden kausi ei ole käynnissä. */
-function pakettijarjestys(a: PakettiRivi, b: PakettiRivi): number {
-  const sija = (p: PakettiRivi) => (!p.kausi_alku ? 1 : kauttaJaljella(p) === null ? 2 : 0);
-  return sija(a) - sija(b) || (kauttaJaljella(a) ?? 0) - (kauttaJaljella(b) ?? 0) || (b.published_at ?? "").localeCompare(a.published_at ?? "");
-}
+const pakettijarjestys = (nyt: Date) => (a: PakettiRivi, b: PakettiRivi): number => {
+  const jaljella = (p: PakettiRivi) => kauttaJaljella(p, nyt);
+  const sija = (p: PakettiRivi) => (!p.kausi_alku ? 1 : jaljella(p) === null ? 2 : 0);
+  return sija(a) - sija(b) || (jaljella(a) ?? 0) - (jaljella(b) ?? 0) || (b.published_at ?? "").localeCompare(a.published_at ?? "");
+};
 
 type PorukanKarki = { promo: Pelipromo; nyt: boolean; /** Kysymyksiä paketissa. */ kysymyksia: number } | null;
-const pakettilista = (rivit: PakettiRivi[]) => landinginPaketit(rivit).sort(pakettijarjestys);
-const karjeksi = (nosto: PakettiRivi | undefined): PorukanKarki =>
-  nosto ? { promo: paketinPromo(nosto), nyt: kauttaJaljella(nosto) !== null, kysymyksia: nosto.kysymyksia.aikuiset || nosto.kysymyksia.lapset } : null;
-/** Ajankohtainen visapaketti ilman muita osioita: etusivun Porukalle-nosto ei hae megavisoja. */
-export async function porukanKarki(): Promise<PorukanKarki> {
+const karjeksi = (nosto: PakettiRivi | undefined, nyt: Date): PorukanKarki =>
+  nosto ? { promo: paketinPromo(nosto), nyt: kauttaJaljella(nosto, nyt) !== null, kysymyksia: nosto.kysymyksia.aikuiset || nosto.kysymyksia.lapset } : null;
+async function visapaketit(nyt: Date): Promise<{ karki: PorukanKarki; osio: PorukkaOsio; kaudenUlkopuolella: string[] }> {
   const rivit = await listaaVisapaketit();
-  return karjeksi(ajankohtainen(rivit) ?? pakettilista(rivit)[0]);
-}
-
-async function visapaketit(): Promise<{ karki: PorukanKarki; osio: PorukkaOsio }> {
-  const rivit = await listaaVisapaketit();
-  const paketit = pakettilista(rivit);
-  const nosto = ajankohtainen(rivit) ?? paketit[0];
+  const paketit = landinginPaketit(rivit).sort(pakettijarjestys(nyt));
+  const nosto = ajankohtainen(rivit, nyt) ?? paketit[0];
   return {
-    karki: karjeksi(nosto),
+    karki: karjeksi(nosto, nyt),
+    kaudenUlkopuolella: paketit.filter((p) => p.kausi_alku && kauttaJaljella(p, nyt) === null).map(korttiHref),
     osio: {
       id: "visapaketit", otsikko: "Visapaketit", lause: "Valmis kokonaisuus tilaisuuteen: useita visoja peräkkäin.",
       promot: paketit.filter((p) => korttiHref(p) !== (nosto && korttiHref(nosto))).slice(0, KORTTEJA).map(paketinPromo),
@@ -83,7 +78,7 @@ async function megavisat(iso: string): Promise<PorukkaOsio> {
 }
 
 export async function haePorukalle(iso: string) {
-  const [paketit, megat] = await Promise.all([visapaketit(), megavisat(iso)]);
+  const [paketit, megat] = await Promise.all([visapaketit(new Date(`${iso}T12:00:00Z`)), megavisat(iso)]);
   const osiot = [paketit.osio, megat];
-  return { karki: paketit.karki, osiot: osiot.filter((o) => o.promot.length), muotoja: osiot.filter((o) => o.maara).length, peleja: osiot.reduce((n, o) => n + o.maara, 0) };
+  return { karki: paketit.karki, /** Pakettien osoitteet, joiden kausi ei ole käynnissä. */ kaudenUlkopuolella: paketit.kaudenUlkopuolella, osiot: osiot.filter((o) => o.promot.length), muotoja: osiot.filter((o) => o.maara).length, peleja: osiot.reduce((n, o) => n + o.maara, 0) };
 }

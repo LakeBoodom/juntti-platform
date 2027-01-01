@@ -1,7 +1,8 @@
 // ETUSIVU v5 — data (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
 // Jokainen osio renderöityy configista tai kannasta: ei kovakoodattuja päivämääriä, laskureita eikä visojen nimiä.
-// Osiot (Heikki 1.1.2027): 1 Haku · 2 Päivän pelit · 3 Valitse peli (peliperheet, lib/peliperheet.ts) · 4 Hubibanneri ·
-// 5 Pelaa aiheittain · 6 Tiesitkö? · 7 Aikamatka tai juhlabanneri · 8 Laura ja Mikko · 9 Promo 2 · 10 Lapsille ja Porukalle.
+// Osiot (Heikki 1.1.2027): 1 Haku · 2 Päivän pelit · 3 Valitse peli (peliperheet, lib/peliperheet.ts) · 4 Kokeile heti ·
+// 5 Pelaa aiheittain · 6 Tiesitkö? · 7 Aikamatka tai juhlabanneri · 8 Laura ja Mikko · 9 Promo 2 · 10 Lasten visat ·
+// 11 Porukalle-banneri.
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
 import { getSupabase, getSupabaseListat, SITE_SLUG } from "@/lib/supabase";
@@ -15,15 +16,15 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan } from "@/lib/pelimuodot";
 import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { JUONTAJA_NOSTOT, JUONTAJAN_KOKOELMAT, nostoVoimassa } from "@/lib/juontajaSuositukset";
-import { porukanKarki } from "@/lib/porukalle";
 import { JUHLAT_KOKOELMA, lisaa, pvm, juhlaKalenteri, paavisa, paiviaValissa, vpLyhyt, type Esiintyma } from "@/lib/juhlat";
 import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
 import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { resolveCollection } from "@/lib/visanKokoelma";
 import { maaKierros } from "@/lib/vihjepeli/data";
 import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
-import type { PerheAvain } from "@/lib/peliperheet";
-import { paivanHubibanneri } from "@/lib/promo/hubibannerit";
+import { hubinBanneri } from "@/lib/promo/hubibannerit";
+import { kokeileHeti } from "@/lib/promo/kokeile";
+import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { kelikameraNosto } from "@/lib/kelikamera/data";
 import { kelikameraJokaPaiva, paivanPaikka, reittiNosto } from "@/lib/paivanPaikka";
 import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
@@ -84,10 +85,10 @@ export async function haeEtusivu(opts: {
   pvMalli?: { headline: string | null; text: string | null } | null;
   /** Esikatselu: uuden Päivän visan kentät (nro, Tänään-chip, rytmirivi) mallidatalla. */
   pvUusi?: boolean;
-  /** Esikatselu: Päivän pelien kolmas paikka annettuna päivänä (?kk=YYYY-MM-DD). */
+  /** Esikatselu: Päivän pelien kolmas paikka, Kokeile heti ja Porukalle annettuna päivänä (?kk=YYYY-MM-DD). */
   kkPaiva?: string | null;
-  /** Esikatselu: pakotettu hubibanneri. */
-  hubibanneri?: { hubi: PerheAvain; nosto: number } | null;
+  /** Esikatselu: monesko Porukalle-bannerin nosto (1 = visapaketti, 2 = megavisa). */
+  porukanNosto?: number | null;
 } = {}) {
   const sb = getSupabase();
   if (!sb) return null;
@@ -290,16 +291,16 @@ export async function haeEtusivu(opts: {
     k ? { key: j.key, nimi: j.nimi, kuva: j.kuva, aksentti: j.aksentti, visa: nimi(k), teaser: koukut.get(k.id) ?? sitaatti(k)!, koukku: koukut.has(k.id), href: visaTaiHenkiloHref(k, hv) } : null,
   ).filter((x): x is NonNullable<typeof x> => !!x);
 
-  /* ── 10 Porukalle ── ajankohtaisen visapaketin kuva. Nosto näkyy myös ilman kuvaa. */
-  const paketti = (await porukanKarki().catch(() => null))?.promo.kuva;
-
-  /* ── Hubibanneri ── päivän hubi. Päivän pelien pelejä ei nosteta toiseen kertaan. */
+  /* ── 4 Kokeile heti ja 11 Porukalle ── Päivän pelien pelejä ei nosteta toiseen kertaan. */
   const paivanPeleissa = [saa && "saaniekka", kelikamera ? "kelikamera" : reittipeli ? reittipeli.slug : mikaMaa && "mika-maa", kerrostaloNakyvissa(today.iso) && "kerrostalokyttaaja"].filter((p): p is string => !!p);
-  const hubibanneri = await paivanHubibanneri(paikanPaiva, paivanPeleissa, opts.hubibanneri);
+  const [kokeile, porukalle] = await Promise.all([
+    kokeileHeti(paikanPaiva, paivanPeleissa).catch((e) => { console.error("kokeile heti", e); return []; }),
+    hubinBanneri("porukalle", paikanPaiva, opts.porukanNosto ? opts.porukanNosto - 1 : paivaIndeksi(paikanPaiva)).catch((e) => { console.error("porukalle", e); return null; }),
+  ]);
 
   return {
     today,
-    hubibanneri,
+    kokeile,
     paivanPelit: {
       pvm: { pitka: `${VIIKONPAIVAT[vp]} ${today.pv}.${today.kk}.`, lyhyt: `${VP_LYHYT[vp]} ${today.pv}.${today.kk}.` },
       visa: visaKuvalla,
@@ -316,6 +317,6 @@ export async function haeEtusivu(opts: {
     juontajat,
     promo2: PROMO2_OOTKO.nakyvissa ? PROMO2_OOTKO : null,
     lapset: lapsetNakyvissa() ? { href: LAPSET_SIVU } : null,
-    porukalle: { kuva: paketti?.laji === "kuva" ? paketti.kuva : null },
+    porukalle,
   };
 }

@@ -1,4 +1,4 @@
-// HUBIN KUVAKE (Heikki 1.1.2027): yksi kuvake jokaiselle peliperheelle. Perhekortti, hubibanneri ja Porukalle-nosto käyttävät samaa.
+// HUBIN KUVAKE (Heikki 1.1.2027): yksi kuvake jokaiselle peliperheelle. Perhekortti ja hubibanneri käyttävät samaa.
 // Värit muuttujista: --tausta on pohjan väri (osien välit piirretään sillä), --korostus perheen korostus. Koristetta, nimi on aina vieressä.
 import type { CSSProperties, ReactNode } from "react";
 import type { PerheAvain, Peliperhe } from "@/lib/peliperheet";

@@ -182,11 +182,16 @@
 .tn20 .tn-es-pp-ala { display: flex; flex-direction: column; gap: 12px; }
 .tn20 .tn-es-pp-ala:empty { display: none; }
 
-/* Kapea Synttärit-rivi osion alaosassa (tn-es-ljn oranssina). Kuva neliönä, jotta kasvot eivät leikkaudu. */
-.tn20 .tn-es-ljn.tn-es-synr { grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; background: var(--es-kortti); }
+/* Päivän synttärivisa -rivi osion alaosassa. Kuva neliönä, jotta kasvot eivät leikkaudu. Nappi on Päivän pelien nappi (rivi.css).
+   Nimi kutistuu pisimmän sanan mukaan (Barlow 800 ≤ 0,6 em/merkki), joten se ei leikkaudu eikä työnnä nappia. */
+.tn20 .tn-es-ljn.tn-es-synr { --v: var(--es-oranssi); grid-template-columns: 64px minmax(0, 1fr) auto; min-height: 80px; padding-right: 12px; background: var(--es-kortti); }
 .tn20 .tn-es-ljn.tn-es-synr .tn-es-ljn-kuva { width: 64px; height: 64px; background: #1A110B; }
-.tn20 .tn-es-synr :is(.tn-es-ljn-kicker, .tn-es-ljn-nuoli) { color: var(--es-oranssi); }
-.tn20 .tn-es-synr .tn-es-ljn-kicker { font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.tn20 .tn-es-synr .tn-es-ljn-teksti { container-type: inline-size; }
+.tn20 .tn-es-synr .tn-es-ljn-kicker { font-size: 14px; font-weight: 700; line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--v); }
+.tn20 .tn-es-synr .tn-es-ljn-kicker[data-tehty] { color: #5be08f; }
+.tn20 .tn-es-synr .tn-es-ljn-h { font-size: clamp(12px, calc(100cqi / (var(--lw) * .6)), 16px); overflow-wrap: normal; }
+.tn20 .tn-es-synr .tn-ri-nappi { display: flex; padding-inline: 16px; white-space: nowrap; }
+@media (max-width: 359.98px) { .tn20 .tn-es-ljn.tn-es-synr { gap: 10px; } .tn20 .tn-es-synr-visa { display: none; } }
 
 /* Muut pelit: components/tn20/etusivu5/rivi.css. */
 
@@ -323,8 +328,20 @@
 .tn20 .tn-es-ljn:focus-visible { outline: 2px solid var(--es-vihrea); outline-offset: 2px; }
 @media (min-width: 1100px) { .tn20 .tn-es-jb-ryhma > .tn-es-ljn { width: 970px; } }
 
+/* ── Kokeile heti (Heikki 1.1.2027) ── kortit ovat pelipromoja (promo/pelipromo.css). Puhelimessa vieritettävä rivi: kortti 292 px,
+   320 px:n näytössä 260 px, ja seuraava kurkistaa. Rivi ulottuu näytön reunoihin, ja 6 px:n pehmuste jättää fokusrenkaalle tilaa. */
+.tn20 .tn-es5 a.pp { color: #f4efe1; }
+.tn20 .tn-es5 a.pp-vaihto { color: #131109; }
+@media (max-width: 767.98px) {
+  .tn20 .tn-es-kokeile .pp-rivi {
+    display: flex; gap: 12px; margin: -6px calc(-1 * var(--es-reuna)); padding: 6px var(--es-reuna); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--es-reuna); scrollbar-width: none;
+  }
+  .tn20 .tn-es-kokeile .pp-rivi::-webkit-scrollbar { display: none; }
+  .tn20 .tn-es-kokeile .pp-rivi > * { flex: 0 0 clamp(260px, calc(100vw - 60px), 292px); scroll-snap-align: start; }
+}
+
 /* ── 8 Lapsille C (v7 1i): kuva pelistä vasemmalla, otsikko ja ikäryhmät oikealla. ── */
-.tn20 .tn-es-lp { display: flex; flex-direction: column; gap: 44px; }
 .tn20 .tn-es-lapset {
   display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 18px; border: 1px solid var(--es-viiva);
   background: radial-gradient(90% 100% at 100% 100%, rgba(74,222,128,.13), transparent 70%), var(--es-kortti);
@@ -335,24 +352,15 @@
 /* "TIETONIEKKA" (11) versaalina wdth 74: ≈ .6 em/merkki → 320 px:ssä palsta 118 px → 17,9 px; design 28 px. */
 .tn20 .tn-es-lp-h {
   font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 74; line-height: .9; text-transform: uppercase;
-  font-size: min(28px, calc(100cqw / 6.6)); overflow-wrap: normal; word-break: keep-all;
+  font-size: min(28px, calc(100cqw / 6.6)); overflow-wrap: normal; word-break: keep-all; position: relative;
 }
+/* Yksirivinen otsikko on 25 px korkea: osuma-alue kasvatetaan 44 px:iin. */
+.tn20 .tn-es-lp-h::after { content: ""; position: absolute; inset: -10px 0; }
 .tn20 .tn-es-lapset-otsake { display: flex; flex-direction: column; gap: 8px; }
 .tn20 .tn-es-lapset-rivi { font-size: 13.5px; line-height: 1.4; color: var(--es-teksti2); text-wrap: pretty; }
 .tn20 .tn-es-ehja { white-space: nowrap; }
 .tn20 .tn-es-lapset-iat { display: flex; flex-direction: column; gap: 8px; }
 .tn20 .tn-es-lapset-iat .tn-es-nappi { align-self: stretch; min-height: 46px; font-size: 15px; border: 1.5px solid var(--es-vihrea); }
-
-/* ── Porukalle-nosto (Heikki 1.1.2027) ── hubin väri; kuva puhelimessa ylhäällä, tietokoneella oikealla. Otsikko: mitattu pisin sana
-   "porukka," 8 merkkiä, ei leikkaudu 320 px:n puhelimessakaan. */
-.tn20 .tn-es-por { display: flex; flex-direction: column; border-radius: 18px; background: var(--tausta); color: var(--hubi-teksti); overflow: clip; }
-.tn20 .tn-es-por-kuva { order: -1; display: block; width: 100%; height: 130px; object-fit: cover; }
-.tn20 .tn-es-por-teksti { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; min-width: 0; padding: 18px 20px 22px; }
-.tn20 .tn-es-por-hubi { display: flex; align-items: center; gap: 12px; font: 700 20px/1.1 "Archivo Variable", "Archivo", sans-serif; font-stretch: 84%; }
-.tn20 .tn-es-por-hubi svg { flex: none; width: 42px; height: 42px; }
-.tn20 .tn-es-por-h { margin: 0; font: 700 26px/1.1 "Archivo Variable", "Archivo", sans-serif; font-stretch: 84%; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: normal; }
-.tn20 .tn-es5 .tn-es-por-nappi { border: 2px solid currentColor; color: inherit; }
-.tn20 .tn-es5 .tn-es-por-nappi:focus-visible { outline-color: currentColor; }
 
 /* Puhelin (malli 1.1.2027): otsikon vieressä vain "0/4 pelattu", ja Päivän visan kuva jää näkyviin, koska tukiteksti on pelin alussa. */
 @media (max-width: 699.98px) {
@@ -365,7 +373,14 @@
   .tn20 .tn-es5 { --es-reuna: 40px; padding: 32px var(--es-reuna) 56px; gap: 56px; }
   .tn20 .tn-es-aiheet { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 12px; }
   .tn20 .tn-es-juontajat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tn20 .tn-es-lp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  /* Lasten visat matalana bannerina (Heikki 1.1.2027): kuva reunasta reunaan, teksti keskellä, ikäryhmät oikealla. */
+  .tn20 .tn-es-lapset { grid-template-columns: 240px minmax(0, 1fr); gap: 0; min-height: 200px; padding: 0; overflow: clip; }
+  .tn20 .tn-es-lapset-kuva { position: relative; height: auto; border: 0; border-radius: 0; }
+  .tn20 .tn-es-lapset-img { position: absolute; inset: 0; object-position: 82% 45%; }
+  .tn20 .tn-es-lapset-teksti { flex-direction: row; align-items: center; gap: 24px; padding: 24px; container-type: normal; }
+  .tn20 .tn-es-lapset-otsake { flex: 1; min-width: 0; container-type: inline-size; }
+  .tn20 .tn-es-lapset-rivi { font-size: 15px; }
+  .tn20 .tn-es-lapset-iat .tn-es-nappi { min-width: 104px; }
 }
 
 /* ── Desktop ≥ 1100 ── */
@@ -426,13 +441,6 @@
   .tn20 .tn-es-tt-h { font-size: min(42px, calc(100cqw / (var(--lw) * .56))); line-height: 1.02; }
   .tn20 .tn-es-tt-nappi { align-self: flex-start; min-height: 52px; font-size: 16px; }
 
-  .tn20 .tn-es-por { flex-direction: row; border-radius: 22px; }
-  .tn20 .tn-es-por-kuva { order: 0; width: 42%; height: auto; min-height: 100%; }
-  .tn20 .tn-es-por-teksti { gap: 20px; padding: 30px; }
-  .tn20 .tn-es-por-hubi { font-size: 22px; }
-  .tn20 .tn-es-por-hubi svg { width: 52px; height: 52px; }
-  .tn20 .tn-es-por-h { font-size: clamp(28px, 2.4vw, 34px); }
-
   .tn20 .tn-es-aiheet { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 16px; }
   .tn20 .tn-es-aihe { gap: 10px; }
   .tn20 .tn-es-aihe-kuva { border-radius: 14px; }
@@ -465,15 +473,12 @@
   .tn20 .tn-es-juontaja-h { font-size: min(32px, calc(100cqw / (var(--lw) * .64))); }
   .tn20 .tn-es-juontaja-koukku { font-size: 16px; }
   .tn20 .tn-es-juontaja-laji { font-size: 12px; }
-  .tn20 .tn-es-lapset-rivi { font-size: 15px; }
-
-  .tn20 .tn-es-lp { gap: 22px; }
-  .tn20 .tn-es-lapset { grid-template-columns: 190px minmax(0, 1fr); gap: 26px; padding: 18px; border-radius: 22px; }
-  .tn20 .tn-es-lapset-kuva { height: 300px; }
-  .tn20 .tn-es-lapset-teksti { justify-content: center; gap: 22px; padding: 12px 12px 12px 0; }
+  .tn20 .tn-es-lapset { grid-template-columns: 420px minmax(0, 1fr); min-height: 232px; border-radius: 22px; }
+  .tn20 .tn-es-lapset-img { object-position: 50% 45%; }
+  .tn20 .tn-es-lapset-teksti { gap: 40px; padding: 24px 40px; }
   .tn20 .tn-es-lp-h { font-size: min(40px, calc(100cqw / 6.6)); }
   .tn20 .tn-es-lapset-iat { flex-direction: row; }
-  .tn20 .tn-es-lapset-iat .tn-es-nappi { flex: 1; min-height: 52px; }
+  .tn20 .tn-es-lapset-iat .tn-es-nappi { min-width: 112px; min-height: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
