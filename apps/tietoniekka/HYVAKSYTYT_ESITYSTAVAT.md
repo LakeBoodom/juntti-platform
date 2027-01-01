@@ -27,7 +27,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
 | hubin päivän peli | `hubi/Nostokortti.tsx`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, älypeleissä koko ja taso kortin alla; Älypelit | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit-hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi, Karttapelit-hubi (vain tietokoneella, banneri kuvan alla) | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi; uusiin hubeihin ei valokuvaa (Heikki 1.1.2027) | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi, Karttapelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |

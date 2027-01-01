@@ -517,7 +517,8 @@ ja heron teksti seuraavat listaa.
   kirjaston pelipromoja: otsikko ja kuva näyttävät nyt auki olevan tehtävän (viikon reitti kartalla, päivän vuoro, uusin kamera). Data
   `lib/promo/karttapelit.ts`. Bannerin nappi on lime (poikkeus hubipohjan lime-sääntöön). Vaalipiiriketjulla on kirjaston ketjukuva. Kartanlukijan banneri ja
   kortti: pelin tienviittakuva, jossa on päivän ensimmäisen paikan ajomatkat (`/og/kartanlukija/<päivä>`; Heikki 1.1.2027). Uusi peli on listan ensimmäinen kortti (`KARTTAPELIT_KARKI`).
-- **Valokuva vain tietokoneella** (`kuva` ilman puhelinrajausta) bannerin yläpuolella; banneri on koko leveydellä heron alaosassa. Puhelimessa
+- **Ei valokuvaa herossa** (Heikki 1.1.2027): sama rakenne kuin Älypeleissä. Tietokoneella teksti ja pelien laatat (`karttapelit/Laatat.tsx`)
+  vasemmalla, passi ja banneri 540 px:n palstassa oikealla (kuva 44 %, reittipeleissä oma pysty `juliste_hero`, Kartanlukijassa `?koko=pysty`). Puhelimessa
   banneri on heti passin alla, ja matalassa näytössä lupausrivi jää pois, jotta nappi mahtuu ensimmäiselle ruudulle.
 - **Lista:** puhelimessa yksi sarake (kuva vasemmalla), 651 px:stä kaksi, 851 px:stä kolme; neljä, jos viimeiselle riville jäisi yksi kortti.
 - **Mittaus:** `onMitattava` rajaa pelit, jotka kannan rajoite sallii. Vaalipiiriketju lisätään, kun migraatio on ajettu.
@@ -528,7 +529,7 @@ ja heron teksti seuraavat listaa.
 
 - **Järjestys:** hero → kärki → Pelimuodot → Päivän tietopulmat → Klassiset tietovisat → Laura ja Mikko suosittelevat → promo → Lähteet
   suljettuna → Muut pelit.
-- **Hero on valokuva** (`HubiHero` `kuva`): tietokoneella taustana ilman laattariviä, puhelimessa kuvanauhana tekstin yläpuolella omalla rajauksella.
+- **Hero on valokuva** (`HubiHero` `kuva`; uusiin hubeihin ei enää valokuvaa, Heikki 1.1.2027): tietokoneella taustana ilman laattariviä, puhelimessa kuvanauhana tekstin yläpuolella omalla rajauksella.
 - **Kärki** on aihe, ei peli: kolme pelimuotoa samasta ajankohtaisesta aiheesta. Aihe ei toistu pelimuodon kortissa eikä aiherivillä.
 - **Pelimuoto** (`Muotokortti`): tietokoneella pelirivin kortti (3 + 2), puhelimessa hubin vaakakortti. Alla enintään kolme aihetta ja linkki luetteloon.
 - **Päivän tietopulmat** on yksi ryhmä: Löydä yhteys, Etsi virhe ja Kuka kuuluu joukkoon?. Puhelimessa vaakaan vieritettävä rivi.
