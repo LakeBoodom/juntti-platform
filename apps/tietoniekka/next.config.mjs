@@ -7,7 +7,7 @@ const RAKENNA_RIVI = {
 const POISTETUT_PAKAT = [
   "jarvet-pinta-ala", "maakunnat-pinta-ala", "kansallispuistot-pinta-ala", "tunturit-korkeus", "vuoret-korkeus", "vaalipiirit-paikat", "paaministerit-kesto",
   "eduskunta-pisimpaan", "euroviisut-suomen-sijoitukset", "nostalgia-suomen-euroviisut", "tv-sarjat-kaudet", "elokuvat-oscarit", "elokuvat-lipputulot",
-  "koripallomestaruudet", "pesapallomestaruudet",
+  "koripallomestaruudet", "pesapallomestaruudet", "joulun-perinteet",
 ];
 
 /** @type {import('next').NextConfig} */
@@ -18,6 +18,7 @@ const nextConfig = {
      Kuvat (public/) haetaan 11.10.2026 alkaen HTTP:llä, jotta ~83 Mt kuvia ei kopioidu funktiopakettiin. */
   outputFileTracingIncludes: {
     "/og/[...polku]": ["./assets/og/**/*"],
+    "/og/kartanlukija/[pvm]": ["./assets/og/kartanlukija-tausta.jpg", "./assets/og/barlow-700.woff"],
     "/og/kelikamera/[pvm]": ["./assets/og/archivo-condensed-900.ttf", "./assets/og/barlow-800.woff"],
   },
   images: {

@@ -5,7 +5,10 @@
 // (lib/seuraavaksi/siirto.ts). Mittausvirhe ei koskaan riko sivua (kaikki try/catchissa). Ei henkilötietoja.
 import { onTestiliikenne, vierailu } from "@/lib/seuraavaksi/siirto";
 
-export type Karttapeli = "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja" | "mika-maa" | "kelikamera" | "saaniekka";
+/** Pelit, jotka taulun rajoite karttapelit_tapahtumat_peli_check sallii. Uusi peli: ensin migraatio, sitten rivi tähän. */
+const MITATTAVAT = ["rajanaapurit", "osavaltiot", "kuntaliitos", "junankuljettaja", "mika-maa", "kelikamera", "saaniekka", "kartanlukija", "vaalipiiriketju"] as const;
+export type Karttapeli = (typeof MITATTAVAT)[number];
+export const onMitattava = (peli: string): peli is Karttapeli => (MITATTAVAT as readonly string[]).includes(peli);
 export type KarttaTapahtuma =
   | "nosto_naytto" | "nosto_aloitus" | "kortti_naytto" | "kortti_aloitus" | "suodatin" | "passi_avaus"
   | "valinta" | "aloitus" | "valmis" | "saapuminen" | "jako_avaus" | "jako_kanava" | "jako_vahvistettu";

@@ -5,7 +5,7 @@ esitystapa per koko. Uusi sivu käyttää sitä sellaisenaan. Jos osa ei sovi pa
 hyväksytty osa tähän samassa haarassa.
 
 Lähtötilanne 24.12.2026: tuotannon aallon 1 kokoelmat (Musiikki, Kulttuuri, Nostalgia, Tiede ja teknologia, TV, Elokuvat), etusivu
-ja Karttapelit-sivu. Polut alkavat `components/tn20/`. Hyväksytty = päivä, jona osa hyväksyttiin tuotantoon tai Heikki
+ja silloinen Karttapelit-sivu (31.12.2026 alkaen hubipohjalla omilla bannereillaan). Polut alkavat `components/tn20/`. Hyväksytty = päivä, jona osa hyväksyttiin tuotantoon tai Heikki
 hyväksyi sen erikseen.
 
 ## Promokirjasto
@@ -18,16 +18,16 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 |---|---|---|---|
 | leveä, vaakakortti ja pelirivin kortti | `promo/Pelipromo.tsx`, rivi `promo/Promorivi.tsx`: sama kortti, koko kortin leveydestä | kokoelmien pelirivi kaikilla leveyksillä, promokaistan kaksi rinnakkaista, visasivun pelit, Sääniekan tulossivu ja hubi | 27.12.2026 |
 | leveä, promokaista | `runko3/Kaista.tsx` → `LeveaPromo` (Sääniekka ja Kerrostalokyttääjä = etusivun bannerit, Tupla = `runko3/TuplaLevea.tsx`) | kokoelmien promokaista ≥ 768 px, pelin jatko (Sääniekka) | 25.12.2026 |
-| pelipromon kuva-alueet (Kumpi?, Yhdistä, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts`, uudessa pelissä vaihtoehtokortteina `lib/kumpi15/laatat.ts` (Heikin design 29.12.2026); Yhdistä: valmis pari ja kaksi avointa (Heikin design 29.12.2026) | pelipromon sisällä | 27.12.2026 |
+| pelipromon kuva-alueet (Kumpi?, Yhdistä, Järjestä, Kaksi totta, Tupla, Mikä maa?, Megavisa, visapaketti, Kuka olen?, kuvakortti, ketju, kartta) | `promo/KuvaAlue.tsx`; Kumpi?-pari kuvina, pelipaitoina tai laattoina `lib/promo/kumpikuvat.ts`, uudessa pelissä vaihtoehtokortteina `lib/kumpi15/laatat.ts` (Heikin design 29.12.2026); Yhdistä: valmis pari ja kaksi avointa (Heikin design 29.12.2026); Mikä maa?: tutka ja kysymysmerkki, ei päivän maan siluettia (Heikki 31.12.2026) | pelipromon sisällä | 27.12.2026 |
 | hubien uudet kuva-alueet: Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?, Sanasokkelo, Kuka istuu missä?, Kartanlukija ja Järjestä kortti kerrallaan | `promo/KuvaAlue.tsx`, `promo/pelipromo-hubit.css`, data `lib/promo/alypelit.ts` | pelipromon sisällä, kaikki koot; Älypelit-hubi ja kirjasto | 31.12.2026 |
 | päivän pelin tila (Kesken, Tehty tänään) | `promo/Pelipromo.tsx` (`tila`), selaimessa `promo/PaivanPromo.tsx` | päivän pelien kortit | 31.12.2026 |
 | peliperheen nimi nimen yllä | `promo/Pelipromo.tsx` (`perhe`) | älypelin kortti oman hubinsa ulkopuolella | 31.12.2026 |
+| karttapelien banneri ja kortti: nyt auki oleva tehtävä otsikossa ja kuvassa | `karttapelit/KarttapelitHub.tsx` → `Karttabanneri`, `KarttakorttiNakyma`; `karttapelit/hubikortit.css`; data `lib/promo/karttapelit.ts` | Karttapelit-hubi | 17.12.2026, säilytetään uudessa hubissa (Heikki 31.12.2026); puhelimessa kortit kaksi rinnakkain, kuva ylhäällä 16:15 (Heikin pyyntö 1.1.2027, esikatselu vielä); Kartanlukijan tienviittakuva ja Vaalipiiriketjun ketjukuva hyväksytty 1.1.2027 |
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
-| hubin päivän peli | `alypelit/AlypelitHub.tsx` → `Nostokortti`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, koko ja taso kortin alla | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
+| hubin päivän peli | `hubi/Nostokortti.tsx`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, älypeleissä koko ja taso kortin alla; Älypelit ja Tietopelit (päivän tietopulma) | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit-hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| hubin valokuvahero | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi, Karttapelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
@@ -74,21 +74,19 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Sääniekka | `etusivu5/SaaniekkaKortti.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Kelikamera | `etusivu5/KelikameraNosto.tsx`, muoto `tiivis` | Päivän pelit | 23.12.2026 |
 | Mikä maa? | `etusivu5/MikaMaaBanneri.tsx` | Päivän pelit | 8.11.2026 |
-| Rajanaapurit, Kuntaliitos, Junankuljettaja | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
+| Rajanaapurit, Kuntaliitos, Junankuljettaja, Kartanlukija | `etusivu5/ReittiNosto.tsx` | Päivän pelit | 14.12.2026 |
 | Kerrostalokyttääjä | `etusivu5/KerrostaloKortti.tsx` (päivän oikea lauta) | Päivän pelit, 358 × 204 | 27.12.2026 |
 | Kerrostalokyttääjä | `alypelit/kerrostalo/KerrostaloBanneri.tsx` (Laura ja Mikko) | koko leveys | 22.12.2026 |
 | Aikamatka | `aikamatka/AikamatkaNosto.tsx` | koko leveys | 23.12.2026 |
 | Muut pelit: Valitse peli | `pelikortti/PeliKortti.tsx` | kortti 242 px, ruudukko | 11.11.2026 |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
 
-## Karttapelit-sivu (`/peli/karttapelit`)
+## Kartanlukija (`/peli/kartanlukija`)
 
-| Peli tai osa | Esitystapa | Koko | Hyväksytty |
+| Osa | Esitystapa | Missä | Hyväksytty |
 |---|---|---|---|
-| Kaikki seitsemän karttapeliä | `karttapelit/KarttapelitHub.tsx`, `.kp-kortti` | kortti | 17.12.2026 |
-| Päivän karttapeli | `karttapelit/KarttapelitHub.tsx`, `.kp-nosto` | nosto | 17.12.2026 |
-
-Kortti kuuluu vain Karttapelit-sivulle (tumma karttailme, karttapassi). Muualla karttapelit ovat etusivun pelikortteja.
+| Tienviitta maisemassa | `kartanlukija/Tienviitta.tsx` | pelinäkymä | Heikin paketti 31.12.2026, lopullinen hyväksyntä esikatselusta |
+| Suomen kartta (zoom, nimet, neulat) | `kartanlukija/Kartta.tsx` | pelinäkymä | Heikin paketti 31.12.2026, lopullinen hyväksyntä esikatselusta |
 
 ## Visasivu (`/visa/…`, aikuisten visat)
 

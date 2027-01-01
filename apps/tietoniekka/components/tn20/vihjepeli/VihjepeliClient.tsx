@@ -547,6 +547,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
                     {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
                   </button>
                   {harjoitus && <a href={peli.sivu}>{`Päivän maa ${k.paiva}`}</a>}
+                  {peli.kokoelma && <a href={peli.kokoelma.href}>{peli.kokoelma.linkki}</a>}
                   <a href={peli.koti.href}>{peli.koti.linkki}</a>
                 </nav>
               </div>

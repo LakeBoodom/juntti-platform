@@ -611,6 +611,8 @@ const PELISIVUT: Record<string, Pelisivu> = {
   kelikamera: { nimi: "Kelikamera", muoto: "vihjepeli", kuva: "/20/maantieto/kelikamera.webp", accent: "#E8A320", lause: "Arvaa, missä päin Suomea kelikameran kuva on otettu." },
   /* Sääniekka (14.12.2026): tunnuskuva ilman lukemia ja asemien nimiä. */
   saaniekka: { nimi: SN_NIMI, muoto: "saaniekka", kuva: "/20/saaniekka/kortti.webp", accent: "#8CCBFF" },
+  /* Kartanlukija (31.12.2026): tienviitta, jonka paikka ei ole pelissä. */
+  kartanlukija: { nimi: "Kartanlukija", muoto: "kartanlukija", kuva: "/20/kartanlukija/kortti.webp", accent: "#E8A320" },
   kuntaliitos: { nimi: "Kuntaliitos", muoto: "kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", accent: "#E8A320" },
   rajanaapurit: { nimi: "Rajanaapurit", muoto: "rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", accent: "#4FD1F5" },
   vaalipiiriketju: { nimi: VPK_JAKONIMI, muoto: "vaalipiiriketju", kuva: "/20/vaalit/hero.webp", accent: "#B4A5FF", koukku: VPK_KOUKKU },

@@ -17,7 +17,7 @@ const iso = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export type Pelimuoto =
   | "tietovisa" | "kuvavisa" | "aanivisa" | "megavisa" | "tupla" | "rajanaapurit" | "osavaltiot" | "kuntaliitos" | "junankuljettaja"
-  | "vaalipiiriketju" | "jarjesta" | "ikajarjestys" | "visapaketti" | "vihjepeli" | "saaniekka";
+  | "vaalipiiriketju" | "jarjesta" | "ikajarjestys" | "visapaketti" | "vihjepeli" | "saaniekka" | "kartanlukija";
 
 /** og:titlen pelityyppi (§4), pienellä. Megavisassa kysymysmäärä visasta. */
 export function pelityyppi(m: Pelimuoto, n?: number): string {
@@ -35,6 +35,7 @@ export function pelityyppi(m: Pelimuoto, n?: number): string {
     case "vihjepeli": return "arvauspeli";
     /* Päivän sää kartalla (14.12.2026): "Sääniekka – sääpeli". */
     case "saaniekka": return "sääpeli";
+    case "kartanlukija": return "karttapeli";
   }
 }
 
@@ -59,6 +60,7 @@ export function tehtavalause(m: Pelimuoto, n?: number): string {
     /* Koukku = päivän vihje 1 (CD §5): "{vihje 1} Arvaa maa mahdollisimman vähillä vihjeillä." */
     case "vihjepeli": return "Arvaa maa mahdollisimman vähillä vihjeillä.";
     case "saaniekka": return "Missä Suomessa oli tänään kylmintä tai tuulisinta?";
+    case "kartanlukija": return "Tienviitta kertoo ajomatkat. Löydätkö paikan kartalta?";
   }
 }
 

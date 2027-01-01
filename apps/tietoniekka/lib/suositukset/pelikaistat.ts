@@ -37,7 +37,8 @@ const LAHIN: Record<string, string[]> = {
   "jarjesta:eduskuntaryhmat": ["kartta:vaalipiiriketju"],
   "kartta:vaalipiiriketju": ["jarjesta:eduskuntaryhmat"],
   "kartta:saaniekka": ["kartta:kelikamera"],
-  "kartta:kelikamera": ["kartta:saaniekka"],
+  "kartta:kelikamera": ["kartta:saaniekka", "kartta:kartanlukija"],
+  "kartta:kartanlukija": ["kartta:kelikamera", "kartta:kuntaliitos"],
   "kartta:kuntaliitos": ["kartta:junankuljettaja", "kuvavisa:vaakunat"],
   "kartta:junankuljettaja": ["kartta:kuntaliitos", "kuvavisa:vaakunat"],
   "kuvavisa:vaakunat": ["kartta:kuntaliitos", "kartta:junankuljettaja"],
@@ -46,13 +47,13 @@ const LAHIN: Record<string, string[]> = {
 /** Pelimuodot, joiden jälkeen ensin saman aiheen Järjestä ja Kuvavisa. */
 const JARJESTYKSEN_JALKEEN = new Set(["jarjesta", "kaksi-totta"]);
 /** Karttapelit, joilla on promo (osavaltioilla ei ole). */
-const KARTAT = ["mika-maa", "mika-maa-euroviisut", "rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju", "kelikamera"];
+const KARTAT = ["mika-maa", "mika-maa-euroviisut", "rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju", "kelikamera", "kartanlukija"];
 const KUVAVISAT = ["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat"];
 /** Peli ilman aihetta: yleisimmät pelit eri muodoista. */
 const YLEISPELIT = ["yhdista:yleisvisa", "kuvavisa:elaimet", "kartta:mika-maa", "tupla:musiikki", "mega:kaikki-suomesta-mega", "jarjesta:presidentit", "kuvavisa:liput"];
 
 /** 2. kaistan pelit. Päivän Kumpi? on Yleisvisan päivän sarja. */
-const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku"];
+const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "kartta:kartanlukija", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku"];
 const SOPIVIN: Record<string, string> = { kaupungit: "kartta:kelikamera", luonto: "kartta:saaniekka", historia: "muu:aikamatka", nostalgia: "muu:aikamatka" };
 
 /** Varalla: ensimmäinen pelaamaton näytetään. */

@@ -46,6 +46,7 @@ const PELIMUODOT: Array<[string, string, string]> = [
   ["/peli/rajanaapurit/osavaltiot", "Osavaltionaapurit", "Rajanaapurit Yhdysvaltain 48 manner-osavaltiolla; uusi viikon reitti joka maanantai"],
   ["/peli/mika-maa", "Mikä maa?", "Päivän maa vihjeistä: kuusi yritystä, jokainen väärä vastaus avaa uuden vihjeen ja kertoo etäisyyden ja suunnan oikeaan maahan; sama maa kaikille"],
   ["/peli/kelikamera", "Kelikamera", "Kelikamerapeli: tiekameran kuva jostain päin Suomea, uusi tiistaisin ja torstaisin: arvaa kunta kolmella yrityksellä 1 000 pisteestä; viisi vihjettä avataan pisteitä vastaan, väärä arvaus kertoo etäisyyden ja suunnan kameraan; sama kuva kaikille"],
+  ["/peli/kartanlukija", "Kartanlukija", "Karttapeli Suomesta: tienviitta kertoo ajomatkat, pelaaja etsii paikan kartalta; kolme uutta paikkaa joka päivä, enintään 3 000 pistettä; sama kierros kaikille"],
   ["/peli/tietopelit", "Tietopelit", "Kaikki tietopelit yhdessä: Kumpi?, Yhdistä, Järjestä, Tupla tai kuitti, Kaksi totta, yksi tarua ja päivän tietopulmat (Löydä yhteys, Etsi virhe, Kuka kuuluu joukkoon?)"],
   ["/peli/alypelit", "Älypelit", "Päivän pulmat: {pelit}; uudet tehtävät joka päivä ja vapaata pelattavaa"],
   ["/peli/jarjesta", "Järjestä", "Rakenna rivi kortti kerrallaan: presidentit, pääministerit, puolueet, euroviisut, elokuvat, tv-sarjat, keksinnöt, yhtiöt, urheiluhetket ja tunnettujen suomalaisten ikäjärjestys"],

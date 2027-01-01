@@ -17,8 +17,8 @@ import type { Kausi } from "@/lib/kausi";
 import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
-/** Luettelosivun ryhmät. "luvut" = pakat, joissa järjestetään lukumäärän mukaan (Heikki 31.12.2026: oma ryhmänsä). */
-export type PakkaRyhma = "politiikka" | "viihde" | "tiede" | "urheilu" | "luvut";
+/** Luettelosivun ryhmät. */
+export type PakkaRyhma = "politiikka" | "viihde" | "tiede" | "urheilu";
 
 export type Pakka = {
   slug: string;
@@ -91,8 +91,9 @@ export type Pakka = {
   kortti: { otsikko: string; meta: string };
   /** Pelimuotokorttien kuva (public/, n. 720 px leveä). */
   korttikuva: string;
-  /** Luettelosivun aiheryhmä. */
-  ryhma: PakkaRyhma;
+  /** Luettelosivun aiheryhmä. null = pakka on pelattavissa, mutta ei luettelossa, hubissa eikä Pelaa toinen aihe -rivillä: se on vain
+   *  oman kokoelmansa peli (Heikki 31.12.2026: määrän mukaan järjestettävät pakat). */
+  ryhma: PakkaRyhma | null;
   /** Nimi luettelosivulla, jos kortin otsikko ei yksin kerro aihetta. */
   luettelonimi?: string;
   /** Pelin lause (CD 3d): peruste ja suunta. */
@@ -306,7 +307,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/kaupungit/k/helsinki.webp",
     pelilause: "Kaupungit asukasluvun mukaan, suurin ensin.",
     koukku: { kysymys: "Kummassa kaupungissa on enemmän asukkaita?", vaihtoehdot: ["Oulu", "Turku"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
   // ── Leijonat ja Tappara odottavat hyväksyntää ──
   {
@@ -329,7 +330,7 @@ export const PAKAT: Pakka[] = [
     kuva: "/20/jaakiekko/jk-leijonat-mm2019-kuva.webp",
     korttikuva: "/20/jaakiekko/jk-leijonat-mm2019-kuva.webp",
     pelilause: "Leijonat maaottelujen mukaan, eniten pelannut ensin.",
-    ryhma: "luvut",
+    ryhma: null,
   },
   {
     slug: "tappara-pisteet",
@@ -351,7 +352,7 @@ export const PAKAT: Pakka[] = [
     kuva: "/20/jaakiekko/jk-tappara-kuva.webp",
     korttikuva: "/20/jaakiekko/jk-tappara-kuva.webp",
     pelilause: "Tapparalaiset pisteiden mukaan, eniten tehnyt ensin.",
-    ryhma: "luvut",
+    ryhma: null,
   },
   // ── Euroviisut (Heikki 3.12.2026): julkaistaan kokoelman kanssa (lib/euroviisutJulkaisu.ts), siihen asti esikatselussa ──
   {
@@ -537,31 +538,6 @@ export const PAKAT: Pakka[] = [
     koukku: { kysymys: "Kummassa uusi vuosi alkaa ensin?", vaihtoehdot: ["Intia", "Japani"] },
     ryhma: "viihde",
   },
-  {
-    slug: "joulun-perinteet",
-    julkaistu: JOULUPELIT_JULKAISTU,
-    esikatselu: true,
-    kausi: JOULUKAUSI,
-    otsikko: "Joulun ja uudenvuoden perinteet vanhimmasta uusimpaan",
-    seoTitle: "Laita järjestykseen: joulun ja uudenvuoden perinteet",
-    kuvaus: "Laita kuusi joulun ja uudenvuoden perinnettä järjestykseen sen mukaan, mikä alkoi ensin.",
-    rajaus: "Joulun ja uudenvuoden perinteitä Suomesta ja maailmalta.",
-    kind: "event",
-    groupKey: "joulu",
-    attrKey: "year",
-    scope: "",
-    direction: "asc",
-    vali: ERI,
-    yksikko: "",
-    rivi: { kysymys: "Milloin tämä perinne alkoi?" },
-    piilotaKuva: true,
-    collection: JUHLAT,
-    kortti: { otsikko: "Joulun perinteet", meta: "Alkamisvuosi" },
-    kuva: "/20/juhlat/hiljaiset-tavat.webp",
-    korttikuva: "/20/juhlat/hiljaiset-tavat-800.webp",
-    pelilause: "Joulun ja uudenvuoden perinteet alkamisvuoden mukaan, vanhin ensin.",
-    ryhma: "viihde",
-  },
   /* TV, Elokuvat, Tiede, Urheilu ja Jalkapallo (Heikki 24.12.2026): kokoelmien omat pakat kannassa jo olevasta datasta.
      Laatutarkistus: scripts/jarjesta-laatu.ts. */
   {
@@ -710,7 +686,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/urheilulajit/k/suomalaiset-hiihtajat-olympialaisissa-visa.webp",
     pelilause: "Urheilijat olympiamitalien mukaan, eniten ensin.",
     koukku: { kysymys: "Kummalla on enemmän olympiamitaleita?", vaihtoehdot: ["Matti Nykänen", "Paavo Nurmi"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
   {
     slug: "f1-voitot",
@@ -735,7 +711,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/urheilulajit/f1-kaikki-kortti.webp",
     pelilause: "Formula 1 -kuljettajat voittojen mukaan, eniten ensin.",
     koukku: { kysymys: "Kumpi voitti enemmän osakilpailuja?", vaihtoehdot: ["Kimi Räikkönen", "Mika Häkkinen"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
   {
     slug: "urheiluhetket",
@@ -784,7 +760,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/jalkapallo/pl-suomalaiset.webp",
     pelilause: "Jalkapalloilijat maaottelujen mukaan, eniten ensin.",
     koukku: { kysymys: "Kumpi pelasi enemmän maaotteluita?", vaihtoehdot: ["Jari Litmanen", "Sami Hyypiä"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
   {
     slug: "jalkapallo-maaottelumaalit",
@@ -810,7 +786,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/jalkapallo/cl-finaalit.webp",
     pelilause: "Jalkapalloilijat maaottelumaalien mukaan, eniten ensin.",
     koukku: { kysymys: "Kumpi teki enemmän maaottelumaaleja?", vaihtoehdot: ["Jari Litmanen", "Teemu Pukki"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
   {
     slug: "jalkapallo-mestaruudet",
@@ -836,7 +812,7 @@ export const PAKAT: Pakka[] = [
     korttikuva: "/20/jalkapallo/cl-hjk.webp",
     pelilause: "Seurat miesten jalkapallon Suomen mestaruuksien mukaan, eniten ensin.",
     koukku: { kysymys: "Kumpi seura on voittanut enemmän mestaruuksia?", vaihtoehdot: ["FC Haka", "HJK"] },
-    ryhma: "luvut",
+    ryhma: null,
   },
 ];
 

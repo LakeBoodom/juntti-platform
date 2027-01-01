@@ -83,3 +83,11 @@ export function snTuloslause(t: { pisteet: number; max: number; taysosumia: numb
   if (t.taysosumia >= 6) return `Osuin kaikkiin kuuteen säähavaintoon! Pystytkö samaan?`;
   return `Sain ${t.pisteet}/${t.max} pistettä ja ${t.taysosumia}/6 täysosumaa. Pystytkö parempaan?`;
 }
+
+// ── Kartanlukija (vaihe 5, 31.12.2026) ── Teksti ei paljasta paikkoja.
+
+/** Viesti ilman tulosta: pelin oma kysymys. */
+export const KA_JAKO_PERUS = "Missä Mikko on? Tienviitta kertoo ajomatkat, sinä etsit paikan kartalta.";
+
+/** Viesti tuloksen kanssa: "Löysin Mikon 2/3 · 1 840 p". */
+export const kaTuloslause = (t: { oikein: number; paikkoja: number; pisteet: string }) => `Löysin Mikon ${t.oikein}/${t.paikkoja} · ${t.pisteet} p`;

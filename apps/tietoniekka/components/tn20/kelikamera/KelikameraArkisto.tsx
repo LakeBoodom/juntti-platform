@@ -1,5 +1,5 @@
 "use client";
-// KELIKAMERA — arkisto (Heikki 12.12.2026): kahdeksan edellistä kameraa kuvarivinä, uusin ensin. Mobiilissa vaakasuunnassa vieritettävä,
+// KELIKAMERA — arkisto (Heikki 12.12.2026): kymmenen edellistä kameraa kuvarivinä, uusin ensin. Mobiilissa vaakasuunnassa vieritettävä,
 // leveällä ruudukko. Pelaamattomasta kuva ja päivä, pelatusta myös paikka ja oma tulos (selaimen tallenteesta).
 // Arkiston kameran sivulla rivi alkaa uusimmasta ("Uusin"), joten paluu uusimpaan peliin on aina mukana.
 // 1.5 (16.12.2026): tulos pisteinä; vanhan kuuden yrityksen mallin tulos näytetään ennallaan (✓ / ✗).

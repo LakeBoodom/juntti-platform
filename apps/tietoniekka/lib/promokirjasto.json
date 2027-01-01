@@ -9,6 +9,8 @@
     "etusivu-alypeli": { "nimi": "etusivun päivän älypeli", "min": 280, "max": 760, "paikat": "Etusivun Päivän pelit, alarivi" },
     "hubilista": { "nimi": "hubin puhelinlista", "min": 134, "max": 219, "paikat": "Peliperheen hubin lista puhelimessa, kaksi saraketta" },
     "hubin-nosto": { "nimi": "hubin päivän peli", "min": 288, "max": 560, "paikat": "Peliperheen hubin hero, yksi päivän peli" },
+    "karttabanneri": { "nimi": "karttapelien banneri", "min": 288, "max": 900, "paikat": "Karttapelit-hubin hero, päivän peli ja sen tehtävä" },
+    "karttakortti": { "nimi": "karttapelien kortti", "min": 134, "max": 580, "paikat": "Karttapelit-hubin lista, pelin nyt auki oleva tehtävä" },
     "hubin-vaaka": { "nimi": "hubin vaakakortti", "min": 288, "max": 984, "paikat": "Tietopelit-hubin pelimuodot puhelimessa ja tabletilla, aiherivi alla" },
     "perhekortti": { "nimi": "perhekortti", "min": 134, "max": 284, "paikat": "Hubin Muut pelit: tietokoneella neljä rinnakkain, puhelimessa kaksi" },
     "paluurivi": { "nimi": "paluurivi", "min": 280, "max": 1184, "paikat": "Hubin heron alla" }

@@ -3,6 +3,7 @@
 // Palvelin piirtää pelaamattoman tilan, joten sivu pysyy välimuistissa. Vastauksia ei kulje selaimelle hubissa.
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import NostoNakyma, { Vaakku } from "@/components/tn20/hubi/Nostokortti";
 import Paluurivi from "@/components/tn20/hubi/Paluurivi";
 import { Sudokukuvio } from "@/components/tn20/alypelit/kahvisudoku/Kuvio";
 import { LautaRyhma, useKerrostalo } from "@/components/tn20/visa3/KerrostaloLauta";
@@ -79,22 +80,14 @@ function lueVaihdot(peli: AlyPeli, iso: string, m?: AlyMerkinta): { tehdyt: Set<
   }
   return { tehdyt: new Set(Object.keys(m?.tasot ?? {})), kesken: new Set(peli === "kerrostalokyttaaja" ? keskenKorttelit(iso) : []) };
 }
-const Vaakku = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
 /** Päivän pelin kortti hubin herossa. Tila tulee ylhäältä, joten kirjasto näyttää saman kortin kaikissa tiloissa. */
 export function Nostokortti({ nosto, paiva, tila, href, avaa }: { nosto: HubinNosto; paiva: string; tila: PromoTila | null; href: string; avaa?: () => void }) {
-  const tehty = tila === "tehty";
   return (
-    <a className="hb-nosto" href={href} data-peli={nosto.peli} data-tila={tila ?? undefined} onClick={avaa}>
-      <span className="hb-nosto-kuva pp-paikka" aria-hidden="true"><Nostokuva nosto={nosto} paiva={paiva} tila={tila} /></span>
-      <span className="hb-nosto-teksti">
-        <span className="hb-nosto-yla">
-          <span className="hb-nosto-merkki" data-tehty={tehty || undefined}>{tehty ? <><Vaakku />Tehty tänään</> : "Päivän älypeli"}</span>
-          <h2 className="hb-nosto-nimi">{nosto.nimi}</h2>
-        </span>
-        <span className="hb-nosto-nappi">{tehty ? "Pelaa muut älypelit" : tila === "kesken" ? "Jatka" : nosto.kehote}</span>
-      </span>
-    </a>
+    <NostoNakyma
+      peli={nosto.peli} nimi={nosto.nimi} merkki="Päivän älypeli" tila={tila} href={href} avaa={avaa}
+      nappi={tila === "tehty" ? "Pelaa muut älypelit" : tila === "kesken" ? "Jatka" : nosto.kehote}
+      kuva={<Nostokuva nosto={nosto} paiva={paiva} tila={tila} />}
+    />
   );
 }
 

@@ -1,6 +1,7 @@
 // MIKÄ MAA? — selaimen ja palvelimen yhteiset vakiot, kierroksen muoto, tallenne ja jakoteksti.
 // Ei tuo maat.jsonia: selain saa vain kevyen maalistan propsina (siluetit ≈ 200 kt jäävät palvelimelle).
 
+import { pelinKoti } from "../peliperheet";
 import { jarjestysluvulla, tulosjakoteksti } from "../korttinimi";
 import { ARVAUKSIA } from "./tyypit";
 import type { MaaKohde, MaaTaysi } from "./aiheet/maa";
@@ -11,7 +12,7 @@ export const MM_JULKAISU = "2026-11-07";
 
 export const MM_NIMI = "Mikä maa?";
 export const MM_SIVU = "/peli/mika-maa";
-export const MM_KOTI = { href: "/peli/karttapelit", nimi: "Karttapelit" };
+export const MM_KOTI = pelinKoti("mika-maa");
 
 /** Pelin versio pelinäkymälle: Mikä maa? ja sen aihevariantit (Euroviisut, Heikki 5.12.2026) käyttävät samaa näkymää. */
 export type MaaPeli = {
@@ -19,6 +20,8 @@ export type MaaPeli = {
   nimi: string;
   sivu: string;
   koti: { href: string; nimi: string; linkki: string };
+  /** Lähtökokoelma linkkinä tuloksen alla (nuoli vie aina perheen hubiin). */
+  kokoelma?: { href: string; linkki: string };
   /** Aloitussivun yläotsikko ennen päivämäärää. */
   eyebrow: string;
   /** vihjepeli_pelit.aihe; null = ei tilastoa (aihe ei vielä kannan sallimissa arvoissa). */

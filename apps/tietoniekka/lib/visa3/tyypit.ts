@@ -9,7 +9,7 @@ export type Visakortti3 = { id: string; nimi: string; href: string; kuva: string
 /** Pelimuoto: sama peli ei näy sivulla kahdessa osiossa. */
 export type Peli3 =
   | "kumpi" | "jarjesta" | "kaksi-totta" | "mega" | "kuvavisa"
-  | "mika-maa" | "mika-maa-euroviisut" | "rajanaapurit" | "kuntaliitos" | "kelikamera" | "junankuljettaja" | "saaniekka" | "vaalipiiriketju";
+  | "mika-maa" | "mika-maa-euroviisut" | "rajanaapurit" | "kuntaliitos" | "kelikamera" | "junankuljettaja" | "saaniekka" | "kartanlukija" | "vaalipiiriketju";
 /** `id` = pelin tunniste moottorissa (lib/suositukset/pelit.ts). */
 export type Samastapeli3 = { id: string; laji: Peli3; promo: Pelipromo };
 
