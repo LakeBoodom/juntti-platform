@@ -522,8 +522,9 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Kaikilla viidellä perheellä on
 
 - **Nuolisääntö:** jokaisen perheen pelin nuoli vie tähän hubiin (`pelinKoti`, ks. Paluu). Koskee myös vaiheiden 5 ja 6 hubeja.
 
-- **Järjestys:** murupolku → hero (`HubiHero`) → paluurivi → Muut päivän pulmat (`HubiOsio`) → Näin pelaat ja Lähteet suljettuina →
-  Laura ja Mikko suosittelevat pienellä juontajakuvalla (`HubiSuositukset`) → Tupla tai kuitti (`HubiTupla`) → Muut pelit (`MuutPelit`).
+- **Järjestys (Heikki 1.1.2027):** murupolku → hero (`HubiHero`) → paluurivi → hubin omat pelit (`HubiOsio`) → kokoelmabanneri ja Kaikki kokoelmat
+  (`HubinKokoelma`) → Muut pelit (`MuutPelit`) → Aikamatka (`AikamatkaNosto`) → Näin pelaat ja Lähteet suljettuina viimeisenä. Hubissa ei ole Laura ja
+  Mikko suosittelevat -osiota eikä Tupla tai kuitti -promoa.
 - **Hero puhelimessa:** koukku, päiväys ja passi, päivän peli, teksti. Päivän pelin painike näkyy ensimmäisellä ruudulla (375 × 667).
   Tietokoneella teksti ja pelien laatat vasemmalla, päivän peli oikealla. Peliä ei toisteta listassa.
 - **Päivän pelin kortti:** `hubi/Nostokortti.tsx`, tilat ja kuva perheen selainosasta (`AlypelitHub.tsx`, `KarttapelitHub.tsx`), tilat pelaamatta, kesken ja tehty. Koko ja taso valitaan kortin
@@ -534,14 +535,34 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Kaikilla viidellä perheellä on
 - **Pituus 375 px:llä enintään noin 3 700 px.** Sivu tulee välimuistista, ja selain lukee tilat omasta muististaan.
 - **Lime ei kuulu hubiin:** päivän pelin painike on reunaviivalla, korostus on kultaa.
 
+### Kokoelmabanneri (1.1.2027)
+
+`components/tn20/kokoelma/Kokoelmabanneri.tsx`, data `lib/promo/kokoelmabannerit.ts`. Yhden visakokoelman esittely ja kahdeksan sen visaa. Komponentti ei
+tunne hubeja; `hubi/HubinKokoelma.tsx` kytkee sen hubiin. Sivulla on yksi banneri.
+
+- **Koot bannerin omasta leveydestä:** ≥ 800 px väriosa 38,5 % vasemmalla ja visat 4 × 2, korkeus 315–348 px. Alle 800 px väriosa ylhäällä, nappi koko
+  leveydellä ja visat vieritettävänä rivinä, kortti 136 px.
+- **Väri** on kokoelman `aksentti`, teksti `#131109`, nappi tumma. Ei limeä. Nimi mitoitetaan kuten otsikkonauhassa (`nimenRivit`, `leveinRivi`).
+- **Visan nimi** on enintään kaksi riviä: koko lasketaan parhaasta rivijaosta (`--lw`), alle 132 px:n kortissa Barlow Condensed.
+- **Kierto:** `HUBIEN_KOKOELMAT`, vaihtuu Suomen keskiyöllä. Vaalit, Euroviisut ja Juhlat näkyvät vain ikkunassaan, joka toinen päivä; ikkunat lasketaan
+  `VAALIPAIVA`-, `EUROVIISU_LASKURIT`- ja juhlakausitiedoista. Ylläpidon käsinnosto (Countdownit: alku, loppu ja kokoelman slug tagina) on ajankohtainen
+  niissä hubeissa, joiden listassa kokoelma on. Kalenterin automaattiset tapahtumat eivät vaikuta banneriin.
+- **Visat:** 24 suosituinta, vähintään kolmesta osiosta, kun osioita on. Ei lasten visoja, kymppiä, kauden ulkopuolisia, Vaalien henkilöosioita
+  (`kasvot-`) eikä visoja, joiden nimi ei mahdu kahdelle riville (`bannerinNimi.ts`). Alle 8 → 4, alle 4 → listan
+  seuraava kokoelma.
+- **Henkilökuvat** kohdistetaan kasvoihin: `lib/promo/henkilorajaus.json`. Uusien henkilökuvien jälkeen aja `scripts/henkilorajaus.py`.
+- **Uusi kokoelma:** rivi `KOKOELMAT`-tauluun ja slug hubin listaan. Koonti epäonnistuu, jos avoin kokoelma puuttuu.
+- **Mittaus:** `<hubi>:kokoelmabanneri:<kokoelma>`, napissa pääte `:nappi` ja visoissa `:visat`.
+- **Esikatselu:** `?kokoelma=<slug>` ja `?pvm=2027-02-20` (vain banneri). Kierron tarkistus: `node scripts/run-ts.cjs scripts/kokoelmabanneri-kierto.ts`.
+
 ### Karttapelit-hubi (vaihe 5, 31.12.2026)
 
 `/peli/karttapelit`, sama hubipohja. Uusi karttapeli = rivi `PERHEEN_PELIT`-listaan ja haara `lib/promo/karttapelit.ts`:ään; hubi ja passin luku
 seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heikki 1.1.2027); "Karttapelit" on yläotsikkona.
 
 - **Järjestys:** hero (koukku, päiväys ja Karttapassi, päivän peli, teksti) → paluurivi →
-  Muut karttapelit (myös Osavaltionaapurit, passissa Rajanaapureiden rivillä) → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta → Näin pelaat ja
-  Lähteet suljettuina → Laura ja Mikko → Tupla tai kuitti: Maantieto → Muut pelit. Ei suodattimia. Peli on sivulla kerran.
+  Muut karttapelit (myös Osavaltionaapurit, passissa Rajanaapureiden rivillä) → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta →
+  kokoelmabanneri → Muut pelit → Aikamatka → Näin pelaat ja Lähteet suljettuina. Ei suodattimia. Peli on sivulla kerran.
 - **Banneri ja kortit ovat Karttapelit 2.4:n omat** (`Karttabanneri`, `Karttakortit`, `karttapelit/hubikortit.css`; Heikki 31.12.2026), eivät
   kirjaston pelipromoja: otsikko ja kuva näyttävät nyt auki olevan tehtävän (viikon reitti kartalla, päivän vuoro, uusin kamera). Data
   `lib/promo/karttapelit.ts`. Bannerin nappi on lime (poikkeus hubipohjan lime-sääntöön). Vaalipiiriketjulla on kirjaston ketjukuva. Kartanlukijan banneri ja
@@ -556,8 +577,8 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 
 `/peli/tietopelit`, sama hubipohja. Pelimuodot, kortin aihe ja aiherivi ovat dataa: `lib/tietopelit/muodot.ts` (uusi pelimuoto = yksi rivi).
 
-- **Järjestys:** hero (päivän tietopulma) → kärki → Pelimuodot → Muut päivän tietopulmat → Klassiset tietovisat → Laura ja Mikko suosittelevat → promo → Lähteet
-  suljettuna → Muut pelit.
+- **Järjestys:** hero (päivän tietopulma) → kärki → Pelimuodot → Muut päivän tietopulmat → kokoelmabanneri → Muut pelit → Aikamatka → Lähteet
+  suljettuna.
 - **Ei valokuvaa herossa** (Heikki 1.1.2027): sama rakenne kuin Älypeleissä. Tietokoneella teksti ja pelimuotojen laatat (`Muotolaatta`)
   vasemmalla, päivän tietopulma oikealla (`hubi/TietopelitHub.tsx` + jaettu `Nostokortti`). Tietopulma vaihtuu joka päivä kolmen pelin kesken.
 - **Kärki** on aihe, ei peli: kolme pelimuotoa samasta ajankohtaisesta aiheesta. Aihe ei toistu pelimuodon kortissa eikä aiherivillä.
@@ -570,8 +591,8 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 
 `/peli/kuva-ja-aanivisat`, sama hubipohja. Data `lib/kuvaAani.ts`, heron selainosa `hubi/KuvaAaniHub.tsx`.
 
-- **Järjestys:** hero (Viikon kuvavisa) → kärki → Pelimuodot (Kuvavisa ja Äänivisa vaakakortteina) → Laura ja Mikko suosittelevat → Tupla tai kuitti
-  → Näin pelaat ja Lähteet suljettuina → Muut pelit.
+- **Järjestys:** hero (Viikon kuvavisa) → kärki → Pelimuodot (Kuvavisa ja Äänivisa vaakakortteina) → kokoelmabanneri → Muut pelit → Aikamatka
+  → Näin pelaat ja Lähteet suljettuina.
 - **Viikon kuvavisa** on päivän pelin paikalla: viikon numero, päiviä jäljellä, kuvien määrä tai oma tulos. Kortin neljä kuvaa eivät ole viikon
   visassa. Pelattuna nappi on "Katso tuloksesi".
 - **Kärki** on ajankohtainen aihe, josta on vähintään kaksi kuvavisaa; muuten Luonto. Kuvavisa-kortin aihe vaihtuu päivittäin eikä toistu aiherivillä.
@@ -586,7 +607,7 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 
 `/peli/porukalle`, sama hubipohja. Data `lib/porukalle.ts`: uusi sisältölaji = oma `PorukkaOsio`, uusi megavisa = rivi `MEGAT`-listaan (`lib/megavisat.ts`).
 
-- **Järjestys:** hero → kärki (yksi visapaketti leveänä) → Visapaketit → Megavisat → Näin pelaatte porukalla → Laura ja Mikko suosittelevat → Aikamatka → Muut pelit.
+- **Järjestys:** hero → kärki (yksi visapaketti leveänä) → Visapaketit → Megavisat → Näin pelaatte porukalla → kokoelmabanneri → Muut pelit → Aikamatka.
 - **Ei päivän peliä:** sen paikalla on läpinäkyvä juontajakuva (`HubiHero` `kuva`), ei valokuvataustaa. Puhelimessa kuva on koukun yläpuolella.
 - **Kärki:** kauden paketti, muuten uusin. Osioissa enintään neljä korttia, ajankohtaiset ensin, sitten uusimmat; kärki ei toistu.
 - **Näin pelaatte porukalla** on auki (`NainPelaat`): se kertoo porukan tavoista pelata, ei yhden pelin säännöistä.

@@ -1,11 +1,12 @@
 // TIETOPELIT-HUBI /peli/tietopelit (pelimuotojen vaihe 4, 31.12.2026): perhehubi yhteisellä pohjalla (components/tn20/hubi/Hubipohja.tsx).
-// Kärjessä ajankohtainen aihe usealla pelimuodolla (lib/ajankohtaista.ts), sitten viisi pelimuotoa, päivän tietopulmat ja klassiset
-// tietovisat. Pelimuodot ja aiheet: lib/tietopelit/. Sivu tulee välimuistista, tietopulmien tila luetaan selaimessa.
+// Kärjessä ajankohtainen aihe usealla pelimuodolla (lib/ajankohtaista.ts), sitten viisi pelimuotoa ja päivän tietopulmat.
+// Pelimuodot ja aiheet: lib/tietopelit/. Sivu tulee välimuistista, tietopulmien tila luetaan selaimessa.
 import type { Metadata } from "next";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import { KorttiMittaus } from "@/components/tn20/alypelit/AlypelitHub";
 import Crumbs from "@/components/tn20/Crumbs";
-import { HubiAiheet, HubiHero, HubiLinkki, HubiOsio, HubiSuositukset, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import HubinKokoelma from "@/components/tn20/hubi/HubinKokoelma";
+import { HubiHero, HubiLinkki, HubiOsio, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import Muotokortti from "@/components/tn20/hubi/Muotokortti";
 import Muotolaatta from "@/components/tn20/hubi/Muotolaatta";
 import TietopelitHub from "@/components/tn20/hubi/TietopelitHub";
@@ -16,10 +17,10 @@ import { helsinginPaiva } from "@/lib/aika";
 import { paivaIndeksi } from "@/lib/alypelit/paiva";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { jakoMeta } from "@/lib/jakoMeta";
-import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
-import { KOKOELMA_KORTIT, kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 import { PERHEEN_PELIT } from "@/lib/peliperheet";
 import { alypeliPromo } from "@/lib/promo/alypelit";
+import { bannerinPaiva, type BannerinParametrit } from "@/lib/promo/kokoelmabannerit";
 import { haeTietopelit } from "@/lib/tietopelit/hubi";
 import { TIETOPELIT_SIVU } from "@/lib/tietopelit/muodot";
 
@@ -37,21 +38,20 @@ export const metadata: Metadata = {
 const TIETOPULMAT = PERHEEN_PELIT.filter((p) => p.perhe === "tietopelit" && p.paivan).map((p) => p.peli as AlyPeli);
 const MUUT = "paivan-tietopulmat";
 const VIIKONPAIVA = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
-/** Klassisten tietovisojen aiheet (kokoelmat). */
-const VISA_AIHEET = ["historia", "luonto", "musiikki", "jaakiekko", "elokuvat", "kaupungit"];
-const SUOSITUKSET: Suosituskortti[] = [
-  { avain: "kerrostalokyttaaja", merkki: "Älypelit", vari: "#e8a320", nimi: "Kerrostalokyttääjä", href: "/peli/alypelit/kerrostalokyttaaja", kuva: "/20/kerrostalo/mikko-kurkkii.webp" },
-  { avain: "mika-maa", merkki: "Karttapelit", vari: "#e8a320", nimi: "Mikä maa?", href: "/peli/mika-maa", kuva: "/20/mika-maa/tunnus.webp" },
-];
 
-export default async function TietopelitSivu() {
+/** Kokoelmabannerin ?kokoelma ja ?pvm luetaan vain esikatselussa; tuotannossa sivu pysyy välimuistissa. */
+const ESIKATSELU = process.env.VERCEL_ENV !== "production";
+type Props = { searchParams: Promise<BannerinParametrit> };
+
+export default async function TietopelitSivu({ searchParams }: Props) {
+  const parametrit = ESIKATSELU ? await searchParams : undefined;
   const { iso } = helsinginPaiva();
   const [{ karki, muodot, peleja }, pulmat] = await Promise.all([haeTietopelit(iso), Promise.all(TIETOPULMAT.map(async (peli) => ({ peli, promo: await alypeliPromo(peli, iso, "hubi") })))]);
   const auki = pulmat.flatMap(({ peli, promo }) => (promo ? [{ peli, promo }] : []));
   /* Päivän tietopulma vaihtuu joka päivä ja on herossa, muut omassa osiossaan: peli on sivulla kerran. */
   const nosto = auki.length ? auki[paivaIndeksi(iso) % auki.length] : undefined;
   const [, kk, pv] = iso.split("-").map(Number);
-  const kokoelmia = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).length;
+  const ohita = parametrit?.pvm ? (await haeTietopelit(bannerinPaiva(parametrit))).karki?.kokoelma : karki?.kokoelma;
   return (
     <main id="main" className="hb">
       <Crumbs items={[{ label: "Tietopelit" }]} />
@@ -77,14 +77,8 @@ export default async function TietopelitSivu() {
             <KorttiMittaus className="hb-selaus hb-kaksi">{auki.filter((x) => x !== nosto).map(({ peli, promo }) => <PaivanPromo key={peli} promo={promo} />)}</KorttiMittaus>
           </HubiOsio>
         )}
-        <HubiOsio id="tietovisat" otsikko="Klassiset tietovisat" entry="tietopelit:tietovisat">
-          <p className="hb-teksti hb-alateksti">Kymmenen kysymystä aiheesta. Visat asuvat kokoelmissa.</p>
-          <HubiAiheet nimi="Tietovisojen aiheet" aiheet={VISA_AIHEET.flatMap((s) => { const k = kokoelmaKortti(s); return k ? [{ nimi: k.nimi, href: k.href }] : []; })} />
-          <HubiLinkki href="/kokoelmat">Kaikki {kokoelmia} kokoelmaa</HubiLinkki>
-        </HubiOsio>
-      </div>
-      <HubiSuositukset kortit={SUOSITUKSET} entry="tietopelit:suosittelevat" />
-      <div className="hb-sivu">
+        <HubinKokoelma hubi="tietopelit" entry="tietopelit" ohita={ohita} parametrit={parametrit} />
+        <MuutPelit oma="tietopelit" entry="tietopelit:muut-pelit" />
         <div className="hb-promopaikka"><AikamatkaNosto entry="tietopelit:promo:aikamatka" /></div>
         <HubOhjeet
           className="hb-ohjeet"
@@ -98,7 +92,6 @@ export default async function TietopelitSivu() {
             ),
           }]}
         />
-        <MuutPelit oma="tietopelit" entry="tietopelit:muut-pelit" />
       </div>
     </main>
   );

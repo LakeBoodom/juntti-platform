@@ -2,8 +2,10 @@
 // (components/tn20/hubi/Hubipohja.tsx). Viikon kuvavisa herossa, kärjessä ajankohtainen aihe, sitten Kuvavisat ja Äänivisa.
 // Aiheet: lib/kuvaAani.ts. Sivu tulee välimuistista, viikon visan tulos luetaan selaimessa.
 import type { Metadata } from "next";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import Crumbs from "@/components/tn20/Crumbs";
-import { HubiAiheet, HubiHero, HubiLinkki, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import HubinKokoelma from "@/components/tn20/hubi/HubinKokoelma";
+import { HubiAiheet, HubiHero, HubiLinkki, HubiOsio, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import KuvaAaniHub from "@/components/tn20/hubi/KuvaAaniHub";
 import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
 import Muotolaatta, { type LaattaAvain } from "@/components/tn20/hubi/Muotolaatta";
@@ -13,11 +15,10 @@ import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
-import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { haeKuvaAani, haeViikko, KUVA_AANI_SIVU, KUVAVISAT_SIVU } from "@/lib/kuvaAani";
 import { kuvavisaPromo } from "@/lib/promo/data";
+import { bannerinPaiva, type BannerinParametrit } from "@/lib/promo/kokoelmabannerit";
 import type { Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
-import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 
 export const revalidate = 300;
 
@@ -30,11 +31,6 @@ export const metadata: Metadata = {
   ...jakoMeta({ title: "Kuva- ja äänivisat", description: KUVAUS, url: KUVA_AANI_SIVU, kuva: "/og/sivu/kuva-ja-aanivisat" }),
 };
 
-const SUOSITUKSET: Suosituskortti[] = [
-  { avain: "mika-maa", merkki: "Karttapelit", vari: "#e8a320", nimi: "Mikä maa?", href: "/peli/mika-maa", kuva: "/20/mika-maa/tunnus.webp" },
-  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
-];
-
 const Muoto = ({ muoto, promo, children }: { muoto: LaattaAvain; promo: PelipromoData; children?: React.ReactNode }) => (
   <div className="hb-muoto">
     <Pelipromo promo={promo} />
@@ -43,11 +39,16 @@ const Muoto = ({ muoto, promo, children }: { muoto: LaattaAvain; promo: Peliprom
   </div>
 );
 
-export default async function KuvaAaniSivu() {
+/** Kokoelmabannerin ?kokoelma ja ?pvm luetaan vain esikatselussa; tuotannossa sivu pysyy välimuistissa. */
+const ESIKATSELU = process.env.VERCEL_ENV !== "production";
+type Props = { searchParams: Promise<BannerinParametrit> };
+
+export default async function KuvaAaniSivu({ searchParams }: Props) {
+  const parametrit = ESIKATSELU ? await searchParams : undefined;
   const { iso } = helsinginPaiva();
   const [{ karki, kuvavisa, aiheet }, viikko] = await Promise.all([haeKuvaAani(iso), haeViikko()]);
   const kokoelma = kokoelmaKortti(karki.kokoelma);
-  const tupla = teema("luonto");
+  const ohita = parametrit?.pvm ? (await haeKuvaAani(bannerinPaiva(parametrit))).karki.kokoelma : karki.kokoelma;
   return (
     <main id="main" className="hb">
       <JsonLd data={peliLd({ name: "Kuva- ja äänivisat", url: KUVA_AANI_SIVU, description: KUVAUS })} />
@@ -72,10 +73,9 @@ export default async function KuvaAaniSivu() {
             <Muoto muoto="aanivisa" promo={kuvavisaPromo("aanivisa-linnut")} />
           </div>
         </HubiOsio>
-      </div>
-      <HubiSuositukset kortit={SUOSITUKSET} entry="kuva-aani:suosittelevat" />
-      {tupla && <HubiTupla aihe={tupla.nimi} href={`${TUPLA_SIVU}/${tupla.slug}`} entry="kuva-aani:promo:tupla" />}
-      <div className="hb-sivu">
+        <HubinKokoelma hubi="kuva-ja-aanivisat" entry="kuva-aani" ohita={ohita} parametrit={parametrit} />
+        <MuutPelit oma="kuva-ja-aanivisat" entry="kuva-aani:muut-pelit" />
+        <div className="hb-promopaikka"><AikamatkaNosto entry="kuva-aani:promo:aikamatka" /></div>
         <HubOhjeet
           className="hb-ohjeet"
           kohdat={[
@@ -89,7 +89,6 @@ export default async function KuvaAaniSivu() {
             { otsikko: "Lähteet ja rajaukset", sisalto: <p>Kuvien ja äänitteiden tekijät, lisenssit ja lähteet ovat sivulla <a href="/kuvien-lahteet">Kuvien lähteet</a>.</p> },
           ]}
         />
-        <MuutPelit oma="kuva-ja-aanivisat" entry="kuva-aani:muut-pelit" />
       </div>
     </main>
   );

@@ -1,5 +1,6 @@
 // OTSIKKONAUHA (Claude Design "E · Otsikkonauha", Heikki 30.12.2026) — kokoelmasivun yläosa: nimi (sivun ainoa h1), myyntiteksti
 // ja pelimuotorivi kokoelman värisellä nauhalla. Avausvisan kortti (Sisaanheitto) nousee nauhan alareunan päälle.
+import "@/components/tn20/kokoelma/varafontti.css";
 import "./otsikkonauha.css";
 import type { CSSProperties, ReactNode } from "react";
 import { katko } from "@/lib/kokoelmat/data";

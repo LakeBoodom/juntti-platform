@@ -2,9 +2,6 @@
    nauha, ≥ 1024 px kaksi palstaa. Nauhan väri = kokoelman aksentti (--kr3-k), kaikki teksti nauhalla #131109 (≥ 6,5:1 jokaisella värillä).
    KORTTISÄÄNTÖ: koot lasketaan tekstin mitatusta leveydestä (--em, lib/kokoelmat/runko3/nauha.ts), marginaali 3 %.
    Suunnitelma: nimi 96 / 210 px, kaksirivisenä 70 / 150 px; pitkä sana (Jalkapallo 4,75 em, Suoratoisto 5,0 em) jää katon alle. */
-/* Varafontti nimelle, kunnes Barlow Condensed on latautunut: Arial Bold on noin 1,5-kertainen, ja nimi levensi sivua hetkeksi (30.12.2026).
-   Mitattu tarve 66,4 % (Suomen) – 69 %. Selain ilman size-adjustia: overflow-x leikkaa hetkellisen ylivuodon. */
-@font-face { font-family: "Barlow Condensed vara"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("Arial"), local("Roboto"); font-weight: 800; size-adjust: 66%; }
 .on-nauha { overflow-x: clip; padding: 14px var(--kr3-reuna) 64px; background: var(--kr3-k); color: #131109; }
 .on-sisus { container-type: inline-size; }
 .on-ylos { display: flex; flex-direction: column; gap: 10px; }

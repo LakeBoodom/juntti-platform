@@ -3,14 +3,15 @@
 import type { Metadata } from "next";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import Crumbs from "@/components/tn20/Crumbs";
-import { HubiHero, HubiLinkki, HubiOsio, HubiSuositukset, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import HubinKokoelma from "@/components/tn20/hubi/HubinKokoelma";
+import { HubiHero, HubiLinkki, HubiOsio, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipromo from "@/components/tn20/promo/Pelipromo";
 import { helsinginPaiva } from "@/lib/aika";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
-import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { haePorukalle, PORUKALLE_SIVU } from "@/lib/porukalle";
+import type { BannerinParametrit } from "@/lib/promo/kokoelmabannerit";
 
 export const revalidate = 300;
 
@@ -23,12 +24,12 @@ export const metadata: Metadata = {
   ...jakoMeta({ title: "Porukalle", description: KUVAUS, url: PORUKALLE_SIVU, kuva: "/og/sivu/porukalle" }),
 };
 
-const SUOSITUKSET: Suosituskortti[] = [
-  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
-  { avain: "viikon-kuvavisa", merkki: "Kuva- ja äänivisat", vari: "#e8a320", nimi: "Viikon kuvavisa", href: "/kuvavisa/viikko", kuva: "/20/kuvavisat/hero-800.webp" },
-];
+/** Kokoelmabannerin ?kokoelma ja ?pvm luetaan vain esikatselussa; tuotannossa sivu pysyy välimuistissa. */
+const ESIKATSELU = process.env.VERCEL_ENV !== "production";
+type Props = { searchParams: Promise<BannerinParametrit> };
 
-export default async function PorukalleSivu() {
+export default async function PorukalleSivu({ searchParams }: Props) {
+  const parametrit = ESIKATSELU ? await searchParams : undefined;
   const { karki, osiot, muotoja, peleja } = await haePorukalle(helsinginPaiva().iso);
   return (
     <main id="main" className="hb">
@@ -61,11 +62,9 @@ export default async function PorukalleSivu() {
             { merkki: "3", otsikko: "Ratkaiskaa tasapeli", teksti: "Avatkaa megavisa ja vastatkaa vuorotellen. Ensimmäinen virhe ratkaisee voittajan." },
           ]}
         />
-      </div>
-      <HubiSuositukset kortit={SUOSITUKSET} entry="porukalle:suosittelevat" />
-      <div className="hb-sivu">
-        <div className="hb-promopaikka"><AikamatkaNosto entry="porukalle:promo:aikamatka" /></div>
+        <HubinKokoelma hubi="porukalle" entry="porukalle" parametrit={parametrit} />
         <MuutPelit oma="porukalle" entry="porukalle:muut-pelit" />
+        <div className="hb-promopaikka"><AikamatkaNosto entry="porukalle:promo:aikamatka" /></div>
       </div>
     </main>
   );

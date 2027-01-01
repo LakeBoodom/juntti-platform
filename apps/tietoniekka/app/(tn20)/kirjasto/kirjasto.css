@@ -27,6 +27,8 @@
   [data-ryhma="hubibanneri-levea"] > .kirjasto-kortit { grid-template-columns: minmax(0, 1120px); }
   [data-ryhma="hubibanneri-puhelin"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 358px); }
   [data-ryhma="hubibanneri-mainos"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 300px); }
+  [data-ryhma="kokoelmabanneri-levea"] > .kirjasto-kortit { grid-template-columns: minmax(0, 1184px); }
+  [data-ryhma="kokoelmabanneri-puhelin"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 358px); }
   [data-ryhma="perhekortti"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 284px); }
   .kirjasto-puhelin { width: 162px; }
   [data-ryhma="paluurivi"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); }

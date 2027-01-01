@@ -16,6 +16,8 @@
     "hubibanneri-levea": { "nimi": "hubibanneri, leveä", "min": 700, "max": 1184, "paikat": "Etusivun viimeinen osio, Porukalle" },
     "hubibanneri-puhelin": { "nimi": "hubibanneri, puhelin", "min": 288, "max": 699, "paikat": "Etusivun viimeinen osio puhelimessa, Porukalle" },
     "hubibanneri-mainos": { "nimi": "hubibanneri, mainos 300 × 250", "min": 300, "max": 300, "paikat": "Kokoelmien mainospaikat, ei vielä käytössä" },
+    "kokoelmabanneri-levea": { "nimi": "kokoelmabanneri, leveä", "min": 800, "max": 1184, "paikat": "Peliperheen hubi pelien jälkeen, päivän kokoelma" },
+    "kokoelmabanneri-puhelin": { "nimi": "kokoelmabanneri, puhelin", "min": 288, "max": 799, "paikat": "Peliperheen hubi pelien jälkeen puhelimessa ja tabletilla, päivän kokoelma" },
     "paluurivi": { "nimi": "paluurivi", "min": 280, "max": 1184, "paikat": "Hubin heron alla" }
   },
   "pelit": {

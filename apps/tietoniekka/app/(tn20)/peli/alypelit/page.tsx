@@ -3,10 +3,12 @@
 // tilat (kesken, tehty, passi, putki) luetaan selaimessa. Pelisivujen violetti ilme (alypelit.css) ei koske hubia.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import Crumbs from "@/components/tn20/Crumbs";
 import AlypelitHub, { AlypelitPaluu, KorttiMittaus } from "@/components/tn20/alypelit/AlypelitHub";
 import Laatat from "@/components/tn20/alypelit/Laatat";
-import { HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import HubinKokoelma from "@/components/tn20/hubi/HubinKokoelma";
+import { HubiHero, HubiOsio, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
 import { helsinginPaiva } from "@/lib/aika";
@@ -16,9 +18,8 @@ import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import { jakoMeta } from "@/lib/jakoMeta";
-import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { alypeliPromo } from "@/lib/promo/alypelit";
-import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
+import type { BannerinParametrit } from "@/lib/promo/kokoelmabannerit";
 import "./alypelit.css";
 
 /* Päivä vaihtuu Suomen keskiyöllä: sivu uusitaan 5 minuutin välein (selain päivittää lisäksi itse, AlypelitHub). */
@@ -43,13 +44,13 @@ const HERON_PELIT: [AlyPeli, string][] = [
 ];
 const MUUT = "muut-pulmat";
 
-const SUOSITUKSET: Suosituskortti[] = [
-  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
-  { avain: "kelikamera", merkki: "Karttapelit", vari: "#e8a320", nimi: "Kelikamera", href: "/peli/kelikamera", kuva: "/20/kelikamera/kortti.webp" },
-];
+/** Kokoelmabannerin ?kokoelma ja ?pvm luetaan vain esikatselussa; tuotannossa sivu pysyy välimuistissa. */
+const ESIKATSELU = process.env.VERCEL_ENV !== "production";
+type Props = { searchParams: Promise<BannerinParametrit> };
 
-export default async function AlypelitSivu() {
+export default async function AlypelitSivu({ searchParams }: Props) {
   if (!alypelitNakyvissa()) notFound();
+  const parametrit = ESIKATSELU ? await searchParams : undefined;
   const iso = helsinginPaiva().iso;
   const pelit = hubinPelit(iso);
   const nostoPeli = paivanNosto(iso);
@@ -60,7 +61,6 @@ export default async function AlypelitSivu() {
   const [, kk, pv] = iso.split("-").map(Number);
   const hero = HERON_PELIT.filter(([p]) => pelit.includes(p));
   const nimet = hero.map(([, nimi]) => nimi);
-  const tupla = teema("suomen-kaupungit");
   return (
     <main className="aly hb">
       <Crumbs items={[{ label: "Älypelit" }]} />
@@ -75,6 +75,9 @@ export default async function AlypelitSivu() {
         <HubiOsio id={MUUT} otsikko="Muut päivän pulmat">
           <KorttiMittaus className="hb-lista">{auki.filter((x) => x !== nosto).map(({ peli, promo }) => <PaivanPromo key={peli} promo={promo} />)}</KorttiMittaus>
         </HubiOsio>
+        <HubinKokoelma hubi="alypelit" entry="alypelit" parametrit={parametrit} />
+        <MuutPelit oma="alypelit" entry="alypelit:muut-pelit" />
+        <div className="hb-promopaikka"><AikamatkaNosto entry="alypelit:promo:aikamatka" /></div>
         <HubOhjeet
           className="hb-ohjeet"
           kohdat={[{
@@ -100,9 +103,6 @@ export default async function AlypelitSivu() {
           }]}
         />
       </div>
-      <HubiSuositukset kortit={SUOSITUKSET} entry="alypelit:suosittelevat" />
-      {tupla && <HubiTupla aihe={tupla.nimi} href={`${TUPLA_SIVU}/${tupla.slug}`} entry="alypelit:promo:tupla" />}
-      <div className="hb-sivu"><MuutPelit oma="alypelit" entry="alypelit:muut-pelit" /></div>
     </main>
   );
 }
