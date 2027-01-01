@@ -17,6 +17,7 @@
 // sivua, kosketuksella raahaus alkaa pitkästä painalluksesta, kahvasta heti. Napautus valitsee
 // kortin ja toinen napautus vaihtaa paikat. Näppäimistö: välilyönti valitsee, nuolet siirtävät.
 
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import { reittiOma, type KaverinTulos } from "@/lib/kaveri";
@@ -506,6 +507,8 @@ export default function ReittipeliClient({
     kirjaaKartta("aloitus", { peli: peliNimi, tapa: mittausTapa(), alue: mittausAlue });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vaihe]);
+
+  useNaytaTulos(() => { const jarjestys = ratkaisu.map((x) => x.k); setJarjestys(jarjestys); setTarkistettu({ jarjestys, oikein: KL_YHTEYKSIA }); setLopetus("onnistui"); setPiirretty(KL_YHTEYKSIA); setVaihe("tulos"); });
 
   /** Sama sivu valitulla maakunnalla; reitti = tietty reitti, muuten päivän reitti. */
   const osoite = (reittiSiemen?: string, tunnus: string | null = maakuntaTunnus) => {

@@ -18,6 +18,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { MM_JAKO_PERUS, mmLinkkikortti, mmTuloslause } from "@/lib/karttapelijako";
 import { maaHaaste } from "@/lib/reittipeli/haaste";
 import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
@@ -270,6 +271,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
     kirjaaKartta("aloitus", { peli: "mika-maa", tapa: mittausTapa(), alue: k.maanosa });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aloitus, valmis]);
+  useNaytaTulos(() => { setAloitus(false); setArvaukset([...k.kohteet.filter((m) => m.id !== o.id).slice(0, 2).map((m) => m.id), o.id]); });
   const vaarat = rivit.filter((r) => !r.oikein);
   const avattu = Math.min(1 + vaarat.length, VIHJEITA);
 

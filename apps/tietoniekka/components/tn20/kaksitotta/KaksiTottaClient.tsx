@@ -4,6 +4,7 @@
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
 import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
@@ -68,6 +69,8 @@ export default function KaksiTottaClient({
   const valinta = valinnat[i];
   const auki = valinta !== undefined;
   const oikein = valinnat.filter((v, j) => v === kortit[j].taru).length;
+
+  useNaytaTulos(() => { setValinnat(kortit.map((x, j) => (j % 4 === 3 ? (x.taru + 1) % 3 : x.taru))); setVaihe("tulos"); });
 
   const aloita = () => {
     setVaihe("peli");

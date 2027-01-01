@@ -1,47 +1,53 @@
-// PELIN JÄLKEEN (ehdotusmalli, kierros 2, Heikki 30.12.2026): sama ehdotusosa jokaisen pelin tuloksen alla. Mitä ehdotetaan, tulee
-// pelin aiheesta (lib/suositukset/pelienJatko.ts). Kutsuja antaa tämän pelin selainosalle propsina `jatko`, joka näyttää sen vasta
-// tuloksessa. Suspense: pelin aloitus ei odota ehdotuksia.
+// PELIN JÄLKEEN (Heikki 1.1.2027): sama osa jokaisen pelin tuloksen alla. Kokeile visaa (visan ensimmäinen kysymys), pelin kokoelman
+// banneri, Kokeile heti, Päivän visa ja kokoelmat linkkeinä. Mitä ehdotetaan, tulee pelin aiheesta (lib/suositukset/pelienJatko.ts) ja
+// ehdokkaat palvelimen tunnin välimuistista (lib/suositukset/jatko.ts); selain ohittaa pelatut (PelinNostot.tsx). Kutsuja antaa tämän
+// pelin selainosalle propsina `jatko`, joka näyttää sen vasta tuloksessa. Suspense: pelin aloitus ei odota ehdotuksia.
+// Sääniekalla on omat ehdotuksensa (saaniekka/SaaEhdotukset.tsx).
 import "@/components/tn20/runko3/runko3.css";
 import "@/components/tn20/runko3/runko3-tietokone.css";
+import "@/components/tn20/visa3/visa3.css";
 import "./jatko.css";
 import { Suspense } from "react";
 import { Muualla, Visakortti } from "@/components/tn20/runko3/Osat";
 import { helsinginPaiva } from "@/lib/aika";
+import { KAUPUNGIT } from "@/lib/kaupungit";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
 import { laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
-import { haeEhdokkaat, type Korttitiedot } from "@/lib/suositukset/jatko";
-import { KUVAVISOJA, valitseJatko } from "@/lib/suositukset/jatkoValinta";
+import { haeNostot, type KokeiltavaVisa, type Korttitiedot, type PelinNostot as Nostot } from "@/lib/suositukset/jatko";
 import type { JatkoPeli } from "@/lib/suositukset/pelienJatko";
 import type { KaistaEhdokas } from "@/lib/suositukset/pelikaistat";
-import { katko } from "@/lib/tavuta";
-import Jatkokaista from "./Jatkokaista";
-import JatkoValinta from "./JatkoValinta";
+import PelinNostot from "./PelinNostot";
 
 const KOKOELMIA = 7;
-
-type Props = { peli: JatkoPeli; /** Mittauksen lähde, oletus <peli>-tulos. */ mitta?: string; /** Kokoelmat linkkeinä lopussa. */ kokoelmat?: boolean };
-
-async function Ehdotukset({ peli, mitta = `${peli.replace(/^(muu|kartta):/, "").replace(":", "-")}-tulos`, kokoelmat = true }: Props) {
-  const { iso } = helsinginPaiva();
-  const { otsikko, ...e } = await haeEhdokkaat(peli, iso);
-  /* Kuvakoot lasketaan rivistä, joka näkyy ennen pelattujen ohitusta. */
-  const [aiherivi, paririvi] = laskeRivit([
-    { maara: Math.max(1, valitseJatko(e, null).visat.length), otsikko, ryhma: 0 },
-    { maara: 1, otsikko: "Päivän visa", ryhma: 1, laskuriton: true }, { maara: KUVAVISOJA, otsikko: "Kuvavisat", ryhma: 1 },
-  ]);
-  const visa = <T extends Korttitiedot>(v: T, rivi: typeof aiherivi) => ({ id: v.id, kortti: <Visakortti key={v.id} v={v} rivi={rivi} /> });
-  const kaista = ({ avain, laji, pelattu, promo }: KaistaEhdokas) => ({ avain, laji, pelattu, kortti: <Jatkokaista key={avain} avain={avain} promo={promo} iso={iso} entry={`${mitta}:${avain}`} /> });
+export function KokoelmatLinkkeina() {
   const suositut = KOKOELMA_KORTIT.filter((k) => k.avoin !== false).sort((a, b) => a.suosio - b.suosio).slice(0, KOKOELMIA);
+  return <Muualla otsikko="Kokoelmat" linkit={[...suositut.map(({ nimi, href }) => ({ nimi, href })), { nimi: "Kaikki kokoelmat", href: "/kokoelmat" }]} />;
+}
+
+type Props = { peli: JatkoPeli; /** Kaupunkivisa, jonka pelin oma nappi jo tarjoaa (Kelikamera): muut saman kunnan visat ensin, sama visa ei toistu. */ kaupunkivisa?: string | null };
+
+/** Päivän visan osio on yksi kortti rivin levyisenä. */
+const [RIVI] = laskeRivit([{ maara: 1, otsikko: "Päivän visa", ryhma: 0, laskuriton: true }]);
+const kortti = (v: Korttitiedot) => ({ id: v.id, href: v.href, kortti: <Visakortti key={v.id} v={v} rivi={RIVI} /> });
+const peliksi = ({ laji, pelattu, promo }: KaistaEhdokas) => ("promo" in promo ? [{ laji, pelattu, promo: promo.promo }] : []);
+
+function kunnanVisatEnsin({ kokeile, banneri, ...e }: Nostot, polku: string): Nostot {
+  const kunta = KAUPUNGIT.find((k) => polku === `/visa/${k.quizSlug}`)?.id, oma = (v: KokeiltavaVisa) => !!kunta && !!v.paikkakunnat?.includes(kunta);
+  const muut = kokeile.filter((v) => v.visaPolku !== polku);
+  return { ...e, kokeile: [...muut.filter(oma), ...muut.filter((v) => !oma(v))], banneri: banneri && { ...banneri, visat: banneri.visat.filter((v) => v.href !== polku) } };
+}
+
+async function Ehdotukset({ peli, kaupunkivisa }: Props) {
+  const { iso } = helsinginPaiva();
+  const haettu = await haeNostot(peli, iso), e = kaupunkivisa ? kunnanVisatEnsin(haettu, kaupunkivisa) : haettu;
   return (
-    <JatkoValinta
-      peli={peli} mitta={mitta} otsikko={katko(otsikko)}
-      data={{
-        visat: e.visat.map((v) => ({ ...visa(v, aiherivi), kohde: v.kohde, karki: v.karki, teema: v.teema, ryhma: v.ryhma })), paivanVisa: e.paivanVisa && visa(e.paivanVisa, paririvi), suositut: e.suositut.map((v) => visa(v, paririvi)),
-        kuvavisat: e.kuvavisat.map((k) => ({ ...visa(k, paririvi), pelattu: k.pelattu })), aihepelit: e.aihepelit.map(kaista), paivanPelit: e.paivanPelit.map(kaista),
-      }}
+    <PelinNostot
+      peli={peli} banneri={e.banneri} taytto={e.taytto} aihepelit={e.aihepelit.flatMap(peliksi)} paivanPelit={e.paivanPelit.flatMap(peliksi)}
+      kokeile={e.kokeile.map(({ paikkakunnat: _, ...v }) => v)}
+      paivanVisa={e.paivanVisa && kortti(e.paivanVisa)} suositut={e.suositut.map(kortti)} rivi={RIVI}
     >
-      {kokoelmat && <Muualla otsikko="Kokoelmat" linkit={[...suositut.map(({ nimi, href }) => ({ nimi, href })), { nimi: "Kaikki kokoelmat", href: "/kokoelmat" }]} />}
-    </JatkoValinta>
+      <KokoelmatLinkkeina />
+    </PelinNostot>
   );
 }
 

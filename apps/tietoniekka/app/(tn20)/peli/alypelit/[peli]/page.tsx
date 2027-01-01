@@ -112,7 +112,7 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
   }
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:alypelit" />}
+      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli={`muu:${peli}`} />}
         vapaat={vapaatTunnisteet(peli, helsinginPaiva().iso, t.peli === "sanasokkelo" ? t.sokkelo.taso : "helppo")} />
     </PeliKehys>
   );

@@ -244,7 +244,7 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 ### Tulosnäkymän järjestys (K4) — sama kuin `CLAUDE.md` → PELINÄKYMÄSÄÄNNÖT 5
 
 **Tulos → pelaajan vastaukset tai yritykset → pelin jatkaminen → pelin omat linkit ja Jaa peli → (pelin oma jälkisisältö)
-→ suosittelumallin ehdotukset.**
+→ pelin tuloksen nostot.** Nostot: Kokeile visaa → kokoelmabanneri → Kokeile heti → Päivän visa → kokoelmat (Heikki 1.1.2027).
 
 **Tietovisa** (Heikki 1.1.2027): tulos ja seuraavan visan kysymys → kokoelmabanneri → Kokeile heti → Ajankohtaista nyt → Lisää pelattavaa.
 Sama visa tai peli näkyy tulosnäkymässä vain kerran.
@@ -306,13 +306,20 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
   alussa) ja peli renderöi `JakoIkkuna`n itse, tai propsit `jako`, `jakolaji` ja `jatka` (kaikki muut pelit: lime-jatko ja `JaaPainike`). Sääniekka: viesti
   `SN_JAKO_PERUS`, tuloksen kanssa `snTuloslause` (pisteet + täysosumat) ja haastelinkki `?kierros=…&tulos=…`
   (`lib/karttapelijako.ts`), mittaus `kirjaaKartta` jako_avaus/jako_kanava/jako_vahvistettu.
-- **Suosittelumalli pelin jälkeen** (Heikki hyväksyi 30.12.2026, kaikki aikuisten pelit): peli antaa palvelinsivulta propsin
-  `jatko={<PelinJalkeen peli="laji:slug" />}` (`jatko/PelinJalkeen.tsx`) ja näyttää sen tuloksen alla, pelin omien linkkien jälkeen.
-  Uutta ehdotusosaa tai omaa pelilistaa ei tehdä. Kokoelmasivun osat: otsikko ja viiva jakavat osiot, visat kuvakortteina
-  (`runko3/Osat.tsx` → `Visakortti`), pelit leveinä promoina (`Jatkokaista`).
-  Järjestys: visat samasta aiheesta (enintään 6) → 1. pelikaista (saman aiheen toinen peli) → Päivän visa ja neljä kuvavisaa
-  (Suomen eläimet ensin) → 2. pelikaista (päivän peli), eri pelimuoto → kokoelmat linkkeinä.
-- **Ehdotusmalli, kierros 2** (Heikki 30.12.2026): yleisen pelin jälkeen ei ehdoteta kapeaa visaa.
+- **Pelin tuloksen nostot** (Heikki 1.1.2027, kaikki aikuisten pelit paitsi Sääniekka): peli antaa palvelinsivulta propsin
+  `jatko={<PelinJalkeen peli="laji:slug" />}` (`jatko/PelinJalkeen.tsx`, selainosa `jatko/PelinNostot.tsx`) ja näyttää sen tuloksen alla,
+  pelin omien linkkien jälkeen. Uutta ehdotusosaa tai omaa pelilistaa ei tehdä.
+  Järjestys: Kokeile visaa → kokoelmabanneri → Kokeile heti → Päivän visa → kokoelmat linkkeinä.
+  - *Kokeile visaa*: tietovisan Seuraava visa -kortti (`PaaSuositus`, muoto `kokeile`) ilman edistymispalkkia: rivikuva, visan nimi, 1. kysymys
+    ja vaihtoehdot. Vastaus avaa visan vastattuna. Visa tulee alla olevasta visarivistä, ensimmäinen pelaamaton. Ei lime-nappia: lime
+    on pelin omassa jatkossa. Kaikki pelattu = ei korttia.
+  - *Kokoelmabanneri*: pelin aiheen kokoelma (`pelinBanneri`), ilman aihetta päivän kokoelma. Samat säännöt kuin tietovisan tuloksessa.
+  - *Kokeile heti*: aiheen pelit (`pelikaistat.ts`) → aiheen Kumpi? ja Yhdistä → päivän pelit → etusivun kierto. Neljä eri pelimuotoa, ei juuri
+    pelattua muotoa. Tupla tai kuitti vain, kun aiheella ei ole muuta peliä.
+  - *Päivän visa*: pelattuna tilalle suosittu pelaamaton visa. Sama visa tai peli näkyy vain kerran.
+  - *Mittaus*: `seuraavaksi_tapahtumat`, versio `peli-1.0`, lähde = peli, paikat 13 (Kokeile visaa), 11 (banneri) ja 12 (Kokeile heti).
+  - *Esikatselu*: jokainen peli avaa esimerkkituloksen osoitteella `?nayta=tulos` (`lib/naytaTulos.ts`) kirjaamatta peliä. Ei toimi tuotannossa.
+- **Ehdotusmalli, kierros 2** (Heikki 30.12.2026), nostojen ehdokkaat: yleisen pelin jälkeen ei ehdoteta kapeaa visaa.
   - **Taso** (`lib/suositukset/tasot.ts`): visa on `yleinen` (laji, sarja, maajoukkue, aikakausi, ilmiö) tai `kohde` (seura, henkilö,
     paikka, teos, tapahtuma, eläinlaji). Johdetaan kannan tiedoista; poikkeukset luettelossa `POIKKEUKSET`.
   - **Ankkurit** (`ankkurit.ts`): kokoelman 3–4 yleistä visaa rivin kärjessä, järjestys vaihtuu päivittäin. Juhlissa kauden mukaan.
@@ -320,11 +327,12 @@ jakolaatikkoa. Kaikki pelimuodot noudattavat tätä 27.12.2026 alkaen; vanha `Ja
     ankkurit → muut yleiset suosion mukaan → enintään 2 kohdevisaa lopussa. Alle 4 yleistä visaa: täyte tunnetuimmista kohteista.
     Suosio järjestää vain saman portaan sisällä. Peli ilman aihetta: vain yleisiä, yksi kokoelmaa kohti. Pelatut ohitetaan.
   - **Pelin aihe** (`pelienJatko.ts`): kokoelma ja tarvittaessa alateema (`TARKAT`). Sama aihe saa saman rivin pelimuodosta riippumatta.
-  - **Kaistat** (`pelikaistat.ts`): 1. kaista lähin pari (`LAHIN`), sitten aiheen pelimuodot kierrossa. 2. kaista päivän peli kierrossa
+  - **Kaistat** (`pelikaistat.ts`): aiheen pelit: lähin pari (`LAHIN`), sitten aiheen pelimuodot kierrossa. Päivän pelit kierrossa
     (Päivän Kumpi?, Aikamatka, Sääniekka, Kelikamera, Kerrostalokyttääjä), enintään noin neljäsosa riveistä samaa.
     Seuran pelin jälkeen ei muiden seurojen omia visoja.
   - **Laskenta** kerran tunnissa peliä kohti (`jatko.ts`, `unstable_cache`), ei kantakyselyjä joka latauksella.
-  - **Mittaus:** `kirjaaNosto` slotit `jatko_visa_1–6` ja `jatko_kaista_1–2` → taulu `jatko_tilasto` (migraatio 20261230).
+    Kumpi? vain, kun aiheella ei ole omaa Kumpi?-peliä.
+  - **Mittaus vain Sääniekassa:** `kirjaaNosto` slotit `jatko_visa_1–6` ja `jatko_kaista_1–2` → taulu `jatko_tilasto` (migraatio 20261230).
   - Kaikki pelit, tasot (Y/K), varavaihtoehdot ja ankkurit yhdellä sivulla: `/kirjasto/pelien-ehdotukset`.
 - **Poikkeukset:** visasivu (Visasivu 3), lasten visat ja henkilöhaaste käyttävät omiaan. Tähdet ja legendat: oma jatkonosto
   (`tahdet/Jatko.tsx`) ensin, ehdotukset sen alla. Aikamatka: "Vuosi 1994 lyhyesti" ehdotusten jälkeen.
@@ -542,7 +550,7 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Kaikilla viidellä perheellä on
 ### Kokoelmabanneri (1.1.2027)
 
 `components/tn20/kokoelma/Kokoelmabanneri.tsx`, data `lib/promo/kokoelmabannerit.ts`. Yhden visakokoelman esittely ja kahdeksan sen visaa. Komponentti ei
-tunne paikkaansa; `hubi/HubinKokoelma.tsx` kytkee sen hubiin ja `visa3/TuloksenNostot.tsx` tietovisan tulokseen. Sivulla on yksi banneri.
+tunne paikkaansa; `hubi/HubinKokoelma.tsx` kytkee sen hubiin ja `visa3/TuloksenNostot.tsx` tietovisan ja `jatko/PelinNostot.tsx` pelin tulokseen (yhteiset osat `jatko/Nostot.tsx`). Sivulla on yksi banneri.
 
 - **Koot bannerin omasta leveydestä:** ≥ 800 px väriosa 38,5 % vasemmalla ja visat 4 × 2, korkeus 315–348 px. Alle 800 px väriosa ylhäällä, nappi koko
   leveydellä ja visat vieritettävänä rivinä, kortti 136 px.
@@ -670,12 +678,13 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
   Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin kokoelmasivun
   avausvisassa (`JakoIkkuna`, Heikki 27.12.2026). Tarkistus: `scripts/jako-tarkistus.cjs`.
 - **Tuloksen nostot** (`TuloksenNostot.tsx`, Heikki 1.1.2027): kaksi hyväksyttyä osaa, ei uusia versioita.
-  - *Kokoelmabanneri*: visan kotikokoelma (`visanKoti`; Euroviisujen omat visat → Euroviisut), ilman kokoelmaa Tietopelit-hubin päivän kokoelma.
+  - *Kokoelmabanneri*: visan kotikokoelma (`visanKoti`; Euroviisujen omat visat → Euroviisut, artistin tai yhtyeen visa → Musiikki), ilman kokoelmaa Tietopelit-hubin päivän kokoelma.
     Vaalit, Euroviisut ja Juhlat oman visansa jälkeen ympäri vuoden. Palvelin (`tuloksenBanneri`) antaa 24 ehdokasta: ensin suositusmoottorin
     lista, sitten bannerin oma valinta. Selain näyttää kahdeksan pelaamatonta (tai neljä). Vajaat paikat täytetään pelatuilla, kauimmin sitten
     pelattu ensin, merkintä "✓ 7/10". Pois: pelattu visa, seuraavan visan kysymys ja Ajankohtaista nyt -osion visat. Bannerin alla henkilön tai
     kaupungin oma sivu pienenä linkkinä.
-  - *Kokeile heti*: `Promorivi` kuten etusivulla. Saman aiheen pelit moottorista (enintään kaksi) → Aikamatka → etusivun kierto (`Paiva3.kokeile`).
+  - *Kokeile heti*: `Promorivi` kuten etusivulla. Saman aiheen pelit moottorista (enintään kaksi) → Aikamatka → visan kokoelman oma Kumpi? ja Yhdistä
+    (`omanAiheenPelit`) → etusivun kierto (`Paiva3.kokeile`).
     Neljä eri pelimuotoa, ei Ajankohtaista nyt -osion pelejä. Tupla tai kuitti ei ole täytteenä. Puhelimessa vieritettävä rivi.
   - *Mittaus*: `seuraavaksi_tapahtumat`, paikat 11 (banneri) ja 12 (Kokeile heti), sama näkymän tunniste kuin paikassa 7. `saanto`
     `banneri:<kokoelma>:visat|nappi` tai `kokeile:<peli>`. Lähde `tulos:kokoelmabanneri:<kokoelma>:visat|nappi` ja `tulos:kokeile:<peli>`.

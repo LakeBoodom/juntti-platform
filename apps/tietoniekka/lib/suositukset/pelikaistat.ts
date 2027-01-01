@@ -1,20 +1,20 @@
-// EHDOTUSMALLI, kierros 2 (Heikki 30.12.2026) — pelikaistat. 1. kaista = saman aiheen toinen peli: lähin pari ensin, muuten aiheen
-// pelimuodot kierrossa, joka alkaa jokaisen pelin jälkeen eri muodosta. 2. kaista = päivän peli: aiheeseen sopiva ensin, muuten
-// kierto, joka siirtyy päivittäin. Pelatut ohitetaan selaimessa (jatkoValinta.ts).
-import type { JatkoPromo } from "@/components/tn20/jatko/Jatkokaista";
+// EHDOTUSMALLI, kierros 2 (Heikki 30.12.2026) — pelit pelin jälkeen: Kokeile heti -rivi, Sääniekassa kaksi leveää kaistaa.
+// aihepelit = saman aiheen toinen peli: lähin pari ensin, muuten aiheen pelimuodot kierrossa, joka alkaa jokaisen pelin jälkeen eri
+// muodosta. paivanPelit = päivän peli: aiheeseen sopiva ensin, muuten kierto, joka siirtyy päivittäin. Pelatut ohitetaan selaimessa.
+import type { JatkoPromo } from "@/components/tn20/saaniekka/SaaKaista";
 import { aikamatkaNakyvissa } from "@/lib/aikamatka";
-import { sanaetsivaNakyvissa } from "@/lib/alypelit/pelit";
+import { kahvisudokuNakyvissa, sanaetsivaNakyvissa } from "@/lib/alypelit/pelit";
 import { KARTTAPASSI_PELIT, type PassiPeli } from "@/lib/karttapassi";
 import { ktTeema, KT_TEEMAT } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
 import { PAKAT as JARJESTAPAKAT } from "@/lib/jarjesta/pakat";
 import { haeMegavisa } from "@/lib/kokoelmat/runko3/data";
-import { sopivat, type PromoAvain } from "@/lib/kokoelmat/runko3/promot";
+import { sopivat, type Promo, type PromoAvain } from "@/lib/kokoelmat/runko3/promot";
 import { AIHEET } from "@/lib/kumpi15/aiheet";
 import { MEGA_GRID } from "@/lib/megavisat";
 import { TUPLA_KOKOELMA } from "@/lib/pelimuodot";
-import { kahvisudokuNakyvissa } from "@/lib/alypelit/pelit";
 import { kuvavisaPromo, omaPromo, sanaetsivaPromo, sudokuPromo, yhdistaPromo, type KuvavisaAvain } from "@/lib/promo/data";
+import { alypeliPromo } from "@/lib/promo/alypelit";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
@@ -25,6 +25,9 @@ import { pelinKortti, pelinNimi } from "./pelit";
 
 export type KaistaEhdokas = PeliEhdokas & { nimi: string; promo: JatkoPromo };
 
+/** Sääniekka säilyttää kierroksen 2 kaistat (Heikki 1.1.2027). */
+export const SAANIEKKA = "kartta:saaniekka";
+
 /** Lähin saman aiheen peli. Näitä käytetään aina ennen kiertoa. */
 const LAHIN: Record<string, string[]> = {
   "kuvavisa:linnut": ["aanivisa:suomen-linnut"],
@@ -33,7 +36,6 @@ const LAHIN: Record<string, string[]> = {
   "kuvavisa:liput": ["kartta:mika-maa", "kartta:rajanaapurit"],
   "kartta:rajanaapurit": ["kartta:mika-maa", "kuvavisa:liput"],
   "kartta:osavaltiot": ["kartta:mika-maa", "kartta:rajanaapurit"],
-  "jarjesta:presidentit": ["jarjesta:paaministerit"],
   "jarjesta:eduskuntaryhmat": ["kartta:vaalipiiriketju"],
   "kartta:vaalipiiriketju": ["jarjesta:eduskuntaryhmat"],
   "kartta:saaniekka": ["kartta:kelikamera"],
@@ -44,15 +46,13 @@ const LAHIN: Record<string, string[]> = {
   "kuvavisa:vaakunat": ["kartta:kuntaliitos", "kartta:junankuljettaja"],
   "kartta:mika-maa-euroviisut": ["jarjesta:euroviisut-voittajat", "kaksi-totta:euroviisut"],
 };
-/** Pelimuodot, joiden jälkeen ensin saman aiheen Järjestä ja Kuvavisa. */
-const JARJESTYKSEN_JALKEEN = new Set(["jarjesta", "kaksi-totta"]);
 /** Karttapelit, joilla on promo (osavaltioilla ei ole). */
 const KARTAT = ["mika-maa", "mika-maa-euroviisut", "rajanaapurit", "kuntaliitos", "junankuljettaja", "vaalipiiriketju", "kelikamera", "kartanlukija"];
 const KUVAVISAT = ["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat"];
 /** Peli ilman aihetta: yleisimmät pelit eri muodoista. */
-const YLEISPELIT = ["yhdista:yleisvisa", "kuvavisa:elaimet", "kartta:mika-maa", "tupla:musiikki", "mega:kaikki-suomesta-mega", "jarjesta:presidentit", "kuvavisa:liput"];
+const YLEISPELIT = ["yhdista:yleisvisa", "kuvavisa:elaimet", "kartta:mika-maa", "mega:kaikki-suomesta-mega", "jarjesta:presidentit", "kuvavisa:liput"];
 
-/** 2. kaistan pelit. Päivän Kumpi? on Yleisvisan päivän sarja. */
+/** Päivän pelit. Päivän Kumpi? on Yleisvisan päivän sarja. */
 const PAIVAN_PELIT = ["muu:paivan-kumpi", "muu:aikamatka", "kartta:saaniekka", "kartta:kelikamera", "kartta:kartanlukija", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku"];
 const SOPIVIN: Record<string, string> = { kaupungit: "kartta:kelikamera", luonto: "kartta:saaniekka", historia: "muu:aikamatka", nostalgia: "muu:aikamatka" };
 
@@ -80,32 +80,33 @@ function kokoelmanPelit(kokoelma: string, iso: string): string[] {
 
 /** Pelimuoto: samaa muotoa ei ole kahdella kaistalla. Jokainen karttapeli on omansa. */
 const OMA_MUOTO: Record<string, string> = { "mika-maa-euroviisut": "mika-maa", "paivan-kumpi": "kumpi", putki: "kumpi", "jarjesta-oma": "jarjesta" };
-const muoto = (peli: string) => { const [laji, slug] = jaa(peli); return OMA_MUOTO[slug] ?? (laji === "kartta" || laji === "muu" ? slug : laji); };
+export const muoto = (peli: string) => { const [laji, slug] = jaa(peli); return OMA_MUOTO[slug] ?? (laji === "kartta" || laji === "muu" ? slug : laji); };
 
-/** 1. kaistan järjestys: lähimmät, Järjestä-pelin jälkeen aiheen muut pakat ja Kuvavisa, sitten pelimuodot kierrossa. */
+/** Järjestys: lähimmät, sitten pelimuodot kierrossa. Juuri pelattu muoto ei ole mukana, ja Tupla tai kuitti on vain, kun aiheessa ei
+ *  ole muuta peliä (Heikki 1.1.2027). */
 function aihepelit(peli: string, iso: string): string[] {
   const { kokoelma } = pelinAihe(peli), oma = muoto(peli);
-  const pelit = (kokoelma ? [...new Set([kokoelma].flat().flatMap((k) => kokoelmanPelit(k, iso)))] : YLEISPELIT).filter((p) => p !== peli);
+  const kaikki = (kokoelma ? [...new Set([kokoelma].flat().flatMap((k) => kokoelmanPelit(k, iso)))] : YLEISPELIT).filter((p) => muoto(p) !== oma);
+  const muut = kaikki.filter((p) => !p.startsWith("tupla:")), pelit = peli === SAANIEKKA || !muut.length ? kaikki : muut;
   const samat = kaikkiPelit().filter((p) => JSON.stringify(pelinAihe(p).kokoelma) === JSON.stringify(kokoelma));
   const n = Math.max(0, samat.indexOf(peli));
-  const ryhmat = [...new Set(pelit.map(muoto))].filter((m) => m !== oma).map((m) => kierra(pelit.filter((p) => muoto(p) === m), n));
+  const ryhmat = [...new Set(pelit.map(muoto))].map((m) => kierra(pelit.filter((p) => muoto(p) === m), n));
   /* Kokoelman paikka mukana, jotta esim. Kumpi?-pelien jälkeen ei ole kaikissa kokoelmissa samaa pelimuotoa. */
   const kierto = kierra(ryhmat, n + Math.max(0, AIHEET.findIndex((a) => a.kokoelma === [kokoelma].flat()[0]))).map(([p]) => p);
   const [laji] = jaa(peli);
-  const pakat = pelit.filter((p) => p.startsWith("jarjesta:")), jalkeen = JARJESTAPAKAT.findIndex((p) => `jarjesta:${p.slug}` === peli);
-  const seuraavat = kierra(pakat, Math.max(0, pakat.findIndex((p) => JARJESTAPAKAT.findIndex((x) => `jarjesta:${x.slug}` === p) > jalkeen)));
-  /* Joka toisen pakan jälkeen ensin aiheen Kuvavisa tai Kaksi totta, jos sellainen on. */
-  const muita = kierra(pelit.filter((p) => /^(kuvavisa|kaksi-totta):/.test(p) && muoto(p) !== oma), n).slice(0, 1);
-  const lahella = !JARJESTYKSEN_JALKEEN.has(laji) ? [] : n % 2 ? [...muita, ...seuraavat.slice(0, 2)] : [...seuraavat.slice(0, 1), ...muita, ...seuraavat.slice(1, 2)];
-  const aiheesta = [...new Set([...(LAHIN[peli] ?? []), ...lahella, ...kierto])].slice(0, EHDOKKAITA);
-  /* Vähän pelejä sisältävä aihe (Tähdet ja legendat): lopuksi yleisiä pelejä, jotta kaista ei jää tyhjäksi. */
-  return aiheesta.length < EHDOKKAITA ? [...aiheesta, ...kierra(YLEISPELIT, n).filter((p) => muoto(p) !== oma && !aiheesta.includes(p)).slice(0, EHDOKKAITA - aiheesta.length)] : aiheesta;
+  /* Joka toisen Järjestä-pakan jälkeen ensin aiheen Kuvavisa tai Kaksi totta, Kaksi totta -pelin jälkeen Järjestä ja Kuvavisa. */
+  const ensin = (ehto: RegExp) => kierra(pelit.filter((p) => ehto.test(p)), n).slice(0, 1);
+  const lahella = laji === "jarjesta" ? (n % 2 ? ensin(/^(kuvavisa|kaksi-totta):/) : []) : laji === "kaksi-totta" ? [...ensin(/^jarjesta:/), ...ensin(/^kuvavisa:/)] : [];
+  return [...new Set([...(LAHIN[peli] ?? []), ...lahella, ...kierto])].slice(0, EHDOKKAITA);
 }
 
-/** 2. kaistan järjestys. Kierto alkaa pelin paikasta listassa, joten sama peli ei ole kaikkialla samana päivänä. */
+/** Kierto alkaa pelin paikasta listassa, joten sama peli ei ole kaikkialla samana päivänä. */
 function paivanPelit(peli: string, iso: string): string[] {
-  const kierto = kierra(PAIVAN_PELIT.filter((p) => muoto(p) !== muoto(peli)), Math.max(0, kaikkiPelit().indexOf(peli)) + paivaIndeksi(iso));
-  const sopivin = [pelinAihe(peli).kokoelma].flat().flatMap((k) => (k && SOPIVIN[k]) || []).slice(0, 1);
+  const { kokoelma } = pelinAihe(peli);
+  /* Kun aiheella on oma Kumpi?, yleistä päivän Kumpi?-peliä ei tarjota sen sijaan (Heikki 1.1.2027). */
+  const omaKumpi = peli !== SAANIEKKA && [kokoelma].flat().some((k) => k && kokoelmanPelit(k, iso).some((p) => p.startsWith("kumpi:")));
+  const kierto = kierra(PAIVAN_PELIT.filter((p) => muoto(p) !== muoto(peli) && !(omaKumpi && p === "muu:paivan-kumpi")), Math.max(0, kaikkiPelit().indexOf(peli)) + paivaIndeksi(iso));
+  const sopivin = [kokoelma].flat().flatMap((k) => (k && SOPIVIN[k]) || []).slice(0, 1);
   return [...new Set([...sopivin.filter((p) => muoto(p) !== muoto(peli)), ...kierto])];
 }
 
@@ -128,29 +129,31 @@ function pelattu(peli: string): Pelattu | undefined {
   return { peli: `${laji === "kaksi-totta" ? "kaksi_totta" : laji}:${slug}` };
 }
 
-async function haePromo(peli: string, iso: string): Promise<(JatkoPromo & { pelattu?: Pelattu }) | null> {
+/** `levea` = Sääniekan kaistat: Kerrostalokyttääjällä, Sääniekalla ja Tuplalla on niissä oma leveä banneri. */
+async function haePromo(peli: string, iso: string, levea: boolean): Promise<(JatkoPromo & { pelattu?: Pelattu }) | null> {
   const [laji, slug] = jaa(peli);
   const pelipromo = (promo: Pelipromo | null) => promo && { promo };
+  const oma = async (b: Promo | undefined) => (b ? pelipromo(await omaPromo(b, { saaniekka: null, kelikamera: null }, iso)) : null);
   switch (peli) {
     case "muu:paivan-kumpi": return pelipromo((await pelinKortti("kumpi:yleisvisa", new Map()))?.promo ?? null);
-    case "muu:aikamatka": { const p = aikamatkaNakyvissa() ? banneri("aikamatka") : undefined; return p ? pelipromo(await omaPromo(p, { saaniekka: null, kelikamera: null }, iso)) : null; }
-    case "muu:kerrostalokyttaaja": { const b = banneri("kerrostalokyttaaja"); return b ? { banneri: b } : null; }
+    case "muu:aikamatka": return aikamatkaNakyvissa() ? oma(banneri("aikamatka")) : null;
+    case "muu:kerrostalokyttaaja": { if (!levea) return pelipromo(await alypeliPromo("kerrostalokyttaaja", iso, "tulos")); const b = banneri("kerrostalokyttaaja"); return b ? { banneri: b } : null; }
     case "muu:kahvisudoku": return kahvisudokuNakyvissa(iso) ? pelipromo(sudokuPromo("tulos")) : null;
     case "muu:sanaetsiva": return sanaetsivaNakyvissa(iso) ? pelipromo(sanaetsivaPromo("tulos")) : null;
-    case "kartta:saaniekka": { const b = banneri("saaniekka"), saaniekka = await saaniekkaNosto(); return b && saaniekka ? { banneri: b, saaniekka } : null; }
+    case "kartta:saaniekka": { if (!levea) break; const b = banneri("saaniekka"), saaniekka = await saaniekkaNosto(); return b && saaniekka ? { banneri: b, saaniekka } : null; }
     case "aanivisa:suomen-linnut": return pelipromo(kuvavisaPromo("aanivisa-linnut"));
     case "kuvavisa:liput": case "kuvavisa:vaakunat": return pelipromo(kuvavisaPromo(`kuvavisa-${slug}` as KuvavisaAvain));
   }
-  if (laji === "tupla") { const b = TEEMAT.some((t) => t.slug === slug) ? banneri("tupla", slug) : undefined; return b ? { banneri: b } : null; }
+  if (laji === "tupla") { const b = TEEMAT.some((t) => t.slug === slug) ? banneri("tupla", slug) : undefined; return b && levea ? { banneri: b } : oma(b); }
   if (laji === "yhdista") return pelipromo(await yhdistaPromo(slug, iso));
   if (laji === "mega") { const m = await haeMegavisa(slug, iso); if (!m) return null; const k = await pelinKortti(peli, new Map()); return k && { promo: k.promo, pelattu: { visa: m.id } }; }
   if (laji === "kaksi-totta" && !ktTeema(slug)?.julkaistu) return null;
   return pelipromo((await pelinKortti(peli, new Map()))?.promo ?? null);
 }
 
-async function hae(pelit: string[], iso: string): Promise<KaistaEhdokas[]> {
+async function hae(pelit: string[], iso: string, levea: boolean): Promise<KaistaEhdokas[]> {
   const kaikki = await Promise.all(pelit.map(async (peli) => {
-    const h = await haePromo(peli, iso).catch(() => null);
+    const h = await haePromo(peli, iso, levea).catch(() => null);
     if (!h) return null;
     const { pelattu: oma = pelattu(peli), ...promo } = h;
     return { avain: peli.replace(/^(muu|kartta):/, "").replace(":", "-"), laji: muoto(peli), nimi: pelinNimi(peli), pelattu: oma, promo: promo as JatkoPromo };
@@ -159,6 +162,7 @@ async function hae(pelit: string[], iso: string): Promise<KaistaEhdokas[]> {
 }
 
 export async function haeKaistat(peli: string, iso: string): Promise<{ aihepelit: KaistaEhdokas[]; paivanPelit: KaistaEhdokas[] }> {
-  const [aihe, paivan] = await Promise.all([hae(aihepelit(peli, iso), iso), hae(paivanPelit(peli, iso), iso)]);
+  const levea = peli === SAANIEKKA;
+  const [aihe, paivan] = await Promise.all([hae(aihepelit(peli, iso), iso, levea), hae(paivanPelit(peli, iso), iso, levea)]);
   return { aihepelit: aihe, paivanPelit: paivan };
 }

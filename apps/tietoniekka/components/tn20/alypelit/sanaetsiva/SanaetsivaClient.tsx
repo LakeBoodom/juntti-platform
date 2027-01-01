@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { helsinginPaiva } from "@/lib/aika";
 import { kirjaaAly, uusiYritys, type AlyYritys } from "@/lib/alypelit/mittaus";
 import { merkitseAlypassiin, passinMaara } from "@/lib/alypelit/passi";
@@ -103,6 +104,8 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
       document.removeEventListener("visibilitychange", tarkista);
     };
   }, [arvaukset, kesken, paiva, talleta, vihjeet]);
+
+  useNaytaTulos(() => { setArvaukset(["katse", "ruoka", sana]); setTulos(true); });
 
   function valmis(a: string[], voitto: boolean) {
     const ennen = passinMaara();

@@ -12,6 +12,7 @@ import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
 import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { KohdeNimi, Muotokuva, Palaute, RatkaisuRivi, Tila } from "@/components/tn20/alypelit/pelit/yhteiset";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { haeUusiRivi } from "@/lib/jarjesta/kierros";
@@ -60,6 +61,8 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
   const lisayksia = kortit.length - ALOITUS;
   const uusi = kortit[askel + ALOITUS];
   const { pelimuoto, avain } = tiedot.kirjaus;
+
+  useNaytaTulos(() => { setOikein(lisayksia - 1); setValmis(true); });
 
   function sijoita(i: number) {
     if (lukko.current || viimeisin) return;

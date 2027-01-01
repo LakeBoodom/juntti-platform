@@ -9,6 +9,7 @@
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
@@ -98,6 +99,7 @@ export default function KumpiKierros({
   const q = lista[Math.min(i, n - 1)];
   const valinta = valinnat[i] ?? null;
   const auki = vaihe === "auki" || vaihe === "ulos";
+  useNaytaTulos(() => setVaihe("tulos"));
   /** Putkessa oikeita vastauksia peräkkäin (putki katkeaa ensimmäiseen virheeseen, joten = oikeiden määrä). */
   const putkessa = valinnat.filter((v, j) => v !== null && v === lista[j]?.oikea).length;
 

@@ -78,7 +78,7 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
           </div>
         </div>
         {v.tulos && <Kokoelma b={v.tulos.banneri} linkki={v.tulos.linkki} pois={seuraava} nakyma={nakyma} />}
-        <KokeileHeti pelit={v.tulos?.pelit ?? []} oma={v.kokoelmaHref} nakyma={nakyma} />
+        <KokeileHeti pelit={v.tulos?.pelit ?? []} omat={v.tulos?.omat ?? []} oma={v.kokoelmaHref} nakyma={nakyma} />
         <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" poisVisat={seuraava} riveja={v.tanaanRiveja} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>

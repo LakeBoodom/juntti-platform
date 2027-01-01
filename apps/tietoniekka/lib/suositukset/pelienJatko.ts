@@ -115,6 +115,9 @@ const alussa = (vartalot: string[]) => new RegExp(`(^|[^\\p{L}])(${vartalot.join
 const seuranNimi = (n: string) => alussa([VARTALOT[n] ?? n]);
 const muutSeurat = (oma: string) => alussa([...Object.keys(VARTALOT).filter((n) => n !== oma).map((n) => VARTALOT[n]), "Blues"]);
 
+/** Päivän pulmat, joilla on yhteinen tulosnäkymä (alypelit/AlyPeliClient). */
+const ALYPELIT = ["loyda-yhteys", "etsi-virhe", "joukko", "sanasokkelo", "leffailta"];
+
 /** Kaikki pelit, joilla on oma tulosnäkymä (tarkistusnäkymä ja testit). */
 export function kaikkiPelit(): string[] {
   return [
@@ -124,6 +127,6 @@ export function kaikkiPelit(): string[] {
     ...["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat", "henkilot", "kaupungit", "viikko"].map((k) => `kuvavisa:${k}`), "aanivisa:suomen-linnut",
     ...MEGAT.map((m) => `mega:${m.slug}`),
     ...["mika-maa", "mika-maa-euroviisut", "saaniekka", "kelikamera", "kartanlukija", "kuntaliitos", "rajanaapurit", "osavaltiot", "junankuljettaja", "vaalipiiriketju"].map((k) => `kartta:${k}`),
-    "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku", "muu:alypelit", "muu:tahdet",
+    "muu:aikamatka", "muu:kerrostalokyttaaja", "muu:sanaetsiva", "muu:kahvisudoku", "muu:tahdet", ...ALYPELIT.map((p) => `muu:${p}`),
   ];
 }

@@ -11,7 +11,10 @@ import { haeSuosituslista } from "@/lib/suositukset/lista";
 import { ENNAKKOHAKU } from "@/lib/visa3/ennakkohaku";
 import { tanaanRiveja } from "@/lib/visa3/paiva";
 import { haeSamasta } from "@/lib/visa3/samasta";
-import { tuloksenBanneri } from "@/lib/promo/kokoelmabannerit";
+import { tuloksenBanneri, visanBannerikokoelma } from "@/lib/promo/kokoelmabannerit";
+import { omanAiheenPelit } from "@/lib/promo/kokeile";
+import { ryhmaOf } from "@/lib/henkiloRyhmat";
+import { helsinginPaiva } from "@/lib/aika";
 import { lajiAvaimella, visanLaji } from "@/lib/seuraavaksi/urheilu";
 import { oljenkorsiMaara } from "@/lib/oljenkorret";
 import { JsonLd, breadcrumbLd, abs } from "@/lib/jsonLd";
@@ -56,7 +59,7 @@ import { visanKumpi } from "@/lib/kumpi/visanKumpi";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { visanHakuotsikko } from "@/lib/hakuotsikko";
-import { esikatselu as onEsikatselu, luonnosAsiakas, luonnosSallittu } from "@/lib/kokoelmat/luonnokset";
+import { luonnosAsiakas, luonnosSallittu } from "@/lib/kokoelmat/luonnokset";
 
 export const dynamic = "force-dynamic";
 
@@ -953,7 +956,12 @@ export default async function Peli20({
     henkilo: celeb && game.henkilo ? { nimi: celeb.name, href: game.henkilo.href } : null,
     kaupunkisivu: quiz.category === "kaupungit" ? kaupunkisivu : null,
   }).catch(() => ({ samasta: null, sisar: null, tulos: null }));
-  const banneri = await haeSuosituslista(quiz.id).then((l) => tuloksenBanneri({ ...quiz, section_tags: quiz.section_tags ?? null }, l.visat)).catch(() => null);
+  const tulosvisa = { ...quiz, section_tags: quiz.section_tags ?? null, muusikko: isPerson && !!celeb && ryhmaOf(celeb.ryhma, celeb.laji) === "muusikot" };
+  const aihekokoelma = visanBannerikokoelma(tulosvisa);
+  const [banneri, omat] = await Promise.all([
+    haeSuosituslista(quiz.id).then((l) => tuloksenBanneri(tulosvisa, l.visat)).catch(() => null),
+    aihekokoelma ? omanAiheenPelit(aihekokoelma, helsinginPaiva().iso).catch(() => []) : [],
+  ]);
   const kuva = isPerson ? quiz.hero_image ?? henkiloKuva(celeb?.image_url) : (collection === "musiikki" && quiz.hero_image && quiz.slug ? kaistakuva(quiz.slug) : null) ?? quiz.hero_image;
   const kevyt = pieniKuva(kuva, "640");
   const kuvaY = KAISTAN_Y[quiz.slug ?? ""] ?? heroFocalY;
@@ -964,7 +972,7 @@ export default async function Peli20({
     kuva: kuva ? { muoto: isPerson ? "henkilo" : "kaista", src: kuva, srcSet: kuvanSrcSet(kuva) ?? (kevyt !== kuva ? `${kevyt} 640w, ${kuva} 1280w` : null), pos: `${Math.round(heroFocalX * 100)}% ${Math.round(kuvaY * 100)}%` } : null,
     samasta,
     sisar,
-    tulos: tulos && { ...tulos, banneri },
+    tulos: tulos && { ...tulos, banneri, omat },
     tanaanRiveja: await tanaanRiveja(quiz.id, !!game.isSankari),
     kokoelmaHref: resolved.hub,
   };
@@ -993,8 +1001,6 @@ export default async function Peli20({
       game.alkuValinta = v;
     }
   }
-
-  game.naytaTulos = onEsikatselu() && params.nayta === "tulos";
 
   const collectionLabel = resolved.label;
   const hubHref = resolved.hub;

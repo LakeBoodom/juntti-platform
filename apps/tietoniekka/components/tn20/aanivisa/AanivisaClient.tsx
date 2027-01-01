@@ -18,6 +18,7 @@ import {
   KYTKIN_AVAIN, PERUSPISTEET, PUTKIBONUS, arvio, lueTulos, tulosAvain,
   type AaniKysymys, type AaniTallenne, type AaniViikko, type KuvaKuplat,
 } from "@/lib/aanivisat";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { pelinKoti } from "@/lib/peliperheet";
 
 /** Nuolisääntö (Heikki 31.12.2026): sulkeminen vie perheen hubiin. */
@@ -112,6 +113,8 @@ export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniVi
     setAiempi(lueTulos(ryhma.key, viikko.vuosi, viikko.viikko));
     vahennaLiiketta.current = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   }, [ryhma.key, viikko.vuosi, viikko.viikko]);
+
+  useNaytaTulos(() => { setValinnat(kysymykset.map((q) => q.laji)); setVaihe("tulos"); });
 
   const pysaytaSeuranta = () => {
     if (rafRef.current != null) cancelAnimationFrame(rafRef.current);

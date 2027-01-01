@@ -12,6 +12,7 @@ import {
   jaljella, KA_KOTI, KA_KUVAUS, KA_MAX, KA_NIMI, KA_PAIKKOJA, KA_SEO_OTSIKKO, KA_SIVU, laske, lueTila, luku, PISTEET, tallennaTila, tartu, uusiTila, VIHJEET,
   type KaKierros, type PeliPaikka, type Piste, type Tila, type Tulos, type Vastaus,
 } from "@/lib/kartanlukija/kartanlukija";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { KA_JAKO_PERUS, kaTuloslause } from "@/lib/karttapelijako";
 import { jaetusta, kirjaaKartta } from "@/lib/karttamittaus";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
@@ -49,6 +50,8 @@ export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
 
   useEffect(() => { if (jaetusta()) kirjaaKartta("saapuminen", { peli: "kartanlukija" }); }, []);
   useEffect(() => { const t = lueTila(k.iso); if (t) setTila(t); }, [k.iso]);
+
+  useNaytaTulos(() => setTila({ i: KA_PAIKKOJA, v: k.paikat.map((p) => ({ avatut: [], arvaus: PISTEET.get(p.nimi)! })) }));
 
   const muuta = (t: Tila) => { setTila(t); tallennaTila(k.iso, t); };
   const alkuun = () => requestAnimationFrame(() => { window.scrollTo({ top: 0 }); otsikko.current?.focus({ preventScroll: true }); });

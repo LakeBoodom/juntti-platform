@@ -15,6 +15,7 @@
 // julkaistulle visalle (§4, data), seuraava peli rekisteristä (pelikehys K4, 20.10.2026),
 // yhteinen numerointi (§6), oikea reitti = päivän generoitu reitti (§7).
 
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { vastahaasteteksti } from "@/lib/korttinimi";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import type { KaverinTulos, OmaTulos } from "@/lib/kaveri";
@@ -214,6 +215,8 @@ export default function VpkClient({
       irrota.current?.();
     };
   }, [k.iso, k.pino, harjoitus]);
+
+  useNaytaTulos(() => { setSlots(k.reitti.slice(1, -1).map((e) => e.id)); setPaljastettu(LINKKEJA); setVaihe("tulos"); });
 
   const sijoitettu = slots.filter(Boolean).length;
   const pelissa = vaihe === "peli";

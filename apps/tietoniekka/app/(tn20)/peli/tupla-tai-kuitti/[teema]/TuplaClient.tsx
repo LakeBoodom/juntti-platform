@@ -6,6 +6,7 @@
 // Ei kantaan kirjoittamista vielä; paras tulos muistetaan selaimessa sarjakohtaisesti.
 
 import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
@@ -236,6 +237,8 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
     alusta();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useNaytaTulos(() => { setLoppu({ syy: "kuittasi", saalis: potti(4), oikein: 4, l2: L.kuitattu[0].replace("{N}", NOM[4]).replace("{n}", NOM[4].toLowerCase()), uusiEnnatys: false }); setVaihe("loppu"); });
 
   function lopeta(syy: Syy, saalis: number, oik: number) {
     const lista = syy === "taydet" ? L.taydet : syy === "jaahy" ? (saalis > 0 ? L.turva : L.nolla) : saalis <= 4 ? L.pieni : L.kuitattu;

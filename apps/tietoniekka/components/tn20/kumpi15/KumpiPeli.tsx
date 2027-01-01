@@ -7,6 +7,7 @@
 // Mitat ja ajat kumpi3.css:ssä ja alla; tekstien koko lasketaan pisimmästä sanasta (KORTTISÄÄNTÖ), ei mittauksesta.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
 import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys, luePaivanTulos, tallennaPaivanTulos } from "@/lib/kumpi15/tallennus";
@@ -180,6 +181,8 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
     alkuTehty.current = true;
     valitseRef.current(alkuValinta, true);
   }, [alkuValinta]);
+
+  useNaytaTulos(() => setNakyma({ vaihe: "loppu", n: 6, edellinen: paivan ? null : 3 }));
 
   if (nakyma.vaihe === "loppu") {
     return <KumpiLoppu n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} pelitapa={pelitapa} aiheet={aiheet} jatko={jatko} />;

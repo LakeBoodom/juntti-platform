@@ -3,6 +3,7 @@
 // sarakkeeseen ja lohkoon. Napauta ruutua, sitten numeroa. Säännöt lib/alypelit/kahvisudoku/peli.ts, muisti tallenne.ts.
 // Peli kertoo ristiriidasta, mutta ei paljasta väärää numeroa ennen kuin pelaaja pyytää vihjeen.
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { naytaTulos } from "@/lib/naytaTulos";
 import { KAHVISUDOKU, SUDOKU_KOOT, SUDOKU_TASOT, sudokuKoko, sudokuTaso } from "@/lib/alypelit/kahvisudoku/asetukset";
 import {
   geometria, merkinnat, ratkaistu, ristiriidat, ruudunNimi, sijoita, sudokuAika, vihje,
@@ -62,6 +63,7 @@ export default function Kahvisudoku({ t, odota, onValinta, onUusi, onAloitus, on
   useEffect(() => {
     if (odota) return;
     return arvoSudoku(t, (x) => {
+      if (naytaTulos()) return tulos(x, x.ratkaisu, true);
       const e = lueTallenne(t);
       const jatko = e && x.annettu.every((d, i) => !d || e.v[i] === d) ? e : null;
       if (jatko) { vihjeet.current = jatko.vihjeet || 0; kesto.current = jatko.sek || 0; }

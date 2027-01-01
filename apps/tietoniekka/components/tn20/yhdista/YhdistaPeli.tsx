@@ -10,6 +10,7 @@ import { Aihekuvake, Aihekuviokaista, Viivakuva } from "@/components/tn20/kumpi1
 import PeliPalkki, { pisinSana, type PelinAihe } from "@/components/tn20/kumpi15/PeliPalkki";
 import { Elamat, EranAlku, Etenemisrivi, MitaliRuutu } from "@/components/tn20/kumpi15/Runko";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { kirjaaKierrosValmis, plausible } from "@/lib/kumpi/kirjaus";
 import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys } from "@/lib/kumpi15/tallennus";
@@ -105,6 +106,7 @@ export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, aiheet }
     setNakyma({ vaihe: "mitali", taso: e as 0 | 1, elama });
   }, [nakyma, lukossa, eraValmis, e, n, elamat, lopeta]);
   const eteenpainRef = useRef(eteenpain);
+  useNaytaTulos(() => setNakyma({ vaihe: "loppu", n: 6, edellinen: 3 }));
   eteenpainRef.current = eteenpain;
 
   useEffect(() => {

@@ -67,7 +67,7 @@ export default async function KelikameraSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: KK_NIMI, url: KK_SIVU, description: KK_SEO_KUVAUS })} />
       {k ? (
-        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} ala={<Suspense fallback={null}><KelikameraAla /></Suspense>} key={k.iso} />
+        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} ala={<Suspense fallback={null}><KelikameraAla kaupunkivisa={k.oikea.kaupunkivisa?.href ?? null} /></Suspense>} key={k.iso} />
       ) : (
         <div className="mm">
           <div className="mm-main">

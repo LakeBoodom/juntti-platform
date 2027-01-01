@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { passinKoko, ALYPELIT_SIVU, alyPeli, alyHref, SOKKELO_TASOT, naytettavaNimi } from "@/lib/alypelit/pelit";
 import { pelinKoti, pelinPerhe } from "@/lib/peliperheet";
@@ -106,6 +107,8 @@ export default function AlyPeliClient(p: AlyPeliProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t.tunniste]);
   const valmisRef = useRef(false);
+  /* Kahvisudoku piirtää ratkaisunsa itse (pelit/Kahvisudoku.tsx). */
+  useNaytaTulos(() => { if (t.peli !== "kahvisudoku") setValmis({ pisteet: 2, max: 3, ratkaisut: null, palautettu: true }); });
 
   function onAloitus() {
     if (aloitettu.current) return;

@@ -97,8 +97,8 @@ async function suosittelut(iso: string, pv: number): Promise<Suosittelu3[]> {
   return nostot.flat();
 }
 
-/** Tuloksen Kokeile heti saman aiheen pelien jälkeen: Aikamatka ja etusivun kierto. Tupla tai kuitti ei ole täytteenä (Heikki 1.1.2027). */
-async function kokeile(iso: string): Promise<Pelipromo[]> {
+/** Tietovisan ja pelin tuloksen Kokeile heti saman aiheen pelien jälkeen: Aikamatka ja etusivun kierto. Tupla tai kuitti ei ole täytteenä (Heikki 1.1.2027). */
+export async function kokeiltavatPelit(iso: string): Promise<Pelipromo[]> {
   const [oma] = sopivat({ promot: ["aikamatka"], pelit: { otsikko: "" } });
   const [aikamatka, kierto] = await Promise.all([oma && omaPromo(oma, { saaniekka: null, kelikamera: null }, iso), kokeileHeti(iso, [], "tulos").catch(() => [])]);
   return [...(aikamatka ? [aikamatka] : []), ...kierto];
@@ -122,7 +122,7 @@ export async function haePaiva3(iso = helsinginPaiva().iso): Promise<Paiva3> {
     kelikameraNosto(iso, false, true).catch(ei),
     tapahtumat(iso).catch(() => []),
     suosittelut(iso, pv),
-    kokeile(iso).catch(() => []),
+    kokeiltavatPelit(iso).catch(() => []),
   ]);
   return {
     iso,

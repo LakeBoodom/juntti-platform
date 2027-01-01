@@ -339,7 +339,7 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    yläpuolelle jokaisen yrityksen jälkeen. Viimeisellä yrityksellä "Voit yrittää vielä uudelleen."
 5. **Tulosnäkymän järjestys:** tulos ("Sait oikein 3. yrityksellä", aina "yrityksellä") →
    vastauskortti ja jako → pelaajan yritykset → tämän pelin omat linkit → vasta lopuksi muut
-   pelimuodot (`SeuraavaPeli`). Koskee kaikkia pelejä, myös Megavisaa (Heikki 16.12.2026; megan
+   visat ja pelit (`PelinJalkeen`: Kokeile visaa → kokoelmabanneri → Kokeile heti → Päivän visa → kokoelmat, Heikki 1.1.2027). Koskee kaikkia pelejä, myös Megavisaa (Heikki 16.12.2026; megan
    läpikäynti saa olla heti tuloksen alla). Järjestys ei ole hierarkia: omat linkit ovat toissijaisia
    tekstilinkkejä. **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026):
    lime-nappi vie saman pelin seuraavaan kierrokseen (tietovisan 1.2:ssa seuraavan visan kysymys), jako on

@@ -127,7 +127,7 @@ function peliKortti(polku: string, merkki: string, porras: string): Ehdokas | nu
 
 const LAADULLINEN = /\b(kuva(ssa|n|an)?|yllä|alla|tässä visassa|edelli(nen|sessä)|seuraava(ssa)?)\b/i;
 /** Itsenäisesti ymmärrettävä tekstikysymys, neljä vaihtoehtoa, yksi oikea, ei ääntä. */
-function paaKysymys(rivit: Array<{ id: string; question_text: string; answers: unknown; audio: unknown }>): PaaKysymys | null {
+export function paaKysymys(rivit: Array<{ id: string; question_text: string; answers: unknown; audio: unknown }>): PaaKysymys | null {
   for (const q of rivit) {
     const a = Array.isArray(q.answers) ? (q.answers as Array<{ text?: unknown; is_correct?: unknown }>).slice(0, 4) : [];
     if (a.length !== 4 || a.filter((x) => x.is_correct === true).length !== 1) continue;

@@ -3,6 +3,7 @@
 // tavallisina <a href> -linkkeinä hakukoneille); pelit avautuvat samalle sivulle hash-osoitteella #peli-<nimi>,
 // jolloin selaimen takaisin-nappi palaa kokoelmaan ja vierityskohtaan. Ei upotettua HTML-protoa.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TEEMAVISAT } from "@/lib/tahdet/sisalto";
 import { Konteksti, useHelsinkiIso, type TahdetAineisto } from "./yhteiset";
 import KukaOlen from "./KukaOlen";
@@ -66,6 +67,8 @@ export default function TahdetKehys({ aineisto, jatko, children }: { aineisto: T
     }
     edellinen.current = peli;
   }, [peli]);
+
+  useNaytaTulos(() => { setPeli("kuka-olen"); setLoppu(true); });
 
   const avaa = useCallback((p: string) => {
     if (!PELIT.has(p)) return;

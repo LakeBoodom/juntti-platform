@@ -16,6 +16,7 @@ import KelikameraArkisto from "./KelikameraArkisto";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { getSupabase } from "@/lib/supabase";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
@@ -283,6 +284,8 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
   const pisteet = kkPisteet(tila, vaarat);
   const valmis = !!tila.loppu;
   const jaljella = KK_YRITYKSET - vaarat;
+
+  useNaytaTulos(() => setTila((t) => ({ ...t, loppu: "ratkaistu" })));
 
   /** Ainoa tapa muuttaa tilaa: laskee uuden tilan viimeisimmästä (ref), joten tuplanapautus ei vähennä kahdesti. */
   const muuta = (f: (t: KkTila) => KkTila | null): KkTila | null => {
