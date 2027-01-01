@@ -30,7 +30,7 @@ Tiedostopolut alla ovat viimeksi tunnettuja. Jos polku on muuttunut, etsi oikea 
 - Footer: lisää linkki, jos vastaavat ovat siellä.
 
 **A2. Etusivu**
-- Uusi pelimuoto lisätään Valitse peli -osioon oman perheensä ryhmään (`ETUSIVUN_PELIMUODOT`), jos perheellä on alle neljä korttia; muuten kysy Heikiltä, minkä tilalle. Tulossa-tila on sallittu vain siellä, ei Päivän pelit -osiossa.
+- Uusi pelimuoto lisätään Valitse peli -osioon oikeaan pelimuotoryhmään. Tulossa-tila on sallittu vain siellä, ei Päivän pelit -osiossa.
 - Uusi kokoelma lisätään Selaa aiheittain -tiileihin. Tiilet ovat aakkosjärjestyksessä, eikä niissä näytetä visamääriä.
 - Kysy Heikiltä, nostetaanko julkaisu promopaikan rotaatioon tai Laura ja Mikko suosittelevat -osioon.
 

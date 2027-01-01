@@ -1,14 +1,14 @@
 // PELIPERHEET (arkkitehtuuri lukittu 29.12.2026): viisi perhettä ja niiden pelit yhdessä paikassa. Uusi peli = yksi rivi PERHEEN_PELIT-
-// listaan. Hubit, valikko, alatunniste, /kokoelmat-sivu, etusivun Valitse peli, haku ja sivukartta lukevat jaon tästä.
+// listaan. Hubit (vaiheet 3–6), valikko, etusivun Valitse peli ja sivukartta (vaihe 6c) lukevat jaon tästä.
 export type PerheAvain = "tietopelit" | "alypelit" | "karttapelit" | "kuva-ja-aanivisat" | "porukalle";
-export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; /** Valikon piste. */ vari: string; /** Linkki hubiin etusivun Valitse peli -osiossa. */ kaikki: string };
+export type Peliperhe = { avain: PerheAvain; nimi: string; /** Mitä perheen peleissä tehdään (perhekortti, valikko). */ rivi: string; href: string; };
 
 export const PELIPERHEET: Peliperhe[] = [
-  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit", vari: "#E8A320", kaikki: "Kaikki tietopelit" },
-  { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit", vari: "#C6A9FF", kaikki: "Kaikki älypelit" },
-  { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit", vari: "#4ADE80", kaikki: "Kaikki karttapelit" },
-  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat", vari: "#4C9AFF", kaikki: "Kaikki kuva- ja äänivisat" },
-  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle", vari: "#FF7A59", kaikki: "Kaikki porukkavisat" },
+  { avain: "tietopelit", nimi: "Tietopelit", rivi: "Pelit, joissa tieto ratkaisee", href: "/peli/tietopelit" },
+  { avain: "alypelit", nimi: "Älypelit", rivi: "Päivän pulmat päättelemällä", href: "/peli/alypelit" },
+  { avain: "karttapelit", nimi: "Karttapelit", rivi: "Maat, reitit ja paikat kartalla", href: "/peli/karttapelit" },
+  { avain: "kuva-ja-aanivisat", nimi: "Kuva- ja äänivisat", rivi: "Tunnista kuvasta tai äänestä", href: "/peli/kuva-ja-aanivisat" },
+  { avain: "porukalle", nimi: "Porukalle", rivi: "Valmiit visat yhdessä pelattaviksi", href: "/peli/porukalle" },
 ];
 
 /** Pelin tunnus = pelipromon avain (lib/promo). Järjestys = järjestys hubissa. */

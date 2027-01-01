@@ -37,7 +37,6 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
 | Sanaetsivän pelipromo, kaikki koot | `promo/Pelipromo.tsx`, kuva `promo/SanaKuva.tsx` | Älypelit-hubi, kirjasto | Heikin design 30.12.2026 |
-| etusivun Valitse peli -korttien uudet kuvat: Yhdistä (pelin laatta), Sanaetsivä ja Kahvisudoku (kirjaston kortin kuva), Visapaketit | `lib/pelimuodot.ts` → `ETUSIVUN_PELIMUODOT`, `scripts/pelikuvat.cjs`; kortti ennallaan | etusivun Valitse peli | odottaa Heikin hyväksyntää (1.1.2027) |
 | etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | 27.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 

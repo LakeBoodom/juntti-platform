@@ -563,16 +563,13 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 - **Kärki:** kauden paketti, muuten uusin. Osioissa enintään neljä korttia, ajankohtaiset ensin, sitten uusimmat; kärki ei toistu.
 - **Näin pelaatte porukalla** on auki (`NainPelaat`): se kertoo porukan tavoista pelata, ei yhden pelin säännöistä.
 
-### Valikko, etusivu ja sivukartta peliperheistä (vaihe 6c, 1.1.2027)
+### Valikko ja sivukartta peliperheistä (vaihe 6c, 1.1.2027)
 
-Perheiden nimet, järjestys, värit, rivit ja osoitteet ovat vain tiedostossa `lib/peliperheet.ts` (`PELIPERHEET`), pelien perhe ja järjestys listassa
-`PERHEEN_PELIT`. Niistä tulevat Pelimuodot-valikko (tietokone ja puhelin), alatunniste, `/kokoelmat`-sivun Pelimuodot, etusivun Valitse peli,
-hubien Muut pelit ja sivukartan hubirivit. Järjestys on kaikkialla sama: Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle.
+Perheiden nimet, järjestys, rivit ja osoitteet ovat vain tiedostossa `lib/peliperheet.ts` (`PELIPERHEET`), pelien perhe ja järjestys listassa
+`PERHEEN_PELIT`. Niistä tulevat Pelimuodot-valikko (tietokone ja puhelin), alatunniste, `/kokoelmat`-sivun Pelimuodot, hubien Muut pelit ja
+sivukartan hubirivit. Järjestys näissä: Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle. Valikon pisteet: `PISTE` (`TopBar.tsx`).
 
 - **Valikossa on viisi perhettä**, ei yksittäisiä pelejä. Uusi peli ei tule valikkoon vaan oman perheensä hubiin.
-- **Valitse peli:** ryhmä = perhe, otsikon oikealla linkki hubiin. Enintään neljä korttia, sen alla koko rivin bannerit (`leve`: Junankuljettaja,
-  Sääniekka). Kortin tiedot `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), yhteys perheeseen `peli` tai `slug`. Peli ilman riviä näkyy vain hubissa.
-- **Pelimuotojen määrä** lasketaan listasta `PERHEEN_PELIT`.
 - **Haku** löytää pelit nimellä (`HAUN_PELIT` ja `LISAPELIT`, `lib/haku.ts`): uusi peli lisätään sinne.
 
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)

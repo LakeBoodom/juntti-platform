@@ -13,8 +13,8 @@ import { getSiteStats } from "@/lib/siteStats";
 import { suosio } from "@/lib/suosio";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
 import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
-import { ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan } from "@/lib/pelimuodot";
-import { PELIPERHEET, PERHEEN_PELIT, perheenPelit } from "@/lib/peliperheet";
+import { kerrostaloNakyvissa } from "@/lib/alypelit/pelit";
+import { ETUSIVU_RYHMAT, ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan, ryhmanNimi } from "@/lib/pelimuodot";
 import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { JUONTAJA_NOSTOT, JUONTAJAN_KOKOELMAT, nostoVoimassa } from "@/lib/juontajaSuositukset";
 import { PAKETTI_KUVA_VARA, listaaVisapaketit, landinginPaketit, ajankohtainen, kauttaJaljella, korttiHref, paketinKorttinimi } from "@/lib/visapaketit";
@@ -224,12 +224,13 @@ export async function haeEtusivu(opts: {
 
   /* ── 4 Valitse peli ── */
   const visat = `${stats.quizzesFloor}+`;
-  const kortti = new Map(pelimuodot.filter((p) => nakyyEtusivulla(p, today.iso)).map((p) => [p.peli ?? p.slug, p]));
-  const ryhmat = PELIPERHEET.map(({ avain, nimi, href, kaikki }) => {
-    const kortit = perheenPelit(avain).flatMap((peli) => kortti.get(peli) ?? []);
-    /* Koko rivin levyiset bannerit ruudukon alle. */
-    return { avain, nimi, kaikki: { href, teksti: kaikki }, kortit: [...kortit.filter((k) => !k.leve), ...kortit.filter((k) => k.leve)] };
-  });
+  const ryhmat = ETUSIVU_RYHMAT.filter((g) => g.avain !== "alypelit" || kerrostaloNakyvissa(today.iso)).map((g) => {
+    const kortit = pelimuodot.filter((p) => p.ryhma === g.avain && nakyyEtusivulla(p, today.iso)).map((p) => ({
+      ...p, etusivu_rivi: p.etusivu_rivi.replace("{visat}", visat),
+    }));
+    return { ...g, nimi: ryhmanNimi(kortit, g.nimi), kortit };
+  }).filter((g) => g.kortit.some((k) => k.tila === "pelattava"));
+  const pelimuotoja = ryhmat.reduce((n, g) => n + g.kortit.length, 0);
 
   /* ── 5 Promo 1 ── countdown (lähin juhla ≤ 14 pv, jolla on julkaistu visa) tai rotaatio */
   const tanaanPv = pvm(today.vuosi, today.kk, today.pv);
@@ -353,7 +354,7 @@ export async function haeEtusivu(opts: {
     },
     tiesitko,
     aiheet: { kicker: `${visat} visaa · ${aiheet.length} kokoelmaa`, tiilet: aiheet },
-    pelit: { kicker: `${PERHEEN_PELIT.length} pelimuotoa`, ryhmat },
+    pelit: { kicker: `${pelimuotoja} pelimuotoa`, ryhmat },
     promo1,
     lastenJuhla,
     juontajat,

@@ -31,10 +31,13 @@ import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NAV_COLLECTIONS, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
-import { PELIPERHEET } from "@/lib/peliperheet";
+import { PELIPERHEET, type PerheAvain } from "@/lib/peliperheet";
 import { SITE_TAGLINE, onkoJoulukausi, ylapalkinNostot } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
+
+/* Valikon pisteet tummalla pohjalla: hubien omat värit ovat tähän liian tummia. */
+const PISTE: Record<PerheAvain, string> = { tietopelit: "#E8A320", alypelit: "#C6A9FF", karttapelit: "#4ADE80", "kuva-ja-aanivisat": "#4C9AFF", porukalle: "#FF7A59" };
 
 type MenuId = "kokoelmat" | "pelimuodot";
 
@@ -273,7 +276,7 @@ export default function TopBar({ pakota = false }: { pakota?: boolean }) {
                       key={m.href}
                       className="tn-menu-row tn-menu-mode"
                       href={m.href}
-                      style={{ "--dot": m.vari } as React.CSSProperties}
+                      style={{ "--dot": PISTE[m.avain] } as React.CSSProperties}
                       onClick={() => closeMenu(false)}
                     >
                       <span className="tn-menu-dot" aria-hidden />
@@ -350,7 +353,7 @@ export default function TopBar({ pakota = false }: { pakota?: boolean }) {
                 key={m.href}
                 className="tn-sheet-row tn-sheet-mode"
                 href={m.href}
-                style={{ "--dot": m.vari } as React.CSSProperties}
+                style={{ "--dot": PISTE[m.avain] } as React.CSSProperties}
                 onClick={() => setSheet(false)}
               >
                 <span className="tn-menu-dot" aria-hidden />
