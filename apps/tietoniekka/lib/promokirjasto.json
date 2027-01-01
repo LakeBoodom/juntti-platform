@@ -1,8 +1,8 @@
 {
   "koot": {
     "levea": { "nimi": "leveä", "min": 700, "max": 1184, "paikat": "Kokoelmasivun pelirivi, kun pelejä on yksi, ja promokaista (yksin) ja visasivun Pelaa myös nämä, kun pelejä on yksi" },
-    "vaaka": { "nimi": "vaakakortti", "min": 440, "max": 699, "paikat": "Kokoelmasivun pelirivi ja promokaista, kun rivillä on kaksi peliä; visasivun Pelaa myös nämä; etusivun Kokeile heti 768–1263 px, kaksi rinnakkain" },
-    "pelirivi": { "nimi": "pelirivin kortti", "min": 260, "max": 439, "paikat": "Kokoelmasivun pelirivi, kun rivillä on kolme tai neljä peliä, ja kaikki pelit puhelimessa; visasivun Tietoniekka suosittelee; etusivun Kokeile heti, neljä rinnakkain ja puhelimessa vieritettävä rivi" },
+    "vaaka": { "nimi": "vaakakortti", "min": 440, "max": 699, "paikat": "Kokoelmasivun pelirivi ja promokaista, kun rivillä on kaksi peliä; visasivun Pelaa myös nämä; etusivun ja tietovisan tuloksen Kokeile heti 768–1263 px, kaksi rinnakkain" },
+    "pelirivi": { "nimi": "pelirivin kortti", "min": 260, "max": 439, "paikat": "Kokoelmasivun pelirivi, kun rivillä on kolme tai neljä peliä, ja kaikki pelit puhelimessa; visasivun Tietoniekka suosittelee; etusivun ja tietovisan tuloksen Kokeile heti, neljä rinnakkain ja puhelimessa vieritettävä rivi" },
     "kapea": { "nimi": "kapea", "min": 280, "max": 740, "paikat": "Tupla tai kuitti kokoelmasivun promokaistassa 768–1023 px" },
     "mainos": { "nimi": "mainos 300 × 250", "min": 300, "max": 300, "paikat": "Kokoelmasivun mainospaikka puhelimessa" },
     "tiivis": { "nimi": "ajankohtaiskortti", "min": 335, "max": 704, "paikat": "Visasivun Ajankohtaista nyt tietokoneella" },
@@ -16,8 +16,8 @@
     "hubibanneri-levea": { "nimi": "hubibanneri, leveä", "min": 700, "max": 1184, "paikat": "Etusivun viimeinen osio, Porukalle" },
     "hubibanneri-puhelin": { "nimi": "hubibanneri, puhelin", "min": 288, "max": 699, "paikat": "Etusivun viimeinen osio puhelimessa, Porukalle" },
     "hubibanneri-mainos": { "nimi": "hubibanneri, mainos 300 × 250", "min": 300, "max": 300, "paikat": "Kokoelmien mainospaikat, ei vielä käytössä" },
-    "kokoelmabanneri-levea": { "nimi": "kokoelmabanneri, leveä", "min": 800, "max": 1184, "paikat": "Peliperheen hubi pelien jälkeen, päivän kokoelma" },
-    "kokoelmabanneri-puhelin": { "nimi": "kokoelmabanneri, puhelin", "min": 288, "max": 799, "paikat": "Peliperheen hubi pelien jälkeen puhelimessa ja tabletilla, päivän kokoelma" },
+    "kokoelmabanneri-levea": { "nimi": "kokoelmabanneri, leveä", "min": 800, "max": 1184, "paikat": "Peliperheen hubi pelien jälkeen, päivän kokoelma; tietovisan tulos, visan oma kokoelma" },
+    "kokoelmabanneri-puhelin": { "nimi": "kokoelmabanneri, puhelin", "min": 288, "max": 799, "paikat": "Peliperheen hubi pelien jälkeen puhelimessa ja tabletilla, päivän kokoelma; tietovisan tulos, visan oma kokoelma" },
     "paluurivi": { "nimi": "paluurivi", "min": 280, "max": 1184, "paikat": "Hubin heron alla" }
   },
   "pelit": {

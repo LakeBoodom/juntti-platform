@@ -42,6 +42,7 @@ toimituksellinen ohjaus `lib/seuraavaksi/toimitus.ts`, mittaus `lib/seuraavaksi/
   suoraan (`?aloita=1&k=…&sk=…`). Jos sopivaa visaa ei ole, otsake "Seuraava peli" ja Pelaa-nappi (lime). Vaihtoehdot kahteen
   sarakkeeseen vain ≥ 380 px ja kun jokainen sana ≤ 15 merkkiä.
 - **Ei kampanjanostoja** (visapaketit, juhlanostot) tuloksen alla: ne kilpailevat suositusten kanssa.
+- **Pääsuosituksen alla** (Heikki 1.1.2027): oman kokoelman banneri → Kokeile heti → Ajankohtaista nyt → Lisää pelattavaa. Säännöt: Visasivu 3 → Tuloksen nostot.
 
 ## Tekstikoot (mobiili)
 
@@ -244,6 +245,9 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 
 **Tulos → pelaajan vastaukset tai yritykset → pelin jatkaminen → pelin omat linkit ja Jaa peli → (pelin oma jälkisisältö)
 → suosittelumallin ehdotukset.**
+
+**Tietovisa** (Heikki 1.1.2027): tulos ja seuraavan visan kysymys → kokoelmabanneri → Kokeile heti → Ajankohtaista nyt → Lisää pelattavaa.
+Sama visa tai peli näkyy tulosnäkymässä vain kerran.
 
 **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026, Karttapelit 2.4). Ensisijainen
 jatkotoiminto on lime-nappi, joka vie saman pelin seuraavaan kierrokseen ("Uusi reitti · Eurooppa →", "Uusi maa · Oseania
@@ -538,7 +542,7 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Kaikilla viidellä perheellä on
 ### Kokoelmabanneri (1.1.2027)
 
 `components/tn20/kokoelma/Kokoelmabanneri.tsx`, data `lib/promo/kokoelmabannerit.ts`. Yhden visakokoelman esittely ja kahdeksan sen visaa. Komponentti ei
-tunne hubeja; `hubi/HubinKokoelma.tsx` kytkee sen hubiin. Sivulla on yksi banneri.
+tunne paikkaansa; `hubi/HubinKokoelma.tsx` kytkee sen hubiin ja `visa3/TuloksenNostot.tsx` tietovisan tulokseen. Sivulla on yksi banneri.
 
 - **Koot bannerin omasta leveydestä:** ≥ 800 px väriosa 38,5 % vasemmalla ja visat 4 × 2, korkeus 315–348 px. Alle 800 px väriosa ylhäällä, nappi koko
   leveydellä ja visat vieritettävänä rivinä, kortti 136 px.
@@ -552,7 +556,8 @@ tunne hubeja; `hubi/HubinKokoelma.tsx` kytkee sen hubiin. Sivulla on yksi banner
   seuraava kokoelma.
 - **Henkilökuvat** kohdistetaan kasvoihin: `lib/promo/henkilorajaus.json`. Uusien henkilökuvien jälkeen aja `scripts/henkilorajaus.py`.
 - **Uusi kokoelma:** rivi `KOKOELMAT`-tauluun ja slug hubin listaan. Koonti epäonnistuu, jos avoin kokoelma puuttuu.
-- **Mittaus:** `<hubi>:kokoelmabanneri:<kokoelma>`, napissa pääte `:nappi` ja visoissa `:visat`.
+- **Vain julkaistut visat**, myös esikatselussa: luonnokset eivät ole bannerissa (`julkaistutVisat`).
+- **Mittaus:** `<hubi>:kokoelmabanneri:<kokoelma>` (tuloksessa `tulos:…`), napissa pääte `:nappi` ja visoissa `:visat`.
 - **Esikatselu:** `?kokoelma=<slug>` ja `?pvm=2027-02-20` (vain banneri). Kierron tarkistus: `node scripts/run-ts.cjs scripts/kokoelmabanneri-kierto.ts`.
 
 ### Karttapelit-hubi (vaihe 5, 31.12.2026)
@@ -661,10 +666,21 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
   tämän näkymän. Linkkiin sitä ei enää lisätä, paitsi henkilövisaan, jonka parametriton osoite vie henkilösivulle.
 - **Lime** on vain yhdessä paikassa kerrallaan: avauskysymyksen kehys, pelissä Seuraava-nappi, tuloksessa seuraavan visan kehys.
 - **Tulos** (`Tulos.tsx`): tulos ja taso → rivi oikein ja väärin → Katso vastaukset, Jaa visa → "Seuraava visa": tunnisterivi (rivikuva 96 × 72, nimi, haaste),
-  edistymispalkki ja 1. kysymys → jaettu lohko. Tulos kasvaa ≥ 768 px yhtä korkeaksi kuin seuraavan visan kortti.
+  edistymispalkki ja 1. kysymys → tuloksen nostot → Ajankohtaista nyt → Lisää pelattavaa. Tulos kasvaa ≥ 768 px yhtä korkeaksi kuin seuraavan visan kortti.
   Pelaa uudelleen on Katso vastaukset -näkymässä. Jaa visa on sama `tulos/JaaVisa.tsx` kuin kokoelmasivun
   avausvisassa (`JakoIkkuna`, Heikki 27.12.2026). Tarkistus: `scripts/jako-tarkistus.cjs`.
-- **Jaettu lohko** (`JaettuLohko.tsx`), sama ennen peliä ja tuloksessa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
+- **Tuloksen nostot** (`TuloksenNostot.tsx`, Heikki 1.1.2027): kaksi hyväksyttyä osaa, ei uusia versioita.
+  - *Kokoelmabanneri*: visan kotikokoelma (`visanKoti`; Euroviisujen omat visat → Euroviisut), ilman kokoelmaa Tietopelit-hubin päivän kokoelma.
+    Vaalit, Euroviisut ja Juhlat oman visansa jälkeen ympäri vuoden. Palvelin (`tuloksenBanneri`) antaa 24 ehdokasta: ensin suositusmoottorin
+    lista, sitten bannerin oma valinta. Selain näyttää kahdeksan pelaamatonta (tai neljä). Vajaat paikat täytetään pelatuilla, kauimmin sitten
+    pelattu ensin, merkintä "✓ 7/10". Pois: pelattu visa, seuraavan visan kysymys ja Ajankohtaista nyt -osion visat. Bannerin alla henkilön tai
+    kaupungin oma sivu pienenä linkkinä.
+  - *Kokeile heti*: `Promorivi` kuten etusivulla. Saman aiheen pelit moottorista (enintään kaksi) → Aikamatka → etusivun kierto (`Paiva3.kokeile`).
+    Neljä eri pelimuotoa, ei Ajankohtaista nyt -osion pelejä. Tupla tai kuitti ei ole täytteenä. Puhelimessa vieritettävä rivi.
+  - *Mittaus*: `seuraavaksi_tapahtumat`, paikat 11 (banneri) ja 12 (Kokeile heti), sama näkymän tunniste kuin paikassa 7. `saanto`
+    `banneri:<kokoelma>:visat|nappi` tai `kokeile:<peli>`. Lähde `tulos:kokoelmabanneri:<kokoelma>:visat|nappi` ja `tulos:kokeile:<peli>`.
+  - *Esikatselu*: `/visa/<slug>?nayta=tulos` avaa valmiin esimerkkituloksen kirjaamatta peliä. Ei toimi tuotannossa.
+- **Jaettu lohko** (`JaettuLohko.tsx`) ennen peliä; tuloksessa siitä ovat vain Ajankohtaista nyt ja Lisää pelattavaa: Pelaa myös nämä → sisaraiheen visat → Ajankohtaista nyt →
   Tietoniekka suosittelee → Lisää pelattavaa. Kaikki pelikortit ovat pelipromoja (`promo/Pelipromo.tsx`, `Promorivi.tsx`), ei omia versioita (Heikki 27.12.2026).
   - *Pelaa myös nämä*: suositusmoottorin lista (alla). Kuusi ensimmäistä pelaamatonta visaa ja enintään kaksi peliä, yksi kortti per pelimuoto. Ei ehdokkaita = ei osiota.
     Tunniste muuttuu pelipromoksi tiedostossa `lib/suositukset/pelit.ts`. Peli ilman promotekstejä (kuvavisat Liput ja Vaakunat) väistyy
@@ -675,7 +691,6 @@ myös Päivän visaa (`?paivan_visa=1`) ja luonnosten esikatselua (Heikki 27.12.
     kokoelmasivuilla (juhlat, kaudet, lähtölaskennat kahden viikon sisällä), Sääniekka ja Kelikamera.
   - *Tietoniekka suosittelee*: toimituksen lista yhdessä paikassa, `lib/suositukset/suosittelee.ts` (järjestys, voimassaolo). Enintään neljä
     nostoa; peli jää pois, jos se on jo Pelaa myös nämä -osiossa. Ei väitä liittyvänsä visaan.
-  - Tuloksessa sama järjestys kuin ennen peliä, myös puhelimessa: Ajankohtaista nyt tulee Pelaa myös nämä -osion jälkeen (Heikki 27.12.2026).
   - Päivän tieto haetaan selaimessa kerran (`/api/visasivu/paiva`) taustalla heti, kun kysymys on näkyvissä, ei vasta vierittäessä (Heikki 27.12.2026,
     `lib/visa3/ennakkohaku.ts`).
     Korkeus varataan ennen hakua: puhelimessa rivien määrä tulee palvelimelta (`tanaanRiveja`). Tietokoneella kortit piirretään, kun

@@ -344,6 +344,8 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    tekstilinkkejä. **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026):
    lime-nappi vie saman pelin seuraavaan kierrokseen (tietovisan 1.2:ssa seuraavan visan kysymys), jako on
    hillitty Jaa peli -painike. Tarkemmin `DESIGN_SYSTEM.md` → Pelikehys.
+   **Tietovisan tulos** (Heikki 1.1.2027): tulos ja seuraavan visan kysymys → visan oman kokoelman banneri → Kokeile heti →
+   Ajankohtaista nyt → Lisää pelattavaa. Sama visa tai peli näkyy vain kerran. `DESIGN_SYSTEM.md` → Visasivu 3, Tuloksen nostot.
    **Pelaamisen jatkuvuus** (Heikki 19.12.2026, Tähdet ja legendat): pelin lopussa yksi selkeä pääsuositus, jossa
    seuraavan pelin kiinnostavin kysymys, kuva tai tehtävä näkyy jo, ja johon pääsee yhdellä painalluksella. Muut
    suositukset ja navigaatio vasta sen jälkeen. Pääsuositus voi olla saman pelin uusi kierros tai toinen peli. Malli:

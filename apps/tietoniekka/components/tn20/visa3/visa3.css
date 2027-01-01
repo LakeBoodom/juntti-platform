@@ -95,6 +95,22 @@
 .v3-kokeile[aria-busy] .v3-kokeile-kortit { min-height: 1590px; }
 @media (min-width: 480px) { .v3-kokeile[aria-busy] .v3-kokeile-kortit { min-height: 1050px; } }
 
+/* ── Tuloksen kokoelmabanneri ja Kokeile heti (Heikki 1.1.2027) ── */
+/* Osat ovat hyväksytyt Kokoelmabanneri ja Promorivi. Puhelimessa pelit ovat vieritettävä rivi kuten etusivulla: kortti 292 px, 320 px:n
+   näytössä 260 px, ja rivi jatkuu oikeaan reunaan. 6 px:n pehmuste jättää fokusrenkaalle tilaa. */
+.v3-kokoelma, .v3-kokeile-heti-sis { padding-inline: 20px; }
+.tn20 .kr3.v3 .v3-kokoelma .kr3-kaikki { margin-inline: 0; }
+.v3-kokeile-heti[aria-busy] .v3-kokeile-heti-sis { min-height: 436px; }
+@media (max-width: 767.98px) {
+  .tn20 .v3-kokeile-heti .pp-rivi {
+    display: flex; gap: 12px; margin: -6px -20px; padding: 6px 20px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: 20px; scrollbar-width: none;
+  }
+  .tn20 .v3-kokeile-heti .pp-rivi::-webkit-scrollbar { display: none; }
+  .tn20 .v3-kokeile-heti .pp-rivi > * { flex: 0 0 clamp(260px, calc(100vw - 60px), 292px); scroll-snap-align: start; }
+  .tn20 .v3-kokeile-heti .pp-rivi[data-maara="1"] > * { flex-basis: 100%; }
+}
+
 /* ── Lisää pelattavaa ── */
 .v3-aiheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; padding: 0 20px; }
 .v3-aihe { display: flex; flex-direction: column; gap: 6px; min-width: 0; font: 600 14px/1.15 Barlow, sans-serif; }
@@ -116,9 +132,11 @@
   .tn20 .kr3.v3 { display: flex; flex-direction: column; padding-bottom: 96px; }
   .tn20 .kr3.v3 > * { box-sizing: border-box; width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
   .v3-osio { position: relative; margin-top: 112px; }
+  /* Oman sivun linkki on bannerin ja seuraavan osion välissä: väli pysyy osioiden välin korkuisena. */
+  .v3-kokoelma:has(> .kr3-kaikki) + .v3-osio { margin-top: 56px; }
   .v3-tanaan { order: 1; } .v3-kokeile { order: 2; } .v3-lisaa { order: 3; }
   .tn20 .kr3.v3 .kr3-otsake { align-items: center; min-height: 44px; margin: 0 0 20px; }
-  .v3-samasta-sis, .v3-kokeile-kortit, .v3-aiheet { padding: 0; }
+  .v3-samasta-sis, .v3-kokeile-kortit, .v3-kokeile-heti-sis, .v3-aiheet { padding: 0; }
 
   /* Alku: kuva ja otsikko samalla pinnalla. Kuva täyttää sen, mitä otsikolta jää, joten palstat ovat yhtä korkeat, eikä lyhyen
      nimen viereen jää tyhjää. */
@@ -179,7 +197,6 @@
   /* Pelaa myös nämä ja sisaraiheet: rivi on aina täysi. */
   .v3-samasta-sis { gap: 32px; }
   .tn20 .v3-samasta-sis .pp-rivi { gap: 16px; }
-  .v3-samasta-sis > .kr3-visat { order: -1; }
   .tn20 .kr3.v3 .v3-osio .kr3-visat { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 16px; }
   .v3-osio .kr3-visat > * { grid-column: span 4; }
   .v3-osio .kr3-visat[data-maara="4"] > * { grid-column: span 3; }

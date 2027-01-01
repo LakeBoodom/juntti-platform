@@ -82,6 +82,8 @@ def main() -> None:
     isot |= visat | set(vanhat.get(str(ISO), []))
     # Visasivun aihetiilet (lib/kokoelmat/rekisteri.ts).
     kortit |= {"/" + str(p.relative_to(PUBLIC)) for p in PUBLIC.glob("20/etusivu/aihe-*.webp")}
+    # Visojen korttirajaukset: kokoelmabanneri voi näyttää visan, jota ei ole minkään kokoelmasivun näkyvissä osioissa (1.1.2027).
+    kortit |= {"/" + str(p.relative_to(PUBLIC)) for p in PUBLIC.glob("20/*/k/*.webp")}
     kortit = (kortit | isot) - LOGOT - {f for f in isot if f.startswith("/juontajat")}
     with ThreadPoolExecutor(4) as t:
         valmiit = [x for x in t.map(tee, [(k, KORTTI) for k in kortit] + [(k, ISO) for k in isot] + [(k, LOGO) for k in LOGOT]) if x]

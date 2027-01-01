@@ -11,9 +11,11 @@ import { haeSuosituslista } from "@/lib/suositukset/lista";
 import { pelilaji, pelinKortti } from "@/lib/suositukset/pelit";
 import { getSupabaseListat } from "@/lib/supabase";
 import { visanKoti } from "@/lib/visanKokoelma";
-import type { Samasta3, Samastapeli3, Sisar3, Visakortti3 } from "./tyypit";
+import type { Samasta3, Samastapeli3, Sisar3, Tulos3, Visakortti3 } from "./tyypit";
 
 const PELEJA = 2;
+/** Tuloksen Kokeile heti: kaksi näytetään, loput ovat varalla, kun peli on jo Ajankohtaista nyt -osiossa. */
+const PELEJA_VARALLA = 4;
 const SEL = "id, slug, custom_slug, title, display_title, collection, category, genre, subcollection, paikkakunnat, section_tags, hero_image, hero_focal_x, hero_focal_y, game_mode, target_age, suosio_90pv";
 export type Visarivi = {
   id: string; slug: string | null; custom_slug: string | null; title: string; display_title: string | null;
@@ -50,7 +52,7 @@ async function pelikortit(tunnisteet: string[], hlot: Map<string, Hlo>): Promise
   const nimet = new Map([...hlot.values()].map((h) => [henkiloSlug(h.name), h.name]));
   const kortit: Samastapeli3[] = [], lajit = new Set<string>();
   for (const t of tunnisteet) {
-    if (kortit.length === PELEJA) break;
+    if (kortit.length === PELEJA_VARALLA) break;
     const laji = pelilaji(t);
     if (lajit.has(laji)) continue;
     const k = await pelinKortti(t, nimet).catch(() => null);
@@ -96,7 +98,7 @@ export async function visojenKortit(rivit: Visarivi[]): Promise<Visakortti3[]> {
   return rivit.map((r) => visanKortti(r, hlot, hv));
 }
 
-export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | null; sisar: Sisar3 | null }> {
+export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | null; sisar: Sisar3 | null; tulos: Pick<Tulos3, "pelit" | "linkki"> }> {
   const [lista, rivit, hlot, hv] = await Promise.all([haeSuosituslista(l.id), lataaVisat(), lataaHenkilot(), haeHenkiloVisat()]);
   const kaikki = new Map(rivit.map((r) => [r.id, r]));
   const kortti = (r: Rivi) => visanKortti(r, hlot, hv);
@@ -106,10 +108,9 @@ export async function haeSamasta(l: VisanTiedot): Promise<{ samasta: Samasta3 | 
   /* Vajaata riviä ei näytetä. */
   const sisar = sisaret && sisarkortit.length === SISARIA ? { otsikko: sisaret.otsikko, visat: sisarkortit } : null;
   const pelit = await pelikortit(lista.pelit, hlot);
-  if (!visat.length && !pelit.length) return { samasta: null, sisar };
   const koti = visanKoti(l);
   const laji = l.collection === "urheilu" ? visanLaji(l) : null;
   const linkki = l.henkilo ? { href: l.henkilo.href, teksti: l.henkilo.nimi }
     : l.kaupunkisivu ?? (laji ? lajiAvaimella(laji.avain).hub : { href: koti.hub || "/kokoelmat", teksti: koti.hub ? koti.label : "Kokoelmat" });
-  return { samasta: { visat, pelit, linkki }, sisar };
+  return { samasta: visat.length || pelit.length ? { visat, pelit: pelit.slice(0, PELEJA), linkki } : null, sisar, tulos: { pelit, linkki } };
 }

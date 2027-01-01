@@ -38,8 +38,8 @@ async function aiheenKortti(muoto: "kumpi" | "yhdista", aiheet: PeliAihe[], iso:
   return null;
 }
 
-/** `pois` = pelit, jotka ovat tänään Päivän peleissä. Tyhjä lista = osiota ei näytetä. */
-export async function kokeileHeti(iso: string, pois: string[]): Promise<Pelipromo[]> {
+/** `pois` = pelit, jotka ovat tänään Päivän peleissä, `lahde` = paikka älypelien mittaukseen. Tyhjä lista = osiota ei näytetä. */
+export async function kokeileHeti(iso: string, pois: string[], lahde = "kokeile"): Promise<Pelipromo[]> {
   const n = paivaIndeksi(iso);
   const [kumpi, yhdista, nyt] = await Promise.all([muodonAiheet("kumpi", iso), muodonAiheet("yhdista", iso), ajankohtaiset(iso).catch(() => [])]);
   /* Ajankohtainen aihe vuorottelee: joka toinen päivä Kumpi?-pelissä, joka toinen Yhdistä-pelissä. */
@@ -53,7 +53,7 @@ export async function kokeileHeti(iso: string, pois: string[]): Promise<Peliprom
   const aly: Pelipromo[] = [];
   for (const peli of [...pari, ...pelit.filter((p) => !pari.includes(p))]) {
     if (aly.length === ALYPELEJA) break;
-    const promo = await alypeliPromo(peli, iso, "kokeile").catch(() => null);
+    const promo = await alypeliPromo(peli, iso, lahde).catch(() => null);
     if (promo) aly.push(promo);
   }
   const kortit = [k?.promo, y?.promo, ...aly].filter((p): p is Pelipromo => !!p);

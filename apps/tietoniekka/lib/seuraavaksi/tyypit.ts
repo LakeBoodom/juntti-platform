@@ -62,8 +62,9 @@ export type Seuraavat = {
 };
 
 /** Suositukset 1.2: neljä paikkaa valintajärjestyksessä (sääntökirja §1). Mittauksen paikkanumerot 7–10 (vanhat 1–3
- *  säilyvät urheilu- ja henkilöpilotin merkityksessä). */
-export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10 } as const;
+ *  säilyvät urheilu- ja henkilöpilotin merkityksessä). 11 ja 12 ovat tuloksen kokoelmabanneri ja Kokeile heti (Heikki 1.1.2027),
+ *  eivät suositusmoottorin paikkoja. */
+export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10, kokoelma: 11, kokeile: 12 } as const;
 export const NAKYMAN_VERSIO = "tulos-1.2";
 
 export type Suositukset = {

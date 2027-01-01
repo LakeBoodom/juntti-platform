@@ -1,6 +1,7 @@
 // VISASIVU 3 (Heikki 25.12.2026) — jaetun lohkon tyypit (palvelin + selain).
 import type { SaaKorttiData } from "@/components/tn20/etusivu5/SaaniekkaKortti";
 import type { KkNosto } from "@/lib/kelikamera/data";
+import type { Kokoelmabanneri } from "@/lib/promo/kokoelmabannerit";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import type { Kohde3 } from "@/lib/suositukset/suosittelee";
 
@@ -41,6 +42,18 @@ export type Paiva3 = {
   tapahtumat: Paivarivi3[];
   /** Toimituksen lista järjestyksessä (lib/suositukset/suosittelee.ts), vain voimassa olevat ja pelattavat. */
   suosittelee: Suosittelu3[];
+  /** Tuloksen Kokeile heti -rivin täyte: Aikamatka ja etusivun kierto. */
+  kokeile: Pelipromo[];
+};
+
+/** Tietovisan tuloksen omat osiot (Heikki 1.1.2027). */
+export type Tulos3 = {
+  /** Visan kokoelma ja enintään 24 ehdokasta, joista selain valitsee kahdeksan. */
+  banneri: Kokoelmabanneri | null;
+  /** Saman aiheen pelit moottorin järjestyksessä, enintään neljä. */
+  pelit: Samastapeli3[];
+  /** Kokoelma, henkilösivu tai kaupunkisivu. */
+  linkki: Samasta3["linkki"];
 };
 
 export type Suosittelu3 = { kohde: Kohde3; promo: Pelipromo };
@@ -57,6 +70,7 @@ export type Visa3 = {
   kuva: { muoto: "kaista" | "henkilo"; src: string; srcSet: string | null; pos: string } | null;
   samasta: Samasta3 | null;
   sisar: Sisar3 | null;
+  tulos: Tulos3 | null;
   /** Ajankohtaista nyt -osion rivit sivun luontihetkellä: korkeus varataan ennen selaimen hakua. */
   tanaanRiveja: number;
   /** Visan oma kokoelma jää pois Lisää pelattavaa -tiilistä. */
