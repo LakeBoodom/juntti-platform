@@ -69,7 +69,6 @@ export default async function KarttapelitSivu() {
   const kk = kierros ? { kierrokset: [...new Set([kierros.iso, ...arkisto.map((a) => a.iso)])], seuraava: seuraavaKameraTeksti(iso) } : null;
   const aiemmat = arkisto.filter((a) => !a.uusin);
   const [, kuu, pv] = iso.split("-").map(Number);
-  const nimet = pelit.map((p) => p.nimi);
   const kokoelmat = ["matkakohteet", "saa"].flatMap((s) => { const k = kokoelmaKortti(s); return k ? [{ nimi: k.nimi, href: k.href }] : []; });
   const tupla = teema("maantieto");
   return (
@@ -77,8 +76,8 @@ export default async function KarttapelitSivu() {
       <JsonLd data={peliLd({ name: "Karttapelit", url: KARTTAPELIT_SIVU, description: KUVAUS })} />
       <Crumbs items={[{ label: "Karttapelit" }]} />
       <HubiHero
-        nimi="Karttapelit" koukku="Tunnista maa, löydä reitti ja arvaa paikka Suomessa ja maailmalla"
-        teksti={`${nimet.slice(0, -1).join(", ")} ja ${nimet[nimet.length - 1]}. Pelilautana Suomi, maailman maat ja Yhdysvaltain osavaltiot. Pelit sopivat myös maantiedon opetteluun.`}
+        nimi="Karttapelit" koukku="Kuinka hyvin tunnet kartan?"
+        teksti="Tunnistatko maan muutamasta vihjeestä? Entä pääsetkö Kotkasta Mikkeliin kunta kerrallaan? Pelaa Suomen, maailman ja Yhdysvaltain kartoilla ja katso, mitä koulun maantiedosta jäi mieleen."
         laatat={<Karttalaatat pelit={pelit.map((p) => p.peli)} />}
         paivan={<KarttapelitHub paiva={iso} paivaTeksti={`${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kuu}.`} nosto={nosto} pelit={pelit} kk={kk} muut={MUUT} />}
       />

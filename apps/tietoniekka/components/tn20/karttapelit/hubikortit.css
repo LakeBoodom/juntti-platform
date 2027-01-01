@@ -29,16 +29,17 @@
 }
 .tn20 .kp-cta svg { width: 18px; height: 18px; }
 
-/* Kortit: mobiilissa yksi sarake, kuva vasemmalla (kolmannes) kuten hubirivi; ≥ 651 px kaksi ja ≥ 851 px kolme saraketta. */
-.tn20 .kp-kortit { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+/* Kortit: kuva ylhäällä ja teksti alla. Puhelimessa kaksi rinnakkain ja lähes neliön muotoinen kuva kuten Älypeleissä (Heikki 1.1.2027);
+   ≥ 851 px kolme saraketta. */
+.tn20 .kp-kortit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .tn20 .kp-kortti {
-  display: flex; height: 100%; overflow: hidden; border-radius: 18px; border: 1px solid var(--kp-viiva); background: var(--kp-pinta);
+  display: flex; flex-direction: column; box-sizing: border-box; height: 100%; overflow: hidden; border-radius: 18px; border: 1px solid var(--kp-viiva); background: var(--kp-pinta);
   color: #fbf6e8; text-decoration: none;
   transition: transform var(--dur-fast, 150ms) var(--ease-standard, cubic-bezier(.2, 0, 0, 1));
 }
 .tn20 .kp-kortti:hover { border-color: var(--kp-lime); }
 @media (hover: hover) { .tn20 .kp-kortti:hover { transform: translateY(-3px); } }
-.tn20 .kp-kortti-kuva { position: relative; flex: none; width: 33%; min-height: 104px; overflow: hidden; background: #0d3448; }
+.tn20 .kp-kortti-kuva { position: relative; flex: none; aspect-ratio: 16 / 15; overflow: hidden; background: #0d3448; }
 .tn20 .kp-kortti-pelaa, .tn20 .kp-kortti-pelattu {
   position: absolute; display: grid; place-items: center; border-radius: 30px; background: #082034e8; color: var(--kp-lime);
 }
@@ -46,14 +47,14 @@
 .tn20 .kp-kortti-pelaa svg { width: 18px; height: 18px; }
 .tn20 .kp-kortti-pelattu { display: flex; gap: 4px; left: 6px; bottom: 6px; height: 26px; padding: 0 8px; font-size: 12px; font-weight: 800; }
 .tn20 .kp-kortti-pelattu svg { width: 14px; height: 14px; }
-.tn20 .kp-kortti-t { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 14px 12px; }
+.tn20 .kp-kortti-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 10px 14px; }
 .tn20 .kp-kortti-t b {
-  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 24px; line-height: 1.05;
-  /* KORTTISÄÄNTÖ: "Osavaltionaapurit" (17 merkkiä) vei 320 px:llä 186 px / tilaa 166 px → tavuviiva (U+00AD, data tavut).
+  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 17px; line-height: 1.1;
+  /* KORTTISÄÄNTÖ: "Osavaltionaapurit" (17 merkkiä) vie 132 px / tilaa 375 px:n näytöllä 139 px; kapeammalla tavuviiva (U+00AD, data tavut).
      word-break: normal, koska WebKit ei katkaise tavuviivasta keep-all-tilassa (CLAUDE.md KORTTISÄÄNTÖ 5). */
   overflow-wrap: normal; word-break: normal; hyphens: manual;
 }
-.tn20 .kp-kortti-t span { font-size: 15px; line-height: 1.35; color: var(--kp-heikko); }
+.tn20 .kp-kortti-t span { font-size: 15px; line-height: 1.3; text-wrap: pretty; color: var(--kp-heikko); }
 .tn20 .kp-kortti[data-tehty] .kp-kortti-t span { color: var(--kp-lime); font-weight: 700; }
 @media (min-width: 651px) {
   .tn20 .kp-nosto { flex-direction: row-reverse; min-height: 300px; border-radius: 23px; }
@@ -64,12 +65,11 @@
   .tn20 .kp-nosto-h { font-size: min(clamp(41px, 5vw, 66px), calc(100cqi * .44 / (var(--kp-lw, 10) * .6))); margin: 14px 0 10px; }
   .tn20 .kp-lupaus { font-size: 18px; max-width: 380px; }
   .tn20 .kp-cta { width: auto; min-height: 54px; margin-top: 22px; font-size: 18px; }
-  .tn20 .kp-kortit { grid-template-columns: 1fr 1fr; gap: 18px; }
-  .tn20 .kp-kortti { flex-direction: column; }
-  .tn20 .kp-kortti-kuva { width: 100%; aspect-ratio: 2.4; min-height: 0; }
+  .tn20 .kp-kortit { gap: 18px; }
+  .tn20 .kp-kortti-kuva { aspect-ratio: 2.4; }
   .tn20 .kp-kortti-pelaa { display: grid; }
   .tn20 .kp-kortti-pelattu { left: 12px; bottom: 12px; height: 32px; padding: 0 12px; font-size: 14px; }
-  .tn20 .kp-kortti-t { justify-content: flex-start; padding: 16px 20px 20px; }
+  .tn20 .kp-kortti-t { padding: 16px 20px 20px; }
   .tn20 .kp-kortti-t b { font-size: 30px; }
   .tn20 .kp-kortti-t span { font-size: 16px; }
 }
@@ -86,10 +86,11 @@
 .tn20 :is(.kp-nosto-kuva, .kp-kortti-kuva) .pp-paikka .pp-alue[data-laji] { min-height: 0; }
 .tn20 .kp-kortti-kuva .pp-irto, .tn20 .kp-kortti-kuva .pp-ketju > :nth-child(2) { display: none; } /* lähtö, puuttuva väli ja maali */
 @media (min-width: 651px) { .tn20 .kp-kortti-kuva .pp-paikka .pp-alue[data-laji] { padding: 0 60px 0 12px; } } /* tila pelaa-merkille */
-@media (max-width: 650px) { /* Kuva 111 × 104 px, ketju pystyssä */
-  .tn20 .kp-kortti-kuva .pp-paikka .pp-alue[data-laji] { padding: 6px; }
-  .tn20 .kp-kortti-kuva .pp-ketju b { height: 26px; }
+@media (max-width: 650px) { /* Kuva noin 160 × 150 px, ketju pystyssä */
+  .tn20 .kp-kortti-kuva .pp-paikka .pp-alue[data-laji] { padding: 12px; }
+  .tn20 .kp-kortti-kuva .pp-ketju b { height: 34px; }
 }
+@media (min-width: 480px) and (max-width: 650px) { .tn20 .kp-kortti-kuva { aspect-ratio: 1.5; } }
 
 /* Hubin hero tietokoneella (Heikki 1.1.2027): sama rakenne kuin Älypeleissä, banneri 540 px:n palstassa tekstin oikealla puolella.
    KORTTISÄÄNTÖ: tekstille jää 56 % − 48 px = 254 px; "kansanedustajat" (15 merkkiä) 28 px, "Tunnistatko" 38 px. */

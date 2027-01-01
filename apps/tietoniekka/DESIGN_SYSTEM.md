@@ -507,8 +507,8 @@ Uusi peli on yksi rivi `PERHEEN_PELIT`-listaan. Älypelit-, Tietopelit- ja Kartt
 
 ### Karttapelit-hubi (vaihe 5, 31.12.2026)
 
-`/peli/karttapelit`, sama hubipohja. Uusi karttapeli = rivi `PERHEEN_PELIT`-listaan ja haara `lib/promo/karttapelit.ts`:ään; hubi, passin luku
-ja heron teksti seuraavat listaa.
+`/peli/karttapelit`, sama hubipohja. Uusi karttapeli = rivi `PERHEEN_PELIT`-listaan ja haara `lib/promo/karttapelit.ts`:ään; hubi ja passin luku
+seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heikki 1.1.2027); "Karttapelit" on yläotsikkona.
 
 - **Järjestys:** hero (koukku, päiväys ja Karttapassi, päivän peli, teksti) → paluurivi →
   Muut karttapelit (myös Osavaltionaapurit, passissa Rajanaapureiden rivillä) → Pelaa aiemmat paikat (Kelikameran arkisto päivämäärinä, paikkaa ei paljasteta) → Samasta aiheesta → Näin pelaat ja
@@ -520,7 +520,7 @@ ja heron teksti seuraavat listaa.
 - **Ei valokuvaa herossa** (Heikki 1.1.2027): sama rakenne kuin Älypeleissä. Tietokoneella teksti ja pelien laatat (`karttapelit/Laatat.tsx`)
   vasemmalla, passi ja banneri 540 px:n palstassa oikealla (kuva 44 %, reittipeleissä oma pysty `juliste_hero`, Kartanlukijassa `?koko=pysty`). Puhelimessa
   banneri on heti passin alla, ja matalassa näytössä lupausrivi jää pois, jotta nappi mahtuu ensimmäiselle ruudulle.
-- **Lista:** puhelimessa yksi sarake (kuva vasemmalla), 651 px:stä kaksi, 851 px:stä kolme; neljä, jos viimeiselle riville jäisi yksi kortti.
+- **Lista:** puhelimessa kaksi rinnakkain, kuva ylhäällä 16:15 kuten Älypeleissä (Heikki 1.1.2027), 851 px:stä kolme; neljä, jos viimeiselle riville jäisi yksi kortti.
 - **Mittaus:** `onMitattava` rajaa pelit, jotka kannan rajoite sallii. Vaalipiiriketju lisätään, kun migraatio on ajettu.
 
 ### Tietopelit-hubi (vaihe 4, 31.12.2026)
