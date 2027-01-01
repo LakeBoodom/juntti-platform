@@ -547,8 +547,10 @@ tunne hubeja; `hubi/HubinKokoelma.tsx` kytkee sen hubiin. Sivulla on yksi banner
 - **Kierto:** `HUBIEN_KOKOELMAT`, vaihtuu Suomen keskiyöllä. Vaalit, Euroviisut ja Juhlat näkyvät vain ikkunassaan, joka toinen päivä; ikkunat lasketaan
   `VAALIPAIVA`-, `EUROVIISU_LASKURIT`- ja juhlakausitiedoista. Ylläpidon käsinnosto (Countdownit: alku, loppu ja kokoelman slug tagina) on ajankohtainen
   niissä hubeissa, joiden listassa kokoelma on. Kalenterin automaattiset tapahtumat eivät vaikuta banneriin.
-- **Visat:** 24 suosituinta, vähintään kolmesta osiosta, kun osioita on. Ei lasten visoja, kymppiä eikä kauden ulkopuolisia. Alle 8 → 4, alle 4 → listan
+- **Visat:** 24 suosituinta, vähintään kolmesta osiosta, kun osioita on. Ei lasten visoja, kymppiä, kauden ulkopuolisia, Vaalien henkilöosioita
+  (`kasvot-`) eikä visoja, joiden nimi ei mahdu kahdelle riville (`bannerinNimi.ts`). Alle 8 → 4, alle 4 → listan
   seuraava kokoelma.
+- **Henkilökuvat** kohdistetaan kasvoihin: `lib/promo/henkilorajaus.json`. Uusien henkilökuvien jälkeen aja `scripts/henkilorajaus.py`.
 - **Uusi kokoelma:** rivi `KOKOELMAT`-tauluun ja slug hubin listaan. Koonti epäonnistuu, jos avoin kokoelma puuttuu.
 - **Mittaus:** `<hubi>:kokoelmabanneri:<kokoelma>`, napissa pääte `:nappi` ja visoissa `:visat`.
 - **Esikatselu:** `?kokoelma=<slug>` ja `?pvm=2027-02-20` (vain banneri). Kierron tarkistus: `node scripts/run-ts.cjs scripts/kokoelmabanneri-kierto.ts`.

@@ -3,15 +3,10 @@
 import type { CSSProperties } from "react";
 import { leveinRivi, nimenRivit } from "@/lib/kokoelmat/runko3/nauha";
 import { katko } from "@/lib/kokoelmat/data";
+import { rivinMerkit } from "@/lib/promo/bannerinNimi";
 import type { Kokoelmabanneri as Data } from "@/lib/promo/kokoelmabannerit";
 import "./varafontti.css";
 import "./kokoelmabanneri.css";
-
-/** Visan nimi enintään kahdella rivillä: leveimmän rivin merkit parhaassa jaossa (sanaväli tai tavutuskohta). CSS laskee tästä koon. */
-function rivinMerkit(nimi: string): number {
-  const osat = nimi.split(/(?<=[ \u00AD\u200B])/), pituus = (o: string[]) => o.join("").trim().replace(/\u200B|\u00AD(?!$)/g, "").length;
-  return Math.max(6, Math.min(...osat.map((_, i) => Math.max(pituus(osat.slice(0, i + 1)), pituus(osat.slice(i + 1))))));
-}
 
 export default function Kokoelmabanneri({ b, entry }: { b: Data; /** Paikan lähde mittaukseen, esim. "karttapelit": data-tn-entry on "karttapelit:kokoelmabanneri:<kokoelma>", napissa ja visoissa oma pääte. */ entry: string }) {
   const rivit = nimenRivit(b.nimi), lahde = `${entry}:kokoelmabanneri:${b.kokoelma}`, id = `kokoelmabanneri-${b.kokoelma}`;
@@ -36,7 +31,7 @@ export default function Kokoelmabanneri({ b, entry }: { b: Data; /** Paikan läh
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={v.kuva} alt="" width={320} height={200} loading="lazy" decoding="async" style={{ objectPosition: v.pos }} />
                 </span>
-                <span className="kob-visa" style={{ "--lw": rivinMerkit(katko(v.nimi)) } as CSSProperties}>{katko(v.nimi)}</span>
+                <span className="kob-visa" style={{ "--lw": rivinMerkit(v.nimi) } as CSSProperties}>{katko(v.nimi)}</span>
               </a>
             </li>
           ))}

@@ -36,6 +36,8 @@ import { pieniKuva } from "@/lib/pieniKuva";
 import { getSupabase } from "@/lib/supabase";
 import { paivaIndeksi } from "@/lib/tahdet/yhteiset";
 import { VAALIPAIVA } from "@/lib/vaalit/data";
+import { mahtuuKahdelleRiville } from "./bannerinNimi";
+import henkilorajaus from "./henkilorajaus.json";
 
 export type BannerinVisa = { id: string; nimi: string; href: string; kuva: string; pos?: string; sovitus?: "contain"; osio: string };
 export type Kokoelmabanneri = { kokoelma: string; nimi: string; href: string; vari: string; teksti: string; nappi: string; visat: BannerinVisa[] };
@@ -150,9 +152,16 @@ export function valitseJuhlavisat(ehdokkaat: Ehdokas[], iso: string): Ehdokas[] 
 const onKymppi = (slug: string, oma: unknown) => slug === oma || slug.endsWith("-sekavisa");
 
 function ehdokkaat(runko: RunkoData, oma: unknown, pois: Set<string>): Ehdokas[] {
-  return ilmanToistoa(runko.osiot.flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]
-    .flatMap((v) => (v.kuva && !v.lapsille && !v.soon && !pois.has(v.id) && !onKymppi(v.slug, oma) ? [{ ...v, kuva: v.kuva, osio: o.slug }] : []))));
+  /* Vaalit: vain varsinaiset vaalivisat, ei henkilöosioita (Heikki 1.1.2027). */
+  return ilmanToistoa(runko.osiot.filter((o) => !o.slug.startsWith("kasvot-")).flatMap((o) => [...(o.b ? [o.b] : []), ...o.kortit]
+    .flatMap((v) => (v.kuva && !v.lapsille && !v.soon && !pois.has(v.id) && !onKymppi(v.slug, oma) && mahtuuKahdelleRiville(lyhennettyNimi(v.nimi)) ? [{ ...v, kuva: v.kuva, osio: o.slug }] : []))));
 }
+
+/** Henkilökuvan kohdistus niin, että kasvot näkyvät 16:10-kortissa (scripts/henkilorajaus.py). Muut kuvat omalla kohdistuksellaan. */
+const kohdistus = (kuva: string, pos?: string) => {
+  const y = (henkilorajaus as Record<string, number>)[/^\/20\/henkilot\/(.+)\.\w+$/.exec(kuva)?.[1] ?? ""];
+  return y === undefined ? pos : `50% ${y}%`;
+};
 
 /** Visat, joiden kausi ei ole käynnissä. */
 async function kaudenUlkopuolella(iso: string): Promise<Set<string>> {
@@ -162,7 +171,7 @@ async function kaudenUlkopuolella(iso: string): Promise<Set<string>> {
 }
 
 /** Kokoelman banneri tälle päivälle. null = kokoelmassa on alle neljä sopivaa visaa tai data puuttuu. */
-export const kokoelmabanneri = (slug: string, iso: string): Promise<Kokoelmabanneri | null> => kerranPaivassa(["kokoelmabanneri-v1", slug, iso], async () => {
+export const kokoelmabanneri = (slug: string, iso: string): Promise<Kokoelmabanneri | null> => kerranPaivassa(["kokoelmabanneri-v2", slug, iso], async () => {
   const k = KOKOELMAT[slug], rekisteri = kokoelmaKortti(slug);
   if (!k || !rekisteri) return null;
   const a = typeof k.asetus === "function" ? await k.asetus(iso) : k.asetus;
@@ -175,15 +184,13 @@ export const kokoelmabanneri = (slug: string, iso: string): Promise<Kokoelmabann
   const juhlat = slug === "juhlat";
   /* Juhlissa avausvisa on kauden oma visa, ei kymppi. */
   const sopivat = ehdokkaat(runko, juhlat ? null : a.sisaanheitto, pois);
-  /* Vaalien henkilökorteilla ei ole visan suosiolukua: varsinaiset visat ensin. */
-  if (slug === "vaalit") for (const v of sopivat) if (v.osio.startsWith("kasvot-")) v.playCount = -1;
   const valitut = (juhlat ? valitseJuhlavisat : valitseVisat)(sopivat, iso);
   const visat = valitut.slice(0, valitut.length >= VISOJA ? VISOJA : valitut.length >= VAHINTAAN ? VAHINTAAN : 0);
   return visat.length === 0 ? null : {
     kokoelma: slug, nimi: a.kokoelma.nimi, href: rekisteri.href, vari: a.aksentti, teksti: k.teksti?.replace("{n}", String(maara)) ?? a.koukku, nappi: k.nappi,
     visat: visat.map((v) => {
       const kortti = kortit?.get(v.id);
-      return { id: v.id, nimi: kortti?.nimi ?? lyhennettyNimi(v.nimi), href: kortti?.href ?? v.href, kuva: pieniKuva(v.kuva), pos: v.kuvaPos, sovitus: v.kuvaSovitus, osio: v.osio };
+      return { id: v.id, nimi: kortti?.nimi ?? lyhennettyNimi(v.nimi), href: kortti?.href ?? v.href, kuva: pieniKuva(v.kuva), pos: kohdistus(v.kuva, v.kuvaPos), sovitus: v.kuvaSovitus, osio: v.osio };
     }),
   };
 });
