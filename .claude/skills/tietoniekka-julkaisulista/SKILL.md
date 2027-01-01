@@ -24,13 +24,13 @@ Tiedostopolut alla ovat viimeksi tunnettuja. Jos polku on muuttunut, etsi oikea 
 
 **A1. Navigaatio – oikeaan paikkaan, ei tuplana**
 - Kokoelma → Kokoelmat-valikko (`lib/nav.ts`, `NAV_COLLECTIONS`). Sama lista ajaa työpöydän valikon, mobiilin Selaa-paneelin ja /kokoelmat-sivun – tarkista kaikki kolme.
-- Pelimuoto → Pelimuodot-valikko.
+- Pelimuoto → oman perheensä hubi: rivi `PERHEEN_PELIT`-listaan (`lib/peliperheet.ts`). Pelimuodot-valikossa on vain viisi perhettä (1.1.2027). Lisää peli myös hakuun (`lib/haku.ts`).
 - **Sääntö (9.12.2026): kokoelma on Kokoelmissa ja pelimuoto Pelimuodoissa, vaikka kokoelmassa olisi pelejä.** Ei tuplanäkyvyyttä.
 - Uusi karttapeli ei saa omaa osastoa, vaan se lisätään Karttapelit-hubiin (/peli/karttapelit).
 - Footer: lisää linkki, jos vastaavat ovat siellä.
 
 **A2. Etusivu**
-- Uusi pelimuoto lisätään Valitse peli -osioon oikeaan pelimuotoryhmään. Tulossa-tila on sallittu vain siellä, ei Päivän pelit -osiossa.
+- Uusi pelimuoto lisätään Valitse peli -osioon oman perheensä ryhmään (`ETUSIVUN_PELIMUODOT`), jos perheellä on alle neljä korttia; muuten kysy Heikiltä, minkä tilalle. Tulossa-tila on sallittu vain siellä, ei Päivän pelit -osiossa.
 - Uusi kokoelma lisätään Selaa aiheittain -tiileihin. Tiilet ovat aakkosjärjestyksessä, eikä niissä näytetä visamääriä.
 - Kysy Heikiltä, nostetaanko julkaisu promopaikan rotaatioon tai Laura ja Mikko suosittelevat -osioon.
 

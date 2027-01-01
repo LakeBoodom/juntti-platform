@@ -26,17 +26,18 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
 | hubin päivän peli | `hubi/Nostokortti.tsx`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, älypeleissä koko ja taso kortin alla; Älypelit ja Tietopelit (päivän tietopulma) | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
-| Äänivisan kuva-alue (pelin lintukuva ja puhekuplat) | `promo/KuvaAlue.tsx` (`aanivisa`), `promo/pelipromo.css` (`.pp-linnut`), kuvat `lib/aanivisat.ts` | pelipromon sisällä, kaikki koot; laatassa käki | kuvat Heikiltä 1.1.2027, asettelu odottaa hyväksyntää |
-| Viikon kuvavisa herossa | `hubi/KuvaAaniHub.tsx` → `Viikonkortti`, pohja `hubi/Nostokortti.tsx` | Kuva- ja äänivisat -hubi | odottaa Heikin hyväksyntää (1.1.2027) |
-| juontajakuva herossa päivän pelin paikalla | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Porukalle-hubi | odottaa Heikin hyväksyntää (1.1.2027) |
+| Äänivisan kuva-alue (pelin lintukuva ja puhekuplat) | `promo/KuvaAlue.tsx` (`aanivisa`), `promo/pelipromo.css` (`.pp-linnut`), kuvat `lib/aanivisat.ts` | pelipromon sisällä, kaikki koot; laatassa käki | kuvat Heikiltä, asettelu hyväksytty esikatselusta 1.1.2027 |
+| Viikon kuvavisa herossa | `hubi/KuvaAaniHub.tsx` → `Viikonkortti`, pohja `hubi/Nostokortti.tsx` | Kuva- ja äänivisat -hubi | 1.1.2027 |
+| juontajakuva herossa päivän pelin paikalla | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Porukalle-hubi | 1.1.2027 ("sopii alkuun") |
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit- sekä Kuva- ja äänivisat -hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi, Karttapelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` (1.1.2027, odottaa) | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` (1.1.2027) | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
 | mainos 300 × 250 | `runko3/Mainospaikka.tsx` → `Promokortti` | mainospaikka puhelimessa | 24.12.2026 |
 | Sanaetsivän pelipromo, kaikki koot | `promo/Pelipromo.tsx`, kuva `promo/SanaKuva.tsx` | Älypelit-hubi, kirjasto | Heikin design 30.12.2026 |
+| etusivun Valitse peli -korttien uudet kuvat: Yhdistä (pelin laatta), Sanaetsivä ja Kahvisudoku (kirjaston kortin kuva), Visapaketit | `lib/pelimuodot.ts` → `ETUSIVUN_PELIMUODOT`, `scripts/pelikuvat.cjs`; kortti ennallaan | etusivun Valitse peli | odottaa Heikin hyväksyntää (1.1.2027) |
 | etusivun päivän älypeli | `etusivu5/KerrostaloKortti.tsx` | etusivun Päivän pelit, alarivi | 27.12.2026 |
 | etusivun Päivän pelit | `SaaniekkaKortti` ja `KelikameraNosto`, muoto `tiivis` | etusivu, visasivun Ajankohtaista nyt ≥ 768 px | 23.12.2026 |
 

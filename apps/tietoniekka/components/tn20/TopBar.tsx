@@ -30,7 +30,8 @@
 import "./topbar.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { NAV_COLLECTIONS, navModes, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
+import { NAV_COLLECTIONS, isGameRoute, navHref, sivunPolku } from "@/lib/nav";
+import { PELIPERHEET } from "@/lib/peliperheet";
 import { SITE_TAGLINE, onkoJoulukausi, ylapalkinNostot } from "@/lib/etusivu";
 import StreakButton from "./StreakButton";
 import HakuLaatikko, { HakuIkoni, lataaIndeksi } from "./haku/HakuLaatikko";
@@ -184,7 +185,7 @@ export default function TopBar({ pakota = false }: { pakota?: boolean }) {
   const isKuvavisat = pathname.startsWith("/kokoelma/kuvavisat");
   const activeKokoelmat =
     (pathname.startsWith("/kokoelma") && !isKuvavisat) || pathname.startsWith("/kokoelmat") || pathname.startsWith("/lapset");
-  const activePelimuodot = pathname.startsWith("/megavisat") || isKuvavisat || pathname.startsWith("/peli/") || pathname.startsWith("/aanivisa") || pathname.startsWith("/visapaketti") || pathname.startsWith("/saaniekka");
+  const activePelimuodot = pathname.startsWith("/megavisat") || isKuvavisat || pathname.startsWith("/peli/") || pathname.startsWith("/aanivisa") || pathname.startsWith("/visapaketti") || pathname.startsWith("/saaniekka") || /^\/(kumpi|yhdista)(\/|$)/.test(pathname);
 
   /* Nuolinäppäimet valikon riveillä — eivät vieritä sivua */
   const onMenuKeyDown = (e: React.KeyboardEvent) => {
@@ -267,18 +268,18 @@ export default function TopBar({ pakota = false }: { pakota?: boolean }) {
               </button>
               {open === "pelimuodot" && (
                 <div ref={menuRef} className="tn-menu tn-menu-pelimuodot" onKeyDown={onMenuKeyDown}>
-                  {navModes().map((m) => (
+                  {PELIPERHEET.map((m) => (
                     <a
                       key={m.href}
                       className="tn-menu-row tn-menu-mode"
                       href={m.href}
-                      style={{ "--dot": m.color } as React.CSSProperties}
+                      style={{ "--dot": m.vari } as React.CSSProperties}
                       onClick={() => closeMenu(false)}
                     >
                       <span className="tn-menu-dot" aria-hidden />
                       <span className="tn-menu-modetext">
-                        <span className="tn-menu-label">{m.label}</span>
-                        <span className="tn-menu-desc">{m.desc}</span>
+                        <span className="tn-menu-label">{m.nimi}</span>
+                        <span className="tn-menu-desc">{m.rivi}</span>
                       </span>
                     </a>
                   ))}
@@ -344,18 +345,18 @@ export default function TopBar({ pakota = false }: { pakota?: boolean }) {
               </button>
             </div>
             <p className="tn-sheet-group">Pelimuodot</p>
-            {navModes().map((m) => (
+            {PELIPERHEET.map((m) => (
               <a
                 key={m.href}
                 className="tn-sheet-row tn-sheet-mode"
                 href={m.href}
-                style={{ "--dot": m.color } as React.CSSProperties}
+                style={{ "--dot": m.vari } as React.CSSProperties}
                 onClick={() => setSheet(false)}
               >
                 <span className="tn-menu-dot" aria-hidden />
                 <span className="tn-menu-modetext">
-                  <span className="tn-menu-label">{m.label}</span>
-                  <span className="tn-menu-desc">{m.desc}</span>
+                  <span className="tn-menu-label">{m.nimi}</span>
+                  <span className="tn-menu-desc">{m.rivi}</span>
                 </span>
               </a>
             ))}

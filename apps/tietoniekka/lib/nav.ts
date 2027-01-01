@@ -3,11 +3,9 @@
 // HUOM: Liput EI ole tässä listassa (Heikki 17.8.: lippuvisat ovat osa Kuvavisoja,
 // joiden navigaatio kulkee Pelimuodot-valikon kautta). Visamäärät tulevat AINA
 // kannasta (layout laskee quiz_cards-näkymästä) — ei kovakoodattuja lukuja.
-import { SN_HUBI, SN_NIMI } from "@/lib/saaniekka/nimet";
 import { EUROVIISUT_JULKAISTU } from "./euroviisutJulkaisu";
 import { nostalgiaValikossa } from "./nostalgiaJulkaisu";
-import { alypelitNakyvissa } from "./alypelit/pelit";
-// Järjestys (Heikki 31.10.2026): kokoelmat ja pelimuodot aakkosjärjestyksessä (suomen lajittelu, aakkosin()) kaikissa
+// Järjestys (Heikki 31.10.2026): kokoelmat aakkosjärjestyksessä (suomen lajittelu, aakkosin()) kaikissa
 // valikoissa, mobiilipaneelissa, /kokoelmat-sivulla ja alatunnisteessa — listojen kirjoitusjärjestyksellä ei ole väliä.
 
 export type NavCollection = {
@@ -67,50 +65,8 @@ export const NAV_COLLECTIONS: NavCollection[] = aakkosin([
 ]);
 
 
-export type NavMode = {
-  href: string;
-  label: string;
-  desc: string;   // kuvaus valikkoriville = etusivun pelikortin rivi (ETUSIVUN_PELIMUODOT.etusivu_rivi, Heikki 31.10.2026)
-  color: string;
-};
-
-/* Klassista ei nosteta navigaatioon (CD:n sääntö: se on visojen oletusmuoto).
-   Uusi pelimuoto = yksi rivi. */
-const KAIKKI_PELIMUODOT: NavMode[] = aakkosin([
-  // Tupla tai kuitti (Heikki 26.9.2026): uusi pelimuoto ensimmäisenä
-  { href: "/peli/tupla-tai-kuitti", label: "Tupla tai kuitti", desc: "Tuplaa pottisi tai ota kuitti", color: "#E8A320" },
-  // Karttapelit (Heikki 1.11.2026): Rajanaapurit, Kuntaliitos ja Yhdysvallat yhdellä sivulla
-  { href: "/peli/karttapelit", label: "Karttapelit", desc: "Tunnista paikka ja löydä reitti Suomessa ja maailmalla", color: "#4ADE80" },
-  // Mikä maa? (Heikki 7.11.2026): päivän maa vihjeistä; rivi julkaistaan pelin mukana.
-  { href: "/peli/mika-maa", label: "Mikä maa?", desc: "Tunnista maa vihjeistä ja siluetista", color: "#B4532A" },
-  // Kelikamera ei ole valikossa (16.12.2026): karttapeli löytyy Karttapelit-hubista ja etusivun päivän paikasta
-  // (julkaisulista A1). Staattinen valikko näyttäisi sen myös ennen julkaisua 17.12.
-  // Sääniekka (Heikki 14.12.2026): päivän sää kartalla aamuin illoin; hubissa myös Eilen Suomessa ja säävisat.
-  { href: SN_HUBI, label: SN_NIMI, desc: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", color: "#8CCBFF" },
-  // Vaalipiiriketju (Heikki 5.10.2026): päivän peli vaalipiireistä
-  { href: "/peli/vaalipiiriketju", label: "Vaalipiiriketju", desc: "Ketjuta kansanedustajat vaalipiireittäin", color: "#B4A5FF" },
-  // Tietopelit (Heikki 31.12.2026): perhehubi, jossa Kumpi?, Yhdistä, Järjestä, Tupla tai kuitti, Kaksi totta, yksi tarua ja päivän tietopulmat.
-  { href: "/peli/tietopelit", label: "Tietopelit", desc: "Pelit, joissa tieto ratkaisee, ja päivän tietopulmat", color: "#E8A320" },
-  // Älypelit 1.0 (Heikki 18.12.2026): päivän pulmat; valikossa julkaisuhetkestä 19.12. klo 00.00 (navModes).
-  { href: "/peli/alypelit", label: "Älypelit", desc: "Päivän pulmat päättelemällä: sanat, sudoku, kortteli ja istumajärjestys", color: "#C6A9FF" },
-  // Järjestä (Heikki 1.11.2026): hub korvaa entisen Ikäjärjestys-rivin; ikäjärjestys on hubin henkilöpakka.
-  { href: "/peli/jarjesta", label: "Järjestä", desc: "Rakenna rivi kortti kerrallaan: presidentit, elokuvat, keksinnöt ja euroviisut", color: "#C79BFF" },
-  { href: "/megavisat", label: "Megavisat", desc: "Laajat teemavisat yhdellä istumalla", color: "#E8A320" },
-  { href: "/kokoelma/kuvavisat", label: "Kuvavisat", desc: "Tunnista kuvista maiden liput, maakuntien vaakunat, eläimiä, lintuja ja monta muuta aihetta", color: "#4C9AFF" },
-  /* Äänivisat (Heikki 1.11.2026): suoraan äänivisan sivulle. Ainoa ryhmä on Suomen linnut; kokoava sivu, kun ryhmiä tulee lisää. */
-  { href: "/aanivisa/suomen-linnut", label: "Äänivisat", desc: "Tunnista lintu laulusta", color: "#4ADE80" },
-  /* Visapaketit (Heikki 31.10.2026): pelaamisen tapa (visailta porukalla), ei aihe → Pelimuodot-valikkoon. */
-  { href: "/visapaketit", label: "Visapaketit", desc: "Valmis tietovisa juhliin, kerhon tapahtumaan tai pubiporukalle", color: "#F0C020" },
-  /* Kumpi? ja Junankuljettaja (Heikki 22.11.2026): ylävalikkoon ja alatunnisteeseen. Kuvaus = etusivun pelikortin rivi. */
-  { href: "/kumpi", label: "Kumpi?", desc: "Kaksi vaihtoehtoa, vain toinen on oikein", color: "#F0A24B" },
-  { href: "/yhdista", label: "Yhdistä", desc: "Yhdistä parit ja kerää mitalit", color: "#B8A6FF" },
-  { href: "/peli/junankuljettaja", label: "Junankuljettaja", desc: "Järjestä asemat radan varrelle lähdöstä määränpäähän", color: "#4ADE80" },
-]);
-
-/** Pelimuodot valikkoon, alatunnisteeseen, hakuun ja /kokoelmat-sivulle. Funktio eikä vakio (Älypelit 18.12.2026):
- *  ajastettu julkaisu luetaan pyynnön hetkellä, joten jo ladattu palvelinmoduuli ei jätä uutta pelimuotoa piiloon. */
-export const navModes = (): NavMode[] => KAIKKI_PELIMUODOT.filter((m) => m.href !== "/peli/alypelit" || alypelitNakyvissa());
-
+/* Pelimuodot-valikko = viisi peliperhettä (Heikin brief 30.12.2026, vaihe 6c), samassa järjestyksessä kuin hubien Muut pelit.
+   Yksittäiset pelit löytyvät hubeista ja hausta (lib/haku.ts). Uusi peli = rivi lib/peliperheet.ts:ään, ei valikkoon. */
 export const hubHref = (slug: string) => `/kokoelma/${slug}`;
 /** Kokoelman osoite navigaatiossa: oma href (Lasten visat) tai /kokoelma/<slug>. */
 export const navHref = (c: Pick<NavCollection, "slug" | "href">) => c.href ?? hubHref(c.slug);

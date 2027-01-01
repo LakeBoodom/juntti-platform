@@ -563,6 +563,18 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 - **Kärki:** kauden paketti, muuten uusin. Osioissa enintään neljä korttia, ajankohtaiset ensin, sitten uusimmat; kärki ei toistu.
 - **Näin pelaatte porukalla** on auki (`NainPelaat`): se kertoo porukan tavoista pelata, ei yhden pelin säännöistä.
 
+### Valikko, etusivu ja sivukartta peliperheistä (vaihe 6c, 1.1.2027)
+
+Perheiden nimet, järjestys, värit, rivit ja osoitteet ovat vain tiedostossa `lib/peliperheet.ts` (`PELIPERHEET`), pelien perhe ja järjestys listassa
+`PERHEEN_PELIT`. Niistä tulevat Pelimuodot-valikko (tietokone ja puhelin), alatunniste, `/kokoelmat`-sivun Pelimuodot, etusivun Valitse peli,
+hubien Muut pelit ja sivukartan hubirivit. Järjestys on kaikkialla sama: Tietopelit, Älypelit, Karttapelit, Kuva- ja äänivisat, Porukalle.
+
+- **Valikossa on viisi perhettä**, ei yksittäisiä pelejä. Uusi peli ei tule valikkoon vaan oman perheensä hubiin.
+- **Valitse peli:** ryhmä = perhe, otsikon oikealla linkki hubiin. Enintään neljä korttia, sen alla koko rivin bannerit (`leve`: Junankuljettaja,
+  Sääniekka). Kortin tiedot `ETUSIVUN_PELIMUODOT` (`lib/pelimuodot.ts`), yhteys perheeseen `peli` tai `slug`. Peli ilman riviä näkyy vain hubissa.
+- **Pelimuotojen määrä** lasketaan listasta `PERHEEN_PELIT`.
+- **Haku** löytää pelit nimellä (`HAUN_PELIT` ja `LISAPELIT`, `lib/haku.ts`): uusi peli lisätään sinne.
+
 ## Tähdet ja legendat (julkaistu 20.12.2026, paketti Tahdet-ja-legendat-Claude-1.8, proto 1.7)
 
 - **Korvaa Tunnetut henkilöt -kokoelman** samassa osoitteessa `/kokoelma/tunnetut-henkilot` (Heikki 20.12.2026). Näkyvä nimi on kaikkialla "Tähdet ja legendat" (navigaatio, kokoelmarekisteri, murupolut, paluulinkit, OG-eyebrow, llms.txt). URL, slug, SEO-otsikko (page_content) ja A–Ö-sivun oma nimi "Tunnetut henkilöt A–Ö" pysyvät. Ensimmäinen Kokoelmat 2.0 -sukupolven kokoelma.

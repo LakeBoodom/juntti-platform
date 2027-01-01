@@ -209,41 +209,20 @@ export const kokoelmanPelimuodot = (kokoelma: string) =>
   PELIMUODOT.filter((p) => p.serves.includes(kokoelma) && kaudella(p.kausi) && (p.julkaistu !== false || process.env.VERCEL_ENV !== "production")).sort((a, b) => Number(a.tila === "tulossa") - Number(b.tila === "tulossa")).map((p) => viikonKuvat(p));
 
 /* ── ETUSIVUN "VALITSE PELI" (etusivu v5, 28.10.2026) ─────────────────────────────────────────────────────
-   Pelimuodot ryhmittäin. Tulossa-sääntö: tila "tulossa" näkyy vain, jos julkaisu on enintään
-   TULOSSA_PAIVAA päivän päässä; ryhmä, jossa on pelkkiä Tulossa-kortteja, piilotetaan. Uusi pelimuoto
-   syttyy vaihtamalla tila = "pelattava" — etusivua ei muuteta. Kicker-määrä lasketaan näkyvistä korteista. */
-export type EtusivuRyhma = "tietovisat" | "alypelit" | "kuva-aani" | "kartta" | "jarjesta";
-export const ETUSIVU_RYHMAT: Array<{ avain: EtusivuRyhma; nimi: string; kaikki?: { href: string; teksti: string } }> = [
-  { avain: "tietovisat", nimi: "Tietovisat" },
-  /* Näkyy vasta Kerrostalokyttääjän avauduttua (lib/etusivu5.ts, Heikki 22.12.2026). */
-  { avain: "alypelit", nimi: "Älypelit", kaikki: { href: "/peli/alypelit", teksti: "Kaikki älypelit" } },
-  { avain: "kuva-aani", nimi: "Kuva- ja äänivisat" },
-  { avain: "kartta", nimi: "Karttapelit", kaikki: { href: "/peli/karttapelit", teksti: "Kaikki karttapelit" } },
-  { avain: "jarjesta", nimi: "Järjestä ja Kumpi?" },
-];
-/** Ryhmän nimi näkyvien korttien lajeista (Heikki 28.10.: "Järjestä ja Kumpi?" ilman Kumpi?-korttia → "Järjestä").
- *  Kaksi "-visat"-osaa yhdistetään: Kuvavisat + Äänivisat → "Kuva- ja äänivisat". */
-const LAJI_RYHMASSA: Record<string, string> = {
-  Tietovisa: "Tietovisat", Visapeli: "Tietovisat", Kuvavisa: "Kuvavisat", "Äänivisa": "Äänivisat", Karttapeli: "Karttapelit", "Päivän peli": "Karttapelit",
-  "Järjestä": "Järjestä", "Järjestyspeli": "Järjestä", "Kumpi?": "Kumpi?", "Älypeli": "Älypelit",
-};
-export function ryhmanNimi(kortit: Array<Pick<EtusivunPelimuoto, "laji">>, oletus: string): string {
-  const osat = [...new Set(kortit.map((k) => LAJI_RYHMASSA[k.laji] ?? k.laji))];
-  if (!osat.length) return oletus;
-  if (osat.length === 1) return osat[0];
-  const [a, b] = [osat.slice(0, -1).join(", "), osat[osat.length - 1]];
-  if (osat.length === 2 && a.endsWith("visat") && b.endsWith("visat")) return `${a.slice(0, -5)}- ja ${b.toLowerCase()}`;
-  return `${a} ja ${b}`;
-}
+   Ryhmät ovat viisi peliperhettä (lib/peliperheet.ts, vaihe 6c): perheestä näkyy enintään neljä
+   korttia ja leveät bannerit, loput hubin linkistä. Kortin perhe ja järjestys tulevat PERHEEN_PELIT-listasta. Tulossa-sääntö:
+   tila "tulossa" näkyy vain, jos julkaisu on enintään TULOSSA_PAIVAA päivän päässä. Uusi pelimuoto
+   syttyy vaihtamalla tila = "pelattava" — etusivua ei muuteta. */
 export type EtusivunPelimuoto = {
   slug: string;
-  ryhma: EtusivuRyhma;
+  /** Tunnus PERHEEN_PELIT-listassa, kun se ei ole sama kuin slug. */
+  peli?: string;
   /** Pieni yläotsikko kortissa ("Tietovisa", "Karttapeli"). */
   laji: string;
   nimi: string;
   /** Mobiilikortin katkaisukohdat yhdyssanarajoille ("Kunta|liitos" → U+00AD). Vain yli 9-kirjaimisille sanoille. */
   tavut?: string;
-  /** Yksi rivi kuvausta (etusivu_rivi). {visat} korvataan sivuston visamäärällä ("800+"). */
+  /** Yksi rivi kuvausta (etusivu_rivi). */
   etusivu_rivi: string;
   href: string;
   kuva: string | null;
@@ -257,40 +236,38 @@ export type EtusivunPelimuoto = {
   leve?: boolean;
 };
 export const TULOSSA_PAIVAA = 35;
-const TIETO = "#F0A24B", KUVA = "#22D3EE", KARTTA = "#4ADE80", JARJ = "#C4A1FF", MAA = "#B4532A";
+const TIETO = "#F0A24B", KUVA = "#22D3EE", KARTTA = "#4ADE80", MAA = "#B4532A";
 const ALY = "#C6A9FF";
 export const ETUSIVUN_PELIMUODOT: EtusivunPelimuoto[] = [
-  { slug: "tupla", ryhma: "tietovisat", laji: "Visapeli", nimi: "Tupla tai kuitti", etusivu_rivi: "Tuplaa pottisi tai ota kuitti", href: "/peli/tupla-tai-kuitti", kuva: "/20/tupla/banneri-desk.webp", kuvaPos: "64% 38%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  { slug: "tupla", laji: "Visapeli", nimi: "Tupla tai kuitti", etusivu_rivi: "Tuplaa pottisi tai ota kuitti", href: "/peli/tupla-tai-kuitti", kuva: "/20/tupla/banneri-desk.webp", kuvaPos: "64% 38%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
   /* Kumpi? 2.0 (Heikki 20.11.2026): Tietovisat-ryhmään toiseksi Tupla tai kuitin jälkeen, kuvana hubin studiokuva. */
-  { slug: "kumpi", ryhma: "tietovisat", laji: "Visapeli", nimi: "Kumpi?", etusivu_rivi: "Kaksi vaihtoehtoa, kolme elämää", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp", kuvaPos: "50% 30%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
-  { slug: "megavisat", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Megavisat", etusivu_rivi: "Laajat teemavisat yhdellä istumalla", href: "/megavisat", kuva: "/20/megavisat/mikko-hero-900.webp", kuvaPos: "50% 22%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
-  { slug: "klassinen", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Klassinen visa", etusivu_rivi: "{visat} visaa kaikista aiheista", href: "/kokoelmat", kuva: "/20/hero-mikko-laura.webp", kuvaPos: "70% 24%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
-  { slug: "pikapeli", ryhma: "tietovisat", laji: "Tietovisa", nimi: "Pikapeli", etusivu_rivi: "Vastaa ennen kuin aika loppuu", href: "", kuva: null, aksentti: TIETO, tila: "tulossa", julkaisu: null },
-  /* Älypelit omana ryhmänään (Heikki 22.12.2026): neljä peliä, loput hubin linkistä. */
-  { slug: "kerrostalokyttaaja", ryhma: "alypelit", laji: "Älypeli", nimi: "Kerrostalokyttääjä", tavut: "Kerrostalo|kyttääjä", etusivu_rivi: "Rakenna talot naapurien katseilta piiloon", href: "/peli/alypelit/kerrostalokyttaaja", kuva: "/20/kerrostalo/mikko-kurkkii.webp", kuvaPos: "50% 22%", aksentti: ALY, tila: "pelattava", julkaisu: null },
-  { slug: "sanasokkelo", ryhma: "alypelit", laji: "Älypeli", nimi: "Sanasokkelo", tavut: "Sana|sokkelo", etusivu_rivi: "Kulje yhdyssanoja pitkin lähdöstä maaliin", href: "/peli/alypelit/sanasokkelo", kuva: "/20/alypelit/isles-1200.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
-  { slug: "etsi-virhe", ryhma: "alypelit", laji: "Älypeli", nimi: "Etsi virhe", etusivu_rivi: "Löydä rivistä väärässä paikassa oleva", href: "/peli/alypelit/etsi-virhe", kuva: "/20/alypelit/nostalgia-1200.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
-  { slug: "loyda-yhteys", ryhma: "alypelit", laji: "Älypeli", nimi: "Löydä yhteys", etusivu_rivi: "Ryhmittele kohteet, jotka kuuluvat yhteen", href: "/peli/alypelit/loyda-yhteys", kuva: "/20/alypelit/animal-1200.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
-  { slug: "kuvavisat", ryhma: "kuva-aani", laji: "Kuvavisa", nimi: "Kuvavisat", etusivu_rivi: "Tunnista kuvista maiden liput, maakuntien vaakunat, eläimiä, lintuja ja monta muuta aihetta", href: "/kokoelma/kuvavisat", kuva: "/20/kuvavisat/hero-800.webp", aksentti: KUVA, tila: "pelattava", julkaisu: null },
+  { slug: "kumpi", laji: "Visapeli", nimi: "Kumpi?", etusivu_rivi: "Kaksi vaihtoehtoa, kolme elämää", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp", kuvaPos: "50% 30%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  /* Yhdistä: pelin laatta. Sanaetsivä ja Kahvisudoku: kuva on promokirjaston kortista (scripts/pelikuvat.cjs). */
+  { slug: "yhdista", laji: "Visapeli", nimi: "Yhdistä", etusivu_rivi: "Yhdistä parit ja kerää mitalit", href: "/yhdista", kuva: "/20/rivi/peli-yhdista.svg", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  { slug: "visapaketti", laji: "Visailta", nimi: "Visapaketit", etusivu_rivi: "Valmis tietovisa juhliin tai pubiporukalle", href: "/visapaketit", kuva: "/20/visapaketit/pubivisa.webp", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  { slug: "megavisat", peli: "megavisa", laji: "Tietovisa", nimi: "Megavisat", etusivu_rivi: "Laajat teemavisat yhdellä istumalla", href: "/megavisat", kuva: "/20/megavisat/mikko-hero-900.webp", kuvaPos: "50% 22%", aksentti: TIETO, tila: "pelattava", julkaisu: null },
+  { slug: "kerrostalokyttaaja", laji: "Älypeli", nimi: "Kerrostalokyttääjä", tavut: "Kerrostalo|kyttääjä", etusivu_rivi: "Rakenna talot naapurien katseilta piiloon", href: "/peli/alypelit/kerrostalokyttaaja", kuva: "/20/kerrostalo/mikko-kurkkii.webp", kuvaPos: "50% 22%", aksentti: ALY, tila: "pelattava", julkaisu: null },
+  { slug: "sanaetsiva", laji: "Älypeli", nimi: "Sanaetsivä", tavut: "Sana|etsivä", etusivu_rivi: "Viisi kirjainta, kuusi yritystä", href: "/peli/alypelit/sanaetsiva", kuva: "/20/pelit/kuva/sanaetsiva.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
+  { slug: "kahvisudoku", laji: "Älypeli", nimi: "Kahvisudoku", tavut: "Kahvi|sudoku", etusivu_rivi: "Kahvitauon mittainen sudoku joka päivä", href: "/peli/alypelit/kahvisudoku", kuva: "/20/pelit/kuva/kahvisudoku.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
+  { slug: "sanasokkelo", laji: "Älypeli", nimi: "Sanasokkelo", tavut: "Sana|sokkelo", etusivu_rivi: "Kulje yhdyssanoja pitkin lähdöstä maaliin", href: "/peli/alypelit/sanasokkelo", kuva: "/20/alypelit/isles-1200.webp", aksentti: ALY, tila: "pelattava", julkaisu: null },
+  { slug: "kuvavisat", laji: "Kuvavisa", nimi: "Kuvavisat", etusivu_rivi: "Tunnista kuvista maiden liput, maakuntien vaakunat, eläimiä, lintuja ja monta muuta aihetta", href: "/kokoelma/kuvavisat", kuva: "/20/kuvavisat/hero-800.webp", aksentti: KUVA, tila: "pelattava", julkaisu: null },
   /* Viikon kuvavisa pois etusivulta (CD v8, 30.10.2026): Kuvavisat-kortti kattaa sen. */
-  { slug: "aanivisat", ryhma: "kuva-aani", laji: "Äänivisa", nimi: "Äänivisat", etusivu_rivi: "Tunnista lintu laulusta", href: "/aanivisa/suomen-linnut", kuva: "/20/pelit/k/aanivisat.webp", aksentti: KUVA, tila: "pelattava", julkaisu: null },
+  { slug: "aanivisat", peli: "aanivisa-linnut", laji: "Äänivisa", nimi: "Äänivisat", etusivu_rivi: "Tunnista lintu laulusta", href: "/aanivisa/suomen-linnut", kuva: "/20/pelit/k/aanivisat.webp", aksentti: KUVA, tila: "pelattava", julkaisu: null },
   /* Etusivun korjaukset (Heikki 11.11.2026): Karttapelit-ryhmässä samat neljä peliä kuin /peli/karttapelit-sivulla, Mikä maa?
      ensin. Lajimerkit: Mikä maa? "Päivän peli", Tupla tai kuitti "Visapeli", Järjestä "Järjestyspeli" (ei "Tietovisa"). */
-  { slug: "mika-maa", ryhma: "kartta", laji: "Päivän peli", nimi: "Mikä maa?", etusivu_rivi: "Tunnista maa vihjeistä ja siluetista", href: "/peli/mika-maa", kuva: null, aksentti: MAA, tila: "tulossa", julkaisu: MM_JULKAISU },
+  { slug: "mika-maa", laji: "Päivän peli", nimi: "Mikä maa?", etusivu_rivi: "Tunnista maa vihjeistä ja siluetista", href: "/peli/mika-maa", kuva: null, aksentti: MAA, tila: "tulossa", julkaisu: MM_JULKAISU },
   /* Karttapelit omina kortteinaan (Heikki 1.11.2026): yksi kortti jätti tilaa käyttämättä; koonti ryhmän otsikon linkissä. */
-  { slug: "rajanaapurit", ryhma: "kartta", laji: "Karttapeli", nimi: "Rajanaapurit", tavut: "Raja|naapurit", etusivu_rivi: "Järjestä maat ketjuksi, jossa jokainen maa rajautuu seuraavaan", href: "/peli/rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
-  { slug: "kuntaliitos", ryhma: "kartta", laji: "Karttapeli", nimi: "Kuntaliitos", tavut: "Kunta|liitos", etusivu_rivi: "Järjestä kunnat ketjuksi, jossa jokainen kunta rajautuu seuraavaan", href: "/peli/kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
-  /* Yhdysvallat (CD "Rajanaapurit Yhdysvallat etusivun bannerit" 8b): kuvitus PeliKuvitus, kuva jakokuville. */
-  { slug: "rajanaapurit-yhdysvallat", ryhma: "kartta", laji: "Karttapeli", nimi: "Osavaltionaapurit", tavut: "Osavaltio|naapurit", etusivu_rivi: "Rakenna reitti lähdöstä maaliin osavaltio kerrallaan", href: "/peli/rajanaapurit/osavaltiot", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
+  { slug: "rajanaapurit", laji: "Karttapeli", nimi: "Rajanaapurit", tavut: "Raja|naapurit", etusivu_rivi: "Järjestä maat ketjuksi, jossa jokainen maa rajautuu seuraavaan", href: "/peli/rajanaapurit", kuva: "/20/rajanaapurit/banneri-kartta.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
+  { slug: "kuntaliitos", laji: "Karttapeli", nimi: "Kuntaliitos", tavut: "Kunta|liitos", etusivu_rivi: "Järjestä kunnat ketjuksi, jossa jokainen kunta rajautuu seuraavaan", href: "/peli/kuntaliitos", kuva: "/20/kuntaliitos/palapeli.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
   /* Junankuljettaja (CD kierros 1, Heikki 20.11.2026): neljäs reittipeli. Etusivulla banneri koko ryhmän levyisenä
      neljän karttapelikortin alla (CD kohta 6), kuvitus PeliKuvitus "junankuljettaja". */
-  { slug: "junankuljettaja", ryhma: "kartta", laji: "Karttapeli", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", etusivu_rivi: "Järjestä asemat radan varrelle lähdöstä määränpäähän", href: "/peli/junankuljettaja", kuva: null, aksentti: KARTTA, tila: "pelattava", julkaisu: null, leve: true },
+  { slug: "junankuljettaja", laji: "Karttapeli", nimi: "Junankuljettaja", tavut: "Junan|kuljettaja", etusivu_rivi: "Järjestä asemat radan varrelle lähdöstä määränpäähän", href: "/peli/junankuljettaja", kuva: null, aksentti: KARTTA, tila: "pelattava", julkaisu: null, leve: true },
   /* Sääniekka (CD B3, Heikki 14.12.2026): koko ryhmän levyinen kuten Junankuljettaja, jotta neljän kortin ruudukko pysyy ehjänä. */
-  { slug: "saaniekka", ryhma: "kartta", laji: "Päivän peli", nimi: SN_NIMI, etusivu_rivi: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", href: "/saaniekka", kuva: null, aksentti: "#8CCBFF", tila: "pelattava", julkaisu: null, leve: true },
+  { slug: "saaniekka", laji: "Päivän peli", nimi: SN_NIMI, etusivu_rivi: "Arvaa kartalta, missä Suomessa oli kylmintä tai tuulisinta", href: "/saaniekka", kuva: null, aksentti: "#8CCBFF", tila: "pelattava", julkaisu: null, leve: true },
   /* CD "TN Etusivu Järjestä-kortti" (Heikki 31.10.2026): Laita järjestykseen ja Ikäjärjestys yhdeksi Järjestä-kortiksi → hub.
      Kuvitus PeliKuvitus "jarjesta". */
-  { slug: "jarjesta", ryhma: "jarjesta", laji: "Järjestyspeli", nimi: "Järjestä", etusivu_rivi: "Rakenna rivi kortti kerrallaan", href: "/peli/jarjesta", kuva: null, aksentti: "#F0A24B", tila: "pelattava", julkaisu: null },
-  { slug: "vaalipiiriketju", ryhma: "jarjesta", laji: "Järjestä", nimi: "Vaalipiiriketju", tavut: "Vaali|piiri|ketju", etusivu_rivi: "Ketjuta kansanedustajat vaalipiireittäin", href: "/peli/vaalipiiriketju", kuva: "/20/vaalit/vaalipiiriketju.webp", aksentti: JARJ, tila: "pelattava", julkaisu: null },
+  { slug: "jarjesta", laji: "Järjestyspeli", nimi: "Järjestä", etusivu_rivi: "Rakenna rivi kortti kerrallaan", href: "/peli/jarjesta", kuva: null, aksentti: "#F0A24B", tila: "pelattava", julkaisu: null },
+  { slug: "vaalipiiriketju", laji: "Karttapeli", nimi: "Vaalipiiriketju", tavut: "Vaali|piiri|ketju", etusivu_rivi: "Ketjuta kansanedustajat vaalipiireittäin", href: "/peli/vaalipiiriketju", kuva: "/20/vaalit/vaalipiiriketju.webp", aksentti: KARTTA, tila: "pelattava", julkaisu: null },
 ];
 
 /** Pelimuoto tänään: Tulossa-kortti, jolla on osoite, syttyy pelattavaksi julkaisupäivänä ilman käsin vaihtoa
