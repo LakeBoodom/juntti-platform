@@ -60,7 +60,7 @@ const TARKAT: Record<string, Partial<JatkoAihe>> = {
   "jarjesta:keksinnot": { tagit: ["keksinnot-ja-tiedehistoria"] },
   "jarjesta:tieteen-kaannekohdat": { tagit: ["keksinnot-ja-tiedehistoria"] },
   "jarjesta:nostalgia-tv-sarjat": { ensin: ["suomalaiset-sketsiklassikot", "ulkomaiset-tv-sarjat-joita-suomi-katsoi", "tv-visailujen-kulta-aika"] },
-  "jarjesta:joululaulut": JOULU, "jarjesta:jouluelokuvat": JOULU, "jarjesta:joulun-perinteet": JOULU, "kaksi-totta:joulu": JOULU, "tupla:joulu": JOULU,
+  "jarjesta:joululaulut": JOULU, "jarjesta:jouluelokuvat": JOULU, "kaksi-totta:joulu": JOULU, "tupla:joulu": JOULU,
   "mega:valioliiga-megavisa": { ensin: ["suomalaiset-valioliigassa-sisu-visa"], tagit: ["valioliiga"] },
   "mega:viihdemaailman-megavisa": { otsikko: "Musiikki, TV ja elokuvat" },
   "mega:kaikki-suomesta-mega": { otsikko: "Suomi-visat" },

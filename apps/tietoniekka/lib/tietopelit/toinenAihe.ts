@@ -3,13 +3,16 @@
 // käyttävät omaa järjestystään (lib/kumpi15/muutAiheet.ts).
 import type { AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { helsinginPaiva } from "@/lib/aika";
+import { haePakka } from "@/lib/jarjesta/pakat";
 import { MUITA_AIHEITA } from "@/lib/kumpi15/muutAiheet";
 import { aiheenKuvio, muodonAiheet } from "./aiheet";
 import type { MuotoAvain } from "./muodot";
 
 export async function toinenAihe(muoto: MuotoAvain, avain: string): Promise<AiheLinkki[]> {
   const kaikki = await muodonAiheet(muoto, helsinginPaiva().iso);
-  const oma = kaikki.find((a) => a.avain === avain);
+  /* Järjestä-pakka, joka ei ole luettelossa: oman kokoelman aiheet ensin, ja niiden ryhmä. */
+  const kokoelma = kaikki.find((a) => a.avain === avain)?.kokoelma ?? (muoto === "jarjesta" ? haePakka(avain)?.collection.slug : undefined);
+  const oma = kaikki.find((a) => a.avain === avain) ?? kaikki.find((a) => kokoelma && a.kokoelma === kokoelma);
   const muut = kaikki.filter((a) => a.avain !== avain);
   const lahi = muut.filter((a) => oma && a.kokoelma === oma.kokoelma), sama = muut.filter((a) => oma && a.ryhma === oma.ryhma && !lahi.includes(a));
   const loput = muut.filter((a) => !lahi.includes(a) && !sama.includes(a));

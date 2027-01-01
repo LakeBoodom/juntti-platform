@@ -16,9 +16,9 @@ import "./luettelo.css";
 
 const RYHMAT: Record<RyhmaAvain, string> = {
   kaikki: "Kaikki aiheet", politiikka: "Politiikka", henkilot: "Tunnetut suomalaiset", suomi: "Suomi ja maailma", viihde: "Viihde ja kulttuuri",
-  tiede: "Tiede ja teknologia", urheilu: "Urheilu", luvut: "Määrät ja ennätykset",
+  tiede: "Tiede ja teknologia", urheilu: "Urheilu",
 };
-const JARJESTYS: RyhmaAvain[] = ["kaikki", "politiikka", "henkilot", "suomi", "viihde", "tiede", "urheilu", "luvut"];
+const JARJESTYS: RyhmaAvain[] = ["kaikki", "politiikka", "henkilot", "suomi", "viihde", "tiede", "urheilu"];
 /** Ajankohtaista-ryhmässä on enintään näin monta aihetta, jotka eivät liity tapahtumaan. */
 const UUSIA = 1;
 

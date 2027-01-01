@@ -32,7 +32,7 @@ const KOKOELMA_SANAT: Record<string, string> = {
 };
 const PELI_SANAT: Record<string, string> = {
   "/peli/karttapelit": "kartta karttapeli rajanaapurit kuntaliitos yhdysvallat osavaltiot osavaltionaapurit reittipeli junankuljettaja juna rautatie mikä maa kelikamera karttapassi",
-  "/peli/jarjesta": "ikäjärjestys järjestys rakenna rivi aikajana presidentit elokuvat euroviisut tv-sarjat keksinnöt yhtiöt olympiamitalit f1 formula jalkapallo",
+  "/peli/jarjesta": "ikäjärjestys järjestys rakenna rivi aikajana presidentit elokuvat euroviisut tv-sarjat keksinnöt yhtiöt",
   "/peli/tietopelit": "tietopeli tietopulmat löydä yhteys etsi virhe kuka kuuluu joukkoon kaksi totta yksi tarua",
   "/yhdista": "yhdistä parit pari muisti mitali",
   "/peli/mika-maa": "maa liput arvaa maa",
