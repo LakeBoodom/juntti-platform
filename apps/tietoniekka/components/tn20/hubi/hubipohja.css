@@ -57,7 +57,7 @@
 .tn20 .hb-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 /* Mittauskääre kortin ympärillä: kortit pysyvät rivin korkuisina. */
 .tn20 .hb-kortti { display: grid; min-width: 0; }
-.tn20 .hb-osio + .hb-ohjeet { margin-top: 36px; }
+.tn20 :is(.hb-osio, .hb-promopaikka) + .hb-ohjeet { margin-top: 36px; }
 .tn20 .hb-selaus { display: flex; gap: 12px; margin: 0 calc(-1 * var(--hb-reuna)); padding: 3px var(--hb-reuna) 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--hb-reuna); scrollbar-width: none; }
 .tn20 .hb-selaus::-webkit-scrollbar { display: none; }
 .tn20 .hb-selaus > * { flex: 0 0 200px; scroll-snap-align: start; }
@@ -99,13 +99,6 @@
   .tn20 .hb-muodot[data-kaksi] > .hb-muoto > .pp-paikka { flex: none; } /* aiherivi on vain toisella: kortit saman korkuisina */
   .tn20 .hb-vaaka { display: none; }
 }
-
-/* ── LAURA JA MIKKO, pieni: juontajakuva otsikon vieressä, muuten sama kuin kokoelmissa (runko3.css) ── */
-.tn20 .kr3-suositus[data-pieni] .kr3-suositus-sisus { display: block; }
-.tn20 .kr3-suositus[data-pieni] .kr3-suositus-paa { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-.tn20 .kr3-suositus[data-pieni] .kr3-juontajat { flex: none; width: 96px; height: 96px; aspect-ratio: 1; object-position: 50% 30%; }
-.tn20 .kr3-suositus[data-pieni] .kr3-suositus-h { margin: 0; }
-@media (min-width: 900px) { .tn20 .kr3-suositus[data-pieni] .kr3-suositus-kortit { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ── PÄIVÄN PELI herossa: omat tyylit (etusivun päivän älypeli on etusivu5/rivi.css) ── */
 .tn20 .hb-nosto { display: grid; grid-template-columns: 156px minmax(0, 1fr); min-height: 204px; border: 1px solid #3a3526; border-radius: 18px; background: #1e1b12; color: #f4efe1; text-decoration: none; overflow: hidden; transition: border-color var(--dur-fast) var(--ease-standard); }
@@ -154,11 +147,6 @@
   .tn20 .hb-nosto-nimi { font-size: min(32px, calc(100cqw / 9)); }
   .tn20 .hb-nosto-nappi { align-self: flex-start; min-height: 48px; padding: 0 20px; font-size: 15px; }
 }
-/* Kokoelmarungon osat (suositukset, promopaikka) hubissa: sama taustaväri, ei rungon omaa alareunaa. */
-.tn20 .hb > .kr3 { padding-bottom: 0; }
-.tn20 .hb > .kr3 > .kr3-suositus { margin-top: 36px; }
-.tn20 .hb .kr3-mainos { margin-top: 36px; }
-.tn20 .hb .hb-promokaista { padding-inline: var(--kr3-reuna); }
 .tn20 .hb-alateksti { margin-bottom: 12px; }
 .tn20 .hb-osio > .hb-linkki { margin-top: 8px; }
 /* Näin pelaatte porukalla hubin omana osiona: otsikko kuten muissa osioissa. */

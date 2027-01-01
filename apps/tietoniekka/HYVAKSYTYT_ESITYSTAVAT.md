@@ -24,6 +24,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | peliperheen nimi nimen yllä | `promo/Pelipromo.tsx` (`perhe`) | älypelin kortti oman hubinsa ulkopuolella | 31.12.2026 |
 | karttapelien banneri ja kortti: nyt auki oleva tehtävä otsikossa ja kuvassa | `karttapelit/KarttapelitHub.tsx` → `Karttabanneri`, `KarttakorttiNakyma`; `karttapelit/hubikortit.css`; data `lib/promo/karttapelit.ts` | Karttapelit-hubi | 17.12.2026, säilytetään uudessa hubissa (Heikki 31.12.2026); puhelimessa kortit kaksi rinnakkain, kuva ylhäällä 16:15 (Heikin pyyntö 1.1.2027, esikatselu vielä); Kartanlukijan tienviittakuva ja Vaalipiiriketjun ketjukuva hyväksytty 1.1.2027 |
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
+| kokoelmabanneri, leveä ja puhelin: kokoelma ja kahdeksan visaa | `kokoelma/Kokoelmabanneri.tsx`, hubissa `hubi/HubinKokoelma.tsx`, data `lib/promo/kokoelmabannerit.ts` | perhehubit pelien jälkeen | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
 | hubin päivän peli | `hubi/Nostokortti.tsx`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, älypeleissä koko ja taso kortin alla; Älypelit ja Tietopelit (päivän tietopulma) | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | Äänivisan kuva-alue (pelin lintukuva ja puhekuplat) | `promo/KuvaAlue.tsx` (`aanivisa`), `promo/pelipromo.css` (`.pp-linnut`), kuvat `lib/aanivisat.ts` | pelipromon sisällä, kaikki koot; laatassa käki | kuvat Heikiltä, asettelu hyväksytty esikatselusta 1.1.2027 |
@@ -127,7 +128,6 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Linkit muualle | `runko3/Osat.tsx` → `Muualla` | kokoelmarunko 3 | 24.12.2026 |
 | Näytä kaikki n | `runko3/NaytaKaikki.tsx` | kokoelmarunko 3 | 24.12.2026 |
 | Hubin hero (koukku, tilarivi, päivän peli, teksti, pelien laatat) | `hubi/Hubipohja.tsx` → `HubiHero` | perhehubit | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
-| Laura ja Mikko suosittelevat, pieni juontajakuva | `runko3/Osat.tsx` → `Suosittelevat` (`pieni`), sama kuva ja samat kortit | perhehubit | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |

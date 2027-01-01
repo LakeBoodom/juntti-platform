@@ -3,8 +3,10 @@
 // (lib/peliperheet.ts), ja banneri ja kortit näyttävät pelin nyt auki olevan tehtävän (lib/promo/karttapelit.ts). Sivu tulee välimuistista, ja selain lukee Karttapassin.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 import Crumbs from "@/components/tn20/Crumbs";
-import { HubiAiheet, HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import HubinKokoelma from "@/components/tn20/hubi/HubinKokoelma";
+import { HubiAiheet, HubiHero, HubiOsio, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
 import KarttapelitHub, { Karttakortit, KarttapelitPaluu } from "@/components/tn20/karttapelit/KarttapelitHub";
 import Karttalaatat from "@/components/tn20/karttapelit/Laatat";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
@@ -16,15 +18,14 @@ import { KARTTAPELIT, KARTTAPELIT_KARKI, KARTTAPELIT_SIVU } from "@/lib/karttape
 import { kelikameraArkisto, kelikameraKierros } from "@/lib/kelikamera/data";
 import { KK_JULKAISU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
-import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
 import { KL_LAHDE } from "@/lib/kuntaliitos/reitti";
 import { hubinPaivanPeli } from "@/lib/paivanPaikka";
 import { perheenPelit } from "@/lib/peliperheet";
 import { karttahubinKortti } from "@/lib/promo/karttapelit";
+import type { BannerinParametrit } from "@/lib/promo/kokoelmabannerit";
 import { USA_LAHDE } from "@/lib/rajanaapurit/osavaltiot";
 import { RN_LAHDE } from "@/lib/rajanaapurit/reitti";
 import { SN_HUBI } from "@/lib/saaniekka/nimet";
-import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
 import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
 import "../alypelit/alypelit.css";
 
@@ -46,12 +47,12 @@ const VIIKONPAIVA = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
 const LAHTEET = { rajanaapurit: RN_LAHDE, kuntaliitos: KL_LAHDE, osavaltiot: USA_LAHDE };
 const MUUT = "muut-karttapelit";
 
-const SUOSITUKSET: Suosituskortti[] = [
-  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
-  { avain: "kerrostalokyttaaja", merkki: "Älypelit", vari: "#e8a320", nimi: "Kerrostalo\u00ADkyttääjä", href: "/peli/alypelit/kerrostalokyttaaja", kuva: "/20/kerrostalo/mikko-kurkkii.webp" },
-];
+/** Kokoelmabannerin ?kokoelma ja ?pvm luetaan vain esikatselussa; tuotannossa sivu pysyy välimuistissa. */
+const ESIKATSELU = process.env.VERCEL_ENV !== "production";
+type Props = { searchParams: Promise<BannerinParametrit> };
 
-export default async function KarttapelitSivu() {
+export default async function KarttapelitSivu({ searchParams }: Props) {
+  const parametrit = ESIKATSELU ? await searchParams : undefined;
   const iso = helsinginPaiva().iso;
   const kamerat = iso >= KK_JULKAISU || process.env.VERCEL_ENV !== "production";
   const [kierros, arkisto] = await Promise.all([kamerat ? kelikameraKierros(iso) : null, kelikameraArkisto(iso)]);
@@ -70,7 +71,6 @@ export default async function KarttapelitSivu() {
   const aiemmat = arkisto.filter((a) => !a.uusin);
   const [, kuu, pv] = iso.split("-").map(Number);
   const kokoelmat = ["matkakohteet", "saa"].flatMap((s) => { const k = kokoelmaKortti(s); return k ? [{ nimi: k.nimi, href: k.href }] : []; });
-  const tupla = teema("maantieto");
   return (
     <main className="aly hb">
       <JsonLd data={peliLd({ name: "Karttapelit", url: KARTTAPELIT_SIVU, description: KUVAUS })} />
@@ -96,6 +96,9 @@ export default async function KarttapelitSivu() {
             ...kokoelmat, { nimi: "Sääpelit", href: SN_HUBI }, { nimi: "Mikä maa? Euroviisut", href: EV_SIVU },
           ]} />
         </HubiOsio>
+        <HubinKokoelma hubi="karttapelit" entry="karttapelit" parametrit={parametrit} />
+        <MuutPelit oma="karttapelit" entry="karttapelit:muut-pelit" />
+        <div className="hb-promopaikka"><AikamatkaNosto entry="karttapelit:promo:aikamatka" /></div>
         <HubOhjeet
           className="hb-ohjeet"
           kohdat={[{
@@ -121,9 +124,6 @@ export default async function KarttapelitSivu() {
           }]}
         />
       </div>
-      <HubiSuositukset kortit={SUOSITUKSET} entry="karttapelit:suosittelevat" />
-      {tupla && <HubiTupla aihe={tupla.nimi} href={`${TUPLA_SIVU}/${tupla.slug}`} entry="karttapelit:promo:tupla" />}
-      <div className="hb-sivu"><MuutPelit oma="karttapelit" entry="karttapelit:muut-pelit" /></div>
     </main>
   );
 }

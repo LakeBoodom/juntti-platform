@@ -1,0 +1,39 @@
+/* KOKOELMABANNERI (Heikki 1.1.2027). Koot bannerin omasta leveydestä: puhelin < 800 px, leveä ≥ 800 px.
+   KORTTISÄÄNTÖ: nimen koko lasketaan leveimmän rivin mitasta (--em, nauha.ts), marginaali 3 %; visan nimi enintään kaksi
+   riviä: --lw = leveimmän rivin merkit. Mitattu tarve Barlow 0,546 ja Barlow Condensed 0,442 x fonttikoko merkkiä kohti, käytössä 0,56 ja 0,455. */
+.tn20 .kob { container: kob / inline-size; min-width: 0; }
+.tn20 .kob :where(h2, p, ul) { margin: 0; padding: 0; }
+.tn20 .kob-k { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: 22px; background: #1e1b12; color: #f4efe1; }
+.tn20 .kob-vari { min-width: 0; padding: 24px 20px 20px; background: var(--vari); color: #131109; }
+.tn20 .kob-sisus { container-type: inline-size; }
+.tn20 .kob .kob-nimi { font: 800 min(var(--katto), calc(97cqi / var(--em)))/.88 "Barlow Condensed", "Barlow Condensed vara", sans-serif; letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; color: inherit; --katto: 76px; }
+.tn20 .kob .kob-nimi > span { display: block; }
+.tn20 .kob .kob-nimi > [data-pisteet] { padding-top: .12em; }
+.tn20 .kob .kob-teksti { margin-top: 16px; font: 700 20px/1.25 "Barlow", sans-serif; color: inherit; overflow-wrap: normal; text-wrap: balance; }
+.tn20 .kob-nappi { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; margin-top: 16px; padding: 8px 24px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 17px/1.15 "Barlow", sans-serif; text-align: center; text-decoration: none; }
+.tn20 .kob-nappi:focus-visible { outline: 2px solid #131109; outline-offset: 3px; }
+@media (hover: hover) { .tn20 .kob-nappi:hover { background: #2a261a; } }
+
+/* Visat: puhelimessa vieritettävä rivi, jossa kolmas kortti kurkistaa */
+.tn20 .kob .kob-visat { display: flex; gap: 12px; min-width: 0; overflow-x: auto; padding: 16px 20px 20px; list-style: none; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }
+.tn20 .kob .kob-visat::-webkit-scrollbar { display: none; }
+.tn20 .kob .kob-visat > li { flex: 0 0 min(136px, calc((100cqi - 64px) / 2)); min-width: 0; scroll-snap-align: start; }
+.tn20 .kob .kob-visat a { display: flex; flex-direction: column; gap: 8px; border-radius: 12px; color: #f4efe1; text-decoration: none; container-type: inline-size; }
+.tn20 .kob .kob-visat a:focus-visible { outline: 2px solid #f4efe1; outline-offset: 3px; }
+@media (hover: hover) { .tn20 .kob-visat a:hover .kob-visa { text-decoration: underline; text-underline-offset: 3px; } }
+.tn20 .kob-kuva { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: #2a261a; }
+.tn20 .kob-kuva > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .kob-kuva[data-sovitus="contain"] > img { object-fit: contain; }
+.tn20 .kob-visa { font: 700 clamp(12px, calc(100cqi / (var(--lw) * .56)), 15px)/1.2 "Barlow", sans-serif; overflow-wrap: normal; }
+@container (max-width: 131px) { .tn20 .kob-visa { font: 700 clamp(12px, calc(100cqi / (var(--lw) * .455)), 16px)/1.15 "Barlow Condensed", sans-serif; } }
+
+@container kob (min-width: 800px) {
+  .tn20 .kob-k { grid-template-columns: minmax(0, 38.5fr) minmax(0, 61.5fr); min-height: 315px; }
+  .tn20 .kob-vari { display: grid; align-items: center; padding: 24px 32px; }
+  .tn20 .kob .kob-nimi { --katto: 104px; }
+  .tn20 .kob .kob-nimi[data-rivit="2"] { --katto: 78px; }
+  .tn20 .kob .kob-teksti { margin-top: 20px; font-size: 21px; }
+  .tn20 .kob-nappi { width: fit-content; }
+  .tn20 .kob .kob-visat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: center; gap: 16px 12px; padding: 22px 20px; overflow: visible; }
+}
+@container kob (min-width: 1000px) { .tn20 .kob .kob-visat { column-gap: 16px; padding-inline: 28px; } }

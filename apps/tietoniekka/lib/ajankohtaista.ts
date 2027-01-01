@@ -45,18 +45,22 @@ function erotus(iso: string, kk: number, pv: number): number {
   return [vuosi - 1, vuosi, vuosi + 1].map((v) => paivia(`${v}-${p(kk)}-${p(pv)}`) - paivia(iso)).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
 }
 
+const valilla = (r: Tapahtuma, iso: string) => !!r.starts_on && iso >= r.starts_on && iso <= (r.ends_on ?? r.starts_on);
+const onKasinnosto = (r: Tapahtuma) => !!r.tag && !!r.starts_on && !!r.ends_on && auki(r.tag);
+/** Ylläpidossa käsin nostetut kokoelmat tälle päivälle. */
+const kasinnostetut = (rivit: Tapahtuma[], iso: string) => rivit.flatMap((r) => (onKasinnosto(r) && valilla(r, iso) ? [r.tag!] : []));
+
 /** Kalenterin rivit tälle päivälle, käsinnostot ensin. */
 export function kalenterinAiheet(rivit: Tapahtuma[], iso: string): string[] {
-  const kasin: string[] = [], muut: { kokoelma: string; ero: number }[] = [];
+  const muut: { kokoelma: string; ero: number }[] = [];
   for (const r of rivit) {
-    const valissa = !!r.starts_on && iso >= r.starts_on && iso <= (r.ends_on ?? r.starts_on);
-    if (r.tag && r.starts_on && r.ends_on && auki(r.tag)) { if (valissa) kasin.push(r.tag); continue; }
+    if (onKasinnosto(r)) continue;
     const t = TAPAHTUMAT.find((x) => r.slug.startsWith(x.alku));
     if (!t || !auki(t.kokoelma)) continue;
     const ero = r.starts_on ? paivia(r.starts_on) - paivia(iso) : erotus(iso, r.month, r.day);
-    if (r.starts_on ? valissa : ero <= t.ennen && -ero <= t.jalkeen) muut.push({ kokoelma: t.kokoelma, ero: Math.abs(ero) });
+    if (r.starts_on ? valilla(r, iso) : ero <= t.ennen && -ero <= t.jalkeen) muut.push({ kokoelma: t.kokoelma, ero: Math.abs(ero) });
   }
-  return [...kasin, ...muut.sort((a, b) => a.ero - b.ero).map((m) => m.kokoelma)];
+  return [...kasinnostetut(rivit, iso), ...muut.sort((a, b) => a.ero - b.ero).map((m) => m.kokoelma)];
 }
 
 /** Kokoelmat, joihin on viimeksi julkaistu visoja, uusin ensin. */
@@ -65,13 +69,18 @@ async function uusimmat(siteId: string): Promise<string[]> {
   return [...new Set(((data ?? []) as { collection: string | null }[]).map((r) => r.collection))].filter((s): s is string => auki(s));
 }
 
+const haeKannasta = (iso: string) => kerranPaivassa(["ajankohtaista-v2", iso], async () => {
+  const siteId = await getSiteId();
+  const { data } = (siteId && (await getSupabase()?.from("countdowns").select("slug, month, day, starts_on, ends_on, tag").eq("site_id", siteId))) || { data: null };
+  const rivit = data as Tapahtuma[] | null;
+  return siteId && rivit ? { kasin: kasinnostetut(rivit, iso), kalenteri: kalenterinAiheet(rivit, iso), uusimmat: await uusimmat(siteId) } : null;
+});
+/** Päivän käsinnostot ilman kalenterin tapahtumia (kokoelmabanneri, jolla on omat ajankohtaisikkunat). */
+export const kasinnostot = async (iso: string): Promise<string[]> => (await haeKannasta(iso))?.kasin ?? [];
+
 /** Päivän aiheet tärkeysjärjestyksessä: ensin ajankohtaiset, sitten uusimmat. Sama kokoelma vain kerran. */
 export async function ajankohtaiset(iso: string): Promise<Ajankohtainen[]> {
-  const kannasta = await kerranPaivassa(["ajankohtaista-v1", iso], async () => {
-    const siteId = await getSiteId();
-    const { data } = (siteId && (await getSupabase()?.from("countdowns").select("slug, month, day, starts_on, ends_on, tag").eq("site_id", siteId))) || { data: null };
-    return siteId && data ? { kalenteri: kalenterinAiheet(data as Tapahtuma[], iso), uusimmat: await uusimmat(siteId) } : null;
-  });
+  const kannasta = await haeKannasta(iso);
   const kaudet = KAUDET.filter((k) => kaudella(k.kausi, iso));
   const otsikko = (slug: string) => kaudet.find((k) => k.kokoelma === slug)?.otsikko ?? nimi(slug);
   const lista = [

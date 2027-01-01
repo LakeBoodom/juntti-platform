@@ -23,6 +23,7 @@ import { Vaakakortti } from "@/components/tn20/hubi/Muotokortti";
 import { Viikonkortti } from "@/components/tn20/hubi/KuvaAaniHub";
 import type { ViikonKuva } from "@/components/tn20/hubi/ViikonKuvat";
 import { esikatselukopio } from "@/lib/kuvavisat2026";
+import Kokoelmabanneri from "@/components/tn20/kokoelma/Kokoelmabanneri";
 import Hubibanneri from "@/components/tn20/hubi/Hubibanneri";
 import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import PaivanPromo from "@/components/tn20/promo/PaivanPromo";
@@ -42,6 +43,7 @@ import { jarjestaPromo } from "@/lib/promo/jarjesta";
 import { alypeliPromo, kartanlukijaPromo } from "@/lib/promo/alypelit";
 import { pelinPerhe, peliperhe, PELIPERHEET, perheenPelit } from "@/lib/peliperheet";
 import { kirjastonHubibannerit } from "@/lib/promo/hubibannerit";
+import { BANNERIKOKOELMAT, kokoelmabanneri } from "@/lib/promo/kokoelmabannerit";
 import { karttahubinKortti } from "@/lib/promo/karttapelit";
 import { Karttabanneri, KarttakorttiNakyma } from "@/components/tn20/karttapelit/KarttapelitHub";
 import kirjasto from "@/lib/promokirjasto.json";
@@ -95,13 +97,14 @@ const Kortti = ({ peli, koko, children }: { peli: string; koko: Koko; children: 
 export default async function Kirjasto() {
   const iso = helsinginPaiva().iso;
   const kelikamera = await kelikameraNosto(iso, false, true).catch(() => null);
-  const [saaniekka, kartat, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet, hubibannerit] = await Promise.all([
+  const [saaniekka, kartat, mega, jarjesta, tahdet, pulmat, lista, yhdista, haasteet, hubibannerit, kokoelmabannerit] = await Promise.all([
     saaniekkaNosto().catch(() => null), kelikameraKierros(iso).catch(() => null).then((k) => Promise.all([...perheenPelit("karttapelit"), "osavaltiot"].map((p) => karttahubinKortti(p, iso, k)))), haeMegavisa("suomen-kaupungit-mega", iso),
     Promise.all(JARJESTA_PAKAT.map((p) => jarjestaPromo(p, iso).catch(() => null))), haeTahdet(),
     Promise.all(PULMAT.map((p) => alypeliPromo(p, iso, LAHDE))), Promise.all(HUBILISTA.map((p) => alypeliPromo(p, iso, LAHDE))),
     Promise.all([yhdistaYleinenPromo(iso), ...YHDISTA_TEEMAT.map((t) => yhdistaPromo(t, iso))]),
     Promise.all([...KUMPI_TEEMAT.map((t) => kumpiHaaste(t, iso)), kaksiTotta(paivaIndeksi(iso))].map(async (h) => { const k = await h.catch(() => null); return k && haastePromo(k); })),
     kirjastonHubibannerit(iso),
+    Promise.all(BANNERIKOKOELMAT.map((k) => kokoelmabanneri(k, iso))).then((l) => l.flatMap((b) => b ?? [])),
   ]);
   const elavat = { saaniekka, kelikamera };
   const omat = sopivat({ promot: ["saaniekka", "kerrostalokyttaaja", "tupla", "mika-maa", "kelikamera", "aikamatka"], tuplaPromo: TEEMA, pelit: { otsikko: "" } });
@@ -176,6 +179,9 @@ export default async function Kirjasto() {
         {(["kuvavisat", "aanivisa"] as const).map((m) => { const p = kuvavisaPromo(m === "aanivisa" ? "aanivisa-linnut" : m); return <Kortti key={m} peli={p.nimi} koko="hubin-vaaka"><Vaakakortti muoto={m} nimi={p.nimi} lause={p.lause} aihe="Aihe" href={p.href} /></Kortti>; })}
         {TIETOPELIT.map((m) => <Kortti key={m.avain} peli={m.nimi} koko="hubin-vaaka"><Vaakakortti muoto={m.avain} nimi={m.nimi} lause={PROMOTEKSTIT[m.avain === "kumpi" ? "kumpi15" : m.avain].lause} aihe="Aihe" href={m.luettelo?.href ?? "/peli/tietopelit"} /></Kortti>)}
       </Ryhma>
+      {(["kokoelmabanneri-levea", "kokoelmabanneri-puhelin"] as const).map((koko) => (
+        <Ryhma key={koko} koko={koko}>{kokoelmabannerit.map((b) => <Kortti key={b.kokoelma} peli={b.nimi} koko={koko}><Kokoelmabanneri b={b} entry={LAHDE} /></Kortti>)}</Ryhma>
+      ))}
       <Ryhma koko="paluurivi">
         <Kortti peli="Ei putkea" koko="paluurivi"><PaluuriviNakyma sana="pulmat" putki={0} kaikki={false} /></Kortti>
         <Kortti peli="Putki käynnissä" koko="paluurivi"><PaluuriviNakyma sana="pulmat" putki={3} kaikki={false} /></Kortti>
