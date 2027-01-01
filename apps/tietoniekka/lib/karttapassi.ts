@@ -9,8 +9,9 @@
 // Pelitunnisteet ovat pelien pysyviä slugeja (lib/pelimuodot.ts). Tavallinen moduuli: kelpaa selaimeen.
 
 import { helsinginPaiva } from "./aika";
+import { kasvataPeliputki } from "./peliputki";
 
-export const KARTTAPASSI_PELIT = ["junankuljettaja", "kelikamera", "mika-maa", "rajanaapurit", "osavaltiot", "kuntaliitos", "saaniekka"] as const;
+export const KARTTAPASSI_PELIT = ["junankuljettaja", "kelikamera", "mika-maa", "rajanaapurit", "osavaltiot", "kuntaliitos", "saaniekka", "vaalipiiriketju"] as const;
 export type PassiPeli = (typeof KARTTAPASSI_PELIT)[number];
 
 export type PassiTulos = {
@@ -64,6 +65,11 @@ export function passinMerkinnat(paiva = passinPaiva()): Partial<Record<PassiPeli
   return lue().paivat[paiva] ?? {};
 }
 
+/** Hubin pelin merkintä. Osavaltionaapurit on Rajanaapureiden Yhdysvaltain kartta, joten se merkitsee saman pelin. */
+export function pelinMerkinta(m: Partial<Record<PassiPeli, PassiMerkinta>>, peli: string): PassiMerkinta | undefined {
+  return m[peli as PassiPeli] ?? (peli === "rajanaapurit" ? m.osavaltiot : undefined);
+}
+
 /** Yhteisen haasteen ensitulos tai null. */
 export function haasteenEnsitulos(peli: PassiPeli, haaste: string): PassiTulos | null {
   return lue().yhteiset[`${peli}:${haaste}`] ?? null;
@@ -83,6 +89,7 @@ export function merkitseKarttapassiin(peli: PassiPeli, tulos: PassiTulos, haaste
     if (haaste) p.yhteiset[`${peli}:${haaste}`] ??= tulos;
     localStorage.setItem(AVAIN, JSON.stringify(p));
     window.dispatchEvent(new Event("tn-karttapassi"));
+    kasvataPeliputki("karttapelit", paiva);
     return true;
   } catch {
     return false;

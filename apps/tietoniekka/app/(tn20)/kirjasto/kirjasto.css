@@ -21,9 +21,13 @@
   [data-ryhma="kapea"] > .kirjasto-kortit { grid-template-columns: 358px; }
   [data-ryhma="hubilista"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 161px); }
   [data-ryhma="hubin-nosto"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 540px)); }
+  [data-ryhma="karttabanneri"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(460px, 540px)); }
   [data-ryhma="perhekortti"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, 284px); }
   .kirjasto-puhelin { width: 162px; }
   [data-ryhma="paluurivi"] > .kirjasto-kortit { grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); }
 }
 /* Hubissa vaakakortti on piilossa tietokoneella; kirjasto näyttää sen aina. */
 .tn20 .kirjasto .hb-vaaka { display: grid; }
+/* Runko 3:n nollaukset (h2-väli, linkin väri) eivät saa muuttaa karttapelien banneria. */
+.tn20 .kirjasto .kp-nosto-h { margin: 10px 0 8px; }
+.tn20 .kirjasto .kp-cta { color: #131109; }

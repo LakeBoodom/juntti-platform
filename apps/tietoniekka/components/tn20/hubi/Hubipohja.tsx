@@ -13,6 +13,9 @@ import Perhekortti from "./Perhekortti";
 import "./hubi.css";
 import "./hubipohja.css";
 
+/** 1 × 1 px läpinäkyvä kuva: puhelin ei hae mitään. */
+const TYHJA_KUVA = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
 export function HubiHero({ nimi, koukku, teksti, paivan, laatat, kuva, laajuus }: {
   nimi: string;
   koukku: string;
@@ -21,18 +24,19 @@ export function HubiHero({ nimi, koukku, teksti, paivan, laatat, kuva, laajuus }
   paivan?: ReactNode;
   /** Pelien laatat (SVG 80 × 64), näkyvät tietokoneella. Kuvallisessa herossa ei laattoja. */
   laatat?: ReactNode;
-  /** Valokuva: tietokoneella heron taustana tekstin oikealla puolella, puhelimessa kaistana tekstin yllä omalla rajauksellaan. */
-  kuva?: { tietokone: string; puhelin: string };
+  /** Valokuva: tietokoneella heron taustana tekstin oikealla puolella, puhelimessa kaistana tekstin yllä omalla rajauksellaan.
+   *  Ilman puhelinrajausta kuva näkyy vain tietokoneella, eikä puhelin lataa sitä. */
+  kuva?: { tietokone: string; puhelin?: string };
   /** Montako pelimuotoa ja peliä (luvut datasta). */
   laajuus?: string;
 }) {
   return (
     <header className="hb-hero" data-kuva={kuva && ""}>
       {kuva && (
-        <picture className="hb-hero-kuva">
+        <picture className="hb-hero-kuva" data-tietokone={kuva.puhelin ? undefined : ""}>
           <source media="(min-width: 900px)" srcSet={kuva.tietokone} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={kuva.puhelin} alt="" width={954} height={477} fetchPriority="high" decoding="async" />
+          <img src={kuva.puhelin ?? TYHJA_KUVA} alt="" width={954} height={477} fetchPriority="high" decoding="async" />
         </picture>
       )}
       <div className="hb-hero-sis">

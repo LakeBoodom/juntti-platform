@@ -141,3 +141,12 @@
 }
 /* Kapein puhelin (320 px, kortti 134 px): "sunnuntai" vaatii 53 px, laatassa tilaa 50 px */
 @container pp (max-width: 149px) { .tn20 .pp-sokkelo .pp-l > span { font-family: "Barlow Condensed", sans-serif; font-size: 13px; } }
+
+/* Reittiketju kapeassa kuva-alueessa (Vaalipiiriketjun kortti Karttapelit-hubissa, alle 260 px): reitti on pystyssä. "Pirkanmaa" mahtuu 104 px:iin. */
+@container pp (max-width: 259px) {
+  .tn20 .pp-ketju { flex-direction: column; align-items: stretch; gap: 3px; width: min(100%, 124px); }
+  .tn20 .pp-ketju span { align-items: stretch; gap: 0; font-size: 0; }
+  .tn20 .pp-ketju b { height: 31px; padding: 0 4px; }
+  .tn20 .pp-ketju b[data-aukko] { font-size: 16px; }
+  .tn20 .pp-irto { display: none; }
+}

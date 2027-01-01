@@ -1,47 +1,38 @@
-// KARTTAPELIT 2.4 /peli/karttapelit (CD-paketti "Karttapelit 2.4" 17.12.2026; Heikki hyväksyi ilmeen, konseptin ja sinisen
-// pohjan kokeiluna). Tummansininen karttailme korkeuskäyrineen vain Karttapeleissä (karttapelit24.css).
-// 1) Otsikko, Suomen päivä ja Karttapassi (montako peliä pelattu tänään tässä selaimessa, lib/karttapassi.ts).
-// 2) Yksi päivän nosto (lib/karttapelit.ts paivanNosto: toimituksellinen taulukko + viikonpäivän kierto). Pelattu nosto
-//    väistyy seuraavan pelaamattoman tieltä (selaimessa, components/tn20/karttapelit/KarttapelitHub.tsx).
-// 3) Lisää karttapelejä: Kaikki / Tunnista paikka / Löydä reitti. Kuvat kierroksen datasta: reittipeleissä viikon reitin
-//    juliste (/og/reitti/<peli>/juliste*, vain lähtö ja maali), Kelikamerassa nykyinen julkaistu kuva, Mikä maa? -tunnus.
-// 4) Näin pelaat ja Lähteet ja rajaukset korttien alla (HUB-RUNKO 6). Aiempi HubHero + HubRivit -versio: git 17348d9.
-// Kokoava sivu, joten ylänavigaatio ja murupolku (lib/nav.ts PELIMUOTOHUBIT).
-
+// KARTTAPELIT-HUBI /peli/karttapelit (pelimuotojen vaihe 5, 31.12.2026): perhehubi yhteisellä pohjalla (components/tn20/hubi/Hubipohja.tsx).
+// Päivän karttapeli herossa, uusi peli kärjessä ja muut listassa, jokainen vain kerran. Pelit tulevat perheen pelilistasta
+// (lib/peliperheet.ts), ja banneri ja kortit näyttävät pelin nyt auki olevan tehtävän (lib/promo/karttapelit.ts). Sivu tulee välimuistista, ja selain lukee Karttapassin.
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Crumbs from "@/components/tn20/Crumbs";
-import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
-import KarttapelitHub, { type HubPeli } from "@/components/tn20/karttapelit/KarttapelitHub";
+import { HubiAiheet, HubiHero, HubiOsio, HubiSuositukset, HubiTupla, MuutPelit } from "@/components/tn20/hubi/Hubipohja";
+import KarttapelitHub, { KarttaKarki, Karttakortit, KarttapelitPaluu } from "@/components/tn20/karttapelit/KarttapelitHub";
+import Karttalaatat from "@/components/tn20/karttapelit/Laatat";
 import HubOhjeet from "@/components/tn20/korttirivi/HubOhjeet";
-import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
-import { KL_KUNTIA } from "@/lib/kuntaliitos";
 import { helsinginPaiva } from "@/lib/aika";
-import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta } from "@/lib/jakoMeta";
-import { KARTTAPELIT, KARTTAPELIT_24, KARTTAPELIT_SIVU, paivanNosto } from "@/lib/karttapelit";
-import { RN_SIVU, RN_USA_SIVU } from "@/lib/rajanaapurit";
-import { KL_SIVU } from "@/lib/kuntaliitos";
-import type { PassiPeli } from "@/lib/karttapassi";
-import "./karttapelit24.css";
-import { KL_LAHDE } from "@/lib/kuntaliitos/reitti";
-import { RN_LAHDE } from "@/lib/rajanaapurit/reitti";
-import { USA_LAHDE } from "@/lib/rajanaapurit/osavaltiot";
-import { maanantai, viikonReitti, viikonSiemen } from "@/lib/reittipeli/viikonReitit";
-import { maaKierros } from "@/lib/vihjepeli/data";
-import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
-import { MM_SIVU } from "@/lib/vihjepeli/mikamaa";
-import { JK_OLETUSTASO, JK_SIVU } from "@/lib/junankuljettaja";
+import { JsonLd, peliLd } from "@/lib/jsonLd";
+import { JK_LAHDE } from "@/lib/junankuljettaja/vuoro";
+import { KARTTAPELIT, KARTTAPELIT_KARKI, KARTTAPELIT_SIVU, paivanNosto } from "@/lib/karttapelit";
 import { kelikameraArkisto, kelikameraKierros } from "@/lib/kelikamera/data";
-import { KK_JULKAISU, KK_SIVU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
-import { JK_LAHDE, paivanValinta } from "@/lib/junankuljettaja/vuoro";
-import { SN_SIVU } from "@/lib/saaniekka/nimet";
+import { KK_JULKAISU, seuraavaKameraTeksti } from "@/lib/kelikamera/kelikamera";
+import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
+import type { Suosituskortti } from "@/lib/kokoelmat/runko3/data";
+import { KL_LAHDE } from "@/lib/kuntaliitos/reitti";
+import { perheenPelit } from "@/lib/peliperheet";
+import { karttahubinKarki, karttahubinKortti } from "@/lib/promo/karttapelit";
+import { USA_LAHDE } from "@/lib/rajanaapurit/osavaltiot";
+import { RN_LAHDE } from "@/lib/rajanaapurit/reitti";
+import { SN_HUBI } from "@/lib/saaniekka/nimet";
+import { teema, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
+import { EV_SIVU } from "@/lib/vihjepeli/euroviisumaa";
+import "../alypelit/alypelit.css";
 
-/* Viikon reitti vaihtuu maanantaina ja Mikä maa? -päivä keskiyöllä → sivu uusitaan 10 minuutin välein. */
-export const revalidate = 600;
+/* Päivä vaihtuu Suomen keskiyöllä: sivu uusitaan 5 minuutin välein (selain päivittää lisäksi itse, KarttapelitHub). */
+export const revalidate = 300;
 
-/* SEO (Heikki 17.12.2026, Karttapelit 2.4 §4): hub esittelee koko valikoiman, ei vain reittipelejä. */
-const OTSIKKO = "Karttapelit – Tunnista paikka ja löydä reitti";
-const KUVAUS = "Pelaa maksuttomia karttapelejä. Tunnista päivän maa, arvaa kelikameran sijainti tai rakenna reitti Suomessa ja maailmalla. Uutta pelattavaa joka päivä.";
+const PELIT = perheenPelit("karttapelit");
+const OTSIKKO = "Karttapelit – Suomen maantieto pelaten";
+const KUVAUS = `Arvaa paikka kelikamerasta${PELIT.includes("kartanlukija") ? ", tienviitoista" : ", säästä"} tai kartalta. Uudet päiväpelit joka päivä.`;
 
 export const metadata: Metadata = {
   title: `${OTSIKKO} | Tietoniekka`,
@@ -50,105 +41,90 @@ export const metadata: Metadata = {
   ...jakoMeta({ title: OTSIKKO, description: KUVAUS, url: KARTTAPELIT_SIVU, kuva: "/og/sivu/karttapelit" }),
 };
 
+const VIIKONPAIVA = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
 const LAHTEET = { rajanaapurit: RN_LAHDE, kuntaliitos: KL_LAHDE, osavaltiot: USA_LAHDE };
+const MUUT = "muut-karttapelit";
 
-/** Reittipelien juliste: nosto desktopilla 1,6:1, kortti ja mobiilin nosto 2,4:1, mobiilin kortti ~1:1 (molemmat päät näkyvät). */
-const juliste = (peli: string, siemen: string) => ({
-  nosto: { src: `/og/reitti/${peli}/juliste?reitti=${siemen}`, mobiili: `/og/reitti/${peli}/juliste_kortti?reitti=${siemen}` },
-  kortti: { src: `/og/reitti/${peli}/juliste_kortti?reitti=${siemen}`, mobiili: `/og/reitti/${peli}/juliste_ruutu?reitti=${siemen}` },
-});
-/** Supabase-tallennuksen kuvan pienennös (sama kuin lib/kelikamera/data.ts kelikameraNosto). */
-const pienennos = (src: string, w: number) => `${src.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/")}?width=${w}&quality=72`;
-const VIIKONPAIVA = ["su", "ma", "ti", "ke", "to", "pe", "la"];
-const LUKU = ["nolla", "yksi", "kaksi", "kolme", "neljä", "viisi", "kuusi", "seitsemän", "kahdeksan"];
+const SUOSITUKSET: Suosituskortti[] = [
+  { avain: "kumpi", merkki: "Tietopelit", vari: "#e8a320", nimi: "Kumpi?", href: "/kumpi", kuva: "/20/kumpi/studio-800.webp" },
+  { avain: "kerrostalokyttaaja", merkki: "Älypelit", vari: "#e8a320", nimi: "Kerrostalo\u00ADkyttääjä", href: "/peli/alypelit/kerrostalokyttaaja", kuva: "/20/kerrostalo/mikko-kurkkii.webp" },
+];
 
 export default async function KarttapelitSivu() {
   const iso = helsinginPaiva().iso;
-  const viikko = maanantai(iso);
-  const siemen = viikonSiemen(viikko);
-  const esikatselu = process.env.VERCEL_ENV !== "production";
-  /* Mikä maa? tuotannossa julkaisupäivästä (MAA_JULKAISU). Kierros haetaan, jotta kortti näkyy vain kun päivän maa on olemassa. */
-  const mm = iso >= MAA_JULKAISU || esikatselu ? await maaKierros(iso, null) : null;
-  /* Kelikamera: vain julkaistu kuva (kelikameraKierros = uusin kamera, joka on julkaistu viimeistään tänään). Selaimelle
-     menee vain kuvan osoite ja kierroksen päivä, ei paikkaa eikä vihjeitä. */
-  const kk = iso >= KK_JULKAISU || esikatselu ? await kelikameraKierros(iso) : null;
-  /* Karttapassi: Kelikameran pelattavat kierrokset (uusin + arkisto). Jos pelaaja on pelannut ne kaikki aiemmin, passin
-     tavoite on yhtä pienempi ja Kelikameran rivi kertoo seuraavan kameran päivän. */
-  const kkArkisto = kk ? await kelikameraArkisto(iso) : [];
-  const kkPassi = kk ? { kierrokset: [...new Set([kk.iso, ...kkArkisto.map((a) => a.iso)])], seuraava: seuraavaKameraTeksti(iso) } : null;
-  const jk = paivanValinta(iso, JK_OLETUSTASO).reitti;
-  const valit = LUKU[KL_KUNTIA - 2];
-  const reitti = (id: "rajanaapurit" | "osavaltiot" | "kuntaliitos", href: string, alueet: string): Omit<HubPeli, "nimi" | "ryhma"> => ({
-    id, tehtava: viikonReitti(id, viikko)?.otsikko ?? "Viikon reitti", lupaus: `Saatko ${valit} ${alueet} oikeaan järjestykseen?`,
-    cta: "Valitse reitti", href, ...juliste(id, siemen),
-  });
-  const tiedot: Partial<Record<PassiPeli, Omit<HubPeli, "nimi" | "ryhma">>> = {
-    junankuljettaja: {
-      id: "junankuljettaja", tehtava: jk.otsikko, lupaus: `Saatko ${valit} asemaa oikeaan järjestykseen?`, cta: "Lähde matkaan", href: JK_SIVU,
-      nosto: { src: "/20/karttapelit/juna-1200.webp", srcSet: "/20/karttapelit/juna-640.webp 640w, /20/karttapelit/juna-1200.webp 1200w" },
-      kortti: { src: "/20/karttapelit/juna-640.webp" },
-    },
-    ...(kk ? { kelikamera: {
-      id: "kelikamera" as const, tehtava: "Missä päin Suomea ollaan?", lupaus: "Tunnista paikka aidosta kelikamerakuvasta.", cta: "Arvaa paikka", href: KK_SIVU,
-      nosto: { src: pienennos(kk.kuva.src, 800), srcSet: `${pienennos(kk.kuva.src, 480)} 480w, ${pienennos(kk.kuva.src, 800)} 800w` },
-      kortti: { src: pienennos(kk.kuva.src, 480) },
-    } } : {}),
-    ...(mm ? { "mika-maa": {
-      id: "mika-maa" as const, tehtava: "Tunnistatko päivän maan?", lupaus: "Arvaa maa vihjeistä. Väärä vastaus kertoo suunnan ja etäisyyden.", cta: "Arvaa päivän maa", href: MM_SIVU,
-      nosto: { src: "", tutka: true }, kortti: { src: "", tutka: true },
-    } } : {}),
-    /* Sääniekka (julkaisu 22.12.2026): päivän sää kartalla, aamu klo 5.30 ja ilta klo 18.30. */
-    saaniekka: {
-      id: "saaniekka", tehtava: "Missä Suomessa oli kylmintä?", lupaus: "Arvaa kartalta päivän sään ääripäät.", cta: "Arvaa kartalta", href: SN_SIVU,
-      nosto: { src: "/20/saaniekka/hero.webp", srcSet: "/20/saaniekka/hero-800.webp 800w, /20/saaniekka/hero.webp 1600w" },
-      kortti: { src: "/20/saaniekka/kortti.webp" },
-    },
-    rajanaapurit: reitti("rajanaapurit", RN_SIVU, "maata"),
-    osavaltiot: reitti("osavaltiot", RN_USA_SIVU, "osavaltiota"),
-    kuntaliitos: reitti("kuntaliitos", KL_SIVU, "kuntaa"),
-  };
-  const pelit: HubPeli[] = KARTTAPELIT_24.flatMap((p) => (tiedot[p.id] ? [{ ...tiedot[p.id]!, nimi: p.nimi, tavut: p.tavut, ryhma: p.ryhma }] : []));
-  const nosto = paivanNosto(iso, pelit.map((p) => p.id));
+  const kamerat = iso >= KK_JULKAISU || process.env.VERCEL_ENV !== "production";
+  const [kierros, arkisto] = await Promise.all([kamerat ? kelikameraKierros(iso) : null, kelikameraArkisto(iso)]);
+  const kortit = (await Promise.all(PELIT.map((p) => karttahubinKortti(p, iso, kierros)))).flatMap((k) => k ?? []);
+  /* Kelikamera on päivän peli vain päivänä, jona kamera on uusi. */
+  const nostoPeli = paivanNosto(iso, kortit.map((k) => k.peli).filter((p) => p !== "kelikamera" || kierros?.iso === iso));
+  const nosto = kortit.find((k) => k.peli === nostoPeli) ?? kortit[0];
+  if (!nosto) notFound();
+  const karki = KARTTAPELIT_KARKI && KARTTAPELIT_KARKI.peli !== nosto.peli ? await karttahubinKarki(KARTTAPELIT_KARKI.peli) : null;
+  /* Osavaltionaapurit on Rajanaapureiden Yhdysvaltain kartta: oma kortti Rajanaapureiden perässä, passissa sama rivi. */
+  const osavaltiot = await karttahubinKortti("osavaltiot", iso, null);
+  const muut = kortit.flatMap((k) => (k.peli === "rajanaapurit" && osavaltiot ? [k, osavaltiot] : [k])).filter((k) => k !== nosto && k.peli !== karki?.avain);
+  const pelit = kortit.map(({ peli, nimi, href }) => ({ peli, nimi, href }));
+  /* Kelikameran pelattavat kierrokset: jos pelaaja on pelannut ne kaikki aiemmin, passin tavoite on yhtä pienempi. */
+  const kk = kierros ? { kierrokset: [...new Set([kierros.iso, ...arkisto.map((a) => a.iso)])], seuraava: seuraavaKameraTeksti(iso) } : null;
+  const aiemmat = arkisto.filter((a) => !a.uusin);
   const [, kuu, pv] = iso.split("-").map(Number);
-  const paiva = `${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kuu}.`;
+  const nimet = pelit.map((p) => p.nimi);
+  const kokoelmat = ["matkakohteet", "saa"].flatMap((s) => { const k = kokoelmaKortti(s); return k ? [{ nimi: k.nimi, href: k.href }] : []; });
+  const tupla = teema("maantieto");
   return (
-    <PeliKehys iho="tumma" className="kp24">
+    <main className="aly hb">
       <JsonLd data={peliLd({ name: "Karttapelit", url: KARTTAPELIT_SIVU, description: KUVAUS })} />
       <Crumbs items={[{ label: "Karttapelit" }]} />
-      <main>
-        <KarttapelitHub
-          pelit={pelit}
-          nosto={nosto}
-          paiva={paiva}
-          kk={kkPassi}
-          alla={
-            <>
-              {/* Näin pelaat (HUB-RUNKO 6): jaettu NainPelaat auki; lähteet suljettuna osiona korttien alle. */}
-              <NainPelaat
-                className="kp-nain"
-                kohdat={[
-                  { merkki: { kuvake: "tahtain" }, otsikko: "Tunnista paikka", teksti: "Tunnista maa tai löydä paikka Suomesta. Käytä vihjeitä, jos tarvitset apua." },
-                  { merkki: { kuvake: "reitti" }, otsikko: "Löydä reitti", teksti: "Kulje maasta, kunnasta tai asemalta seuraavalle. Valitse viikon haaste tai oma alueesi." },
-                  { merkki: { kuvake: "passi" }, otsikko: "Kerää karttapassi", teksti: "Jokaisesta loppuun pelatusta pelimuodosta saat merkinnän. Montako keräät tänään?" },
-                ]}
-              />
-              <HubOhjeet
-                kohdat={[{
-                  otsikko: "Lähteet ja rajaukset",
-                  sisalto: (
-                    <ul>
-                      {KARTTAPELIT.map((k) => (
-                        <li key={k.peli}><b>{k.peli === "osavaltiot" ? "Osavaltionaapurit" : k.laji}.</b> {k.huomautus} {LAHTEET[k.peli]}</li>
-                      ))}
-                      <li><b>Junankuljettaja.</b> Reitit ja asemien järjestys ovat yhden aikataulun mukaisen junan pysähdyksiä, joten kaikki radan asemat eivät ole mukana. {JK_LAHDE}</li>
-                    </ul>
-                  ),
-                }]}
-              />
-            </>
-          }
+      <HubiHero
+        nimi="Karttapelit" koukku="Tunnista maa, löydä reitti ja arvaa paikka Suomessa ja maailmalla"
+        teksti={`${nimet.slice(0, -1).join(", ")} ja ${nimet[nimet.length - 1]}. Pelilautana Suomi, maailman maat ja Yhdysvaltain osavaltiot. Pelit sopivat myös maantiedon opetteluun.`}
+        laatat={<Karttalaatat pelit={pelit.map((p) => p.peli)} />}
+        paivan={<KarttapelitHub paiva={iso} paivaTeksti={`${VIIKONPAIVA[new Date(`${iso}T12:00:00Z`).getUTCDay()]} ${pv}.${kuu}.`} nosto={nosto} pelit={pelit} kk={kk} muut={MUUT} />}
+      />
+      <div className="hb-sivu">
+        <KarttapelitPaluu pelit={pelit} kk={kk} />
+        {karki && <HubiOsio id="karki" otsikko={karki.nimi} merkki={KARTTAPELIT_KARKI?.merkki} entry="karttapelit:karki"><KarttaKarki promo={karki} /></HubiOsio>}
+        <HubiOsio id={MUUT} otsikko="Muut karttapelit" entry="karttapelit:lista">
+          <Karttakortit kortit={muut} kk={kk} />
+        </HubiOsio>
+        {aiemmat.length > 0 && (
+          <HubiOsio id="aiemmat-paikat" otsikko="Pelaa aiemmat paikat" merkki="Kelikamera" entry="karttapelit:kelikamera-arkisto">
+            <HubiAiheet nimi="Kelikameran aiemmat paikat" aiheet={aiemmat.map((a) => ({ nimi: `${VIIKONPAIVA[new Date(`${a.iso}T12:00:00Z`).getUTCDay()]} ${a.paiva}`, href: a.href }))} />
+          </HubiOsio>
+        )}
+        <HubiOsio id="samasta-aiheesta" otsikko="Samasta aiheesta" entry="karttapelit:samasta-aiheesta">
+          <HubiAiheet nimi="Samasta aiheesta" aiheet={[
+            ...kokoelmat, { nimi: "Sääpelit", href: SN_HUBI }, { nimi: "Mikä maa? Euroviisut", href: EV_SIVU },
+          ]} />
+        </HubiOsio>
+        <HubOhjeet
+          className="hb-ohjeet"
+          kohdat={[{
+            otsikko: "Näin pelaat",
+            sisalto: (
+              <ul>
+                <li><b>Tunnista paikka.</b> Tunnista maa tai löydä paikka Suomesta. Käytä vihjeitä, jos tarvitset apua.</li>
+                <li><b>Löydä reitti.</b> Kulje maasta, kunnasta tai asemalta seuraavalle. Valitse viikon haaste tai oma alueesi.</li>
+                <li><b>Kerää Karttapassi.</b> Jokaisesta loppuun pelatusta pelistä saat merkinnän.</li>
+                <li><b>Pidä putki käynnissä.</b> Yksikin loppuun pelattu karttapeli päivässä riittää.</li>
+              </ul>
+            ),
+          }, {
+            otsikko: "Lähteet ja rajaukset",
+            sisalto: (
+              <ul>
+                {KARTTAPELIT.map((k) => (
+                  <li key={k.peli}><b>{k.peli === "osavaltiot" ? "Osavaltionaapurit" : k.laji}.</b> {k.huomautus} {LAHTEET[k.peli]}</li>
+                ))}
+                <li><b>Junankuljettaja.</b> Reitit ja asemien järjestys ovat yhden aikataulun mukaisen junan pysähdyksiä, joten kaikki radan asemat eivät ole mukana. {JK_LAHDE}</li>
+              </ul>
+            ),
+          }]}
         />
-      </main>
-    </PeliKehys>
+      </div>
+      <HubiSuositukset kortit={SUOSITUKSET} entry="karttapelit:suosittelevat" />
+      {tupla && <HubiTupla aihe={tupla.nimi} href={`${TUPLA_SIVU}/${tupla.slug}`} entry="karttapelit:promo:tupla" />}
+      <div className="hb-sivu"><MuutPelit oma="karttapelit" entry="karttapelit:muut-pelit" /></div>
+    </main>
   );
 }

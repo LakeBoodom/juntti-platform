@@ -1,65 +1,89 @@
 "use client";
-// KARTTAPELIT 2.4 — hubin näkymä (CD-paketti 17.12.2026, proto/index.html + main.js). Palvelin antaa pelien kortit
-// (kuvat, päivän tehtävät) ja päivän noston; selain lukee karttapassin ja järjestää:
-//   - Päivän nosto väistyy seuraavan pelaamattoman tieltä, ja pelatun noston tulos näkyy rivinä noston yläpuolella.
-//   - Pelatut kortit merkitään ja siirtyvät listan loppuun. Kun kaikki on pelattu, nosto tarjoaa uusintaa.
-//   - Suodattimet Kaikki / Tunnista paikka / Löydä reitti. Kaikki näyttää muut kuin noston; suodatettu lista myös noston.
-// Ensimmäinen piirto on palvelimen (ei pelattuja), passi luetaan vasta selaimessa → ei hydraatioeroa.
-// Kelikamera merkitsee passin itse kierroksen päättyessä (KelikameraClient). Hubi lukee sen tallenteista vain sen, onko
-// pelaajalla vielä pelaamaton kierros: jos ei ole, passin tavoite on yhtä pienempi (Heikki 17.12.2026, Karttapelit 2.4 §1).
-
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useNayttoMittaus } from "@/lib/nostoMittaus";
-import { kirjaaKartta } from "@/lib/karttamittaus";
-import { KARTTAPASSI_PELIT, passinMerkinnat, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
+// KARTTAPELIT-HUBIN SELAINOSA (pelimuotojen vaihe 5): Karttapassi, päivän karttapeli, korttien tilat, paluurivi ja päivän vaihtuminen
+// keskiyöllä. Palvelin piirtää pelaamattoman tilan, joten sivu pysyy välimuistissa. Merkinnät: lib/karttapassi.ts.
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import AlyDialogi from "@/components/tn20/alypelit/AlyDialogi";
+import Paluurivi from "@/components/tn20/hubi/Paluurivi";
+import KuvaAlue from "@/components/tn20/promo/KuvaAlue";
+import Pelipromo from "@/components/tn20/promo/Pelipromo";
+import "@/components/tn20/promo/pelipromo.css";
+import "@/components/tn20/promo/pelipromo-hubit.css";
+import "./hubikortit.css";
+import { helsinginPaiva } from "@/lib/aika";
+import { kirjaaKartta, onMitattava, type KarttaTapahtuma } from "@/lib/karttamittaus";
+import { passinMerkinnat, pelinMerkinta, type PassiMerkinta, type PassiPeli } from "@/lib/karttapassi";
 import { lueTila } from "@/lib/kelikamera/kelikamera";
-import type { KarttapeliRyhma } from "@/lib/karttapelit";
+import { useNayttoMittaus } from "@/lib/nostoMittaus";
+import type { PromoKuva, Pelipromo as PelipromoData } from "@/lib/promo/tyypit";
 
-export type HubKuva = {
-  src: string; srcSet?: string; /** Kapea näyttö (alle 651 px): oma rajaus, jottei reitin pää leikkaudu. */ mobiili?: string;
-  /** Mikä maa?: tutkakuva ilman maata (src tyhjä). Päivän siluetti on tuotannon pelissä vihje 4, joten hubi ei näytä sitä. */
-  tutka?: boolean;
-};
-export type HubPeli = {
-  id: PassiPeli;
-  nimi: string;
-  /** Tavuviivakohta korttiin ("Osavaltio|naapurit"); renderöidään U+00AD:na. */
+export type HubinPeli = { peli: string; nimi: string; href: string };
+export type HubKuva =
+  | { src: string; srcSet?: string; /** Alle 651 px: oma rajaus, jottei reitin pää leikkaudu. */ mobiili?: string; /** Hubin hero tietokoneella (banneri 540 px): pysty, jotta reitin molemmat päät näkyvät. */ ruutu?: string }
+  /** Mikä maa?: tutka ja kysymysmerkki. Päivän maan siluetti on pelissä vihje 4, joten sitä ei näytetä. */
+  | { tutka: true }
+  /** Peli ilman omaa karttakuvaa: kirjaston kuva-alue. */
+  | { alue: PromoKuva };
+/** Karttapelin banneri ja kortti: teksti ja kuva juuri nyt auki olevasta tehtävästä (lib/promo/karttapelit.ts). */
+export type HubKortti = HubinPeli & {
+  /** Tavuviivakohta korttiin ("Osavaltio|naapurit"). */
   tavut?: string;
-  ryhma: KarttapeliRyhma;
-  /** Päivän tehtävä tai reitin päätepisteet ("Belgiasta Turkkiin"). */
+  /** Päivän tehtävä tai reitin päätepisteet ("Kamerunista Tansaniaan"). */
   tehtava: string;
-  /** Noston lyhyt lupaus. */
+  /** Bannerin lyhyt lupaus. */
   lupaus: string;
-  cta: string;
-  href: string;
-  nosto: HubKuva;
-  kortti: HubKuva;
+  cta: string; nosto: HubKuva; kortti: HubKuva;
 };
+/** Kelikameran pelattavat kierrokset (uusin ja arkisto) ja seuraavan kameran päivä. */
+export type Kamerat = { kierrokset: string[]; seuraava: string };
 
-const SUODATTIMET: Array<{ nimi: string; ryhma: KarttapeliRyhma | null }> = [
-  { nimi: "Kaikki", ryhma: null },
-  { nimi: "Tunnista paikka", ryhma: "tunnista" },
-  { nimi: "Löydä reitti", ryhma: "reitti" },
-];
+const mittaa = (tapahtuma: KarttaTapahtuma, peli: string) => { if (onMitattava(peli)) kirjaaKartta(tapahtuma, { peli }); };
+
+/** Passin merkinnät ja se, onko Kelikamerassa tässä selaimessa vielä pelaamaton kierros (oletus kyllä: palvelimen piirto). */
+function usePassi(kk: Kamerat | null) {
+  const [m, setM] = useState<Partial<Record<PassiPeli, PassiMerkinta>>>({});
+  const [uusiKamera, setUusiKamera] = useState(true);
+  const avain = kk?.kierrokset.join() ?? "";
+  useEffect(() => {
+    const lue = () => {
+      setM(passinMerkinnat());
+      setUusiKamera(!avain || avain.split(",").some((iso) => !lueTila(iso)?.loppu));
+    };
+    lue();
+    /* Paluu toisesta välilehdestä tai selaimen takaisin-napilla (bfcache): passi luetaan uudelleen. */
+    const nakyy = () => { if (!document.hidden) lue(); };
+    window.addEventListener("tn-karttapassi", lue);
+    window.addEventListener("pageshow", nakyy);
+    document.addEventListener("visibilitychange", nakyy);
+    return () => {
+      window.removeEventListener("tn-karttapassi", lue);
+      window.removeEventListener("pageshow", nakyy);
+      document.removeEventListener("visibilitychange", nakyy);
+    };
+  }, [avain]);
+  const merkinta = (peli: string) => pelinMerkinta(m, peli);
+  /** Kelikameran kaikki kierrokset on pelattu aiempina päivinä: peli ei ole tänään passin tavoitteessa. */
+  const odottaa = (peli: string) => peli === "kelikamera" && !merkinta(peli) && !uusiKamera;
+  /** Vain pelin oma merkintä: Osavaltionaapurit on passissa Rajanaapureiden rivillä mutta omana korttinaan. */
+  const oma = (peli: string) => m[peli as PassiPeli];
+  return { merkinta, oma, odottaa };
+}
+function laske(pelit: HubinPeli[], { merkinta, odottaa }: ReturnType<typeof usePassi>) {
+  return { pelattu: pelit.filter((p) => merkinta(p.peli)).length, koko: pelit.filter((p) => !odottaa(p.peli)).length };
+}
 
 const Ikoni = ({ d, taytto = false }: { d: string; taytto?: boolean }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill={taytto ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
-    <path d={d} />
-  </svg>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill={taytto ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d={d} /></svg>
 );
-const PASSI = "M4 3h16v18H4zM7 3v18M17 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0M9 10h8M10 17h6";
 const PELAA = "M7 4.5 19 12 7 19.5Z";
 const KOMPASSI = "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 7l-3 7-5 3 3-7Z";
-const KALENTERI = "M3 5h18v16H3zM7 3v4M17 3v4M3 10h18";
 const OK = "m5 12.5 4.5 4.5L19 7.5";
 
 function Tutka() {
   const g = useId();
   return (
     <svg className="kp-tutka" viewBox="0 0 480 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id={g} cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="#1b4a66" /><stop offset="1" stopColor="#0b2639" /></radialGradient>
-      </defs>
+      <defs><radialGradient id={g} cx="50%" cy="50%" r="60%"><stop offset="0" stopColor="#1b4a66" /><stop offset="1" stopColor="#0b2639" /></radialGradient></defs>
       <rect width="480" height="200" fill={`url(#${g})`} />
       <g fill="none" stroke="#5f8ea6" strokeOpacity=".35">
         {[34, 68, 102, 136, 170].map((r) => <circle key={r} cx="240" cy="100" r={r} />)}
@@ -71,187 +95,124 @@ function Tutka() {
 }
 
 function Kuva({ k, nosto }: { k: HubKuva; nosto?: boolean }) {
-  if (k.tutka) return <Tutka />;
+  if ("tutka" in k) return <Tutka />;
+  if ("alue" in k) return <span className="pp-paikka" aria-hidden="true"><KuvaAlue kuva={k.alue} /></span>;
   return (
     <picture>
+      {k.ruutu && <source media="(min-width: 940px)" srcSet={k.ruutu} />}
       {k.mobiili && <source media="(max-width: 650px)" srcSet={k.mobiili} />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={k.src} srcSet={k.srcSet} sizes={nosto ? "(max-width: 650px) 92vw, 640px" : "(max-width: 650px) 33vw, 380px"} alt=""
+      <img src={k.src} srcSet={k.srcSet} sizes={nosto ? "(max-width: 650px) 92vw, 660px" : "(max-width: 650px) 33vw, 380px"} alt=""
         loading={nosto ? "eager" : "lazy"} fetchPriority={nosto ? "high" : undefined} decoding="async" />
     </picture>
   );
 }
 
-/** Pelikortti, jonka näyttö (≥ 50 % näkyvissä, kerran) ja napautus kirjataan (Karttapelit 2.4 §10). */
-function MitattuKortti({ id, href, tehty, children }: { id: PassiPeli; href: string; tehty: boolean; children: ReactNode }) {
-  const ref = useNayttoMittaus<HTMLAnchorElement>(() => kirjaaKartta("kortti_naytto", { peli: id }));
+/** Päivän karttapelin banneri. */
+export function Karttabanneri({ k, tehty, muut, avaa }: { k: HubKortti; tehty: boolean; /** Tehtynä nappi vie muihin peleihin. */ muut?: string; avaa?: () => void }) {
   return (
-    <a ref={ref} className="kp-kortti" href={href} data-tehty={tehty || undefined} onClick={() => kirjaaKartta("kortti_aloitus", { peli: id })}>
-      {children}
+    <section className="kp-nosto" data-peli={k.peli}>
+      <div className="kp-nosto-kuva"><Kuva k={k.nosto} nosto /></div>
+      <div className="kp-nosto-teksti">
+        <p className="kp-merkki"><Ikoni d={tehty ? OK : KOMPASSI} />{tehty ? "Tehty tänään" : "Päivän peli"} · {k.nimi}</p>
+        <h2 className="kp-nosto-h" style={{ "--kp-lw": Math.max(6, ...k.tehtava.split(/[\s-]+/).map((w) => w.length)) } as CSSProperties}>{k.tehtava}</h2>
+        <p className="kp-lupaus">{k.lupaus}</p>
+        <a className="kp-cta tn-cta-lime" href={tehty && muut ? muut : k.href} onClick={avaa}><Ikoni d={PELAA} taytto />{tehty ? "Pelaa muut" : k.cta}</a>
+      </div>
+    </section>
+  );
+}
+
+/** Karttapelin kortti. tulos = tänään pelatun pelin tulos. */
+export function KarttakorttiNakyma({ k, tulos, tehtava }: { k: HubKortti; tulos?: string; tehtava?: string }) {
+  return (
+    <a className="kp-kortti" href={k.href} data-tehty={tulos ? "" : undefined}>
+      <span className="kp-kortti-kuva">
+        <Kuva k={k.kortti} />
+        {tulos ? <span className="kp-kortti-pelattu"><Ikoni d={OK} />Pelattu</span> : <span className="kp-kortti-pelaa" aria-hidden="true"><Ikoni d={PELAA} taytto /></span>}
+      </span>
+      <span className="kp-kortti-t"><b>{k.tavut ? k.tavut.replace("|", "\u00AD") : k.nimi}</b><span>{tulos ?? tehtava ?? k.tehtava}</span></span>
     </a>
   );
 }
 
-export default function KarttapelitHub({ pelit, nosto, paiva, kk, alla }: {
-  pelit: HubPeli[];
-  nosto: PassiPeli;
-  /** "to 17.12." (Suomen päivä palvelimella). */
-  paiva: string;
-  /** Kelikameran pelattavat kierrokset (uusin + arkisto, tallenteiden avaimet) ja seuraavan kameran päivä, tai null. */
-  kk: { kierrokset: string[]; seuraava: string } | null;
-  /** Näin pelaat ja lähteet korttien alle. */
-  alla?: ReactNode;
+function MitattuKortti({ k, kk }: { k: HubKortti; kk: Kamerat | null }) {
+  const { oma, odottaa } = usePassi(kk);
+  const ref = useNayttoMittaus<HTMLLIElement>(() => mittaa("kortti_naytto", k.peli));
+  return (
+    <li ref={ref} onClick={() => mittaa("kortti_aloitus", k.peli)}>
+      <KarttakorttiNakyma k={k} tulos={oma(k.peli)?.viimeisin.teksti} tehtava={odottaa(k.peli) ? `Uusi kamera ${kk?.seuraava}` : undefined} />
+    </li>
+  );
+}
+export const Karttakortit = ({ kortit, kk }: { kortit: HubKortti[]; kk: Kamerat | null }) => <ul className="kp-kortit" data-nelja={kortit.length % 3 === 1 ? "" : undefined}>{kortit.map((k) => <MitattuKortti key={k.peli} k={k} kk={kk} />)}</ul>;
+
+export default function KarttapelitHub({ paiva, paivaTeksti, nosto, pelit, kk, muut }: {
+  paiva: string; paivaTeksti: string; nosto: HubKortti;
+  /** Passin pelit hubin järjestyksessä. */
+  pelit: HubinPeli[];
+  kk: Kamerat | null;
+  /** Muiden pelien osion ankkuri. */
+  muut: string;
 }) {
-  const [tehdyt, setTehdyt] = useState<Partial<Record<PassiPeli, PassiMerkinta>>>({});
-  /** Onko Kelikamerassa vielä pelaamaton kierros tässä selaimessa (oletus kyllä: palvelimen piirto). */
-  const [kkUusia, setKkUusia] = useState(true);
-  const [suodatin, setSuodatin] = useState(0);
-  const passi = useRef<HTMLDialogElement>(null);
-  const kkAvain = kk?.kierrokset.join() ?? "";
+  const router = useRouter();
+  const passi = usePassi(kk);
+  const [auki, setAuki] = useState(false);
+  const { pelattu, koko } = laske(pelit, passi);
+  const tehty = !!passi.oma(nosto.peli);
+  const ref = useNayttoMittaus<HTMLDivElement>(() => mittaa("nosto_naytto", nosto.peli));
 
   useEffect(() => {
-    const paivita = () => {
-      setTehdyt(passinMerkinnat());
-      setKkUusia(!kkAvain || kkAvain.split(",").some((iso) => !lueTila(iso)?.loppu));
-    };
-    paivita();
-    /* Paluu toisesta välilehdestä tai selaimen takaisin-napilla (bfcache): passi luetaan uudelleen. */
-    const nakyy = () => { if (document.visibilityState === "visible") paivita(); };
-    window.addEventListener("tn-karttapassi", paivita);
-    window.addEventListener("pageshow", nakyy);
-    document.addEventListener("visibilitychange", nakyy);
+    const tarkista = () => { if (!document.hidden && helsinginPaiva().iso !== paiva) router.refresh(); };
+    document.addEventListener("visibilitychange", tarkista);
+    window.addEventListener("pageshow", tarkista);
+    /* Näkyvissä pidetty sivu keskiyön yli: tarkistus kerran minuutissa. */
+    const ajastin = window.setInterval(tarkista, 60_000);
     return () => {
-      window.removeEventListener("tn-karttapassi", paivita);
-      window.removeEventListener("pageshow", nakyy);
-      document.removeEventListener("visibilitychange", nakyy);
+      window.clearInterval(ajastin);
+      document.removeEventListener("visibilitychange", tarkista);
+      window.removeEventListener("pageshow", tarkista);
     };
-  }, [kkAvain]);
-
-  const per = useMemo(() => new Map(pelit.map((p) => [p.id, p])), [pelit]);
-  const jarjestys = pelit.map((p) => p.id);
-  const tehty = (id: PassiPeli) => !!tehdyt[id];
-  /** Kelikamera ilman uutta kierrosta (kaikki pelattu aiempina päivinä): ei passin tavoitteessa eikä nostossa. */
-  const eiUutta = (id: PassiPeli) => id === "kelikamera" && !tehty(id) && !kkUusia;
-  const maara = pelit.filter((p) => tehty(p.id)).length;
-  const tavoite = pelit.filter((p) => !eiUutta(p.id)).length;
-  /* Nosto: päivän peli, jos pelaamatta; muuten seuraava pelaamaton listan järjestyksessä; kaikki pelattu → päivän peli. */
-  /* Kaikki pelattu → päivän peli, paitsi jos se on Kelikamera ilman uutta kierrosta: silloin ensimmäinen pelattava. */
-  const heroId = [nosto, ...jarjestys].find((id) => per.has(id) && !tehty(id) && !eiUutta(id))
-    ?? [nosto, ...jarjestys].find((id) => per.has(id) && !eiUutta(id)) ?? nosto;
-  const hero = per.get(heroId)!;
-  const kaikkiPelattu = maara >= tavoite;
-  const ryhma = SUODATTIMET[suodatin].ryhma;
-  const loppuun = (id: PassiPeli) => Number(tehty(id) || eiUutta(id));
-  const kortit = pelit
-    .filter((p) => (ryhma ? p.ryhma === ryhma : p.id !== heroId))
-    .sort((a, b) => loppuun(a.id) - loppuun(b.id));
-  const kkSeuraava = kk ? `Uusi kamera ${kk.seuraava}` : "";
-  const merkki = kaikkiPelattu ? "Kaikki pelattu" : heroId === nosto ? "Päivän peli" : "Seuraavaksi";
-  /* Mittaus (§10): nosto kirjataan sillä pelillä, joka nostossa näkyy, kun se tulee näkyviin. */
-  const heroRef = useRef(heroId);
-  heroRef.current = heroId;
-  const nostoRef = useNayttoMittaus<HTMLElement>(() => kirjaaKartta("nosto_naytto", { peli: heroRef.current }));
+  }, [paiva, router]);
 
   return (
-    <div className="kp">
-      <svg className="kp-kayrat" aria-hidden="true" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMin slice">
-        {Array.from({ length: 34 }, (_, i) => (
-          <path key={i} d={`M${560 + i * 26} -20q-340 149 -105 240t-15 210t-250 450`} />
-        ))}
-      </svg>
-      <div className="kp-yla">
-        <h1 className="kp-h1">Karttapelit</h1>
-        <div className="kp-yla-oikea">
-          <p className="kp-paiva"><Ikoni d={KALENTERI} /><span>Tänään · {paiva}</span></p>
-          <button type="button" className="kp-passi" aria-haspopup="dialog" onClick={() => { kirjaaKartta("passi_avaus", { passiMaara: maara, passiTavoite: tavoite }); passi.current?.showModal(); }}>
-            <Ikoni d={PASSI} />
-            <span>Karttapassi</span> <b>{maara}/{tavoite}</b>
-          </button>
-        </div>
+    <>
+      <div className="hb-tila">
+        <span>{paivaTeksti} · {pelattu}/{koko} pelattu</span>
+        <button type="button" className="hb-passi" onClick={() => { setAuki(true); kirjaaKartta("passi_avaus", { passiMaara: pelattu, passiTavoite: koko }); }}>Karttapassi <b>{pelattu}/{koko}</b></button>
       </div>
-
-      {tehdyt[nosto] && (
-        <a className="kp-pelattu" href={per.get(nosto)!.href}>
-          <span className="kp-pelattu-ok"><Ikoni d={OK} /> {per.get(nosto)!.nimi} pelattu</span>
-          <span>{tehdyt[nosto]!.viimeisin.teksti} · Pelaa uudelleen</span>
-        </a>
-      )}
-
-      <section ref={nostoRef} className="kp-nosto" aria-labelledby="kp-nosto-h" data-peli={hero.id}>
-        <div className="kp-nosto-kuva" ><Kuva k={hero.nosto} nosto /></div>
-        <div className="kp-nosto-teksti">
-          <p className="kp-merkki"><Ikoni d={KOMPASSI} />{merkki} · {hero.nimi}</p>
-          <h2 id="kp-nosto-h" className="kp-nosto-h" style={{ "--kp-lw": Math.max(6, ...hero.tehtava.split(/[\s-]+/).map((w) => w.length)) } as CSSProperties}>{hero.tehtava}</h2>
-          <p className="kp-lupaus">{hero.lupaus}</p>
-          <a className="kp-cta tn-cta-lime" href={hero.href} data-tn-entry="karttapelit:nosto" onClick={() => kirjaaKartta("nosto_aloitus", { peli: hero.id })}>
-            <Ikoni d={PELAA} taytto />
-            {tehdyt[hero.id] ? "Pelaa uudelleen" : hero.cta}
-          </a>
-        </div>
-      </section>
-
-      <div className="kp-lisaa">
-        <h2 className="kp-lisaa-h">{ryhma ? "Karttapelit" : "Lisää karttapelejä"}</h2>
-        <div className="kp-suodattimet" role="group" aria-label="Näytä karttapelit">
-          {SUODATTIMET.map((s, i) => (
-            <button key={s.nimi} type="button" aria-pressed={suodatin === i} onClick={() => { setSuodatin(i); kirjaaKartta("suodatin", { tapa: s.nimi }); }}>{s.nimi}</button>
-          ))}
-        </div>
+      <div ref={ref} className="kp-paikka" data-tn-entry="karttapelit:nosto">
+        <Karttabanneri k={nosto} tehty={tehty} muut={`#${muut}`} avaa={() => { if (!tehty) mittaa("nosto_aloitus", nosto.peli); }} />
       </div>
-      <ul className="kp-kortit">
-        {kortit.map((p) => (
-          <li key={p.id}>
-            <MitattuKortti id={p.id} href={p.href} tehty={tehty(p.id)}>
-              <span className="kp-kortti-kuva" >
-                <Kuva k={p.kortti} />
-                {tehty(p.id) ? (
-                  <span className="kp-kortti-pelattu"><Ikoni d={OK} />Pelattu</span>
-                ) : (
-                  <span className="kp-kortti-pelaa" aria-hidden="true"><Ikoni d={PELAA} taytto /></span>
-                )}
-              </span>
-              <span className="kp-kortti-t">
-                <b>{p.tavut ? p.tavut.replace("|", "\u00AD") : p.nimi}</b>
-                <span>{tehty(p.id) ? tehdyt[p.id]!.viimeisin.teksti : eiUutta(p.id) ? kkSeuraava : p.tehtava}</span>
-              </span>
-            </MitattuKortti>
-          </li>
-        ))}
-      </ul>
+      <AlyDialogi auki={auki} sulje={() => setAuki(false)} otsikko={`Karttapassi ${pelattu}/${koko}`} ala={`Tänään · ${paivaTeksti}`}>
+        <p>Pelaa jokainen karttapeli loppuun kerran. Myös itse valitsemasi reitti tai maa käy. Merkinnät säilyvät tässä selaimessa Suomen keskiyöhön asti.</p>
+        {pelit.map((p) => {
+          const x = passi.merkinta(p.peli);
+          return (
+            <a key={p.peli} className={`aly-passirivi${x ? " on-pelattu" : ""}`} href={p.href}>
+              <span>{p.nimi}</span>
+              <strong>{x ? `✓ ${x.teksti}` : passi.odottaa(p.peli) ? `Uusi kamera ${kk?.seuraava}` : "Pelaa →"}</strong>
+            </a>
+          );
+        })}
+      </AlyDialogi>
+    </>
+  );
+}
 
-      {alla}
-
-      <dialog ref={passi} className="kp-passi-ikkuna" aria-labelledby="kp-passi-h" onClick={(e) => { if (e.target === passi.current) passi.current?.close(); }}>
-        <div className="kp-passi-sisus">
-          <div className="kp-passi-yla">
-            <h2 id="kp-passi-h">Karttapassi</h2>
-            <button type="button" className="kp-sulje" aria-label="Sulje" onClick={() => passi.current?.close()}>
-              <Ikoni d="M6 6l12 12M18 6 6 18" />
-            </button>
-          </div>
-          {/* Ohje (Heikki 17.12.2026: poikkeus UI-sääntöön 9, koska passi on pelaajalle uusi toiminto). */}
-          <p className="kp-passi-ohje">Pelaa kukin karttapeli kerran päivässä. Myös itse valitsemasi reitti tai maa käy.</p>
-          <p className="kp-passi-maara"><b>{maara} / {tavoite}</b> pelattu tänään</p>
-          <div className="kp-passi-palkki" aria-hidden="true">
-            {Array.from({ length: tavoite }, (_, i) => <i key={i} data-tehty={i < maara || undefined} />)}
-          </div>
-          <ul className="kp-passi-lista">
-            {KARTTAPASSI_PELIT.filter((id) => per.has(id)).map((id) => (
-              <li key={id}>
-                <a href={per.get(id)!.href}>
-                  <span>{per.get(id)!.nimi}</span>
-                  <span className="kp-passi-tulos" data-tehty={tehty(id) || undefined} data-odottaa={eiUutta(id) || undefined}>
-                    {tehty(id) ? <><Ikoni d={OK} />{tehdyt[id]!.teksti}</> : eiUutta(id) ? kkSeuraava : "Pelaa"}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {kaikkiPelattu && (
-            <a className="kp-cta tn-cta-lime kp-passi-uusinta" href={hero.href}><Ikoni d={PELAA} taytto />Pelaa uudelleen</a>
-          )}
-        </div>
-      </dialog>
+/** Hubin kärki: uusi peli kirjaston leveänä korttina, tila Karttapassista. */
+export function KarttaKarki({ promo }: { promo: PelipromoData }) {
+  const { merkinta } = usePassi(null);
+  const ref = useNayttoMittaus<HTMLDivElement>(() => mittaa("kortti_naytto", promo.avain));
+  return (
+    <div ref={ref} className="hb-kortti" onClick={(e) => { if ((e.target as Element).closest("a")) mittaa("kortti_aloitus", promo.avain); }}>
+      <Pelipromo promo={promo} tila={merkinta(promo.avain) ? "tehty" : undefined} />
     </div>
   );
+}
+
+/** Paluurivi: kaikki pelattu, kun passi on täynnä. */
+export function KarttapelitPaluu({ pelit, kk }: { pelit: HubinPeli[]; kk: Kamerat | null }): ReactNode {
+  const { pelattu, koko } = laske(pelit, usePassi(kk));
+  return <Paluurivi perhe="karttapelit" sana="tehtävät" kaikki={pelattu >= koko} />;
 }

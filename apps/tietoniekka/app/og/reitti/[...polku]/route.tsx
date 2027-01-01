@@ -87,6 +87,8 @@ const MUODOT = {
   juliste: { w: 800, h: 500, viiva: 5, piste: 12, fontti: 0, pilleri: 0, lippu: [78, 52], vainTunnus: true, teema: true },
   juliste_kortti: { w: 720, h: 300, viiva: 4, piste: 10, fontti: 0, pilleri: 0, lippu: [60, 40], vainTunnus: true, teema: true },
   juliste_ruutu: { w: 320, h: 300, viiva: 3, piste: 8, fontti: 0, pilleri: 0, lippu: [46, 31], vainTunnus: true, teema: true },
+  /* Karttapelit-hubin hero tietokoneella (1.1.2027): bannerin kuva noin 237 × 272–300 px, päätepisteet irti reunoista. */
+  juliste_hero: { w: 480, h: 580, viiva: 5, piste: 14, fontti: 0, pilleri: 0, lippu: [84, 56], vainTunnus: true, teema: true, loitonnus: 1.22 },
 } satisfies Record<string, Muoto>;
 
 /** Kartta + päätepisteiden merkit yhdeksi kuvaksi (data-URI). */
