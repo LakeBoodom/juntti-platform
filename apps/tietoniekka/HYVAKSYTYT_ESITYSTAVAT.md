@@ -32,7 +32,8 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | juontajakuva herossa päivän pelin paikalla | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Porukalle-hubi | 1.1.2027 ("sopii alkuun") |
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit- sekä Kuva- ja äänivisat -hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi, Karttapelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| luettelosivu: peli auki ja kuvakortit (`AvoinPeli`, `Kuvakortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` | 2.1.2027 (Heikin mallit Kumpi? ja Järjestä, toteutus odottaa katselmusta) |
+| luettelosivu: peli auki ja kuvakortit (`AvoinPeli`, `Kuvakortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` | 2.1.2027 (Heikin mallit Kumpi? ja Järjestä, PR 70 hyväksytty) |
+| Viikon kuvavisa isona luettelosivulla (`Viikonpeli`) ja vaikeustasot riveinä (`Tasorivit`) | `luettelo/Viikonpeli.tsx`, `luettelo/Luettelo.tsx` | `/kokoelma/kuvavisat` | 2.1.2027 (Heikin pyyntö, toteutus odottaa katselmusta) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |

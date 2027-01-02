@@ -23,9 +23,9 @@ export const MIN_VARIAATIO = 10;
 /** Vaikeustasot kannan `difficulty`-arvoina. `supervaikea` EI ole käytössä —
     Heikin päätös 2026-09-17: kolme tasoa riittää, designin neljäs taso jää pois. */
 export const TASOT = [
-  { key: "helppo", label: "Helpot", jarjestys: 1 },
-  { key: "keski", label: "Keskivaikeat", jarjestys: 2 },
-  { key: "vaikea", label: "Vaikeat", jarjestys: 3 },
+  { key: "helppo", label: "Helpot", nimi: "Helppo", jarjestys: 1 },
+  { key: "keski", label: "Keskivaikeat", nimi: "Keskivaikea", jarjestys: 2 },
+  { key: "vaikea", label: "Vaikeat", nimi: "Vaikea", jarjestys: 3 },
 ] as const;
 
 /** Maanosaryhmät lipuille. Kannan `tag` pitää Oseanian erillään (3 lippua), mutta

@@ -1,22 +1,22 @@
 // KUVAVISAT — luettelosivu /kokoelma/kuvavisat (pelimuotojen vaihe 6, 1.1.2027): sama pohja kuin Kumpi?- ja Järjestä-luetteloissa
 // (components/tn20/luettelo/). Yläosassa Viikon kuvavisa (pelattuna tulos ja seuraava kuvavisa auki), aiheet kolmessa ryhmässä, liput
-// maanosittain ja vaikeustasot nappeina. Osoite säilyi. Staattinen segmentti ohittaa [collection]-reitin. Tiedot: lib/kuvavisat2026.ts.
+// maanosittain ja vaikeustasot riveinä aiheittain. Osoite säilyi. Staattinen segmentti ohittaa [collection]-reitin. Tiedot: lib/kuvavisat2026.ts.
 import type { Metadata } from "next";
 import { KokoelmaLd } from "@/components/tn20/KokoelmaLd";
-import { RiviLinkki } from "@/components/tn20/korttirivi/KorttiRivi";
-import Luettelo, { Nappiryhma, avoin } from "@/components/tn20/luettelo/Luettelo";
+import Luettelo, { Nappiryhma, Tasorivit, avoin } from "@/components/tn20/luettelo/Luettelo";
+import Viikonpeli from "@/components/tn20/luettelo/Viikonpeli";
 import Ylapeli from "@/components/tn20/luettelo/Ylapeli";
 import { helsinginPaiva } from "@/lib/aika";
 import { avaaRyhma, type HubiAihe } from "@/lib/luettelo/hubi";
 import { muisti } from "@/lib/seuraavapeli/data";
+import { haeViikko } from "@/lib/kuvaAani";
 import { kuvaEhdokas } from "@/lib/seuraavapeli/kysymyspelit";
 import { AANI_RYHMAT, aanivisaHref } from "@/lib/aanivisat";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { getPageContent } from "@/lib/pageContent";
 import { KUVAVISAT } from "@/lib/kokoelmat/kuvavisat";
-import { KEVYET_ESIKATSELUT, esikatselukopio, getKuvavisatHub, getViikkovisa } from "@/lib/kuvavisat2026";
+import { KEVYET_ESIKATSELUT, TASOT, esikatselukopio, getKuvavisatHub } from "@/lib/kuvavisat2026";
 import { pelinKoti } from "@/lib/peliperheet";
-import { viikkoInfo } from "@/lib/viikkovisa";
 
 const LUPAUS = "Yksi kuva, neljä vaihtoehtoa. Tunnistatko oikean?";
 const TAUSTA = "Kuvavisoissa vastaus on silmiesi edessä, mutta vaihtoehdot näyttävät hämmentävän samalta. Aiheina ovat maailman liput, Suomen vaakunat ja linnut, eläimet, maalaukset, rakennukset ja kasvit.";
@@ -46,9 +46,7 @@ const RYHMAT: { id: string; otsikko: string; tyypit: string[] }[] = [
 
 export default async function KuvavisatLanding() {
   const { iso } = helsinginPaiva(), h = { iso, leima: iso.replaceAll("-", "") }, m = muisti(h);
-  const [hub, vv] = await Promise.all([getKuvavisatHub(), getViikkovisa()]);
-  /* Viikkotiedot palvelimella (viikkoInfo), ei selaimen kellosta. */
-  const info = vv ? viikkoInfo(vv.vuosi, vv.viikko) : null;
+  const [hub, viikko] = await Promise.all([getKuvavisatHub(), haeViikko()]);
   const ehdokkaat = await Promise.all(hub.kategoriat.map((k) => m(`hubi:kuvavisa:${k.meta.type}`, () => kuvaEhdokas(k.meta.type, null, h))));
   const aiheet = hub.kategoriat.map(({ meta }, i): HubiAihe => {
     const e = ehdokkaat[i], src = KEVYET_ESIKATSELUT.has(meta.type) ? esikatselukopio(meta.type, 0) : null;
@@ -63,7 +61,7 @@ export default async function KuvavisatLanding() {
     return omat.length ? [avaaRyhma(r.id, r.otsikko, omat, iso, [], i)] : [];
   });
   const variaatiot = (alku: string) => hub.kategoriat.flatMap((k) => k.variaatiot.filter((v) => v.key.startsWith(alku))).map((v) => ({ nimi: v.label, href: v.href }));
-  const tasot = hub.kategoriat.filter((k) => k.variaatiot.filter((v) => v.key.startsWith("taso-")).length >= TASOJA).flatMap((k) => k.variaatiot.filter((v) => v.key.startsWith("taso-"))).map((v) => ({ nimi: v.label, href: v.href }));
+  const tasot = hub.kategoriat.map((k) => ({ nimi: k.meta.otsikko, napit: TASOT.flatMap((t) => k.variaatiot.filter((v) => v.key === `taso-${t.key}`).map((v) => ({ nimi: t.nimi, href: v.href }))) })).filter((r) => r.napit.length >= TASOJA);
 
   return (
     <>
@@ -71,9 +69,9 @@ export default async function KuvavisatLanding() {
       <Luettelo
         muoto="kuvavisat" peli="kuvavisa" savy="kuvavisa" koti={pelinKoti("kuvavisat")} nimi={KUVAVISAT.nimi} lupaus={LUPAUS}
         tietorivi={[`${aiheet.length} aihetta`, `${hub.kuviaYhteensa} kuvaa`]}
-        yla={vv && info && (
-          <Ylapeli jakso="viikko" tunnus={info.avain} peli="kuvavisa" savy="kuvavisa" entry="kuvavisat:auki" varat={ryhmat.flatMap((r) => r.kortit).flatMap(avoin)} href="/kuvavisa/viikko" sana="Tällä viikolla" nimi="Viikon kuvavisa">
-            <div className="sk-rivi sk-rivi--hub" data-tn-entry="kuvavisat:viikko"><div className="sk-li"><RiviLinkki eager k={{ href: "/kuvavisa/viikko", kuva: "/20/rivi/kuvavisa-viikko.webp", kuvaton: "Viikkovisa", merkki: `Viikko ${info.viikko}`, nimi: "Viikon kuvavisa", rivi: `${vv.kuvaIdt.length} kuvaa kaikista aiheista · ${info.jaljellaTeksti.replaceAll(" ", "\u00a0")}` }} /></div></div>
+        yla={viikko && (
+          <Ylapeli jakso="viikko" tunnus={viikko.info.avain} peli="kuvavisa" savy="kuvavisa" entry="kuvavisat:auki" varat={ryhmat.flatMap((r) => r.kortit).flatMap(avoin)} href="/kuvavisa/viikko" sana="Tällä viikolla" nimi="Viikon kuvavisa">
+            <Viikonpeli viikko={viikko.info.viikko} kuvia={viikko.kuvia} jaljella={viikko.info.jaljellaTeksti} kuvat={viikko.kuvat} />
           </Ylapeli>
         )}
         ryhmat={ryhmat}
@@ -86,7 +84,7 @@ export default async function KuvavisatLanding() {
         tausta={<div className="lu-teksti"><p>{TAUSTA}</p></div>}
       >
         <Nappiryhma id="maanosat" otsikko="Liput maanosittain" entry="kuvavisat:maanosat" napit={variaatiot("maanosa-")} />
-        <Nappiryhma id="tasot" otsikko="Valitse vaikeustaso" entry="kuvavisat:tasot" napit={tasot} />
+        <Tasorivit id="tasot" otsikko="Valitse vaikeustaso" entry="kuvavisat:tasot" rivit={tasot} />
       </Luettelo>
     </>
   );
