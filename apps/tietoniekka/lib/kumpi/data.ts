@@ -20,7 +20,9 @@ const KINDIT = ["player", "person", "team", "city", "region", "lake", "river", "
   // Yritykset, keksinnöt ja kirjat (Cowork 6.12.2026, Heikki 10.12.2026: Talous-, Tiede- ja Kirjat-teemat).
   "company", "invention", "book",
   // Kumpi?:n vaihtelu (Heikki 2.1.2027): Historian, Kulttuurin, Tieteen, Matkakohteiden ja Juhlien uudet kohteet.
-  "war", "painting", "element", "celestial_body", "attraction", "holiday"];
+  "war", "painting", "element", "celestial_body", "attraction", "holiday",
+  // Kaupunkien toistuvat tapahtumat (located_in).
+  "recurring_event"];
 /** Julkaistujen kohteiden uudet luvut ovat kannassa scope = "luonnos", kunnes Cowork siirtää ne live-arvoiksi. Esikatselu
  *  lukee nämä attribuutit luonnoksesta, tuotanto ei koskaan. */
 const ESIKATSELUN_LUONNOSARVOT = new Set([
@@ -78,11 +80,19 @@ export function rakennaKumpiData(r: {
   const henkiloksi = new Map<string, string>();
   const seurat = new Map<string, string[]>();
   const syntymat = new Map<string, { kaupunki: string; tarkka: boolean }>();
+  const sijainnit = new Map<string, string>();
   for (const rel of r.relaatiot) {
     if (rel.rel_type === "born_in") {
       // Useampi syntymäpaikka = epävarma: ei käytetä (Cowork teki vain yksiselitteiset).
       if (syntymat.has(rel.from_entity)) syntymat.set(rel.from_entity, { kaupunki: "", tarkka: false });
       else syntymat.set(rel.from_entity, { kaupunki: rel.to_entity, tarkka: !rel.detail });
+      continue;
+    }
+    if (rel.rel_type === "located_in") {
+      if (!["attraction", "recurring_event"].includes(kindIdlla.get(rel.from_entity) ?? "") || kindIdlla.get(rel.to_entity) !== "city") continue;
+      // Useampi kaupunki: sijaintia ei käytetä kummallakaan puolella.
+      const ennen = sijainnit.get(rel.from_entity);
+      sijainnit.set(rel.from_entity, ennen !== undefined && ennen !== rel.to_entity ? "" : rel.to_entity);
       continue;
     }
     if (rel.rel_type === "same_as") {
@@ -156,7 +166,9 @@ export function rakennaKumpiData(r: {
     entities.push({
       id: x.id, nimi: x.kind === "team" ? x.name.replace(LAJITARKENNE, "") : x.name, kind: x.kind, kuva, v, d, t, s, m,
       seurat: seurat.get(x.id) ?? [], paikka, ihminen, legenda,
-      syntyma: syntymat.get(x.id) ?? null,
+      // Pelaajan syntymäpaikka omasta tietueesta tai saman ihmisen henkilötietueesta.
+      syntyma: syntymat.get(x.id) ?? syntymat.get(ihminen) ?? null,
+      sijainti: sijainnit.get(x.id) || null,
       suomalainen: !!x.celebrity_id && suomalaiset.has(x.celebrity_id),
       paino,
       lat: x.lat == null ? null : Number(x.lat), lon: x.lon == null ? null : Number(x.lon),
@@ -184,22 +196,24 @@ export function rakennaKumpiData(r: {
       kysymys: x.kumpi_kysymys,
       kaanteinen: x.kumpi_kysymys_kaanteinen ?? null,
       factTemplate: x.fact_template ?? null,
+      taivutukset: x.kumpi_taivutukset ?? null,
       enabled: !!x.enabled,
     };
   }
 
   const blocks = r.blocks.map((b) => `${b.attr_key}|${[b.entity_a, b.entity_b].sort().join("|")}`);
   // Visakysymykset: vain julkaistujen visojen kysymykset (lähdevisa voidaan piilottaa myöhemmin).
-  const visat = (r.visat ?? [])
-    .filter((v) => v.questions?.quizzes?.status === "published")
-    .map((v) => ({
-      id: v.id, teemat: v.teemat ?? [], kysymys: v.kysymys, oikea: v.oikea, vaara: v.vaara,
-      oikeaFakta: v.oikea_fakta ?? null, vaaraFakta: v.vaara_fakta ?? null, vaikeus: v.vaikeus,
-    }))
-    .concat(JOULUN_KYSYMYKSET);
+  const visaksi = (v: any) => ({
+    id: v.id, teemat: v.teemat ?? [], kysymys: v.kysymys, oikea: v.oikea, vaara: v.vaara,
+    oikeaFakta: v.oikea_fakta ?? null, vaaraFakta: v.vaara_fakta ?? null, vaikeus: v.vaikeus,
+  });
+  const visat = (r.visat ?? []).filter((v) => v.questions?.quizzes?.status === "published").map(visaksi).concat(JOULUN_KYSYMYKSET);
+  // Käsin tehdyt: ei lähdevisaa. `=== null`, jotta vanha tallenne ilman kenttää ei tulkitse piilotetun visan kysymystä käsin tehdyksi.
+  const kasinVisat = (r.visat ?? []).filter((v) => v.question_id === null).map(visaksi);
+  const kaupunkiNimet = Object.fromEntries(r.entities.filter((e) => e.kind === "city").map((e) => [e.id, e.name as string]));
   const kaupunkiInessiivit: Record<string, string> = {};
   for (const k of r.kaupungit ?? []) if (k.entity_id && k.inessiivi) kaupunkiInessiivit[k.entity_id] = k.inessiivi;
-  return { entities, defs, blocks, inessiivit, kaupunkiInessiivit, visat };
+  return { entities, defs, blocks, inessiivit, kaupunkiInessiivit, kaupunkiNimet, visat, kasinVisat };
 }
 
 export async function lataaKumpiData(): Promise<KumpiData | null> {
@@ -220,12 +234,12 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
       return data ?? [];
     })(),
     kaikki((alku, loppu) => sb.from("duel_pair_blocks").select("attr_key, entity_a, entity_b").range(alku, loppu)),
-    kaikki((alku, loppu) => sb.from("fact_relationships").select("from_entity, to_entity, rel_type, detail").in("rel_type", ["same_as", "played_for", "born_in"]).order("id").range(alku, loppu)),
+    kaikki((alku, loppu) => sb.from("fact_relationships").select("from_entity, to_entity, rel_type, detail").in("rel_type", ["same_as", "played_for", "born_in", "located_in"]).order("id").range(alku, loppu)),
     kaikki((alku, loppu) => sb.from("entity_facts").select("entity_id").order("id").range(alku, loppu)),
     kaikki((alku, loppu) => sb.from("celebrities").select("id").eq("suomalainen", true).order("id").range(alku, loppu)),
     kaikki((alku, loppu) =>
       sb.from("kumpi_visakysymykset")
-        .select("id, teemat, kysymys, oikea, vaara, oikea_fakta, vaara_fakta, vaikeus, questions!inner(quizzes!inner(status))")
+        .select("id, question_id, teemat, kysymys, oikea, vaara, oikea_fakta, vaara_fakta, vaikeus, questions(quizzes(status))")
         .in("status", tilat).order("id").range(alku, loppu)),
     kaikki((alku, loppu) => sb.from("kaupungit").select("entity_id, inessiivi").order("slug").range(alku, loppu)),
   ]);

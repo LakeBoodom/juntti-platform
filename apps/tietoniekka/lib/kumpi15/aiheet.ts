@@ -5,6 +5,7 @@
 
 import type { AihekuvioAvain } from "@/lib/aihekuviot";
 import { PERUSTEEMAT, SEURAT, YLEISTIETO_OSAT, seuraTeema, type Teema } from "@/lib/kumpi/teemat";
+import type { KEnt } from "./tyypit";
 
 export type Aihe = {
   slug: string;
@@ -13,7 +14,7 @@ export type Aihe = {
   kuvio: AihekuvioAvain;
   /** Perusteemat, joista parit arvotaan. */
   osat: Teema[];
-  /** Tietovisakysymysten teematunnisteet (kumpi_visakysymykset.teemat). Tyhjä = ei visakysymyksiä. */
+  /** Visakysymysten ja käsin tehtyjen kysymysten teematunnisteet (kumpi_visakysymykset.teemat): aina aiheen oma slug. */
   visat: string[];
   /** Kokoelmasivun slug (/kokoelma/<slug>), jos aiheella on kokoelma. */
   kokoelma: string | null;
@@ -21,14 +22,39 @@ export type Aihe = {
   kuvaus: string;
 };
 
+/** Teemat, jotka ovat vain tässä pelissä (Heikki 2.1.2027): kaupunkien ihmiset ja kohteet sekä Tieteen teknologiatapahtumat. */
+const OMAT_TEEMAT: Teema[] = [
+  { slug: "kaupunkilaiset", nimi: "Kaupunkien ihmiset", ryhma: "suomi", pooli: { tapa: "suomalaiset" }, attrs: ["born_in_city"] },
+  { slug: "kaupunkikohteet", nimi: "Nähtävyydet ja tapahtumat", ryhma: "suomi", pooli: { tapa: "kind", kinds: ["attraction", "recurring_event"], rajaus: (e) => !!e.sijainti }, attrs: ["located_in"] },
+  { slug: "teknologia", nimi: "Teknologia", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => e.ryhma === "historia" && e.tags.includes("teknologia") }, attrs: ["year"] },
+];
+
+/** Perusteemojen muutokset tässä pelissä (Heikki 2.1.2027). Vanha Päivän Kumpi? käyttää samoja perusteemoja ja pysyy
+ *  ennallaan, joten poistot ja uudet faktakysymykset ovat täällä eivätkä teemat.ts:ssä. */
+const MUUTOKSET: Record<string, { pois?: string[]; lisaa?: string[]; rajaus?: (e: KEnt) => boolean }> = {
+  "suomikiekon-legendat": { pois: ["height_cm"], lisaa: ["born_in_city"] },
+  "liiga-pelaajat": { pois: ["height_cm", "liiga_clubs"] },
+  luonto: { pois: ["lh_height_m", "lh_built"] },
+  historia: { rajaus: (e) => !e.tags.includes("nostalgia") && !e.tags.includes("teknologia") },
+  "suomen-historia": { rajaus: (e) => !e.tags.includes("nostalgia") && !e.tags.includes("teknologia") },
+  maailma: { lisaa: ["country_capital", "driving_side"] },
+  kirjat: { lisaa: ["book_author"] },
+  euroviisut: { lisaa: ["esc_win_country"] },
+  tiede: { lisaa: ["inventor"] },
+};
+
 const teema = (slug: string): Teema => {
-  const t = PERUSTEEMAT.find((x) => x.slug === slug);
+  const t = PERUSTEEMAT.find((x) => x.slug === slug) ?? OMAT_TEEMAT.find((x) => x.slug === slug);
   if (!t) throw new Error(`Kumpi?: perusteema puuttuu: ${slug}`);
-  return t;
+  const m = MUUTOKSET[slug];
+  if (!m) return t;
+  const r = m.rajaus;
+  const pooli = r && t.pooli.tapa === "kind" ? { ...t.pooli, rajaus: (e: KEnt) => r(e) && (!(t.pooli as { rajaus?: (e: KEnt) => boolean }).rajaus || (t.pooli as { rajaus: (e: KEnt) => boolean }).rajaus(e)) } : t.pooli;
+  return { ...t, pooli, attrs: [...t.attrs.filter((a) => !m.pois?.includes(a)), ...(m.lisaa ?? [])] };
 };
 
 const aihe = (slug: string, nimi: string, kuvio: AihekuvioAvain, osat: string[], kuvaus: string, visat: string[] = []): Aihe => ({
-  slug, nimi, kuvio, osat: osat.map(teema), visat, kokoelma: slug === "yleisvisa" ? null : slug, kuvaus,
+  slug, nimi, kuvio, osat: osat.map(teema), visat: [...new Set([slug, ...visat])], kokoelma: slug === "yleisvisa" ? null : slug, kuvaus,
 });
 
 /** Järjestys on /kumpi-sivun laattojen ja designin järjestys. */
@@ -45,11 +71,11 @@ export const AIHEET: Aihe[] = [
   aihe("nostalgia", "Nostalgia", "nostalgia", ["nostalgia"], "Kotimaiset tv-sarjat, elokuvat ja niiden katsojat, euroviisut ja tapahtumat 1960–2005"),
   aihe("historia", "Historia", "historia", ["historia", "suomen-historia", "hallitsijat", "sodat"], "Suomen ja maailman historian tapahtumat, hallitsijat ja sodat"),
   aihe("vaalit", "Vaalit", "vaalit", ["politiikka"], "Kansanedustajat, pääministerit ja presidentit"),
-  aihe("tiede", "Tiede", "tiede", ["tiede", "yritykset", "alkuaineet", "taivaankappaleet"], "Keksinnöt, yritykset, alkuaineet ja taivaankappaleet"),
+  aihe("tiede", "Tiede", "tiede", ["tiede", "yritykset", "teknologia", "alkuaineet", "taivaankappaleet"], "Keksinnöt, teknologia, yritykset, alkuaineet ja taivaankappaleet"),
   aihe("kulttuuri", "Kulttuuri", "kulttuuri", ["kirjat", "maalaukset", "kulttuurihenkilot"], "Kirjat, maalaukset sekä kirjailijat, taiteilijat ja säveltäjät"),
-  aihe("kaupungit", "Kaupungit", "kaupungit", ["suomi"], "Suomen kaupunkien ja maakuntien asukasluvut, iät ja pinta-alat"),
-  aihe("matkakohteet", "Matkakohteet", "matkakohteet", ["maailma", "nahtavyydet"], "Maat, nähtävyydet, vuoret, järvet ja joet"),
-  aihe("luonto", "Luonto", "luonto", ["luonto"], "Eläimet, muuttolinnut, järvet, joet, tunturit, kansallispuistot ja majakat"),
+  aihe("kaupungit", "Kaupungit", "kaupungit", ["suomi", "kaupunkilaiset", "kaupunkikohteet"], "Suomen kaupungit ja maakunnat, niissä syntyneet ihmiset, nähtävyydet ja tapahtumat"),
+  aihe("matkakohteet", "Matkakohteet", "matkakohteet", ["maailma", "nahtavyydet"], "Maat ja pääkaupungit, nähtävyydet, vuoret, järvet ja joet"),
+  aihe("luonto", "Luonto", "luonto", ["luonto"], "Eläimet, muuttolinnut, järvet, joet, tunturit ja kansallispuistot"),
   aihe("juhlat", "Juhlat", "juhlat", ["joulu", "pyhat"], "Juhlapäivät, joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla", ["joulu"]),
 ];
 

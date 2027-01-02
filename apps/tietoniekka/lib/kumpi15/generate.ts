@@ -6,8 +6,10 @@ import { siemen as siemenRng } from "@/lib/jarjesta/siemen";
 import { mittaritSopivat } from "@/lib/vertailu";
 import { AIHEKUVIOT } from "@/lib/aihekuviot";
 import type { Aihe } from "./aiheet";
+import { aiheTeemalle } from "./aiheet";
 import { mittari } from "./mittarit";
-import { KIEKKO_LUOKKA, KP_ATTR, MV_ATTR, PERUSTEEMAT, RYHMAN_MAKSIMI, RYHMAN_OLETUSMAKSIMI, type KiekkoLuokka, type Teema } from "@/lib/kumpi/teemat";
+import { OSASTA_VAHINTAAN, aikarajaPitaa, faktaVuotaa, faktanArvo, faktanLause, faktanRivit, nollapari, onFakta, osaAihe, pariSopii, saantoKelpaa, samaaAlaa } from "./saannot";
+import { KIEKKO_LUOKKA, KP_ATTR, MV_ATTR, PERUSTEEMAT, type KiekkoLuokka, type Teema } from "@/lib/kumpi/teemat";
 import type { KDef, KEnt, KVisa, KumpiData, KumpiKysymys, Vaikeus, Vaihtoehto } from "./tyypit";
 
 const VUOSI_S = 365.25 * 86400;
@@ -56,14 +58,17 @@ export const kattoryhma = (key: string): Kattoryhma | null => (onVuosi(key) ? "v
 /** Enintään näin monta 15 parin pelissä. Katto ylittyy vain, jos peli ei muuten täyty (Vaalit, Musiikki, Tähdet). */
 export const KATOT: Record<Kattoryhma, number> = { vuosi: 8, koko: 4 };
 /** Sama kysymystyyppi enintään näin monta kertaa pelissä, samalla joustolla. */
-export const TYYPPI_MAKSIMI = 4;
+export const TYYPPI_MAKSIMI = 3;
+/** Kaupungeissa asukaslukuja enintään näin monta, kaupungit ja maakunnat yhteensä. */
+export const ASUKASLUKUJA_ENINTAAN = 3;
+export const onAsukasluku = (key: string) => key === "population" || key === "region_pop";
 
 /* ─── Tunnettuus ───────────────────────────────────────────────────── */
 
 /** 1 = lähes kaikki tuntevat, 2 = moni tuntee, 3 = harvinainen tai ei arvioitu. Osa luokista on kannassa vain scopessa
  *  "luonnos": niitä ei siirretä live-arvoiksi, koska teemojen rajaukset (teemat.ts) lukevat live-arvoa. */
 export const tunnettuusluokka = (e: KEnt): number => e.v.tunnettuus ?? e.s.luonnos?.tunnettuus ?? 3;
-/** Luokkaa käytetään Helppo-erän rajana vain, kun siihen kuuluu vähintään näin monta eri kohdetta (kaksi kertaa erän tarve).
+/** Luokkaa käytetään erän rajana vain, kun siihen kuuluu vähintään näin monta eri kohdetta (kaksi kertaa erän tarve).
  *  Seurapeleissä ja Harry Potterissa luokan 1 kohteita on 0–5: niillä samat 6–25 paria toistuisivat pelistä toiseen. */
 const TUTTUJA_VAHINTAAN = 2 * 2 * 5;
 
@@ -165,7 +170,7 @@ const FLAG_RIVIT: Record<string, { kylla: FlagRivi; ei: FlagRivi }> = {
 
 /** Kelpaako entiteetti attribuutin pooliin (arvo olemassa, flagilla nimenomainen 0/1 ja voittajalla vuodet). */
 function kelpaa(e: KEnt, s: Spec, def: KDef): boolean {
-  if (s.key === SYNTYMA) return !!e.syntyma?.kaupunki;
+  if (onFakta(s.key)) return faktanArvo(s.key, e) !== null;
   if (def.mode === "category") return e.seurat.length > 0;
   const v = arvo(e, s);
   if (v === undefined || !Number.isFinite(v)) return false;
@@ -286,7 +291,7 @@ export type Jakso = {
   henkiloMaara: Map<string, number>;
   /** Montako kertaa sama kohde saa nyt esiintyä: 1, ja vasta pakon edessä 2 tai 3 (teePeli). */
   maxHenkilo: number;
-  /** Helppo-erä: molempien kohteiden tunnettuusluokka on enintään tämä (teePeli). 3 = ei rajaa. */
+  /** Molempien kohteiden tunnettuusluokka on enintään tämä (teePeli). 3 = ei rajaa. */
   maxLuokka: number;
   /** Pelin kohteiden nimet (Teema.kohdeKerran: sama kappale ei kahdesti; visaparien nimet eivät toistu). */
   nimet: Set<string>;
@@ -323,7 +328,7 @@ export function uusiKonteksti(data: KumpiData, teema: Teema, siemen: string): Ko
 function pooli(ctx: Konteksti, s: Spec, def: KDef): KEnt[] {
   let p = ctx.poolit.get(s.avain);
   if (!p) {
-    p = ctx.pohja.filter((e) => kelpaa(e, s, def));
+    p = ctx.pohja.filter((e) => kelpaa(e, s, def) && saantoKelpaa(ctx.teema, s.key, e));
     ctx.poolit.set(s.avain, p);
   }
   return p;
@@ -397,14 +402,14 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
   const p = pooli(ctx, s, def).filter((e) => tunnettuusluokka(e) <= jakso.maxLuokka && henkiloVapaa(ctx, jakso, e));
   if (p.length < 2) return null;
 
-  if (s.key === SYNTYMA) return yritaSyntyma(ctx, s, def, tavoite, p);
+  if (onFakta(s.key)) return yritaFakta(ctx, s, def, tavoite, p);
   if (def.mode === "category") return yritaSeura(ctx, s, def, tavoite, jakso, p);
 
   const ehdokkaat = painotettuJarjestys(p, rng);
-  for (let i = 0; i < Math.min(12, ehdokkaat.length); i++) {
+  for (let i = 0; i < Math.min(24, ehdokkaat.length); i++) {
     const a = ehdokkaat[i];
     const va = arvo(a, s)!;
-    const vastapuolet = painotettuJarjestys(p, rng);
+    const vastapuolet = painotettuJarjestys(p.filter((e) => pariSopii(ctx.teema, s.key, a, e)), rng);
     for (const b of vastapuolet) {
       if (b.id === a.id || b.ihminen === a.ihminen) continue;
       if (samaAihe(a, b) || ctx.teema.parikielto?.(a, b)) continue;
@@ -412,6 +417,7 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
       if (vesiSekapari(a, b) && (jakso.sekaparit >= MAX_SEKAPARIT || ctx.rng() >= SEKAPARI_TODENNAKOISYYS)) continue;
       const vb = arvo(b, s)!;
       if (va === vb) continue; // ei tasapelejä
+      if (nollapari(s.key, va, vb) || !aikarajaPitaa(ctx.teema, s.key, va, vb)) continue;
       if (!mittaritSopivat(a.m[s.key], b.m[s.key])) continue;
       let vaikeus: Vaikeus;
       if (def.mode === "flag") {
@@ -455,50 +461,40 @@ function yritaSeura(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null,
   return null;
 }
 
-/** born_in (Heikki 24.11.2026): "Kumpi heistä on syntynyt Tampereella?" Oikealla tarkka born_in kaupunkiin x, väärällä
- *  tunnettu syntymäpaikka muualla. Vanhassa, kaupunkiin liitetyssä kunnassa syntynyt ei ole kummallakaan puolella.
- *  Kysytään vain kaupunkeja, joilla on inessiivi (taulu kaupungit). Aina keskivaikea, kuten seurakysymys. */
-const SYNTYMA = "born_in_city";
-
-function yritaSyntyma(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, p: KEnt[]): KumpiKysymys | null {
-  if (tavoite && tavoite !== "keski") return null;
-  const kaupungit = [...new Set(p.filter((e) => e.syntyma!.tarkka && ctx.data.kaupunkiInessiivit[e.syntyma!.kaupunki]).map((e) => e.syntyma!.kaupunki))];
-  for (let yritys = 0; yritys < 20 && kaupungit.length; yritys++) {
-    const x = kaupungit[Math.floor(ctx.rng() * kaupungit.length)];
-    const kylla = painotettuJarjestys(p.filter((e) => e.syntyma!.tarkka && e.syntyma!.kaupunki === x), ctx.rng);
-    const ei = painotettuJarjestys(p.filter((e) => e.syntyma!.kaupunki !== x), ctx.rng);
+/** Faktakysymys (Heikki 2.1.2027): oikealla on tieto x, väärällä jokin muu tunnettu tieto samalta alalta. Kohde, jonka
+ *  tietoa ei ole kannassa, ei ole poolissa (kelpaa). Taso: molemmat luokkaa 1 = helppo, muuten keski. */
+function yritaFakta(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, p: KEnt[]): KumpiKysymys | null {
+  if (tavoite === "vaikea") return null;
+  const arvot = painotettuJarjestys([...new Set(p.map((e) => faktanArvo(s.key, e)!))].map((x) => ({ x, paino: 1 })), ctx.rng);
+  for (const { x } of arvot) {
+    if (faktanLause(ctx.data, def, x) === null) continue;
+    const kylla = painotettuJarjestys(p.filter((e) => faktanArvo(s.key, e) === x), ctx.rng);
+    const ei = painotettuJarjestys(p.filter((e) => faktanArvo(s.key, e) !== x), ctx.rng);
     for (const w of kylla.slice(0, 6)) {
-      for (const l of ei.slice(0, 20)) {
-        if (w.ihminen === l.ihminen) continue;
+      for (const l of ei) {
+        if (w.ihminen === l.ihminen || !samaaAlaa(w, l) || !pariSopii(ctx.teema, s.key, w, l)) continue;
+        const vaikeus: Vaikeus = tunnettuusluokka(w) === 1 && tunnettuusluokka(l) === 1 ? "helppo" : "keski";
+        if (tavoite && vaikeus !== tavoite) continue;
+        if (faktaVuotaa(ctx.data, def, x, w, l)) continue;
         const pk = `${pariAvain(s.avain, w, l)}|${x}`;
         if (ctx.kaytetyt.has(pk) || ctx.blocks.has(pariAvain(s.key, w, l))) continue;
         const [a, b] = ctx.rng() < 0.5 ? [w, l] : [l, w];
-        return rakenna(ctx, s, def, a, b, "keski", pk, x);
+        return rakenna(ctx, s, def, a, b, vaikeus, pk, x);
       }
     }
   }
   return null;
 }
 
-/** Kortin arvorivi syntymäpaikkakysymyksessä: "Syntynyt Kuopiossa", tai "Syntynyt muualla", jos kaupungin inessiiviä ei ole
- *  tai syntymäkunta on myöhemmin liitetty kaupunkiin. */
-function syntymaRivi(ctx: Konteksti, e: KEnt): string {
-  const ines = e.syntyma?.tarkka ? ctx.data.kaupunkiInessiivit[e.syntyma.kaupunki] : undefined;
-  return ines ? `Syntynyt ${ines}` : "Syntynyt muualla";
-}
-
 function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: Vaikeus, pk: string, x: string, jakso?: Jakso): KumpiKysymys {
-  const ines = s.key === SYNTYMA
-    ? ctx.data.kaupunkiInessiivit[x] ?? x
-    : x ? ctx.data.inessiivit[x] ?? x : s.seura ? ctx.data.inessiivit[s.seura] ?? s.seura : "";
+  const ines = onFakta(s.key) ? "" : x ? ctx.data.inessiivit[x] ?? x : s.seura ? ctx.data.inessiivit[s.seura] ?? s.seura : "";
 
   let aVoittaa: boolean;
   let aArvo: string;
   let bArvo: string;
-  if (s.key === SYNTYMA) {
-    aVoittaa = a.syntyma?.kaupunki === x;
-    aArvo = syntymaRivi(ctx, a);
-    bArvo = syntymaRivi(ctx, b);
+  if (onFakta(s.key)) {
+    aVoittaa = faktanArvo(s.key, a) === x;
+    [aArvo, bArvo] = faktanRivit(ctx.data, def, a, b);
   } else if (def.mode === "category") {
     aVoittaa = a.seurat.includes(x);
     aArvo = aVoittaa ? `Pelasi ${ines}` : `Ei ole pelannut ${ines}`;
@@ -523,7 +519,7 @@ function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: 
   const oikeaA = kaanteinen ? !aVoittaa : aVoittaa;
 
   // Kysymyslause: paikkamerkit ensin, sitten seurakohtaisille seuran inessiivi ("… Tapparassa?").
-  let lause = (kaanteinen ? def.kaanteinen! : def.kysymys).replaceAll("{x_inessive}", ines).replaceAll("{x}", x);
+  let lause = onFakta(s.key) ? faktanLause(ctx.data, def, x)! : (kaanteinen ? def.kaanteinen! : def.kysymys).replaceAll("{x_inessive}", ines).replaceAll("{x}", x);
   if (s.seura) {
     // Seura kertoo jo sarjan: "[Liiga-otteluita]" → "[otteluita] Tapparassa" (lyhyempi, mahtuu korttisääntöön).
     lause = lause.replace(/\[Liiga-/, "[");
@@ -556,7 +552,8 @@ function rakenna(ctx: Konteksti, s: Spec, def: KDef, a: KEnt, b: KEnt, vaikeus: 
     kaanteinen,
     vaikeus,
     arvoTyyppi: def.mode === "numeric" ? "luku" : "lause",
-    fakta: fakta(def, s, w, l, aVoittaa ? aArvo : bArvo, aVoittaa ? bArvo : aArvo, ines || x),
+    // Faktakysymyksessä lause kertoo molempien tiedon, joten yhden tiedon pohja ("… {b} muualla") ei kelpaa.
+    fakta: fakta(onFakta(s.key) && !def.factTemplate?.includes("{barvo}") ? { ...def, factTemplate: null } : def, s, w, l, aVoittaa ? aArvo : bArvo, aVoittaa ? bArvo : aArvo, ines || x),
     mittari: mittari(s.key, ctx.teema.slug, [aArvo, bArvo], raaka, () => pooli(ctx, s, def).map((e) => arvo(e, s)!)),
   };
 }
@@ -582,18 +579,25 @@ export const ERAN_TASOT: Vaikeus[] = ["helppo", "keski", "vaikea"];
 export const ERAN_PAREJA = 5;
 export const PELIN_PAREJA = ERAN_TASOT.length * ERAN_PAREJA;
 
-/** Visakysymyksiä enintään yksi erässä: pelin ydin on kahden luvun tai vuoden vertailu. */
-export const VISA_MAX_ERASSA = 1;
-/** Pareja, joilla ei ole lukua (kyllä/ei, seura, syntymäpaikka, visakysymys), enintään näin monta erässä, jos muita riittää. */
-const LUVUTTOMIA_ERASSA = 1;
+/** Visakysymyksiä ja käsin tehtyjä kysymyksiä erässä enintään kaksi, kun aiheessa niitä on vähintään 40, muuten yksi. */
+const VISOJA_KAHTEEN = 40;
+/** Pelissä vähintään näin monta muuta kuin lukukysymystä (fakta, kyllä/ei, seura, visa), jos aineisto riittää. */
+export const LUVUTTOMIA_VAHINTAAN = 7;
+/** Yleisvisassa saman aiheen kysymyksiä enintään näin monta. */
+export const YLEISVISAN_AIHE_MAKSIMI = 2;
+/** Peli arvotaan uudelleen enintään näin monta kertaa, jos rakenne jää vajaaksi; paras jää voimaan. */
+const YRITYKSIA = 4;
+/** Aiheet, joilla on rakenne ja tunnettuusraja joka erässä: kaikki paitsi oman seuran peli ja Harry Potter. */
+export const onRakenne = (aihe: Aihe) => !aihe.slug.startsWith("seura-") && aihe.slug !== "harry-potter";
 
 /** Kausiteemat (Joulu): kysymykset vain omassa aiheessa, ei Yleisvisassa. */
 const KAUSITEEMAT = new Set(PERUSTEEMAT.filter((t) => t.kausi).map((t) => t.slug));
 
 /** Aiheen visakysymykset. Yleisvisa: kaikki paitsi pelkästään seura- tai kausikohtaiset. */
 export function aiheenVisat(data: KumpiData, aihe: Aihe): KVisa[] {
-  if (aihe.slug === "yleisvisa") return data.visat.filter((v) => v.teemat.some((t) => !t.startsWith("seura-") && !KAUSITEEMAT.has(t)));
-  return data.visat.filter((v) => v.teemat.some((t) => aihe.visat.includes(t)));
+  const kaikki = [...data.visat, ...(data.kasinVisat ?? [])];
+  if (aihe.slug === "yleisvisa") return kaikki.filter((v) => v.teemat.some((t) => !t.startsWith("seura-") && !KAUSITEEMAT.has(t)));
+  return kaikki.filter((v) => v.teemat.some((t) => aihe.visat.includes(t)));
 }
 
 /** Teema Yleisvisan osana: vain teeman tunnetuimmat kohteet (Teema.yleinen) ja arvontaryhmä Teema.yleinenRyhma. */
@@ -630,102 +634,175 @@ function visaKysymys(aihe: Aihe, v: KVisa, rng: Rng): KumpiKysymys {
   };
 }
 
+/** Yleisvisan kysymyksen aihe: pari teemastaan, visakysymys teematunnisteestaan. */
+const visanAihe = (v: KVisa) => v.teemat.filter((t) => !t.startsWith("seura-")).map((t) => aiheTeemalle(t)?.slug).find((a) => a && a !== "yleisvisa") ?? null;
+
+/** Pelin rakenteen puutteet: 0 = kaikki säännöt täyttyvät. Käytetään arvonnan parhaan yrityksen valintaan ja laatuportissa. */
+export function pelinPuutteet(aihe: Aihe, peli: KumpiKysymys[]) {
+  const laske = (avain: (q: KumpiKysymys) => string | null) => {
+    const m = new Map<string, number>();
+    for (const q of peli) { const k = avain(q); if (k) m.set(k, (m.get(k) ?? 0) + 1); }
+    return m;
+  };
+  const yli = (m: Map<string, number>, raja: number) => [...m.values()].reduce((x, n) => x + Math.max(0, n - raja), 0);
+  const katot = laske((q) => kattoryhma(q.attr));
+  const osat = laske((q) => osaAihe(aihe.slug, q.attr));
+  const luvuttomia = peli.filter((q) => q.arvoTyyppi !== "luku").length;
+  return {
+    vajaa: PELIN_PAREJA - peli.length,
+    osia: osat.size,
+    yksinaiset: [...osat].filter(([, n]) => n < OSASTA_VAHINTAAN).map(([o]) => o),
+    luvuttomia,
+    tyyppiYli: yli(laske((q) => (q.attr === "visa" ? null : q.attr)), TYYPPI_MAKSIMI),
+    vuosiYli: Math.max(0, (katot.get("vuosi") ?? 0) - KATOT.vuosi),
+    kokoYli: Math.max(0, (katot.get("koko") ?? 0) - KATOT.koko),
+    asukasYli: aihe.slug === "kaupungit" ? Math.max(0, peli.filter((q) => onAsukasluku(q.attr)).length - ASUKASLUKUJA_ENINTAAN) : 0,
+  };
+}
+/** Montako muuta kuin lukukysymystä aiheen aineistosta voi saada: pelkillä visakysymyksillä erän enimmäismäärä kolmesti. */
+function luvuttomiaTavoite(data: KumpiData, aihe: Aihe): number {
+  if (aihe.osat.some((t) => t.attrs.some((a) => data.defs[a] && data.defs[a].mode !== "numeric"))) return LUVUTTOMIA_VAHINTAAN;
+  const visat = aiheenVisat(data, aihe), erassa = visat.length >= VISOJA_KAHTEEN ? 2 : 1;
+  return Math.min(LUVUTTOMIA_VAHINTAAN, ERAN_TASOT.reduce((x, t) => x + Math.min(erassa, visat.filter((v) => v.vaikeus === t).length), 0));
+}
+function rangaistus(aihe: Aihe, peli: KumpiKysymys[], tavoite: number): number {
+  const p = pelinPuutteet(aihe, peli);
+  return 1000 * p.vajaa + 20 * p.yksinaiset.length + 10 * Math.max(0, tavoite - p.luvuttomia) + 15 * p.asukasYli + 3 * (p.tyyppiYli + p.vuosiYli + p.kokoYli);
+}
+
 /**
- * Yksi peli: viisi helppoa, viisi keskitason ja viisi vaikeaa paria tässä järjestyksessä. Taso pitää aina: jos aiheesta ei
- * synny tason paria, paikka jää tyhjäksi ja peli on vajaa (scripts/kumpi-laatu.ts kertoo sen), eikä tilalle tule toisen
- * tason paria. Vaihtelu on pehmeä: vähiten käytetty kysymystyyppi, perhe ja teema ensin, ei samaa tyyppiä peräkkäin, ja
- * sama kohde toistuu vasta, kun muita ei ole. Helppo-erässä molemmat kohteet ovat tuttuja (tunnettuusluokka 1), ja
- * pelissä on enintään KATOT-määrä vuosi- ja kokokysymyksiä; rajat joustavat vain, jos paria ei muuten synny. Sama siemen → sama peli (Päivän Kumpi?, haastelinkki ?sarja=).
+ * Yksi peli: viisi helppoa, viisi keskitason ja viisi vaikeaa paria tässä järjestyksessä. Taso ja parisääntö pitävät aina:
+ * jos paria ei synny, peli on vajaa (scripts/kumpi15-laatu.ts kertoo sen). Muut rajat joustavat vain, kun aineisto ei
+ * riitä: tyyppi- ja vuosikatot, osa-aiheiden määrä, muiden kuin lukukysymysten määrä ja viimeisenä tunnettuus.
+ * Sama siemen → sama peli (Päivän Kumpi?, haastelinkki ?sarja=).
  * `alkuVisa` = peli alkaa tästä visakysymyksestä (Juhlat-sivun kortin kysymys).
  */
 export function teePeli(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVisa): KumpiKysymys[] {
+  let paras: KumpiKysymys[] = [], pienin = Infinity;
+  const tavoite = luvuttomiaTavoite(data, aihe);
+  for (let i = 0; i < (onRakenne(aihe) ? YRITYKSIA : 1) && pienin > 0; i++) {
+    const peli = arvoYritys(data, aihe, i ? `${siemen}-y${i}` : siemen, alkuVisa);
+    const r = rangaistus(aihe, peli, tavoite);
+    if (r < pienin) { paras = peli; pienin = r; }
+  }
+  return paras;
+}
+
+function arvoYritys(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVisa): KumpiKysymys[] {
   const rng = siemenRng(`${siemen}-peli`);
   const kaytetyt = new Set<string>();
   const yleis = aihe.slug === "yleisvisa";
+  const rakenne = onRakenne(aihe);
   const osat = aihe.osat.map((t0) => {
     const ctx = { ...uusiKonteksti(data, yleis ? yleisversio(t0) : t0, `${siemen}-${t0.slug}`), kaytetyt };
-    return { ctx, specit: teemanSpecit(ctx), paino: t0.paino ?? 1, ent: new Map(ctx.pohja.map((e) => [e.id, e])) };
+    return { ctx, specit: teemanSpecit(ctx), paino: t0.paino ?? 1, aihe: aiheTeemalle(t0.slug)?.slug ?? t0.slug, ent: new Map(ctx.pohja.map((e) => [e.id, e])) };
   });
-  // Ryhmäkiintiöt (jääkiekko 2, muut 3) vain Yleisvisassa, jossa aiheet sekoittuvat.
-  const ryhmia = yleis ? new Set(osat.map((o) => o.ctx.teema.ryhma)).size : 1;
   const tyypit = osat.flatMap((o) => o.specit.map((s) => ({ o, s })));
   const visat = aiheenVisat(data, aihe);
+  const visojaErassa = visat.length >= VISOJA_KAHTEEN ? 2 : 1;
   const visaKaytetyt = new Set<string>();
   const jakso = uusiJakso(3 + Math.floor(rng() * 3));
+  const teemaMaara = new Map<string, number>();
   const osaMaara = new Map<string, number>();
-  const ryhmaMaara = new Map<string, number>();
-  const out: KumpiKysymys[] = [];
-  const maara = <K>(m: Map<K, number>, k: K) => m.get(k) ?? 0;
+  /** Yleisvisa: kysymyksiä aiheittain. */
+  const aiheMaara = new Map<string, number>();
   const kattoMaara = new Map<Kattoryhma, number>();
+  const out: KumpiKysymys[] = [];
+  let luvuttomiaPelissa = 0;
+  const maara = <K>(m: Map<K, number>, k: K) => m.get(k) ?? 0;
+  const lisaa = <K>(m: Map<K, number>, k: K) => m.set(k, maara(m, k) + 1);
+  const luvuton = (k: string) => data.defs[k].mode !== "numeric";
   const kattoTaynna = (key: string) => {
     const r = kattoryhma(key);
-    return maara(jakso.attrMaara, key) >= TYYPPI_MAKSIMI || (!!r && maara(kattoMaara, r) >= KATOT[r]);
+    return maara(jakso.attrMaara, key) >= TYYPPI_MAKSIMI || (!!r && maara(kattoMaara, r) >= KATOT[r])
+      || (aihe.slug === "kaupungit" && onAsukasluku(key) && maara(jakso.attrMaara, "population") + maara(jakso.attrMaara, "region_pop") >= ASUKASLUKUJA_ENINTAAN);
   };
+  const aiheTaynna = (a: string | null) => yleis && !!a && maara(aiheMaara, a) >= YLEISVISAN_AIHE_MAKSIMI;
 
-  const helpotLuokat = [1, 2, 3].filter((luokka) =>
-    luokka === 3 || new Set(osat.flatMap((o) => o.ctx.pohja.filter((e) => tunnettuusluokka(e) <= luokka).map((e) => e.ihminen))).size >= TUTTUJA_VAHINTAAN);
+  const tutut = (luokka: number) => new Set(osat.flatMap((o) => o.ctx.pohja.filter((e) => tunnettuusluokka(e) <= luokka).map((e) => e.ihminen))).size >= TUTTUJA_VAHINTAAN;
+  const luokat = (alin: number) => [1, 2, 3].filter((l) => l >= alin && (l === 3 || tutut(l)));
 
   for (const taso of ERAN_TASOT) {
     const era: KumpiKysymys[] = [];
-    const visaPaikka = visat.length ? 1 + Math.floor(rng() * (ERAN_PAREJA - 1)) : -1;
-    const lisaaVisa = (): boolean => {
-      if (era.filter((q) => q.attr === "visa").length >= VISA_MAX_ERASSA) return false;
-      const sopivat = visat.filter((v) => v.vaikeus === taso && !visaKaytetyt.has(v.id) && !visaNimet(v).some((n) => jakso.nimet.has(n)));
-      if (!sopivat.length) return false;
-      const v = sopivat[Math.floor(rng() * sopivat.length)];
+    const visojaTasolla = visat.filter((v) => v.vaikeus === taso).length;
+    const kirjaaVisa = (v: KVisa) => {
       visaKaytetyt.add(v.id);
       visaNimet(v).forEach((n) => jakso.nimet.add(n));
+      const a = visanAihe(v);
+      if (a) lisaa(aiheMaara, a);
       jakso.edellinen = "visa";
       era.push(visaKysymys(aihe, v, rng));
+    };
+    const lisaaVisa = (): boolean => {
+      if (!visojaTasolla || era.filter((q) => q.attr === "visa").length >= visojaErassa) return false;
+      const sopivat = visat.filter((v) => v.vaikeus === taso && !visaKaytetyt.has(v.id) && !aiheTaynna(visanAihe(v)) && !visaNimet(v).some((n) => jakso.nimet.has(n)));
+      if (!sopivat.length) return false;
+      kirjaaVisa(sopivat[Math.floor(rng() * sopivat.length)]);
       return true;
     };
-    const lisaaPari = (): boolean => {
-      const luvuton = (k: string) => data.defs[k].mode !== "numeric";
-      const luvuttomia = era.filter((q) => q.attr === "visa" || luvuton(q.attr)).length;
+    /** `laji`: true = vain muita kuin lukukysymyksiä, false = vain lukuja, null = kumpi vain. `jousto` = Yleisvisan aiheraja pois. */
+    const lisaaPari = (laji: boolean | null, jousto = false): boolean => {
+      const jaljella = PELIN_PAREJA - out.length - era.length;
       const jarjestys = tyypit
-        .filter(({ o }) => ryhmia === 1 || maara(ryhmaMaara, o.ctx.teema.ryhma) < (RYHMAN_MAKSIMI[o.ctx.teema.ryhma] ?? RYHMAN_OLETUSMAKSIMI))
+        .filter(({ o, s }) => (laji === null || luvuton(s.key) === laji) && (jousto || !aiheTaynna(o.aihe)))
         .map(({ o, s }) => {
           const luokka = KIEKKO_LUOKKA[s.key];
+          const osa = osaAihe(aihe.slug, s.key), osasta = osa ? maara(osaMaara, osa) : OSASTA_VAHINTAAN;
+          // Osa-aihe, josta on yksi kysymys, saa toisen ennen pelin loppua; uutta ei avata enää viimeisessä erässä.
+          // Faktakysymyksiä ei ole vaikeina, joten niiden osa-aihe täydentyy jo toisessa erässä.
+          const viimeinen = jaljella <= (luvuton(s.key) ? 10 : 5);
+          const osahinta = osasta === 1 ? (viimeinen ? -90 : -12) : osasta === 0 && jaljella <= (luvuton(s.key) ? 7 : 5) ? 50 : 0;
           return {
             o, s,
-            hinta: (s.key === jakso.edellinen ? 100 : 0) + (luvuton(s.key) && luvuttomia >= LUVUTTOMIA_ERASSA ? 60 : 0)
+            hinta: (s.key === jakso.edellinen ? 100 : 0) + osahinta
               + 10 * maara(jakso.attrMaara, s.key) + 4 * maara(jakso.perheMaara, perheOf(s.key))
-              + (luokka ? 2 * maara(jakso.luokkaMaara, luokka) : 0)
-              + (ryhmia > 1 ? 4 * maara(ryhmaMaara, o.ctx.teema.ryhma) : 0) + (1.5 * maara(osaMaara, o.ctx.teema.slug)) / o.paino + 4 * rng(),
+              + (osa ? 2 * osasta : 0) + (luokka ? 2 * maara(jakso.luokkaMaara, luokka) : 0)
+              + (yleis ? 8 * maara(aiheMaara, o.aihe) : 0) + (1.5 * maara(teemaMaara, o.ctx.teema.slug)) / o.paino + 4 * rng(),
           };
         })
         .sort((a, b) => a.hinta - b.hinta);
       // Ensin kaikki rajat voimassa; katto joustaa ennen kuin sama kohde toistuu kolmesti, tunnettuus viimeisenä.
-      const kierrokset = (taso === "helppo" ? helpotLuokat : [3]).flatMap((luokka) =>
+      const kierrokset = luokat(!rakenne && taso !== "helppo" ? 3 : taso === "helppo" ? 1 : 2).flatMap((luokka) =>
         ([[1, true], [2, true], [1, false], [2, false], [3, false]] as const).map(([kohteita, katot]) => ({ luokka, kohteita, katot })));
       for (const { luokka, kohteita, katot } of kierrokset) {
+        // Muu kuin lukukysymys on toive: sen takia ei rikota kattoja eikä tunnettuutta, vaan kysytään luku.
+        if (laji !== null && (!katot || luokka > (taso === "helppo" ? 1 : 2)) && rakenne) break;
         jakso.maxHenkilo = kohteita;
         jakso.maxLuokka = luokka;
         for (const { o, s } of jarjestys) {
           if (katot && kattoTaynna(s.key)) continue;
           const q = yritaPari(o.ctx, s, data.defs[s.key], taso, jakso);
           if (!q) continue;
-          const ryhma = kattoryhma(s.key);
-          if (ryhma) kattoMaara.set(ryhma, maara(kattoMaara, ryhma) + 1);
+          const ryhma = kattoryhma(s.key), osa = osaAihe(aihe.slug, s.key);
+          if (ryhma) lisaa(kattoMaara, ryhma);
+          if (osa) lisaa(osaMaara, osa);
           kirjaa(o.ctx, jakso, q, o.ent.get(q.vaihtoehdot[0].id)!, o.ent.get(q.vaihtoehdot[1].id)!);
-          osaMaara.set(o.ctx.teema.slug, maara(osaMaara, o.ctx.teema.slug) + 1);
-          ryhmaMaara.set(o.ctx.teema.ryhma, maara(ryhmaMaara, o.ctx.teema.ryhma) + 1);
+          lisaa(teemaMaara, o.ctx.teema.slug);
+          lisaa(aiheMaara, o.aihe);
           era.push(q);
           return true;
         }
       }
       return false;
     };
+    // Muiden kuin lukukysymysten tavoite: kolme Helpossa, loput kahdessa viimeisessä erässä. Faktakysymyksiä ei ole
+    // vaikeina, joten viimeiseen erään jää vain se, minkä visakysymykset kattavat.
+    const puuttuu = Math.max(0, LUVUTTOMIA_VAHINTAAN - luvuttomiaPelissa);
+    const vaikeitaVisoja = Math.min(visojaErassa, visat.filter((v) => v.vaikeus === "vaikea").length);
+    const tavoite = taso === "helppo" ? 3 : taso === "keski" ? Math.min(ERAN_PAREJA, Math.max(1, puuttuu - Math.min(1, vaikeitaVisoja))) : Math.max(1, puuttuu);
     for (let i = 0; i < ERAN_PAREJA; i++) {
       if (alkuVisa && !out.length && !era.length) {
-        visaKaytetyt.add(alkuVisa.id);
-        visaNimet(alkuVisa).forEach((n) => jakso.nimet.add(n));
-        era.push(visaKysymys(aihe, alkuVisa, rng));
+        kirjaaVisa(alkuVisa);
         continue;
       }
-      if (i === visaPaikka && lisaaVisa()) continue;
-      if (!lisaaPari()) lisaaVisa();
+      const tarve = tavoite - era.filter((q) => q.arvoTyyppi !== "luku").length;
+      const haluaa = tarve > 0 && (i % 2 === 1 || ERAN_PAREJA - i <= tarve);
+      const ok = haluaa
+        ? (rng() < 0.5 && lisaaVisa()) || lisaaPari(true) || lisaaVisa() || lisaaPari(null)
+        : lisaaPari(false) || lisaaPari(null);
+      if (!ok && !lisaaVisa()) lisaaPari(null, true);
     }
+    luvuttomiaPelissa += era.filter((q) => q.arvoTyyppi !== "luku").length;
     out.push(...era);
   }
   return out;

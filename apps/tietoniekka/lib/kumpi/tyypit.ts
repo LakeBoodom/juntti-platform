@@ -38,6 +38,8 @@ export type KEnt = {
   tags: string[];
   /** fact_entities.domain (henkilöillä ala: musiikki, urheilu, politiikka, nayttelemine …). Puuttuu vanhoista tallenteista. */
   ala?: string | null;
+  /** Kaupungin entiteetti-id (located_in): nähtävyyksillä ja toistuvilla tapahtumilla, kun sijainti on yksiselitteinen. */
+  sijainti?: string | null;
 };
 
 export type KDef = {
@@ -55,6 +57,9 @@ export type KDef = {
   /** Vastakkainen muoto ("Kumpi on pienempi?"), kumpi_kysymys_kaanteinen. null = vain perussuunta. */
   kaanteinen: string | null;
   factTemplate: string | null;
+  /** Faktakysymyksen arvo → taivutettu muoto ("Väinö Linna" → "Väinö Linnan"), fact_attribute_defs.kumpi_taivutukset.
+   *  Kysymyksessä paikkamerkki {x_taivutettu}. Arvoa, jolla ei ole muotoa, ei kysytä. */
+  taivutukset?: Record<string, string> | null;
   enabled: boolean;
 };
 
@@ -82,6 +87,11 @@ export type KumpiData = {
   inessiivit: Record<string, string>;
   /** Kaupungin entiteetti-id → inessiivi ("Tampereella"), taulusta kaupungit (born_in-kysymykset). */
   kaupunkiInessiivit: Record<string, string>;
+  /** Kaupungin entiteetti-id → nimi. */
+  kaupunkiNimet?: Record<string, string>;
+  /** Käsin tehdyt Kumpi?-kysymykset, joilla ei ole lähdevisaa (kumpi_visakysymykset.question_id tyhjä). Omana listanaan,
+   *  jotta ne tulevat vain nykyiseen peliin eivätkä muuta vanhaa Päivän Kumpi? -kierrosta. */
+  kasinVisat?: KVisa[];
 };
 
 export type Vaikeus = "helppo" | "keski" | "vaikea";

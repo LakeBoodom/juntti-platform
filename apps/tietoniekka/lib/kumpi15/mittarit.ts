@@ -79,6 +79,9 @@ const NAYTOT: Record<string, Naytto> = {
   company_founded: vuosi("Yritykset", "salkku"), invention_year: vuosi("Keksinnöt", "keksinto"), book_year: vuosi("Kirjat", "kirja"),
   film_year: vuosi("Elokuvat", "elokuva"), film_oscars: palkki("Oscarit", "elokuva", ["Oscar", "Oscaria"]), film_box_usd: palkki("Lipputulot", "elokuva"), film_runtime: palkki("Elokuvat", "elokuva", ["min", "min"]),
   tv_start_year: vuosi("Tv-sarjat", "tv"), tv_seasons: palkki("Tv-sarjat", "tv", ["kausi", "kautta"]), tv_episodes: palkki("Tv-sarjat", "tv", ["jakso", "jaksoa"]),
+  // Faktakysymykset (lib/kumpi15/saannot.ts FAKTAT, Heikki 2.1.2027).
+  located_in: sana("Nähtävyydet ja tapahtumat", "kaupunki"), country_capital: sana("Pääkaupungit", "maapallo"), driving_side: sana("Liikenne", "maapallo"),
+  book_author: sana("Kirjailijat", "kirja"), esc_win_country: sana("Voittajat", "viisut"), inventor: sana("Keksijät", "keksinto"),
   uusivuosi_utc: sana("Uusivuosi", "juhla"),
   // Vaihtelu (Heikki 2.1.2027). Kannan näyttöarvossa on yksikkö ("17 päivää", "8,6 vuotta", "400 g", "20 kg").
   war_duration_years: palkki("Sodat", "tiima"), reign_years: palkki("Hallitsijat", "tiima"), reign_start_year: vuosi("Hallitsijat", "tiima"), person_birth_year: vuosi("Syntymävuosi", "tahti"),
@@ -115,6 +118,7 @@ const vuodeksi = (key: string, v: number) => (EPOCH.has(key) ? new Date(v * 1000
 /** Sarjan nimi, kun kohteen ryhmä kertoo enemmän kuin kysymystyyppi: Nostalgian ja Joulun tapahtumat. */
 const TEEMAN_SARJA: Record<string, Record<string, string>> = {
   nostalgia: { year: "Nostalgia" },
+  teknologia: { year: "Teknologia" },
   joulu: { year: "Joulun perinteet", song_year: "Joululaulut", film_year: "Jouluelokuvat", film_box_usd: "Jouluelokuvat" },
   "harry-potter": { film_year: "Harry Potter", film_runtime: "Harry Potter", book_year: "Harry Potter", birth: "Näyttelijät" },
 };

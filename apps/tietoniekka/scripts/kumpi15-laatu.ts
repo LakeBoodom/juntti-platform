@@ -8,13 +8,20 @@
 import { laatuportti } from "@/lib/kumpi15/laatu";
 import { lataaKumpiData } from "@/lib/kumpi/data";
 
+/** Esikatselun raportti haetaan osissa rinnakkain: koko raportti ei ehdi yhden pyynnön aikarajaan. */
+const OSIA = 6;
+
 async function main() {
   const url = process.argv[3];
   let r: ReturnType<typeof laatuportti>;
   if (url) {
-    const v = await fetch(`${url.replace(/\/$/, "")}/api/kumpi/laatu?peli=15`);
-    if (!v.ok) throw new Error(`${v.status} ${await v.text()}`);
-    r = await v.json();
+    const osat = await Promise.all(Array.from({ length: OSIA }, async (_, i) => {
+      const v = await fetch(`${url.replace(/\/$/, "")}/api/kumpi/laatu?peli=15&osa=${i}&osia=${OSIA}`);
+      // Rakentuva esikatselu vastaa odotussivulla ja koodilla 200.
+      if (!v.ok || !v.headers.get("content-type")?.includes("json")) throw new Error(`${v.status} ${v.headers.get("content-type")}: esikatselu ei ole valmis tai raportti kaatui`);
+      return (await v.json()) as ReturnType<typeof laatuportti>;
+    }));
+    r = { aiheet: osat.flatMap((o) => o.aiheet), otos: osat.flatMap((o) => o.otos) };
   } else {
     const data = await lataaKumpiData();
     if (!data) throw new Error("Ei Supabase-ympäristömuuttujia");
@@ -24,8 +31,10 @@ async function main() {
   for (const t of r.aiheet) {
     const ok = !t.virheet.length && t.taydet === t.pelit;
     if (!ok) kaatui++;
-    console.log(`${ok ? "ok   " : "VIRHE"} ${t.slug.padEnd(20)} täysiä ${t.taydet}/${t.pelit}  eri pareja ${Object.values(t.eriPareja).join("/").padEnd(12)} tyyppejä ${t.tyyppeja}  toistoja ${t.toistoja}  ilman lukua ${t.luvuttomia}  sama tyyppi ≤ ${t.tyyppiaEnintaan}, tyyppejä ≥ ${t.tyyppejaVahintaan}  yli katon: vuosi ${t.vuosiYli}, koko ${t.kokoYli}  helpossa muita kuin luokkaa 1: ${t.helpotOudot}`);
+    console.log(`${ok ? "ok   " : "VIRHE"} ${t.slug.padEnd(20)} täysiä ${t.taydet}/${t.pelit}  eri pareja ${Object.values(t.eriPareja).join("/").padEnd(12)} tyyppejä ${t.tyyppeja}  toistoja ${t.toistoja}  ilman lukua ${t.luvuttomia}  sama tyyppi ≤ ${t.tyyppiaEnintaan}, tyyppejä ≥ ${t.tyyppejaVahintaan}  yli katon: vuosi ${t.vuosiYli}, koko ${t.kokoYli}  helpossa muita kuin luokkaa 1: ${t.helpotOudot}, muissa harvinaisia: ${t.harvinaiset}`);
+    console.log(`      muita kuin lukuja ≥ ${t.luvuttomiaVahintaan} (alle 7: ${t.luvuttomiaVajaa} peliä)  osa-aiheita ${t.osia.join("–")}, yksinäisiä ${t.yksinaisia} pelissä  asukaslukuja yli ${t.asukasYli}  aihe yli ${t.aiheYli}`);
     for (const v of t.virheet) console.log(`      ${v}`);
+    if (process.argv.includes("--esimerkit")) for (const e of t.esimerkit) console.log(`      · ${e}`);
   }
   console.log("\nOtos (yksi kysymys tyyppiä kohden):");
   for (const q of r.otos) {

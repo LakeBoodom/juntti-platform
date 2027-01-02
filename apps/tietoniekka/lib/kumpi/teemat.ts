@@ -211,7 +211,16 @@ export type Teema = {
   lahiteemat?: Array<{ slug: string; attrs: string[] }>;
   /** Parit, joita teemassa ei kysytä, koska vastauksen voi päätellä nimestä (Elokuvat: "Kummisetä" ja "Kummisetä II"). */
   parikielto?: (a: KEnt, b: KEnt) => boolean;
+  /** Kuka saa kohdata kenet (Heikki 2.1.2027), kysymystyypeittäin; oletus "vapaa". Vain nykyinen peli (lib/kumpi15). */
+  parisaanto?: Record<string, Parisaanto>;
+  /** Aikaraja vuosina, kun teemassa on eri raja kuin muualla (lib/kumpi15/saannot.ts MAX_ERO). */
+  maxErot?: Record<string, number>;
 };
+
+/** ryhma = molemmilla sama tunniste "pari:<ryhmä>" (fact_entities.tags, Cowork); ilman tunnistetta kohde jää pois.
+ *  kotimaa = molemmat kotimaisia tai molemmat ulkomaisia. */
+export type Parisaanto = "ryhma" | "kotimaa" | "vapaa";
+const saanto = (s: Parisaanto, ...attrs: string[]): Record<string, Parisaanto> => Object.fromEntries(attrs.map((a) => [a, s]));
 
 /** Tunnettuus 1–2 (1 = laajasti tunnettu, 3 = harvinaisempi). Puuttuva tunnettuus luetaan harvinaiseksi. */
 export const tunnettu = (e: KEnt) => (e.v.tunnettuus ?? 3) <= 2;
@@ -263,7 +272,8 @@ export const PERUSTEEMAT: Teema[] = [
   /* MM-attribuutit (Heikki 22.11.2026) ovat vain osalla urheilijoista: pari arvotaan vain niistä, joilla arvo on
      (kelpaa() generaattorissa), puuttuvaa ei lueta nollaksi. Kannassa oleva 0 MM-kultaa on oikea arvo (mitalisti ilman kultaa). */
   { slug: "olympiavoittajat", nimi: "Olympiavoittajat", ryhma: "urheilu", pooli: { tapa: "kind", kinds: ["person"] },
-    attrs: ["oly_golds", "oly_medals", "oly_games", "wch_golds", "wch_medals"] },
+    attrs: ["oly_golds", "oly_medals", "oly_games", "wch_golds", "wch_medals"],
+    parisaanto: saanto("ryhma", "oly_golds", "oly_medals", "oly_games", "wch_golds", "wch_medals") },
   /* SM-sarjat (Heikki 23.11.2026, URHEILU_SEURAMESTARUUDET_2026_11_23): koris-, lentis-, pesis- ja jalkapalloseurojen
      miesten Suomen mestaruudet. Laji on aina kysymyksessä, ja kukin attribuutti on vain oman lajinsa seuroilla, joten
      pari on aina saman lajin seurat. Viimeisin mestaruus vain seuroilla, joilla mestaruus on. */
@@ -295,6 +305,7 @@ export const PERUSTEEMAT: Teema[] = [
       "length_cm", "species_weight_kg", "lifespan_years", "wingspan_cm", "speed_kmh", "population_fi",
       // Lisääntyminen, muuttolinnut ja järvien rantaviiva (Heikki 2.1.2027).
       "gestation_days", "litter_size", "birth_weight_kg", "spring_arrival_doy", "shoreline_km"],
+    parisaanto: saanto("ryhma", "species_weight_kg", "length_cm", "lifespan_years", "population_fi"),
   },
   {
     slug: "maailma", nimi: "Maailma", ryhma: "maailma",
@@ -322,6 +333,7 @@ export const PERUSTEEMAT: Teema[] = [
     // Kappaleen ikä (song_year) vain joulukauden ajan: kaikki vuodelliset kappaleet ovat joululauluja (Heikki 15.12.2026).
     // Getterit lasketaan pyynnön hetkellä, joten vaihto 1.1. ei vaadi julkaisua.
     get attrs() { return musiikinAttrs(); },
+    parisaanto: saanto("kotimaa", "band_founded"),
     kohdeKerran: true,
     get perheTavoite() { return musiikinPerheTavoite(); },
   },
@@ -345,13 +357,13 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "historia", nimi: "Historia", ryhma: "historia",
     // Nimen sana yli 18 merkkiä ("F1-maailmanmestaruuden", laatu.ts MAX_SANA) ei mahdu korttiin @320: jää pois kuten Musiikissa.
     pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => historiaTapahtuma(e) && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
-    attrs: ["year"],
+    attrs: ["year"], parisaanto: saanto("ryhma", "year"),
   },
   /* Suomen historia (Heikki 26.11.2026): sama pooli, ensimmäinen tagi "suomi" (tagit: suomi/maailma + aihe). */
   {
     slug: "suomen-historia", nimi: "Suomen historia", ryhma: "historia",
     pooli: { tapa: "kind", kinds: ["event"], rajaus: (e) => historiaTapahtuma(e) && e.tags[0] === "suomi" && e.nimi.split(/[\s\-–]+/).every((w) => w.length <= 18) },
-    attrs: ["year"],
+    attrs: ["year"], parisaanto: saanto("ryhma", "year"),
   },
   /* Nostalgia (Heikki 9.12.2026, CC-brief "Nostalgia-kokoelmasivu" §2): "Kumpi tuli ensin?" kotimaisista tv-sarjoista
      (alkamisvuosi), elokuvista, Suomen euroviisuedustajista ja historian tapahtumista 1960–2005. Kukin attribuutti on vain
@@ -362,12 +374,13 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "nostalgia", nimi: "Nostalgia", ryhma: "viihde", julkaistu: NOSTALGIA_JULKAISTU,
     pooli: { tapa: "kind", kinds: ["tv_series", "film", "eurovision_entry", "event"], rajaus: nostalgiaKohde },
     attrs: ["tv_start_year", "film_year", "esc_year", "year", "film_viewers_fi", "tv_run_years", "tv_episodes"],
+    parisaanto: saanto("ryhma", "year"),
   },
   { slug: "politiikka", nimi: "Politiikka", ryhma: "ihmiset", pooli: { tapa: "kind", kinds: ["person"] }, attrs: ["mp_first_year", "mp_years", "pm_days", "pm_start", "pres_start"] },
   /* Yritykset (Talous-ryhmä; nimi ei toista ryhmän merkkiä), Tiede ja Kirjat (Cowork 6.12.2026, YRITYKSET_KEKSINNOT_ELAIMET_KIRJAT; Heikki 10.12.2026): vuosivertailut,
      saman vuoden pareja ei synny (generate: ei tasapelejä). Yleistiedossa vain tunnettuus 1–2; oma kierros koko pooli.
      Suomalaiset yritykset tagilla "suomalainen" (kirjoja ja keksintöjä on Suomesta liian vähän omaksi kierrokseksi). */
-  { slug: "yritykset", nimi: "Yritykset", ryhma: "talous", pooli: { tapa: "kind", kinds: ["company"] }, attrs: ["company_founded"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  { slug: "yritykset", nimi: "Yritykset", ryhma: "talous", pooli: { tapa: "kind", kinds: ["company"] }, attrs: ["company_founded"], parisaanto: saanto("kotimaa", "company_founded"), yleinen: tunnettu, yleinenRyhma: "tiede" },
   {
     slug: "suomalaiset-yritykset", nimi: "Suomalaiset yritykset", ryhma: "talous",
     pooli: { tapa: "kind", kinds: ["company"], rajaus: (e) => e.tags.includes("suomalainen") }, attrs: ["company_founded"],
@@ -375,7 +388,7 @@ export const PERUSTEEMAT: Teema[] = [
   { slug: "tiede", nimi: "Tiede", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["invention"] }, attrs: ["invention_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
   // Sarjojen jatko-osat (tagi jatko-osa, Harry Potter 2–7) vain oman teemansa kierroksissa: Kirjoissa sarjan kirjojen
   // keskinäinen järjestys olisi sarjan tuntemista, ei kirjallisuuden yleistietoa.
-  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"], rajaus: (e) => !e.tags.includes("jatko-osa") }, attrs: ["book_year", "book_languages"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"], rajaus: (e) => !e.tags.includes("jatko-osa") }, attrs: ["book_year", "book_languages"], parisaanto: saanto("kotimaa", "book_year", "book_author"), yleinen: tunnettu, yleinenRyhma: "tiede" },
   /* Harry Potter (Heikki 12.12.2026): kirjojen ja elokuvien ilmestymisvuodet, elokuvien pituudet (film_runtime, BBFC) ja
      näyttelijöiden iät (birth, ero 1–10 vuotta) sekä Harry Potter -visan kysymykset Kumpi?-muodossa. Kohteet tagilla
      harry-potter. Kortissa nimi ilman "Harry Potter ja" -alkua. */
@@ -403,12 +416,14 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "tv-sarjat", nimi: "TV-sarjat", ryhma: "viihde",
     pooli: { tapa: "kind", kinds: ["tv_series"], rajaus: (e) => (e.v.tunnettuus ?? 1) <= 2 && nimiMahtuu(e) },
     attrs: ["tv_start_year", "tv_seasons", "tv_episodes", "tv_run_years"],
+    parisaanto: saanto("kotimaa", "tv_start_year", "tv_seasons", "tv_episodes", "tv_run_years"),
   },
   /* Jouluelokuvat ovat Joulu-teemassa ja Harry Potterin jatko-osat omassaan. */
   {
     slug: "elokuvat", nimi: "Elokuvat", ryhma: "viihde",
     pooli: { tapa: "kind", kinds: ["film"], rajaus: (e) => !e.tags.includes("joulu") && !e.tags.includes("jatko-osa") && nimiMahtuu(e) },
     attrs: ["film_year", "film_oscars", "film_box_usd", "film_viewers_fi"],
+    parisaanto: saanto("kotimaa", "film_year"),
     parikielto: (a, b) => elokuvasarja(a.nimi) === elokuvasarja(b.nimi),
   },
   /* Osalta pelaajista (Pelé, Maradona) puuttuu tagi, joten pelaajan tunnistaa myös maaottelutiedosta.
@@ -418,6 +433,7 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "jalkapallo", nimi: "Jalkapallo", ryhma: "urheilu",
     pooli: { tapa: "kind", kinds: ["person", "team"], rajaus: (e) => e.tags.includes("jalkapallo") || e.v.fb_caps !== undefined },
     attrs: ["fb_caps", "fb_intl_goals", "jalkapallo_titles_m", "jalkapallo_latest_title_m"],
+    parisaanto: saanto("ryhma", "fb_caps", "fb_intl_goals"),
   },
   /* Kumpi?:n vaihtelu (Heikki 2.1.2027, auditin vaihe 1): aiheita täydentävät teemat. Vain aiheiden osina
      (lib/kumpi15/aiheet.ts), eivät Yleistiedossa. */
@@ -425,13 +441,14 @@ export const PERUSTEEMAT: Teema[] = [
     slug: "hallitsijat", nimi: "Hallitsijat ja vaikuttajat", ryhma: "historia",
     pooli: { tapa: "kind", kinds: ["person"], rajaus: (e) => e.v.reign_years !== undefined || e.ryhma === "historian-henkilot" },
     attrs: ["reign_years", "reign_start_year", "person_birth_year"],
+    parisaanto: saanto("ryhma", "reign_years", "reign_start_year", "person_birth_year"),
   },
   { slug: "sodat", nimi: "Sodat", ryhma: "historia", pooli: { tapa: "kind", kinds: ["war"] }, attrs: ["war_duration_years"] },
-  { slug: "maalaukset", nimi: "Maalaukset", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["painting"] }, attrs: ["painting_year", "painting_height_cm"] },
+  { slug: "maalaukset", nimi: "Maalaukset", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["painting"] }, attrs: ["painting_year", "painting_height_cm"], parisaanto: saanto("kotimaa", "painting_year") },
   {
     slug: "kulttuurihenkilot", nimi: "Kulttuurihenkilöt", ryhma: "kulttuuri",
     pooli: { tapa: "kind", kinds: ["person"], rajaus: (e) => ["kulttuurihenkilot", "kirjailijat", "muusikot"].includes(e.ryhma ?? "") },
-    attrs: ["person_birth_year"],
+    attrs: ["person_birth_year"], parisaanto: saanto("ryhma", "person_birth_year"), maxErot: { person_birth_year: 100 },
   },
   { slug: "alkuaineet", nimi: "Alkuaineet", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["element"] }, attrs: ["element_melting_c", "element_density", "element_crust_ppm"] },
   { slug: "taivaankappaleet", nimi: "Taivaankappaleet", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["celestial_body"] }, attrs: ["body_diameter_km"] },
