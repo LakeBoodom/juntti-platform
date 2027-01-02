@@ -16,7 +16,7 @@ export type Tapahtuma = {
     kohde: string;
     /** Bannerin tunniste ja sen vieressä kohdepäivän nimi. */
     tunniste: string; nimi: string;
-    /** "päivää <ill>" ja kohdepäivän teksti. */
+    /** "päivää <ill>" ja kohdepäivän teksti sanan "Tänään" alla (siksi ei sanaa "tänään" uudelleen). */
     ill: string; tanaan: string;
     koukku: Koukku;
   };
@@ -28,10 +28,10 @@ export const TAPAHTUMAT: Tapahtuma[] = [
   {
     avain: "umk-2027",
     laskuri: {
-      alku: "2027-02-06", loppu: "2027-02-20", kohde: "2027-02-20", tunniste: "UMK", nimi: "Finaali", ill: "UMK-finaaliin", tanaan: "UMK-finaali tänään",
+      alku: "2027-02-06", loppu: "2027-02-20", kohde: "2027-02-20", tunniste: "UMK", nimi: "Finaali", ill: "UMK-finaaliin", tanaan: "UMK-finaali",
       koukku: {
         visa: "umk-uuden-musiikin-kilpailu", kysymys: "Mistä Windows95man kuoriutui UMK-esityksensä alussa?", korostus: "Windows95man",
-        ala: "", cta: "Selvitä vastaus", kuva: "/20/etusivu/laskuri-umk.webp", kuvaPos: "40% 20%", luonnos: true,
+        ala: "", cta: "Selvitä vastaus", kuva: "/20/etusivu/laskuri-umk.webp", kuvaPos: "40% 20%",
       },
     },
     nosto: { aihe: "euroviisut", alku: "2027-02-06", loppu: "2027-02-20", merkki: "UMK 20.2." },
@@ -41,10 +41,10 @@ export const TAPAHTUMAT: Tapahtuma[] = [
   {
     avain: "eduskuntavaalit-2027",
     laskuri: {
-      alku: "2027-04-04", loppu: "2027-04-18", kohde: "2027-04-18", tunniste: "Vaalit", nimi: "Eduskuntavaalit", ill: "eduskuntavaaleihin", tanaan: "Vaalipäivä tänään",
+      alku: "2027-04-04", loppu: "2027-04-18", kohde: "2027-04-18", tunniste: "Vaalit", nimi: "Eduskuntavaalit", ill: "eduskuntavaaleihin", tanaan: "Vaalipäivä",
       koukku: {
         visa: "vaalikopissa-tunnetko-suomalaisen-vaalitavan", kysymys: "Miksi kukaan ei saa ehdokasnumeroa yksi?", korostus: "yksi?",
-        ala: "", cta: "Selvitä vastaus", kuva: "/20/vaalit/visat/vaalikopissa-tunnetko-suomalaisen-vaalitavan.webp", kuvaPos: "40% 0%", luonnos: true,
+        ala: "", cta: "Selvitä vastaus", kuva: "/20/vaalit/visat/vaalikopissa-tunnetko-suomalaisen-vaalitavan.webp", kuvaPos: "40% 0%",
       },
     },
     nosto: { aihe: "vaalit", alku: "2027-04-04", loppu: "2027-04-18", merkki: "Vaalit 18.4." },
@@ -52,10 +52,10 @@ export const TAPAHTUMAT: Tapahtuma[] = [
   {
     avain: "euroviisut-2027",
     laskuri: {
-      alku: "2027-05-02", loppu: "2027-05-15", kohde: "2027-05-15", tunniste: "Euroviisut", nimi: "Finaali", ill: "Euroviisujen finaaliin", tanaan: "Finaali tänään",
+      alku: "2027-05-02", loppu: "2027-05-15", kohde: "2027-05-15", tunniste: "Euroviisut", nimi: "Finaali", ill: "Euroviisujen finaaliin", tanaan: "Euroviisujen finaali",
       koukku: {
         visa: "suomi-euroviisuissa", kysymys: "Minkä soittimen muotoinen oli Helsingin euroviisulava 2007?", korostus: "soittimen",
-        ala: "", cta: "Selvitä vastaus", kuva: "/20/euroviisut/hero.webp", luonnos: true,
+        ala: "", cta: "Selvitä vastaus", kuva: "/20/euroviisut/hero.webp",
       },
     },
     nosto: { aihe: "euroviisut", alku: "2027-05-02", loppu: "2027-05-15", merkki: "Finaali 15.5." },
@@ -63,10 +63,10 @@ export const TAPAHTUMAT: Tapahtuma[] = [
   {
     avain: "jaakiekon-mm-2027",
     laskuri: {
-      alku: "2027-05-16", loppu: "2027-05-30", kohde: "2027-05-30", tunniste: "Leijonat", nimi: "MM-finaali", ill: "MM-finaaliin", tanaan: "MM-finaali tänään",
+      alku: "2027-05-16", loppu: "2027-05-30", kohde: "2027-05-30", tunniste: "Leijonat", nimi: "MM-finaali", ill: "MM-finaaliin", tanaan: "MM-finaali",
       koukku: {
         visa: "leijonat-mm-2026-kulta", kysymys: "Kuka ratkaisi vuoden 2026 MM-finaalin jatkoajalla?", korostus: "ratkaisi",
-        ala: "", cta: "Selvitä vastaus", kuva: "/20/jaakiekko/jk-leijonat-mm2026-kuva.webp", luonnos: true,
+        ala: "", cta: "Selvitä vastaus", kuva: "/20/jaakiekko/jk-leijonat-mm2026-kuva.webp",
       },
     },
     nosto: { aihe: "jaakiekko", alku: "2027-05-14", loppu: "2027-05-30", merkki: "MM-kisat" },
@@ -92,7 +92,7 @@ function juhlanLaskuri(j: Juhla, ennen: number, tanaan: number): Laskuri | null 
     if (tanaan < lisaa(alku, -ennen) || tanaan > lisaa(alku, j.loppu ?? 0)) continue;
     const kohde = lisaa(alku, j.kohde ?? 0);
     return {
-      tunniste: "Juhlat", nimi: j.nimi, paivia: Math.max(0, paiviaValissa(kohde, tanaan)), kohde, alku, ill: j.ill, tanaan: j.tervehdys ?? `${j.nimi} tänään`,
+      tunniste: "Juhlat", nimi: j.nimi, paivia: Math.max(0, paiviaValissa(kohde, tanaan)), kohde, alku, ill: j.ill, tanaan: j.tervehdys ?? j.nimi,
       koukku: j.koukku, visat: j.visat, kuva: j.kuva, juhla: j.slug, vari: j.accent, aihe: null,
     };
   }

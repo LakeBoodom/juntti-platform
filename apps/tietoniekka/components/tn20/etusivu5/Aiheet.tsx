@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { Aihe, AiheNosto, Aiheryhma } from "@/lib/etusivunAiheet";
 import "./aiheet.css";
 
+// Klikkaukset: lib/aihemittaus.ts lukee data-tn-entry-arvon (nosto tai rivi + aihe).
 const LAHDE = "etusivu:kokoelmat";
 
 function Nosto({ a }: { a: AiheNosto }) {

@@ -7,6 +7,7 @@
 // Pelin tallennus lisää riviin seurantaKentat(): entry, referrer_host, landing_path. Kaikki try/catchissa:
 // estetty storage tai yksityinen selaus → kentät null, peli tallentuu silti.
 
+import { kirjaaAiheklikkaus } from "@/lib/aihemittaus";
 import { kirjaaValmis } from "@/lib/jakoseuranta";
 import { kirjaaValmis as kirjaaPeliValmis, pelimuotoRivista } from "@/lib/pelimittaus";
 
@@ -62,6 +63,7 @@ export function kuunteleOsioklikit(): () => void {
     if (!el) return;
     const osio = el.closest("[data-tn-entry]")?.getAttribute("data-tn-entry");
     if (!osio) return;
+    kirjaaAiheklikkaus(osio, el);
     try {
       sessionStorage.setItem(VIIMEISIN, osio.slice(0, 60));
     } catch {
