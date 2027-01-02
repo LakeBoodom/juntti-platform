@@ -1,0 +1,55 @@
+/* Pelaa aiheittain (Heikki 2.1.2027, mallit 1–4). Puhelin: ryhmät allekkain, aiheet kahdessa palstassa. ≥ 700 kaksi ja ≥ 1100 neljä
+   ryhmää rinnakkain, nosto isona ja muut riveinä. Kuvat sävyttää scripts/aihekuvat.py, ei CSS-suodatin. */
+.tn20 .tn-ar { display: grid; gap: 22px; }
+.tn20 .tn-ar-palsta { display: grid; align-content: start; gap: 24px; min-width: 0; }
+.tn20 .tn-ar-ryhma { min-width: 0; padding-top: 10px; border-top: 4px solid var(--ryhma); }
+/* Lasten visoilla on puhelimessa oma osio alempana. */
+.tn20 .tn-ar-ryhma[data-ryhma="lapsille"] { display: none; border-top-width: 2px; }
+.tn20 .tn-ar-h { margin: 0 0 10px; font-family: var(--es-display); font-weight: 800; font-size: 20px; line-height: 1.1; color: var(--es-teksti); }
+.tn20 .tn-ar-aiheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+
+/* Rivi: kuva ja nimi. KORTTISÄÄNTÖ: pisin sana "suoratoisto" = 5,1 em (Barlow 700) → leveys / 5,3. Malli 16 px; 360 px:n näytössä 15 px,
+   ja alle 360 px:n näytössä kuva on 48 px, jotta nimi pysyy yli 14 px:n. */
+.tn20 .tn-ar-aihe { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 50px; }
+.tn20 .tn-ar-img { display: block; flex: none; width: 64px; height: 50px; border-radius: 10px; object-fit: cover; }
+.tn20 .tn-ar-nimi {
+  flex: 1; min-width: 0; container-type: inline-size; font-weight: 700; line-height: 1.15;
+  overflow-wrap: normal; word-break: keep-all;
+}
+.tn20 .tn-ar-nimi > span { display: block; font-size: min(16px, calc(100cqw / 5.3)); }
+@media (max-width: 359.98px) { .tn20 .tn-ar-aihe:not([data-iso="nyt"]) { gap: 8px; } .tn20 .tn-ar-aihe:not([data-iso="nyt"]) .tn-ar-img { width: 48px; } }
+@media (hover: hover) { .tn20 .tn-es5 a.tn-ar-aihe:hover { color: var(--es-kulta); } }
+
+/* Iso nosto. Häivytys on nimen omassa laatikossa, joten se kasvaa nimen mukana: kontrasti ≥ 4,5:1 myös vaaleimmassa kuvassa. */
+.tn20 .tn-ar-aihe[data-iso="nyt"] { position: relative; display: block; grid-column: 1 / -1; height: 140px; margin-bottom: 2px; border-radius: 18px; overflow: hidden; }
+.tn20 .tn-ar-aihe[data-iso="nyt"] .tn-ar-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-position: 50% 30%; }
+.tn20 .tn-ar-aihe[data-iso="nyt"] .tn-ar-nimi {
+  position: absolute; inset: auto 0 0; padding: 44px 16px 14px; background: linear-gradient(rgba(19,17,9,0), rgba(19,17,9,.72) 44px, rgba(19,17,9,.92));
+  font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 80; line-height: 1.05; text-transform: uppercase;
+}
+/* Pisin sana "POLITIIKKA" = 6,4 em → malli 24 px mahtuu kaikilla leveyksillä (kapein kortti 224 px). */
+.tn20 .tn-ar-aihe[data-iso="nyt"] .tn-ar-nimi > span { font-size: min(24px, calc(100cqw / 6.8)); }
+.tn20 .tn-ar-merkki {
+  position: absolute; left: 14px; top: 14px; padding: 5px 12px; border-radius: 999px; background: #e8a320; color: #131109;
+  font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 15px; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .tn20 .tn-ar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+  .tn20 .tn-ar-ryhma { padding-top: 14px; }
+  .tn20 .tn-ar-ryhma[data-ryhma="lapsille"] { display: block; }
+  .tn20 .tn-ar-h { margin-bottom: 14px; font-size: 22px; }
+  .tn20 .tn-ar-aiheet { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tn20 .tn-ar-aihe { gap: 14px; min-height: 60px; }
+  .tn20 .tn-ar-img { width: 92px; height: 60px; }
+  .tn20 .tn-ar-nimi > span { font-size: min(18px, calc(100cqw / 5.3)); }
+  /* Pysyvä nosto saa saman ison muodon kuin ajankohtainen. */
+  .tn20 .tn-ar-aihe[data-iso] { position: relative; display: block; grid-column: auto; height: auto; aspect-ratio: 16 / 10; margin: 0; border-radius: 18px; overflow: hidden; }
+  .tn20 .tn-ar-aihe[data-iso] .tn-ar-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-position: 50% 30%; }
+  .tn20 .tn-ar-aihe[data-iso] .tn-ar-nimi {
+    position: absolute; inset: auto 0 0; padding: 44px 16px 14px; background: linear-gradient(rgba(19,17,9,0), rgba(19,17,9,.72) 44px, rgba(19,17,9,.92));
+    font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 80; line-height: 1.05; text-transform: uppercase;
+  }
+  .tn20 .tn-ar-aihe[data-iso] .tn-ar-nimi > span { font-size: min(24px, calc(100cqw / 6.8)); }
+}
+@media (min-width: 1100px) { .tn20 .tn-ar { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

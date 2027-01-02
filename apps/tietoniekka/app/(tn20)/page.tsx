@@ -1,6 +1,6 @@
 // TIETONIEKKA 2.0 — ETUSIVU v5 (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
 // Osiot (Heikki 1.1.2027): Haku → Päivän pelit → Valitse peli (viisi peliperhettä) → Kokeile heti → Pelaa aiheittain → Tiesitkö? →
-// Aikamatka tai juhlabanneri → Laura ja Mikko → Promo 2 → Lasten visat → Porukalle-banneri. Kaikki datasta (lib/etusivu5.ts), näkymä
+// laskuri (kalenterin aikana) → Aikamatka → Laura ja Mikko → Promo 2 → Lasten visat → Porukalle-banneri. Kaikki datasta (lib/etusivu5.ts), näkymä
 // components/tn20/etusivu5/EtusivuV5.tsx. Yksittäiset pelit ovat hubeissaan; Kokeile heti näyttää niistä päivittäin neljä.
 // Korvasi 28.8.–27.10.2026 bannerisarjan (Juhlat, Tupla, Rajanaapurit, Kuvavisat, Luonto/Äänivisa, Suositut kokoelmat,
 // Kuka on vanhin?, Päivän sankari, Kuntaliitos, juontajat, Uusimmat visat).
@@ -25,7 +25,7 @@ export const metadata: Metadata = jakoMeta({ ...ETUSIVU_JAKO, url: "/", kuva: "/
 /* Esikatselu (ei tuotannossa): ?sankari=YYYY-MM-DD näyttää toisen päivän synttärisankarin,
    ?pv=A|B|C Päivän visan koukkutilan suurimmalla sallitulla tekstillä (80 + 240 merkkiä),
    ?pv=uusi uuden Päivän visan kentät (Nro 1000, Tänään-chip, rytmirivi) korttisääntömittausta varten,
-   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto), Kokeile heti ja Porukalle-banneri kuin olisi se päivä,
+   ?kk=YYYY-MM-DD Päivän pelien kolmas paikka (viikkokierto), Kokeile heti, aiheiden nostot, laskuri ja Porukalle-banneri kuin olisi se päivä,
    ?nosto=2 Porukalle-bannerin nosto (1 = visapaketti, 2 = megavisa). */
 const ESIKATSELU = process.env.VERCEL_ENV !== "production";
 const MALLI_INTRO = {

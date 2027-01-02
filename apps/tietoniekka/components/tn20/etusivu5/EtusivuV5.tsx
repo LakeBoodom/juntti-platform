@@ -1,6 +1,5 @@
 // ETUSIVU v5 — näkymä (design Tietoniekka_Etusivu_v5: 5a desktop 1440, 5b mobiili 390, 5c promopaikka; Heikki 28.10.2026).
-// v7 (CD "TN Etusivu mobiili v7", Heikki 30.10.2026): Päivän visa kuvakorttina, Synttärit A (iso ikä), aiheet 16:10-kuvina
-// kolmeen sarakkeeseen, juhlabanneri, Lapsille C (kuva pelistä). 1.1.2027: peliperheet pelikorttien tilalla, Kokeile heti, Lasten visat ja Porukalle-banneri.
+// v7 (CD "TN Etusivu mobiili v7", Heikki 30.10.2026): Päivän visa kuvakorttina, Synttärit A (iso ikä), juhlabanneri, Lapsille C (kuva pelistä). 1.1.2027: peliperheet pelikorttien tilalla, Kokeile heti, Lasten visat ja Porukalle-banneri.
 // Desktop johdettu mobiilista (ei erillistä CD-mallia).
 // Data: lib/etusivu5.ts. CSS: app/(tn20)/etusivu-v5.css (luokat .tn-es-*, mobile-first).
 // Seuranta: jokainen osio kantaa data-tn-entry="etusivu:<osio>" (lib/seuranta.ts).
@@ -26,6 +25,7 @@ import Perhekortti from "@/components/tn20/hubi/Perhekortti";
 import { ETUSIVUN_PERHEET, peliperhe } from "@/lib/peliperheet";
 import SynttariTila from "./SynttariTila";
 import Promorivi from "@/components/tn20/promo/Promorivi";
+import Aiheet from "./Aiheet";
 import AikamatkaNosto from "@/components/tn20/aikamatka/AikamatkaNosto";
 
 type D = NonNullable<EtusivuData>;
@@ -163,27 +163,6 @@ function Tiesitko({ t, lcp }: { t: NonNullable<D["tiesitko"]>; lcp: boolean }) {
   );
 }
 
-function Aiheet({ a }: { a: D["aiheet"] }) {
-  return (
-    <section className="tn-es-osio" aria-labelledby="tn-es-aiheet-h" data-tn-entry="etusivu:kokoelmat">
-      <div className="tn-es-otsake">
-        <span className="tn-es-kicker">{a.kicker}</span>
-        <h2 id="tn-es-aiheet-h" className="tn-es-h2">Pelaa aiheittain</h2>
-      </div>
-      <div className="tn-es-aiheet">
-        {a.tiilet.map((x) => (
-          <a key={x.slug} className="tn-es-aihe" href={x.href}>
-            <span className="tn-es-aihe-kuva">
-              <Kuva src={x.kuva} pos={x.kuvaPos} luokka="tn-es-aihe-img" sizes="(min-width: 1100px) 220px, (min-width: 700px) 25vw, 33vw" />
-            </span>
-            <span className="tn-es-aihe-nimi" lang="fi">{x.nimi}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* Peliperheet: pelit ovat hubeissaan, joten uusi peli ei pidennä etusivua. */
 function ValitsePeli() {
   return (
@@ -307,10 +286,11 @@ export default function EtusivuV5({ d }: { d: D }) {
       <PaivanPelit d={d} />
       <ValitsePeli />
       {d.kokeile.length > 0 && <KokeileHeti promot={d.kokeile} />}
-      <Aiheet a={d.aiheet} />
+      <Aiheet {...d.aiheet} />
       {d.tiesitko && <Tiesitko t={d.tiesitko} lcp={!d.paivanPelit.visa?.kuva} />}
-      {/* Yksi paikka, kaksi sisältöä: juhlan lähestyessä juhlabanneri, muuten Aikamatka. */}
-      {d.juhla ? <Juhla b={d.juhla} lapset={d.lastenJuhla} /> : <AikamatkaNosto entry="etusivu:aikamatka" />}
+      {/* Laskuri vain kalenterin aikana (lib/etusivunTapahtumat.ts), Aikamatka aina. */}
+      {d.juhla && <Juhla b={d.juhla} lapset={d.lastenJuhla} />}
+      <AikamatkaNosto entry="etusivu:aikamatka" />
       {d.juontajat.length > 0 && <Juontajat j={d.juontajat} />}
       {d.promo2 && <Promo2 p={d.promo2} />}
       {d.lapset && <Lapset l={d.lapset} />}

@@ -457,7 +457,7 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
 
 ## Etusivu (Heikki 1.1.2027)
 
-- **Järjestys:** haku → Päivän pelit → Valitse peli → Kokeile heti → Pelaa aiheittain → Tiesitkö? → Aikamatka tai juhlabanneri →
+- **Järjestys:** haku → Päivän pelit → Valitse peli → Kokeile heti → Pelaa aiheittain → Tiesitkö? → laskuri (vain kalenterin aikana) → Aikamatka →
   Laura ja Mikko → Promo 2 → Lasten visat → Porukalle-banneri. Näkymä `etusivu5/EtusivuV5.tsx`, data `lib/etusivu5.ts`, tyylit `app/(tn20)/etusivu-v5.css`.
 - **Päivän pelit:** Päivän visa on kuvakortti (tietokone 520 px, puhelin 380 px). Muut pelit ovat rivejä (`etusivu5/PeliRivi.tsx`, `rivi.css`):
   kuva vasemmalla, pelin nimi ja koukku oikealla, koko rivi linkkinä. Puhelimessa 116 px ilman nappia, tietokoneen sivupalstassa kaksi
@@ -480,8 +480,29 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
   tammikuussa) ei näy nostossa eikä Muissa peleissä. Muiden hubien bannereita ei käytetä muualla. Mittaus `etusivu:hubibanneri:porukalle`.
 - **Safarin zoomaus:** sivun zoom (esim. 85 %) kutistaa `@container`-kyselyn leveyttä, mutta ei `@media`-leveyttä. Siksi Muut pelit -palstojen
   määrä lasketaan `auto-fit`illä, ei kyselyllä, ja täyttävän kuvan (`.pp-taysi`) alueella on kuvan palkin väri taustana.
-- **Aikamatka ja juhlabanneri ovat samassa paikassa:** kun juhla lähestyy, paikalla on juhlabanneri.
-- **Pelaa aiheittain:** Lasten visat on viimeinen ruutu vain, kun se täyttää rivin.
+- **Pelaa aiheittain** (Heikki 2.1.2027, `etusivu5/Aiheet.tsx`, data `lib/etusivunAiheet.ts`): kokoelmat ryhmissä, ei aakkosjärjestyksessä.
+  Ryhmä ja järjestys ovat omana listanaan, ei rekisterin `teema`-kentästä. Ryhmän ensimmäinen aihe on pysyvä nosto.
+
+  | Ryhmä | Viiva | Aiheet |
+  |---|---|---|
+  | Viihde | `#b87be8` | Musiikki, Tähdet ja legendat, Elokuvat, TV ja suoratoisto, Euroviisut |
+  | Urheilu | `#5db8e0` | Urheilu, Jääkiekko, Jalkapallo |
+  | Suomi | `#e8a320` | Historia, Nostalgia, Suomen kaupungit, Luonto, Vaalit ja politiikka |
+  | Maailma ja kulttuuri | `#ec7a5c` | Maantieto, Juhlat ja pyhät, Kulttuuri, Tiede ja teknologia |
+  | Lapsille | `#f4efe1` | Lasten visat, Urheilun alla; ei puhelimessa, jossa Lasten visat on omana osionaan |
+
+  - *Asettelu:* ≥ 1100 px neljä palstaa, 700–1099 px kaksi: nosto isona (16:10), muut riveinä (kuva 92 × 60). Alle 700 px ryhmät allekkain
+    ja aiheet kahdessa palstassa (kuva 64 × 50); iso kuva on silloin vain ajankohtaisella aiheella.
+  - *Ajankohtainen nosto:* kalenterin aihe nousee ryhmänsä isoksi nostoksi ja saa keltaisen merkin, pysyvä nosto on silloin ensimmäinen rivi.
+    Enintään kaksi kerralla ja yksi ryhmässä, aiemmin päättyvä voittaa.
+  - *Kuvat:* `scripts/aihekuvat.py` sävyttää rekisterin kuvan ryhmän värillä kansioon `public/20/etusivu/aiheet/`. Ei CSS-suodattimia.
+    Sävytetty kuva on vain etusivulla. Lasten visat on omissa väreissään. Kuvassa on yksi selvä kohde keskellä tai ylhäällä, ei kollaasia.
+  - *Uusi kokoelma:* slug ryhmään, rivi skriptiin ja skriptin ajo. Koonti epäonnistuu, jos ryhmä tai kuva puuttuu.
+  - *Mittaus:* `etusivu:kokoelmat:nosto:<slug>` ja `etusivu:kokoelmat:rivi:<slug>`. Osion summa = kaikki `etusivu:kokoelmat`-alkuiset.
+- **Kalenteri** (`lib/etusivunTapahtumat.ts`) ohjaa sekä laskuria että aiheiden ajankohtaista nostoa. Juhlien päivät lasketaan tiedostosta
+  `lib/juhlat.ts`, muut tapahtumat ovat vuosikohtaisia rivejä. Rivi ilman päiviä ei näy. Esikatselussa `?kk=2027-04-10`.
+- **Laskuri** on Juhlabanneri, tunniste datasta (Juhlat, UMK, Vaalit, Euroviisut, Leijonat). Vain isoille tapahtumille. Ei laskuria, jos visa ei
+  ole julkaistu. **Aikamatka** on laskurin alla aina.
 
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 

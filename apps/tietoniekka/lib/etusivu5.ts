@@ -1,7 +1,7 @@
 // ETUSIVU v5 — data (brief "Etusivun uusi rakenne", hyväksytty 28.10.2026; design Tietoniekka_Etusivu_v5).
 // Jokainen osio renderöityy configista tai kannasta: ei kovakoodattuja päivämääriä, laskureita eikä visojen nimiä.
 // Osiot (Heikki 1.1.2027): 1 Haku · 2 Päivän pelit · 3 Valitse peli (peliperheet, lib/peliperheet.ts) · 4 Kokeile heti ·
-// 5 Pelaa aiheittain · 6 Tiesitkö? · 7 Aikamatka tai juhlabanneri · 8 Laura ja Mikko · 9 Promo 2 · 10 Lasten visat ·
+// 5 Pelaa aiheittain · 6 Tiesitkö? · 7 Laskuri (kalenterin aikana) ja Aikamatka · 8 Laura ja Mikko · 9 Promo 2 · 10 Lasten visat ·
 // 11 Porukalle-banneri.
 import { saaniekkaNosto } from "@/lib/saaniekka/data";
 import { haeHenkiloVisat, visaTaiHenkiloHref } from "@/lib/henkiloVisat";
@@ -16,7 +16,10 @@ import { visanKorttikuva } from "@/lib/kokoelmat/visanKorttikuva";
 import { ETUSIVUN_PELIMUODOT, nakyyEtusivulla, pelimuotoTanaan } from "@/lib/pelimuodot";
 import { JUONTAJIEN_SUOSITUKSET, PROMO2_OOTKO } from "@/lib/etusivu";
 import { JUONTAJA_NOSTOT, JUONTAJAN_KOKOELMAT, nostoVoimassa } from "@/lib/juontajaSuositukset";
-import { JUHLAT_KOKOELMA, lisaa, pvm, juhlaKalenteri, paavisa, paiviaValissa, vpLyhyt, type Esiintyma } from "@/lib/juhlat";
+import { JUHLAT_KOKOELMA, vpLyhyt } from "@/lib/juhlat";
+import { aiheryhmat } from "@/lib/etusivunAiheet";
+import { paivanLaskuri } from "@/lib/etusivunTapahtumat";
+import type { JuhlabanneriData } from "@/components/tn20/etusivu5/Juhlabanneri";
 import { LAPSET_SIVU, lapsetNakyvissa } from "@/lib/lapset/data";
 import { LASTEN_JUHLANOSTOT } from "@/lib/lapset/juhlanostot";
 import { resolveCollection } from "@/lib/visanKokoelma";
@@ -31,18 +34,8 @@ import { euroviisuNostotauolla } from "@/lib/euroviisutJulkaisu";
 
 const VIIKONPAIVAT = ["Sunnuntai", "Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai"];
 const VP_LYHYT = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
-/** Juhlabanneri, kun seuraavaan juhlaan on enintään tämän verran päiviä. */
-const COUNTDOWN_PAIVAA = 14;
-/** Pelaa aiheittain -ruudukon sarakkeet tietokoneella (etusivu-v5.css .tn-es-aiheet). */
-const AIHESARAKKEITA = 6;
 /** Luonnoskoukut (Koukku.luonnos) näkyvät vain esikatselussa, kunnes Heikki hyväksyy ne (etusivu v7, 30.10.2026). */
 const TUOTANTO = process.env.VERCEL_ENV === "production";
-/** Aihetiilien 16:10-rajaus (CD etusivu v7 1h, 30.10.2026). Puuttuva → rekisterin pos tai keskitetty. */
-const AIHE_POS: Record<string, string> = {
-  elokuvat: "50% 50%", historia: "50% 50%", jalkapallo: "50% 50%", juhlat: "50% 50%", jaakiekko: "50% 50%",
-  kulttuuri: "50% 50%", luonto: "50% 50%", matkakohteet: "50% 50%", musiikki: "50% 50%", kaupungit: "50% 50%",
-  tiede: "50% 50%", "tunnetut-henkilot": "50% 50%", tv: "50% 50%", urheilu: "50% 50%", vaalit: "50% 40%",
-};
 
 /* Supabase-egress (Heikki 12.12.2026): etusivu haki ennen kaikki quiz_cards-sarakkeet (select *, ≈ 0,85 Mt) jokaisella
    renderöinnillä. Nyt vain Kortti-tyypin kentät + question_count, ja lista tulee jaetusta välimuistista (1 h,
@@ -85,7 +78,7 @@ export async function haeEtusivu(opts: {
   pvMalli?: { headline: string | null; text: string | null } | null;
   /** Esikatselu: uuden Päivän visan kentät (nro, Tänään-chip, rytmirivi) mallidatalla. */
   pvUusi?: boolean;
-  /** Esikatselu: Päivän pelien kolmas paikka, Kokeile heti ja Porukalle annettuna päivänä (?kk=YYYY-MM-DD). */
+  /** Esikatselu: Päivän pelien kolmas paikka, Kokeile heti, aiheiden nostot, laskuri ja Porukalle annettuna päivänä (?kk=YYYY-MM-DD). */
   kkPaiva?: string | null;
   /** Esikatselu: monesko Porukalle-bannerin nosto (1 = visapaketti, 2 = megavisa). */
   porukanNosto?: number | null;
@@ -220,49 +213,30 @@ export async function haeEtusivu(opts: {
     }
   }
 
+  /* ── 5 Pelaa aiheittain ── ryhmät ja päivän ajankohtaiset aiheet (lib/etusivunAiheet.ts). */
+  const { kokoelmia, ...aiheet } = aiheryhmat(paikanPaiva);
 
-  /* ── 5 Pelaa aiheittain ── kokoelmarekisteri (avoimet, ei Kuvavisoja — ne ovat pelimuoto), suomen aakkosjärjestyksessä
-     (Heikki 29.10.; vain tässä osiossa — rekisterin oma järjestys navigaatiossa ja Kokoelmat-sivulla ennallaan). */
-  const aiheet = KOKOELMA_KORTIT.filter((k) => k.avoin !== false && k.slug !== "kuvavisat").map((k) => ({
-    slug: k.slug, nimi: k.nimi, href: k.href, kuva: k.img, kuvaPos: AIHE_POS[k.slug] ?? k.pos,
-  })).sort((a, b) => a.nimi.localeCompare(b.nimi, "fi"));
-
-  const kokoelmia = aiheet.length;
-  /* Lasten visat on laatta vain, kun se täyttää kuuden sarakkeen viimeisen rivin: uusi kokoelma pudottaa sen itsestään. */
-  if (lapsetNakyvissa() && (aiheet.length + 1) % AIHESARAKKEITA === 0)
-    aiheet.push({ slug: "lapset", nimi: "Lasten visat", href: LAPSET_SIVU, kuva: "/20/lapset/aihe-elaimet.webp", kuvaPos: "72% 50%" });
-
-  /* ── 7 Juhlabanneri ── lähin juhla ≤ 14 pv, jolla on julkaistu visa. Muuten paikalla on Aikamatka (EtusivuV5). */
-  const tanaanPv = pvm(today.vuosi, today.kk, today.pv);
-  const juhlaVisat = new Set(cards.filter((c) => c.collection === JUHLAT_KOKOELMA && c.slug).map((c) => c.slug!));
-  const lahin: Esiintyma | undefined = juhlaKalenteri(tanaanPv, juhlaVisat).find((j) => j.julkaistut.length > 0);
-  /* v7 (30.10.): juhlan koukku (kysymys visasta, korostus, alarivi) ja "Selvitä vastaus".
-     Koukku vain, jos sen visa on julkaistu; luonnoskoukku vain esikatselussa. Ilman koukkua otsikkona visan nimi. */
-  type Juhlabanneri = {
-    juhla: string; pvm: string; aksentti: string; paivia: number; yksikko: string;
-    otsikko: string; korostus: string | null; ala: string | null; cta: string; href: string; kuva: string | null; kuvaPos?: string;
-  };
-  let juhla: Juhlabanneri | null = null;
-  if (lahin) {
-    /* Laskurin kohdepäivä: uudenvuodenaatosta alkava juhla lasketaan uudenvuodenpäivään. */
-    const kohde = lisaa(lahin.alku, lahin.kohde ?? 0);
-    const paivia = Math.max(0, paiviaValissa(kohde, tanaanPv));
-    if (paivia <= COUNTDOWN_PAIVAA) {
-      const kk = lahin.koukku && juhlaVisat.has(lahin.koukku.visa) && !(TUOTANTO && lahin.koukku.luonnos) ? lahin.koukku : null;
-      const k = cards.find((c) => c.slug === (kk?.visa ?? paavisa(lahin)));
-      if (k) juhla = {
-        juhla: lahin.nimi, pvm: vpLyhyt(paivia === 0 ? kohde : lahin.alku).toLowerCase(),
-        aksentti: lahin.accent, paivia,
-        yksikko: paivia === 0 ? (lahin.tervehdys ?? `${lahin.nimi} tänään`) : `${paivia === 1 ? "päivä" : "päivää"} ${lahin.ill}`,
-        otsikko: kk?.kysymys ?? nimi(k), korostus: kk?.korostus ?? null, ala: kk?.ala?.trim() || null,
-        cta: kk ? "Selvitä vastaus" : "Pelaa", href: visaTaiHenkiloHref(k, hv),
-        kuva: kk?.kuva ?? lahin.kuva ?? visanKorttikuva(k).kuva,
-      };
-    }
+  /* ── 7 Laskuri ── kalenterista (lib/etusivunTapahtumat.ts). Koukku vain, jos sen visa on julkaistu; luonnoskoukku vain esikatselussa.
+     Juhlalla ilman koukkua otsikkona on visan nimi. Muulla tapahtumalla on aina koukku, joten ilman sitä laskuria ei ole. */
+  const laskuri = paivanLaskuri(paikanPaiva);
+  let juhla: JuhlabanneriData | null = null;
+  if (laskuri) {
+    const { koukku, paivia } = laskuri;
+    const kk = koukku && slugilla.has(koukku.visa) && !(TUOTANTO && koukku.luonnos) ? koukku : null;
+    const visaSlug = kk?.visa ?? (laskuri.juhla ? laskuri.visat.find((v) => slugilla.has(v)) : undefined);
+    const k = visaSlug ? slugilla.get(visaSlug) : undefined;
+    if (k) juhla = {
+      tunniste: laskuri.tunniste, juhla: laskuri.nimi, pvm: vpLyhyt(paivia === 0 ? laskuri.kohde : laskuri.alku).toLowerCase(),
+      aksentti: laskuri.vari ?? KOKOELMA_KORTIT.find((x) => x.slug === laskuri.aihe)?.mastery.color ?? "#E8A320", paivia,
+      yksikko: paivia === 0 ? laskuri.tanaan : `${paivia === 1 ? "päivä" : "päivää"} ${laskuri.ill}`,
+      otsikko: kk?.kysymys ?? nimi(k), korostus: kk?.korostus ?? null, ala: kk?.ala?.trim() || null,
+      cta: kk ? "Selvitä vastaus" : "Pelaa", href: visaTaiHenkiloHref(k, hv),
+      kuva: kk?.kuva ?? laskuri.kuva ?? visanKorttikuva(k).kuva, kuvaPos: kk?.kuvaPos,
+    };
   }
   /* Juhlan lasten visa juhlabannerin alle (lib/lapset/juhlanostot.ts, Heikki 5.12.2026). */
   let lastenJuhla: { href: string; otsikko: string; kuva: string | null; ika: "4-7" | "8-12" } | null = null;
-  const ljn = juhla && lahin && lapsetNakyvissa() ? LASTEN_JUHLANOSTOT[lahin.slug] : undefined;
+  const ljn = juhla && laskuri?.juhla && lapsetNakyvissa() ? LASTEN_JUHLANOSTOT[laskuri.juhla] : undefined;
   if (ljn) {
     const { data: lv } = await sb.from("quizzes").select("slug, title, display_title, image_url, status").eq("slug", ljn.visa).maybeSingle();
     const v = lv as { slug: string; title: string; display_title: string | null; image_url: string | null; status: string } | null;
@@ -311,7 +285,7 @@ export async function haeEtusivu(opts: {
       sankari,
     },
     tiesitko,
-    aiheet: { kicker: `${stats.quizzesFloor}+ visaa · ${kokoelmia} kokoelmaa`, tiilet: aiheet },
+    aiheet: { kicker: `${stats.quizzesFloor}+ visaa · ${kokoelmia} kokoelmaa`, ...aiheet },
     juhla,
     lastenJuhla,
     juontajat,

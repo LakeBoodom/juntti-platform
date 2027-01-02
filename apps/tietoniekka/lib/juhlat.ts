@@ -24,6 +24,8 @@ export type Koukku = {
   visa: string; kysymys: string; korostus: string; ala: string; cta: string;
   /** Bannerin kuva, jos koukun visa kaipaa eri kuvaa kuin juhlan pääkuva */
   kuva?: string;
+  /** Kuvan kohdistus, jos bannerin oletus (40% 60%) leikkaa kohteen tai kuvan vaalea kohta jää tekstin alle. */
+  kuvaPos?: string;
   /** Visan kysymys, johon koukku vastaa (questions.id) — tarkistusta varten. */
   kysymysId?: string;
   /** Luonnos (etusivu v7, 30.10.2026): näkyy vain esikatselussa, kunnes Heikki hyväksyy. */

@@ -86,7 +86,9 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Kokeile heti: neljä pelipromoa (Kumpi?, Yhdistä, kaksi älypeliä) | `promo/Promorivi.tsx`, kortit `promo/Pelipromo.tsx` ja `promo/PaivanPromo.tsx` sellaisinaan | etusivu sekä tietovisan ja pelin tulos (saman aiheen pelit ensin): neljä rinnakkain, 2 × 2 tai puhelimen vieritettävä rivi | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | Tietoniekka lapsille, banneri | `etusivu5/EtusivuV5.tsx` (`Lapset`), kuva `/20/lapset/aihe-elaimet.webp` | koko leveys, 700 px alkaen; puhelimessa entinen kortti | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | Synttärivisa (Päivän synttärivisa, Pyöreiden synttärivisa, Muistopäivän visa) | `etusivu5/EtusivuV5.tsx` (`.tn-es-synr`), nappi `.tn-ri-nappi` | Päivän pelien viimeinen rivi | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
-| Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
+| Laskuri (Juhlabanneri): juhlat, UMK, vaalit, Euroviisut, MM-kisat | `etusivu5/Juhlabanneri.tsx`, tunniste datasta | koko leveys | 30.10.2026, tunniste 2.1.2027 |
+| Pelaa aiheittain: aiheen iso nosto, pysyvä tai ajankohtainen (keltainen merkki) | `etusivu5/Aiheet.tsx`, kuvat `scripts/aihekuvat.py` | 16:10 ≥ 700 px; puhelimessa 140 px korkea ja vain ajankohtainen | Heikin malli 2.1.2027, lopullinen hyväksyntä esikatselusta |
+| Pelaa aiheittain: aiheen rivi | `etusivu5/Aiheet.tsx` | kuva 92 × 60, puhelimessa 64 × 50 kahdessa palstassa | Heikin malli 2.1.2027, lopullinen hyväksyntä esikatselusta |
 
 ## Kartanlukija (`/peli/kartanlukija`)
 
