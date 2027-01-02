@@ -229,7 +229,12 @@
   position: absolute; left: -10px; bottom: -40px; width: 260px; height: 220px; z-index: -1; pointer-events: none; opacity: .8; mix-blend-mode: screen;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 45%, transparent), transparent 70%);
 }
-.tn20 .tn-jb-kuva::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #0F0D07 0%, rgba(15,13,7,.35) 45%, transparent 75%); }
+/* Yläreunan häivytys (Heikki 2.1.2027): tunniste ja päivämäärä luettavissa myös vaalealla kuvalla. Peitto vähintään 72 % tekstirivin
+   alareunaan asti, joten teksti on puhtaan valkoisellakin kuvalla yli 4,5:1. */
+.tn20 .tn-jb-kuva {
+  --jb-yla: linear-gradient(to bottom, rgba(15,13,7,.82) 0, rgba(15,13,7,.72) 46px, rgba(15,13,7,.3) 76px, transparent 108px);
+}
+.tn20 .tn-jb-kuva::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--jb-yla), linear-gradient(to top, #0F0D07 0%, rgba(15,13,7,.35) 45%, transparent 75%); }
 .tn20 .tn-jb-yla { position: absolute; left: 16px; right: 16px; top: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap; min-width: 0; }
 .tn20 .tn-jb-tag {
   flex: none; display: flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 6px; background: var(--es-kulta); color: #131109;
@@ -314,7 +319,6 @@
 .tn20 .tn-es-ljn-nuoli { font-size: 20px; color: var(--es-vihrea); }
 @media (hover: hover) { .tn20 .tn-es-ljn:hover { border-color: var(--es-viiva2); } }
 .tn20 .tn-es-ljn:focus-visible { outline: 2px solid var(--es-vihrea); outline-offset: 2px; }
-@media (min-width: 1100px) { .tn20 .tn-es-jb-ryhma > .tn-es-ljn { width: 970px; } }
 
 /* ── Kokeile heti (Heikki 1.1.2027) ── kortit ovat pelipromoja (promo/pelipromo.css). Puhelimessa vieritettävä rivi: kortti 292 px,
    320 px:n näytössä 260 px, ja seuraava kurkistaa. Rivi ulottuu näytön reunoihin, ja 6 px:n pehmuste jättää fokusrenkaalle tilaa. */
@@ -428,10 +432,10 @@
   .tn20 .tn-es-tt-h { font-size: min(42px, calc(100cqw / (var(--lw) * .56))); line-height: 1.02; }
   .tn20 .tn-es-tt-nappi { align-self: flex-start; min-height: 52px; font-size: 16px; }
 
-  /* Juhlabanneri desktop: IAB-paikka 970 px, kuva vasemmalla 420 px. */
-  .tn20 .tn-jb { width: 970px; display: grid; grid-template-columns: 420px minmax(0, 1fr); min-height: 280px; border-radius: 22px; }
+  /* Juhlabanneri desktop: sivun levyinen kuten Aikamatka (Heikki 2.1.2027, oli IAB 970), kuva vasemmalla 420 px. */
+  .tn20 .tn-jb { display: grid; grid-template-columns: 420px minmax(0, 1fr); min-height: 280px; border-radius: 22px; }
   .tn20 .tn-jb-kuva { height: auto; }
-  .tn20 .tn-jb-kuva::after { background: linear-gradient(to top, rgba(15,13,7,.55) 0%, transparent 55%); }
+  .tn20 .tn-jb-kuva::after { background: var(--jb-yla), linear-gradient(to top, rgba(15,13,7,.55) 0%, transparent 55%); }
   .tn20 .tn-jb-yla { left: 22px; top: 20px; }
   .tn20 .tn-jb-laskuri { right: 18px; bottom: 18px; padding: 12px 16px 11px; }
   .tn20 .tn-jb-luku { font-size: 56px; }

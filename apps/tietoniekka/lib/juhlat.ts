@@ -52,7 +52,7 @@ export type Juhla = {
   laskuri?: string;
   /** Bannerin laskurin illatiivi ("päivää halloweeniin") */
   ill: string;
-  /** Juhlapäivän tervehdys bannerin laskurissa ("Hyvää halloweenia"); puuttuessa "<nimi> tänään". */
+  /** Juhlapäivän tervehdys bannerin laskurissa ("Hyvää halloweenia"); puuttuessa juhlan nimi. */
   tervehdys?: string;
   visat: string[];
   faktat?: Fakta[] | ((vuosi: number) => Fakta[]);

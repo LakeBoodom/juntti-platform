@@ -499,10 +499,13 @@ ylivuotoa: Chromium 320–2450 ja laitekoot 375/430/768/852/1366/1440, WebKit 32
     Sävytetty kuva on vain etusivulla. Lasten visat on omissa väreissään. Kuvassa on yksi selvä kohde keskellä tai ylhäällä, ei kollaasia.
   - *Uusi kokoelma:* slug ryhmään, rivi skriptiin ja skriptin ajo. Koonti epäonnistuu, jos ryhmä tai kuva puuttuu.
   - *Mittaus:* `etusivu:kokoelmat:nosto:<slug>` ja `etusivu:kokoelmat:rivi:<slug>`. Osion summa = kaikki `etusivu:kokoelmat`-alkuiset.
+    Klikkaukset (`lib/aihemittaus.ts`) kirjataan tauluun `seuraavaksi_tapahtumat`: lähde `etusivu:kokoelmat`, `kokoelma` = aihe, `porras` =
+    nosto tai rivi sen mukaan, mitä kävijä näki (pysyvä nosto on puhelimessa rivi).
 - **Kalenteri** (`lib/etusivunTapahtumat.ts`) ohjaa sekä laskuria että aiheiden ajankohtaista nostoa. Juhlien päivät lasketaan tiedostosta
   `lib/juhlat.ts`, muut tapahtumat ovat vuosikohtaisia rivejä. Rivi ilman päiviä ei näy. Esikatselussa `?kk=2027-04-10`.
 - **Laskuri** on Juhlabanneri, tunniste datasta (Juhlat, UMK, Vaalit, Euroviisut, Leijonat). Vain isoille tapahtumille. Ei laskuria, jos visa ei
-  ole julkaistu. **Aikamatka** on laskurin alla aina.
+  ole julkaistu. Tapahtumapäivänä "Tänään" ja alla tapahtuman nimi tai juhlan tervehdys, ei sanaa "tänään" kahdesti. Kuvan yläreunassa on tumma
+  häivytys: tunniste ja päivämäärä vähintään 4,5:1 kaikilla kuvilla. Tietokoneella laskuri on sivun levyinen. **Aikamatka** on laskurin alla aina.
 
 ## Peliperheet ja hubien osat (pelimuotojen vaihe 2, 31.12.2026)
 
