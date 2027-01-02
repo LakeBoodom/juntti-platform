@@ -79,6 +79,8 @@ function mittaa() {
       let e = t.parentElement;
       if (e.closest("[aria-hidden], script, style") || e.getBoundingClientRect().width <= 1 || /inset/.test(getComputedStyle(e).clipPath) || getComputedStyle(e).visibility === "hidden") continue;
       while (getComputedStyle(e).display.startsWith("inline") && e.parentElement) e = e.parentElement;
+      /* Sana ei katkea keskeltä ilman tavuviivaa. */
+      for (const m of t.data.matchAll(/(?<![\u00AD\u200B])\p{L}{8,}(?!\u00AD)/gu)) { const s = document.createRange(); s.setStart(t, m.index); s.setEnd(t, m.index + m[0].length); if (new Set([...s.getClientRects()].map((q) => Math.round(q.top))).size > 1) vika.push(`sana katkeaa keskeltä: "${m[0]}"`); }
       const r = document.createRange(), b = laatikko(e); r.selectNodeContents(t);
       for (const q of r.getClientRects()) if (q.width > 0 && (q.right > b.right + 1.5 || q.left < b.left - 1.5)) { vika.push(`teksti ylittää kortin: "${t.data.trim().slice(0, 30)}" +${Math.round(q.right - b.right)} px`); break; }
     }

@@ -39,8 +39,8 @@
 .tn20 .tr-lause { margin: 0; font-weight: 500; font-size: 16px; line-height: 1.35; }
 .tn20 .tr-rivit { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 0; list-style: none; font-weight: 600; font-size: 16px; line-height: 1.15; }
 .tn20 .tr-rivit li { display: flex; align-items: center; gap: 12px; min-height: 38px; box-sizing: border-box; padding: 5px 12px; border-radius: 10px; background: var(--s-tumma); color: var(--s-tummalla); }
-.tn20 .tr-rivit li > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
-.tn20 .tr-rivit b { flex: none; font-weight: 600; }
+.tn20 .tr-rivit li > span { flex: 1; min-width: 0; }
+.tn20 .tr-rivit b { flex: 0 1 auto; text-align: right; font-weight: 600; }
 .tn20 .tr-rivit i { flex: none; width: 16px; font-style: normal; font-weight: 700; text-align: center; color: #ff9c86; }
 .tn20 .tr-rivit i[data-ok] { color: #c8ff5e; }
 .tn20 .tr-avaa summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -276,6 +276,8 @@
    yli 10 merkin sanat kahteen palstaan. */
 @media (min-width: 1024px) and (max-width: 1199px) { .tn20 .sp-valinnat[data-asettelu="ruudut"] .sp-valinta { padding-inline: 8px; } }
 @media (max-width: 359px) {
+  .tn20 .tr-rivit { font-size: 14px; }
+  .tn20 .tr-rivit li { gap: 8px; padding-inline: 8px; }
   .tn20 .sp-pala { gap: 6px; padding-inline: 4px; }
   .tn20 .sp-sana { padding-inline: 1px; }
   .tn20 .sp-valinnat[data-asettelu="laatat"] .sp-valinta { padding-inline: 4px; }

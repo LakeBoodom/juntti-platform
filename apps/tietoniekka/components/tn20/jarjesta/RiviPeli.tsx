@@ -4,6 +4,7 @@
 // paljastuu heti ja kortti asettuu oikeaan kohtaan. Sama näkymä pakoille, henkilöpakoille, jaetuille riveille ja henkilösivun
 // omalle pakalle (/oma). Peli alkaa heti ilman aloitusnäkymää; ohjeet ovat luettelosivulla.
 import "@/app/(tn20)/peli/alypelit/alypelit.css";
+import { katko } from "@/lib/tavuta";
 import { useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki, { type PeliKoti } from "@/components/tn20/pelikehys/Pelipalkki";
@@ -141,7 +142,7 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
       <ol className="tr-rivit">
         {rivi.map((k) => {
           const annettu = kortit.indexOf(k) < ALOITUS, ok = !vaarat.includes(k.id);
-          return <li key={k.id}><span>{k.nimi}</span><b>{k.teksti}</b><i data-ok={ok || undefined}>{annettu ? null : <><span aria-hidden="true">{ok ? "✓" : "✗"}</span><span className="tr-sr">{ok ? "oikein" : "väärin"}</span></>}</i></li>;
+          return <li key={k.id}><span>{katko(k.nimi)}</span><b>{k.teksti}</b><i data-ok={ok || undefined}>{annettu ? null : <><span aria-hidden="true">{ok ? "✓" : "✗"}</span><span className="tr-sr">{ok ? "oikein" : "väärin"}</span></>}</i></li>;
         })}
       </ol>
       {alaviite && <small>{alaviite}</small>}
