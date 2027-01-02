@@ -37,8 +37,6 @@
   --kp-kulta: #E8A320;
   --kp-oikea: #3FAE6E;
   --kp-vaara: #E5533F;
-  --kp-kello: #F4EDE0;
-  --kp-kello-loppu: #FF7A3D;
   --kp-fs-kysymys: 40px;
   --kp-fs-kysymys-desk: 72px;
   --kp-fs-nimi: 22px;
@@ -54,14 +52,7 @@
   --kp-kortit-max: 380px;
   --kp-badge: 26px;
   --kp-fakta-min-h: 76px;
-  --kp-rengas: 40px;
   --kp-hero-merkki: 260px;
-  --kp-kello-h: 8px;
-  --kp-kello-rivi: 32px;
-  --kp-cta-h: 54px;
-  --kp-nappi-h: 50px;
-  --kp-nappi-r: 14px;
-  --kp-desk-max: 960px;
   --kp-pop: 240ms;
   --kp-shake: 360ms;
   --kp-paljastus: 240ms;
@@ -69,10 +60,6 @@
   --kp-eteneminen: 2500ms;
   --kp-poistuminen: 170ms;
   --kp-sisaantulo: 240ms;
-  --kp-kello-kesto: 10000ms;
-  --kp-kello-kiristys: 7000ms;
-  --kp-kello-varoitus: 3000ms;
-  --kp-juhla: 900ms;
 
   /* ─── Brändivärit ───────────────────────────────────────────────── */
   --color-surface-dark: #0f1520;
@@ -3557,7 +3544,6 @@ div.pinnalla-event-card.pinnalla-event-card--neon {
 .kumpi-result-lead { color: var(--color-text-muted-dark); font-size: 15px; margin: 0 0 var(--space-md); }
 .kumpi-bigscore { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 46px; line-height: 1; margin: 0; }
 .kumpi-points { font-family: "Barlow Condensed", sans-serif; font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted-dark); margin: 2px 0 0; }
-.kumpi-putki { background: #fbf7ea; border: 1px dashed rgba(15,21,32,0.2); border-radius: 12px; padding: 10px 14px; margin: var(--space-md) 0 0; font-size: 14px; }
 .kumpi-actions { display: flex; flex-direction: column; gap: 9px; margin-top: var(--space-md); }
 .kumpi-secondary {
   display: block; padding: 13px; border-radius: 999px; cursor: pointer;

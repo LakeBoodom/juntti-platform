@@ -246,7 +246,7 @@ export type Jakso = {
   henkiloMaara: Map<string, number>;
   luokkaMaara: Map<KiekkoLuokka, number>;
   /** Kierroksen sekoitussääntö (vain pelitapa kierros, Heikki 15.12.2026): tyyppi ≤ 3, perhe ≤ 2 (Euroviisut ja
-   *  Liiga-ura ≤ 3), ei samaa tyyppiä peräkkäin, parisäännöt ja käänteisten tavoitemäärä. false = Päivän Kumpi? ja Putki
+   *  Liiga-ura ≤ 3), ei samaa tyyppiä peräkkäin, parisäännöt ja käänteisten tavoitemäärä. false = Päivän Kumpi?
    *  ennallaan (sama siemen → samat kysymykset kuin ennen). */
   saannot: boolean;
   perheMaara: Map<string, number>;
@@ -784,7 +784,7 @@ export function teeJakso(tila: KierrosTila, kaava: Vaikeus[] = KIERROS_KAAVA, al
 
 export const VISA_MAX = 3;
 
-/** Kausiteemat (Joulu): kysymykset vain omassa teemassa, ei Yleistiedossa (Päivän Kumpi?, Putki). */
+/** Kausiteemat (Joulu): kysymykset vain omassa teemassa, ei Yleistiedossa (Päivän Kumpi?). */
 const KAUSITEEMAT = new Set(PERUSTEEMAT.filter((t) => t.kausi).map((t) => t.slug));
 
 /** Teeman visakysymykset. Yleistieto: kaikki paitsi pelkästään seura- tai kausikohtaiset; muut: oma slug teemat-listassa. */
@@ -838,33 +838,6 @@ function visaKysymys(tila: KierrosTila, v: KVisa): KumpiKysymys {
   };
 }
 
-/** Putken vaikeus kysymysnumerolla (1-pohjainen): 1–5 helppo, 6–15 helppo/keski, 16–25 keski, 26– keski/vaikea. */
-export function putkenVaikeus(n: number, rng: Rng): Vaikeus {
-  if (n <= 5) return "helppo";
-  if (n <= 15) return rng() < 0.5 ? "helppo" : "keski";
-  if (n <= 25) return "keski";
-  return rng() < 0.5 ? "keski" : "vaikea";
-}
-
-/**
- * Putki (Heikki 17.11.2026): loputon jono, jossa vaikeus nousee kysymysnumeron mukaan (putkenVaikeus). Kysymykset
- * syntyvät kymmenen kysymyksen jaksoina samasta kierrostilasta, joten monipuolisuussäännöt pätevät jokaiseen
- * kymmenikköön, eikä sama pari toistu koskaan (konteksti muistaa käytetyt). Sama siemen antaa saman jonon, joten
- * palvelin voi antaa jatkoa (alku, määrä) laskemalla jonon uudelleen.
- */
-export function teePutki(data: KumpiData, teema: Teema, siemen: string, maara: number): KumpiKysymys[] {
-  const tila = uusiKierrosTila(data, teema, siemen);
-  const rng = siemenRng(`${siemen}-putki`);
-  const out: KumpiKysymys[] = [];
-  while (out.length < maara) {
-    const kaava = KIERROS_KAAVA.map((_, j) => putkenVaikeus(out.length + j + 1, rng));
-    const jakso = teeJakso(tila, kaava);
-    if (!jakso.length) break; // pooli loppui
-    out.push(...jakso);
-  }
-  return out.slice(0, maara);
-}
-
 /* ─── Yhdistelmäteemat (Yleistieto, Ihmiset, Urheilu) ──────────────── */
 
 export type Sekoitus = {
@@ -887,7 +860,7 @@ export function uusiSekoitus(data: KumpiData, teema: Teema, siemen: string): Sek
   const osat = (teema.osat ?? [])
     .map((slug) => mikaTahansaTeema(slug))
     .filter((t): t is Teema => !!t && !t.osat)
-    // Yleistiedossa (myös Päivän Kumpi? ja Putki) vain teeman tunnetuimmat kohteet (Teema.yleinen).
+    // Yleistiedossa (myös Päivän Kumpi?) vain teeman tunnetuimmat kohteet (Teema.yleinen).
     .map((t) => (teema.slug === "yleistieto" ? yleisversio(t) : t))
     .map((t) => {
       const ctx = uusiKonteksti(data, t, `${siemen}-${t.slug}`);

@@ -1,16 +1,15 @@
 "use client";
-// KUMPI? 2.0 — Kierros, Päivän Kumpi? ja Putki (brief 20.11.2026, A6 + B; vaihe 2 22.11.2026). Kierros ja Päivän
-// Kumpi?: kymmenen kysymystä, ei pisteitä eikä kelloa; Päivän tulos säilyy selaimessa koko päivän. Putki: loputon jono,
-// kello 10 s (7 s kysymyksestä 21), väärä vastaus tai loppunut aika katkaisee putken, ennätys selaimessa. Pelihetki (CD spec):
-// napautus kortista → arvot paljastuvat korttiin (✓/✗, ponnahdus/tärähdys) → palaute ja Seuraava-nappi.
+// KUMPI? 2.0 — Kierros ja Päivän Kumpi? (brief 20.11.2026, A6 + B; vaihe 2 22.11.2026): kymmenen kysymystä, ei pisteitä eikä kelloa.
+// Päivän tulos säilyy selaimessa koko päivän. Pelihetki (CD spec): napautus kortista → arvot paljastuvat korttiin (✓/✗,
+// ponnahdus/tärähdys) → palaute ja Seuraava-nappi. Putki poistui 2.1.2027 (Heikki).
 // PELINÄKYMÄ 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Automaattinen eteneminen ja napautus
 // mihin tahansa poistettu: pelaaja etenee omaan tahtiinsa napista, ja faktalause näkyy palautteessa.
 // Päivän Kumpi?: tuloskortti ja seuraava Kumpi? auki (jatko/Tulosrunko, Heikki 2.1.2027). Vastauslista poistettu (Heikki 20.11.2026:
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { poistaValinta } from "@/lib/seuraavapeli/alkuvastaus";
 import { useNaytaTulos } from "@/lib/naytaTulos";
-import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import Tulosrunko, { Tulosluku } from "@/components/tn20/jatko/Tulosrunko";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
@@ -18,7 +17,7 @@ import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
 import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
-import { kirjaaPutki, luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
+import { luePaivanTulos, lyhytPvm, tallennaPaivanTulos } from "@/lib/kumpi/tallennus";
 import type { KumpiKysymys } from "@/lib/kumpi/tyypit";
 import { pelinKoti } from "@/lib/peliperheet";
 import KumpiLogo from "./KumpiLogo";
@@ -33,14 +32,6 @@ const vahennettyLiike = () => typeof window !== "undefined" && window.matchMedia
 
 /* ─── Peli ────────────────────────────────────────────────────────── */
 
-/** Putken asetukset (vaihe 2): siemen jatkoerien hakuun ja kysymysten teemojen nimet pelipalkkiin. */
-export type PutkiAsetus = { siemen: string; teemaNimet: Record<string, string> };
-
-/** Putken kello: 10 s per kysymys, 7 s kysymyksestä 21 alkaen (Heikki 17.11.2026). Viimeiset 3 s oranssina. */
-export const putkenKesto = (i: number) => (i >= 20 ? 7000 : 10000);
-const KELLO_VAROITUS_MS = 3000;
-const PUTKI_HAE_KUN_JALJELLA = 10;
-
 export default function KumpiKierros({
   kysymykset,
   teema,
@@ -48,7 +39,6 @@ export default function KumpiKierros({
   polku,
   pelitapa = "kierros",
   pvm,
-  putki,
   seuraavaPeli = null,
   jatko,
   alkuValinta = null,
@@ -57,12 +47,11 @@ export default function KumpiKierros({
   kysymykset: KumpiKysymys[];
   teema: { slug: string; nimi: string };
   siemen: string;
-  /** Pelin polku ("/kumpi/liiga", "/kumpi/paivan", "/kumpi/putki"): uusi kierros ja jaettava osoite. */
+  /** Pelin polku ("/kumpi/paivan"): uusi kierros ja jaettava osoite. */
   polku: string;
   pelitapa?: Pelitapa;
   /** Päivän Kumpi?: Helsingin päivä ("2026-11-22"); tulos tallennetaan ja näytetään saman päivän uusilla käynneillä. */
   pvm?: string;
-  putki?: PutkiAsetus;
   /** Seuraava peli auki (jatko/SeuraavaPeli): Päivän Kumpi?. */ seuraavaPeli?: ReactNode;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
@@ -70,23 +59,16 @@ export default function KumpiKierros({
   /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
   kuva?: string | null;
 }) {
-  const onPutki = pelitapa === "putki" && !!putki;
-  const [lista, setLista] = useState(kysymykset);
+  const lista = kysymykset;
   const n = lista.length;
   const [i, setI] = useState(0);
   const [vaihe, setVaihe] = useState<Vaihe>("kysymys");
-  const [valinnat, setValinnat] = useState<Array<0 | 1 | null>>([]);
+  const [valinnat, setValinnat] = useState<Array<0 | 1>>([]);
   const [ilmoitus, setIlmoitus] = useState("");
   /** Päivän Kumpi?: aiemmin tänään pelattu tulos (luetaan selaimessa ennen kuin peli näytetään). */
   const [paivanTulos, setPaivanTulos] = useState<boolean[] | null>(null);
   const [tarkistettu, setTarkistettu] = useState(pelitapa !== "paivan");
-  const [putkenLoppu, setPutkenLoppu] = useState<{ n: number; edellinen: number } | null>(null);
-  const [jaljella, setJaljella] = useState<number | null>(null);
-  const [aikaLoppui, setAikaLoppui] = useState(false);
   const ajastin = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const kello = useRef<{ loppu: ReturnType<typeof setTimeout> | null; tikki: ReturnType<typeof setInterval> | null }>({ loppu: null, tikki: null });
-  const haetaan = useRef(false);
-  const palkkiRef = useRef<HTMLElement>(null);
   const alku = useRef(0);
   const kysRef = useRef<HTMLHeadingElement>(null);
   const kortitRef = useRef<HTMLDivElement>(null);
@@ -99,8 +81,6 @@ export default function KumpiKierros({
   const valinta = valinnat[i] ?? null;
   const auki = vaihe === "auki" || vaihe === "ulos";
   useNaytaTulos(() => setVaihe("tulos"));
-  /** Putkessa oikeita vastauksia peräkkäin (putki katkeaa ensimmäiseen virheeseen, joten = oikeiden määrä). */
-  const putkessa = valinnat.filter((v, j) => v !== null && v === lista[j]?.oikea).length;
 
   // Päivän Kumpi?: jos tämä päivä on jo pelattu, näytetään tulos suoraan (ei uutta yritystä samana päivänä).
   useLayoutEffect(() => {
@@ -118,16 +98,9 @@ export default function KumpiKierros({
     plausible("kumpi_start", { pelitapa, teema: teema.slug });
   }, [tarkistettu, paivanTulos, pelitapa, teema.slug]);
 
-  const pysaytaKello = useCallback(() => {
-    if (kello.current.loppu) clearTimeout(kello.current.loppu);
-    if (kello.current.tikki) clearInterval(kello.current.tikki);
-    kello.current = { loppu: null, tikki: null };
-  }, []);
-
   useEffect(() => () => {
     if (ajastin.current) clearTimeout(ajastin.current);
-    pysaytaKello();
-  }, [pysaytaKello]);
+  }, []);
 
   // Sisääntulo (240 ms) päättyy → vastausaika alkaa.
   useEffect(() => {
@@ -143,69 +116,47 @@ export default function KumpiKierros({
   }, [vaihe]);
   usePalauteNakyviin(vaihe === "auki", kortitRef, i);
 
-  // Putki: jatkoerä, kun jäljellä on alle kymmenen kysymystä (sama siemen → sama jono palvelimella).
-  useEffect(() => {
-    if (!onPutki || haetaan.current || n - i > PUTKI_HAE_KUN_JALJELLA) return;
-    haetaan.current = true;
-    fetch(`/api/kumpi/putki?sarja=${encodeURIComponent(putki!.siemen)}&alku=${n}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { kysymykset?: KumpiKysymys[] } | null) => {
-        const uudet = j?.kysymykset ?? [];
-        if (uudet.length) setLista((l) => (l.length === n ? [...l, ...uudet] : l));
-        haetaan.current = !uudet.length; // tyhjä erä: jono loppui, ei haeta uudelleen
-      })
-      .catch(() => { haetaan.current = false; });
-  }, [onPutki, putki, i, n]);
-
-  const lopeta = useCallback((viimeiset: Array<0 | 1 | null>) => {
-    pysaytaKello();
+  const lopeta = useCallback((viimeiset: Array<0 | 1>) => {
     setVaihe("tulos");
     const osumat = lista.slice(0, viimeiset.length).map((x, j) => viimeiset[j] === x.oikea);
     const oikein = osumat.filter(Boolean).length;
-    if (onPutki) {
-      setPutkenLoppu({ n: oikein, edellinen: kirjaaPutki(oikein) });
-    } else if (pelitapa === "paivan" && pvm) {
+    if (pelitapa === "paivan" && pvm) {
       tallennaPaivanTulos({ pvm, osumat });
     }
     plausible("kumpi_finish", { pelitapa, teema: teema.slug, tulos: oikein });
     kirjaaKierrosValmis();
     // Yhtenäinen mittaus: Kumpi?-kierros on valmis vasta tässä (ei ensimmäisestä vastauksesta, Heikki 20.12.2026).
-    kirjaaPeliValmis("kumpi", `${pelitapa}:${teema.slug}`, { oikein, yhteensa: onPutki ? null : viimeiset.length });
+    kirjaaPeliValmis("kumpi", `${pelitapa}:${teema.slug}`, { oikein, yhteensa: viimeiset.length });
     merkitsePeliPelatuksi(`kumpi:${teema.slug}`);
     window.scrollTo({ top: 0 });
-  }, [lista, onPutki, pelitapa, pvm, teema.slug, pysaytaKello]);
+  }, [lista, pelitapa, pvm, teema.slug]);
 
   const seuraava = useCallback(() => {
     if (ajastin.current) clearTimeout(ajastin.current);
     if (vaihe !== "auki" || performance.now() - avattu.current < 400) return;
     fokusKorteissa.current = !!document.activeElement?.closest(".tg");
     setVaihe("ulos");
-    const katkesi = onPutki && valinnat[i] !== lista[i]?.oikea;
     ajastin.current = setTimeout(() => {
-      if (katkesi || i + 1 >= n) {
+      if (i + 1 >= n) {
         lopeta(valinnat);
       } else {
         setI(i + 1);
         setVaihe("kysymys");
         setIlmoitus("");
-        setAikaLoppui(false);
       }
     }, vahennettyLiike() ? 0 : POISTUMINEN_MS);
-  }, [i, n, vaihe, lista, valinnat, onPutki, lopeta]);
+  }, [i, n, vaihe, valinnat, lopeta]);
 
   /** esivalinta = bannerissa annettu vastaus: ei kirjata vastauksiin (vastausaika olisi 0 ms ja vääristäisi tilastot). */
-  const valitse = (ix: 0 | 1 | null, esivalinta = false) => {
+  const valitse = (ix: 0 | 1, esivalinta = false) => {
     if (vaihe !== "kysymys") return;
-    pysaytaKello();
     const uudet = [...valinnat];
     uudet[i] = ix;
     setValinnat(uudet);
     setVaihe("auki");
     avattu.current = performance.now();
     const osui = ix === q.oikea;
-    const tilanne = ix === null ? "Aika loppui." : osui ? "Oikein." : "Väärin.";
-    const putkiLause = onPutki ? (osui ? ` Putki ${putkessa + 1}.` : " Putki katkesi.") : "";
-    setIlmoitus(`${tilanne} ${q.fakta}${putkiLause}`);
+    setIlmoitus(`${osui ? "Oikein." : "Väärin."} ${q.fakta}`);
     if (!esivalinta) kirjaaVastaus(q, pelitapa, ix, performance.now() - alku.current, i + 1);
     if (i === 0) kirjaaAloitus("kumpi", `${pelitapa}:${teema.slug}`);
   };
@@ -217,30 +168,9 @@ export default function KumpiKierros({
   useEffect(() => {
     if (alkuValinta === null || alkuTehty.current || !tarkistettu || i !== 0 || vaihe !== "kysymys") return;
     alkuTehty.current = true;
+    poistaValinta();
     valitseRef.current(alkuValinta, true);
   }, [alkuValinta, tarkistettu, i, vaihe]);
-
-  // Putken kello: käynnistyy, kun kysymys on tullut sisään (240 ms), ja aikakatkaisu on virhe.
-  useEffect(() => {
-    if (!onPutki || vaihe !== "kysymys" || !tarkistettu) return;
-    const kesto = putkenKesto(i);
-    const viive = vahennettyLiike() ? 0 : 240;
-    const alkuHetki = performance.now() + viive;
-    setJaljella(kesto);
-    kello.current.tikki = setInterval(() => {
-      const kulunut = Math.max(0, performance.now() - alkuHetki);
-      setJaljella(Math.max(0, kesto - kulunut));
-      // Palkki kellon tahtiin: taustavälilehdessä selain pysäyttää CSS-animaation, mutta kello käy (aikakatkaisu).
-      const anim = palkkiRef.current?.getAnimations?.()[0];
-      if (anim) anim.currentTime = kulunut + viive;
-    }, 200);
-    kello.current.loppu = setTimeout(() => {
-      setJaljella(0);
-      setAikaLoppui(true);
-      valitseRef.current(null);
-    }, kesto + viive);
-    return pysaytaKello;
-  }, [onPutki, vaihe, i, tarkistettu, pysaytaKello]);
 
   const nuolet = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
@@ -251,56 +181,35 @@ export default function KumpiKierros({
   };
 
   if (vaihe === "tulos") {
-    if (onPutki) {
-      return <PutkiTulos tulos={putkenLoppu ?? { n: putkessa, edellinen: 0 }} jatko={jatko} />;
-    }
     const osumat = paivanTulos ?? lista.map((x, j) => valinnat[j] === x.oikea);
     return <Tulos osumat={osumat} teema={teema} polku={polku} pelitapa={pelitapa} pvm={pvm} seuraava={seuraavaPeli} jatko={jatko} />;
   }
 
-  const palkinTeema = onPutki ? putki!.teemaNimet[q.teema] ?? teema.nimi : teema.nimi;
-  const sekunnit = jaljella === null ? null : Math.ceil(jaljella / 1000);
   const osui = auki && valinta === q.oikea;
-  const viimeinen = (onPutki && auki && valinta !== q.oikea) || (!onPutki && i + 1 >= n);
-  const oikein = valinnat.filter((v, j) => v !== null && v !== undefined && v === lista[j]?.oikea).length;
-  const askeleet: Askel[] = onPutki ? [] : lista.map((x, j) => (j < i || (j === i && auki) ? (valinnat[j] === x.oikea ? "ok" : "bad") : j === i ? "now" : "todo"));
+  const viimeinen = i + 1 >= n;
+  const oikein = valinnat.filter((v, j) => v === lista[j]?.oikea).length;
+  const askeleet: Askel[] = lista.map((x, j) => (j < i || (j === i && auki) ? (valinnat[j] === x.oikea ? "ok" : "bad") : j === i ? "now" : "todo"));
   return (
     <PeliKehys iho="tumma" className={tarkistettu ? undefined : "kp-odottaa"}>
       <Pelipalkki
         iho="tumma"
         peli={pelitapa === "paivan" ? "Päivän Kumpi?" : "Kumpi?"}
-        muunnelma={onPutki ? "Putki" : pelitapa === "paivan" ? undefined : teema.nimi}
+        muunnelma={pelitapa === "paivan" ? undefined : teema.nimi}
         koti={pelinKoti("kumpi")}
         pelissa
         paluuNuoli
       />
       <main id="main">
         <PeliAlue laji="kaksi">
-          {onPutki ? (
-            <PeliEteneminen nimi={`Putki ${putkessa}`} tila={null} sr={`Putki ${putkessa}`} />
+          {/* Viimeinen pari (Heikki 15.12.2026, main 47cbda2): kierroksen viimeinen kysymys on finaali. Laskurin paikalla
+              "Viimeinen pari" kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole: tulos on x/10. */}
+          {pelitapa === "kierros" && n >= 10 && i === n - 1 ? (
+            <PeliEteneminen nimi="Viimeinen pari" korostus askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, viimeinen pari, ${oikein} oikein`} />
           ) : (
-            /* Viimeinen pari (Heikki 15.12.2026, main 47cbda2): kierroksen viimeinen kysymys on finaali. Laskurin paikalla
-               "Viimeinen pari" kullalla (ei erillistä otsikkoa, sama tieto kerran). Tuplapisteitä ei ole: tulos on x/10. */
-            pelitapa === "kierros" && n >= 10 && i === n - 1 ? (
-              <PeliEteneminen nimi="Viimeinen pari" korostus askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, viimeinen pari, ${oikein} oikein`} />
-            ) : (
-              <PeliEteneminen nyt={i + 1} yhteensa={n} askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, ${oikein} oikein`} />
-            )
+            <PeliEteneminen nyt={i + 1} yhteensa={n} askeleet={askeleet} tila={<span>{oikein} oikein</span>} sr={`Kysymys ${i + 1}/${n}, ${oikein} oikein`} />
           )}
-          {onPutki ? (
-            <div
-              className={`kp-kello${!auki && jaljella !== null && jaljella <= KELLO_VAROITUS_MS ? " loppu" : ""}${auki ? " seis" : ""}`}
-              role="timer"
-              aria-label={aikaLoppui ? "Aika loppui" : `Aikaa ${sekunnit ?? ""} sekuntia`}
-            >
-              <span className="kp-kello-palkki" aria-hidden="true">
-                <i key={i} ref={palkkiRef} style={{ animationDuration: `${putkenKesto(i)}ms` }} />
-              </span>
-              <b aria-hidden="true">{aikaLoppui ? "Aika loppui" : sekunnit}</b>
-            </div>
-          ) : null}
           <div className="tg-grid" key={i} data-ulos={vaihe === "ulos" ? "1" : undefined}>
-            <PeliMedia kuva={kuva} otsikko={palkinTeema} />
+            <PeliMedia kuva={kuva} otsikko={teema.nimi} />
             <section className="tg-tehtava">
               <PeliKysymys ref={kysRef} avain={`${i}:${q.lause}`}>
                 {q.osat.ennen}
@@ -334,8 +243,7 @@ export default function KumpiKierros({
                 <PeliPalaute
                   ref={jatkoRef}
                   tulos={osui ? "ok" : "bad"}
-                  otsikko={valinta === null ? "Aika loppui" : osui ? "Oikein" : "Väärin"}
-                  lisa={onPutki && osui ? `Putki ${putkessa}` : undefined}
+                  otsikko={osui ? "Oikein" : "Väärin"}
                   jatkoTeksti={viimeinen ? "Katso tulos" : "Seuraava"}
                   onJatko={seuraava}
                 >
@@ -413,61 +321,6 @@ function Tulos({ osumat, teema, polku, pelitapa, pvm, seuraava, jatko }: {
           <Tulosluku n={oikein} kaikki={n}>oikein{pvm && <small>Päivän peli {lyhytPvm(pvm)}</small>}</Tulosluku>
           <div className="tr-ruudut" aria-hidden="true">{osumat.map((ok, j) => <span key={j} data-tila={ok ? "ok" : "bad"}>{ok ? "✓" : "✕"}</span>)}</div>
         </Tulosrunko>
-      </main>
-      {jatko}
-    </PeliKehys>
-  );
-}
-
-/* ─── Tulos: Putki ────────────────────────────────────────────────── */
-
-function PutkiTulos({ tulos, jatko }: { tulos: { n: number; edellinen: number }; jatko: ReactNode }) {
-  const { n, edellinen } = tulos;
-  const uusi = n > edellinen && n > 0;
-  const [origin, setOrigin] = useState<string | null>(null);
-  useEffect(() => setOrigin(location.origin), []);
-  const nimi = "Kumpi? Putki";
-  const url = origin ? `${origin}/kumpi/putki` : null;
-  return (
-    <PeliKehys iho="tumma" className="kp-peli kp-peli--tulos">
-      <Palkki teema="Putki" />
-      <main id="main" className="kp-tulos">
-        <h1 className="kp-sr">{n} oikein putkeen</h1>
-        {/* Tulos kerran, tuloskortissa (Heikki 22.11.2026). Ennätysmerkki ja edellinen ennätys kortin alla. */}
-        <div className="kp-tuloskortti" aria-hidden="true">
-          <div className="kp-tuloskortti-yla">
-            <KumpiLogo className="kp-logo--kortti" />
-            <span>Putki</span>
-          </div>
-          <b className="kp-tuloskortti-luku">{n}</b>
-          <span className="kp-tuloskortti-ala">oikein putkeen</span>
-        </div>
-        {uusi || edellinen > 0 ? (
-          <div className="kp-putki-tulos">
-            {uusi ? (
-              <>
-                <p className="kp-ennatys"><span aria-hidden="true">★</span>Uusi ennätys</p>
-                {edellinen > 0 ? <p className="kp-ennatys-ed">Edellinen ennätys {edellinen}</p> : null}
-              </>
-            ) : (
-              <p className="kp-ennatys-ed">Ennätyksesi {edellinen}</p>
-            )}
-          </div>
-        ) : null}
-        <nav className="kp-tulos-linkit" aria-label="Kumpi?">
-          <a className="tn-cta-lime kp-cta" href="/kumpi/putki">Yritä uudelleen</a>
-          <a className="kp-nappi" href="/kumpi/paivan">Päivän Kumpi?</a>
-          <a className="kp-nappi" href="/kumpi">Valitse aihe</a>
-          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
-          <JaaPainike
-            laji="peli"
-            jako={{
-              nimi, url, tulosUrl: url && `${url}?oikein=${n}`,
-              tuloslause: tulosjakoteksti(nimi, `sain ${n} oikein putkeen`), tulosValinta: n > 0,
-              onJaettu: (k) => plausible("kumpi_share", { kanava: k, teema: "putki", pelitapa: "putki" }),
-            }}
-          />
-        </nav>
       </main>
       {jatko}
     </PeliKehys>

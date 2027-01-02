@@ -20,6 +20,7 @@ import { haeUusiRivi } from "@/lib/jarjesta/kierros";
 import { lyhytRivi } from "@/lib/jarjesta/lyhytRivi";
 import { ALOITUS, oikeatKohdat, type RiviPeli as Tiedot } from "@/lib/jarjesta/rivipeli";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
+import { kirjaaRiviennatys } from "@/lib/jarjesta/ennatys";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
@@ -94,6 +95,7 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
       return;
     }
     void kirjaaPelimuotoPeli({ pelimuoto, avain, oikein, yhteensa: lisayksia });
+    if (slug) kirjaaRiviennatys(slug, oikein, lisayksia);
     if (haaste && tallennaPeli(haaste.slug, "jarjesta", oikein, lisayksia)) kirjaaHaaste("jarjesta", haaste.slug);
     setValmis(true);
     requestAnimationFrame(() => { ylos.current?.focus(); window.scrollTo(0, 0); });

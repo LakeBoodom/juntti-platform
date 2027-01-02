@@ -25,7 +25,7 @@ export type Muisti = Hae<Ehdokas>;
 const kaikkiaiheet = (href: string, n: number) => ({ href, teksti: `Kaikki aiheet (${n})` });
 const loydetyt = (l: (Ehdokas | null)[]) => l.flatMap((e) => e ?? []);
 
-async function kumpiEhdokas(a: Aihe, { leima }: Hetki): Promise<Ehdokas | null> {
+export async function kumpiEhdokas(a: Aihe, { leima }: Hetki): Promise<Ehdokas | null> {
   const n = await nostoKysymys(a, `jatko-${leima}`);
   if (!n) return null;
   const { laatat, lause, vaihtoehdot: [x, y], mittari } = await peliPari(n.q);
@@ -45,7 +45,7 @@ export async function kumpiRyhma(slug: string, h: Hetki, muisti: Muisti): Promis
   return { muoto: "kumpi", savy: "kumpi", otsikko: "Seuraava Kumpi?", kaikki: kaikkiaiheet("/kumpi", maarat.kumpi), ehdokkaat: loydetyt(ehdokkaat) };
 }
 
-async function yhdistaEhdokas(a: Aihe, { leima }: Hetki): Promise<Ehdokas | null> {
+export async function yhdistaEhdokas(a: Aihe, { leima }: Hetki): Promise<Ehdokas | null> {
   const sarja = `jatko-${leima}`, era = (await arvoYhdista(a, sarja))?.[0];
   return era ? {
     avain: `yhdista:${a.slug}`, nimi: a.nimi, href: `${yhdistaHref(a)}?sarja=${sarja}`, merkki: a.nimi, laskuri: `1/${PAREJA}`, kuvio: a.kuvio,
@@ -60,8 +60,8 @@ export async function yhdistaRyhma(slug: string, h: Hetki, muisti: Muisti): Prom
   return { muoto: "yhdista", savy: "yhdista", otsikko: "Seuraava Yhdistä", kaikki: kaikkiaiheet("/yhdista", pelattavat.length), ehdokkaat: loydetyt(ehdokkaat) };
 }
 
-async function jarjestaEhdokas(slug: string, nimi: string, { leima }: Hetki): Promise<Ehdokas | null> {
-  const peli = riviPeli(slug), kortit = peli ? await arvoRivi(slug, `jatko-${leima}`) : [];
+export async function jarjestaEhdokas(slug: string, nimi: string, siemen: string): Promise<Ehdokas | null> {
+  const peli = riviPeli(slug), kortit = peli ? await arvoRivi(slug, siemen) : [];
   const r = lyhytRivi(kortit.map((k) => k.id)), uusi = kortit[ALOITUS];
   if (!peli || !uusi || !r) return null;
   const rivi = kortit.slice(0, ALOITUS).sort((a, b) => a.arvo - b.arvo);
@@ -80,7 +80,7 @@ async function jarjestaEhdokas(slug: string, nimi: string, { leima }: Hetki): Pr
 export async function jarjestaRyhma(slug: string | null, h: Hetki, muisti: Muisti): Promise<Ryhma> {
   const [aiheet, maarat] = await Promise.all([muutAiheetJarjestyksessa("jarjesta", slug ?? ""), pelimaarat(h.iso)]);
   const jono = slug ? aiheet : [...aiheet].sort((a, b) => Number(b.avain === "tunnetut-suomalaiset") - Number(a.avain === "tunnetut-suomalaiset"));
-  const ehdokkaat = await Promise.all(jono.map((a) => muisti(`jarjesta:${a.avain}`, () => jarjestaEhdokas(a.avain, a.nimi, h))));
+  const ehdokkaat = await Promise.all(jono.map((a) => muisti(`jarjesta:${a.avain}`, () => jarjestaEhdokas(a.avain, a.nimi, `jatko-${h.leima}`))));
   return { muoto: "jarjesta", savy: "jarjesta", otsikko: "Seuraava Järjestä", kaikki: kaikkiaiheet(JARJESTA_HREF, maarat.jarjesta), ehdokkaat: loydetyt(ehdokkaat) };
 }
 
@@ -98,14 +98,16 @@ export async function kaksiTottaRyhma(slug: string, { iso, leima }: Hetki): Prom
   return { muoto: "kaksi-totta", savy: "kaksi-totta", otsikko: "Seuraava Kaksi totta, yksi tarua", kaikki: null, ehdokkaat: loydetyt(ehdokkaat) };
 }
 
+export async function tuplaEhdokas(a: { avain: string; nimi: string; href: string }, { iso, leima }: Hetki): Promise<Ehdokas | null> {
+  const t = tuplaTeema(a.avain), siemen = `jatko-${leima}`, q = t && (await haeTuplaSarja(t, siemen, iso))?.[0];
+  return q ? {
+    avain: `tupla:${a.avain}`, nimi: a.nimi, href: `${a.href.split("?")[0]}?sarja=${siemen}`, merkki: a.nimi, laskuri: "1/10",
+    tehtava: { laji: "valinta", kysymys: q.kysymys, vaihtoehdot: numerot(q.vaihtoehdot) },
+  } : null;
+}
+
 export async function tuplaRyhma(slug: string, { iso, leima }: Hetki, muisti: Muisti): Promise<Ryhma> {
   const [aiheet, maarat] = await Promise.all([muutAiheetJarjestyksessa("tupla", slug), pelimaarat(iso)]);
-  const ehdokkaat = await Promise.all(aiheet.map((a) => muisti(`tupla:${a.avain}`, async () => {
-    const t = tuplaTeema(a.avain), siemen = `jatko-${leima}`, q = t && (await haeTuplaSarja(t, siemen, iso))?.[0];
-    return q ? {
-      avain: `tupla:${a.avain}`, nimi: a.nimi, href: `${a.href.split("?")[0]}?sarja=${siemen}`, merkki: a.nimi, laskuri: "1/10",
-      tehtava: { laji: "valinta", kysymys: q.kysymys, vaihtoehdot: numerot(q.vaihtoehdot) },
-    } : null;
-  })));
+  const ehdokkaat = await Promise.all(aiheet.map((a) => muisti(`tupla:${a.avain}`, () => tuplaEhdokas(a, { iso, leima }))));
   return { muoto: "tupla", savy: "tupla", otsikko: "Seuraava Tupla tai kuitti", kaikki: kaikkiaiheet(TUPLA_SIVU, maarat.tupla), ehdokkaat: loydetyt(ehdokkaat) };
 }

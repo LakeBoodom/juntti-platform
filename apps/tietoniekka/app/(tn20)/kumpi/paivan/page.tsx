@@ -32,8 +32,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-export default async function PaivanKumpi() {
+export default async function PaivanKumpi({ searchParams }: Props) {
   const { iso } = helsinginPaiva();
+  const { valinta, pvm } = await searchParams;
   const kysymykset = await arvoPaivan(iso);
   if (!kysymykset) notFound();
   return (
@@ -46,6 +47,8 @@ export default async function PaivanKumpi() {
         polku={POLKU}
         pelitapa="paivan"
         pvm={iso}
+        /* Hubin avoin kortti: vastaus koskee vain sen päivän kierrosta, jonka kortti näytti. */
+        alkuValinta={pvm === iso && (valinta === "1" || valinta === "2") ? (Number(valinta) - 1) as 0 | 1 : null}
         seuraavaPeli={<SeuraavaPeli peli="muu:paivan-kumpi" />}
         jatko={<PelinJalkeen peli="muu:paivan-kumpi" />}
       />

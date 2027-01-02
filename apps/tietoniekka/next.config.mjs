@@ -57,6 +57,9 @@ const nextConfig = {
       { source: "/peli/alypelit/rakenna-rivi", destination: "/peli/jarjesta", permanent: true },
       /* Järjestän 15 poistettua pakkaa (Heikki 31.12.2026) → luettelosivu. */
       { source: `/peli/jarjesta/:pakka(${POISTETUT_PAKAT.join("|")})`, destination: "/peli/jarjesta", permanent: true },
+      /* Kumpi?-pelin Putki poistui (Heikki 2.1.2027): vanhat linkit ja jaot hubiin, kysely säilyy. */
+      { source: "/kumpi/putki", destination: "/kumpi", permanent: true },
+      { source: "/og/kumpi/putki", destination: "/og/kumpi/hubi", permanent: true },
       /* Haaran esikatseluosoitteet → juuri */
       { source: "/2-0", destination: "/", permanent: true },
       { source: "/2-0/:path*", destination: "/:path*", permanent: true },

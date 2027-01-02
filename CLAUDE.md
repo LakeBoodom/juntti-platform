@@ -300,8 +300,8 @@ Skilli `tietoniekka-ui-laatu` on näiden sääntöjen lähde; tässä tiivistelm
    Lisätiedot (pelin tausta, lähteet) suljettuina `HubOhjeet`-osiona korttien alla. Tavallinen tietovisa ilman ohjeita.
    Malli: `/peli/tupla-tai-kuitti` (vaihe 1). **Poikkeus: Sääniekka** (Heikki 29.12.2026): vain pelinäkymässä, tietokoneella kartan vieressä.
 7. **Poikkeukset HUB-RUNGOSTA.** Karttapelit on 31.12.2026 alkaen perhehubi (ks. alla), ei enää oma poikkeuksensa.
-   **Ensimmäinen poikkeus: luettelosivut** (Heikin paketti 31.12.2026) `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` ja
-   `/kokoelma/kuvavisat`: nimi, arvolupaus ja aiheet ryhmittäin, ei HubHeroa eikä HubRivejä. Näin pelaat on sivun lopussa suljetussa Pelin tausta -kohdassa. `DESIGN_SYSTEM.md` → Luettelosivu.
+   **Ensimmäinen poikkeus: luettelosivut** (Heikin paketti 2.1.2027) `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` ja
+   `/kokoelma/kuvavisat`: yläosassa nimi, arvolupaus ja peli auki, ryhmissä yksi aihe auki ja muut kuvakortteina, ei HubHeroa, HubRivejä eikä limeä. Näin pelaat on sivun lopussa suljetussa Pelin tausta -kohdassa. `DESIGN_SYSTEM.md` → Luettelosivu.
    **Toinen poikkeus: perhehubit** (Heikin paketti 31.12.2026, `/peli/alypelit`, `/peli/tietopelit`, `/peli/karttapelit`,
    `/peli/kuva-ja-aanivisat` ja `/peli/porukalle`) käyttävät yhteistä hubipohjaa
    (`components/tn20/hubi/Hubipohja.tsx`) HubHeron ja HubRivien sijaan, ja Näin pelaat on suljettuna `HubOhjeet`-osiona (Porukallessa

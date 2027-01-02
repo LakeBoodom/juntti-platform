@@ -164,10 +164,9 @@ export async function sivukartanRivit(): Promise<MetadataRoute.Sitemap> {
     u("/megavisat", "weekly", 0.8, myohaisin(...megat.map((q) => q.updated_at))),
     u(TUPLA_SIVU, "weekly", 0.8),
     ...TEEMAT.map((t) => u(`${TUPLA_SIVU}/${t.slug}`, "daily", 0.6, tanaan)),
-    /* Kumpi? (18 aihetta, 29.12.2026): hubi, Päivän Kumpi?, Putki, aiheet, Oma seura -valinta ja 17 seurasivua. */
+    /* Kumpi? (18 aihetta, 29.12.2026): hubi, Päivän Kumpi?, aiheet, Oma seura -valinta ja 17 seurasivua. */
     u("/kumpi", "weekly", 0.8),
     u("/kumpi/paivan", "daily", 0.7),
-    u("/kumpi/putki", "monthly", 0.6),
     ...KUMPI_AIHEET.map((a) => u(`/kumpi/${a.slug}`, "weekly", 0.6)),
     u("/kumpi/seura", "monthly", 0.5),
     ...KUMPI_SEURAT.map((s) => u(`/kumpi/seura/${s.slug}`, "weekly", 0.5)),

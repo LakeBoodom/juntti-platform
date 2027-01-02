@@ -18,7 +18,7 @@ import { NOSTALGIA_JULKAISTU } from "@/lib/nostalgiaJulkaisu";
 import { NOSTALGIA_ALKU, NOSTALGIA_LOPPU, NOSTALGIA_VUOTONIMET } from "@/lib/nostalgiaPelit";
 
 /** Luettelosivun ryhmät. */
-export type PakkaRyhma = "politiikka" | "viihde" | "tiede" | "urheilu";
+export type PakkaRyhma = "politiikka" | "viihde" | "tiede";
 
 export type Pakka = {
   slug: string;
@@ -734,7 +734,7 @@ export const PAKAT: Pakka[] = [
     kuva: "/20/urheilulajit/historia-olympiastadion.webp",
     korttikuva: "/20/urheilulajit/k/historia-olympiastadion.webp",
     pelilause: "Urheiluhetket tapahtumavuoden mukaan, varhaisin ensin.",
-    ryhma: "urheilu",
+    ryhma: "viihde",
   },
   {
     slug: "jalkapallo-maaottelut",

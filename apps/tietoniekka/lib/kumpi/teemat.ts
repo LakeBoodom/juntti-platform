@@ -11,7 +11,7 @@ import { kaudella } from "@/lib/kausi";
 import { helsinginPaiva } from "@/lib/aika";
 
 /** Joululaulut (song_year) Musiikki-teemassa (Heikki 15.12.2026: pois 1.1.2027 alkaen). Palautus esim. seuraavaksi
- *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?, Putki), jonka osa Musiikki on. */
+ *  joulukaudeksi: päivitä päivämäärät. Vaikuttaa myös Yleistietoon (Päivän Kumpi?), jonka osa Musiikki on. */
 export const JOULULAULUT_MUSIIKISSA: Kausi = { alku: "2026-12-01", loppu: "2026-12-31" };
 const MUSIIKKI_ATTRS = ["spotify_streams_fi", "spotify_streams_global", "band_founded", "song_year", "esc_year", "esc_win_year", "esc_final_place"];
 export const musiikinAttrs = (iso: string = helsinginPaiva().iso): string[] =>
@@ -191,7 +191,7 @@ export type Teema = {
   julkaistu?: boolean;
   /** Kausiteema (Joulu): hubissa ja sivukartassa vain kauden aikana, muulloin sivu on noindex (lib/kausi.ts). */
   kausi?: Kausi;
-  /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi? ja Putki): vain tunnetuimmat kohteet. Teeman oma
+  /** Lisärajaus, kun teema on osa Yleistietoa (myös Päivän Kumpi?): vain tunnetuimmat kohteet. Teeman oma
    *  kierros käyttää koko poolia. */
   yleinen?: (e: KEnt) => boolean;
   /** Ryhmä Yleistiedon arvonnassa, jos eri kuin hubin ryhmä. Yleistieto arpoo ensin ryhmän tasaisesti, joten Talous,
@@ -395,7 +395,7 @@ export const PERUSTEEMAT: Teema[] = [
     attrs: ["song_year", "film_year", "film_box_usd", "year", "uusivuosi_utc"],
   },
   /* TV-sarjat, Elokuvat ja Jalkapallo (Heikki 24.12.2026): kokoelmien omat teemat. Eivät ole osa Yleistietoa, joten Päivän
-     Kumpi? ja Putki pysyvät ennallaan. Politiikka (yllä) nousi samalla Yleistiedon osasta omaksi teemakseen. */
+     Kumpi? pysyy ennallaan. Politiikka (yllä) nousi samalla Yleistiedon osasta omaksi teemakseen. */
   /* Kotimaisista sarjoista tunnettuus 1–2. Ulkomaisilla sarjoilla ei ole tunnettuutta: ne on valittu kantaan tunnettuina. */
   {
     slug: "tv-sarjat", nimi: "TV-sarjat", ryhma: "viihde",

@@ -22,7 +22,7 @@ export type RiviKortti = {
   nimi: string;
   /** Yksi tietorivi nimen alla. */
   rivi?: string | null;
-  /** Kultainen korostus pelimuodon omille riveille (esim. Kumpi?:n Päivän peli ja Putki, Heikki 22.11.2026). */
+  /** Kultainen korostus pelimuodon omille riveille (esim. Kumpi?:n Päivän peli, Heikki 22.11.2026). */
   korostus?: boolean;
   /** Toimituksen valinta (Suositukset 1.2): 1–2 käsin kirjoitettua virkettä, rivittyy vapaasti. */
   teksti?: string | null;

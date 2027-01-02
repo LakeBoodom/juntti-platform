@@ -1,9 +1,9 @@
 // KUMPI? 2.0 — sivujen palvelinapurit: kierroksen arvonta siemenestä, hubin teemarivit ja teemojen kelpoisuus.
 import { kaudella } from "@/lib/kausi";
 import { haeKumpiData } from "./data";
-import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teeVanhaKierros, teemanVisat, teePutki } from "./generate";
+import { NOSTO_KAAVA, kierroksenKaava, teeKierros, teeVanhaKierros, teemanVisat } from "./generate";
 import { tarkistaTeema } from "./laatu";
-import { KUVAUKSET, PERUSTEEMAT, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
+import { KUVAUKSET, SEURAT, TEEMAT, mikaTahansaTeema, seuraTeema, teemaNakyvissa, type Teema } from "./teemat";
 import { laajastiTunnettu, tunnettuNimi } from "./tunnetut";
 import type { KumpiKysymys } from "./tyypit";
 
@@ -78,9 +78,9 @@ export async function nostoKysymys(teema: Teema, iso: string, sopii: (q: KumpiKy
   return vara;
 }
 
-/* ─── Päivän Kumpi? ja Putki (vaihe 2, Heikki 17.–22.11.2026) ─────────── */
+/* ─── Päivän Kumpi? (vaihe 2, Heikki 17.–22.11.2026) ─────────── */
 
-/** Päivän Kumpi? ja Putki pelataan Yleistiedosta (kaikki aiheet, jääkiekkoa enintään 2/10). */
+/** Päivän Kumpi? pelataan Yleistiedosta (kaikki aiheet, jääkiekkoa enintään 2/10). */
 export const PELITAPOJEN_TEEMA = "yleistieto";
 
 /** Päivän Kumpi?: sama kymmenen kysymyksen kierros kaikille koko Helsingin kalenteripäivän (siemen = päivämäärä). */
@@ -89,27 +89,6 @@ export const paivanSiemen = (iso: string) => `paivan-${iso}`;
 export async function arvoPaivan(iso: string): Promise<KumpiKysymys[] | null> {
   const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
   return t ? arvoKierros(t, paivanSiemen(iso), false) : null;
-}
-
-/** Putken erä: sivu antaa ensimmäiset 40, loput haetaan rajapinnasta (/api/kumpi/putki) samalla siemenellä. */
-export const PUTKI_ERA = 40;
-export const PUTKI_MAX = 400;
-const PUTKI_SIEMEN = /^putki-[a-z0-9]{4,12}$/;
-
-export const uusiPutkiSiemen = () => `putki-${Math.random().toString(36).slice(2, 10)}`;
-export const kelpaaPutkiSiemen = (s: unknown): s is string => typeof s === "string" && PUTKI_SIEMEN.test(s);
-
-export async function arvoPutki(siemen: string, alku: number, maara: number): Promise<KumpiKysymys[] | null> {
-  const data = await haeKumpiData();
-  const t = mikaTahansaTeema(PELITAPOJEN_TEEMA);
-  if (!data || !t) return null;
-  const loppu = Math.min(PUTKI_MAX, alku + maara);
-  return teePutki(data, t, siemen, loppu).slice(alku, loppu);
-}
-
-/** Kysymyksen teeman nimi pelipalkkiin (Putki: perusteeman nimi, esim. "Luonto"). */
-export function teemojenNimet(): Record<string, string> {
-  return Object.fromEntries([...PERUSTEEMAT, ...TEEMAT].map((t) => [t.slug, t.nimi]));
 }
 
 export type HubTeema = { teema: Teema; rivi: string };

@@ -3,7 +3,7 @@
 // uuteen välilehteen. Tekstien koko lasketaan pisimmästä sanasta (KORTTISÄÄNTÖ).
 /* eslint-disable @next/next/no-img-element */
 import dynamic from "next/dynamic";
-import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Laatta } from "@/components/tn20/kumpi15/Kuviot";
 import { pisinSana } from "@/components/tn20/kumpi15/PeliPalkki";
 import { vastausHref, type Kuva, type Lauta, type Pala, type RiviKortti, type SeuraavaData, type Tehtava } from "@/lib/seuraavapeli/tyypit";
@@ -14,6 +14,9 @@ import type { Kohde } from "@/lib/vihjepeli/tyypit";
 /* Sudokun ja korttelin moottori ladataan vain, kun sellainen on tarjolla. */
 const Pulma = dynamic(() => import("./Pulma"), { ssr: false });
 
+/** true = kortti on sivulla alempana (luettelosivut): kuvat ladataan vasta, kun ne tulevat näkyviin. */
+export const LaiskatKuvat = createContext(false);
+
 type Osat = { href: string; /** Piilossa olevan aiheen kuvia ei ladata. */ kuvat: boolean; onLahto: () => void; nimet?: SeuraavaData["nimet"]; /** Avaus samalla sivulla linkin sijaan. */ tassa?: (valinta: string | null) => void };
 /** Tavallinen painallus: uusi välilehti ja lataus muokkausnäppäimellä jäävät selaimelle. */
 const tavallinen = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey);
@@ -21,9 +24,10 @@ type P<L extends Tehtava["laji"]> = Osat & { t: Extract<Tehtava, { laji: L }> };
 
 const sana = (s: string) => ({ "--sana": pisinSana(s) }) as CSSProperties;
 const Kysymys = ({ children }: { children: string }) => <h3 className="sp-kysymys" style={sana(children)}>{children}</h3>;
-const Kuvaruutu = ({ kuva, kuvat, luokka = "sp-kuva" }: { kuva: Kuva; kuvat: boolean; luokka?: string }) => (
-  <span className={luokka} data-koko={kuva.koko || undefined}>{kuvat && <img src={kuva.src} alt="" decoding="async" style={kuva.pos ? { objectPosition: kuva.pos } : undefined} />}</span>
-);
+function Kuvaruutu({ kuva, kuvat, luokka = "sp-kuva" }: { kuva: Kuva; kuvat: boolean; luokka?: string }) {
+  const laiska = useContext(LaiskatKuvat);
+  return <span className={luokka} data-koko={kuva.koko || undefined}>{kuvat && <img src={kuva.src} alt="" loading={laiska ? "lazy" : undefined} decoding="async" style={kuva.pos ? { objectPosition: kuva.pos } : undefined} />}</span>;
+}
 
 export function Vastaus({ href, arvo, luokka, onLahto, tassa, children, nimi }: { href: string; arvo: string; luokka: string; onLahto: () => void; tassa?: Osat["tassa"]; children: ReactNode; nimi?: string }) {
   const [odottaa, setOdottaa] = useState(false);
@@ -88,7 +92,7 @@ function RiviTehtava({ t, ...p }: P<"rivi">) {
       <div className="sp-rivi">
         {t.paikat.map((teksti, i) => (
           <div key={i}>
-            <Vastaus {...p} arvo={String(i)} luokka="sp-paikka">＋ {teksti}</Vastaus>
+            <Vastaus {...p} arvo={String(i)} luokka="sp-paikka">＋ <span>{teksti}</span></Vastaus>
             {t.rivi[i] && <div className="sp-rivi-kortti">{kuva(t.rivi[i])}<span className="sp-palsta"><span className="sp-teksti" style={sana(t.rivi[i].nimi)}>{t.rivi[i].nimi}</span></span><b>{t.rivi[i].arvo}</b></div>}
           </div>
         ))}
