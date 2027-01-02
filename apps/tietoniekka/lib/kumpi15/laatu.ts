@@ -2,7 +2,7 @@
 // esikatselun rajapinnassa /api/kumpi/laatu (palvelimella service role -datalla; tuotannossa 404).
 
 import { AIHEET, HARRY_POTTER, aiheTeemalle, seuraAihe, type Aihe } from "./aiheet";
-import { ERAN_PAREJA, ERAN_TASOT, FLAG_VUODET, LUVUTTOMIA_VAHINTAAN, PELIN_PAREJA, YLEISVISAN_AIHE_MAKSIMI, aiheenVisat, onRakenne, pelinPuutteet, teePeli, teemanPooli, tunnettuusluokka } from "./generate";
+import { ERAN_PAREJA, ERAN_TASOT, FLAG_VUODET, LUVUTTOMIA_VAHINTAAN, PELIN_PAREJA, YLEISVISAN_AIHE_MAKSIMI, aiheenVisat, nimenOsat, onRakenne, pelinPuutteet, teePeli, teemanPooli, tunnettuusluokka } from "./generate";
 import { OSIA_ENINTAAN, aikarajaPitaa, faktaVuotaa, faktanArvo, nollapari, onFakta, pariSopii, samaaAlaa } from "./saannot";
 import { KP_ATTR, MV_ATTR, SEURAT, type Teema } from "@/lib/kumpi/teemat";
 import type { KEnt, KumpiData, KumpiKysymys } from "./tyypit";
@@ -152,7 +152,7 @@ export function tarkistaKysymys(q: KumpiKysymys, data: KumpiData, teema: Teema, 
 
 /** Pelaa aiheesta `n` peliä eri siemenillä ja tarkistaa jokaisen parin. */
 export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laatu"): { raportti: AiheRaportti; kysymykset: KumpiKysymys[] } {
-  const ent = new Map(data.entities.map((e) => [e.id, e]));
+  const ent = new Map([...data.entities, ...(data.aikamatkaTapahtumat ?? [])].map((e) => [e.id, e]));
   const teemat = new Map(aihe.osat.map((t) => [t.slug, t]));
   const kysymykset: KumpiKysymys[] = [];
   const virheet: string[] = [];
@@ -160,6 +160,7 @@ export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laat
   let taydet = 0, tyyppeja = 0, toistoja = 0, luvuttomia = 0;
   let tyyppiaEnintaan = 0, tyyppejaVahintaan = Infinity, vuosiYli = 0, kokoYli = 0, helpotOudot = 0;
   let harvinaiset = 0, luvuttomiaVahintaan = Infinity, luvuttomiaVajaa = 0, osiaVahintaan = Infinity, osiaEnintaan = 0, yksinaisia = 0, asukasYli = 0, aiheYli = 0;
+  const visanAvain = new Map(aiheenVisat(data, aihe).map((x) => [`visa|${x.id}`, x.avain]));
   const visanTeemat = new Map(aiheenVisat(data, aihe).map((x) => [`visa|${x.id}`, x.teemat]));
   for (let i = 0; i < n; i++) {
     const peli = teePeli(data, aihe, `${siemen}-${aihe.slug}-${i}`);
@@ -175,6 +176,13 @@ export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laat
     for (const q of parit) maarat.set(q.attr, (maarat.get(q.attr) ?? 0) + 1);
     tyyppiaEnintaan = Math.max(tyyppiaEnintaan, ...maarat.values());
     tyyppejaVahintaan = Math.min(tyyppejaVahintaan, maarat.size);
+    const visat = peli.filter((q) => q.attr === "visa");
+    const avaimet = visat.map((q) => visanAvain.get(q.pari)).filter(Boolean);
+    if (new Set(avaimet).size !== avaimet.length) virheet.push(`sama kysymyslaji kahdesti pelissä ${i}: ${avaimet.join(", ")}`);
+    const visaNimet = visat.flatMap((q) => [...new Set(q.vaihtoehdot.flatMap((v) => nimenOsat(v.nimi)))]);
+    const muut = new Set(parit.flatMap((q) => q.vaihtoehdot.flatMap((v) => nimenOsat(ent.get(v.id)!.nimi))));
+    const toistuva = visaNimet.find((n, j) => visaNimet.indexOf(n) !== j || muut.has(n));
+    if (toistuva) virheet.push(`kohde "${toistuva}" kahdesti pelissä ${i}`);
     const p = pelinPuutteet(aihe, peli);
     if (p.vuosiYli) vuosiYli++;
     if (p.kokoYli) kokoYli++;

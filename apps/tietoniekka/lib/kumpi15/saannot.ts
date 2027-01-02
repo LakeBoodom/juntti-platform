@@ -19,7 +19,10 @@ export const saantoKelpaa = (teema: Teema, key: string, e: KEnt) => teema.parisa
 /** Saman nimen hallitsijat ("Aleksanteri I" ja "Aleksanteri II"): järjestysnumero kertoo, kumpi oli ensin. */
 const ilmanNumeroa = (nimi: string) => nimi.replace(/\s+[IVX]+$/, "");
 const JARJESTYS = new Set(["reign_start_year", "person_birth_year"]);
-const numeroPaljastaa = (key: string, a: KEnt, b: KEnt) => JARJESTYS.has(key) && ilmanNumeroa(a.nimi) === ilmanNumeroa(b.nimi);
+/** "Ensimmäinen maailmansota" ja "Toinen puunilaissota": nimen alku vihjaa järjestyksestä. */
+const alkaa = (e: KEnt, sana: string) => e.nimi.startsWith(sana);
+const jarjestysluku = (a: KEnt, b: KEnt) => (alkaa(a, "Ensimmäinen") && alkaa(b, "Toinen")) || (alkaa(a, "Toinen") && alkaa(b, "Ensimmäinen"));
+const numeroPaljastaa = (key: string, a: KEnt, b: KEnt) => (key === "war_start_year" && jarjestysluku(a, b)) || JARJESTYS.has(key) && ilmanNumeroa(a.nimi) === ilmanNumeroa(b.nimi);
 
 export function pariSopii(teema: Teema, key: string, a: KEnt, b: KEnt): boolean {
   if (numeroPaljastaa(key, a, b)) return false;
@@ -33,7 +36,7 @@ export function pariSopii(teema: Teema, key: string, a: KEnt, b: KEnt): boolean 
 
 /** Suurin ero vuosina: pidempi väli tekee vastauksesta itsestäänselvän. Teeman oma raja: Teema.maxErot. */
 const MAX_ERO: Record<string, number> = {
-  reign_start_year: 80, person_birth_year: 60, book_year: 60, painting_year: 100, invention_year: 60, company_founded: 50,
+  war_start_year: 100, reign_start_year: 80, person_birth_year: 60, book_year: 60, painting_year: 100, invention_year: 60, company_founded: 50,
   film_year: 30, tv_start_year: 25, band_founded: 20, esc_year: 30, esc_win_year: 30, landmark_year: 300,
 };
 export const aikarajaPitaa = (teema: Teema, key: string, va: number, vb: number) =>
@@ -115,7 +118,7 @@ const OSA_AIHEET: Record<string, { muut?: string; attrs: Record<string, string> 
   euroviisut: { attrs: osat({ voittajat: "esc_win_year esc_win_country", "Suomen edustajat": "esc_year esc_final_place", maat: "esc_country_entries esc_country_wins" }) },
   "tunnetut-henkilot": { attrs: osat({ iät: "birth", syntymäpaikat: "born_in_city" }) },
   nostalgia: { attrs: osat({ sarjat: "tv_start_year tv_run_years tv_episodes", elokuvat: "film_year film_viewers_fi", euroviisut: "esc_year", "tuotteet ja arki": "year" }) },
-  historia: { attrs: osat({ tapahtumat: "year", hallitsijat: "reign_years reign_start_year person_birth_year", sodat: "war_duration_years" }) },
+  historia: { attrs: osat({ tapahtumat: "year", hallitsijat: "reign_years reign_start_year person_birth_year", sodat: "war_duration_years war_start_year" }) },
   vaalit: { attrs: osat({ kansanedustajat: "mp_first_year mp_years", pääministerit: "pm_days pm_start", presidentit: "pres_start" }) },
   tiede: { attrs: osat({ keksinnöt: "invention_year inventor", alkuaineet: "element_melting_c element_density element_crust_ppm", avaruus: "body_diameter_km", teknologia: "company_founded year" }) },
   kulttuuri: { attrs: osat({ kirjat: "book_year book_languages book_author", maalaukset: "painting_year painting_height_cm", henkilöt: "person_birth_year" }) },

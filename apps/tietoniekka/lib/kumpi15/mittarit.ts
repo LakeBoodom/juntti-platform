@@ -84,7 +84,7 @@ const NAYTOT: Record<string, Naytto> = {
   book_author: sana("Kirjailijat", "kirja"), esc_win_country: sana("Voittajat", "viisut"), inventor: sana("Keksijät", "keksinto"),
   uusivuosi_utc: sana("Uusivuosi", "juhla"),
   // Vaihtelu (Heikki 2.1.2027). Kannan näyttöarvossa on yksikkö ("17 päivää", "8,6 vuotta", "400 g", "20 kg").
-  war_duration_years: palkki("Sodat", "tiima"), reign_years: palkki("Hallitsijat", "tiima"), reign_start_year: vuosi("Hallitsijat", "tiima"), person_birth_year: vuosi("Syntymävuosi", "tahti"),
+  war_duration_years: palkki("Sodat", "tiima"), war_start_year: vuosi("Sodat", "tiima"), reign_years: palkki("Hallitsijat", "tiima"), reign_start_year: vuosi("Hallitsijat", "tiima"), person_birth_year: vuosi("Syntymävuosi", "tahti"),
   painting_year: vuosi("Maalaukset", "kirja"), painting_height_cm: palkki("Maalaukset", "kirja", ["cm", "cm"]), book_languages: palkki("Käännökset", "kirja", ["kieli", "kieltä"]),
   element_melting_c: jana("Alkuaineet", "keksinto"), element_density: palkki("Alkuaineet", "keksinto", ["g/cm³", "g/cm³"]), element_crust_ppm: palkki("Alkuaineet", "keksinto", ["g/t", "g/t"]),
   body_diameter_km: palkki("Taivaankappaleet", "keksinto", ["km", "km"]),

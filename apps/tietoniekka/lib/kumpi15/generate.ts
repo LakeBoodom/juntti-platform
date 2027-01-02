@@ -40,7 +40,7 @@ const VUOSI_ATTR = new Set([
   // ja kirjojen vuodet (Heikki 10.12.2026).
   "tv_start_year", "film_year", "song_year", "company_founded", "invention_year", "book_year",
   // Hallitsijat, maalaukset, kulttuurihenkilöt ja nähtävyydet (Heikki 2.1.2027).
-  "reign_start_year", "person_birth_year", "painting_year", "landmark_year",
+  "reign_start_year", "person_birth_year", "painting_year", "landmark_year", "war_start_year",
 ]);
 
 /* ─── Pelikohtaiset katot (Heikki 27.12.2026 ja 2.1.2027) ──────────── */
@@ -135,9 +135,13 @@ export function onLegenda(e: KEnt): boolean {
 const PISIN_SANA = 18;
 const mahtuu = (nimi: string) => nimi.split(/[\s\-–]+/).every((w) => w.length <= PISIN_SANA);
 
+/** Historian tapahtumiin kuuluvat myös Aikamatkan vuosikortit, joilla on pariryhmä (Heikki 2.1.2027). */
+const AIKAMATKA_TEEMAT = new Set(["historia", "suomen-historia"]);
+
 export function teemanPooli(data: KumpiData, teema: Teema): KEnt[] {
   const p = teema.pooli;
-  return data.entities.filter((e) => {
+  const kohteet = AIKAMATKA_TEEMAT.has(teema.slug) ? [...data.entities, ...(data.aikamatkaTapahtumat ?? [])] : data.entities;
+  return kohteet.filter((e) => {
     if (!mahtuu(e.nimi)) return false;
     switch (p.tapa) {
       case "kind": return p.kinds.includes(e.kind) && (!p.rajaus || p.rajaus(e));
@@ -295,6 +299,8 @@ export type Jakso = {
   maxLuokka: number;
   /** Pelin kohteiden nimet (Teema.kohdeKerran: sama kappale ei kahdesti; visaparien nimet eivät toistu). */
   nimet: Set<string>;
+  /** Visakysymysten ja käsin tehtyjen kysymysten vaihtoehdot: samaa kohdetta ei kysytä enää parissa. */
+  visaNimet: Set<string>;
   /** Järvien ja jokien suomi/ulkomaat-sekaparit pelissä. */
   sekaparit: number;
   /** Käänteisten kysymysten tavoite ja tähänastinen määrä. */
@@ -303,7 +309,7 @@ export type Jakso = {
 };
 export const uusiJakso = (kaanteisia = 0): Jakso => ({
   edellinen: null, attrMaara: new Map(), perheMaara: new Map(), luokkaMaara: new Map(), henkiloMaara: new Map(), maxHenkilo: 1, maxLuokka: 3,
-  nimet: new Set(), sekaparit: 0, kaanto: { tavoite: kaanteisia, maara: 0 }, n: 0,
+  nimet: new Set(), visaNimet: new Set(), sekaparit: 0, kaanto: { tavoite: kaanteisia, maara: 0 }, n: 0,
 });
 
 export type Konteksti = {
@@ -374,8 +380,11 @@ function kaannetaanko(ctx: Konteksti, j: Jakso): boolean {
 }
 
 const nimiAvain = (e: KEnt) => e.nimi.trim().toLowerCase();
+/** Nimen osat vertailuun: "Kojo: Nuku pommiin" on sama kohde kuin "Kojo" ja "Nuku pommiin". */
+export const nimenOsat = (nimi: string) => { const n = nimi.trim().toLowerCase(); return [...new Set([n, ...n.split(": ")])]; };
 
 function henkiloVapaa(ctx: Konteksti, j: Jakso, e: KEnt) {
+  if (j.visaNimet.size && nimenOsat(e.nimi).some((n) => j.visaNimet.has(n))) return false;
   if (ctx.teema.kohdeKerran && (j.henkiloMaara.has(e.ihminen) || j.nimet.has(nimiAvain(e)))) return false;
   return (j.henkiloMaara.get(e.ihminen) ?? 0) < j.maxHenkilo;
 }
@@ -563,7 +572,7 @@ function kirjaa(ctx: Konteksti, jakso: Jakso, q: KumpiKysymys, a: KEnt, b: KEnt)
   jakso.edellinen = q.attr;
   jakso.attrMaara.set(q.attr, (jakso.attrMaara.get(q.attr) ?? 0) + 1);
   for (const e of [a, b]) jakso.henkiloMaara.set(e.ihminen, (jakso.henkiloMaara.get(e.ihminen) ?? 0) + 1);
-  for (const e of [a, b]) jakso.nimet.add(nimiAvain(e));
+  for (const e of [a, b]) nimenOsat(e.nimi).forEach((n) => jakso.nimet.add(n));
   jakso.perheMaara.set(perheOf(q.attr), (jakso.perheMaara.get(perheOf(q.attr)) ?? 0) + 1);
   if (vesiSekapari(a, b)) jakso.sekaparit++;
   if (q.kaanteinen) jakso.kaanto.maara++;
@@ -609,7 +618,7 @@ function yleisversio(t: Teema): Teema {
   return { ...t, ryhma, pooli: { ...t.pooli, rajaus: (e) => y(e) && (!r || r(e)) } };
 }
 
-const visaNimet = (v: KVisa) => [v.oikea, v.vaara].map((n) => n.trim().toLowerCase());
+const visaNimet = (v: KVisa) => [v.oikea, v.vaara].flatMap(nimenOsat);
 
 function visaKysymys(aihe: Aihe, v: KVisa, rng: Rng): KumpiKysymys {
   const oikeaEnsin = rng() < 0.5;
@@ -629,7 +638,7 @@ function visaKysymys(aihe: Aihe, v: KVisa, rng: Rng): KumpiKysymys {
     kaanteinen: false,
     vaikeus: v.vaikeus,
     arvoTyyppi: "lause",
-    fakta: v.oikeaFakta ? `${v.oikea}: ${v.oikeaFakta}.` : `Oikea vastaus on ${v.oikea}.`,
+    fakta: `${v.oikeaFakta ? `${v.oikea}: ${v.oikeaFakta}.` : `Oikea vastaus on ${v.oikea}.`}${v.vaaraFakta ? ` ${v.vaara}: ${v.vaaraFakta}.` : ""}`,
     mittari: { sarja: aihe.nimi, ikoni: AIHEKUVIOT[aihe.kuvio].ikoni, laji: null, arvot: oikeaEnsin ? [o.arvo, w.arvo] : [w.arvo, o.arvo], v: null, rajat: null, ero: null },
   };
 }
@@ -659,11 +668,12 @@ export function pelinPuutteet(aihe: Aihe, peli: KumpiKysymys[]) {
     asukasYli: aihe.slug === "kaupungit" ? Math.max(0, peli.filter((q) => onAsukasluku(q.attr)).length - ASUKASLUKUJA_ENINTAAN) : 0,
   };
 }
-/** Montako muuta kuin lukukysymystä aiheen aineistosta voi saada: pelkillä visakysymyksillä erän enimmäismäärä kolmesti. */
+/** Montako muuta kuin lukukysymystä aiheen aineistosta voi saada: pelkillä visakysymyksillä ja käsin tehdyillä erän
+ *  enimmäismäärä kolmesti, samaa lajia (avain) kerran. */
 function luvuttomiaTavoite(data: KumpiData, aihe: Aihe): number {
   if (aihe.osat.some((t) => t.attrs.some((a) => data.defs[a] && data.defs[a].mode !== "numeric"))) return LUVUTTOMIA_VAHINTAAN;
   const visat = aiheenVisat(data, aihe), erassa = visat.length >= VISOJA_KAHTEEN ? 2 : 1;
-  return Math.min(LUVUTTOMIA_VAHINTAAN, ERAN_TASOT.reduce((x, t) => x + Math.min(erassa, visat.filter((v) => v.vaikeus === t).length), 0));
+  return Math.min(LUVUTTOMIA_VAHINTAAN, ERAN_TASOT.reduce((x, t) => x + Math.min(erassa, new Set(visat.filter((v) => v.vaikeus === t).map((v) => v.avain ?? v.id)).size), 0));
 }
 function rangaistus(aihe: Aihe, peli: KumpiKysymys[], tavoite: number): number {
   const p = pelinPuutteet(aihe, peli);
@@ -700,7 +710,7 @@ function arvoYritys(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVis
   const tyypit = osat.flatMap((o) => o.specit.map((s) => ({ o, s })));
   const visat = aiheenVisat(data, aihe);
   const visojaErassa = visat.length >= VISOJA_KAHTEEN ? 2 : 1;
-  const visaKaytetyt = new Set<string>();
+  const visaKaytetyt = new Set<string>(), avaimet = new Set<string>();
   const jakso = uusiJakso(3 + Math.floor(rng() * 3));
   const teemaMaara = new Map<string, number>();
   const osaMaara = new Map<string, number>();
@@ -727,7 +737,8 @@ function arvoYritys(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVis
     const visojaTasolla = visat.filter((v) => v.vaikeus === taso).length;
     const kirjaaVisa = (v: KVisa) => {
       visaKaytetyt.add(v.id);
-      visaNimet(v).forEach((n) => jakso.nimet.add(n));
+      if (v.avain) avaimet.add(v.avain);
+      visaNimet(v).forEach((n) => { jakso.nimet.add(n); jakso.visaNimet.add(n); });
       const a = visanAihe(v);
       if (a) lisaa(aiheMaara, a);
       jakso.edellinen = "visa";
@@ -735,7 +746,7 @@ function arvoYritys(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVis
     };
     const lisaaVisa = (): boolean => {
       if (!visojaTasolla || era.filter((q) => q.attr === "visa").length >= visojaErassa) return false;
-      const sopivat = visat.filter((v) => v.vaikeus === taso && !visaKaytetyt.has(v.id) && !aiheTaynna(visanAihe(v)) && !visaNimet(v).some((n) => jakso.nimet.has(n)));
+      const sopivat = visat.filter((v) => v.vaikeus === taso && !visaKaytetyt.has(v.id) && !(v.avain && avaimet.has(v.avain)) && !aiheTaynna(visanAihe(v)) && !visaNimet(v).some((n) => jakso.nimet.has(n)));
       if (!sopivat.length) return false;
       kirjaaVisa(sopivat[Math.floor(rng() * sopivat.length)]);
       return true;

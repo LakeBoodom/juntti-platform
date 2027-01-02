@@ -14,7 +14,7 @@ export type Aihe = {
   kuvio: AihekuvioAvain;
   /** Perusteemat, joista parit arvotaan. */
   osat: Teema[];
-  /** Visakysymysten ja käsin tehtyjen kysymysten teematunnisteet (kumpi_visakysymykset.teemat): aina aiheen oma slug. */
+  /** Visakysymysten ja käsin tehtyjen kysymysten teematunnisteet (kumpi_visakysymykset.teemat, kumpi_faktakysymykset.teemat): aina aiheen oma slug. */
   visat: string[];
   /** Kokoelmasivun slug (/kokoelma/<slug>), jos aiheella on kokoelma. */
   kokoelma: string | null;
@@ -37,6 +37,7 @@ const MUUTOKSET: Record<string, { pois?: string[]; lisaa?: string[]; rajaus?: (e
   luonto: { pois: ["lh_height_m", "lh_built"] },
   historia: { rajaus: (e) => !e.tags.includes("nostalgia") && !e.tags.includes("teknologia") },
   "suomen-historia": { rajaus: (e) => !e.tags.includes("nostalgia") && !e.tags.includes("teknologia") },
+  sodat: { lisaa: ["war_start_year"] },
   maailma: { lisaa: ["country_capital", "driving_side"] },
   kirjat: { lisaa: ["book_author"] },
   euroviisut: { lisaa: ["esc_win_country"] },

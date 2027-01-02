@@ -66,6 +66,8 @@ export function rakennaKumpiData(r: {
   suomalaiset: string[];
   tanaan: string;
   visat?: any[];
+  /** kumpi_faktakysymykset: käsin tehdyt kysymykset. */
+  faktakysymykset?: any[];
   kaupungit?: any[];
   /** Esikatselu: ESIKATSELUN_LUONNOSARVOT luetaan myös scopesta "luonnos". */
   luonnosarvot?: boolean;
@@ -109,10 +111,14 @@ export function rakennaKumpiData(r: {
 
   const inessiivit: Record<string, string> = {};
   const entities: KEnt[] = [];
+  const aikamatkaTapahtumat: KEnt[] = [];
   for (const x of r.entities) {
     /* Aikamatkan omat vuosikortit (tagi aikamatka-vain, julkaistu 8.12.2026) eivät kuulu Kumpi?:n Historia-pooliin:
        Heikin päätös, jotta Kumpi? pysyy ennallaan. Ennen sitä julkaistut 92 vuosikorttia jäävät pooliin. */
-    if (Array.isArray(x.tags) && x.tags.includes("aikamatka-vain")) continue;
+    const vainAikamatka = Array.isArray(x.tags) && x.tags.includes("aikamatka-vain");
+    // Poikkeus (Heikki 2.1.2027): tapahtumat, joilla on pariryhmä, pääsevät uuden pelin Historiaan. Omana listanaan, jotta
+    // vanha Päivän Kumpi? pysyy ennallaan.
+    if (vainAikamatka && !x.tags.some((tagi: string) => tagi.startsWith("pari:tapahtuma-"))) continue;
     const v: Record<string, number> = {};
     const d: Record<string, string> = {};
     const t: Record<string, string> = {};
@@ -163,7 +169,7 @@ export function rakennaKumpiData(r: {
         : x.kind === "eurovision_entry" && v.tunnettuus !== undefined
           ? ({ 1: 2, 2: 1.5 } as Record<number, number>)[v.tunnettuus] ?? 1
           : 1;
-    entities.push({
+    (vainAikamatka ? aikamatkaTapahtumat : entities).push({
       id: x.id, nimi: x.kind === "team" ? x.name.replace(LAJITARKENNE, "") : x.name, kind: x.kind, kuva, v, d, t, s, m,
       seurat: seurat.get(x.id) ?? [], paikka, ihminen, legenda,
       // Pelaajan syntymäpaikka omasta tietueesta tai saman ihmisen henkilötietueesta.
@@ -208,12 +214,11 @@ export function rakennaKumpiData(r: {
     oikeaFakta: v.oikea_fakta ?? null, vaaraFakta: v.vaara_fakta ?? null, vaikeus: v.vaikeus,
   });
   const visat = (r.visat ?? []).filter((v) => v.questions?.quizzes?.status === "published").map(visaksi).concat(JOULUN_KYSYMYKSET);
-  // Käsin tehdyt: ei lähdevisaa. `=== null`, jotta vanha tallenne ilman kenttää ei tulkitse piilotetun visan kysymystä käsin tehdyksi.
-  const kasinVisat = (r.visat ?? []).filter((v) => v.question_id === null).map(visaksi);
+  const kasinVisat = (r.faktakysymykset ?? []).map((v) => ({ ...visaksi(v), avain: v.avain as string }));
   const kaupunkiNimet = Object.fromEntries(r.entities.filter((e) => e.kind === "city").map((e) => [e.id, e.name as string]));
   const kaupunkiInessiivit: Record<string, string> = {};
   for (const k of r.kaupungit ?? []) if (k.entity_id && k.inessiivi) kaupunkiInessiivit[k.entity_id] = k.inessiivi;
-  return { entities, defs, blocks, inessiivit, kaupunkiInessiivit, kaupunkiNimet, visat, kasinVisat };
+  return { entities, aikamatkaTapahtumat, defs, blocks, inessiivit, kaupunkiInessiivit, kaupunkiNimet, visat, kasinVisat };
 }
 
 export async function lataaKumpiData(): Promise<KumpiData | null> {
@@ -221,7 +226,7 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
   if (!a) return null;
   const { sb, laaja } = a;
   const tilat = laaja ? ["published", "draft"] : ["published"];
-  const [entities, defs, blocks, relaatiot, faktat, julkkikset, visat, kaupungit] = await Promise.all([
+  const [entities, defs, blocks, relaatiot, faktat, julkkikset, visat, faktakysymykset, kaupungit] = await Promise.all([
     kaikki((alku, loppu) =>
       sb.from("fact_entities")
         .select("id, name, kind, group_key, domain, tags, image_url, celebrity_id, lat, lon, name_partitive, fact_attributes(attr_key, scope, num_value, display_value, text_value, metric, volatility, next_review_at)")
@@ -239,7 +244,11 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
     kaikki((alku, loppu) => sb.from("celebrities").select("id").eq("suomalainen", true).order("id").range(alku, loppu)),
     kaikki((alku, loppu) =>
       sb.from("kumpi_visakysymykset")
-        .select("id, question_id, teemat, kysymys, oikea, vaara, oikea_fakta, vaara_fakta, vaikeus, questions(quizzes(status))")
+        .select("id, teemat, kysymys, oikea, vaara, oikea_fakta, vaara_fakta, vaikeus, questions!inner(quizzes!inner(status))")
+        .in("status", tilat).order("id").range(alku, loppu)),
+    kaikki((alku, loppu) =>
+      sb.from("kumpi_faktakysymykset")
+        .select("id, teemat, kysymys, oikea, vaara, oikea_fakta, vaara_fakta, vaikeus, avain")
         .in("status", tilat).order("id").range(alku, loppu)),
     kaikki((alku, loppu) => sb.from("kaupungit").select("entity_id, inessiivi").order("slug").range(alku, loppu)),
   ]);
@@ -249,6 +258,7 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
     suomalaiset: julkkikset.map((c: any) => c.id as string),
     tanaan: helsinginPaiva().iso,
     visat,
+    faktakysymykset,
     kaupungit,
     luonnosarvot: laaja,
   });

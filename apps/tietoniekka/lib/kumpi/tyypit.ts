@@ -74,6 +74,8 @@ export type KVisa = {
   oikeaFakta: string | null;
   vaaraFakta: string | null;
   vaikeus: Vaikeus;
+  /** kumpi_faktakysymykset.avain: kysymyksen laji ("seura-lempinimi"). Samaa lajia enintään kerran pelissä. */
+  avain?: string;
 };
 
 export type KumpiData = {
@@ -89,7 +91,9 @@ export type KumpiData = {
   kaupunkiInessiivit: Record<string, string>;
   /** Kaupungin entiteetti-id → nimi. */
   kaupunkiNimet?: Record<string, string>;
-  /** Käsin tehdyt Kumpi?-kysymykset, joilla ei ole lähdevisaa (kumpi_visakysymykset.question_id tyhjä). Omana listanaan,
+  /** Aikamatkan omat vuosikortit, joilla on pariryhmä (tagit aikamatka-vain ja pari:tapahtuma-…): vain uuden pelin Historiaan. */
+  aikamatkaTapahtumat?: KEnt[];
+  /** Käsin tehdyt Kumpi?-kysymykset (kumpi_faktakysymykset, esikatselussa myös luonnokset). Omana listanaan,
    *  jotta ne tulevat vain nykyiseen peliin eivätkä muuta vanhaa Päivän Kumpi? -kierrosta. */
   kasinVisat?: KVisa[];
 };
