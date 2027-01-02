@@ -47,21 +47,9 @@
 .tn20 .se-vihje { justify-self: center; min-width: 160px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: none; box-shadow: inset 0 0 0 1.5px var(--se-viiva); color: inherit; font: 700 16px/1 var(--tn-font-body, "Barlow", sans-serif); cursor: pointer; }
 .tn20 .se-vihje:disabled { opacity: .45; cursor: default; }
 
-/* Tulos. KORTTISÄÄNTÖ: "SANA OLI MÄNTY." pisin sana 6 merkkiä, 320 px:llä 34 px × 0,5 × 6 = 102 px ≤ 288 px. */
-.tn20 .se-tulos h1[data-oikein] { color: #6fe39f; }
-.tn20 .se-lause { margin: 6px 0 0; font-size: 18px; font-weight: 700; }
-.tn20 .se-jatka { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 12px; border-radius: 16px; background: var(--aly-pinta); border: 1px solid var(--aly-viiva); color: inherit; text-decoration: none; }
-.tn20 .se-jatka img { flex: none; width: 72px; height: 54px; border-radius: 10px; object-fit: cover; }
-.tn20 .se-jatka > span:not(.aly-cta) { flex: 1; min-width: 0; }
-.tn20 .se-jatka small { display: block; font-size: 13px; font-weight: 600; color: var(--aly-heikko); }
-/* Pisin sana "kaupungit" 9 merkkiä × 0,5 × 21 px = 95 px; tilaa 320 px:llä 288 − 26 − 72 − 24 − 76 = 90 px → 19 px (86 px). */
-.tn20 .se-jatka b { display: block; font: 800 clamp(19px, 5.6vw, 24px)/1.08 var(--aly-cond); }
-.tn20 .se .se-jatka .aly-cta { flex: none; width: auto; min-height: 44px; margin: 0; padding: 8px 18px; }
-.tn20 .se-tulos .se-lauta { --t: 44px; justify-content: start; margin-top: 18px; }
 
 @media (min-width: 600px) {
   .tn20 .se-nappaimet { margin-inline: 0; }
-  .tn20 .se-jatka img { width: 96px; height: 72px; }
 }
 /* Tietokoneella pelipalkin alla on 48 px enemmän väliä. */
 @media (min-width: 1024px) { .tn20 .se { --t: clamp(28px, (100svh - 520px) / 6, 58px); } }

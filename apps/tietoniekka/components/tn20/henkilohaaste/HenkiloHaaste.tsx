@@ -3,7 +3,7 @@
 // ensimmäinen kysymys, kortissa pelattavat "Kaksi totta, yksi tarua" ja Kumpi?, Järjestä omassa näkymässään.
 // Poikkeamat CD:stä (Heikki 12.12.): ikä ja syntymäpäivä mukana, ei selitysriviä tilassa 0, visakortissa kysymys
 // vastausnappeineen, lime vain visan CTA:ssa, seuraavan pelin kehys kultainen, jako JaaPainikkeella.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import { henkilohaasteTeksti } from "@/lib/korttinimi";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
@@ -72,7 +72,19 @@ function VisaKortti({ nosto, aloitaHref, tulos, seuraava }: { nosto: VisaNosto; 
   );
 }
 
-function KaksiTotta({ kysymykset, tulos, seuraava, valmis }: { kysymykset: KaksiKysymys[]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
+/** Järjestä-pelin tuloksen kortissa annettu ensimmäinen vastaus (?peli=kaksi&valinta=2): kortti näkyviin ja vastaus kerran. */
+function useAlku(alku: number | null, juuri: RefObject<HTMLElement | null>, valitse: (i: number) => void) {
+  const tehty = useRef(false);
+  useEffect(() => {
+    if (alku === null || tehty.current) return;
+    tehty.current = true;
+    juuri.current?.scrollIntoView({ block: "start" });
+    valitse(alku - 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alku]);
+}
+
+function KaksiTotta({ kysymykset, tulos, seuraava, valmis, alku }: { alku: number | null; kysymykset: KaksiKysymys[]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
   const [i, setI] = useState(0);
   const [valinta, setValinta] = useState<number | null>(null);
   const [oikein, setOikein] = useState(0);
@@ -107,6 +119,7 @@ function KaksiTotta({ kysymykset, tulos, seuraava, valmis }: { kysymykset: Kaksi
     setValinta(j);
     if (j === taru) setOikein((x) => x + 1);
   };
+  useAlku(alku, korttiRef, (j) => { if (k.vaitteet[j]) valitse(j); });
   const jatka = () => {
     siirto.current = true;
     setValinta(null);
@@ -176,7 +189,7 @@ function JarjestaKortti({ otsikko, href, tulos, seuraava }: { otsikko: string; h
   );
 }
 
-function KumpiKortti({ parit, tulos, seuraava, valmis }: { parit: KumpiPari[]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
+function KumpiKortti({ parit, tulos, seuraava, valmis, alku }: { alku: number | null; parit: KumpiPari[]; tulos?: PeliTulos; seuraava: boolean; valmis: (o: number, n: number) => void }) {
   const [i, setI] = useState(0);
   const [valinta, setValinta] = useState<"a" | "b" | null>(null);
   const [oikein, setOikein] = useState(0);
@@ -203,6 +216,8 @@ function KumpiKortti({ parit, tulos, seuraava, valmis }: { parit: KumpiPari[]; t
     setValinta(v);
     if (v === p.voittaja) setOikein((x) => x + 1);
   };
+  const korttiRef = useRef<HTMLElement>(null);
+  useAlku(alku, korttiRef, (j) => valitse(j === 0 ? "a" : "b"));
   const jatka = () => {
     siirto.current = true;
     if (i + 1 < n) { setI(i + 1); setValinta(null); return; }
@@ -227,7 +242,7 @@ function KumpiKortti({ parit, tulos, seuraava, valmis }: { parit: KumpiPari[]; t
   };
 
   return (
-    <section className="hh-peli hh-peli--kumpi" aria-labelledby="hh-kumpi-h" data-seuraava={seuraava ? "" : undefined}>
+    <section ref={korttiRef} className="hh-peli hh-peli--kumpi" aria-labelledby="hh-kumpi-h" data-seuraava={seuraava ? "" : undefined}>
       <div className="hh-ylarivi">
         <span className="hh-laji">Kumpi?</span>
         {vaihe === "peli" ? <span className="hh-kulma">{i + 1}/{n}</span> : <Kulma t={tulos} />}
@@ -284,6 +299,16 @@ export default function HenkiloHaaste({
   const seuraava = maara > 0 ? lista.find((p) => !pelit[p]) : undefined;
   const pisteet = pelatut.reduce((s, p) => ({ o: s.o + pelit[p]!.o, n: s.n + pelit[p]!.n }), { o: 0, n: 0 });
 
+  const [alku, setAlku] = useState<{ peli: string; valinta: number } | null>(null);
+  useEffect(() => {
+    const u = new URL(location.href), peli = u.searchParams.get("peli"), v = Number(u.searchParams.get("valinta"));
+    if (!peli) return;
+    u.searchParams.delete("peli"); u.searchParams.delete("valinta");
+    history.replaceState(history.state, "", u);
+    if (v >= 1 && v <= (peli === "kaksi" ? 3 : 2)) setAlku({ peli, valinta: v });
+  }, []);
+  const alkuPelille = (peli: HaastePeli) => (alku?.peli === peli ? alku.valinta : null);
+
   const [origin, setOrigin] = useState<string | null>(null);
   useEffect(() => { setOrigin(location.origin); kirjaaHaaste("sivu", slug); }, [slug]);
   useEffect(() => { if (ladattu && suoritettu && merkitseValmis(slug)) kirjaaHaaste("valmis", slug); }, [ladattu, suoritettu, slug]);
@@ -313,9 +338,9 @@ export default function HenkiloHaaste({
       </div>
 
       <div className="hh-pelit" id="pelit" data-n={n}>
-        <KaksiTotta kysymykset={data.kaksi} tulos={pelit.kaksi} seuraava={seuraava === "kaksi"} valmis={pelattu("kaksi")} />
+        <KaksiTotta kysymykset={data.kaksi} tulos={pelit.kaksi} seuraava={seuraava === "kaksi"} valmis={pelattu("kaksi")} alku={alkuPelille("kaksi")} />
         {jarjesta && <JarjestaKortti {...jarjesta} tulos={pelit.jarjesta} seuraava={seuraava === "jarjesta"} />}
-        {data.kumpi.length > 0 && <KumpiKortti parit={data.kumpi} tulos={pelit.kumpi} seuraava={seuraava === "kumpi"} valmis={pelattu("kumpi")} />}
+        {data.kumpi.length > 0 && <KumpiKortti parit={data.kumpi} tulos={pelit.kumpi} seuraava={seuraava === "kumpi"} valmis={pelattu("kumpi")} alku={alkuPelille("kumpi")} />}
       </div>
 
       {suoritettu && (

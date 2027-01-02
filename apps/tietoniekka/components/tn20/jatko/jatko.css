@@ -18,7 +18,7 @@
 .pj-visa { padding-inline: 20px; }
 .tn20 .pj .pj-visa .kr3-otsake { margin-inline: 0; }
 @media (min-width: 768px) {
-  .tn20 .pj .v3-osio { padding-inline: var(--kr3-reuna); }
+  .tn20 .pj .v3-osio, .tn20 .pj .pj-visa { padding-inline: var(--kr3-reuna); }
   .tn20 .pj .v3-osio > .kr3-otsake { align-items: center; min-height: 44px; margin: 0 0 20px; }
   /* Pelin näkymällä on oma alamarginaalinsa, ja .kr3-osio tuo väliin 56 px. */
   .tn20 .pj > :first-child { margin-top: 56px; }

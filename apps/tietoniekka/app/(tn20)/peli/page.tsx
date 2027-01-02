@@ -45,6 +45,9 @@ import { type Learn } from "@/lib/learn";
 import { henkiloKuva } from "@/lib/henkilokuvat";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 import { megaDuration, megaMaarat, maaraTekstiin } from "@/lib/megavisat";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { kuvanVaihtoehdot } from "@/lib/seuraavapeli/kysymyspelit";
+import { tekstiValinta, valintaIndeksi } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import GameClient, { type GameQuiz } from "./GameClient";
 import LastenPeli from "./lapset/LastenPeli";
@@ -370,6 +373,7 @@ export default async function Peli20({
       })),
       related: [],
       ehdotukset: <PelinJalkeen peli="kuvavisa:viikko" />,
+      seuraavaPeli: <SeuraavaPeli peli="kuvavisa:viikko" />,
     };
     return <GameClient quiz={game} />;
   }
@@ -499,7 +503,8 @@ export default async function Peli20({
       isSankari: false,
       kind: "teksti",
       challengePath: `/peli?mega=${encodeURIComponent(mega)}`,
-      autoStart: params.aloita === "1",
+      autoStart: params.aloita === "1" || valintaIndeksi(params, questions[0]?.options.length ?? 0) !== null,
+      alkuValinta: valintaIndeksi(params, questions[0].options.length),
       /* Haastetun polku (v4 §5): jaettu megatulos (&tulos=n-total) samalla kysymysmäärällä → vertailu ja vastahaaste. */
       haaste: (() => {
         const t = jaettuTulos(params.tulos);
@@ -509,6 +514,7 @@ export default async function Peli20({
          (nuolisääntö, Heikki 31.12.2026). */
       kehys: {
         peli: "Megavisat",
+        savy: "mega",
         koti: pelinKoti("megavisa"),
         lause: mq.teaser ? maaraTekstiin(mq.teaser, questions.length) : "Yksi istunto ilman taukoja: pelaa loppuun asti. Vain pisteet ja putki.",
         alarivi: `${questions.length} kysymystä · ${megaDuration(questions.length)} · yksi istunto`,
@@ -530,6 +536,7 @@ export default async function Peli20({
         href: `/peli?mega=${encodeURIComponent(r.slug)}`,
       })),
       ehdotukset: <PelinJalkeen peli={`mega:${mega}`} />,
+      seuraavaPeli: <SeuraavaPeli peli={`mega:${mega}`} />,
     };
     return <GameClient quiz={game} />;
   }
@@ -604,7 +611,9 @@ export default async function Peli20({
         : await getKuvavisat(kuvavisa, 500, { taso, tagit: maanosa ? [...maanosa.tagit] : null, tagsSisaltaa: alue ? [alue.tag] : null });
     /* Haastelinkissä (ids) pooli haetaan erikseen, jotta harhauttimet tulevat koko Suomen poolista. */
     const aluePooli = alue ? (wantedIds.length > 0 ? await getKuvavisat(kuvavisa, 500, { tagsSisaltaa: [alue.tag] }) : allRows) : [];
-    const arvottu = wantedIds.length > 0 ? allRows : sekoita(allRows);
+    /* Seuraava peli tuloksessa (?kuva=<id>, Heikki 2.1.2027): sarja alkaa kortissa näytetyllä kuvalla, vaihtoehdot samassa järjestyksessä. */
+    const ekaKuva = !wantedIds.length && !alue && typeof params.kuva === "string" ? allRows.find((r) => r.id === params.kuva) ?? null : null;
+    const arvottu = wantedIds.length > 0 ? allRows : ekaKuva ? [ekaKuva, ...sekoita(allRows.filter((r) => r !== ekaKuva))] : sekoita(allRows);
     const rows0 = wantedIds.length > 0 ? arvottu : arvottu.slice(0, 10);
     /* Vaihe E: haastetunnuksen kysymyskortista (/h/<koodi>?k=<id>) sarja alkaa kaverin kuvalla. */
     const kKuva = haaste && typeof params.k === "string" ? rows0.findIndex((r) => r.id === params.k) : -1;
@@ -636,7 +645,7 @@ export default async function Peli20({
       // Rajatussa visassa harhauttimet samasta poolista (ei Pumaa Suomen eläimissä).
       options: alue
         ? sekoita([r.correct_option, ...poolinHarhauttimet(r.correct_option, r.options ?? [], r.similarity_group, aluePooli, sekoita)])
-        : sekoita((r.options ?? []).slice(0, 4)),
+        : r === ekaKuva ? kuvanVaihtoehdot(r) : sekoita((r.options ?? []).slice(0, 4)),
       correct: r.correct_option,
       fact: r.fact ?? null,
       image: r.image_url,
@@ -689,7 +698,8 @@ export default async function Peli20({
       challengePath: `/kuvavisa/${encodeURIComponent(kuvavisa)}?ids=${rows.map((r) => r.id).join(",")}${alue ? `&alue=${alue.key}` : ""}`,
       /* Haastelinkillä sarja on lukittu → ei uudelleenlatausta "Pelaa uudelleen" -napista. */
       reloadOnRestart: wantedIds.length === 0,
-      autoStart: params.aloita === "1",
+      autoStart: params.aloita === "1" || (!!ekaKuva && tekstiValinta(params, kuvanVaihtoehdot(ekaKuva)) !== null),
+      alkuValinta: ekaKuva ? tekstiValinta(params, kuvanVaihtoehdot(ekaKuva)) : null,
       /* K3: kuvasarja selaimeen, jotta tulosnäkymä voi luoda lyhyen
          haastetunnuksen (RPC) ilman että id:t ovat osoiteriville asti. */
       kuvaIdt: rows.map((r) => r.id),
@@ -707,6 +717,7 @@ export default async function Peli20({
       questions: rows.map(toQ),
       related,
       ehdotukset: <PelinJalkeen peli={`kuvavisa:${kuvavisa}`} />,
+      seuraavaPeli: <SeuraavaPeli peli={`kuvavisa:${kuvavisa}`} maanosa={maanosa?.key ?? null} />,
     };
     return <GameClient quiz={game} />;
   }

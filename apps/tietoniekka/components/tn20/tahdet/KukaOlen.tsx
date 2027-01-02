@@ -4,11 +4,13 @@
 // 5–1 pistettä, kolme arvausta. Tyhjä tai toistettu arvaus ei kuluta yritystä. Kelpaa: koko nimi,
 // yksiselitteinen sukunimi (vain yksi julkaistu henkilö sillä sukunimellä) ja sovitut aliakset, kirjainkoosta
 // ja aksenteista riippumatta. Vastausta ei näytetä ennakkoon kuvassa eikä vaihtoehdoissa (syöte on vapaa).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { arvoitusPaivalle, normNimi, sukunimiAvain } from "@/lib/tahdet/yhteiset";
 import { TAHDET } from "@/lib/tahdet/sisalto";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
-import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
+import Tulosrunko, { Tulosluku } from "@/components/tn20/jatko/Tulosrunko";
+import { useNaytaTulos } from "@/lib/naytaTulos";
+import { Kuva, PeliRivi, useTahdet } from "./yhteiset";
 import Jatko from "./Jatko";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
@@ -36,13 +38,15 @@ export function osuu(arvaus: string, nimi: string, aliakset: string[], sukunimet
 }
 
 export default function KukaOlen() {
-  const { iso, tahdet, sukunimet, sulje } = useTahdet();
+  const { iso, tahdet, sukunimet, alku, nollaaAlku } = useTahdet();
   const a = arvoitusPaivalle(iso);
   const henkilo = tahdet[a.slug] ?? { nimi: TAHDET.find((t) => t.slug === a.slug)?.nimi ?? "", href: "/henkilot" };
   const bio = TAHDET.find((t) => t.slug === a.slug)?.bio ?? "";
   const [tila, setTila] = useState<Tila>(ALKU);
   const [viesti, setViesti] = useState("");
   const [ladattu, setLadattu] = useState(false);
+  /** Esikatselun ?nayta=tulos ei koske päivän tallennetta. */
+  const [naytto, setNaytto] = useState(false);
   const syote = useRef<HTMLInputElement>(null);
 
   /* Päivän tila muistista; päivän vaihtuessa uusi arvoitus. */
@@ -52,11 +56,13 @@ export default function KukaOlen() {
     setLadattu(true);
   }, [iso]);
   useEffect(() => {
-    if (!ladattu) return;
+    if (!ladattu || naytto) return;
     try {
       localStorage.setItem(avain(iso), JSON.stringify(tila));
     } catch {}
-  }, [tila, iso, ladattu]);
+  }, [tila, iso, ladattu, naytto]);
+
+  useNaytaTulos(() => { setNaytto(true); setTila({ ...ALKU, taso: 1, ratkaistu: true, oikein: true }); });
 
   const ratkaise = (oikein: boolean, t: Tila) => {
     const uusi = { ...t, ratkaistu: true, oikein };
@@ -80,24 +86,30 @@ export default function KukaOlen() {
     if (syote.current) syote.current.value = "";
   };
 
+  /* Edellisen tuloksen kortissa annettu arvaus. */
+  const [annettu] = useState(() => alku("kuka-olen"));
+  useEffect(() => {
+    if (!ladattu || !annettu) return;
+    nollaaAlku();
+    arvaa(annettu.valinta);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ladattu]);
+
   if (tila.ratkaistu) {
     const pisteet = tila.oikein ? 5 - tila.taso : 0;
     const vihjeita = tila.taso + 1;
     return (
-      <div className="tl-game">
-        <Tuomio ok={tila.oikein} otsikko={tila.oikein ? "Oikein!" : "Vastaus"} arvo={`${pisteet}/5 p`} />
-        <Kuva slug={a.slug} />
-        <h2>{henkilo.nimi}</h2>
-        <p>{bio}</p>
-        <p className="tl-muted tl-tulosrivi">
-          {pisteet}/5 pistettä · {vihjeita} {vihjeita === 1 ? "vihje" : "vihjettä"}
-          {tila.arvaukset.length > 0 ? ` · ${tila.arvaukset.length} väärä${tila.arvaukset.length === 1 ? "" : "ä"} arvaus${tila.arvaukset.length === 1 ? "" : "ta"}` : ""}
-        </p>
-        <p className="tl-muted">Uusi arvoitus huomenna.</p>
-        <Jatko nyt="kuka-olen" />
-        <a className="tl-row" href={henkilo.href}>{henkilo.nimi}: henkilösivu <span aria-hidden="true">→</span></a>
-        <button type="button" className="tl-long" onClick={sulje}>Kaikki pelit <span aria-hidden="true">→</span></button>
-      </div>
+      <Tulosrunko savy="tahdet" seuraava={<Jatko nyt="kuka-olen" />} napit={null} linkit={[{ teksti: `${henkilo.nimi}: henkilösivu`, href: henkilo.href }]}>
+        <div className="tr-yla">
+          <Tulosluku n={pisteet} kaikki={5}>pistettä<small>{vihjeita} {vihjeita === 1 ? "vihje" : "vihjettä"}{tila.arvaukset.length > 0 ? `, ${tila.arvaukset.length} väärä${tila.arvaukset.length === 1 ? "" : "ä"} arvaus${tila.arvaukset.length === 1 ? "" : "ta"}` : ""}</small></Tulosluku>
+          <div className="tl-vastaus">
+            {tahdet[a.slug]?.kuva && <Kuva slug={a.slug} />}
+            <h1 className="tr-h" style={{ "--mm-len": Math.max(11, ...henkilo.nimi.split(" ").map((x) => x.length)) } as CSSProperties}><small>{tila.oikein ? "Oikein!" : "Vastaus"}</small>{henkilo.nimi}</h1>
+          </div>
+          <p className="tr-lause">{bio}</p>
+          <p className="tr-merkki">Uusi arvoitus huomenna.</p>
+        </div>
+      </Tulosrunko>
     );
   }
 

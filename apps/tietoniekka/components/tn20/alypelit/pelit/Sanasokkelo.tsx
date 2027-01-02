@@ -7,14 +7,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { yhdyssana } from "@/lib/alypelit/sisalto/sanasto";
-import { Palaute, Tila, type LautaProps } from "./yhteiset";
+import { Palaute, Tila, useAlku, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "sanasokkelo" }>;
 const SARAKKEET = 4;
 const iso = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const vierekkain = (a: number, b: number) => Math.abs((a % SARAKKEET) - (b % SARAKKEET)) + Math.abs(Math.floor(a / SARAKKEET) - Math.floor(b / SARAKKEET)) === 1;
 
-export default function Sanasokkelo({ t, onAloitus, onValmis }: LautaProps<T>) {
+export default function Sanasokkelo({ t, onAloitus, onValmis, alku }: LautaProps<T>) {
   const s = t.sokkelo;
   const sanat = s.sanat;
   const helppo = s.taso === "helppo";
@@ -93,6 +93,8 @@ export default function Sanasokkelo({ t, onAloitus, onValmis }: LautaProps<T>) {
     }
     viesti_(k === s.maali ? "Olet maalissa! Tarkista vielä yhdyssanat." : `${pari(n, k)}${helppo ? " ✓" : " ?"}`, helppo ? "ok" : "");
   }
+
+  useAlku(alku, (i) => { if (sanat[i]) siirto(i); });
 
   function tarkista() {
     if (valmis || polku.length < 2) return;

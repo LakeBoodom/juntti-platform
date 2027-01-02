@@ -19,6 +19,8 @@ import { paivanValinta, valintaSiemenesta, vuoro, vuoronNimet } from "@/lib/juna
 import ReittipeliClient from "@/components/tn20/reittipeli/ReittipeliClient";
 import "../kuntaliitos/kuntaliitos.css";
 import "./junankuljettaja.css";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { reittiValinta } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -80,6 +82,8 @@ export default async function JunankuljettajaSivu({ searchParams }: { searchPara
         reittiNimi="Päivän vuoro"
         otsikko={vu.otsikko}
         intro={!v}
+        seuraavaPeli={<SeuraavaPeli peli="kartta:junankuljettaja" alue={v ? vu.taso : taso} />}
+        alkuValinta={v ? reittiValinta(sp) : null}
         jatko={<PelinJalkeen peli="kartta:junankuljettaja" />}
         kaveri={kaveri}
       />

@@ -142,10 +142,6 @@
 .tn20 .kk-paikka-t { min-width: 0; container: kk-paikka / inline-size; display: flex; flex-direction: column; gap: 8px; }
 /* Kunnan nimi: CD 48 px. Sama mitoitus kuin Mikä maa? -kortissa (wdth 72 versaalina ≤ 0,63 em/merkki): min(CD, 150cqi / pisin sana).
    Pisin kunta "Kristiinankaupunki" 18 merkkiä, 320 px:ssä tekstiosa 256 px → 21 px. */
-.tn20 .kk-paikka-nimi {
-  font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 72; line-height: .9; letter-spacing: -.02em; text-transform: uppercase;
-  color: var(--mm-teksti); font-size: min(48px, calc(150cqi / var(--mm-len, 8))); overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
-}
 .tn20 .kk-paikka-tiedot { margin: 0; font-size: 15px; font-weight: 700; color: var(--mm-heikko); }
 .tn20 .kk-paikka-kuvaus { margin: 0; font-size: 16px; line-height: 1.5; color: var(--mm-vaalea); text-wrap: pretty; }
 .tn20 .kk-paikka-linkki {
@@ -154,41 +150,10 @@
 }
 .tn20 .kk-paikka-linkki:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 2px; }
 
-/* ── 1.5-tulos: lopputapa, pisteet, määrät ja jatko; paikkakortissa nimi, kartta (kamera vihreä rengas, väärät arvaukset
-   oranssit pisteet) ja matkat tekstinä. ── */
-.tn20 .kk-tulos-h1 {
-  margin: 0; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 34px; line-height: .95;
-  text-transform: uppercase; color: var(--mm-teksti); overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
-}
-.tn20 .kk-tulos-h1[data-ok] { color: var(--mm-lime); }
-.tn20 .kk-pisteet { margin: 0; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 28px; line-height: 1; color: var(--mm-heikko); }
-.tn20 .kk-pisteet span { font-size: 72px; letter-spacing: -.03em; color: var(--mm-teksti); font-variant-numeric: tabular-nums; }
-.tn20 .kk-tulos-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-heikko); }
-.tn20 .kk-seuraava { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: var(--mm-teksti); }
-.tn20 .kk-seuraava svg { flex: none; color: #e8a320; }
-/* Tietoniekan normaali CTA-typografia kuten .pk-nappi (Heikki 17.12.2026): Barlow Condensed 800, versaali. */
-.tn20 .kk-jatko-cta {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; text-align: center; text-decoration: none;
-  font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: .02em;
-}
-.tn20 .kk-jatko-cta:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 3px; }
 /* ── 1.6-tulos (Heikki 17.12.2026): yksi palsta mobiilissa (tulos → kartta ja tieto → kuva → kaupunkivisa), leveällä tulos
    ja jatko vasemmalla, kartta ja kuva oikealla. Jaa peli ja Näytä kaikki vihjeet hillittyinä ääriviivapainikkeina;
    lime vain kaupunkivisan CTA:lla. ── */
-.tn20 .kk-tulos16 { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "paa" "tieto" "kuva" "cta"; gap: 24px; }
-.tn20 .kk-tulos16-ala { padding-top: 0; padding-bottom: 0; }
-.tn20 .kk-tulos16-ala:empty { display: none; }
-.tn20 .kk-t-paa { grid-area: paa; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.tn20 .kk-t-paa .mm-eyebrow { margin: 0; }
-.tn20 .kk-t-paa .kk-paikka-nimi { margin: 2px 0 6px; }
-.tn20 .kk-paikka-kunta { color: var(--mm-heikko); }
-.tn20 .kk-toiminnot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.tn20 .kk-toiminto {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
-  background: none; box-shadow: inset 0 0 0 1.5px var(--mm-viiva2); color: var(--mm-teksti); font: inherit; font-size: 15px; font-weight: 700;
-}
-.tn20 .kk-toiminto:hover { box-shadow: inset 0 0 0 1.5px var(--mm-heikko); }
-.tn20 .kk-toiminto:focus-visible { outline: 2px solid var(--mm-teksti); outline-offset: 2px; }
+.tn20 .kk-tulos16 { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "tieto" "kuva"; gap: 24px; }
 .tn20 .kk-t-tieto {
   grid-area: tieto; min-width: 0; display: grid; grid-template-columns: clamp(104px, 34%, 200px) minmax(0, 1fr); gap: 16px; align-items: start;
   padding: 16px; border-radius: 20px; background: var(--mm-pinta, #1c1912); box-shadow: inset 0 0 0 1px var(--mm-viiva, #2c2517);
@@ -196,7 +161,6 @@
 .tn20 .kk-t-teksti { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .tn20 .kk-t-kuva { grid-area: kuva; min-width: 0; }
 .tn20 .kk-t-kuva .kk-kuva[data-koko="pieni"] { max-width: none; }
-.tn20 .kk-t-cta { grid-area: cta; display: flex; }
 .tn20 .kk-kartta-kuva { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
 .tn20 .kk-kartta { display: block; width: 100%; height: auto; aspect-ratio: 292 / 425; border-radius: 12px; overflow: hidden; }
 .tn20 .kk-kartta-kuva figcaption { font-size: 12px; color: var(--mm-himmea); }
@@ -239,11 +203,8 @@
   .tn20 .kk-avattu { font-size: 16px; padding: 10px 14px; }
   .tn20 .kk-oikea .mm-syote { position: static; margin: 4px 0 0; padding: 0; border: 0; background: none; }
   .tn20 .kk-teippi { height: 32px; font-size: 14px; }
-  .tn20 .kk-tulos-h1 { font-size: 52px; }
-  .tn20 .kk-pisteet { font-size: 40px; }
-  .tn20 .kk-pisteet span { font-size: 120px; }
   .tn20 .kk-paikka-tiedot { font-size: 17px; }
-  .tn20 .kk-tulos16 { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "paa tieto" "paa kuva" "cta kuva"; grid-template-rows: auto auto 1fr; column-gap: 48px; row-gap: 24px; align-items: start; }
+  .tn20 .kk-tulos16 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "tieto kuva"; column-gap: 48px; row-gap: 24px; align-items: start; }
   .tn20 .kk-t-tieto { grid-template-columns: 180px minmax(0, 1fr); padding: 20px; gap: 24px; }
   .tn20 .kk-arkisto ul { margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 20px 12px; overflow: visible; }
   .tn20 .kk-arkisto li { width: auto; }

@@ -1,5 +1,5 @@
 "use client";
-// KERROSTALOKYTTÄÄJÄN PELISIVU: tason vaihto ja uusi kortteli ilman sivulatausta. Ensimmäisellä kerralla Helppo, sen jälkeen
+// KERROSTALOKYTTÄÄJÄN PELISIVU: tason vaihto ilman sivulatausta. Ensimmäisellä kerralla Helppo, sen jälkeen
 // viimeksi pelattu taso (localStorage). Osoitteessa annettu taso tai jaettu kortteli (kiintea) voittaa muistin.
 import { useEffect, useState } from "react";
 import { onSokkeloTaso } from "@/lib/alypelit/pelit";
@@ -13,7 +13,6 @@ export default function KerrostaloSivu({ t: alku, paiva, kiintea, ...p }: Omit<A
   const [t, setT] = useState(alku);
   const [odota, setOdota] = useState(true);
   const [kierros, setKierros] = useState(0);
-  const [uusiKortteli, setUusiKortteli] = useState(false);
   const vaihda = (x: KerrostaloTehtava) => { setT(x); setKierros((k) => k + 1); window.scrollTo(0, 0); };
   useEffect(() => {
     if (!kiintea) {
@@ -27,9 +26,8 @@ export default function KerrostaloSivu({ t: alku, paiva, kiintea, ...p }: Omit<A
     <AlyPeliClient
       key={`${t.tunniste}:${kierros}`} {...p} t={t} linkkiVirhe={p.linkkiVirhe && !kierros}
       kerrostalo={{
-        odota, jatkoa: kierros > 0, uusiKortteli,
+        odota, jatkoa: kierros > 0,
         onTaso: (x) => { tallenna(x); vaihda(kerrostaloTehtava(x, paivanSiemen(paiva, x), paiva)); },
-        onUusi: () => { tallenna(t.taso); setUusiKortteli(true); vaihda(kerrostaloTehtava(t.taso, Math.floor(Math.random() * 0x7fffffff), null)); },
       }}
     />
   );

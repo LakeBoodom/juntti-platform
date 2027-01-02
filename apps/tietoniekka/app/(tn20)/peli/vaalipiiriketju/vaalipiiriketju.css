@@ -25,7 +25,6 @@
 .tn20 .vpk-pikku { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--tn-text-dim); }
 .tn20 .vpk-pikku--lila { color: var(--vpk-lila); }
 .tn20 .vpk-pikku--vali { margin: 0 0 10px 2px; }
-.tn20 .vpk-lila { color: var(--vpk-lila); white-space: nowrap; }
 @media (max-width: 1079.98px) { .tn20 .vpk-vain-levea { display: none !important; } }
 @media (min-width: 1080px) { .tn20 .vpk-vain-kapea { display: none !important; } }
 
@@ -185,14 +184,6 @@
 /* ── Tulos ─────────────────────────────────────────────── */
 .tn20 .vpk-main--tulos { gap: 16px; }
 @media (min-width: 1080px) { .tn20 .vpk-main--tulos { display: flex; } }
-.tn20 .vpk-pelattu {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
-  padding: 12px 16px; border-radius: 14px; border: 1px dashed rgba(180, 165, 255, .55); background: rgba(180, 165, 255, .06);
-}
-.tn20 .vpk-pelattu > span:first-child { display: flex; flex-direction: column; gap: 2px; }
-.tn20 .vpk-pelattu b { font-size: 14px; font-weight: 800; }
-.tn20 .vpk-pelattu > span:first-child span { font-size: 13px; font-weight: 600; color: #b9af9b; }
-.tn20 .vpk-pelattu-seur { font-family: var(--vpk-display); font-weight: 900; font-variation-settings: "wdth" 80; font-size: 16px; color: var(--vpk-lila-2); white-space: nowrap; }
 .tn20 .vpk-banneri {
   display: flex; flex-direction: column; gap: 12px; padding: clamp(16px, 2vw, 24px); border-radius: 18px;
   border: 1px solid #2b2317; background: #17130b;
@@ -279,12 +270,7 @@
 .tn20 .vpk-info { box-sizing: border-box; max-width: 1400px; margin: 0 auto; padding: 36px 16px 56px; }
 @media (min-width: 1080px) { .tn20 .vpk-info { padding: 24px clamp(20px, 2.6vw, 44px) 64px; } }
 
-/* K4 v2 (pelimuotojen kehys 25.10.2026): tasonimi bannerissa, jatko, Jaa peli ja linkit bannerin alla. */
-.tn20 .vpk-taso { margin: 4px 0 0; font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-weight: 800; font-size: 28px; line-height: 1.05; text-transform: uppercase; color: var(--pk-acc, #b4a5ff); }
-.tn20 .vpk-k4 { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 560px; }
-
 /* Haastetun polku (Jakotekstit v4 §5, vaihe 3): kaverin tulos otsakkeen yläpuolella, tuloksessa vertailu. */
 .tn20 .vpk-kaveri { margin-bottom: 6px; max-width: 560px; }
-.tn20 .vpk-vertailu { max-width: 560px; }
 .tn20 .vpk .kv-tuomio { color: #b6ff3c; }
 .tn20 .vpk .kv-tuomio[data-tuomio="havio"] { color: #ffa88f; }

@@ -2,20 +2,25 @@
 // Tähtivisat (Leijonalegendat, Suomipopin tähdet, Television tutut kasvot) ja kiireetön "Kaikki kasvot ilman kelloa"
 // (ALOITA §3–4). Proton kysymysnäkymä: henkilön kuva, kysymys, neljä vaihtoehtoa, iso palaute ja selitys.
 // piilota = kuva paljastaisi vastauksen → tähtisymboli, kuva vasta vastauksen jälkeen.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { TAHDET, TEEMAVISAT } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
+import Tulosrunko, { Tulosluku, Uudelleen } from "@/components/tn20/jatko/Tulosrunko";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { Kuva, PeliRivi, Tuomio, useTahdet } from "./yhteiset";
-import Jatko, { merkitsePelatuksi, useJatkoKohde } from "./Jatko";
+import Jatko, { merkitsePelatuksi } from "./Jatko";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Kysymys = { slug: string; kysymys: string; vaihtoehdot: string[]; oikea: string; selitys: string; piilota?: boolean };
 
 export default function Kysymyssarja({ teema }: { teema: string | null }) {
-  const { tahdet, iso, avaa, sulje } = useTahdet();
+  const { tahdet, iso, alku, nollaaAlku } = useTahdet();
   const t = teema ? TEEMAVISAT.find((x) => x.slug === teema)! : null;
   const nimi = t?.nimi ?? "Kaikki kasvot";
+  const nakyma = teema ? `teema-${teema}` : "kaikki-kasvot";
+  /* Edellisen tuloksen kortissa annettu ensimmäinen vastaus: sama kasvo ja samat vaihtoehdot samassa järjestyksessä. */
+  const [annettu] = useState(() => alku(nakyma));
   const luo = (): Kysymys[] =>
     t
       ? t.kysymykset
@@ -24,7 +29,7 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
         }));
   const [kierros, setKierros] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const kysymykset = useMemo(luo, [teema, kierros]);
+  const kysymykset = useMemo(() => { const k = luo(); return !t && annettu && kierros === 0 ? [...k.filter((x) => x.slug === annettu.slug), ...k.filter((x) => x.slug !== annettu.slug)] : k; }, [teema, kierros]);
   const [n, setN] = useState(0);
   const [pisteet, setPisteet] = useState(0);
   const [valinta, setValinta] = useState<string | null>(null);
@@ -33,10 +38,8 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
   const viesti = useRef<HTMLDivElement>(null);
   const seuraavaNappi = useRef<HTMLButtonElement>(null);
   const q = kysymykset[n];
-  const nakyma = teema ? `teema-${teema}` : "kaikki-kasvot";
-  const jatko = useJatkoKohde(nakyma);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const vaihtoehdot = useMemo(() => (q ? sekoita(q.vaihtoehdot) : []), [q, kierros]);
+  const vaihtoehdot = useMemo(() => (q ? (n === 0 && kierros === 0 && annettu?.vaihtoehdot) || sekoita(q.vaihtoehdot) : []), [q, kierros]);
 
   const vastaa = (x: string) => {
     if (lukko.current) return;
@@ -50,6 +53,13 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
       seuraavaNappi.current?.focus({ preventScroll: true });
     });
   };
+  useEffect(() => {
+    if (!annettu) return;
+    nollaaAlku();
+    vastaa(annettu.valinta);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useNaytaTulos(() => { setPisteet(kysymykset.length - 1); setValmis(true); });
   const seuraava = () => {
     if (n + 1 < kysymykset.length) {
       setN(n + 1);
@@ -74,27 +84,23 @@ export default function Kysymyssarja({ teema }: { teema: string | null }) {
   if (valmis) {
     const henkilot = [...new Set(kysymykset.map((k) => k.slug))].filter((s) => tahdet[s]).slice(0, 12);
     return (
-      <div className="tl-game">
-        <small>{nimi}</small>
-        <div className="tl-stars">{pisteet} / {kysymykset.length}</div>
-        <h2>{pisteet === kysymykset.length ? "Täydet pisteet!" : "Vielä yksi kierros?"}</h2>
-        <Jatko nyt={nakyma} />
-        <button type="button" className="tl-row" onClick={uudelleen}>Pelaa uudelleen <span aria-hidden="true">↻</span></button>
-        {TEEMAVISAT.filter((x) => x.slug !== teema && `teema-${x.slug}` !== jatko).map((x) => (
-          <a key={x.slug} className="tl-row" href={`#peli-teema-${x.slug}`} onClick={(e) => { e.preventDefault(); avaa(`teema-${x.slug}`); }}>
-            {x.nimi} <span aria-hidden="true">→</span>
-          </a>
-        ))}
-        {teema && (
-          <>
-            <h3 className="tl-pieni-h">Visan tähdet</h3>
+      <Tulosrunko
+        savy="tahdet" seuraava={<Jatko nyt={nakyma} />} napit={<Uudelleen teksti="Pelaa uudelleen" onClick={uudelleen} />}
+        lisaa={teema && (
+          <section>
+            <h2 className="tl-pieni-h">Visan tähdet</h2>
             <ul className="tl-henkilolinkit">
               {henkilot.map((s) => <li key={s}><a href={tahdet[s].href}>{tahdet[s].nimi}</a></li>)}
             </ul>
-          </>
+          </section>
         )}
-        <button type="button" className="tl-long" onClick={sulje}>Kaikki pelit <span aria-hidden="true">→</span></button>
-      </div>
+      >
+        <div className="tr-yla">
+          <h1 className="tr-sr">{nimi}: {pisteet}/{kysymykset.length} oikein</h1>
+          <Tulosluku n={pisteet} kaikki={kysymykset.length}>oikein<small>{nimi}</small></Tulosluku>
+          {pisteet === kysymykset.length && <p className="tr-lause">Täydet pisteet!</p>}
+        </div>
+      </Tulosrunko>
     );
   }
 

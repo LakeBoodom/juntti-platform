@@ -15,7 +15,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import Tulosrunko, { Uudelleen } from "@/components/tn20/jatko/Tulosrunko";
+import Tulosrunko from "@/components/tn20/jatko/Tulosrunko";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { useNaytaTulos } from "@/lib/naytaTulos";
@@ -399,8 +399,6 @@ export default function VihjepeliClient({ k, peli = MM_PELI, alkuArvaus = null, 
 
   /* Karttapelit 2.4: uusi maa samalta maanosalta, eikä juuri pelattua maata heti uudelleen (?ei=). Palvelin arpoo ja
      ohjaa haastelinkkiin (?kohde=uusi → ?kohde=m1…), joten jaettu linkki pysyy samana. */
-  const uusiOsoite = `${peli.sivu}?${k.maanosa ? `maanosa=${k.maanosa}&` : ""}kohde=uusi&ei=${o.id}`;
-  const uusiHarjoitus = () => location.assign(`${peli.sivu}?kohde=${uusiSiemen()}`);
   const maanosaNimi = MM_MAANOSAT.find((m) => m.tunnus === k.maanosa)?.nimi ?? null;
 
   // ── Vihjeet ──
@@ -450,10 +448,6 @@ export default function VihjepeliClient({ k, peli = MM_PELI, alkuArvaus = null, 
             seuraava={seuraava}
             napit={
               <>
-                <Uudelleen
-                  teksti={maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"}
-                  {...(karttapeli ? { href: uusiOsoite, onClick: () => kirjaaKartta("valinta", { peli: "mika-maa", tapa: k.maanosa ? "alue" : "satunnainen", alue: k.maanosa }) } : { onClick: uusiHarjoitus })}
-                />
                 {karttapeli ? (
                   <button ref={jakoNappi} type="button" className="sks-toiminto kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "mika-maa" }); setJakoAuki(true); }} aria-haspopup="dialog">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>

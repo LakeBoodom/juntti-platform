@@ -77,7 +77,7 @@
 .tn20 .tl-abc { background: var(--ink); color: #210f18; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; flex: 0 0 30px; }
 .tn20 .tl-mini button.tl-correct { background: #baff45; color: #13210a; border-color: #baff45; }
 .tn20 .tl-mini button.tl-wrong { background: #943b41; border-color: #ff9c88; }
-.tn20 .tl-after, .tn20 .tl-end { text-align: center; }
+.tn20 .tl-after { text-align: center; }
 .tn20 .tl-after { margin-top: 14px; }
 .tn20 .tl-after p { margin: 12px 0 0; }
 .tn20 .tl-after .tl-cta { margin-top: 14px; }
@@ -116,8 +116,7 @@
 .tn20 .tl-vali { margin: 15px 0 !important; }
 .tn20 .tl-pieni-h { margin: 22px 0 8px; font-size: 15px; color: #cbbcb6; }
 .tn20 .tl-henkilolinkit { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.tn20 .tl-henkilolinkit a { display: inline-flex; min-height: 40px; align-items: center; color: #ffdc91; font-weight: 600; }
-.tn20 .tl-tulosrivi { color: var(--tl-gold) !important; font-weight: 700; }
+.tn20 .tl-henkilolinkit a { display: inline-flex; min-height: 44px; align-items: center; color: #ffdc91; font-weight: 600; }
 
 /* Kuka olen? */
 .tn20 .tl-bar { display: flex; gap: 4px; margin: 18px 0; }
@@ -173,26 +172,13 @@
   .tn20 .tl-quick .tl-pic { float: left; width: 33%; height: 53svh; margin: 0 12px 0 0; }
 }
 
-/* ── Pelaamisen jatkuvuus (Heikki 19.12.2026): yksi pääsuositus tuloksen alla ───────────────── */
-.tn20 .tl-jatko {
-  margin: 22px 0 8px; border: 2px solid var(--tl-lime); border-radius: 18px; overflow: hidden;
-  background: linear-gradient(160deg, #2b2a1a, #221b24 60%);
-}
-.tn20 .tl-jatko--tyhja { min-height: 260px; border-color: transparent; background: none; }
-.tn20 .tl-jatko-kuvat { display: flex; gap: 3px; height: 118px; background: #1a1418; }
-.tn20 .tl-game .tl-jatko .tl-pic { height: 100%; max-width: none; margin: 0; border-radius: 0; }
-.tn20 .tl-jatko-teksti { padding: 16px 18px 18px; }
-@media (max-width: 740px) { .tn20 .tl-jatko-teksti { padding: 14px 14px 16px; } }
-.tn20 .tl-jatko-teksti small { color: var(--tl-lime); }
-/* KORTTISÄÄNTÖ 19.12.2026: pisin sana "jääkiekkomaajoukkueen?" (22 merkkiä) ylitti 320 px:ssä 19 px koossa 18 px
-   (kortin sisäleveys ~224 px). Mitattu tarve ≤ 16,6 px @320; nyt 16,1 px + kapeampi sisennys (marginaali ~8 %). */
-.tn20 .tl-jatko h3 {
-  margin: 6px 0 0; font: 800 clamp(16px, calc(1.6vw + 11px), 24px)/1.2 var(--tn-font-display); letter-spacing: -0.3px;
-  text-wrap: balance; overflow-wrap: normal; word-break: keep-all; color: #fff8ec;
-}
-.tn20 .tl-jatko p { margin: 6px 0 0; color: #eaded6; }
-.tn20 .tl-jatko q { font-style: italic; }
-.tn20 .tl-jatko-cta { width: 100%; margin-top: 16px; font-size: 17px; }
+/* ── Tulos: jatko/Tulosrunko koko leveydellä ───────────────── */
+.tn20 .tl-tulosalue .tl-paluu { padding-inline: 20px; }
+@media (min-width: 1024px) { .tn20 .tl-tulosalue .tl-paluu { padding-inline: max(clamp(16px, 4vw, 48px), calc((100% - 1184px) / 2)); } }
+.tn20 .tl .tr small { color: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.tn20 .tl-vastaus { display: flex; align-items: center; gap: 14px; }
+.tn20 .tl-vastaus .tl-pic { flex: none; width: 92px; height: 112px; border-radius: 12px; }
+.tn20 .tl-vastaus .tr-h { flex: 1; min-width: 0; font-size: 22px; }
 
 /* Seuraava kysymys: mobiilissa kiinteä alapalkki Safarin alapalkin yläpuolella (sama malli kuin Äänivisassa),
    desktopilla heti palautteen alla. Sama oikean ja väärän vastauksen jälkeen. */

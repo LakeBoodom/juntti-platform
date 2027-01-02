@@ -256,17 +256,6 @@
 }
 
 /* ── Tulos (1f) ────────────────────────────────────────────────────── */
-.tn20 .av-tulos { max-width: 720px; margin: 0 auto; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; }
-.tn20 .av-tuloskortti {
-  display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 20px; border: 1px solid rgba(74, 222, 128, 0.4);
-  background: linear-gradient(160deg, rgba(74, 222, 128, 0.12), rgba(19, 16, 9, 0.94) 60%);
-}
-.tn20 .av-tulos-merkki { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--av-vihrea); }
-.tn20 .av-tulos-rivi { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.tn20 .av-tulos-luku { font-family: var(--av-display); font-weight: 900; font-variation-settings: "wdth" 74; font-size: 80px; line-height: 0.85; color: var(--av-vihrea); }
-.tn20 .av-tulos-arvio { flex: 1; min-width: 140px; font-family: var(--av-display); font-weight: 900; font-size: 20px; line-height: 1.05; text-transform: uppercase; color: var(--av-teksti); text-wrap: balance; }
-.tn20 .av-tulos-teksti { font-size: 16px; line-height: 1.45; color: #DED5C2; }
-
 .tn20 .av-kortisto { display: flex; flex-direction: column; gap: 12px; }
 .tn20 .av-kortisto-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .tn20 .av-kortisto-head h2 {
@@ -282,7 +271,7 @@
 /* Kuva absoluuttisena: pystykuva ei saa venyttää 4:3-kehystä (kurki, peukaloinen). */
 .tn20 .av-aanikortti-kuva img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .tn20 .av-aanikortti-soita {
-  position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--av-vihrea);
+  position: absolute; right: 6px; bottom: 6px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--av-vihrea);
   display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .tn20 .av-aanikortti-ok {
@@ -340,7 +329,6 @@
   .tn20 .av-seuraava { padding: 0 30px; white-space: nowrap; }
   .tn20 .av-intro-sisalto { padding: 180px 32px 48px; }
   .tn20 .av-kortisto-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .tn20 .av-tulos { max-width: 1100px; padding: 32px 40px 60px; }
 }
 
 /* Vercelin preview-työkalupalkki (vercel-live-feedback, vain esikatseluissa kirjautuneelle) kelluu oikeassa

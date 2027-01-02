@@ -5,6 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { TARINAT, type Tarina } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, paivaIndeksi, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
+import Tulosrunko, { Tulosluku, Uudelleen } from "@/components/tn20/jatko/Tulosrunko";
+import { useNaytaTulos } from "@/lib/naytaTulos";
+import Jatko from "./Jatko";
 import { Kuva, Tuomio, useTahdet } from "./yhteiset";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
@@ -56,7 +59,18 @@ export default function KaksiTotta() {
       kirjaaTahtipeli({ peli: "kaksi_totta", avain: `kierros-${k.alku}`, oikein: k.pisteet, yhteensa: k.tehtavat.length });
     requestAnimationFrame(() => laatikko.current?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus({ preventScroll: true }));
   };
+  useNaytaTulos(() => setK((v) => ({ ...v, nro: v.tehtavat.length, pisteet: v.tehtavat.length - 1 })));
   const uusi = () => setK(sekoitaValinnat(luo((k.alku + 5) % Math.max(1, pankki.length))));
+
+  if (!q)
+    return (
+      <Tulosrunko savy="tahdet" seuraava={<Jatko nyt="kaksi-totta" />} napit={<Uudelleen teksti="Uusi kierros" onClick={uusi} />}>
+        <div className="tr-yla">
+          <h1 className="tr-sr">Kaksi totta, yksi tarua: {k.pisteet}/{k.tehtavat.length} oikein</h1>
+          <Tulosluku n={k.pisteet} kaikki={k.tehtavat.length}>oikein{k.pisteet === k.tehtavat.length && <small>Täysosuma!</small>}</Tulosluku>
+        </div>
+      </Tulosrunko>
+    );
 
   return (
     <section ref={laatikko} className="tl-mini tl-lie" aria-live="polite" aria-label="Kaksi totta, yksi tarua">
@@ -64,13 +78,6 @@ export default function KaksiTotta() {
         <small>Kaksi totta, yksi tarua</small>
         <span className="tl-count">{Math.min(k.nro + 1, k.tehtavat.length)}/{k.tehtavat.length}</span>
       </div>
-      {!q ? (
-        <div className="tl-end">
-          <div className="tl-stars">{k.pisteet}/{k.tehtavat.length}</div>
-          <h3>{k.pisteet === k.tehtavat.length ? "Täysosuma!" : "Kierros pelattu"}</h3>
-          <button type="button" className="tl-cta" onClick={uusi}>Uusi kierros →</button>
-        </div>
-      ) : (
         <>
           <div className="tl-subject">
             <a href={tahdet[q.id].href} tabIndex={-1} aria-hidden="true"><Kuva slug={q.id} lataa="lazy" /></a>
@@ -100,7 +107,6 @@ export default function KaksiTotta() {
             </div>
           )}
         </>
-      )}
     </section>
   );
 }

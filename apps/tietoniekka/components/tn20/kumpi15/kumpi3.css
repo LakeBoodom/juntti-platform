@@ -27,7 +27,6 @@
 .k3-aihe { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 10px 3px 7px; border: 1px solid #6A6247; border-radius: 999px; font: 600 13px/1.4 var(--tn-font-body); white-space: nowrap; }
 .k3-aihe svg { flex: none; }
 .k3-elamat { display: flex; gap: 3px; margin-left: auto; flex: none; }
-.k3-ennatys { margin-left: auto; font: 700 14px/1 "Barlow Condensed", var(--tn-font-body); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .k3-rivi { flex: none; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 14px 6px; }
 .k3-merkinta { flex: none; width: 128px; font: 700 14px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
 .k3-merkinta[data-kulta] { color: var(--k3-kulta); }

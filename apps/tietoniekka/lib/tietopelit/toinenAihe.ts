@@ -3,7 +3,7 @@
 // Yhdistä käyttävät omaa järjestystään (lib/kumpi15/muutAiheet.ts).
 import { helsinginPaiva } from "@/lib/aika";
 import { haePakka } from "@/lib/jarjesta/pakat";
-import { aiheenKuvio, muodonAiheet, type PeliAihe } from "./aiheet";
+import { muodonAiheet, type PeliAihe } from "./aiheet";
 import type { MuotoAvain } from "./muodot";
 
 export async function muutAiheetJarjestyksessa(muoto: MuotoAvain, avain: string): Promise<PeliAihe[]> {
@@ -18,6 +18,3 @@ export async function muutAiheetJarjestyksessa(muoto: MuotoAvain, avain: string)
   const vuorotellen = Array.from({ length: Math.max(0, ...ryhmat.map((r) => r.length)) }, (_, i) => ryhmat.flatMap((r) => r[i] ?? [])).flat();
   return [...lahi, ...sama, ...vuorotellen];
 }
-
-export const toinenAihe = async (muoto: MuotoAvain, avain: string) =>
-  (await muutAiheetJarjestyksessa(muoto, avain)).slice(0, 6).map((a) => ({ nimi: a.nimi, href: a.href, kuvio: aiheenKuvio(a) }));

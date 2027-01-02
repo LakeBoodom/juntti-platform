@@ -196,11 +196,6 @@
 
 /* ── Tulos: mobiilissa banneri, kartta, ketjut, jako; desktopilla kartta vasemmalla ── */
 .tn20 .kl-lopetus { padding-top: 12px; gap: 12px; }
-.tn20 .kl-tulos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; padding: 10px 14px; border: 1px solid #e0d8c6; border-radius: 14px; background: #fff; }
-.tn20 .kl-tulos[data-lopetus="onnistui"] { border-color: #bfe3e1; background: #e4f4f3; }
-.tn20 .kl-tulos h1 { margin: 0; font-family: var(--kl-display); font-weight: 900; font-variation-settings: "wdth" 80; font-size: 22px; line-height: 1.05; text-transform: uppercase; color: var(--kl-navy); overflow-wrap: normal; word-break: keep-all; }
-.tn20 .kl-tulos[data-lopetus="onnistui"] h1 { color: var(--kl-teal-t); }
-.tn20 .kl-tulos p { margin: 0; font-size: 14px; font-weight: 700; color: var(--kl-heikko); font-variant-numeric: tabular-nums; }
 .tn20 .kl-lopetus-kartta .kl-kartta-alue { aspect-ratio: 1 / 1; max-height: 56svh; }
 .tn20 .kl-ketjut { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .tn20 .kl-ketju { padding: 10px 12px 12px; border: 1px solid #e0d8c6; border-radius: 14px; background: #fff; }
@@ -231,18 +226,7 @@
   .tn20 .kl-korjattava--m { display: none; }
   .tn20 .kl-korjattava--d { display: flex; }
   .tn20 .kl-karttapala[data-korjattava] .kl-kartta-alue { height: min(56cqi, max(300px, calc(100svh - 124px))); }
-  .tn20 .pk-tulos.kl-lopetus { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); column-gap: 24px; row-gap: 12px; align-items: start; padding: 16px clamp(14px, 2.2cqi, 28px) 32px; }
-  .tn20 .pk-tulos.kl-lopetus > .kl-tulos { grid-column: 2; grid-row: 1; }
-  /* Kartta pysyy näkyvissä vieritettäessä, mutta vain oman palstansa (rivit 1–4) sisällä: sticky on kartassa, ei
-     ruudukon solussa. Solussa sticky rajautui koko ruudukkoon ja iso kartta liukui Pelaa seuraavaksi -korttien päälle
-     (Heikki 13.11.2026). */
-  .tn20 .pk-tulos.kl-lopetus > .kl-lopetus-kartta { grid-column: 1; grid-row: 1 / span 4; align-self: stretch; }
-  .tn20 .pk-tulos.kl-lopetus > .kl-lopetus-kartta > .kl-kartta { position: sticky; top: 12px; }
-  .tn20 .pk-tulos.kl-lopetus > .kl-ketjut { grid-column: 2; grid-row: 2; }
-  /* Karttapelit 2.4 §5: jatkonappi ja toissijaiset linkit oikeassa palstassa vertailun alla. */
-  .tn20 .pk-tulos.kl-lopetus > .kp-jatka { grid-column: 2; grid-row: 3; }
-  .tn20 .pk-tulos.kl-lopetus > .pk-tulos-linkit { grid-column: 2; grid-row: 4; align-self: start; }
-  .tn20 .kl-lopetus-kartta .kl-kartta-alue { aspect-ratio: auto; max-height: none; height: min(56cqi, max(300px, calc(100svh - 124px))); }
+      .tn20 .kl-lopetus-kartta .kl-kartta-alue { aspect-ratio: auto; max-height: none; height: min(56cqi, max(300px, calc(100svh - 124px))); }
 }
 @container kl (min-width: 1400px) {
   .tn20 .kl-kortti { --kl-vw: 48px; --kl-nimi-max: 22px; }
@@ -251,9 +235,6 @@
 /* Haastetun polku (Jakotekstit v4 §5, vaihe 3): kaverin tulos laudan yläpuolella koko leveydeltä, tuloksessa vertailu. */
 .tn20 .kl-kaveri { margin: 8px 0 4px; }
 @container kl (min-width: 720px) { .tn20 .kl-kaveri { grid-column: 1 / -1; margin: 0; } }
-.tn20 .kl-tulos .kv-vertailu { flex: 1 1 100%; }
-.tn20 .kl-tulos .kv-tuomio { font-family: var(--rk-cond), "Barlow Condensed", sans-serif; font-variation-settings: normal; font-size: 30px; color: var(--kl-teal-t); }
-.tn20 .kl-tulos .kv-tuomio[data-tuomio="havio"] { color: #a8361c; }
 
 /* ── TUMMA IHO (Heikki 13.11.2026) ─────────────────────────────────────────────────────────────
    Yllä olevat säännöt ovat vaalean ilmeen mitoitukset; tässä vain värit tummalle pohjalle. Kartta (.kl-kartta-alue)
@@ -286,9 +267,6 @@
 .tn20 .kl-korjattava b { color: #f2c874; }
 
 /* Tulos */
-.tn20 .kl-tulos { border-color: var(--kl-viiva); background: var(--kl-pinta); }
-.tn20 .kl-tulos[data-lopetus="onnistui"] { border-color: #1f5f5c; background: rgba(21, 154, 156, .12); }
-.tn20 .kl-tulos h1 { color: var(--kl-teksti); }
 .tn20 .kl-ketju { border-color: var(--kl-viiva); background: var(--kl-pinta); }
 .tn20 .kl-ketju li { border-color: var(--kl-viiva); background: var(--kl-pinta-2); color: var(--kl-teksti); }
 .tn20 .kl-ketju li[data-vaara] { border-color: var(--kl-puna); background: rgba(216, 84, 60, .16); color: var(--kl-puna-t); }
@@ -297,4 +275,3 @@
 .tn20 .kl-virhe-laatikko { background: var(--kl-pinta); box-shadow: none; }
 .tn20 .kl-virhe-ik { border-color: var(--kl-viiva-2); }
 .tn20 .kl-virhe-laatikko > b { color: var(--kl-teksti); }
-.tn20 .kl-tulos .kv-tuomio[data-tuomio="havio"] { color: var(--kl-puna-t); }

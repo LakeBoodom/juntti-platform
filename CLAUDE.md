@@ -337,19 +337,14 @@ laajempana skilliin `tietoniekka-ui-laatu` (luku 5).
    375 × 400; oikea iPhone-testi on Heikillä. Malli: `components/tn20/vihjepeli/VihjepeliClient.tsx`.
 4. **Uusin tieto lähimpänä syötettä:** vihjeet vanhimmasta uusimpaan, uusin vieritetään syötteen
    yläpuolelle jokaisen yrityksen jälkeen. Viimeisellä yrityksellä "Voit yrittää vielä uudelleen."
-5. **Tulosnäkymän järjestys:** tulos ("Sait oikein 3. yrityksellä", aina "yrityksellä") →
-   vastauskortti ja jako → pelaajan yritykset → tämän pelin omat linkit → vasta lopuksi muut
-   visat ja pelit (`PelinJalkeen`: Kokeile visaa → kokoelmabanneri → Kokeile heti → Päivän visa → kokoelmat, Heikki 1.1.2027). Koskee kaikkia pelejä, myös Megavisaa (Heikki 16.12.2026; megan
-   läpikäynti saa olla heti tuloksen alla). Järjestys ei ole hierarkia: omat linkit ovat toissijaisia
-   tekstilinkkejä. **Pelin jatkaminen on ensisijainen, jakaminen toissijainen** (Heikki 17.12.2026):
-   lime-nappi vie saman pelin seuraavaan kierrokseen (tietovisan 1.2:ssa seuraavan visan kysymys), jako on
-   hillitty Jaa peli -painike. Tarkemmin `DESIGN_SYSTEM.md` → Pelikehys.
+5. **Tulosnäkymän järjestys** (Heikki 2.1.2027): tiivis tuloskortti ("Sait oikein 3. yrityksellä", aina "yrityksellä") ja sen vieressä
+   **seuraava peli auki** ensimmäisellä tehtävällään → pelin oma jälkisisältö → muut visat ja pelit (`PelinJalkeen`: Kokeile visaa → kokoelmabanneri →
+   Kokeile heti → Päivän visa → kokoelmat). Runko on aina `jatko/Tulosrunko`, myös Megavisassa.
+   **Uusi pelimuoto ei ole valmis, ennen kuin sen tuloksessa on seuraava peli auki** (`scripts/tulos-tarkistus.cjs` tarkistaa).
+   Lime on vain seuraavan pelin kehyksessä. Tuloskortissa on uusi kierros ja hillitty Jaa peli; uuden kierroksen nappi jää pois, kun avoin
+   kortti on jo sama asia (uusi maa, reitti, vuoro tai pulma). Tarkemmin `DESIGN_SYSTEM.md` → Pelin tulos ja seuraava peli.
    **Tietovisan tulos** (Heikki 1.1.2027): tulos ja seuraavan visan kysymys → visan oman kokoelman banneri → Kokeile heti →
    Ajankohtaista nyt → Lisää pelattavaa. Sama visa tai peli näkyy vain kerran. `DESIGN_SYSTEM.md` → Visasivu 3, Tuloksen nostot.
-   **Pelaamisen jatkuvuus** (Heikki 19.12.2026, Tähdet ja legendat): pelin lopussa yksi selkeä pääsuositus, jossa
-   seuraavan pelin kiinnostavin kysymys, kuva tai tehtävä näkyy jo, ja johon pääsee yhdellä painalluksella. Muut
-   suositukset ja navigaatio vasta sen jälkeen. Pääsuositus voi olla saman pelin uusi kierros tai toinen peli. Malli:
-   `components/tn20/tahdet/Jatko.tsx`. Laajennetaan muihin peleihin niitä uudistettaessa.
 6. **Etäisyydet** maiden välillä pääkaupungista pääkaupunkiin, ei keskipisteistä.
 7. **Sudenkuopat:** `overflow: clip` eikä `hidden`, kun vain leikataan koriste (hidden puristaa
    flex/grid-lapsen). KORTTISÄÄNTÖ-mittaus tekstisolmuista (TreeWalker + Range).

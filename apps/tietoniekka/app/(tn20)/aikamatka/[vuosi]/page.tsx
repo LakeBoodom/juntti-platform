@@ -21,6 +21,8 @@ import "@/components/tn20/korttirivi/hub.css";
 import "@/components/tn20/aikamatka/aikamatka.css";
 import { jakoMeta, jakoOsoite, jaettuTulos } from "@/lib/jakoMeta";
 import { haeHakemisto } from "@/lib/henkilot";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { valintaIndeksi } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import {
   AIKAMATKA_JULKAISTU, AIKAMATKA_POLKU, aikamatkaNakyvissa, vuosiPolku, vuosikymmen, vuosikymmenPolku, vuosikymmenTiedot,
@@ -73,7 +75,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 /** Yhteinen pelin kuori: GameQuiz kehyksellä (sama kuin Megavisat). */
 function aikamatkaPeli(o: {
   otsikko: string; polku: string; lause: string; kysymykset: GameQuestion[]; sp: Record<string, string | string[] | undefined>;
-  nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti]; jatko: { teksti: string; href: string } | null;
+  nainPelaat: [OhjeKortti, OhjeKortti, OhjeKortti];
   lisaJatkot?: Array<{ teksti: string; href: string }>; tulosJalki?: ReactNode;
   /** Tilastoavain pelimuoto_pelit-tauluun: "1994" tai "1990-luku". */
   avain: string;
@@ -92,23 +94,25 @@ function aikamatkaPeli(o: {
     kind: "teksti",
     challengePath: o.polku,
     autoStart: o.sp.aloita === "1",
+    alkuValinta: valintaIndeksi(o.sp, o.kysymykset[0].options.length),
     haaste: t && t.kaikki === n ? { oikein: t.n, kysymyksia: t.kaikki, pisteet: 0 } : undefined,
     jakoNimi: o.otsikko,
     tilasto: { pelimuoto: "aikamatka", avain: o.avain, taso: o.avain.endsWith("-luku") ? "vuosikymmen" : "vuosi" },
     kehys: {
       peli: "Aikamatka",
+      savy: "aikamatka",
       koti: { href: AIKAMATKA_POLKU, nimi: "Aikamatka" },
       lause: o.lause,
       alarivi: `${n} kysymystä`,
       nainPelaat: o.nainPelaat,
       aloita: "Aloita",
-      jatko: o.jatko,
       lisaJatkot: o.lisaJatkot,
       tulosJalki: o.tulosJalki,
     },
     questions: o.kysymykset,
     related: [],
     ehdotukset: <PelinJalkeen peli="muu:aikamatka" />,
+    seuraavaPeli: <SeuraavaPeli peli="muu:aikamatka" kierros={o.avain} />,
   };
 }
 
@@ -123,7 +127,6 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
   if (!vuodet.includes(t.vuosi)) notFound();
   const kysymykset = await vuodenKysymykset(t.vuosi);
   if (!kysymykset) notFound();
-  const seuraava = vuodet.find((v) => v > t.vuosi) ?? null;
   const edellinen = [...vuodet].reverse().find((v) => v < t.vuosi) ?? null;
   const kymmen = vuosikymmenTiedot(vuosikymmen(t.vuosi));
   /* Vuoden tapahtumat tekstinä (Cowork-brief 8.12.2026): tuotannossa vain julkaistut kortit. */
@@ -144,9 +147,7 @@ export default async function AikamatkaVuosi({ params, searchParams }: Props) {
       { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset. Muistaako hän vuoden paremmin?" },
     ],
     avain: String(t.vuosi),
-    /* Tulosnäkymä: "Jatka vuosi kerrallaan: 1995 →" (toissijainen linkki), edellinen vuosi ja vuosikymmen samassa
-       linkkirivissä (ei erillistä navigointiriviä, ettei 1995 toistu), sitten "Vuosi 1994 lyhyesti" auki. */
-    jatko: seuraava ? { teksti: `Jatka vuosi kerrallaan: ${seuraava} →`, href: `${vuosiPolku(seuraava)}?aloita=1` } : null,
+    /* Tulosnäkymä: seuraava vuosi on auki (jatko/SeuraavaPeli), edellinen vuosi ja vuosikymmen linkkeinä, "Vuosi 1994 lyhyesti" alla. */
     lisaJatkot: [
       ...(edellinen ? [{ teksti: `← ${edellinen}`, href: vuosiPolku(edellinen) }] : []),
       ...(kymmen ? [{ teksti: kymmen.nimi, href: vuosikymmenPolku(kymmen.alku) }] : []),
@@ -227,7 +228,6 @@ async function Vuosikymmen({ alku, sp }: { alku: number; sp: Record<string, stri
       { merkki: { kuvake: "nuoli" }, otsikko: "Haasta kaveri", teksti: "Kaveri saa linkistä samat kysymykset." },
     ],
     avain: `${alku}-luku`,
-    jatko: { teksti: `Pelaa vuosi ${vuodet[0].vuosi}`, href: `${vuosiPolku(vuodet[0].vuosi)}?aloita=1` },
   });
   return (
     <>

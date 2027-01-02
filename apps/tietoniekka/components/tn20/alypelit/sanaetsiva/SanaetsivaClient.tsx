@@ -4,6 +4,8 @@
 // selaimessa (sanaetsiva/tila.ts): kesken jäänyt jatkuu ja pelattu näyttää tuloksen. Aloitus = ensimmäinen hyväksytty arvaus.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
+import { JAKOKUVAKE } from "@/components/tn20/jako/JaaPainike";
+import Tulosrunko from "@/components/tn20/jatko/Tulosrunko";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
 import { useNaytaTulos } from "@/lib/naytaTulos";
 import { helsinginPaiva } from "@/lib/aika";
@@ -37,13 +39,15 @@ export type SanaetsivaProps = {
   t: SanaetsivaTehtava;
   paivaTeksti: string;
   /** Aiheen kokoelma, jos sellainen on. */
-  aiheesta: { nimi: string; href: string; kuva: string; pos?: string } | null;
+  aiheesta: { nimi: string; href: string } | null;
   /** Kokoelma, josta peliin tultiin. */
   kokoelma: { href: string; nimi: string } | null;
   jatko: ReactNode;
+  /** Seuraava peli auki tuloksen vieressä (jatko/SeuraavaPeli). */
+  seuraavaPeli: ReactNode;
 };
 
-export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, jatko }: SanaetsivaProps) {
+export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, jatko, seuraavaPeli }: SanaetsivaProps) {
   const { sana, aihe, paiva } = t;
   const [luettu, setLuettu] = useState(false);
   const [arvaukset, setArvaukset] = useState<string[]>([]);
@@ -174,7 +178,7 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
   return (
     <>
       <Pelipalkki peli={SANAETSIVA.nimi} tila={paivaTeksti} koti={pelinKoti("sanaetsiva")} pelissa={!tulos} paluuNuoli tunnusAina />
-      <main id="main" className="aly-peli se" data-luettu={luettu || undefined} style={{ "--c": SANAETSIVA.tekstivari } as CSSProperties}>
+      <main id="main" className={tulos ? "se se--tulos" : "aly-peli se"} data-luettu={luettu || undefined} style={{ "--c": SANAETSIVA.tekstivari } as CSSProperties}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {!tulos ? (
           <div className="aly-lauta se-peli">
@@ -211,28 +215,23 @@ export default function SanaetsivaClient({ t, paivaTeksti, aiheesta, kokoelma, j
             <button type="button" className="se-vihje" disabled={vihjeet >= VIHJEITA || loppu} onClick={vihje}>Vihje</button>
           </div>
         ) : (
-          <section className="aly-tulos se-tulos" aria-labelledby="aly-tulos-h">
-            <h1 id="aly-tulos-h" data-oikein={oikein || undefined}>{oikein ? "Oikein." : `Sana oli ${sana.toUpperCase()}.`}</h1>
-            {oikein && <p className="se-lause">Ratkaisit sanan {yrityksella} yrityksellä.</p>}
-            {aiheesta ? (
-              <a className="se-jatka" href={aiheesta.href} data-tn-entry="sanaetsiva-tulos:aihe">
-                <img src={aiheesta.kuva} alt="" width={96} height={72} style={{ objectPosition: aiheesta.pos }} />
-                <span><small>Jatka samasta aiheesta</small><b>{aiheesta.nimi}</b></span>
-                <span className="aly-cta ei-nuolta">Pelaa</span>
-              </a>
-            ) : (
-              <a className="aly-cta" href={ALYPELIT_SIVU}>Pelaa muita älypelejä</a>
-            )}
-            <div className="aly-linkit">
-              <button type="button" className="aly-linkki" onClick={() => { setJako(true); kirjaaAly("jako_avaus", { yritys: yritys.current }); }}>Jaa peli</button>
-              <a className="aly-linkki" href={ALYPELIT_SIVU}>Kaikki älypelit</a>
-              {kokoelma && <a className="aly-linkki" href={kokoelma.href}>Takaisin: {kokoelma.nimi}</a>}
-              <a className="aly-linkki" href={`${ALYPELIT_SIVU}#passi`}>Älypassi {passi}/{koko}</a>
+          <Tulosrunko
+            savy="sanaetsiva" seuraava={seuraavaPeli}
+            napit={<button type="button" className="sks-toiminto" aria-haspopup="dialog" onClick={() => { setJako(true); kirjaaAly("jako_avaus", { yritys: yritys.current }); }}>{JAKOKUVAKE}Jaa peli</button>}
+            linkit={[
+              ...(aiheesta ? [{ teksti: aiheesta.nimi, href: aiheesta.href }] : []),
+              ...(kokoelma ? [{ teksti: `Takaisin: ${kokoelma.nimi}`, href: kokoelma.href }] : []),
+              { teksti: `Älypassi ${passi}/${koko}`, href: `${ALYPELIT_SIVU}#passi` },
+            ]}
+          >
+            <div className="tr-yla">
+              <h1 className="tr-h">{oikein ? "Oikein." : `Sana oli ${sana.toUpperCase()}.`}</h1>
+              {oikein && <p className="tr-lause">Ratkaisit sanan {yrityksella} yrityksellä.</p>}
             </div>
             <div className="se-lauta" role="group" aria-label="Arvaukset">
               {arvaukset.map((a, i) => <Rivi key={i} arvaus={a} sana={sana} nro={i + 1} />)}
             </div>
-          </section>
+          </Tulosrunko>
         )}
       </main>
       {tulos && jatko}

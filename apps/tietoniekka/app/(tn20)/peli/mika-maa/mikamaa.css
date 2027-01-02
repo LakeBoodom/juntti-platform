@@ -186,9 +186,6 @@
   .tn20 .mm-t-yritykset { font-size: 17px; }
 }
 
-/* Pieni yläotsikko (Kelikameran tulos). */
-.tn20 .mm-eyebrow { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--mm-himmea); }
-
 /* ── Leveä ───────────────────────────────────── */
 @container mm (min-width: 900px) {
   .tn20 .mm-main { gap: 32px; padding: 44px 72px 56px; }

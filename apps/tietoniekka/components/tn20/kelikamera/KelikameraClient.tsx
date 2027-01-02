@@ -30,6 +30,8 @@ import {
   lueTila, onOikein, palaute, tallennaTila, tunnistaPaikka, uusiTila, vihjeet as vihjeetKierrokselle,
   type KkArkistoPaiva, type KkKierros, type KkLoppu, type KkPaikka, type KkTila, type KkVihjeId,
 } from "@/lib/kelikamera/kelikamera";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
+import Tulosrunko, { Tulosluku } from "@/components/tn20/jatko/Tulosrunko";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const SIJAINEN: Record<Suunta, string> = {
@@ -231,7 +233,7 @@ function Kartta({ k, rivit }: { k: KkKierros; rivit: Rivi[] }) {
   );
 }
 
-export default function KelikameraClient({ k, arkisto = [], esikatselu = false, seuraavaKamera = null, ala }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean; seuraavaKamera?: string | null; /** Tulossivun jatko palvelimelta (KelikameraAla). */ ala: ReactNode }) {
+export default function KelikameraClient({ k, arkisto = [], esikatselu = false, seuraavaKamera = null, ala, seuraavaPeli, alkuValinta = null }: { k: KkKierros; arkisto?: KkArkistoPaiva[]; esikatselu?: boolean; seuraavaKamera?: string | null; /** Tulossivun jatko palvelimelta (KelikameraAla). */ ala: ReactNode; /** Seuraava peli auki tuloksessa (jatko/SeuraavaPeli). */ seuraavaPeli: ReactNode; /** Edellisen pelin tuloksessa arvattu paikka. */ alkuValinta?: string | null }) {
   const [tila, setTila] = useState<KkTila>(() => uusiTila(k.kohde, !!k.vanha));
   const tilaRef = useRef(tila);
   const [syote, setSyote] = useState("");
@@ -364,9 +366,9 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     kentta.current?.focus();
   };
 
-  const arvaa = () => {
+  const arvaa = (valmis?: KkPaikka) => {
     if (tilaRef.current.loppu) return;
-    const p = tunnistaPaikka(k.paikat, syote) ?? (ehdot.length === 1 ? ehdot[0] : null);
+    const p = valmis ?? tunnistaPaikka(k.paikat, syote) ?? (ehdot.length === 1 ? ehdot[0] : null);
     if (!p) {
       setViesti(syote.trim() ? "Paikkaa ei löytynyt. Valitse nimi listasta." : "Kirjoita kunnan tai paikan nimi.");
       setLista(true);
@@ -399,6 +401,8 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     setViesti(`Väärin: ${p.nimi}. Kamera on ${lukuna.format(f.km)} km ${SUUNTAAN[f.suunta]}. −${KK_VIRHE} p, ${j === 1 ? "1 yritys" : `${j} yritystä`} jäljellä.`);
     requestAnimationFrame(() => nakyviin(syoteAlue.current?.previousElementSibling as HTMLElement | null));
   };
+
+  useAlkuvastaus(alkuValinta ? paikat.get(alkuValinta) : null, arvaa);
 
   const luovuta = () => {
     const t = muuta((t) => (t.loppu ? null : { ...t, loppu: "luovutus" }));
@@ -448,44 +452,28 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
     return (
       <div className="mm kk" data-iho="tumma" ref={juuri}>
         <Pelipalkki iho="tumma" peli={KK_NIMI} koti={KK_KOTI} />
-        <main className="pk-tulos-ulko">
-          <div className="pk-tulos kk-tulos16">
-            <section className="kk-t-paa" aria-live="polite" aria-labelledby="kk-tulos-h">
-              <p className="mm-eyebrow">{eyebrow}</p>
-              <h1 className="kk-tulos-h1" id="kk-tulos-h" data-ok={ratkesi || undefined}>{ratkesi ? "Löysit kameran!" : "Oikea vastaus"}</h1>
-              <div className="kk-paikka-t">
-                <p className="kk-paikka-nimi" style={{ "--mm-len": pisin } as CSSProperties}>
-                  {nimi}{o.paikka && <span className="kk-paikka-kunta">{`, ${o.kunta}`}</span>}
-                </p>
-              </div>
-              <p className="kk-pisteet" aria-label={`${lukuna.format(pisteet)} pistettä tuhannesta`}>
-                <span>{lukuna.format(pisteet)}</span> / {lukuna.format(KK_ALKUPISTEET)} p
-              </p>
-              <p className="kk-tulos-meta">{`Arvauksia ${tila.arvaukset.length}/${KK_YRITYKSET} · Vihjeitä ${tila.avatut.length}/${vihjeet.length}`}</p>
-              {seuraavaKamera && (
-                <p className="kk-seuraava">
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
-                  {`Seuraava kelikamera ${seuraavaKamera}`}
-                </p>
-              )}
-              <div className="kk-toiminnot">
-                <button ref={jakoNappi} type="button" className="kk-toiminto" onClick={() => { kirjaaKartta("jako_avaus", { peli: "kelikamera" }); setJakoAuki(true); }} aria-haspopup="dialog">
+        <main>
+          <Tulosrunko
+            savy="kelikamera" seuraava={seuraavaPeli}
+            napit={<>
+              {o.kaupunkivisa && <a className="tr-nappi" href={o.kaupunkivisa.href}>{`Pelaa ${o.kaupunkivisa.nimi}-visa`}</a>}
+              <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "kelikamera" }); setJakoAuki(true); }} aria-haspopup="dialog">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
                   Jaa peli
-                </button>
-                <button type="button" className="kk-toiminto" aria-expanded={kaikki} aria-controls="kk-kaikki" onClick={() => setKaikki((v) => !v)}>
-                  {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
-                </button>
-              </div>
+              </button>
+            </>}
+            linkit={[
+              { teksti: kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet", auki: kaikki, onClick: () => setKaikki((v) => !v) },
+              /* Jaettu vanha kierros: tie uusimpaan kameraan. */
+              ...(k.vanha ? [{ teksti: "Uusin kelikamera", href: esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU }] : []),
+            ]}
+            lisaa={<>
               {kaikki && (
                 <ul className="kk-kaikki-vihjeet" id="kk-kaikki" aria-label="Kaikki vihjeet">
-                  {vihjeet.map((v) => (
-                    <li key={v.id}><b>{v.aihe}</b> {v.teksti}</li>
-                  ))}
+                  {vihjeet.map((v) => <li key={v.id}><b>{v.aihe}</b> {v.teksti}</li>)}
                 </ul>
               )}
-            </section>
-
+              <div className="kk-tulos16">
             <section className="kk-t-tieto" aria-label="Kameran sijainti">
               <figure className="kk-kartta-kuva">
                 <Kartta k={k} rivit={rivit} />
@@ -513,26 +501,18 @@ export default function KelikameraClient({ k, arkisto = [], esikatselu = false, 
                 </a>
               </div>
             </section>
-
-            <div className="kk-t-kuva">
-              <Kuva k={k} teipit={false} avaa={() => setKoko(true)} koko="pieni" kuvaRef={kuvaNappi} />
-            </div>
-
-            {o.kaupunkivisa && (
-              <div className="kk-t-cta">
-                <a className="tn-cta-lime kk-jatko-cta" href={o.kaupunkivisa.href}>{`Pelaa ${o.kaupunkivisa.nimi}-visa`} <span aria-hidden="true">→</span></a>
+                <div className="kk-t-kuva"><Kuva k={k} teipit={false} avaa={() => setKoko(true)} koko="pieni" kuvaRef={kuvaNappi} /></div>
               </div>
-            )}
-          </div>
-          <div className="pk-tulos kk-tulos16-ala">
-            {/* Jaettu vanha kierros: tie uusimpaan kameraan ennen kuin arkisto aukeaa (31.12.). */}
-            {k.vanha && (
-            <nav className="pk-tulos-linkit" aria-label="Muut karttapelit">
-              <a href={esikatselu ? `${KK_SIVU}${typeof location !== "undefined" ? location.search.replace(/[?&]pvm=[^&]*/, "").replace(/^&/, "?") : ""}` : KK_SIVU}>Uusin kelikamera</a>
-            </nav>
-            )}
-            <KelikameraArkisto paivat={arkisto} iso={k.iso} />
-          </div>
+              <KelikameraArkisto paivat={arkisto} iso={k.iso} />
+            </>}
+          >
+            <div className="tr-yla" aria-live="polite">
+              <p className="tr-merkki">{eyebrow} · {ratkesi ? "Löysit kameran!" : "Oikea vastaus"}</p>
+              <h1 className="tr-h kk-paikka-t" style={{ "--mm-len": pisin } as CSSProperties}>{nimi}{o.paikka && <small>{o.kunta}</small>}</h1>
+              <Tulosluku n={lukuna.format(pisteet)}>{`/ ${lukuna.format(KK_ALKUPISTEET)} p`}<small>{`Arvauksia ${tila.arvaukset.length}/${KK_YRITYKSET} · Vihjeitä ${tila.avatut.length}/${vihjeet.length}`}</small></Tulosluku>
+              {seuraavaKamera && <p className="tr-lause">{`Seuraava kelikamera ${seuraavaKamera}`}</p>}
+            </div>
+          </Tulosrunko>
         </main>
         {ala}
         <JakoIkkuna

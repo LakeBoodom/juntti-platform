@@ -25,6 +25,9 @@ export type Jako = {
   onJaettu?: (k: Jakokanava) => void | Promise<unknown>;
 };
 
+/** Sama kuvake niissä peleissä, joilla on oma jakoikkunan avaus (älypelit). */
+export const JAKOKUVAKE = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>;
+
 function sivunKortti(): Jakokortti | undefined {
   const lue = (p: string) => document.querySelector<HTMLMetaElement>(`meta[property="og:${p}"]`)?.content ?? "";
   const otsikko = lue("title");
@@ -47,7 +50,7 @@ export default function JaaPainike({ laji, jako }: { laji: "peli" | "visa"; jako
   return (
     <>
       <button ref={nappi} type="button" className="sks-toiminto" onClick={avaa} aria-haspopup="dialog">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+        {JAKOKUVAKE}
         {teksti}
       </button>
       <JakoIkkuna

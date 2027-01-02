@@ -9,6 +9,7 @@ import { helsinginPaiva } from "@/lib/aika";
 import { arvoPaivan, paivanSiemen, PELITAPOJEN_TEEMA } from "@/lib/kumpi/sivu";
 import KumpiKierros from "@/components/tn20/kumpi/KumpiKierros";
 import "@/components/tn20/kumpi/kumpi.css";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,7 @@ export default async function PaivanKumpi() {
         polku={POLKU}
         pelitapa="paivan"
         pvm={iso}
+        seuraavaPeli={<SeuraavaPeli peli="muu:paivan-kumpi" />}
         jatko={<PelinJalkeen peli="muu:paivan-kumpi" />}
       />
     </>

@@ -25,7 +25,7 @@ import { pelinKoti } from "@/lib/peliperheet";
 const KOTI = pelinKoti("aanivisa-linnut");
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { visanTuloslause } from "@/lib/korttinimi";
-import JaaVisa from "@/components/tn20/tulos/JaaVisa";
+import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 type Vaihe = "intro" | "peli" | "tulos";
@@ -76,7 +76,7 @@ function MiniSono({ src }: { src: string }) {
   return <img className="av-minisono" src={src} alt="" draggable={false} />;
 }
 
-export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniViikko; /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode; sivu: string }) {
+export default function AanivisaClient({ viikko, jatko, seuraavaPeli, sivu }: { viikko: AaniViikko; /** Seuraava peli auki tuloksen vieressä (jatko/SeuraavaPeli). */ seuraavaPeli: ReactNode; /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode; sivu: string }) {
   const { ryhma, kysymykset } = viikko;
   const N = kysymykset.length;
   const [vaihe, setVaihe] = useState<Vaihe>("intro");
@@ -381,15 +381,14 @@ export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniVi
       <main className="av av--tulos">
         {ylapalkki}
         <div className="av-tulos">
-          <section className="av-tuloskortti" aria-label="Tulos">
-            <span className="av-tulos-merkki">Luonto · Viikon {viikko.viikko} äänet</span>
-            <div className="av-tulos-rivi">
-              <span className="av-tulos-luku">{oikein}/{N}</span>
-              <span className="av-tulos-arvio">{arvio(oikein, N)}</span>
-            </div>
-            <span className="av-tulos-teksti">Tunnistit {oikein}/{N} {ryhma.monikko} äänestä. Uudet äänet maanantaina.</span>
-          </section>
-
+          <PeliTulos
+            savy="kuvavisa" luku={oikein} kaikki={N} yksikko="oikein" tasonimi={arvio(oikein, N)}
+            lause={`Tunnistit ${oikein}/${N} ${ryhma.monikko} äänestä. Uudet äänet maanantaina.`}
+            jakolaji="visa"
+            jako={{ nimi: ryhma.otsikko, kuva: kysymykset.find((q) => q.kuva)?.kuva?.url ?? null, tuloslause: visanTuloslause(oikein, N, true), url: jakoUrl, tulosUrl: jakoUrl }}
+            uudelleen={{ teksti: "Pelaa uudelleen", onClick: aloita }}
+            seuraava={seuraavaPeli}
+            alla={
           <section className="av-kortisto" aria-label="Viikon äänet">
             <div className="av-kortisto-head">
               <h2>Viikon äänet</h2>
@@ -423,13 +422,8 @@ export default function AanivisaClient({ viikko, jatko, sivu }: { viikko: AaniVi
               })}
             </div>
           </section>
-
-          <div className="sks-toiminnot">
-            <button type="button" className="sks-toiminto" onClick={aloita}>Pelaa uudelleen</button>
-            <JaaVisa
-              jako={{ nimi: ryhma.otsikko, kuva: kysymykset.find((q) => q.kuva)?.kuva?.url ?? null, tuloslause: visanTuloslause(oikein, N, true), url: jakoUrl, tulosUrl: jakoUrl }}
-            />
-          </div>
+            }
+          />
         </div>
       </main>
       {jatko}

@@ -2,7 +2,7 @@
    Liike vain transform/opacity; reduced motion -portti globals.css:ssä. Napit ≥ 44 px, teksti ≥ 12 px. */
 
 .tn20 .kt { min-height: 100dvh; display: flex; flex-direction: column; background: var(--pk-bg); color: var(--pk-ink); }
-.tn20 .kt-aloitus, .tn20 .kt-tulos { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; container-type: inline-size; }
+.tn20 .kt-aloitus { flex: 1 0 auto; width: 100%; max-width: 600px; margin: 0 auto; container-type: inline-size; }
 .tn20 .kt-aloitus { padding: 20px 16px 32px; }
 .tn20 .kt-h1-teema { display: block; }
 

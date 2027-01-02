@@ -5,13 +5,13 @@ import { useRef, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 import { virheenKohde, VIRHE_TEHTAVIA } from "@/lib/alypelit/jako";
-import { KohdeNimi, Muotokuva, Palaute, Tila, type LautaProps } from "./yhteiset";
+import { KohdeNimi, Muotokuva, Palaute, Tila, useAlku, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "etsi-virhe" }>;
 
 const SANA: Record<string, string> = { nimi: "nimeä", tapahtuma: "tapahtumaa", kappale: "esitystä", elokuva: "elokuvaa", kaupunki: "paikkakuntaa", sarja: "ohjelmaa" };
 
-export default function EtsiVirhe({ t, onAloitus, onValmis }: LautaProps<T>) {
+export default function EtsiVirhe({ t, onAloitus, onValmis, alku }: LautaProps<T>) {
   const [askel, setAskel] = useState(0);
   const [pisteet, setPisteet] = useState(0);
   const [valinta, setValinta] = useState<RiviKohde | null>(null);
@@ -29,6 +29,8 @@ export default function EtsiVirhe({ t, onAloitus, onValmis }: LautaProps<T>) {
     setValinta(k);
     setValinnat((a) => [...a, k]);
   }
+
+  useAlku(alku, (i) => { if (rivi[i]) valitse(rivi[i]); });
 
   function jatka() {
     if (askel + 1 === VIRHE_TEHTAVIA) {

@@ -2,6 +2,8 @@
 import { lyhytRivi } from "@/lib/jarjesta/lyhytRivi";
 import { ALOITUS, JARJESTA_HREF, riviPeli } from "@/lib/jarjesta/rivipeli";
 import { arvoRivi } from "@/lib/jarjesta/rivit";
+import { arvoKierros } from "@/lib/kaksitotta/arvonta";
+import { KT_TEEMAT } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
 import { AIHEET, HARRY_POTTER, aiheTeemalle, pelinOsoite, type Aihe } from "@/lib/kumpi15/aiheet";
 import { peliPari } from "@/lib/kumpi15/laatat";
@@ -10,6 +12,8 @@ import { muutAiheet } from "@/lib/kumpi15/muutAiheet";
 import { PAIVAN_AIHE, nostoKysymys } from "@/lib/kumpi15/sivu";
 import { pelimaarat } from "@/lib/tietopelit/aiheet";
 import { muutAiheetJarjestyksessa } from "@/lib/tietopelit/toinenAihe";
+import { haeTuplaSarja } from "@/lib/tupla/sarja";
+import { TUPLA_SIVU, teema as tuplaTeema } from "@/lib/tuplaTaiKuitti";
 import { arvoYhdista, pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
 import type { Ehdokas, Ryhma } from "./tyypit";
 
@@ -78,4 +82,30 @@ export async function jarjestaRyhma(slug: string | null, h: Hetki, muisti: Muist
   const jono = slug ? aiheet : [...aiheet].sort((a, b) => Number(b.avain === "tunnetut-suomalaiset") - Number(a.avain === "tunnetut-suomalaiset"));
   const ehdokkaat = await Promise.all(jono.map((a) => muisti(`jarjesta:${a.avain}`, () => jarjestaEhdokas(a.avain, a.nimi, h))));
   return { muoto: "jarjesta", savy: "jarjesta", otsikko: "Seuraava Järjestä", kaikki: kaikkiaiheet(JARJESTA_HREF, maarat.jarjesta), ehdokkaat: loydetyt(ehdokkaat) };
+}
+
+const numerot = (l: string[]) => l.map((teksti) => ({ teksti }));
+
+export async function kaksiTottaRyhma(slug: string, { iso, leima }: Hetki): Promise<Ryhma> {
+  const auki = await Promise.all(KT_TEEMAT.map(async (t) => t.slug !== slug && t.julkaistu && kaudella(t.kausi, iso) && (await t.auki())));
+  const ehdokkaat = KT_TEEMAT.filter((_, i) => auki[i]).map((t): Ehdokas | null => {
+    const sarja = `j${leima}`, kortit = arvoKierros(t.data, t.slug, sarja);
+    return kortit && {
+      avain: `kaksi_totta:${t.slug}`, nimi: t.nimi, href: `/peli/kaksi-totta/${t.slug}?sarja=${sarja}`, merkki: kortit[0].nimi, laskuri: `1/${kortit.length}`,
+      tehtava: { laji: "valinta", kysymys: "Mikä näistä on tarua?", vaihtoehdot: numerot(kortit[0].vaitteet.map((v) => v.teksti)), asettelu: "vaitteet" },
+    };
+  });
+  return { muoto: "kaksi-totta", savy: "kaksi-totta", otsikko: "Seuraava Kaksi totta, yksi tarua", kaikki: null, ehdokkaat: loydetyt(ehdokkaat) };
+}
+
+export async function tuplaRyhma(slug: string, { iso, leima }: Hetki, muisti: Muisti): Promise<Ryhma> {
+  const [aiheet, maarat] = await Promise.all([muutAiheetJarjestyksessa("tupla", slug), pelimaarat(iso)]);
+  const ehdokkaat = await Promise.all(aiheet.map((a) => muisti(`tupla:${a.avain}`, async () => {
+    const t = tuplaTeema(a.avain), siemen = `jatko-${leima}`, q = t && (await haeTuplaSarja(t, siemen, iso))?.[0];
+    return q ? {
+      avain: `tupla:${a.avain}`, nimi: a.nimi, href: `${a.href.split("?")[0]}?sarja=${siemen}`, merkki: a.nimi, laskuri: "1/10",
+      tehtava: { laji: "valinta", kysymys: q.kysymys, vaihtoehdot: numerot(q.vaihtoehdot) },
+    } : null;
+  })));
+  return { muoto: "tupla", savy: "tupla", otsikko: "Seuraava Tupla tai kuitti", kaikki: kaikkiaiheet(TUPLA_SIVU, maarat.tupla), ehdokkaat: loydetyt(ehdokkaat) };
 }

@@ -10,6 +10,7 @@ import { KA_ALKU, KA_KUVAUS, KA_MAX, KA_NIMI, KA_SEO_OTSIKKO, KA_SIVU, luku } fr
 import { kartanlukijaKierros } from "@/lib/kartanlukija/kierros";
 import KartanlukijaClient from "@/components/tn20/kartanlukija/KartanlukijaClient";
 import KartanlukijaOhjeet from "@/components/tn20/kartanlukija/KartanlukijaOhjeet";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import "./kartanlukija.css";
 
@@ -44,7 +45,7 @@ export default async function KartanlukijaSivu({ searchParams }: Props) {
   return (
     <>
       <JsonLd data={peliLd({ name: KA_NIMI, url: KA_SIVU, description: KA_KUVAUS })} />
-      <KartanlukijaClient key={iso} k={k} paivan={iso === tanaan} kaveri={kaveri} ohjeet={<KartanlukijaOhjeet />} ala={<PelinJalkeen peli="kartta:kartanlukija" />} />
+      <KartanlukijaClient key={iso} k={k} paivan={iso === tanaan} kaveri={kaveri} ohjeet={<KartanlukijaOhjeet />} seuraavaPeli={<SeuraavaPeli peli="kartta:kartanlukija" kierros={iso} />} ala={<PelinJalkeen peli="kartta:kartanlukija" />} />
     </>
   );
 }

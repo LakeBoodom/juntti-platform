@@ -123,12 +123,3 @@
 .tn20 .sn { --sn-reuna: 20px; }
 @media (min-width: 900px) { .tn20 .sn { --sn-reuna: max(clamp(16px, 4vw, 48px), calc((100% - 1184px) / 2)); } }
 .tn20 .sn-lahteet { padding: 0 var(--sn-reuna) 40px; }
-
-/* Tiivis tulos (Heikki 23.12.2026): seuraava kysymys vastausvaihtoehtoineen samaan näkymään. Reunat kuten ehdotuksilla. */
-.tn20 .sn .pk-tulos { display: flex; gap: 12px; max-width: none; padding: 20px var(--sn-reuna) 0; }
-.tn20 .sn .pk-tulos-tulos { gap: 6px; }
-.tn20 .sn .pk-tulos-luku b { font-size: 60px; }
-.tn20 .sn .pk-tulos-luku span { font-size: 26px; }
-.tn20 .sn .pk-tulos-taso { font-size: 24px; }
-.tn20 .sn .pk-tulos-jalki { max-width: 640px; }
-@media (max-width: 740px) { .tn20 .sn .pk-tulos { padding: 12px var(--sn-reuna) 0; } }

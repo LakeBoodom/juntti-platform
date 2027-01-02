@@ -84,7 +84,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
       kaverinTulos={t?.kaikki === kohteet.length - ALOITUS ? t : null}
       haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
       alaviite={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
-      seuraava={<SeuraavaPeli peli="muu:jarjesta-oma" />}
+      seuraava={<SeuraavaPeli peli="muu:jarjesta-oma" henkilo={oma && onPilotissa(p) ? p : null} />}
       jatko={<PelinJalkeen peli="muu:jarjesta-oma" />}
     />
   );

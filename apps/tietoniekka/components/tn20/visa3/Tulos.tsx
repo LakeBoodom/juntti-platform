@@ -7,7 +7,7 @@ import type { GameQuiz } from "@/app/(tn20)/peli/GameClient";
 import TopBar from "@/components/tn20/TopBar";
 import { PaaSuositus, useNakymaId, useSuositukset, useSuositusMittaus } from "@/components/tn20/suositukset/Suositukset";
 import JaaVisa, { type VisanJako } from "@/components/tn20/tulos/JaaVisa";
-import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
+import type { TulosVastaus } from "@/components/tn20/jatko/Vastausruudut";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";

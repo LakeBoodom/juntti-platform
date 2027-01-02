@@ -3,9 +3,7 @@
 // joista yksi on tarua. Pelaaja napauttaa tarun → kaikki väitteet paljastuvat (Totta/Tarua) ja tarun kohdalle tulee
 // oikea versio. Eteneminen napista, koska oikaisu luetaan (ei ajastinta kuten Kumpi?:ssa).
 // Pelikehys: Pelipalkki (nimi, teema, kortti n/10), PeliAloitus + Näin pelaat, PeliTulos + JaaPainike (PELINÄKYMÄSÄÄNNÖT).
-import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
 import { useNaytaTulos } from "@/lib/naytaTulos";
-import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
@@ -18,6 +16,7 @@ import type { KtKortti } from "@/lib/kaksitotta/tyypit";
 import "./kaksitotta.css";
 import { PeliAlue, PeliEteneminen, PeliMedia, PeliKysymys, Vaihtoehdot, Vaihtoehto, PeliPalaute, usePalauteNakyviin, type Askel, type VaihtoehtoTila } from "@/components/tn20/peli15/Peli15";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
+import { poistaValinta } from "@/lib/seuraavapeli/alkuvastaus";
 import { pelinKoti } from "@/lib/peliperheet";
 
 const NIMI = "Kaksi totta, yksi tarua";
@@ -39,7 +38,7 @@ export default function KaksiTottaClient({
   teema,
   siemen,
   polku,
-  aiheet,
+  seuraavaPeli,
   jatko,
   kaverinOikein,
   alkuKortti = null,
@@ -50,12 +49,12 @@ export default function KaksiTottaClient({
   siemen: string;
   polku: string;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
-  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). */ aiheet: AiheLinkki[];
+  /** Seuraava peli auki (jatko/SeuraavaPeli). */ seuraavaPeli: ReactNode;
   /** Haastelinkki (?sarja=…&oikein=n): kaverin tulos samasta kierroksesta. */
   kaverinOikein: number | null;
   /** Kokoelman bannerin kortti (tarun fakta-id): pysyy jaetussa linkissä, jotta kaveri saa saman kierroksen. */
   alkuKortti?: string | null;
-  /** Bannerissa tehty valinta (0–2): peli alkaa ensimmäisen kortin paljastuksesta ilman aloitusnäkymää. */
+  /** Bannerissa tai edellisen pelin tuloksessa tehty valinta (0–2): peli alkaa ensimmäisen kortin paljastuksesta ilman aloitusnäkymää. */
   alkuValinta?: number | null;
 }) {
   const n = kortit.length;
@@ -115,7 +114,9 @@ export default function KaksiTottaClient({
 
   // Bannerista tultaessa peli alkoi suoraan paljastuksesta: aloitus kirjataan ja tulos kerrotaan ruudunlukijalle.
   useEffect(() => {
+    poistaValinta();
     if (alkuValinta === null) return;
+    kirjaaAloitus("kaksi_totta", teema.slug);
     plausible("kt_start", { teema: teema.slug, lahde: "banneri" });
     const k0 = kortit[0];
     const taru = k0.vaitteet[k0.taru];
@@ -154,10 +155,10 @@ export default function KaksiTottaClient({
     return (
       <PeliKehys iho="tumma" className="kt">
         <Pelipalkki iho="tumma" peli={NIMI} muunnelma={teema.nimi} koti={pelinKoti("kaksi-totta")} />
-        <main id="main" className="kt-tulos">
+        <main id="main">
           <PeliTulos
-            luku={`${oikein}/${n}`}
-            yksikko="oikein"
+            savy="kaksi-totta"
+            luku={oikein} kaikki={n} yksikko="oikein"
             lause={kaverinOikein !== null ? `Kaverisi sai ${kaverinOikein}/${n}.` : undefined}
             lisa={
               <ol className="kt-rivi" aria-label="Kortit">
@@ -166,7 +167,7 @@ export default function KaksiTottaClient({
                   return (
                     <li key={x.aihe} className={ok ? "ok" : "ng"}>
                       <span aria-hidden="true">{ok ? "✓" : "✗"}</span>
-                      <span className="pk-sr">{x.nimi}: {ok ? "oikein" : "väärin"}</span>
+                      <span className="tr-sr">{x.nimi}: {ok ? "oikein" : "väärin"}</span>
                     </li>
                   );
                 })}
@@ -180,12 +181,9 @@ export default function KaksiTottaClient({
               tulosUrl: url && `${url}&oikein=${oikein}`,
               onJaettu: (kanava) => plausible("kt_share", { kanava, teema: teema.slug }),
             }}
-            jatka={{ teksti: "Uusi kierros", href: polku }}
-            aiheet={aiheet.length > 0 && <MuutAiheet muoto="kaksi-totta" aiheet={aiheet} />}
-            toiminnot={[
-              { teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href },
-              { teksti: TIETOPELIT_LINKKI, href: TIETOPELIT_SIVU },
-            ]}
+            uudelleen={{ teksti: "Uusi kierros", href: polku }}
+            toiminnot={[{ teksti: `Kaikki ${teema.koti.nimi}-pelit`, href: teema.koti.href }]}
+            seuraava={seuraavaPeli}
           />
         </main>
         {jatko}

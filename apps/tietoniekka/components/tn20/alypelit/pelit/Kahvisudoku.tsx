@@ -11,7 +11,7 @@ import {
 } from "@/lib/alypelit/kahvisudoku/peli";
 import { lueTallenne, tallenna } from "@/lib/alypelit/kahvisudoku/tallenne";
 import { arvoSudoku } from "../kahvisudoku/arvo";
-import type { LautaProps } from "./yhteiset";
+import { useAlku, type LautaProps } from "./yhteiset";
 import "../kahvisudoku/kahvisudoku.css";
 
 type Tila = { v: number[]; n: number[] };
@@ -28,7 +28,7 @@ function lohkoraja(koko: SudokuKoko, i: number) {
 
 const vaihda = (l: number[], i: number, x: number) => l.map((y, k) => (k === i ? x : y));
 
-export default function Kahvisudoku({ t, odota, onValinta, onUusi, onAloitus, onValmis }: LautaProps<KahvisudokuTehtava> & {
+export default function Kahvisudoku({ t, odota, onValinta, onUusi, onAloitus, onValmis, alku }: LautaProps<KahvisudokuTehtava> & {
   /** Viimeksi pelattua kokoa ja tasoa ei ole vielä luettu: näytetään tyhjä lauta. */
   odota: boolean;
   onValinta: (koko: SudokuKoko, taso: SudokuTaso) => void;
@@ -116,6 +116,8 @@ export default function Kahvisudoku({ t, odota, onValinta, onUusi, onAloitus, on
     aseta(uusi);
     onAloitus();
   }
+
+  useAlku(alku, (i) => { if (p && i < koko * koko && !p.annettu[i]) { setValittu(i); lautaRef.current?.querySelectorAll<HTMLButtonElement>("button")[i]?.focus({ preventScroll: true }); } }, !!p);
 
   function annaVihje() {
     if (!p || valmis) return;
