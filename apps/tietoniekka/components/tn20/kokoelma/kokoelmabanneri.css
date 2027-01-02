@@ -10,9 +10,10 @@
 .tn20 .kob .kob-nimi > span { display: block; }
 .tn20 .kob .kob-nimi > [data-pisteet] { padding-top: .12em; }
 .tn20 .kob .kob-teksti { margin-top: 16px; font: 700 20px/1.25 "Barlow", sans-serif; color: inherit; overflow-wrap: normal; text-wrap: balance; }
-.tn20 .kob-nappi { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; margin-top: 16px; padding: 8px 24px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 17px/1.15 "Barlow", sans-serif; text-align: center; text-decoration: none; }
+/* Nappi on linkki: kokoelmasivun rungon linkkiväri (.kr3) ei saa voittaa latausjärjestyksestä riippumatta. */
+.tn20 .kob .kob-nappi { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 48px; margin-top: 16px; padding: 8px 24px; border-radius: 999px; background: #131109; color: #f4efe1; font: 700 17px/1.15 "Barlow", sans-serif; text-align: center; text-decoration: none; }
 .tn20 .kob-nappi:focus-visible { outline: 2px solid #131109; outline-offset: 3px; }
-@media (hover: hover) { .tn20 .kob-nappi:hover { background: #2a261a; } }
+@media (hover: hover) { .tn20 .kob .kob-nappi:hover { background: #2a261a; } }
 
 /* Visat: puhelimessa vieritettävä rivi, jossa kolmas kortti kurkistaa */
 .tn20 .kob .kob-visat { display: flex; gap: 12px; min-width: 0; overflow-x: auto; padding: 16px 20px 20px; list-style: none; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }

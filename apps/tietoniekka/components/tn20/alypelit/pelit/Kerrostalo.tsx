@@ -8,7 +8,8 @@ import type { Tehtava } from "@/lib/alypelit/paiva";
 import { KERROSTALO_TASOT, ratkaistu, ristiriidat, ruudunNimi, talot, vihje, type KerrostaloTaso, type Lauta, type Merkit } from "@/lib/alypelit/kerrostalo/peli";
 import { arvoLauta } from "../kerrostalo/arvo";
 import { LASI, piirraLauta, talo, type Tehosteet } from "../kerrostalo/piirto";
-import type { LautaProps } from "./yhteiset";
+import { naytaTulos } from "@/lib/naytaTulos";
+import { useAlku, type LautaProps } from "./yhteiset";
 import "../kerrostalo/kerrostalo.css";
 
 type T = Extract<Tehtava, { peli: "kerrostalokyttaaja" }>;
@@ -22,7 +23,7 @@ const kirjoita = (s: () => Storage, k: string, v: unknown) => { try { if (v === 
 /** Valmis kortteli näkyy hetken ennen tulosnäkymää. */
 const VOITON_VIIVE = 900;
 
-export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: LautaProps<T> & {
+export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis, alku }: LautaProps<T> & {
   /** Viimeksi pelattua tasoa ei ole vielä luettu: näytetään tyhjä lauta. */
   odota: boolean;
   onTaso: (x: KerrostaloTaso) => void;
@@ -47,12 +48,15 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
     setRakentanut(!!lue(() => localStorage, RAKENTANUT));
     return arvoLauta(t.taso, t.siemen, (x) => {
       if (!x) return;
+      if (naytaTulos()) return onValmis({ pisteet: 1, max: 1, palautettu: true, ratkaisut: ratkaisukuva(x, Array.from({ length: x.n * x.n }, (_, i) => (x.sol.includes(i) ? 1 : 0))) });
       const v = lue<Tallenne>(() => sessionStorage, kesken(t.tunniste));
       const jatko = v && Array.isArray(v.m) && v.m.length === x.n * x.n && v.m.every((q, i) => q === 0 || ((q === 1 || q === 2) && x.shore[i] >= 0)) && !ratkaistu(x, v.m);
       setM(jatko ? v.m : Array(x.n * x.n).fill(0));
       if (jatko) { vihjeet.current = v.vihjeet || 0; kesto.current = v.kesto || 0; kay.current = talot(v.m).length > 0; }
       setP(x);
     });
+    // Kerran tehtävää kohti: onValmis vaihtuu joka piirrolla, tehtävä ei.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [odota, t.taso, t.siemen, t.tunniste]);
 
   /* Peliaika mittausta varten (ei näy pelissä): käy ensimmäisestä siirrosta, pysähtyy sivun ollessa piilossa. */
@@ -67,7 +71,7 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
     kirjoita(() => sessionStorage, kesken(t.tunniste), null);
     window.setTimeout(() => onValmis({
       pisteet: luovutus ? 0 : 1, max: 1, vihjeet: vihjeet.current, kesto: kesto.current, ...(luovutus ? { luovutus } : {}),
-      ratkaisut: <div className="krt-lauta" role="img" aria-label="Ratkaistu kortteli"><Piirros p={lauta} html={piirraLauta(lauta, uusi, [], { valmis: true, haamu: -1, fx: {} })} /></div>,
+      ratkaisut: ratkaisukuva(lauta, uusi),
     }), luovutus ? 0 : VOITON_VIIVE);
   }, [onValmis, t.tunniste]);
 
@@ -99,6 +103,9 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
     if (viim[2] === "piha") return setViesti({ teksti: "Tällä pihalla on jo talo.", virhe: true });
     setViesti({ teksti: vuoro.current++ % 2 ? "Mikko kyttää Lauraa!" : "Laura kyttää Mikkoa!", virhe: true, kasvot: true });
   }
+
+  /* Jatketulla laudalla valintaa ei toisteta. */
+  useAlku(alku, (i) => { if (p && p.shore[i] >= 0 && !m.some(Boolean)) siirra(i, 1); }, !!p);
 
   function anna() {
     if (!p || valmis) return;
@@ -212,6 +219,8 @@ export default function Kerrostalo({ t, odota, onTaso, onAloitus, onValmis }: La
     </div>
   );
 }
+
+const ratkaisukuva = (p: Lauta, m: Merkit) => <div className="krt-lauta" role="img" aria-label="Ratkaistu kortteli"><Piirros p={p} html={piirraLauta(p, m, [], { valmis: true, haamu: -1, fx: {} })} /></div>;
 
 const TALO = { __html: `<g transform="translate(0 -1) scale(.94)">${talo(LASI)}</g>` };
 

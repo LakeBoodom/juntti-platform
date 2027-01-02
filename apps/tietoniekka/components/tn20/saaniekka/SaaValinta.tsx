@@ -1,6 +1,6 @@
 "use client";
-// PELIN EHDOTUKSET, selainosa (ehdotusmalli, kierros 2, Heikki 30.12.2026): palvelin piirtää ehdokkaiden kortit ja promot, ja
-// tämä valitsee niistä näytettävät ohittaen jo pelatut (lib/suositukset/jatkoValinta.ts). Järjestys on kaikissa peleissä sama:
+// SÄÄNIEKAN EHDOTUKSET, selainosa (ehdotusmalli, kierros 2, Heikki 30.12.2026): palvelin piirtää ehdokkaiden kortit ja promot, ja
+// tämä valitsee niistä näytettävät ohittaen jo pelatut (lib/suositukset/jatkoValinta.ts). Järjestys:
 // aiheen visat, pelikaista, Päivän visa ja kuvavisat, toinen pelikaista. Asettelu on kokoelmasivun (runko3).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Osiokehys from "@/components/tn20/runko3/Osiokehys";
@@ -48,7 +48,7 @@ function useMittaus(peli: string, visat: { id: string }[], kaistat: (string | un
   return ref;
 }
 
-export default function JatkoValinta({ peli, mitta, otsikko, data, children }: { peli: string; /** Mittauksen lähde: <mitta>:<osio>. */ mitta: string; /** Aiheosion otsikko, tavutettu. */ otsikko: string; data: JatkoData; /** Kokoelmat linkkeinä. */ children?: ReactNode }) {
+export default function SaaValinta({ peli, mitta, otsikko, data, children }: { peli: string; /** Mittauksen lähde: <mitta>:<osio>. */ mitta: string; /** Aiheosion otsikko, tavutettu. */ otsikko: string; data: JatkoData; /** Kokoelmat linkkeinä. */ children?: ReactNode }) {
   const [historia, setHistoria] = useState<JatkoHistoria | null>(null);
   useEffect(() => {
     const lue = () => setHistoria({ ...lueHistoria(), kartta: new Set(Object.keys(passinMerkinnat())), aly: new Set(Object.keys(alypassinMerkinnat())) });
@@ -64,7 +64,6 @@ export default function JatkoValinta({ peli, mitta, otsikko, data, children }: {
   const yksi = paivan ?? suosittu;
   const osiot = [
     { slug: "aihe", otsikko, kortit: visat, ryhma: 0 },
-    { slug: paivan ? "paivan-visa" : "suosittu-visa", otsikko: paivan ? "Päivän visa" : "Suosittu visa", kortit: yksi ? [yksi] : [], ryhma: 1 },
     { slug: "kuvavisat", otsikko: "Kuvavisat", kortit: kuvavisat, ryhma: 1 },
   ].filter((o) => o.kortit.length);
   const rivit = laskeRivit(osiot.map((o) => ({ maara: o.kortit.length, otsikko: o.otsikko, ryhma: o.ryhma, laskuriton: o.kortit.length === 1 })));
@@ -79,6 +78,7 @@ export default function JatkoValinta({ peli, mitta, otsikko, data, children }: {
         <div className="kr3-osiot">
           {ryhma(0)}
           {eka?.kortti}
+          {yksi?.kortti}
           {ryhma(1)}
           {toka?.kortti}
         </div>

@@ -16,12 +16,14 @@
 // Mittaus (seuraavaksi_tapahtumat, versio tulos-1.2): tulos (näkymä, paikka 0) kerran, naytto kortille kerran, kun ≥ 50 %
 // on näkynyt sekunnin yhtäjaksoisesti, klikkaus. Mittausvirhe ei koskaan estä jatkamista.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { PAIKKA, type Ehdokas, type Suositukset as SuosituksetData } from "@/lib/seuraavaksi/tyypit";
+import { PAIKKA, PELIN_VERSIO, type Ehdokas, type Suositukset as SuosituksetData } from "@/lib/seuraavaksi/tyypit";
 import { onPelattu, valitseSuositukset, type Valittu } from "@/lib/seuraavaksi/valinta";
 import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
 import { kirjaa12, luoSiirto, polkuHrefista, uusiTunnus, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { kirjaaJatko, lueOhitukset, ohituskokeiluPaalla, onSiirretty } from "@/lib/seuraavaksi/ohitus";
 import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
+import { kuvalahteet, pisinOsa } from "@/components/tn20/jatko/LeveaVisa";
+import { lyhennettyNimi } from "@/lib/korttinimi";
 import { pieniKuva } from "@/lib/pieniKuva";
 import "./suositukset.css";
 
@@ -59,7 +61,7 @@ function valitse(d: SuosituksetData, lahto: string, edelliset?: Valittu[]): Vali
   }
   return valitseSuositukset(
     [
-      { paikka: PAIKKA.paa, ehdokkaat: d.paa },
+      { paikka: d.versio === PELIN_VERSIO ? PAIKKA.kokeileVisaa : PAIKKA.paa, ehdokkaat: d.paa },
       { paikka: PAIKKA.lisaa, ehdokkaat: d.lisaa },
       { paikka: PAIKKA.toimitus, ehdokkaat: d.toimitus },
       { paikka: PAIKKA.suosittu, ehdokkaat: d.suosittu },
@@ -135,8 +137,10 @@ const SYY: Record<string, string> = {
   "kaikki-pelattu-ensimmainen": "kp",
 };
 
+/** Kysymyskortti: tietovisan tuloksen pääsuositus tai pelin tuloksen Kokeile visaa. */
+const onKysymyskortti = (paikka: number) => paikka === PAIKKA.paa || paikka === PAIKKA.kokeileVisaa;
 /** Polku, johon suositus vie (pääkortti: visan oma polku). */
-const kohteenPolku = (v: Valittu) => polkuHrefista(v.paikka === PAIKKA.paa ? paaPolku(v.e) : v.e.href);
+const kohteenPolku = (v: Valittu) => polkuHrefista(onKysymyskortti(v.paikka) ? paaPolku(v.e) : v.e.href);
 
 function mittaus(p: Yhteiset, v: Valittu): SkMittaus12 {
   const polku = kohteenPolku(v);
@@ -177,9 +181,10 @@ const lw = (t: string) => ({ "--lw": Math.max(...katko(t).split(/[\s\u200B\u00AD
 const ehja = (t: string) => t.replace(/(\S)–(?=\S)/g, "$1\u2060–\u2060");
 
 /** muoto v3 = visasivun tulosnäkymä: otsikko "Seuraava visa", tunnisterivi (kuva, nimi, haaste; Heikki 27.12.2026) ja sama
- *  kysymyskehys kuin kokoelmasivun avausvisassa (runko3.css). Valinta, siirtymä ja mittaus ovat samat. */
-export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>>; muoto?: "v3" }) {
-  const v = p.valitut.find((x) => x.paikka === PAIKKA.paa) ?? null;
+ *  kysymyskehys kuin kokoelmasivun avausvisassa (runko3.css). muoto kokeile = pelin tuloksen Kokeile visaa (Heikki 2.1.2027):
+ *  leveä kortti, kuva ja kysymys vierekkäin kokoelman värillä, ei limeä. Valinta, siirtymä ja mittaus ovat samat. */
+export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>>; muoto?: "v3" | "kokeile" }) {
+  const v = p.valitut.find((x) => onKysymyskortti(x.paikka)) ?? null;
   const [valittu, setValittu] = useState<number | null>(null);
   /* Selaimen paluu välimuistista (bfcache): kortti avautuu uudelleen valittavaksi. */
   useEffect(() => {
@@ -203,7 +208,7 @@ export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.M
   const e = v.e;
   const polku = paaPolku(e);
   const k = e.kysymys && polku.startsWith("/visa/") ? e.kysymys : null;
-  const otsake = e.tyyppi === "visa" ? "Seuraava visa" : "Seuraava peli";
+  const otsake = muoto === "kokeile" ? "Kokeile visaa" : e.tyyppi === "visa" ? "Seuraava visa" : "Seuraava peli";
   const pituus = e.pituus ? `${e.pituus} kysymystä` : null;
   const yla = (
     <p className="sks-yla">
@@ -253,7 +258,34 @@ export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.M
     vastaa(i);
   };
 
-  if (muoto === "v3") return (
+  /* Pelin tulos (Heikki 2.1.2027): kuva ja nimi, vieressä kysymys kokoelman värillä. */
+  if (muoto === "kokeile") {
+    const nimi = katko(ehja(lyhennettyNimi(e.nimi)), true);
+    return (
+      <section aria-labelledby="sks-osio-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+        <div className="kr3-otsake"><h2 id="sks-osio-h" className="kr3-h2">{otsake}</h2></div>
+        <div className="kvi" style={e.vari && ({ "--kvi-pohja": e.vari.pohja, "--kvi-teksti": e.vari.teksti } as CSSProperties)}>
+          <div className="kvi-kuva">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {e.kuva ? <img src={e.kuva} srcSet={kuvalahteet(e.kuva)} sizes="(min-width: 768px) 50vw, 100vw" alt="" decoding="async" style={e.kuvaPos ? { objectPosition: e.kuvaPos } : undefined} /> : null}
+            <div>
+              <p className="kvi-nimi" style={pisinOsa(nimi)}>{nimi}</p>
+              {e.teaser ? <p className="kvi-teaser">{e.teaser}</p> : null}
+            </div>
+          </div>
+          <div className="kvi-kysy">
+            {e.pituus ? <p className="kvi-laskuri">1/{e.pituus}</p> : null}
+            <h3 id="sks-paa-h" style={pisinOsa(katkoKysymys(k.teksti))}>{katkoKysymys(k.teksti)}</h3>
+            <div className="kvi-vastaukset" role="group" aria-labelledby="sks-paa-h">
+              {k.vaihtoehdot.map((t, i) => <button key={i} type="button" onClick={() => vastaa(i)} disabled={valittu != null} data-odottaa={valittu === i || undefined}>{katko(t)}</button>)}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (muoto) return (
     <section aria-labelledby="sks-osio-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
       <div className="kr3-otsake"><h2 id="sks-osio-h" className="kr3-h2">{otsake}</h2></div>
       <div className="kr3-visa-kortti">
@@ -321,6 +353,11 @@ export function useSuositusMittaus(juuri: React.RefObject<HTMLElement | null>, p
       saanto: p.valitut.map((v) => v.paikka).join(",") || "tyhja", tyyppi: "visa", monikysymys: moni, uusinta: null,
     }, "-");
   }, [p]);
+  return useSuositusNaytot(juuri, p);
+}
+
+/** Korttien näkyvät näytöt ilman tulos-tapahtumaa (pelin tulos). */
+export function useSuositusNaytot(juuri: React.RefObject<HTMLElement | null>, p: Yhteiset) {
   return useNaytot(juuri, p.valitut.map((v) => `${v.paikka}:${v.e.id}`).join(","), (el) => {
     const v = p.valitut.find((x) => String(x.paikka) === el.dataset.skPaikka);
     if (v) kirjaa12("naytto", mittaus(p, v), kohdeAvain(v.e));

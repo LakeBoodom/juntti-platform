@@ -109,11 +109,5 @@
   .tn20 .ksu-napit button { min-height: 44px; }
 }
 
-/* Tulos */
-.tn20 .ksu-pk .aly-tulos .ksu-tulosrivi { margin: 6px 0 14px; font: 600 18px/1.35 "Barlow", sans-serif; }
-.tn20 .ksu-pk .aly-tulos .ksu-lauta { max-width: 320px; justify-self: start; }
-.tn20 .ksu-pk .aly-tulos .ksu-ruutu { font-size: 28px; }
-.tn20 .ksu-pk .aly-tulos [data-koko="9"] .ksu-ruutu { font-size: 20px; }
-.tn20 .ksu-pk .aly-tulos { max-width: 600px; margin: 0 auto; }
 
 @media (prefers-reduced-motion: reduce) { .tn20 .ksu-ruutu { animation: none !important; } }

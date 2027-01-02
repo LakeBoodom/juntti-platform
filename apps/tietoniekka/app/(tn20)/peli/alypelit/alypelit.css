@@ -135,13 +135,6 @@ button.aly-rivi:active:not(:disabled) { transform: translateY(1px); }
 .tn20 .aly-sana.on-vihje { border-color: #fff; border-style: dashed; }
 .tn20 .aly-parit { margin: 6px 0; font-size: 15px; color: var(--aly-heikko); overflow-wrap: anywhere; }
 
-/* ── Tulos ── */
-.tn20 .aly-tulos h1 { margin: 6px 0 0; font: 800 clamp(34px, 6vw, 48px)/1.05 var(--aly-cond); }
-.tn20 .aly-pisteet { margin: 8px 0 0; font: 800 60px/1 var(--aly-cond); color: var(--aly-lime); }
-.tn20 .aly-tulos .aly-selite { margin: 4px 0 14px; color: var(--aly-heikko); font-size: 16px; }
-.tn20 .aly-tulos details { margin: 18px 0; padding: 10px 14px; border-radius: 12px; background: #ffffff0c; border: 1px solid #ffffff1c; }
-.tn20 .aly-tulos summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
-.tn20 .aly-tulos .aly-linkit { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 14px 0; }
 
 /* Passi-ikkuna */
 .tn20 .aly-dialogi { width: min(440px, 100% - 24px); max-height: 90vh; padding: 20px; border-radius: 18px; border: 1px solid #ffffff33; background: #1a1428; color: #fff8e9; }

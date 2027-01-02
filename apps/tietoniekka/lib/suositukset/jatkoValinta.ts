@@ -2,6 +2,7 @@
 // täyttää niistä paikat ohittaen jo pelatut. Puhdas moduuli: palvelimen HTML käyttää samaa valintaa ilman historiaa.
 import type { AlyPeli } from "@/lib/alypelit/tyypit";
 import type { PassiPeli } from "@/lib/karttapassi";
+import type { Pelipromo } from "@/lib/promo/tyypit";
 import type { Historia } from "@/lib/seuraavaksi/valinta";
 
 export const VISOJA = 6, KUVAVISOJA = 4;
@@ -39,7 +40,7 @@ export type Ehdokkaat<V extends VisaEhdokas, P extends PeliEhdokas, K extends Ku
 };
 export type JatkoHistoria = Historia & { /** Tänään pelatut karttapelit ja älypelit. */ kartta: Set<string>; aly: Set<string> };
 
-function pelattu(p: Pelattu | undefined, h: JatkoHistoria | null, tanaan = false): boolean {
+export function pelattu(p: Pelattu | undefined, h: JatkoHistoria | null, tanaan = false): boolean {
   if (!p || !h) return false;
   if ("visa" in p) return h.visat.has(p.visa);
   if ("muisti" in p) return !!h.avain(p.muisti);
@@ -69,8 +70,11 @@ export function koostaRivi<V extends VisaEhdokas>(vapaat: V[], n = VISOJA): V[] 
   return [...rivi, ...valitut];
 }
 
+export const paivanVisaPelattu = (id: string, h: JatkoHistoria) => h.visat.has(id) || h.tanaan[id] === h.iso || !!h.avain(`tn_paivan_visa_${h.iso}`);
+
+/** Sääniekan ehdotukset (kierros 2). Muut pelit: jatko/PelinNostot.tsx. */
 export function valitseJatko<V extends VisaEhdokas, P extends PeliEhdokas, K extends KuvavisaEhdokas, S extends { id: string }>(e: Ehdokkaat<V, P, K, S>, h: JatkoHistoria | null) {
-  const paivanPelattu = !!h && !!e.paivanVisa && (h.visat.has(e.paivanVisa.id) || h.tanaan[e.paivanVisa.id] === h.iso || !!h.avain(`tn_paivan_visa_${h.iso}`));
+  const paivanPelattu = !!h && !!e.paivanVisa && paivanVisaPelattu(e.paivanVisa.id, h);
   const paivan = paivanPelattu ? null : e.paivanVisa;
   const pelaamaton = (v: { id: string }) => !h?.visat.has(v.id);
   const visat = koostaRivi(e.visat.filter((v) => pelaamaton(v) && v.id !== paivan?.id));
@@ -83,4 +87,20 @@ export function valitseJatko<V extends VisaEhdokas, P extends PeliEhdokas, K ext
   const muut = e.paivanPelit.filter((p) => p.laji !== eka?.laji);
   const toka = muut.find((p) => !pelattu(p.pelattu, h, true)) ?? muut.find(uusittava) ?? null;
   return { visat, paivan, suosittu, kuvavisat, eka, toka };
+}
+
+/* ── Pelin tuloksen Kokeile heti (Heikki 1.1.2027) ── */
+export type Peliehdokas = { /** Pelimuoto: rivissä on neljä eri muotoa. */ laji: string; pelattu?: Pelattu; promo: Pelipromo };
+/** Kokeile heti -rivissä on enintään neljä korttia, joista saman aiheen pelejä enintään kaksi. */
+export const KORTTEJA = 4;
+const SAMAA_AIHETTA = 2;
+/** Saman aiheen pelit (enintään kaksi), päivän peli, Aikamatka ja etusivun kierto. Pelatut aihe- ja päivän pelit vasta, jos rivi jää vajaaksi. */
+export function kokoaKokeiltavat({ aihepelit, paivanPelit, taytto }: { aihepelit: Peliehdokas[]; paivanPelit: Peliehdokas[]; taytto: Pelipromo[] }, h: JatkoHistoria | null): Pelipromo[] {
+  const lajit = new Set<string>(), kortit: Pelipromo[] = [];
+  const ota = (l: Peliehdokas[], n: number) => { for (const p of l) { if (n <= 0 || kortit.length === KORTTEJA) return; if (!lajit.has(p.laji)) { lajit.add(p.laji); kortit.push(p.promo); n--; } } };
+  ota(aihepelit.filter((p) => !pelattu(p.pelattu, h)), SAMAA_AIHETTA);
+  ota(paivanPelit.filter((p) => !pelattu(p.pelattu, h, true)), 1);
+  ota(taytto.map((promo) => ({ laji: promo.avain, promo })), KORTTEJA);
+  ota([...aihepelit, ...paivanPelit], KORTTEJA);
+  return kortit;
 }

@@ -5,12 +5,12 @@
 import { useMemo, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { arpoja, sekoitettu } from "@/lib/alypelit/jako";
-import { Palaute, Tila, type LautaProps } from "./yhteiset";
+import { Palaute, Tila, useAlku, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "loyda-yhteys" }>;
 const VIRHEITA = 4;
 
-export default function LoydaYhteys({ t, onAloitus, onValmis }: LautaProps<T>) {
+export default function LoydaYhteys({ t, onAloitus, onValmis, alku }: LautaProps<T>) {
   const r = t.ruudukko;
   const kohteet = useMemo(() => r.ryhmat.flatMap((g, gi) => g.kohteet.map((k) => ({ k, g: gi }))), [r]);
   const [jarjestys, setJarjestys] = useState(() => sekoitettu(kohteet.map((_, i) => i), arpoja(r.id)));
@@ -32,6 +32,8 @@ export default function LoydaYhteys({ t, onAloitus, onValmis }: LautaProps<T>) {
     setValitut((v) => (v.includes(i) ? v.filter((x) => x !== i) : v.length < 4 ? [...v, i] : v));
     if (valitut.length >= 4 && !valitut.includes(i)) setViesti("Vaihda valinta napauttamalla valittua kohdetta.");
   }
+
+  useAlku(alku, (i) => { if (jarjestys[i] !== undefined) valitse(jarjestys[i]); });
 
   function tarkista() {
     if (valitut.length !== 4) return;

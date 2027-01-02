@@ -52,6 +52,8 @@ export type Tulos3 = {
   banneri: Kokoelmabanneri | null;
   /** Saman aiheen pelit moottorin järjestyksessä, enintään neljä. */
   pelit: Samastapeli3[];
+  /** Kumpi? ja Yhdistä visan kokoelman aiheesta: täytteessä päivän aiheen sijaan. */
+  omat: Pelipromo[];
   /** Kokoelma, henkilösivu tai kaupunkisivu. */
   linkki: Samasta3["linkki"];
 };

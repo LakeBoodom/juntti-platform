@@ -5,13 +5,13 @@
 import { useRef, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { vihjeTeksti } from "@/lib/alypelit/leffavihje";
-import { Palaute, Tila, type LautaProps } from "./yhteiset";
+import { Palaute, Tila, useAlku, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "leffailta" }>;
 const YRITYKSIA = 3;
 const TASO = ["", "Alkulämmittely", "Pähkinä", "Haaste"];
 
-export default function Leffailta({ t, onAloitus, onValmis }: LautaProps<T>) {
+export default function Leffailta({ t, onAloitus, onValmis, alku }: LautaProps<T>) {
   const [askel, setAskel] = useState(0);
   const [pisteet, setPisteet] = useState(0);
   const [paikat, setPaikat] = useState<(number | null)[]>(Array(5).fill(null));
@@ -53,6 +53,8 @@ export default function Leffailta({ t, onAloitus, onValmis }: LautaProps<T>) {
     const tyhja = u.indexOf(null);
     if (tyhja >= 0) setAktiivinen(tyhja);
   }
+
+  useAlku(alku, (i) => { if (p.nimet[i]) nimi(i); });
 
   function tarkista() {
     if (paikat.includes(null) || tulos !== null) return;

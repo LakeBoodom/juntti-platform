@@ -11,8 +11,8 @@ import KerrostaloSivu from "@/components/tn20/alypelit/KerrostaloSivu";
 import KahvisudokuSivu from "@/components/tn20/alypelit/KahvisudokuSivu";
 import SanaetsivaClient from "@/components/tn20/alypelit/sanaetsiva/SanaetsivaClient";
 import { helsinginPaiva } from "@/lib/aika";
-import { ALYPELIT_SIVU, alyHref, alypelitNakyvissa, alyPeli, alypelitNyt, onAlypeli, onSokkeloTaso, peliOsoitteesta } from "@/lib/alypelit/pelit";
-import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, vapaatTunnisteet, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
+import { alyHref, alypelitNakyvissa, alyPeli, alypelitNyt, onAlypeli, onSokkeloTaso, peliOsoitteesta } from "@/lib/alypelit/pelit";
+import { paivaEro, paivanTehtava, tehtavaTunnisteesta, vapaaTehtava, valittavatAiheet, type Tehtava } from "@/lib/alypelit/paiva";
 import { KAHVISUDOKU } from "@/lib/alypelit/kahvisudoku/asetukset";
 import { lueKoko, lueTaso, paivanSudoku, siemenAvaimesta, sudokuTehtava } from "@/lib/alypelit/kahvisudoku/peli";
 import { AIHEEN_KOKOELMAT, SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
@@ -20,6 +20,8 @@ import { sanaetsivaTehtava } from "@/lib/alypelit/sanaetsiva/tehtava";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import "../alypelit.css";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { numeroValinta } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -90,30 +92,32 @@ export default async function AlyPeliSivu({ params, searchParams }: { params: Pr
     const k = (AIHEEN_KOKOELMAT[t.aihe] ?? []).map(kokoelmaKortti).find((x) => x && x.avoin !== false);
     return (
       <PeliKehys iho="tumma" className="aly aly-pk">
-        <SanaetsivaClient t={t} paivaTeksti={lyhytPaiva(t.paiva)} aiheesta={k ? { nimi: k.nimi, href: k.href, kuva: k.img, pos: k.pos } : null} kokoelma={kokoelma} jatko={<PelinJalkeen peli="muu:sanaetsiva" />} />
+        <SanaetsivaClient t={t} paivaTeksti={lyhytPaiva(t.paiva)} aiheesta={k ? { nimi: k.nimi, href: k.href } : null} kokoelma={kokoelma} jatko={<PelinJalkeen peli="muu:sanaetsiva" />} seuraavaPeli={<SeuraavaPeli peli="muu:sanaetsiva" />} />
       </PeliKehys>
     );
   }
   const { t, linkkiVirhe } = await valitse(peli, q);
   if (!t || t.peli === "sanaetsiva") notFound();
+  /* Vastaus edellisen tuloksen kortista kuuluu aina tunnisteen tehtävään. */
+  const valinta = yksi(q.t) && !linkkiVirhe ? numeroValinta(q, 81) : null;
+  const jatkoon = { alku: valinta && valinta - 1, seuraavaPeli: <SeuraavaPeli peli={`muu:${peli}`} ei={t.tunniste} /> };
   if (t.peli === "kerrostalokyttaaja") {
     return (
       <PeliKehys iho="tumma" className="aly aly-pk">
-        <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kerrostalokyttaaja" />} />
+        <KerrostaloSivu t={t} paiva={t.paiva ?? helsinginPaiva().iso} kiintea={!t.paiva || onSokkeloTaso(yksi(q.taso))} aiheet={[]} {...jatkoon} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kerrostalokyttaaja" />} />
       </PeliKehys>
     );
   }
   if (t.peli === "kahvisudoku") {
     return (
       <PeliKehys iho="tumma" className="aly aly-pk ksu-pk">
-        <KahvisudokuSivu t={t} kiintea={!!(yksi(q.t) || yksi(q.koko) || yksi(q.taso)) || !t.paiva} uusi={!!yksi(q.uusi)} aiheet={[]} vapaat={[]} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kahvisudoku" />} />
+        <KahvisudokuSivu t={t} kiintea={!!(yksi(q.t) || yksi(q.koko) || yksi(q.taso)) || !t.paiva} uusi={!!yksi(q.uusi)} aiheet={[]} {...jatkoon} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:kahvisudoku" />} />
       </PeliKehys>
     );
   }
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
-      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli="muu:alypelit" />}
-        vapaat={vapaatTunnisteet(peli, helsinginPaiva().iso, t.peli === "sanasokkelo" ? t.sokkelo.taso : "helppo")} />
+      <AlyPeliClient t={t} aiheet={valittavatAiheet(peli)} kokoelma={kokoelma} linkkiVirhe={linkkiVirhe} jatko={<PelinJalkeen peli={`muu:${peli}`} />} {...jatkoon} />
     </PeliKehys>
   );
 }

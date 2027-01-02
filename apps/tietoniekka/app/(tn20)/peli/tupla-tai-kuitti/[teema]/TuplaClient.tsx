@@ -5,8 +5,8 @@
 // päätoiminnolle (Aloita, Katso tulos, Haasta kaveri), yksi per näkymä.
 // Ei kantaan kirjoittamista vielä; paras tulos muistetaan selaimessa sarjakohtaisesti.
 
-import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
-import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
+import { useNaytaTulos } from "@/lib/naytaTulos";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import { lisaaPelirivi } from "@/lib/seuranta";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
@@ -28,7 +28,7 @@ import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import PeliTulos from "@/components/tn20/pelikehys/PeliTulos";
 import type { Jako } from "@/components/tn20/jako/JaaPainike";
 import { runkoCond } from "@/components/tn20/runko/runkoFontti";
-import { TEEMAT, TUPLA_SIVU } from "@/lib/tuplaTaiKuitti";
+import { TEEMAT } from "@/lib/tuplaTaiKuitti";
 import TuplaAloitus from "../TuplaAloitus";
 import { TUPLA_KORTIT, TuplaTausta } from "../ohjeet";
 import { getSupabase } from "@/lib/supabase";
@@ -195,14 +195,16 @@ function Sanamerkki({ t }: { t: TuplaTeema }) {
   );
 }
 
-export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paivays, kaverinOikein, aiheet, jatko }: {
+export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paivays, kaverinOikein, alkuValinta, seuraavaPeli, jatko }: {
   teema: TuplaTeema; sarja: TuplaKysymys[]; siemen: string; paivanSarja: boolean; /** "26.9." */ paivays: string;
   /** Haastetun polku: kaverin oikeat vastaukset peräkkäin samassa sarjassa (?oikein=), tai null. */
   kaverinOikein?: number | null;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko: ReactNode;
-  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). */
-  aiheet: AiheLinkki[];
+  /** Ensimmäisen kysymyksen vastaus edellisen pelin tuloksesta (?valinta=), 0–3. */
+  alkuValinta: number | null;
+  /** Seuraava peli auki (jatko/SeuraavaPeli). */
+  seuraavaPeli: ReactNode;
 }) {
   const [vaihe, setVaihe] = useState<Vaihe>("alku");
   const [i, setI] = useState(0);
@@ -236,6 +238,14 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
     alusta();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useAlkuvastaus(alkuValinta, (n) => {
+    kirjaaAloitus("tupla", t.slug);
+    setValinta(sarja[0].vaihtoehdot[n]);
+    setVaihe("palaute");
+  });
+
+  useNaytaTulos(() => { setLoppu({ syy: "kuittasi", saalis: potti(4), oikein: 4, l2: L.kuitattu[0].replace("{N}", NOM[4]).replace("{n}", NOM[4].toLowerCase()), uusiEnnatys: false }); setVaihe("loppu"); });
 
   function lopeta(syy: Syy, saalis: number, oik: number) {
     const lista = syy === "taydet" ? L.taydet : syy === "jaahy" ? (saalis > 0 ? L.turva : L.nolla) : saalis <= 4 ? L.pieni : L.kuitattu;
@@ -339,7 +349,7 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
 
   /* ── Tulos ────────────────────────────────────────────────────────── */
   if (vaihe === "loppu" && loppu) {
-    return <Tulos t={t} loppu={loppu} paras={paras} jako={jako!} alusta={alusta} arvoUusi={arvoUusi} tyyli={tyyli} kaveri={kaveri} aiheet={aiheet} jatko={jatko} />;
+    return <Tulos t={t} loppu={loppu} paras={paras} jako={jako!} alusta={alusta} arvoUusi={arvoUusi} tyyli={tyyli} kaveri={kaveri} seuraavaPeli={seuraavaPeli} jatko={jatko} />;
   }
 
   /* ── Kysymys + palaute ───────────────────────────────────────────── */
@@ -501,11 +511,11 @@ export default function TuplaClient({ teema: t, sarja, siemen, paivanSarja, paiv
   );
 }
 
-function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, aiheet, jatko }: {
+function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, seuraavaPeli, jatko }: {
   t: TuplaTeema; loppu: Loppu; paras: number | null; jako: Jako;
   alusta: () => void; arvoUusi: () => void; tyyli: CSSProperties; kaveri: KaverinTulos | null;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
-  aiheet: AiheLinkki[];
+  seuraavaPeli: ReactNode;
 }) {
   const p = t.palkinto;
   const { syy, saalis, oikein } = loppu;
@@ -521,7 +531,6 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, aiheet,
   // Kasan korkeus kertoo matkan (jäähyllä turvatun osan korkeus)
   const kasaN = syy === "taydet" ? 10 : syy === "jaahy" ? (saalis >= POTTI[TURVAT[1] - 1] ? TURVAT[1] : saalis > 0 ? TURVAT[0] : 0) : oikein;
   const ladTila: LadTila = syy === "taydet" ? "taydet" : syy === "jaahy" ? "hukka" : "kuitti";
-  /* K4 (pelikehys §4): 1 tulos → (2 metapeli, lipun takana) → 3 "Pelaa uusi kierros", Jaa peli ja omat linkit → 4 seuraava peli. */
   return (
     <>
     <main className={`ttk ttk--tulos ttk--${syy} ${runkoCond.variable}`} style={tyyli}>
@@ -530,6 +539,7 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, aiheet,
       <Ylapalkki t={t} />
       <div data-iho="tumma" className="pk-sisalto">
         <PeliTulos
+          savy="tupla"
           luku={luku}
           yksikko={saalis === 1 ? p.yksi : p.monta}
           tasonimi={tuplaTaso(syy, saalis) ?? otsikko}
@@ -537,7 +547,7 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, aiheet,
           lisa={
             <div className="ttk-res-lisa">
               <span className="ttk-res-kasa">
-                <Kasa p={p.ikoni} n={kasaN} s={58} className="ttk-kasa--tulos" />
+                <Kasa p={p.ikoni} n={kasaN} s={44} className="ttk-kasa--tulos" />
                 {syy === "taydet" && (
                   <span className="ttk-burst" aria-hidden="true">
                     {Array.from({ length: 12 }, (_, k) => (
@@ -559,12 +569,9 @@ function Tulos({ t, loppu, paras, jako, alusta, arvoUusi, tyyli, kaveri, aiheet,
           }
           vertailu={kaveri ? { oma: { luku: String(oikein), lyhyt: `${oikein} peräkkäin`, arvo: oikein }, kaveri } : null}
           jako={jako}
-          jatka={{ teksti: "Pelaa uusi kierros", onClick: arvoUusi }}
-          aiheet={<MuutAiheet muoto="tupla" aiheet={aiheet} kaikki={TUPLA_SIVU} />}
-          toiminnot={[
-            { teksti: "Pelaa sama sarja uudelleen", onClick: alusta },
-            { teksti: TIETOPELIT_LINKKI, href: TIETOPELIT_SIVU },
-          ]}
+          uudelleen={{ teksti: "Pelaa uusi kierros", onClick: arvoUusi }}
+          toiminnot={[{ teksti: "Pelaa sama sarja uudelleen", onClick: alusta }]}
+          seuraava={seuraavaPeli}
         />
       </div>
     </main>

@@ -18,6 +18,8 @@ import {
   aikarivi, asemanNimi, ero, jarjestys, kysymys, LAJIT, lukema, lyhytPvm, pisteet, saauutinen, sija, slottiNimi, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU,
   tasonimi, tunnus, tunti, VIHJE_HINTA, vihjeAsemat, type Asema, type Kierros, type Tehtava,
 } from "@/lib/saaniekka/saa";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 import SaaOhjeet from "./SaaOhjeet";
 import SaaKartta, { type Lapputieto } from "./SaaKartta";
@@ -67,8 +69,10 @@ const karjet = (t: Tehtava) => { const j = jarjestys(t), k = j.filter((a) => a.v
 const summaa = (r: Array<{ p: number }>) => r.reduce((s, x) => s + x.p, 0);
 const kierroksenNimi = (k: Kierros) => `${slottiNimi(k.slotti)} ${lyhytPvm(k.pvm)} klo ${tunti(k.slotti)}`;
 
-export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
+export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala, seuraavaPeli, alkuValinta = null }: {
   kierrokset: Kierros[]; tanaan: string; /** Haastelinkin tulos; koskee ensimmäistä kierrosta. */ kaveri: KaverinTulos | null; /** Tulossivun jatko palvelimelta (SaaAla). */ ala: ReactNode;
+  /** Seuraava peli auki kummankin kierroksen tuloksessa (jatko/SeuraavaPeli), avain = kierroksen tunnus. */ seuraavaPeli: Record<string, ReactNode>;
+  /** Edellisen pelin tuloksessa valittu asema: ensimmäisen kierroksen ensimmäinen vastaus. */ alkuValinta?: string | null;
 }) {
   const [auki, setAuki] = useState(0);
   const [jakoAuki, setJakoAuki] = useState(false);
@@ -81,6 +85,15 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
   const otsikko = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => setTilat(lueMuisti(kierrokset)), [kierrokset]);
+  useAlkuvastaus(alkuValinta, (id) => {
+    const avain = tunnus(kierrokset[0]), m = lueMuisti(kierrokset);
+    if (m[avain]?.v.length) return;
+    const uusi = { ...TYHJA, v: [id] };
+    kirjaaAloitus("saaniekka", avain);
+    setTilat({ ...m, [avain]: uusi });
+    kirjoitaMuisti(avain, uusi);
+  });
+  useNaytaTulos(() => setTilat({ [tunnus(kierrokset[0])]: { ...TYHJA, v: kierrokset[0].tehtavat.map((x, i) => jarjestys(x)[i % 3 === 2 ? 1 : 0].id), i: 6 } }));
   const paivita = (uusi: Tila) => {
     setTilat({ ...tilat, [tunnus(k)]: uusi });
     kirjoitaMuisti(tunnus(k), uusi);
@@ -102,6 +115,7 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
         <Pelipalkki iho="tumma" peli={SN_NIMI} koti={SN_KOTI} />
         <main>
         <PeliTulos
+          savy="saa" seuraava={seuraavaPeli[tunnus(k)]}
           luku={tulos} yksikko={`/ ${SN_MAX} p`} tasonimi={tasonimi(tulos)}
           lause={<>{kierroksenNimi(k)} · Täysosumia {viralliset.filter((r) => r.sija === 1).length} / 6{t.e && <span className="sn-uusinta">Uusinnassa {summa} p</span>}</>}
           vertailu={haastaja ? { oma: { luku: String(tulos), lyhyt: String(tulos), arvo: tulos }, kaveri: haastaja } : null}
@@ -115,10 +129,10 @@ export default function SaaniekkaClient({ kierrokset, tanaan, kaveri, ala }: {
             { teksti: "Vastaukset", auki: vastaukset, onClick: () => setVastaukset((v) => !v) },
             /* Toinen kierros: pelattuna sen tulos, muuten peli (Heikki 29.12.2026: ehdotukset alkavat säävisoista). */
             ...(toinen >= 0 ? [{ teksti: toisenTeksti(kierrokset[toinen], tilat[tunnus(kierrokset[toinen])]?.p !== undefined), onClick: () => { setAuki(toinen); setVastaukset(false); alkuun(); } }] : []),
-            { teksti: "Pelaa uudelleen", onClick: () => { setVastaukset(false); paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } },
           ]}
+          uudelleen={{ teksti: "Pelaa uudelleen", onClick: () => { setVastaukset(false); paivita({ ...TYHJA, u: true, e: t.e ?? { v: t.v, h: t.h }, p: tulos }); alkuun(); } }}
           /* Vastaukset napin takana: seuraava kysymys näkyy heti tuloksen alla (Heikki 23.12.2026). */
-          jalki={vastaukset && (
+          alla={vastaukset && (
             <ol className="sn-rivit" aria-label="Tehtävät">
               {viralliset.map((r) => (
                 <li key={r.teht.laji}>

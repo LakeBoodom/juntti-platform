@@ -15,6 +15,7 @@
 // julkaistulle visalle (§4, data), seuraava peli rekisteristä (pelikehys K4, 20.10.2026),
 // yhteinen numerointi (§6), oikea reitti = päivän generoitu reitti (§7).
 
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { vastahaasteteksti } from "@/lib/korttinimi";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import type { KaverinTulos, OmaTulos } from "@/lib/kaveri";
@@ -23,7 +24,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { getSupabase } from "@/lib/supabase";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
 import NainPelaat from "@/components/tn20/ohjeet/NainPelaat";
-import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
+import Tulosrunko, { Tulosluku } from "@/components/tn20/jatko/Tulosrunko";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import JaaPainike, { type Jako } from "@/components/tn20/jako/JaaPainike";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import { pelinKoti } from "@/lib/peliperheet";
@@ -34,7 +36,6 @@ import {
   lueTallenne,
   tallenneAvain,
   tarkista,
-  uusiKetjuSiemen,
   VPK_JARJESTETTAVIA,
   VPK_JAKONIMI,
   VPK_KORTTEJA,
@@ -169,12 +170,18 @@ export default function VpkClient({
   lahde,
   kaveri = null,
   jatko,
+  seuraavaPeli,
+  alkuValinta = null,
 }: {
   k: VpkKierros;
   lahde: string;
   /** Haastetun polku (v4 §5): kaverin tulos saman päivän ketjusta. */
   kaveri?: KaverinTulos | null;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
+  /** Seuraava ketju auki tuloksessa (jatko/SeuraavaPeli). */
+  seuraavaPeli: ReactNode;
+  /** Edellisen pelin tuloksessa napautettu kortti (1–6): peli alkaa se ketjussa. */
+  alkuValinta?: number | null;
 }) {
   const [slots, setSlots] = useState<Array<string | null>>(TYHJA);
   /* Palautus 21.10.2026 (Heikki): peli alkaa suoraan laudalta kuten ennen pelikehystä — ei K2-aloitusnäkymää. */
@@ -215,6 +222,8 @@ export default function VpkClient({
     };
   }, [k.iso, k.pino, harjoitus]);
 
+  useNaytaTulos(() => { setSlots(k.reitti.slice(1, -1).map((e) => e.id)); setPaljastettu(LINKKEJA); setVaihe("tulos"); });
+
   const sijoitettu = slots.filter(Boolean).length;
   const pelissa = vaihe === "peli";
 
@@ -233,6 +242,7 @@ export default function VpkClient({
       return n;
     });
   };
+  useAlkuvastaus(alkuValinta, (n) => { if (harjoitus || !lueTallenne(k.iso)) vaihda(k.pino[n - 1]); });
   const pudota = (id: string, paikka: number) =>
     setSlots((s) => {
       const n = s.slice();
@@ -330,7 +340,6 @@ export default function VpkClient({
   };
 
   // Arvotaan vasta painettaessa: renderissä arvottu siemen erottaisi palvelimen ja selaimen HTML:n.
-  const uusiKetju = () => location.assign(`${VPK_SIVU}?ketju=${uusiKetjuSiemen()}`);
 
   /** Jako (JaaPainike): peli jaetaan ilman tulosta. Lisättävä tulos on aina päivän ketjun, myös harjoitusketjun
       tulosnäkymässä, ja päivä on linkissä (&pv=), jotta kaveri saa vertailun vain saman päivän ketjusta (v4 §5). */
@@ -531,8 +540,8 @@ export default function VpkClient({
             harjoitus={harjoitus}
             nakyma={nakyma}
             setNakyma={setNakyma}
-            uusiKetju={uusiKetju}
             jako={jako}
+            seuraavaPeli={seuraavaPeli}
             paivaPelattu={!!paivanTulos}
             vertailu={kaveri && paivanTulos ? { oma: (() => { const n = paivanTulos.kortit.filter(Boolean).length; return { luku: `${n}/${VPK_JARJESTETTAVIA}`, lyhyt: `${n}/${VPK_JARJESTETTAVIA}`, arvo: n }; })(), kaveri } : null}
           />
@@ -571,8 +580,8 @@ function Tulos(p: {
   harjoitus: boolean;
   nakyma: "oma" | "oikea";
   setNakyma: (n: "oma" | "oikea") => void;
-  uusiKetju: () => void;
   jako: Jako;
+  seuraavaPeli: ReactNode;
   paivaPelattu: boolean;
   vertailu: { oma: OmaTulos; kaveri: KaverinTulos } | null;
 }) {
@@ -603,37 +612,8 @@ function Tulos(p: {
       ? "Jokainen vaalipiiri rajautuu edelliseen. Ehjä ketju alusta loppuun."
       : `Ketju katkesi kohdassa ${p.vpNimi(vp[katkos])} → ${p.vpNimi(vp[katkos + 1])}: näillä vaalipiireillä ei ole yhteistä rajaa.`;
 
-  return (
-    <div className="vpk-main vpk-main--tulos">
-      {p.pelattu && (
-        <div className="vpk-pelattu" role="status">
-          <span>
-            <b>Pelasit tämän päivän ketjun.</b>
-            <span>Uusi päivän ketju huomenna klo 00.00</span>
-          </span>
-          <span className="vpk-pelattu-seur">{k.huomenna}</span>
-        </div>
-      )}
-
-      <div className="vpk-banneri" data-tila={valmis ? (tulos.kelpaa ? "ok" : "valmis") : "kesken"}>
-        <div className="vpk-polku">
-          {p.harjoitus ? (
-            <>
-              <span className="vpk-lila">Harjoitusketju</span>
-              <span aria-hidden="true">·</span>
-              <span>Ei vaikuta päivän tulokseen</span>
-            </>
-          ) : (
-            <>
-              <span className="vpk-lila">{VPK_NIMI} #{k.numero}</span>
-              <span aria-hidden="true">·</span>
-              <span>{k.paivays}</span>
-            </>
-          )}
-        </div>
-        <div className="vpk-tulosrivi" role="status" aria-live="polite">
-          <span className="vpk-pisteet">{valmis ? `${tulos.oikein}/${VPK_JARJESTETTAVIA} oikein` : "Tarkistetaan"}</span>
-          <span className="vpk-ruudut" aria-hidden="true">
+  const ruudut = (
+    <span className="vpk-ruudut" aria-hidden="true">
             {tulos.kortit.map((ok, j) => (
               <span key={j}>
                 <span className="vpk-ruutu" style={{ background: nakyy(j) ? (ok ? "#B6FF3C" : "#FF6B4A") : "#2B2317" }} />
@@ -643,26 +623,8 @@ function Tulos(p: {
               </span>
             ))}
           </span>
-        </div>
-        {valmis && <h2 className="vpk-taso">{vpkTaso(tulos.oikein, VPK_JARJESTETTAVIA)}</h2>}
-        <p className="vpk-tuomio">{tuomio}</p>
-      </div>
-
-      {/* K4 v2 (pelimuotojen kehys 25.10.2026): uusi ketju ensisijaisena (Heikki 17.12.2026), Jaa peli toissijaisena. */}
-      {valmis && p.vertailu && <div className="vpk-vertailu"><KaveriVertailu oma={p.vertailu.oma} kaveri={p.vertailu.kaveri} taso="h2" /></div>}
-
-      {valmis && (
-        <div className="vpk-k4">
-          <PeliJatka teksti="Pelaa uusi ketju" onClick={p.uusiKetju} />
-          <JaaPainike laji="peli" jako={p.jako} />
-          {!p.paivaPelattu && (
-            <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-              <a href={VPK_SIVU}>Pelaa päivän ketju #{k.numero}</a>
-            </nav>
-          )}
-        </div>
-      )}
-
+  );
+  const grid = (
       <div className="vpk-tulos-grid">
         <div className="vpk-oma">
           <div className="vpk-pikku vpk-pikku--vali">Sinun ketjusi</div>
@@ -730,6 +692,34 @@ function Tulos(p: {
 
         </div>
       </div>
-    </div>
+  );
+
+  if (!valmis)
+    return (
+      <div className="vpk-main vpk-main--tulos">
+        <div className="vpk-banneri" data-tila="kesken">
+          <div className="vpk-tulosrivi" role="status" aria-live="polite"><span className="vpk-pisteet">Tarkistetaan</span>{ruudut}</div>
+          <p className="vpk-tuomio">{tuomio}</p>
+        </div>
+        {grid}
+      </div>
+    );
+
+  return (
+    <Tulosrunko
+      savy="vaalit" seuraava={p.seuraavaPeli}
+      napit={<JaaPainike laji="peli" jako={p.jako} />}
+      linkit={p.paivaPelattu ? [] : [{ teksti: `Pelaa päivän ketju #${k.numero}`, href: VPK_SIVU }]}
+      lisaa={grid}
+    >
+      <div className="tr-yla">
+        <p className="tr-merkki">{p.harjoitus ? "Uusi ketju" : `${VPK_NIMI} #${k.numero} · ${k.paivays}`}</p>
+        {p.vertailu && <KaveriVertailu oma={p.vertailu.oma} kaveri={p.vertailu.kaveri} taso="h2" />}
+        <div role="status"><Tulosluku n={tulos.oikein} kaikki={VPK_JARJESTETTAVIA}>oikein<small>{vpkTaso(tulos.oikein, VPK_JARJESTETTAVIA)}</small></Tulosluku></div>
+        {ruudut}
+        <p className="tr-lause">{tuomio}</p>
+        {p.pelattu && <p className="tr-lause">Pelasit tämän päivän ketjun. Uusi huomenna klo 00.00.</p>}
+      </div>
+    </Tulosrunko>
   );
 }

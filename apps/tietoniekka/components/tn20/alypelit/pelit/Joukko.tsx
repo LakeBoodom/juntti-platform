@@ -5,12 +5,12 @@
 import { useMemo, useRef, useState } from "react";
 import type { Tehtava } from "@/lib/alypelit/paiva";
 import { arpoja, sekoitettu } from "@/lib/alypelit/jako";
-import { Palaute, Tila, type LautaProps } from "./yhteiset";
+import { Palaute, Tila, useAlku, type LautaProps } from "./yhteiset";
 
 type T = Extract<Tehtava, { peli: "joukko" }>;
 const YRITYKSIA = 3;
 
-export default function Joukko({ t, onAloitus, onValmis }: LautaProps<T>) {
+export default function Joukko({ t, onAloitus, onValmis, alku }: LautaProps<T>) {
   const s = t.sarja;
   const paikat = s.otsikko === "Mitkä kuuluvat joukkoon?";
   const [askel, setAskel] = useState(0);
@@ -30,6 +30,8 @@ export default function Joukko({ t, onAloitus, onValmis }: LautaProps<T>) {
     setViesti("");
     setValitut((v) => (v.includes(n) ? v.filter((x) => x !== n) : v.length < 2 ? [...v, n] : v));
   }
+
+  useAlku(alku, (i) => { if (vaihtoehdot[i]) valitse(vaihtoehdot[i]); });
 
   function tarkista() {
     if (valitut.length !== 2 || tulos !== null) return;

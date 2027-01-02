@@ -3,10 +3,10 @@
 export const TAVUTUSRAJA = 14;
 /** Yleiset yhdyssanan alkuosat, pisin ensin. Johtimet (jalkapalloilija, suomalaisuus) eivät ole osan raja. */
 const ALKUOSAT = new RegExp(`^(?:${[
-  "ampumahiihto", "dinosaurus", "eduskunta", "elokuva", "erityis", "eteläkorealais", "euroviisu", "hampurilais", "hiekkamoottori", "hiihto", "hyväntekeväisyys",
+  "ampumahiihto", "demokraat", "dinosaurus", "eduskunta", "elokuva", "erityis", "eteläkorealais", "euroviisu", "hampurilais", "hiekkamoottori", "hiihto", "hyväntekeväisyys",
   "irlantilais", "itsenäisyys", "jalkapallo", "joukkue", "joulu", "jälleenrakennus", "jääkiekko", "kansanedustaja", "kansallis", "kesä", "kiinteistö", "kilpa",
   "koripallo", "kosmetiikka", "kulttuuri", "kuukausi", "käsipallo", "lentopallo", "maailman", "maaottelu", "matkapuhelin", "moottoriurheilu", "musiikki", "olympia",
-  "presidentin", "presidentti", "pudotuspeli", "pääministeri", "rangaistuspotku", "ravintola", "satelliitti", "sateenkaari", "sotakorvaus", "suomalais",
+  "perus(?=suomalai)", "sosiali(?=demok)", "kristillis", "vasemmisto", "presidentin", "presidentti", "pudotuspeli", "pääministeri", "rangaistuspotku", "rautatie", "ravintola", "satelliitti", "sateenkaari", "sotakorvaus", "suomalais",
   "ammattilais", "arvokisa", "jälleen", "leijona", "maalivahti", "saimaan", "salibandy", "sammakko", "sketsi", "suur(?=kaupun)",
   "supersankari", "talvi", "teatteri", "toimitusjohtaja", "tulivuoren", "ulkomaalais", "uudenvuoden", "urheilu", "valtiovarain", "voitto", "vuotis", "yhdysvaltalais", "yliopisto",
 ].sort((x, y) => y.length - x.length).join("|")})(?!uu|il|in|([^aeiouyäöå])\\1)(?=\\p{L}{4})`, "iu");

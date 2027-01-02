@@ -61,6 +61,11 @@ export function kausi(iso: string): Juhlakausi | null {
   return auki.sort((a, b) => a.etaisyys - b.etaisyys || a.paiva - b.paiva)[0]?.k ?? null;
 }
 
+export function juhlienAksentti(iso: string): string {
+  const k = kausi(iso);
+  return (k ?? ARKI).aksentti ?? JUHLAT.find((j) => j.slug === k?.juhla)!.accent;
+}
+
 export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
   const sb = getSupabase();
   if (!sb) return null;
@@ -78,7 +83,7 @@ export async function juhlat3(iso: string): Promise<Runko3Asetus | null> {
   const paketti = paketit.find((p) => p.slug === k?.paketti?.slug);
   return {
     kokoelma,
-    aksentti: tila.aksentti ?? JUHLAT.find((j) => j.slug === k?.juhla)!.accent,
+    aksentti: juhlienAksentti(iso),
     koukku: tila.koukku,
     haaste: k ? { nimi: k.haaste, osio: k.juhla } : undefined,
     sisaanheitto: tila.sisaanheitto,

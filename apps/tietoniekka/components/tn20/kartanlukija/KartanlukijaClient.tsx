@@ -12,6 +12,7 @@ import {
   jaljella, KA_KOTI, KA_KUVAUS, KA_MAX, KA_NIMI, KA_PAIKKOJA, KA_SEO_OTSIKKO, KA_SIVU, laske, lueTila, luku, PISTEET, tallennaTila, tartu, uusiTila, VIHJEET,
   type KaKierros, type PeliPaikka, type Piste, type Tila, type Tulos, type Vastaus,
 } from "@/lib/kartanlukija/kartanlukija";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { KA_JAKO_PERUS, kaTuloslause } from "@/lib/karttapelijako";
 import { jaetusta, kirjaaKartta } from "@/lib/karttamittaus";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
@@ -30,7 +31,7 @@ const Ruksi = ({ ok }: { ok: boolean }) => (
 );
 const Kaupunkilinkki = ({ p }: { p: PeliPaikka }) => (p.kaupunki ? <a className="ka-linkki" href={p.kaupunki.href}>{p.kaupunki.teksti} <span aria-hidden="true">→</span></a> : null);
 
-export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
+export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala, seuraavaPeli }: {
   k: KaKierros;
   /** Kierros on tämän päivän kierros (jaettu vanha kierros = false). */
   paivan: boolean;
@@ -39,6 +40,8 @@ export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
   ohjeet: ReactNode;
   /** Tulossivun jatko palvelimelta (PelinJalkeen). */
   ala: ReactNode;
+  /** Seuraava peli auki tuloksessa (jatko/SeuraavaPeli). */
+  seuraavaPeli: ReactNode;
 }) {
   const [tila, setTila] = useState<Tila>(uusiTila);
   const [valinta, setValinta] = useState<Piste | null>(null);
@@ -49,6 +52,8 @@ export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
 
   useEffect(() => { if (jaetusta()) kirjaaKartta("saapuminen", { peli: "kartanlukija" }); }, []);
   useEffect(() => { const t = lueTila(k.iso); if (t) setTila(t); }, [k.iso]);
+
+  useNaytaTulos(() => setTila({ i: KA_PAIKKOJA, v: k.paikat.map((p) => ({ avatut: [], arvaus: PISTEET.get(p.nimi)! })) }));
 
   const muuta = (t: Tila) => { setTila(t); tallennaTila(k.iso, t); };
   const alkuun = () => requestAnimationFrame(() => { window.scrollTo({ top: 0 }); otsikko.current?.focus({ preventScroll: true }); });
@@ -61,6 +66,7 @@ export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
         <Pelipalkki iho="tumma" peli={KA_NIMI} koti={KA_KOTI} />
         <main>
           <PeliTulos
+            savy="kartanlukija" seuraava={seuraavaPeli}
             luku={luku(pisteet)} yksikko={`/ ${luku(KA_MAX)} p`} tasonimi={`Löysit Mikon ${oikein}/${KA_PAIKKOJA}`}
             lause={<>{paivan ? "Huomenna kolme uutta paikkaa." : `Kierros ${k.paiva}`}{tila.e && <span className="ka-uusinta">Uusinnassa {luku(summa(tulokset(k.paikat, tila.v)))} p</span>}</>}
             vertailu={kaveri ? { oma: { luku: luku(pisteet), lyhyt: luku(pisteet), arvo: pisteet }, kaveri } : null}
@@ -90,11 +96,8 @@ export default function KartanlukijaClient({ k, paivan, kaveri, ohjeet, ala }: {
                 Jaa peli
               </button>
             }
-            toiminnot={[
-              ...(paivan ? [] : [{ teksti: "Pelaa päivän paikat", href: KA_SIVU }]),
-              { teksti: "Pelaa uudelleen", onClick: () => { setValinta(null); muuta({ ...uusiTila(), e: virallinen }); alkuun(); } },
-              { teksti: "Kaikki karttapelit", href: KA_KOTI.href },
-            ]}
+            uudelleen={{ teksti: "Pelaa uudelleen", onClick: () => { setValinta(null); muuta({ ...uusiTila(), e: virallinen }); alkuun(); } }}
+            toiminnot={paivan ? [] : [{ teksti: "Pelaa päivän paikat", href: KA_SIVU }]}
           />
         </main>
         {ala}

@@ -15,9 +15,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import NainPelaat, { type OhjeKortti } from "@/components/tn20/ohjeet/NainPelaat";
 import Pelipalkki from "@/components/tn20/pelikehys/Pelipalkki";
-import { PeliJatka } from "@/components/tn20/pelikehys/PeliTulos";
+import Tulosrunko from "@/components/tn20/jatko/Tulosrunko";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import JakoIkkuna from "@/components/tn20/jako/JakoIkkuna";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { MM_JAKO_PERUS, mmLinkkikortti, mmTuloslause } from "@/lib/karttapelijako";
 import { maaHaaste } from "@/lib/reittipeli/haaste";
 import { jaetusta, kirjaaKartta, pelitapa } from "@/lib/karttamittaus";
@@ -32,6 +33,7 @@ import MikaMaaTunnus from "./MikaMaaTunnus";
 import { merkitseKarttapassiin } from "@/lib/karttapassi";
 import "@/app/(tn20)/peli/karttapelit/karttapelit24.css";
 import { MM_MAANOSAT, MM_PELI, jakoteksti, lueTallenne, tallenneAvain, uusiSiemen, type MaaKierros, type MaaPeli, type MaaTallenne } from "@/lib/vihjepeli/mikamaa";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 
 const VIHJEITA = 5;
@@ -121,7 +123,7 @@ function Palkki({ km: matka }: { km: number }) {
 }
 
 /** Kuusi yritystä lokeroina (CD 8a–8d): väärä ✗, ohitettu –, oikein ✓, vuorossa oleva numero limellä, tulevat himmeinä. */
-function Lokerot({ arvaukset, oikea, valmis, iso }: { arvaukset: string[]; oikea: string; valmis: boolean; iso?: boolean }) {
+function Lokerot({ arvaukset, oikea, valmis }: { arvaukset: string[]; oikea: string; valmis: boolean }) {
   const n = arvaukset.length;
   const ratkesi = arvaukset.includes(oikea);
   const nimi = valmis
@@ -130,7 +132,7 @@ function Lokerot({ arvaukset, oikea, valmis, iso }: { arvaukset: string[]; oikea
       : `Ei oikein kuudella yrityksellä`
     : `Yritys ${n + 1} kuudesta, ${ARVAUKSIA - n} jäljellä`;
   return (
-    <span className="mm-lokerot" data-iso={iso || undefined} role="img" aria-label={nimi}>
+    <span className="mm-lokerot" role="img" aria-label={nimi}>
       {Array.from({ length: ARVAUKSIA }, (_, i) => {
         const id = arvaukset[i];
         const tila = id === undefined ? (i === n && !valmis ? "nyt" : "tuleva") : id === oikea ? "ok" : id === OHITA ? "ohi" : "vaara";
@@ -212,7 +214,7 @@ function Aloitus({ peli, paiva, vihje, pelattu, aloita, alueet }: { peli: MaaPel
   );
 }
 
-export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKierros; peli?: MaaPeli; /** Tuloksen ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode }) {
+export default function VihjepeliClient({ k, peli = MM_PELI, alkuArvaus = null, seuraava, jatko }: { k: MaaKierros; peli?: MaaPeli; /** Tuloksen kortissa annettu ensimmäinen arvaus (maan tunnus, palvelin tarkistanut). */ alkuArvaus?: string | null; /** Seuraava peli auki (jatko/SeuraavaPeli). */ seuraava: ReactNode; /** Tuloksen ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode }) {
   const [arvaukset, setArvaukset] = useState<string[]>([]);
   const [syote, setSyote] = useState("");
   const [lista, setLista] = useState(false);
@@ -270,6 +272,7 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
     kirjaaKartta("aloitus", { peli: "mika-maa", tapa: mittausTapa(), alue: k.maanosa });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aloitus, valmis]);
+  useNaytaTulos(() => { setAloitus(false); setArvaukset([...k.kohteet.filter((m) => m.id !== o.id).slice(0, 2).map((m) => m.id), o.id]); });
   const vaarat = rivit.filter((r) => !r.oikein);
   const avattu = Math.min(1 + vaarat.length, VIHJEITA);
 
@@ -367,6 +370,11 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
     requestAnimationFrame(() => juuri.current?.scrollIntoView({ block: "start", behavior: liike }));
   };
 
+  useAlkuvastaus(alkuArvaus, (id) => {
+    kirjaaAloitus("mika_maa", null);
+    kirjaa([id], id === o.id ? `Oikein: ${o.nimi}.` : `Väärin: ${maat.get(id)?.nimi}.`);
+  });
+
   const ohita = () => {
     if (!valmis) kirjaa([...arvaukset, OHITA], "Ohitit.");
   };
@@ -391,8 +399,6 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
 
   /* Karttapelit 2.4: uusi maa samalta maanosalta, eikä juuri pelattua maata heti uudelleen (?ei=). Palvelin arpoo ja
      ohjaa haastelinkkiin (?kohde=uusi → ?kohde=m1…), joten jaettu linkki pysyy samana. */
-  const uusiOsoite = `${peli.sivu}?${k.maanosa ? `maanosa=${k.maanosa}&` : ""}kohde=uusi&ei=${o.id}`;
-  const uusiHarjoitus = () => location.assign(`${peli.sivu}?kohde=${uusiSiemen()}`);
   const maanosaNimi = MM_MAANOSAT.find((m) => m.tunnus === k.maanosa)?.nimi ?? null;
 
   // ── Vihjeet ──
@@ -430,141 +436,70 @@ export default function VihjepeliClient({ k, peli = MM_PELI, jatko }: { k: MaaKi
 
   if (valmis) {
     const pisinSana = Math.max(...o.nimi.split(/\s+/).map((w) => w.length));
-    /* Lähin väärä arvaus vain, jos maa jäi arvaamatta (Heikki 7.11.: oikean vastauksen jälkeen turha). */
-    const lahin = ratkesi ? null : vaarat.reduce<(Rivi & { maa: MaaKohde }) | null>((a, r) => (r.maa && (!a || r.km < a.km) ? (r as Rivi & { maa: MaaKohde }) : a), null);
     const n = arvaukset.length;
     const jakoTulos = paivanTulos;
     const jakoUrl = typeof location !== "undefined" ? `${location.origin}${peli.sivu}` : null;
-    /* Tulos (CD 8c/8d): desktopilla vasemmalla tulos ja lokerot, oikealla paljastuskortti; mobiilissa tulos ja
-       paljastuskortti. Sen alla yritykset, jatko (Arvo uusi maa, Jaa peli, linkit) ja Pelaa seuraavaksi. */
     return (
       <div className={karttapeli ? "mm kp24" : "mm"} data-iho="tumma" ref={juuri}>
         <Pelipalkki iho="tumma" peli={peli.nimi} koti={peli.koti} />
-        <main className="pk-tulos-ulko">
-          <div className="pk-tulos mm-lopetus">
-            <div className="mm-tulos-yla">
-              <section className="mm-tulos-otsake" aria-live="polite">
-                <p className="mm-eyebrow">
-                  {harjoitus ? (k.haasteenPaiva ? `Päivän maa ${k.haasteenPaiva}` : "Arvottu maa") : `Päivän maa ${k.paiva}`}
-                  {!ratkesi && " oli"}
-                </p>
-                {ratkesi ? (
-                  /* Heikki 8.11.: "Sait oikein 6. yrityksellä", ei "arvauksella" (vastaaja tietää, ei arvaa). */
-                  <h1 className="mm-iso" aria-label={`Sait oikein ${jarjestysluvulla(n)} yrityksellä`}>
-                    <span className="mm-iso-alku">Sait oikein</span>
-                    <span className="mm-iso-luku">{n}.</span> <span className="mm-iso-yks">yrityksellä</span>
-                  </h1>
-                ) : (
-                  <h1 className="mm-iso">
-                    <span className="mm-iso-nimi" style={{ "--mm-len": pisinSana } as CSSProperties}>{o.nimi}</span>
-                  </h1>
-                )}
-                <Lokerot arvaukset={arvaukset} oikea={o.id} valmis iso />
-                {lahin && (
-                  <p className="mm-tulos-rivi">
-                    {`${lahin.maa.nimi} oli lähin, ${km.format(lahin.km)} km:n päässä.`}
-                  </p>
-                )}
-              </section>
-              <section className="mm-maakortti" aria-label={`Oikea vastaus: ${o.nimi}`}>
-                <div className="mm-maakortti-sil">
-                  <Siluetti d={o.siluetti} laatikko={o.laatikko} nimi={o.nimi} />
-                </div>
-                <div className="mm-maakortti-t">
-                  <img className="mm-maakortti-lippu" src={o.lippu} alt={`${o.nimi}, lippu`} width={72} height={54} />
-                  <span className="mm-maakortti-nimi" style={{ "--mm-len": pisinSana } as CSSProperties}>{o.nimi}</span>
-                  <span className="mm-maakortti-tiedot">
-                    <span>
-                      Pääkaupunki <b>{o.paakaupunki}</b>
-                    </span>
-                    <span>{o.maanosa}</span>
-                  </span>
-                </div>
-              </section>
-            </div>
-            <section className="mm-polku" aria-labelledby="mm-polku-h">
-              <h2 className="mm-pikku" id="mm-polku-h">Yrityksesi</h2>
-              <ol>
-                {rivit.map((r, i) => (
-                  <li key={r.maa?.id ?? `o${i}`} data-oikein={r.oikein ? "" : undefined} data-ohitettu={r.maa ? undefined : ""}>
-                    <span className="mm-polku-rivi">
-                      <span className="mm-polku-n" aria-hidden="true">{i + 1}</span>
-                      <span className="mm-rivi-nimi">
-                        {!r.oikein && r.maa && <span className="mm-sr">Väärin: </span>}
-                        {r.maa?.nimi ?? "Ohitettu"}
-                      </span>
-                      {r.oikein ? (
-                        <span className="mm-km mm-km-ok">Oikein</span>
-                      ) : (
-                        r.maa && (
-                          <>
-                            <span className="mm-km">{km.format(r.km)} km</span>
-                            <Nuoli suunta={r.suunta} koko={14} />
-                          </>
-                        )
-                      )}
-                    </span>
-                    {r.maa && (r.oikein ? <span className="mm-palkki" data-taysi aria-hidden="true"><span /></span> : <Palkki km={r.km} />)}
-                  </li>
-                ))}
-              </ol>
-            </section>
-            {karttapeli ? (
-              /* Karttapelit 2.4 §5: ensisijainen jatko lime-pillerinä, sitten toissijaiset (vihjeet, alue, jako, hubi). */
+        <main id="main">
+          <Tulosrunko
+            savy={karttapeli ? "maa" : "euroviisut"}
+            seuraava={seuraava}
+            napit={
               <>
-                <a className="tn-cta-lime kp-jatka" href={uusiOsoite} onClick={() => kirjaaKartta("valinta", { peli: "mika-maa", tapa: k.maanosa ? "alue" : "satunnainen", alue: k.maanosa })}>
-                  {maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"} <span aria-hidden="true">→</span>
-                </a>
-                <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-                  <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
-                    {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
-                  </button>
-                  <a href={peli.sivu}>Vaihda aluetta</a>
-                  <button ref={jakoNappi} type="button" className="kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "mika-maa" }); setJakoAuki(true); }} aria-haspopup="dialog">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
+                {karttapeli ? (
+                  <button ref={jakoNappi} type="button" className="sks-toiminto kp-jaa" onClick={() => { kirjaaKartta("jako_avaus", { peli: "mika-maa" }); setJakoAuki(true); }} aria-haspopup="dialog">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>
                     Jaa peli
                   </button>
-                  <a href={peli.koti.href}>Kaikki karttapelit</a>
-                </nav>
+                ) : (
+                  /* Lisättävä tulos on aina päivän maan. */
+                  <JaaPainike
+                    laji="peli"
+                    jako={{
+                      nimi: peli.nimi,
+                      url: jakoUrl,
+                      tulosUrl: jakoUrl && jakoTulos ? `${jakoUrl}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` : jakoUrl,
+                      tuloslause: jakoTulos ? jakoteksti(jakoTulos, peli.nimi) : "",
+                      tulosValinta: !!jakoTulos,
+                    }}
+                  />
+                )}
               </>
-            ) : (
-              /* Heikki 8.11.: pelin jälkeen voi pelata toisen maan. Jatko lime-nappina, Jaa peli ja linkit (17. ja 27.12.2026).
-                 Lisättävä tulos on aina päivän maan. */
-              <div className="pk-tulos-jatko">
-                <PeliJatka teksti={maanosaNimi ? `Uusi maa · ${maanosaNimi}` : "Arvo uusi maa"} onClick={uusiHarjoitus} />
-                <JaaPainike
-                  laji="peli"
-                  jako={{
-                    nimi: peli.nimi,
-                    url: jakoUrl,
-                    tulosUrl: jakoUrl && jakoTulos ? `${jakoUrl}?tulos=${jakoTulos.ratkesi ? jakoTulos.arvaukset.length : 0}-${ARVAUKSIA}` : jakoUrl,
-                    tuloslause: jakoTulos ? jakoteksti(jakoTulos, peli.nimi) : "",
-                    tulosValinta: !!jakoTulos,
-                  }}
-                />
-                <nav className="pk-tulos-linkit" aria-label="Muut toiminnot">
-                  <button type="button" aria-expanded={kaikki} onClick={() => setKaikki((v) => !v)}>
-                    {kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet"}
-                  </button>
-                  {harjoitus && <a href={peli.sivu}>{`Päivän maa ${k.paiva}`}</a>}
-                  {peli.kokoelma && <a href={peli.kokoelma.href}>{peli.kokoelma.linkki}</a>}
-                  <a href={peli.koti.href}>{peli.koti.linkki}</a>
-                </nav>
-              </div>
-            )}
+            }
+            linkit={[
+              { teksti: kaikki ? "Piilota vihjeet" : "Näytä kaikki vihjeet", onClick: () => setKaikki((v) => !v), auki: kaikki },
+              ...(!karttapeli && harjoitus ? [{ teksti: `Päivän maa ${k.paiva}`, href: peli.sivu }] : []),
+              ...(peli.kokoelma ? [{ teksti: peli.kokoelma.linkki, href: peli.kokoelma.href }] : []),
+            ]}
+          >
+            <div className="mm-t-yla" aria-live="polite">
+              {ratkesi
+                ? <h1 aria-label={`Sait oikein ${jarjestysluvulla(n)} yrityksellä`} data-ok="">{n}. yrityksellä</h1>
+                : <h1>Ei ratkennut</h1>}
+              <Lokerot arvaukset={arvaukset} oikea={o.id} valmis />
+            </div>
+            <div className="mm-t-maa">
+              <Siluetti d={o.siluetti} laatikko={o.laatikko} nimi={o.nimi} />
+              <p style={{ "--sana": pisinSana } as CSSProperties}><b>{o.nimi}</b><span>{o.paakaupunki}</span></p>
+            </div>
+            <ol className="mm-t-yritykset" aria-label="Yrityksesi">
+              {rivit.filter((r) => !r.oikein).map((r, i) => (
+                <li key={r.maa?.id ?? `o${i}`}>
+                  <span>{r.maa && <span className="mm-sr">Väärin: </span>}{r.maa?.nimi ?? "Ohitettu"}</span>
+                  {r.maa && <><b>{km.format(r.km)} km</b><Nuoli suunta={r.suunta} koko={14} /></>}
+                </li>
+              ))}
+            </ol>
             {kaikki && (
-              <section className="mm-kaikki" aria-labelledby="mm-kaikki-h">
-                <h2 className="mm-pikku" id="mm-kaikki-h">Vihjeet</h2>
-                <ol>
-                  {[0, 1, 2].map((i) => (
-                    <li key={i}>{k.vihjeet[i]}</li>
-                  ))}
-                  <li>Siluetti ja maanosa: {o.maanosa}</li>
-                  <li>{o.lippuVihjeena ? "Lippu" : `Pääkaupunki on ${o.paakaupunki}.`}</li>
-                </ol>
-              </section>
+              <ol className="mm-t-vihjeet" aria-label="Vihjeet">
+                {[0, 1, 2].map((i) => <li key={i}>{k.vihjeet[i]}</li>)}
+                <li>{o.maanosa}</li>
+                <li>{o.lippuVihjeena ? lippu : `Pääkaupunki on ${o.paakaupunki}.`}</li>
+              </ol>
             )}
-          </div>
+          </Tulosrunko>
         </main>
         {jatko}
         {karttapeli && typeof location !== "undefined" && (() => {

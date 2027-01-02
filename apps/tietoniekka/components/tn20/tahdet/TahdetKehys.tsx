@@ -3,18 +3,19 @@
 // tavallisina <a href> -linkkeinä hakukoneille); pelit avautuvat samalle sivulle hash-osoitteella #peli-<nimi>,
 // jolloin selaimen takaisin-nappi palaa kokoelmaan ja vierityskohtaan. Ei upotettua HTML-protoa.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TEEMAVISAT } from "@/lib/tahdet/sisalto";
 import { Konteksti, useHelsinkiIso, type TahdetAineisto } from "./yhteiset";
 import KukaOlen from "./KukaOlen";
 import KukaKuvassa from "./KukaKuvassa";
 import Kysymyssarja from "./Kysymyssarja";
 import KaksiTotta from "./KaksiTotta";
-import { nollaaHeti } from "./Jatko";
+import { nollaaHeti, type Alku } from "./Jatko";
 
 const PELIT = new Set(["kuka-olen", "kuka-kuvassa", "kaikki-kasvot", "kaksi-totta", ...TEEMAVISAT.map((t) => `teema-${t.slug}`)]);
 const lueHash = () => {
   const h = typeof location === "undefined" ? "" : decodeURIComponent(location.hash);
-  const p = h.startsWith("#peli-") ? h.slice(6) : "";
+  const p = h.startsWith("#peli-") ? h.slice(6).split("?")[0] : "";
   return PELIT.has(p) ? p : null;
 };
 
@@ -67,8 +68,18 @@ export default function TahdetKehys({ aineisto, jatko, children }: { aineisto: T
     edellinen.current = peli;
   }, [peli]);
 
-  const avaa = useCallback((p: string) => {
+  useNaytaTulos(() => setPeli((p) => p ?? lueHash() ?? "kuka-olen"));
+
+  const alkuRef = useRef<Alku | null>(null);
+  const alku = useCallback((p: string) => (alkuRef.current?.peli === p ? alkuRef.current : null), []);
+  const nollaaAlku = useCallback(() => { alkuRef.current = null; }, []);
+
+  const avaa = useCallback((p: string, valinta: Alku | null = null) => {
     if (!PELIT.has(p)) return;
+    alkuRef.current = valinta;
+    /* Esikatselun ?nayta=tulos koskee vain avattua tulosta, ei seuraavaa peliä. */
+    const u = new URL(location.href);
+    if (u.searchParams.has("nayta")) { u.searchParams.delete("nayta"); history.replaceState(history.state, "", u); }
     if (!lueHash()) paluuY.current = window.scrollY;
     pino.current.push(p);
     window.location.hash = `peli-${p}`;
@@ -92,13 +103,13 @@ export default function TahdetKehys({ aineisto, jatko, children }: { aineisto: T
     avaa(a.getAttribute("href")!.slice(6));
   };
 
-  const arvo = useMemo(() => ({ ...aineisto, iso, avaa, sulje, loppu: setLoppu }), [aineisto, iso, avaa, sulje]);
+  const arvo = useMemo(() => ({ ...aineisto, iso, avaa, sulje, alku, nollaaAlku, loppu: setLoppu }), [aineisto, iso, avaa, sulje, alku, nollaaAlku]);
 
   return (
     <Konteksti.Provider value={arvo}>
       <main ref={ylin} id="tl-peli" className="tl" hidden={!peli}>
         {peli && (
-          <div className="tl-in tl-pelialue">
+          <div className={loppu ? "tl-tulosalue" : "tl-in tl-pelialue"}>
             <div className="tl-paluu">
               <button type="button" onClick={sulje}>← Kaikki pelit</button>
             </div>

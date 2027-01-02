@@ -1,10 +1,21 @@
 "use client";
 // ÄLYPELIT — pelilautojen yhteiset palat: tilarivi, palaute, rivikortti ja lautojen rajapinta.
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 
 export type Valmis = { pisteet: number; max: number; ratkaisut: ReactNode; luovutus?: boolean; /** Kerrostalokyttääjä, mittaus. */ vihjeet?: number; kesto?: number; /** Kahvisudoku: tuloksen rivi, ja aiemmin ratkaistun palautus muistista ilman kirjauksia. */ selite?: string; palautettu?: boolean };
-export type LautaProps<T> = { t: T; onAloitus: () => void; onValmis: (v: Valmis) => void };
+export type LautaProps<T> = { t: T; onAloitus: () => void; onValmis: (v: Valmis) => void; /** Edellisen tuloksen kortissa annettu ensimmäinen valinta (?valinta=), paikka 0…. */ alku?: number | null };
+
+/** Ensimmäinen valinta kerran, kun lauta on valmis. */
+export function useAlku(alku: number | null | undefined, valitse: (i: number) => void, valmis = true) {
+  const tehty = useRef(false);
+  useEffect(() => {
+    if (alku == null || !valmis || tehty.current) return;
+    tehty.current = true;
+    valitse(alku);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alku, valmis]);
+}
 
 export function Tila({ vasen, oikea }: { vasen: ReactNode; oikea?: ReactNode }) {
   return (

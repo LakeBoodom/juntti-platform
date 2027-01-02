@@ -9,13 +9,12 @@ const { readdirSync, readFileSync } = require("node:fs");
 const { join, relative } = require("node:path");
 
 const JUURI = join(__dirname, "..");
-const GAME = "app/(tn20)/peli/GameClient.tsx";
 /** Mitä sallittu rivi odottaa (tulostetaan, jotta väliaikainen poikkeus ei unohdu). */
-const ODOTTAA = { [GAME]: "kuvavisat ja viikkovisa, erä 5", "app/(tn20)/aikamatka/[vuosi]/page.tsx": "Aikamatkan vuosisivut, erä 6" };
+const ODOTTAA = { "app/(tn20)/aikamatka/[vuosi]/page.tsx": "Aikamatkan vuosisivut, erä 6" };
 /** nimi, tunnistus, tiedosto jossa osa on määritelty, sallitut käyttäjät */
 const VANHAT = [
   { nimi: "TulosNakyma12", malli: /\bTulosNakyma12\b/, oma: "components/tn20/tulos/TulosNakyma12.tsx", sallitut: [], tilalle: "visa3/Tulos" },
-  { nimi: "TulosNakyma", malli: /<TulosNakyma\b|import TulosNakyma\b/, oma: "components/tn20/tulos/TulosNakyma.tsx", sallitut: [GAME], tilalle: "visa3/Tulos tai PeliTulos" },
+  { nimi: "TulosNakyma", malli: /<TulosNakyma\b|import TulosNakyma\b/, oma: "components/tn20/tulos/TulosNakyma.tsx", sallitut: [], tilalle: "visa3/Tulos tai PeliTulos" },
   { nimi: "MuutSuositukset", malli: /\bMuutSuositukset\b/, oma: "components/tn20/suositukset/Suositukset.tsx", sallitut: [], tilalle: "visa3/JaettuLohko" },
   { nimi: "haeRistiinnostot", malli: /\bhaeRistiinnostot\b/, oma: "lib/related.ts", sallitut: [], tilalle: "suositusmoottori (lib/suositukset)" },
   { nimi: "haeVisassaMukana", malli: /\bhaeVisassaMukana\b/, oma: null, sallitut: [], tilalle: "suositusmoottori (lib/suositukset)" },

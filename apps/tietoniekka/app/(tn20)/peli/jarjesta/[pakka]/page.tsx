@@ -14,7 +14,7 @@ import { ALOITUS, riviPeli } from "@/lib/jarjesta/rivipeli";
 import { arvoRivi, jaettuRivi } from "@/lib/jarjesta/rivit";
 import RiviPeli, { EiRivia } from "@/components/tn20/jarjesta/RiviPeli";
 import { koukkuTeksti } from "@/lib/koukku";
-import { toinenAihe } from "@/lib/tietopelit/toinenAihe";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamicParams = false;
@@ -68,7 +68,7 @@ export default async function JarjestaPakkaPage({ params, searchParams }: { para
   return (
     <>
       <JsonLd data={peliLd({ name: ika ? `Ikäjärjestys: ${ika.nimi}` : p!.seoTitle, url: tiedot.href, description: (ika ?? p!).kuvaus })} />
-      <RiviPeli tiedot={tiedot} alku={alku} slug={slug} kaverinTulos={jaettu.length && t?.kaikki === alku.length - ALOITUS ? t : null} aiheet={await toinenAihe("jarjesta", slug)} jatko={<PelinJalkeen peli={`jarjesta:${slug}`} />} />
+      <RiviPeli tiedot={tiedot} alku={alku} slug={slug} kaverinTulos={jaettu.length && t?.kaikki === alku.length - ALOITUS ? t : null} alkuPaikka={jaettu.length && !t && /^[012]$/.test(String(sp.valinta)) ? Number(sp.valinta) : null} seuraava={<SeuraavaPeli peli={`jarjesta:${slug}`} />} jatko={<PelinJalkeen peli={`jarjesta:${slug}`} />} />
     </>
   );
 }

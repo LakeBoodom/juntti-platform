@@ -12,6 +12,7 @@ import { haasteKierros, saaniekkaKierrokset } from "@/lib/saaniekka/data";
 import { hetki } from "@/lib/saaniekka/hetki";
 import { helsinginPvm, lueTunnus, SN_KOTI, SN_MAX, SN_NIMI, SN_SIVU, tunnus } from "@/lib/saaniekka/saa";
 import SaaniekkaClient from "@/components/tn20/saaniekka/SaaniekkaClient";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import SaaAla from "@/components/tn20/saaniekka/SaaAla";
 import "./saaniekka.css";
 
@@ -43,11 +44,13 @@ export default async function SaaniekkaSivu({ searchParams }: Props) {
   const kaveri: KaverinTulos | null = p !== null && p <= SN_MAX
     ? { otsikko: `Kaverisi sai ${p}/${SN_MAX} pistettä.`, rivi: haasterivi("Pelaa sama kierros", p === SN_MAX), luku: String(p), lyhyt: String(p), arvo: p }
     : null;
+  const alku = p === null && typeof sp.valinta === "string" ? kierrokset[0]?.tehtavat[0].asemat.find((a) => a.id === sp.valinta)?.id ?? null : null;
   return (
     <>
       <JsonLd data={peliLd({ name: SN_NIMI, url: SN_SIVU, description: KUVAUS })} />
       {kierrokset.length ? (
-        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} ala={<Suspense fallback={null}><SaaAla /></Suspense>} />
+        <SaaniekkaClient kierrokset={kierrokset} tanaan={helsinginPvm(ms)} kaveri={kaveri} alkuValinta={alku}
+          seuraavaPeli={Object.fromEntries(kierrokset.map((k) => [tunnus(k), <SeuraavaPeli key={tunnus(k)} peli="kartta:saaniekka" kierros={tunnus(k)} />]))} ala={<Suspense fallback={null}><SaaAla /></Suspense>} />
       ) : (
         <div className="sn" data-iho="tumma">
           <main className="sn-main">

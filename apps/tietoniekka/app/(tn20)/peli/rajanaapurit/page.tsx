@@ -18,6 +18,8 @@ import { reittiKaveri } from "@/lib/kaveri";
 import { uusiReittiSiemen } from "@/lib/kuntaliitos";
 import { redirect } from "next/navigation";
 import "../kuntaliitos/kuntaliitos.css";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { reittiValinta } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +67,8 @@ export default async function RajanaapuritSivu({ searchParams }: Props) {
         reittiNimi={maanosa ? `Päivän reitti ${paiva.pv}.${paiva.kk}.` : `Viikon reitti ${viikonAikavali(valinta.kuluva)}`}
         otsikko={valinta.otsikko}
         intro={valinta.intro}
+        seuraavaPeli={<SeuraavaPeli peli="kartta:rajanaapurit" alue={maanosa?.tunnus ?? null} />}
+        alkuValinta={pyydetty ? reittiValinta(sp) : null}
         jatko={<PelinJalkeen peli="kartta:rajanaapurit" />}
         kaveri={pyydetty ? reittiKaveri(sp.tulos, sp.y) : null}
       />

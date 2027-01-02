@@ -2,6 +2,7 @@
 // Tähdet ja legendat: selaimen yhteiset palat (konteksti, kuva, tuomio, päivä). Ks. TahdetKehys.tsx.
 import { createContext, useContext, useEffect, useState, type CSSProperties } from "react";
 import type { TahtiTieto } from "@/lib/tahdet/data";
+import type { Alku } from "./Jatko";
 import { helsinkiIso } from "@/lib/tahdet/yhteiset";
 
 export type TahdetAineisto = {
@@ -12,7 +13,10 @@ export type TahdetAineisto = {
 
 export type TahdetKonteksti = TahdetAineisto & {
   /** Avaa pelinäkymän (hash #peli-<nimi>), selaimen takaisin-nappi palaa kokoelmaan. */
-  avaa: (peli: string) => void;
+  avaa: (peli: string, alku?: Alku | null) => void;
+  /** Edellisen tuloksen kortissa annettu valinta tälle pelille, tai null. */
+  alku: (peli: string) => Alku | null;
+  nollaaAlku: () => void;
   /** Takaisin kokoelmasivulle. */
   sulje: () => void;
   /** Pelin tulos on näkyvissä (Jatko): kehys näyttää ehdotukset vasta silloin. */

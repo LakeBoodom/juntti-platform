@@ -5,12 +5,14 @@
 // napautus kortista → arvot paljastuvat korttiin (✓/✗, ponnahdus/tärähdys) → palaute ja Seuraava-nappi.
 // PELINÄKYMÄ 1.5 (Heikki 15.12.2026): yhteinen runko (components/tn20/peli15). Automaattinen eteneminen ja napautus
 // mihin tahansa poistettu: pelaaja etenee omaan tahtiinsa napista, ja faktalause näkyy palautteessa.
-// Tulosnäkymä: tulos → tuloskortti → pelin linkit ja Jaa peli → muut pelit. Vastauslista poistettu (Heikki 20.11.2026:
+// Päivän Kumpi?: tuloskortti ja seuraava Kumpi? auki (jatko/Tulosrunko, Heikki 2.1.2027). Vastauslista poistettu (Heikki 20.11.2026:
 // vie paljon tilaa eikä tuo lisäarvoa).
 // KORTTISÄÄNTÖ: kysymyksen ja nimien koko sovitetaan Range-mittauksella pisimmän sanan mukaan (sana ei katkea keskeltä).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
+import Tulosrunko, { Tulosluku } from "@/components/tn20/jatko/Tulosrunko";
 import PeliKehys from "@/components/tn20/pelikehys/PeliKehys";
 import { tulosjakoteksti } from "@/lib/korttinimi";
 import { kirjaaKierrosValmis, kirjaaVastaus, plausible, type Pelitapa } from "@/lib/kumpi/kirjaus";
@@ -47,10 +49,10 @@ export default function KumpiKierros({
   pelitapa = "kierros",
   pvm,
   putki,
+  seuraavaPeli = null,
   jatko,
   alkuValinta = null,
   kuva = null,
-  versio = null,
 }: {
   kysymykset: KumpiKysymys[];
   teema: { slug: string; nimi: string };
@@ -61,14 +63,12 @@ export default function KumpiKierros({
   /** Päivän Kumpi?: Helsingin päivä ("2026-11-22"); tulos tallennetaan ja näytetään saman päivän uusilla käynneillä. */
   pvm?: string;
   putki?: PutkiAsetus;
+  /** Seuraava peli auki (jatko/SeuraavaPeli): Päivän Kumpi?. */ seuraavaPeli?: ReactNode;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
   /** Kokoelman bannerissa tehty valinta ensimmäiseen kysymykseen (Heikki 8.12.2026): peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
   /** Näkymän aihekuva (1.5): kotikokoelman kuva tai teeman rivikuva. */
   kuva?: string | null;
-  /** Haastelinkin kierrosversio (&v=2, lib/kumpi/generate.ts KIERROSVERSIO). null = vanha linkki: vastahaaste avaa saman
-   *  vanhalla tavalla arvotun kierroksen, joten versiota ei lisätä. */
-  versio?: string | null;
 }) {
   const onPutki = pelitapa === "putki" && !!putki;
   const [lista, setLista] = useState(kysymykset);
@@ -98,6 +98,7 @@ export default function KumpiKierros({
   const q = lista[Math.min(i, n - 1)];
   const valinta = valinnat[i] ?? null;
   const auki = vaihe === "auki" || vaihe === "ulos";
+  useNaytaTulos(() => setVaihe("tulos"));
   /** Putkessa oikeita vastauksia peräkkäin (putki katkeaa ensimmäiseen virheeseen, joten = oikeiden määrä). */
   const putkessa = valinnat.filter((v, j) => v !== null && v === lista[j]?.oikea).length;
 
@@ -254,7 +255,7 @@ export default function KumpiKierros({
       return <PutkiTulos tulos={putkenLoppu ?? { n: putkessa, edellinen: 0 }} jatko={jatko} />;
     }
     const osumat = paivanTulos ?? lista.map((x, j) => valinnat[j] === x.oikea);
-    return <Tulos osumat={osumat} teema={teema} siemen={siemen} polku={polku} pelitapa={pelitapa} pvm={pvm} jatko={jatko} versio={versio} />;
+    return <Tulos osumat={osumat} teema={teema} polku={polku} pelitapa={pelitapa} pvm={pvm} seuraava={seuraavaPeli} jatko={jatko} />;
   }
 
   const palkinTeema = onPutki ? putki!.teemaNimet[q.teema] ?? teema.nimi : teema.nimi;
@@ -372,68 +373,46 @@ function Palkki({ teema, tila, tilaSana = "Kysymys" }: { teema: string; tila?: s
   );
 }
 
-/* ─── Tulos: Kierros ja Päivän Kumpi? ─────────────────────────────── */
+/* ─── Tulos: Päivän Kumpi? ────────────────────────────────────────── */
 
-function Tulos({ osumat, teema, siemen, polku, pelitapa, pvm, jatko, versio }: {
-  versio: string | null;
+/** Päivän kierrosta ei voi pelata uudelleen: kortissa on vain Jaa peli, ja vieressä on seuraava Kumpi? auki (Heikki 2.1.2027). */
+function Tulos({ osumat, teema, polku, pelitapa, pvm, seuraava, jatko }: {
   osumat: boolean[];
-  teema: { slug: string; nimi: string };
-  siemen: string;
+  teema: { slug: string };
   polku: string;
   pelitapa: Pelitapa;
   pvm?: string;
+  seuraava: ReactNode;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */ jatko: ReactNode;
 }) {
   const n = osumat.length;
   const oikein = osumat.filter(Boolean).length;
-  const paivan = pelitapa === "paivan";
   const [origin, setOrigin] = useState<string | null>(null);
   useEffect(() => setOrigin(location.origin), []);
-  const nimi = paivan ? "Päivän Kumpi?" : `Kumpi? ${teema.nimi}`;
-  const kortinNimi = paivan && pvm ? `Päivän peli ${lyhytPvm(pvm)}` : teema.nimi;
-  const url = origin ? (paivan ? `${origin}${polku}` : `${origin}${polku}?sarja=${encodeURIComponent(siemen)}${versio ? `&v=${versio}` : ""}`) : null;
+  const nimi = "Päivän Kumpi?";
+  const url = origin && `${origin}${polku}`;
   return (
-    /* PeliKehys: pelikehyksen tyylit ja tumma iho "Pelaa seuraavaksi" -korteille (sama kuin muiden pelien tuloksissa). */
     <PeliKehys iho="tumma" className="kp-peli kp-peli--tulos">
-      <Palkki teema={paivan ? "Päivän peli" : teema.nimi} />
-      <main id="main" className="kp-tulos">
-        {/* Tulos näkyy kerran, tuloskortissa (Heikki 22.11.2026: iso luku ja kortti toistivat samaa). Otsikko ruudunlukijalle. */}
-        <h1 className="kp-sr">{paivan ? "Päivän Kumpi?: " : ""}{oikein}/{n} oikein</h1>
-        <div className="kp-tuloskortti" aria-hidden="true">
-          <div className="kp-tuloskortti-yla">
-            <KumpiLogo className="kp-logo--kortti" />
-            <span>{kortinNimi}</span>
-          </div>
-          <b className="kp-tuloskortti-luku">{oikein}/{n}</b>
-          <div className="kp-tuloskortti-rivi">
-            {osumat.map((ok, j) => (
-              <span key={j} className={ok ? "ok" : "ng"}>{ok ? "✓" : "✗"}</span>
-            ))}
-          </div>
-        </div>
-        <nav className="kp-tulos-linkit" aria-label="Kumpi?">
-          {/* Päivän Kumpi?:a ei voi pelata uudelleen, joten ensisijaista (lime) nappia ei ole: kaksi kevyttä nappia (Heikki 22.11.). */}
-          {paivan ? (
-            <>
-              <a className="kp-nappi" href="/kumpi">Valitse aihe</a>
-              <a className="kp-nappi" href="/kumpi/putki">Kokeile Putkea</a>
-            </>
-          ) : (
-            <>
-              <a className="tn-cta-lime kp-cta" href="/kumpi">Valitse aihe</a>
-              <a className="kp-nappi" href={polku}>Uusi kierros: {teema.nimi}</a>
-            </>
-          )}
-          <a className="kp-nappi" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
-          <JaaPainike
-            laji="peli"
-            jako={{
-              nimi, url, tulosUrl: url && `${url}${url.includes("?") ? "&" : "?"}oikein=${oikein}`,
-              tuloslause: tulosjakoteksti(nimi, `sain ${oikein}/${n} oikein`), tulosValinta: oikein > 0,
-              onJaettu: (k) => plausible("kumpi_share", { kanava: k, teema: teema.slug, pelitapa }),
-            }}
-          />
-        </nav>
+      <Palkki teema="Päivän peli" />
+      <main id="main">
+        <Tulosrunko
+          savy="kumpi"
+          otsikko={`${nimi}: ${oikein}/${n} oikein`}
+          seuraava={seuraava}
+          napit={
+            <JaaPainike
+              laji="peli"
+              jako={{
+                nimi, url, tulosUrl: url && `${url}?oikein=${oikein}`,
+                tuloslause: tulosjakoteksti(nimi, `sain ${oikein}/${n} oikein`), tulosValinta: oikein > 0,
+                onJaettu: (k) => plausible("kumpi_share", { kanava: k, teema: teema.slug, pelitapa }),
+              }}
+            />
+          }
+        >
+          <Tulosluku n={oikein} kaikki={n}>oikein{pvm && <small>Päivän peli {lyhytPvm(pvm)}</small>}</Tulosluku>
+          <div className="tr-ruudut" aria-hidden="true">{osumat.map((ok, j) => <span key={j} data-tila={ok ? "ok" : "bad"}>{ok ? "✓" : "✕"}</span>)}</div>
+        </Tulosrunko>
       </main>
       {jatko}
     </PeliKehys>

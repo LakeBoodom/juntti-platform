@@ -13,6 +13,7 @@ import { kelikameraArkisto, kelikameraKierros, kkEsikatselu } from "@/lib/kelika
 import {
   jaettuKierros, kierrosLinkki, seuraavaKameraTeksti, KK_15_KIERROS, KK_JULKAISU, KK_KOTI, KK_NIMI, KK_OG_KUVAUS, KK_SEO_KUVAUS, KK_SEO_OTSIKKO, KK_SIVU,
 } from "@/lib/kelikamera/kelikamera";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import KelikameraAla from "@/components/tn20/kelikamera/KelikameraAla";
 import KelikameraClient from "@/components/tn20/kelikamera/KelikameraClient";
 import "../mika-maa/mikamaa.css";
@@ -61,13 +62,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function KelikameraSivu({ searchParams }: Props) {
-  const { iso, tanaan, vanha, esikatselu: esi } = paiva(await searchParams);
+  const sp = await searchParams, { iso, tanaan, vanha, esikatselu: esi } = paiva(sp);
   const [k, arkisto] = await Promise.all([kelikameraKierros(iso, esi), kelikameraArkisto(tanaan, esi)]);
   return (
     <>
       <JsonLd data={peliLd({ name: KK_NIMI, url: KK_SIVU, description: KK_SEO_KUVAUS })} />
       {k ? (
-        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)} ala={<Suspense fallback={null}><KelikameraAla /></Suspense>} key={k.iso} />
+        <KelikameraClient k={vanha ? { ...k, vanha } : k} arkisto={arkisto} esikatselu={kkEsikatselu()} seuraavaKamera={seuraavaKameraTeksti(tanaan)}
+          alkuValinta={k.paikat.find((x) => x.nimi === sp.valinta)?.nimi ?? null} seuraavaPeli={<SeuraavaPeli peli="kartta:kelikamera" kierros={k.iso} />} ala={<Suspense fallback={null}><KelikameraAla kaupunkivisa={k.oikea.kaupunkivisa?.href ?? null} /></Suspense>} key={k.iso} />
       ) : (
         <div className="mm">
           <div className="mm-main">

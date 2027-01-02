@@ -44,11 +44,13 @@ const [umk, finaali] = EUROVIISU_LASKURIT;
 const UMK_RIVI = { pvm: paiva(umk.pvm), teksti: "UMK-finaaliin: tunnetko kilpailun?", tanaan: "UMK-finaali: tunnetko kilpailun?", href: "/visa/umk-uuden-musiikin-kilpailu" };
 const FINAALIRIVI = { pvm: paiva(finaali.pvm), teksti: "Euroviisujen finaaliin: miten Suomi on pärjännyt?", tanaan: "Euroviisujen finaali: miten Suomi on pärjännyt?", href: "/visa/suomi-euroviisuissa" };
 
+export const EUROVIISUT_AKSENTTI = "#FB7185";
+
 export async function euroviisut3(iso: string): Promise<Runko3Asetus> {
   const kaksi = await kaksiTotta(paivaIndeksi(iso), "euroviisut");
   return {
     kokoelma: EUROVIISUT,
-    aksentti: "#FB7185",
+    aksentti: EUROVIISUT_AKSENTTI,
     koukku: "Lordista Käärijään. Kuinka hyvin tunnet Euroviisut?",
     sisaanheitto: "euroviisujen-sekavisa",
     karki: { osio: "euroviisut-suomi-umk" },

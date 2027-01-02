@@ -16,6 +16,8 @@ import { harjoitusKierros, paivanKierros } from "@/lib/vaalipiiriketju/data";
 import VpkClient from "@/components/tn20/vaalipiiriketju/VpkClient";
 import "./vaalipiiriketju.css";
 import { koukkuTeksti } from "@/lib/koukku";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
+import { reittiValinta } from "@/lib/seuraavapeli/osoite";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -54,7 +56,7 @@ export default async function VaalipiiriketjuSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: VPK_NIMI, url: VPK_SIVU, description: KUVAUS })} />
       {k ? (
-        <VpkClient k={k} lahde={LAHDE} kaveri={kaveri} jatko={<PelinJalkeen peli="kartta:vaalipiiriketju" />} />
+        <VpkClient k={k} lahde={LAHDE} kaveri={kaveri} alkuValinta={reittiValinta(sp)} seuraavaPeli={<SeuraavaPeli peli="kartta:vaalipiiriketju" />} jatko={<PelinJalkeen peli="kartta:vaalipiiriketju" />} />
       ) : (
         <div className="vpk">
           <div className="vpk-virhe" role="alert">

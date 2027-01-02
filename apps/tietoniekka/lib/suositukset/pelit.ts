@@ -2,7 +2,7 @@
 // yöllä, mikä peli sopii visaan; tämä kertoo, miten peli näytetään ja onko se nyt pelattavissa (kausi, julkaisu).
 // null = ei näytetä, jolloin listan seuraava peli tulee tilalle.
 import { helsinginPaiva } from "@/lib/aika";
-import { SANAETSIVA } from "@/lib/alypelit/sanaetsiva/asetukset";
+import { ALYPELIT } from "@/lib/alypelit/pelit";
 import { henkiloHref } from "@/lib/henkiloSlug";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import { kaudella } from "@/lib/kausi";
@@ -35,8 +35,8 @@ const jaa = (tunniste: string) => { const i = tunniste.indexOf(":"); return [tun
 export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(tunniste); return (laji === "kartta" ? slug : laji) as Peli3; };
 
 const MUUT_NIMET: Record<string, string> = {
-  "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", alypelit: "Älypelit", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
-  aikamatka: "Aikamatka", kerrostalokyttaaja: "Kerrostalokyttääjä", sanaetsiva: SANAETSIVA.nimi, kahvisudoku: "Kahvisudoku", junankuljettaja: "Junankuljettaja",
+  "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
+  aikamatka: "Aikamatka", junankuljettaja: "Junankuljettaja", ...Object.fromEntries(ALYPELIT.map((p) => [p.id, p.nimi])),
 };
 const MUUT_KUVAVISAT: Record<string, string> = { viikko: "Viikon kuvavisa", kaupungit: "Kaupungit", vaakuna: "Vaakunat" };
 

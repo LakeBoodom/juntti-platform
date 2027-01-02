@@ -1,23 +1,13 @@
 // KUMPI? · KOLME ELÄMÄÄ — pelisivun palvelinosa: aihe /kumpi/[aihe], seura /kumpi/seura/[seura] ja Päivän Kumpi?.
 // Viisitoista paria arvotaan palvelimella siemenestä: ?sarja=<siemen> antaa saman pelin (jaettu linkki, kokoelman kortti),
 // ilman sitä arvotaan uusi. Selaimeen lähtevät vain arvotut parit, ei aiheen koko dataa.
-import { kaudella } from "@/lib/kausi";
 import { notFound } from "next/navigation";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
-import { AIHEET, HARRY_POTTER, aiheHref, type Aihe } from "@/lib/kumpi15/aiheet";
-import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi15/muutAiheet";
+import { aiheHref, type Aihe } from "@/lib/kumpi15/aiheet";
 import { NOSTO_ETULIITE, PAIVAN_AIHE, paivanSiemen, pelinParit, sarjaSiemen } from "@/lib/kumpi15/sivu";
-import type { AiheLinkki } from "./KumpiLoppu";
 import KumpiPeli from "./KumpiPeli";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
-
-const linkki = (a: Aihe): AiheLinkki => ({ nimi: a.nimi, href: aiheHref(a), kuvio: a.kuvio });
-const OMA_SEURA: AiheLinkki = { nimi: "Oma seura", href: "/kumpi/seura", kuvio: "kiekko" };
-
-function loppunAiheet(aihe: Aihe): AiheLinkki[] {
-  const sisalla = aihe.kokoelma === "jaakiekko" ? [OMA_SEURA] : aihe.slug === "kulttuuri" ? [linkki(HARRY_POTTER)] : [];
-  return [...sisalla, ...muutAiheet(aihe, AIHEET.filter((a) => a.osat.some((o) => kaudella(o.kausi)))).map(linkki)].slice(0, MUITA_AIHEITA);
-}
 
 export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
   aihe: Aihe;
@@ -47,7 +37,7 @@ export default async function PelinSivu({ aihe, sarja, valinta, pvm }: {
         pelitapa={pvm ? "paivan" : "kierros"}
         pvm={pvm}
         alkuValinta={alkuValinta}
-        aiheet={loppunAiheet(aihe)}
+        seuraava={<SeuraavaPeli peli={pvm ? "muu:paivan-kumpi" : `kumpi:${aihe.slug}`} />}
         jatko={<PelinJalkeen peli={pvm ? "muu:paivan-kumpi" : `kumpi:${aihe.slug}`} />}
       />
     </>

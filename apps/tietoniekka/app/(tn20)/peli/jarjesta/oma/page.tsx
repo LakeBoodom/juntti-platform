@@ -17,6 +17,7 @@ import type { RiviKohde } from "@/lib/alypelit/tyypit";
 import { ALOITUS, napit } from "@/lib/jarjesta/rivipeli";
 import { kuvatKaikille } from "@/lib/jarjesta/rivit";
 import RiviPeli, { EiRivia } from "@/components/tn20/jarjesta/RiviPeli";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 const TAHDET = { href: "/kokoelma/tunnetut-henkilot", nimi: "Tähdet ja legendat" };
@@ -83,6 +84,7 @@ export default async function OmaJarjestysPage({ searchParams }: { searchParams:
       kaverinTulos={t?.kaikki === kohteet.length - ALOITUS ? t : null}
       haaste={oma && onPilotissa(p) ? { slug: p!, nimi: oma.name, kuva: henkiloKuva(oma.image_url), visaId: oma.trivia_quiz_id ?? "", peleja: PILOTTI[p!].peleja } : null}
       alaviite={asOf ? `Tilastot: ${fiPvm(asOf)}` : null}
+      seuraava={<SeuraavaPeli peli="muu:jarjesta-oma" henkilo={oma && onPilotissa(p) ? p : null} />}
       jatko={<PelinJalkeen peli="muu:jarjesta-oma" />}
     />
   );

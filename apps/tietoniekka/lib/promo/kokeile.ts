@@ -38,6 +38,13 @@ async function aiheenKortti(muoto: "kumpi" | "yhdista", aiheet: PeliAihe[], iso:
   return null;
 }
 
+/** Kumpi? ja Yhdistä kokoelman omasta aiheesta (Heikki 1.1.2027): tuloksen Kokeile heti käyttää näitä päivän kierron aiheen sijaan. */
+export async function omanAiheenPelit(kokoelma: string, iso: string): Promise<Pelipromo[]> {
+  const n = paivaIndeksi(iso);
+  const kortit = await Promise.all((["kumpi", "yhdista"] as const).map(async (muoto) => aiheenKortti(muoto, kierra((await muodonAiheet(muoto, iso)).filter((a) => a.kokoelma === kokoelma), n), iso)));
+  return kortit.flatMap((k) => k?.promo ?? []);
+}
+
 /** `pois` = pelit, jotka ovat tänään Päivän peleissä, `lahde` = paikka älypelien mittaukseen. Tyhjä lista = osiota ei näytetä. */
 export async function kokeileHeti(iso: string, pois: string[], lahde = "kokeile"): Promise<Pelipromo[]> {
   const n = paivaIndeksi(iso);

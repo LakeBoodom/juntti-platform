@@ -24,7 +24,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | peliperheen nimi nimen yllä | `promo/Pelipromo.tsx` (`perhe`) | älypelin kortti oman hubinsa ulkopuolella | 31.12.2026 |
 | karttapelien banneri ja kortti: nyt auki oleva tehtävä otsikossa ja kuvassa | `karttapelit/KarttapelitHub.tsx` → `Karttabanneri`, `KarttakorttiNakyma`; `karttapelit/hubikortit.css`; data `lib/promo/karttapelit.ts` | Karttapelit-hubi | 17.12.2026, säilytetään uudessa hubissa (Heikki 31.12.2026); puhelimessa kortit kaksi rinnakkain, kuva ylhäällä 16:15 (Heikin pyyntö 1.1.2027, esikatselu vielä); Kartanlukijan tienviittakuva ja Vaalipiiriketjun ketjukuva hyväksytty 1.1.2027 |
 | hubin puhelinlista (alle 220 px) | `promo/Pelipromo.tsx`, sama kortti ilman arvolupausta | hubin lista puhelimessa, kaksi saraketta | 31.12.2026 |
-| kokoelmabanneri, leveä ja puhelin: kokoelma ja kahdeksan visaa | `kokoelma/Kokoelmabanneri.tsx`, hubissa `hubi/HubinKokoelma.tsx`, data `lib/promo/kokoelmabannerit.ts` | perhehubit pelien jälkeen; tietovisan tulos (`visa3/TuloksenNostot.tsx`), pelatussa visassa merkintä "✓ 7/10" | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
+| kokoelmabanneri, leveä ja puhelin: kokoelma ja kahdeksan visaa | `kokoelma/Kokoelmabanneri.tsx`, hubissa `hubi/HubinKokoelma.tsx`, data `lib/promo/kokoelmabannerit.ts` | perhehubit pelien jälkeen; tietovisan ja pelin tulos (`jatko/Nostot.tsx`), pelatussa visassa merkintä "✓ 7/10" | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | perhekortti | `hubi/Perhekortti.tsx`, data `lib/peliperheet.ts` | hubin Muut pelit | 31.12.2026 |
 | hubin päivän peli | `hubi/Nostokortti.tsx`, `hubi/hubipohja.css` (`.hb-nosto`), kolme tilaa, älypeleissä koko ja taso kortin alla; Älypelit ja Tietopelit (päivän tietopulma) | perhehubin hero | Heikin design 30.12.2026, lopullinen hyväksyntä esikatselusta |
 | Äänivisan kuva-alue (pelin lintukuva ja puhekuplat) | `promo/KuvaAlue.tsx` (`aanivisa`), `promo/pelipromo.css` (`.pp-linnut`), kuvat `lib/aanivisat.ts` | pelipromon sisällä, kaikki koot; laatassa käki | kuvat Heikiltä, asettelu hyväksytty esikatselusta 1.1.2027 |
@@ -83,7 +83,7 @@ avattavasta pakasta, joten ehto täyttyy aina.
 | Hubibanneri: hubi, nosto ja neljä muuta peliä. Etusivulla Porukalle viimeisenä | `hubi/Hubibanneri.tsx` | leveä 700–1184 ja puhelin 288–699 px | 1.1.2027 |
 | Hubibanneri, mainos | `hubi/Hubibanneri.tsx`, muoto `mainos` | 300 × 250, kokoelmien mainospaikkoihin (käyttöönotto erikseen) | 1.1.2027 |
 | Hubien kuvakkeet (viisi) | `hubi/Hubikuvake.tsx` | perhekortti, hubibanneri | 1.1.2027 |
-| Kokeile heti: neljä pelipromoa (Kumpi?, Yhdistä, kaksi älypeliä) | `promo/Promorivi.tsx`, kortit `promo/Pelipromo.tsx` ja `promo/PaivanPromo.tsx` sellaisinaan | etusivu ja tietovisan tulos (saman aiheen pelit ensin): neljä rinnakkain, 2 × 2 tai puhelimen vieritettävä rivi | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
+| Kokeile heti: neljä pelipromoa (Kumpi?, Yhdistä, kaksi älypeliä) | `promo/Promorivi.tsx`, kortit `promo/Pelipromo.tsx` ja `promo/PaivanPromo.tsx` sellaisinaan | etusivu sekä tietovisan ja pelin tulos (saman aiheen pelit ensin): neljä rinnakkain, 2 × 2 tai puhelimen vieritettävä rivi | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | Tietoniekka lapsille, banneri | `etusivu5/EtusivuV5.tsx` (`Lapset`), kuva `/20/lapset/aihe-elaimet.webp` | koko leveys, 700 px alkaen; puhelimessa entinen kortti | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | Synttärivisa (Päivän synttärivisa, Pyöreiden synttärivisa, Muistopäivän visa) | `etusivu5/EtusivuV5.tsx` (`.tn-es-synr`), nappi `.tn-ri-nappi` | Päivän pelien viimeinen rivi | Heikin brief 1.1.2027, lopullinen hyväksyntä esikatselusta |
 | Juhlabanneri | `etusivu5/Juhlabanneri.tsx` | koko leveys | 30.10.2026 |
@@ -105,7 +105,7 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Kaksipalstainen alku: kuva ja nimi samalla pinnalla, 1. kysymys vieressä | `Alku.tsx`, `visa3.css` → `.v3-palstat` | visan alku ja tulos ≥ 768 px | 27.12.2026 |
 | Haaste (`quizzes.haaste`): ≥ 768 px iso teksti ja sen yllä "AIHE · visan nimi", puhelimessa yksi rivi visan nimen alla | `Alku.tsx`, `visa3.css` → `.v3-haaste` | visan alku | 27.12.2026 |
 | Tuloksen yläosa (tulos, rivi oikein ja väärin, Katso vastaukset ja Jaa visa, seuraava visa) | `Tulos.tsx` | visan tulos | 27.12.2026 |
-| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos | 27.12.2026 |
+| Seuraavan visan tunnisterivi: rivikuva 96 × 72, visan nimi ja haaste edistymispalkin yllä | `suositukset/Suositukset.tsx` (muoto v3), `visa3.css` → `.v3-tunniste` | visan tulos; pelin tuloksen Kokeile visaa neutraalilla kehyksellä (muoto `kokeile`) | 27.12.2026, pelin tulos Heikin brief 1.1.2027, esikatselu vielä |
 | Pelaa myös nämä ja sisaraiheen visat (jälkimmäinen vain ≥ 768 px) | `JaettuLohko.tsx` → `Samasta`, `Sisar`, visakortti `.kr3-visa` | visan alku | 27.12.2026 |
 | Ajankohtaista nyt: laatikko puhelimessa, kuvarivit ja etusivun Päivän pelit -kortit ≥ 768 px | `JaettuLohko.tsx` → `Ajankohtaista` | visan alku ja tulos | 27.12.2026 |
 | Pelit (Pelaa myös nämä ja Tietoniekka suosittelee) | pelipromo, `promo/Pelipromo.tsx` ja `promo/Promorivi.tsx` (ks. Promokirjasto) | visan alku | 27.12.2026 |
@@ -131,7 +131,9 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Hubin rivi | `korttirivi/KorttiRivi.tsx` → `HubRivit` | pelimuotojen hubit | 12.11.2026 |
 | Hubin hero | `korttirivi/HubHero.tsx` | pelimuotojen hubit | 12.11.2026 |
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
-| aihekortti ja Pelaa toinen aihe -rivi | `luettelo/AiheKortti.tsx`, `luettelo/MuutAiheet.tsx`, aiheet `lib/tietopelit/toinenAihe.ts` | luettelosivut sekä Kumpi?-, Yhdistä-, Järjestä-, Tupla tai kuitti- ja Kaksi totta -pelien tulos | 29.12.2026 (Kumpi? ja Yhdistä), laajennus 31.12.2026 Heikin testiraportista |
+| Pelin tuloskortti (pelin oma väri, tulos, uusi kierros ja Jaa peli) | `jatko/Tulosrunko.tsx`, `pelikehys/PeliTulos.tsx` | kaikkien pelien tulos; 400 px tietokoneella, koko leveys alle 1024 px | 2.1.2027, mallit 1–4 |
+| Seuraava peli auki (limekehys, ensimmäinen tehtävä, aihenapit) | `jatko/SeuraavaKortti.tsx`, tehtävät `jatko/Tehtavat.tsx` ja `jatko/Pulma.tsx` | kaikkien pelien tulos | 2.1.2027, mallit 1–4 ja katselmus |
+| aihekortti | `luettelo/AiheKortti.tsx` | luettelosivut | 29.12.2026 (Kumpi? ja Yhdistä), laajennus 31.12.2026 Heikin testiraportista |
 | Jaa peli | `jako/JaaPainike.tsx` (`laji="peli"`) → `jako/JakoIkkuna.tsx` | kaikkien pelien tulos | 17.12.2026, laajennettu 27.12.2026 |
 | Jaa visa | `tulos/JaaVisa.tsx` → `jako/JaaPainike.tsx` → `jako/JakoIkkuna.tsx` | visojen, megavisojen, kuvavisojen, viikkovisan ja äänivisojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |

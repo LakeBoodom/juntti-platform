@@ -14,7 +14,7 @@ import { arvoKierros, korttiFaktasta } from "@/lib/kaksitotta/arvonta";
 import { KT_NIMI, ktTeema } from "@/lib/kaksitotta/teemat";
 import KaksiTottaClient from "@/components/tn20/kaksitotta/KaksiTottaClient";
 import { kokoelmaKortti } from "@/lib/kokoelmat/rekisteri";
-import { toinenAihe } from "@/lib/tietopelit/toinenAihe";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +55,8 @@ export default async function KaksiTottaSivu({ params, searchParams }: Props) {
   const alku = typeof sp.kortti === "string" && KORTTI.test(sp.kortti) ? korttiFaktasta(t.data, sp.kortti) : null;
   const kortit = arvoKierros(t.data, t.slug, siemen, undefined, alku ?? undefined);
   if (!kortit) notFound();
-  // Valinta vain bannerista tulevalle (ei jaetun linkin) kierrokselle: 1–3 → 0–2.
-  const valinta = alku && !pyydetty && typeof sp.valinta === "string" && /^[1-3]$/.test(sp.valinta) ? Number(sp.valinta) - 1 : null;
+  // Valinta bannerista (?kortti=) tai edellisen pelin tuloksesta (?sarja=), ei kaverin haastelinkistä: 1–3 → 0–2.
+  const valinta = (pyydetty ? sp.oikein === undefined : alku) && typeof sp.valinta === "string" && /^[1-3]$/.test(sp.valinta) ? Number(sp.valinta) - 1 : null;
   const polku = `/peli/kaksi-totta/${t.slug}`;
   const kaverinOikein = pyydetty && typeof sp.oikein === "string" && /^(10|[0-9])$/.test(sp.oikein) ? Number(sp.oikein) : null;
   return (
@@ -67,7 +67,7 @@ export default async function KaksiTottaSivu({ params, searchParams }: Props) {
         teema={{ slug: t.slug, nimi: t.nimi, koti: { href: t.koti.href, nimi: t.koti.nimi }, kuva: kokoelmaKortti(t.koti.kokoelma)?.img ?? null }}
         siemen={siemen}
         polku={polku}
-        aiheet={await toinenAihe("kaksi-totta", t.slug)}
+        seuraavaPeli={<SeuraavaPeli peli={`kaksi-totta:${t.slug}`} />}
         jatko={<PelinJalkeen peli={`kaksi-totta:${t.slug}`} />}
         kaverinOikein={kaverinOikein}
         alkuKortti={alku ? alku.faktaId : null}

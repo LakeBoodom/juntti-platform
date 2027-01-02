@@ -7,7 +7,7 @@ import type { GameQuiz } from "@/app/(tn20)/peli/GameClient";
 import TopBar from "@/components/tn20/TopBar";
 import { PaaSuositus, useNakymaId, useSuositukset, useSuositusMittaus } from "@/components/tn20/suositukset/Suositukset";
 import JaaVisa, { type VisanJako } from "@/components/tn20/tulos/JaaVisa";
-import type { TulosVastaus } from "@/components/tn20/tulos/TulosNakyma";
+import type { TulosVastaus } from "@/components/tn20/jatko/Vastausruudut";
 import { PAIKKA, type Suositukset } from "@/lib/seuraavaksi/tyypit";
 import type { Visa3 } from "@/lib/visa3/tyypit";
 import { PelattuTila } from "../runko3/Pelattu";
@@ -78,7 +78,7 @@ export default function Tulos({ quiz, v, vari, right, total, taso, vastaukset, a
           </div>
         </div>
         {v.tulos && <Kokoelma b={v.tulos.banneri} linkki={v.tulos.linkki} pois={seuraava} nakyma={nakyma} />}
-        <KokeileHeti pelit={v.tulos?.pelit ?? []} oma={v.kokoelmaHref} nakyma={nakyma} />
+        <KokeileHeti pelit={v.tulos?.pelit ?? []} omat={v.tulos?.omat ?? []} oma={v.kokoelmaHref} nakyma={nakyma} />
         <Ajankohtaista visaId={quiz.id} polku={quiz.challengePath ?? null} paikka="tulos" poisVisat={seuraava} riveja={v.tanaanRiveja} />
         <Aiheet paikka="tulos" oma={v.kokoelmaHref} />
       </main>

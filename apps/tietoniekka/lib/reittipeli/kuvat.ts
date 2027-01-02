@@ -10,7 +10,7 @@ import { KL_SIVU } from "@/lib/kuntaliitos";
 import { VIIKON_REITIT, kiinteaReitti, viikkoSiemenesta } from "@/lib/reittipeli/viikonReitit";
 import { onReittihaaste, reittiHaaste, reittiHaasteesta } from "@/lib/reittipeli/haaste";
 import { reittiLinkkikortti } from "@/lib/karttapelijako";
-import { uusiReittiSiemen } from "@/lib/kuntaliitos";
+import { uusiReittiSiemen, type KlReitti } from "@/lib/kuntaliitos";
 
 type Kuvakartta = ReturnType<typeof RN.kuvakartta>;
 export type ReittipeliAvain = keyof typeof VIIKON_REITIT;
@@ -20,8 +20,8 @@ export const REITTIPELIT: Record<ReittipeliAvain, {
   laji: string; kartta: string; sivu: string; tunnus: "lippu" | "kilpi";
   /** Ryhmäparametri (?maanosa=, ?maakunta=) ja sen nimi. */
   param: string | null; ryhma: (tunnus: string | null) => string | null;
-  arvo: (siemen: string, ryhma: string | null) => { ratkaisu: Array<{ k: string }> } | null;
-  alueista: (ids: string[], siemen: string) => { ratkaisu: Array<{ k: string }> } | null;
+  arvo: (siemen: string, ryhma: string | null) => KlReitti | null;
+  alueista: (ids: string[], siemen: string, ryhma?: string | null) => KlReitti | null;
   /** Karttapelit 2.4: uusi reitti (alueen sisällä, jos mahdollista) ja haastelinkin järjestys. */
   uusi: (siemen: string, ryhma: string | null) => string[] | null;
   jarjesta: (alku: string, loppu: string, valit: string[]) => string[] | null;

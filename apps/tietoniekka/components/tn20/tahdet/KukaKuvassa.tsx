@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TAHDET } from "@/lib/tahdet/sisalto";
 import { arvoitusPaivalle, sekoita } from "@/lib/tahdet/yhteiset";
 import { kirjaaTahtipeli } from "@/lib/tahdet/kirjaus";
+import Tulosrunko, { Tulosluku, Uudelleen } from "@/components/tn20/jatko/Tulosrunko";
+import { useNaytaTulos } from "@/lib/naytaTulos";
 import { PeliRivi, Tuomio, useTahdet } from "./yhteiset";
 import Jatko, { merkitsePelatuksi, nollaaHeti, onkoHeti } from "./Jatko";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
@@ -39,7 +41,7 @@ type Vaihe = "valmis" | "laskenta" | "peli" | "tulos";
 type Tulos = { slug: string; ok: boolean; pts: number };
 
 export default function KukaKuvassa() {
-  const { tahdet, iso, avaa, sulje } = useTahdet();
+  const { tahdet, iso, avaa } = useTahdet();
   const [vaihe, setVaihe] = useState<Vaihe>("valmis");
   const [laskuri, setLaskuri] = useState(3);
   const [kohteet, setKohteet] = useState<string[]>([]);
@@ -105,6 +107,8 @@ export default function KukaKuvassa() {
     const eka = tahdet[lista[0]]?.kuva;
     if (eka) new Image().src = eka;
   };
+
+  useNaytaTulos(() => { setTulokset(nosta(10, pois).map((slug, i) => ({ slug, ok: i < 7, pts: i < 7 ? 140 : 0 }))); setVaihe("tulos"); });
 
   const nykyinen = kohteet[n];
 
@@ -223,21 +227,25 @@ export default function KukaKuvassa() {
   if (vaihe === "tulos") {
     const oikein = tulokset.filter((t) => t.ok).length;
     return (
-      <div className="tl-game">
-        <small>⚡ Kuka kuvassa?</small>
-        <div className="tl-stars">{pisteet} p</div>
-        <h2>{oikein}/10 oikein</h2>
-        <p>Oikeista vastauksista {oikein * 100} p ja nopeudesta {pisteet - oikein * 100} p. Täydet pisteet 1 600.</p>
-        <Jatko nyt="kuka-kuvassa" />
-        <button type="button" className="tl-row" onClick={aloita}>Uusi sprintti <span aria-hidden="true">↻</span></button>
-        <h3 className="tl-pieni-h">Kierroksen tähdet</h3>
-        <ul className="tl-henkilolinkit">
-          {tulokset.map((t) => (
-            <li key={t.slug}><a href={tahdet[t.slug]?.href}>{t.ok ? "✓ " : "× "}{tahdet[t.slug]?.nimi}</a></li>
-          ))}
-        </ul>
-        <button type="button" className="tl-long" onClick={sulje}>Kaikki pelit <span aria-hidden="true">→</span></button>
-      </div>
+      <Tulosrunko
+        savy="tahdet" seuraava={<Jatko nyt="kuka-kuvassa" />} napit={<Uudelleen teksti="Uusi sprintti" onClick={aloita} />}
+        lisaa={
+          <section>
+            <h2 className="tl-pieni-h">Kierroksen tähdet</h2>
+            <ul className="tl-henkilolinkit">
+              {tulokset.map((t) => (
+                <li key={t.slug}><a href={tahdet[t.slug]?.href}>{t.ok ? "✓ " : "× "}{tahdet[t.slug]?.nimi}</a></li>
+              ))}
+            </ul>
+          </section>
+        }
+      >
+        <div className="tr-yla">
+          <h1 className="tr-sr">Kuka kuvassa? {pisteet} pistettä</h1>
+          <Tulosluku n={pisteet}>pistettä<small>{oikein}/10 oikein</small></Tulosluku>
+          <p className="tr-lause">Oikeista vastauksista {oikein * 100} p ja nopeudesta {pisteet - oikein * 100} p. Täydet pisteet 1 600.</p>
+        </div>
+      </Tulosrunko>
     );
   }
 

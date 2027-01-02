@@ -78,12 +78,6 @@
 .tn20 .kp-tuloskortti-luku { font-family: var(--tn-font-display); font-weight: 900; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
 .tn20 .kp-tuloskortti-ala { margin-top: -6px; font: 900 18px/1 var(--tn-font-display); text-transform: uppercase; letter-spacing: .02em; color: var(--kp-teksti-2); }
 /* Kymmenen merkkiä yhdelle riville myös 320 px:llä: 10 × 24 + 9 × 4 = 276 px (testipalaute 20.11.: rivittyi 9 + 1). */
-.tn20 .kp-tuloskortti-rivi { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.tn20 .kp-tuloskortti-rivi span {
-  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 7px;
-  font-weight: 900; font-size: 14px; background: var(--kp-teksti); color: var(--kp-muste);
-}
-.tn20 .kp-tuloskortti-rivi span.ng { background: transparent; color: var(--kp-teksti); border: 2px solid rgba(244, 237, 224, .35); }
 
 .tn20 .kp-tulos-linkit { display: flex; flex-direction: column; gap: 12px; }
 .tn20 .kp-tulos-linkit .sks-toiminto { align-self: center; }

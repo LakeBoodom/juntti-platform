@@ -10,6 +10,7 @@ import { aanivisaHref, ryhmaPolusta, AANI_RYHMAT, AANIVISA_KYSYMYKSIA } from "@/
 import { esikatselu, haeAaniviikko } from "@/lib/aanivisat/data";
 import { jakoMeta } from "@/lib/jakoMeta";
 import { esikatselu as esikatselukortti } from "@/lib/esikatselu";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const revalidate = 600;
@@ -41,5 +42,5 @@ export default async function AanivisaSivu({ params }: Props) {
   if (!r) notFound();
   const viikko = await haeAaniviikko(r);
   if (!viikko || viikko.kysymykset.length === 0) notFound();
-  return <AanivisaClient viikko={viikko} jatko={<PelinJalkeen peli={`aanivisa:${r.polku}`} />} sivu={aanivisaHref(r)} />;
+  return <AanivisaClient viikko={viikko} seuraavaPeli={<SeuraavaPeli peli={`aanivisa:${r.polku}`} />} jatko={<PelinJalkeen peli={`aanivisa:${r.polku}`} />} sivu={aanivisaHref(r)} />;
 }

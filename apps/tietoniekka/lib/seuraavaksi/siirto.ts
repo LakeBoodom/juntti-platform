@@ -173,3 +173,29 @@ export function kirjaa12(tapahtuma: Tapahtuma12, m: Omit<SkMittaus12, "monikysym
     /* mittaus ei saa koskaan rikkoa sivua */
   }
 }
+
+/* ── Tuloksesta avattu seuraava peli (paikka 14, Heikki 2.1.2027) ── */
+/* Aloitus ja valmis tulevat pelien yhteisestä mittauksesta (lib/pelimittaus.ts): peli ei tiedä, mistä siihen tultiin. Siirtymä
+   luetaan ensimmäisestä vastauksesta, ja tietovisapelaaja (GameClient) lukee omansa itse kulutaSiirrolla. */
+const SEURAAVA_PELI = 14;
+let seuraava: { mittaus: SkMittaus12; kohde: string; pelimuoto: string } | null = null;
+
+export function seuraavanAloitus(pelimuoto: string) {
+  try {
+    const s = JSON.parse(window.sessionStorage.getItem(AVAIN) ?? "null") as Siirto | null;
+    if (s?.mittaus?.paikka !== SEURAAVA_PELI) return;
+    const t = tarkistaSiirto(s, { polku: window.location.pathname, urlTunnus: null, quizId: null, kysymys1: null, vaihtoehdot: [] }, Date.now());
+    window.sessionStorage.removeItem(AVAIN);
+    if (!t) return;
+    seuraava = { mittaus: t.mittaus, kohde: s.kohde, pelimuoto };
+    kirjaa12("aloitus", t.mittaus, s.kohde);
+  } catch {
+    /* mittaus ei saa koskaan rikkoa peliä */
+  }
+}
+
+export function seuraavanValmis(pelimuoto: string) {
+  if (seuraava?.pelimuoto !== pelimuoto) return;
+  kirjaa12("valmis", seuraava.mittaus, seuraava.kohde);
+  seuraava = null;
+}

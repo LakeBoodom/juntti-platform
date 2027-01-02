@@ -1,5 +1,5 @@
 // KOKOELMABANNERI (Heikki 1.1.2027), vain palvelimella: yhden visakokoelman esittely ja sen kahdeksan visaa. Tekstit, hubien kierrot,
-// päivän visojen valinta ja tietovisan tuloksen banneri (tuloksenBanneri) ovat täällä. Uusi kokoelma = rivi KOKOELMAT-tauluun ja slug vähintään yhden hubin listaan. Koonti epäonnistuu,
+// päivän visojen valinta ja tulosten bannerit (tuloksenBanneri, pelinBanneri) ovat täällä. Uusi kokoelma = rivi KOKOELMAT-tauluun ja slug vähintään yhden hubin listaan. Koonti epäonnistuu,
 // jos avoin kokoelma puuttuu.
 import { helsinginPaiva } from "@/lib/aika";
 import { kasinnostot } from "@/lib/ajankohtaista";
@@ -208,28 +208,31 @@ export async function kokoelmabanneri(slug: string, iso: string): Promise<Kokoel
   return p && maara ? banneriksi(p, visat.slice(0, maara)) : null;
 }
 
-/* ── Tietovisan tulos (Heikki 1.1.2027) ── */
+/* ── Tietovisan ja pelin tulos (Heikki 1.1.2027) ── */
 /** Ehdokkaita selaimelle, joka valitsee kahdeksan pelaamatonta: kolme päivän valintaa riittää paljon pelanneellekin. */
 const EHDOKKAITA = 24;
 /** Euroviisuvisat ovat kannassa musiikkia. Artistien visat kuuluvat artistin omaan kokoelmaan. */
 const EUROVIISUTAGIT = ["euroviisut-historia", "euroviisut-suomi-umk"];
-type Tulosvisa = Parameters<typeof visanKoti>[0] & { id: string };
+type Tulosvisa = Parameters<typeof visanKoti>[0] & { id: string; /** Visan henkilö on muusikko (lib/henkiloRyhmat.ts). */ muusikko?: boolean };
 
-function visanBannerikokoelma(v: Tulosvisa): string | null {
+/** Visan kokoelma: banneri ja Kokeile heti -pelien aihe. Artistin ja yhtyeen visalla aina Musiikki, vaikka kotikokoelma olisi
+ *  Nostalgia tai Tähdet ja legendat (Heikki 1.1.2027). null = visalla ei ole kokoelmaa. */
+export function visanBannerikokoelma(v: Tulosvisa): string | null {
+  if (v.muusikko) return "musiikki";
   if (v.slug === "euroviisujen-sekavisa" || (v.collection === "musiikki" && v.section_tags?.some((t) => EUROVIISUTAGIT.includes(t)))) return "euroviisut";
+  if (v.collection === "musiikki") return "musiikki";
   const { key } = visanKoti(v);
   return KOKOELMAT[key] ? key : null;
 }
 
-/** Visan kotikokoelman banneri ja sen ehdokkaat: ensin suositusmoottorin visat (`moottori` = quizzes.id järjestyksessä), loput bannerin
- *  omalla valinnalla. Visalla ilman kokoelmaa on Tietopelit-hubin päivän kokoelma. */
-export async function tuloksenBanneri(visa: Tulosvisa, moottori: string[], iso = helsinginPaiva().iso): Promise<Kokoelmabanneri | null> {
-  const koti = visanBannerikokoelma(visa);
-  for (const slug of koti ? [koti] : paivanKokoelmat("tietopelit", iso, { kasin: await kasinnostot(iso) })) {
+/** Ensimmäinen kokoelma, josta saadaan banneri, ja sen ehdokkaat: ensin suosittelun visat (`jarjestys` = quizzes.id), loput bannerin omalla
+ *  valinnalla. */
+async function ehdokasbanneri(kokoelmat: string[], jarjestys: string[], pois: Set<string>, iso: string): Promise<Kokoelmabanneri | null> {
+  for (const slug of kokoelmat) {
     const p = await pohja(slug, iso);
     if (!p) continue;
-    let muut = p.ehdokkaat.filter((v) => v.id !== visa.id);
-    const visat = moottori.flatMap((id) => muut.find((v) => v.id === id) ?? []);
+    let muut = p.ehdokkaat.filter((v) => !pois.has(v.id));
+    const visat = jarjestys.flatMap((id) => muut.find((v) => v.id === id) ?? []);
     for (;;) {
       muut = muut.filter((v) => !visat.includes(v));
       if (!muut.length || visat.length >= EHDOKKAITA) break;
@@ -238,6 +241,18 @@ export async function tuloksenBanneri(visa: Tulosvisa, moottori: string[], iso =
     if (bannerinMaara(visat.length)) return banneriksi(p, visat.slice(0, EHDOKKAITA));
   }
   return null;
+}
+const hubinPaivanKokoelmat = async (hubi: PerheAvain, iso: string) => paivanKokoelmat(hubi, iso, { kasin: await kasinnostot(iso) });
+
+/** Tietovisa: visan oma kokoelma. Visalla ilman kokoelmaa on Tietopelit-hubin päivän kokoelma. */
+export async function tuloksenBanneri(visa: Tulosvisa, moottori: string[], iso = helsinginPaiva().iso): Promise<Kokoelmabanneri | null> {
+  const koti = visanBannerikokoelma(visa);
+  return ehdokasbanneri(koti ? [koti] : await hubinPaivanKokoelmat("tietopelit", iso), moottori, new Set([visa.id]), iso);
+}
+
+/** Peli: aiheen kokoelma tai ilman aihetta pelin oman hubin päivän kokoelma. `pois` = visat, joita pelin jälkeen ei näytetä (muut seurat). */
+export async function pelinBanneri({ kokoelmat, hubi, jarjestys, pois }: { kokoelmat: string[]; hubi: PerheAvain; jarjestys: string[]; pois: Set<string> }, iso: string): Promise<Kokoelmabanneri | null> {
+  return ehdokasbanneri(kokoelmat.length ? kokoelmat : await hubinPaivanKokoelmat(hubi, iso), jarjestys, pois, iso);
 }
 
 /** Esikatselun parametrit ?kokoelma=<slug> ja ?pvm=YYYY-MM-DD. Koskevat vain banneria; tuotannossa sivu ei anna niitä. */

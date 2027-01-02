@@ -35,6 +35,9 @@ export type Ehdokas = {
   /** Visan oma polku (/visa/<slug>), kun kortin linkki vie muualle (henkilövisa → henkilösivu). Pääkortin kysymys
    *  aloittaa visan tästä osoitteesta. */
   visaPolku?: string;
+  /** Pelin tuloksen Kokeile visaa (Heikki 2.1.2027): kokoelman väri ja visan lyhyt teaser. */
+  vari?: { pohja: string; teksti: string };
+  teaser?: string | null;
   /** Toimituksen valinta: 1–2 käsin kirjoitettua virkettä. */
   teksti?: string;
 };
@@ -62,16 +65,18 @@ export type Seuraavat = {
 };
 
 /** Suositukset 1.2: neljä paikkaa valintajärjestyksessä (sääntökirja §1). Mittauksen paikkanumerot 7–10 (vanhat 1–3
- *  säilyvät urheilu- ja henkilöpilotin merkityksessä). 11 ja 12 ovat tuloksen kokoelmabanneri ja Kokeile heti (Heikki 1.1.2027),
- *  eivät suositusmoottorin paikkoja. */
-export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10, kokoelma: 11, kokeile: 12 } as const;
+ *  säilyvät urheilu- ja henkilöpilotin merkityksessä). 11 ja 12 ovat tuloksen kokoelmabanneri ja Kokeile heti, 13 pelin tuloksen
+ *  Kokeile visaa (Heikki 1.1.2027). Ne eivät ole suositusmoottorin paikkoja. */
+export const PAIKKA = { paa: 7, lisaa: 8, toimitus: 9, suosittu: 10, kokoelma: 11, kokeile: 12, kokeileVisaa: 13, seuraavaPeli: 14 } as const;
 export const NAKYMAN_VERSIO = "tulos-1.2";
+/** Pelin tuloksen nostot: samat taulut, oma versio, jotta visat ja pelit eivät sekoitu. */
+export const PELIN_VERSIO = "peli-1.0";
 
 export type Suositukset = {
   pilotti: Ryhma12;
   /** Lähdevisan kotikokoelma (visanKoti.key), mittaus kokoelmittain. */
   kokoelma: string;
-  versio: typeof NAKYMAN_VERSIO;
+  versio: typeof NAKYMAN_VERSIO | typeof PELIN_VERSIO;
   paa: Ehdokas[];
   lisaa: Ehdokas[];
   toimitus: Ehdokas[];
