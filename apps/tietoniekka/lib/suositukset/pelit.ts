@@ -35,7 +35,7 @@ const jaa = (tunniste: string) => { const i = tunniste.indexOf(":"); return [tun
 export const pelilaji = (tunniste: string): Peli3 => { const [laji, slug] = jaa(tunniste); return (laji === "kartta" ? slug : laji) as Peli3; };
 
 const MUUT_NIMET: Record<string, string> = {
-  "paivan-kumpi": "Päivän Kumpi?", putki: "Kumpi? Putki", "jarjesta-oma": "Järjestä: oma järjestys", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
+  "paivan-kumpi": "Päivän Kumpi?", "jarjesta-oma": "Järjestä: oma järjestys", tahdet: "Tähdet ja legendat: päivän pelit", osavaltiot: "Rajanaapurit: Yhdysvallat",
   aikamatka: "Aikamatka", junankuljettaja: "Junankuljettaja", ...Object.fromEntries(ALYPELIT.map((p) => [p.id, p.nimi])),
 };
 const MUUT_KUVAVISAT: Record<string, string> = { viikko: "Viikon kuvavisa", kaupungit: "Kaupungit", vaakuna: "Vaakunat" };

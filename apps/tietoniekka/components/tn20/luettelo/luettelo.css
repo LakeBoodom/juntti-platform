@@ -1,42 +1,154 @@
-/* LUETTELOSIVU (rautalanka 4, 31.12.2026): hubipohjan värit ja osiot (hubipohja.css), aiheet kortteina (aihekortti.css). */
-.tn20 .lu-paa { padding-top: 20px; }
-/* Mitattu: "Tupla tai kuitti" 1 rivi 320 px:llä 30 px:n koolla. */
-.tn20 .lu-paa h1 { font: 900 clamp(30px, 6vw, 44px)/1.05 "Archivo", sans-serif; letter-spacing: -.01em; text-transform: none; overflow-wrap: normal; }
-.tn20 .lu-paa p { max-width: 640px; margin-top: 10px; font: 400 17px/1.45 "Barlow", sans-serif; color: #e6dfcc; text-wrap: pretty; }
-.tn20 .lu-paivan { grid-template-columns: minmax(0, 1fr); max-width: 584px; margin-top: 24px; }
-.tn20 .lu .hb-osio { margin-top: 32px; }
-.tn20 .lu-kortit, .tn20 .lu-muut { list-style: none; margin: 0; padding: 0; }
-/* Kortit: puhelimessa kaksi rinnakkain. Leveällä pienet ryhmät ovat vierekkäin ja jokainen rivi täyttyy oikeaan reunaan (--n korttien
-   määrä, --s5 ja --s7 sarakkeet, Luettelo.tsx). */
-.tn20 .lu .hb-osio > h2 { margin-bottom: 10px; font-size: 20px; }
-.tn20 .lu-kortit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.tn20 .lu-kortit > li { display: flex; min-width: 0; }
-.tn20 .lu-tulos { display: flex; align-items: center; gap: 6px; font: 600 14px/1.3 "Barlow", sans-serif; color: #c9c1ab; font-variant-numeric: tabular-nums; }
-.tn20 .lu-tulos i { width: 10px; height: 10px; border-radius: 50%; }
-/* Seurat avautuvat kortista koko rivin levyiseksi luetteloksi. */
-.tn20 .lu-kortit > li:has(> .lu-avattava[open]) { grid-column: 1 / -1; }
-.tn20 .lu-avattava { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tn20 .lu-ryhma .lu-avattava .lu-kortit { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top: 8px; }
-.tn20 .lu-avaa { position: absolute; top: 24px; right: 18px; width: 9px; height: 9px; border: solid #B5AD98; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.tn20 .lu-avattava[open] .lu-avaa { transform: rotate(225deg); }
-.tn20 .lu-avattava > summary { list-style: none; }
-.tn20 .lu-avattava > summary::-webkit-details-marker { display: none; }
-.tn20 .lu-muut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 8px; }
-.tn20 .lu-muut a { box-sizing: border-box; display: flex; align-items: center; min-height: 52px; height: 100%; padding: 8px 14px; border: 1px solid #3a3526; border-radius: 14px; background: #1e1b12; color: #f4efe1; font: 700 16px/1.2 "Barlow", sans-serif; text-decoration: none; }
-.tn20 .lu-teksti { max-width: 720px; margin-top: 36px; color: #e6dfcc; }
-.tn20 .lu-teksti h2 { margin-bottom: 8px; font: 700 20px/1.2 "Archivo", sans-serif; letter-spacing: 0; text-transform: none; color: #f4efe1; }
-.tn20 .lu-teksti h3 { margin-top: 16px; font: 700 17px/1.25 "Barlow", sans-serif; letter-spacing: 0; text-transform: none; color: #f4efe1; }
-.tn20 .lu-teksti p { margin-top: 6px; font: 400 16px/1.5 "Barlow", sans-serif; }
-.tn20 .lu-tausta { margin-top: 24px; }
-@media (min-width: 768px) {
-  .tn20 .lu-paa { padding-top: 36px; }
-  .tn20 .lu-ryhmat { display: flex; flex-wrap: wrap; column-gap: 32px; }
-  .tn20 .lu-ryhma { flex: var(--n) 1 min(100%, calc(var(--n) * 134px)); min-width: 0; }
-  .tn20 .lu-kortit { grid-template-columns: repeat(var(--s5), minmax(0, 1fr)); }
-  .tn20 .lu-muut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* LUETTELOSIVU (Heikki 2.1.2027, CC-brief 2, hyväksytyt mallit Kumpi? ja Järjestä): värit ja osiot hubipohja.css, avoimen pelin tehtävä
+   ja pelien värit jatko/seuraava.css. KORTTISÄÄNTÖ: koko = mallin koko tai pienempi, jos pisin sana ei mahdu (--sana, cqi). */
+/* Varafontti samalla leveydellä kuin Barlow ja Archivo (mitattu), jottei teksti rivity uudelleen ja siirrä sivua fontin latautuessa. */
+@font-face { font-family: "Barlow vara"; src: local("Arial"), local("Helvetica"), local("Roboto"), local("Liberation Sans"); font-weight: 400 500; size-adjust: 96%; }
+@font-face { font-family: "Barlow vara"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"); font-weight: 600 700; size-adjust: 91.7%; }
+@font-face { font-family: "Archivo vara"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"); font-weight: 700; size-adjust: 98.6%; }
+@font-face { font-family: "Archivo vara"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"); font-weight: 900; size-adjust: 111%; }
+@font-face { font-family: "Barlow Condensed vara"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"); font-weight: 700; size-adjust: 71%; }
+.tn20 .lu { --tn-font-body: "Barlow", "Barlow vara", sans-serif; --lu-vari: #45c8f0; --lu-muste: #0b1f2a; }
+.tn20 .lu[data-savy="kuvavisa"] { --lu-vari: #f3ead6; --lu-muste: #131109; }
+.tn20 .lu :is(ul) { list-style: none; margin: 0; padding: 0; }
+
+/* ── Yläosa: nimi, lupaus ja tietorivi, vieressä peli auki ── */
+.tn20 .lu-paa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 18px; }
+.tn20 .lu-paa > * { min-width: 0; }
+.tn20 .lu-alku { container-type: inline-size; }
+/* Archivo 900 enintään 0,67 em merkkiä kohden ("Kuvavisat"), 5 % varaa. */
+.tn20 .lu-alku h1 { font: 900 min(var(--lu-h1, 64px), calc(95cqi / (var(--sana) * .67)))/.98 "Archivo", "Archivo vara", sans-serif; letter-spacing: -.02em; text-transform: none; overflow-wrap: normal; word-break: normal; }
+.tn20 .lu-alku h1 i { font-style: normal; color: #e8a320; }
+.tn20 .lu-alku p { margin-top: 12px; max-width: 460px; font: 400 18px/1.35 "Barlow", "Barlow vara", sans-serif; color: #f4efe1; text-wrap: pretty; }
+.tn20 .lu-alku .lu-tieto { display: flex; flex-wrap: wrap; max-width: none; font: 700 15px/1.3 "Barlow Condensed", "Barlow Condensed vara", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #e8a320; }
+.tn20 .lu-tieto > span { white-space: nowrap; }
+.tn20 .lu-tieto > span + span::before { content: "·"; margin: 0 .45em; }
+.tn20 .lu-nappi { display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; margin-top: 16px; padding: 6px 26px; border: 2px solid #f4efe1; border-radius: 999px; color: #f4efe1; font: 700 16px/1.2 "Barlow", "Barlow vara", sans-serif; text-decoration: none; }
+/* Pelatun päivän tai viikon pelin tilalla on seuraava aihe (Ylapeli.tsx). */
+.tn20 .lu-vara, .tn20 .lu-vaihtuva[data-pelattu] > .lu-nyt { display: none; }
+.tn20 .lu-vaihtuva[data-pelattu] > .lu-vara { display: block; }
+
+/* Aihe valitaan vasta selaimessa: kysymyksellä on aina kahden rivin tila, jottei sivu hypähdä. */
+.tn20 .lu-vara .sp-kysymys { display: grid; align-content: center; min-height: 2.4em; }
+.tn20 .lu-nyt .sk-rivi--hub { grid-template-columns: minmax(0, 1fr); }
+
+/* ── Ryhmät: puhelimessa kaksi rinnakkain, leveällä neljä, ja avoin peli kahden levyinen. Leveydet rivit.ts. ── */
+.tn20 .lu .hb-osio { margin-top: 40px; padding-top: 12px; border-top: 2px solid #f4efe1; }
+.tn20 .lu-kortit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tn20 .lu-kortit > li { display: grid; min-width: 0; grid-column: span var(--p); container: lu-paikka / inline-size; }
+.tn20 .lu-kortit > .lu-auki-li { grid-column: 1 / -1; }
+
+/* ── Avoin peli ── */
+.tn20 .lu-auki { height: 100%; }
+.tn20 .lu-auki > .sp-kortti { flex: 1; padding: 16px; border-radius: 20px; background: var(--s-tehtava); color: var(--s-muste); animation: none; }
+.tn20 .lu-auki[data-savy="tupla"] > .sp-kortti { box-shadow: inset 0 0 0 2px var(--lu-vari); }
+.tn20 .lu-auki-yla { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+.tn20 .lu-auki-yla > :is(h2, h3) { min-width: 0; font: 700 20px/1.15 "Archivo", "Archivo vara", sans-serif; letter-spacing: 0; text-transform: none; color: inherit; overflow-wrap: normal; }
+.tn20 .lu-auki-yla > :is(h2, h3) a { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; }
+.tn20 .lu-auki a:focus-visible { outline: 3px solid var(--s-muste); outline-offset: 2px; }
+.tn20 :is(.lu-leima, .lu-tulos) { flex: none; font: 700 14px/1.2 "Barlow Condensed", "Barlow Condensed vara", sans-serif; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tn20 .lu-tulos { display: inline-flex; align-items: center; gap: 6px; }
+.tn20 .lu-tulos i { width: 9px; height: 9px; border-radius: 50%; }
+.tn20 :is(.lu-auki .lu-leima, .lu-auki[data-yla] .lu-tulos) { position: relative; padding: 6px 12px; border-radius: 999px; background: #131109; color: #f4efe1; }
+.tn20 .lu-auki a.lu-leima::before { content: ""; position: absolute; inset: -8px 0; }
+.tn20 .lu-auki .lu-tulos i { box-shadow: 0 0 0 1.5px var(--s-muste); }
+
+/* Ryhmän avoin peli on tiiviimpi kuin yläosan: mitat eivät riipu ikkunan leveydestä vaan kortista. */
+.tn20 .lu-auki:not([data-yla]) .sp-kysymys { font-size: min(20px, calc(100cqi / (var(--sana) * .62))); }
+.tn20 .lu-auki:not([data-yla]) .sp-pari { gap: 48px; }
+.tn20 .lu-auki:not([data-yla]) .sp-vai { width: 36px; height: 36px; margin: -18px 0 0 -18px; font-size: 13px; }
+.tn20 .lu-auki:not([data-yla]) .sp-nimi { font-size: max(12px, min(19px, calc(100cqi / (var(--sana) * .62)))); }
+.tn20 .lu-auki[data-kuvitta] .sp-pari .sp-vaihto { min-height: 84px; }
+.tn20 .lu-auki[data-kuvitta] :is(.k3-laatta, .sp-kuva) { display: none; }
+.tn20 .lu-auki[data-kuvitta] .sp-rivi-uusi { text-align: center; }
+.tn20 .lu-auki[data-kuvitta] .sp-rivi-kortti { padding-left: 14px; }
+.tn20 .lu-auki:not([data-yla]) .sp-rivi-uusi p { font-size: 16px; }
+.tn20 .lu-auki:not([data-yla]) .sp-rivi-uusi h3 { font-size: min(24px, calc(100cqi / (var(--sana) * .62))); }
+.tn20 .lu-auki:not([data-yla]) .sp-iso-kuva { height: 210px; min-height: 0; }
+.tn20 .lu-auki .sp-valinnat[data-asettelu="ruudut"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tn20 .lu-auki:not([data-yla]) .sp-valinta { --sp-t: 17px; min-height: 50px; padding-inline: 12px; }
+/* Mitattu: "Valkoselkätikka" vie 0,47 em merkkiä kohden. */
+.tn20 .lu-auki .sp-valinta .sp-teksti { font-size: max(12px, min(var(--sp-t, 15px), calc(100cqi / (var(--sana) * .54)))); }
+/* Järjestä leveässä kortissa: rivi vaakasuunnassa. Ryhmässä paikoissa näkyy vain plus, teksti on ruudunlukijalle. */
+@container sp (min-width: 430px) {
+  .tn20 .lu-auki .sp-rivi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .tn20 .lu-auki[data-kuvitta] .sp-rivi { grid-template-columns: 48px minmax(0, 1fr) 48px minmax(0, 1fr) 48px; }
+  .tn20 .lu-auki .sp-rivi > div { display: contents; }
+  .tn20 .lu-auki .sp-rivi-kortti { --sp-t: 16px; flex-flow: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px; text-align: center; }
+  .tn20 .lu-auki .sp-rivi-kortti .sp-palsta { flex: none; width: 100%; }
+  .tn20 .lu-auki .sp-rivi-kortti .sp-kuva { width: 100%; height: 76px; }
+  .tn20 .lu-auki .sp-rivi-kortti b { font-size: 18px; }
+  .tn20 .lu-auki .sp-paikka { padding: 6px; font-size: 15px; }
+  .tn20 .lu-auki[data-kuvitta] .sp-paikka { font-size: 20px; }
+  .tn20 .lu-auki[data-kuvitta] .sp-paikka > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tn20 .lu-auki[data-kuvitta] .sp-rivi-kortti { padding: 8px; }
+  .tn20 .lu-auki[data-yla] .sp-rivi-uusi { align-self: center; width: min(100%, 420px); }
+  .tn20 .lu-auki[data-yla] .sp-paikka { flex-direction: column; gap: 2px; }
 }
+
+/* Kuvavisa leveässä kortissa: kuva vasemmalla lähes neliönä, jotta pää ei leikkaudu, ja vaihtoehdot sen vieressä. */
+@container lu-paikka (min-width: 440px) {
+  .tn20 .lu-auki > .sp-kortti:has(> .sp-iso-kuva) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; gap: 12px 18px; }
+  .tn20 .lu-auki > .sp-kortti > .lu-auki-yla { grid-column: 1 / -1; }
+  .tn20 .lu-auki > .sp-kortti > .sp-iso-kuva { grid-row: 2 / 4; height: 100%; min-height: 250px; }
+  .tn20 .lu-auki > .sp-kortti:has(> .sp-iso-kuva) > .sp-kysymys { font-size: min(20px, calc(50cqi / (var(--sana) * .62))); }
+  .tn20 .lu-auki > .sp-kortti > .sp-iso-kuva ~ .sp-valinnat.sp-valinnat { grid-template-columns: minmax(0, 1fr); align-content: space-between; }
+}
+
+/* ── Kuvakortti ── */
+.tn20 .lu-kortti { display: flex; flex-direction: column; min-width: 0; border-radius: 20px; background: #221f15; color: #f4efe1; text-decoration: none; overflow: clip; }
+.tn20 .lu-kortti:focus-visible { outline-offset: 2px; }
+.tn20 .lu-kuva { position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 104px; background: #2a261a; color: var(--lu-vari); }
+.tn20 .lu-kuva > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tn20 .lu-kuva[data-koko] { background: #f3ead6; }
+.tn20 .lu-kuva[data-koko] > img { box-sizing: border-box; padding: 10px; object-fit: contain; }
+.tn20 .lu-kuva > .lu-tulos { position: absolute; top: 8px; right: 8px; padding: 5px 9px; border-radius: 999px; background: #131109; color: #f4efe1; font-size: 13px; letter-spacing: .06em; }
+.tn20 .lu-tekstit { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 14px; }
+.tn20 .lu-tekstit > b { font: 700 min(var(--lu-n, 17px), calc(100cqi / (var(--sana) * .64)))/1.15 "Archivo", "Archivo vara", sans-serif; overflow-wrap: normal; word-break: normal; }
+.tn20 .lu-tekstit > span { font: 400 max(12px, min(var(--lu-k, 15px), calc(100cqi / (var(--sana) * .52))))/1.3 "Barlow", "Barlow vara", sans-serif; color: #c9c1ab; text-wrap: pretty; }
+
+/* Pystykuva (henkilö) levennetyssä kortissa: kuva vasemmalla, jotta kasvot eivät leikkaudu. */
+@container lu-paikka (min-width: 300px) {
+  .tn20 .lu-kortti[data-pysty] { flex-direction: row; }
+  .tn20 .lu-kortti[data-pysty] > .lu-kuva { flex: 0 0 46%; min-height: 150px; }
+  .tn20 .lu-kortti[data-pysty] > .lu-tekstit { flex: 1; min-width: 0; justify-content: center; }
+}
+
+/* ── Napit, muut pelit ja Pelin tausta ── */
+.tn20 .lu-napit { display: flex; flex-wrap: wrap; gap: 10px; }
+.tn20 .lu-napit a { display: inline-flex; align-items: center; min-height: 46px; box-sizing: border-box; padding: 6px 20px; border-radius: 999px; background: var(--lu-vari); color: var(--lu-muste); font: 700 16px/1.2 "Barlow", "Barlow vara", sans-serif; text-decoration: none; }
+.tn20 .lu-muut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tn20 .lu-muut a { box-sizing: border-box; display: flex; align-items: center; min-height: 52px; height: 100%; padding: 8px 14px; border: 1px solid #3a3526; border-radius: 14px; background: #1e1b12; color: #f4efe1; font: 700 16px/1.2 "Barlow", "Barlow vara", sans-serif; text-decoration: none; }
+.tn20 .lu-teksti { max-width: 720px; margin-top: 36px; color: #e6dfcc; }
+.tn20 .lu-teksti h2 { margin-bottom: 8px; font: 700 20px/1.2 "Archivo", "Archivo vara", sans-serif; letter-spacing: 0; text-transform: none; color: #f4efe1; }
+.tn20 .lu-teksti h3 { margin-top: 16px; font: 700 17px/1.25 "Barlow", "Barlow vara", sans-serif; letter-spacing: 0; text-transform: none; color: #f4efe1; }
+.tn20 .lu-teksti p { margin-top: 6px; font: 400 16px/1.5 "Barlow", "Barlow vara", sans-serif; }
+.tn20 .lu-tausta { margin-top: 32px; }
 /* Näin pelaat -kortit Pelin tausta -kohdan sisällä: avattavan osan luettelosisennys (pelikehys.css) ei koske kortteja. */
 .tn20 .lu-tausta .pk-ohje-sisalto .tn-ohjeet-kortit { padding-left: 0; gap: 10px; }
 .tn20 .lu-tausta .tn-ohjeet { margin-bottom: 20px; }
 @container (min-width: 720px) { .tn20 .lu-tausta .pk-ohje-sisalto .tn-ohjeet-kortit { display: grid; gap: 14px; } }
-@media (min-width: 1024px) { .tn20 .lu-kortit { grid-template-columns: repeat(var(--s7), minmax(0, 1fr)); } }
+
+@media (min-width: 768px) {
+  .tn20 .lu-paa { --lu-h1: 88px; padding-top: 28px; }
+  .tn20 .lu .hb-osio { margin-top: 56px; padding-top: 14px; }
+  .tn20 .lu-kortit { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tn20 .lu-kortit > li { grid-column: span var(--t); }
+  .tn20 .lu-kuva { min-height: 130px; }
+  .tn20 .lu-muut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .tn20 .lu-paa { --lu-h1: 104px; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); align-items: center; gap: 48px; padding-top: 36px; }
+  .tn20 .lu-alku p { font-size: 22px; }
+  .tn20 .lu-alku .lu-tieto { font-size: 17px; }
+  .tn20 .lu-nappi { margin-top: 22px; }
+  .tn20 .lu-auki > .sp-kortti { padding: 20px 20px 22px; }
+  .tn20 .lu-auki[data-yla] > .sp-kortti { gap: 18px; padding: 24px 28px 28px; border-radius: 24px; }
+  .tn20 .lu-auki[data-yla] .lu-auki-yla > h2 { font-size: 22px; }
+  .tn20 .lu .hb-osio { margin-top: 60px; }
+  .tn20 .lu-kortit { gap: 20px; }
+  .tn20 .lu-kortit > li { grid-column: span var(--d); }
+  .tn20 .lu-kortit > .lu-auki-li:not([data-yksin]) { grid-column: span 2; }
+  .tn20 .lu-kuva { min-height: 142px; }
+  .tn20 .lu-tekstit { padding: 14px 18px 18px; }
+  .tn20 .lu-tekstit > b { --lu-n: 19px; }
+  .tn20 .lu-tekstit > span { --lu-k: 16px; }
+}

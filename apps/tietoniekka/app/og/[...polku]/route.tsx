@@ -13,7 +13,7 @@
 //   /og/sivu/<avain>               pelimuodot ja muut sivut (tupla-tai-kuitti, kuntaliitos …)
 //   /og/henkilo/<slug>             henkilösivu (erä B3): nimi + rooli, henkilökuva 3:4-korttina
 //   /og/jarjesta/<pakka>           järjestyspakka (lib/jarjesta/pakat.ts) tai ikäjärjestyspakka (lib/jarjesta/hub.ts)
-//   /og/kumpi/<teema>              Kumpi?-teema, seura-<seura>, paivan, putki tai hubi (Heikki 27.12.2026)
+//   /og/kumpi/<teema>              Kumpi?-teema, seura-<seura>, paivan tai hubi (Heikki 27.12.2026)
 //   /og/visapaketti/<slug>         visapaketti (julkaistu; quiz_packs), sarjan pääsivulla uusin painos
 //
 // Satori (ImageResponse) ei osaa WebP:tä, joten kuvat muunnetaan sharpilla JPEG:ksi. Omat kuvat
@@ -646,12 +646,11 @@ const KUMPI_ACCENT = "#E8A320";
 const KUMPI_PELITAVAT: Record<string, { nimi: string; lause: string }> = {
   hubi: { nimi: "Kaksi vaihtoehtoa", lause: "15 paria, kolme elämää" },
   paivan: { nimi: "Päivän Kumpi?", lause: "Kymmenen kysymystä" },
-  putki: { nimi: "Putki", lause: "Yksi virhe katkaisee putken" },
 };
 
 /** Kumpi?-kortti: teeman oma kysymys ja kaksi vaihtoehtoa. Siemen on kiinteä, joten kuva ei vaihdu jaosta toiseen; se ei
  *  ole kenenkään pelaaman kierroksen kysymys. Kysymyksen molemmat kohteet ovat tunnettuja
- *  (nostoKysymys). Yleisten korttien (hubi, Päivän Kumpi?, Putki) kysymys ei ole F1:stä, jotta se avautuu kaikille. */
+ *  (nostoKysymys). Yleisten korttien (hubi, Päivän Kumpi?) kysymys ei ole F1:stä, jotta se avautuu kaikille. */
 async function kumpiEsikatselu(avain: string): Promise<Response | null> {
   const tapa = KUMPI_PELITAVAT[avain];
   const aihe = tapa ? PAIVAN_AIHE : aiheTeemalle(avain);

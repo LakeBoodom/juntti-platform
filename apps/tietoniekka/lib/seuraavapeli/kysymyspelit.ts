@@ -16,7 +16,7 @@ const kuvavisaHref = (slug: string, maanosa: string | null) => `/kuvavisa/${slug
 /** Vaihtoehdot kortissa ja pelin ensimmäisessä kysymyksessä samassa järjestyksessä. */
 export const kuvanVaihtoehdot = (r: { id: string; options: string[] | null }) => sekoitettu((r.options ?? []).slice(0, 4), arpoja(r.id));
 
-async function kuvaEhdokas(slug: string, maanosa: (typeof MAANOSAT)[number] | null, h: Hetki): Promise<Ehdokas | null> {
+export async function kuvaEhdokas(slug: string, maanosa: (typeof MAANOSAT)[number] | null, h: Hetki): Promise<Ehdokas | null> {
   const avain = maanosa ? `${slug}/${maanosa.key}` : slug;
   const kuvat = await getKuvavisat(slug, 500, { tagit: maanosa ? [...maanosa.tagit] : null });
   const r = kuvat[tiiviste(`${h.leima}:${avain}`) % Math.max(1, kuvat.length)], meta = KATEGORIAT.find((k) => k.type === slug);

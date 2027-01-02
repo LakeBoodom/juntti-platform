@@ -32,7 +32,7 @@ Promot ja pelikortit kaikissa hyväksytyissä ko'oissa ovat sivulla `/kirjasto` 
 | juontajakuva herossa päivän pelin paikalla | `hubi/Hubipohja.tsx` → `HubiHero` (`kuva`) | Porukalle-hubi | 1.1.2027 ("sopii alkuun") |
 | hubin vaakakortti (335 px) | `hubi/Muotokortti.tsx` → `Vaakakortti`, laatta `hubi/Muotolaatta.tsx` | Tietopelit- sekä Kuva- ja äänivisat -hubin Pelimuodot puhelimessa | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
 | hubin aiherivi ja luettelolinkki | `hubi/Hubipohja.tsx` → `HubiAiheet`, `HubiLinkki` | Tietopelit-hubi, Karttapelit-hubi | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
-| luettelosivu, aiheet kortteina (`AiheKortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` (1.1.2027) | 31.12.2026 (Heikki kuvista, esikatselu vielä) |
+| luettelosivu: peli auki ja kuvakortit (`AvoinPeli`, `Kuvakortti`) | `luettelo/Luettelo.tsx`, `luettelo/luettelo.css` | `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`, `/kokoelma/kuvavisat` | 2.1.2027 (Heikin mallit Kumpi? ja Järjestä, toteutus odottaa katselmusta) |
 | paluurivi | `hubi/Paluurivi.tsx`, putki `lib/peliputki.ts` | hubin heron alla | 31.12.2026 |
 | Kahvisudokun pelipromo, kaikki koot ja tilat | `promo/Pelipromo.tsx`, kuva ja nimitunnus `alypelit/kahvisudoku/Kuvio.tsx` | Älypelit-hubi, pelien jatko, kirjasto | Heikin design 30.12.2026 |
 | kapea | `runko3/TuplaPromo.tsx`, muoto `kapea` | promokaista 768–1023 px | 24.12.2026 |
@@ -133,7 +133,6 @@ Polut alkavat `components/tn20/visa3/`. Heikin brief ja CD-mallit 25.12.2026, lo
 | Näin pelaat | `ohjeet/NainPelaat.tsx` | kaikki pelimuodot | 22.11.2026 |
 | Pelin tuloskortti (pelin oma väri, tulos, uusi kierros ja Jaa peli) | `jatko/Tulosrunko.tsx`, `pelikehys/PeliTulos.tsx` | kaikkien pelien tulos; 400 px tietokoneella, koko leveys alle 1024 px | 2.1.2027, mallit 1–4 |
 | Seuraava peli auki (limekehys, ensimmäinen tehtävä, aihenapit) | `jatko/SeuraavaKortti.tsx`, tehtävät `jatko/Tehtavat.tsx` ja `jatko/Pulma.tsx` | kaikkien pelien tulos | 2.1.2027, mallit 1–4 ja katselmus |
-| aihekortti | `luettelo/AiheKortti.tsx` | luettelosivut | 29.12.2026 (Kumpi? ja Yhdistä), laajennus 31.12.2026 Heikin testiraportista |
 | Jaa peli | `jako/JaaPainike.tsx` (`laji="peli"`) → `jako/JakoIkkuna.tsx` | kaikkien pelien tulos | 17.12.2026, laajennettu 27.12.2026 |
 | Jaa visa | `tulos/JaaVisa.tsx` → `jako/JaaPainike.tsx` → `jako/JakoIkkuna.tsx` | visojen, megavisojen, kuvavisojen, viikkovisan ja äänivisojen tulos, kokoelmasivun avausvisan tulos | 27.12.2026 |
 | Henkilökortti (pyöreä kuva, nimi, Pelaa →) | `runko3/Osat.tsx` → `Henkiloosio` | Vaalit, Tähdet ja legendat, Jääkiekko, Urheilu, Jalkapallo | 24.12.2026 |

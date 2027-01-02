@@ -25,7 +25,7 @@ export type Kierros = { maanosa?: string | null; ei?: string | null; /** Reittip
 const leima = () => { const d = new Date(); return d.toISOString().slice(0, 13).replace(/\D/g, ""); };
 
 /** Tyhjää tai virhettä ei jätetä välimuistiin: aihe jää tältä kerralta pois. */
-const muisti = (h: Hetki): Muisti => async (avain, hae) => {
+export const muisti = (h: Hetki): Muisti => async (avain, hae) => {
   try {
     return await unstable_cache(async () => { const e = await hae(); if (!e) throw new Error(`tyhjä ${avain}`); return e as Ehdokas; }, [VERSIO, avain, h.leima], { revalidate: TUNTI_S })();
   } catch {

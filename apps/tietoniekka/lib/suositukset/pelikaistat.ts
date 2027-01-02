@@ -79,7 +79,7 @@ function kokoelmanPelit(kokoelma: string, iso: string): string[] {
 }
 
 /** Pelimuoto: samaa muotoa ei ole kahdella kaistalla. Jokainen karttapeli on omansa. */
-const OMA_MUOTO: Record<string, string> = { "mika-maa-euroviisut": "mika-maa", "paivan-kumpi": "kumpi", putki: "kumpi", "jarjesta-oma": "jarjesta" };
+const OMA_MUOTO: Record<string, string> = { "mika-maa-euroviisut": "mika-maa", "paivan-kumpi": "kumpi", "jarjesta-oma": "jarjesta" };
 export const muoto = (peli: string) => { const [laji, slug] = jaa(peli); return OMA_MUOTO[slug] ?? (laji === "kartta" || laji === "muu" ? slug : laji); };
 
 /** Järjestys: lähimmät, sitten pelimuodot kierrossa. Juuri pelattu muoto ei ole mukana, ja Tupla tai kuitti on vain, kun aiheessa ei

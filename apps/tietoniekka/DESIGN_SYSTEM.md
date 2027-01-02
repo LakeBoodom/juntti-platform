@@ -166,23 +166,27 @@ Tietovisan tuloksen mittaa `visasivu-asettelu.cjs`.
 - **Poistetut pakat** (16) ja Rakenna rivin vanhat osoitteet ohjataan `next.config.mjs`:ssä (`POISTETUT_PAKAT`, `RAKENNA_RIVI`).
 - **Laatuportti** `scripts/jarjesta-laatu.ts`: arvot, vähimmäisero, nimen pituus (enintään 72 merkkiä), koukkupari ja päivän rivi.
 
-### Luettelosivu (31.12.2026, pelimuotojen vaihe 4)
+### Luettelosivu (Heikki 2.1.2027, CC-brief 2, hyväksytyt mallit Kumpi? ja Järjestä)
 
-Yhden pelimuodon kaikki aiheet: `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti`. Pohja `components/tn20/luettelo/Luettelo.tsx`,
-aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`). Oma luettelo vain, kun aiheita on vähintään kahdeksan (Kaksi totta, yksi tarua jää ilman).
+Yhden pelimuodon kaikki aiheet: `/kumpi`, `/yhdista`, `/peli/jarjesta`, `/peli/tupla-tai-kuitti` ja `/kokoelma/kuvavisat`. Yksi pohja
+`components/tn20/luettelo/Luettelo.tsx`, aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`), kuvat, kysymykset ja ryhmät `lib/luettelo/hubi.ts`.
+Uusi aihe tai pakka tulee sivulle ilman koodia. Oma luettelo vain, kun aiheita on vähintään kahdeksan (Kaksi totta, yksi tarua jää ilman).
 
 - **Sivuovi, ei välietappi** (Heikki 31.12.2026): pelaajan polku on etusivu → perheen hubi → peli. Luetteloon tullaan hakukoneesta ja linkistä
   Kaikki aiheet, ei pelin nuolesta.
-- **Järjestys:** murupolku (Etusivu / Tietopelit / peli) → nimi ja arvolupaus ilman herokuvaa → päivän peli, jos sellainen on →
-  Ajankohtaista → aiheryhmät → Muut tietopelit 2 × 2 → Pelin tausta suljettuna. Ei promoa.
+- **Järjestys:** murupolku → yläosa (nimi, arvolupaus, tietorivi aineistosta; vieressä peli auki) → Nyt-ryhmä → aiheryhmät → pelin oma lisäosa
+  nappeina (`Nappiryhma`: Oma Liigaseura, liput maanosittain, vaikeustasot) → Muut tietopelit → Pelin tausta suljettuna. Ei promoa.
+- **Avoin peli** (`AvoinPeli.tsx`): sama tehtävä ja vastaus kuin tuloksen seuraavassa pelissä (`jatko/Tehtavat.tsx`), pelin omalla värillä,
+  **ei limeä**. Vastaus vie peliin paljastukseen. Oikeaa vastausta ei lähetetä selaimeen. Ylhäällä oikealla oma tulos tai Ei vielä pelattu.
+- **Yläosa** (`Ylapeli.tsx`): Kumpi?-sivulla Päivän Kumpi? ja kuvavisoissa Viikon kuvavisa. Kun se on pelattu, merkissä on tulos ja auki on
+  seuraava pelaamaton aihe. Yhdistä: Yleisvisa. Järjestä: Päivän rivi. Tupla tai kuitti: päivän aihe ja potti.
+- **Ryhmä:** yksi aihe auki (vaihtuu päivittäin), muut kuvakortteina. Nyt-ryhmä vain, kun ajankohtaisia aiheita on vähintään kaksi; yksi
+  ajankohtainen aihe on auki omassa ryhmässään. Ainoa aihe on auki koko leveydellä, ei koskaan yksinäistä korttia.
+- **Kuvakortti** (`Kuvakortti.tsx`): aiheen kuva, nimi ja esimerkkikysymys oikeasta sisällöstä, pelatulla oma tulos kuvan päällä (`OmaTulos`).
+  Sama kuva on sivulla kerran. Ilman omaa kuvaa aiheen kuvake. Yhden henkilön kuva on levennetyssä kortissa tekstin vieressä, jotta kasvot eivät leikkaudu.
+- **Rivit täyttyvät** oikeaan reunaan leventämällä kortteja (`lib/luettelo/rivit.ts`): puhelin 2, muut 4 saraketta, avoin peli 2 (≥ 1024 px).
+- **Mittaus** (`data-tn-entry`): `<muoto>:auki:<aihe>`, `<muoto>:kortti:<aihe>`, `<muoto>:nappi`, `kumpi:seura`, `kuvavisat:viikko`, `kuvavisat:maanosat`, `kuvavisat:tasot`.
 - **Näin pelaat on Pelin tausta -kohdan sisällä,** samoin pelin historia ja hakuteksti. Teksti on sivun HTML:ssä myös suljettuna.
-- **Ensimmäinen ruutu 375 × 667:** otsikko ja vähintään ensimmäiset aiheet, ei ohjelaatikoita.
-- **Aihekortti** (`luettelo/AiheKortti.tsx`, Heikki 31.12.2026) on luettelosivuilla: kuvake ja nimi. Alarivi vain,
-  kun se erottaa aiheet: Järjestässä peruste ("Syntymävuosi"), muissa pelaajan paras tulos selaimen muistista (`OmaTulos`: mitali tai Tupla tai
-  kuitin suurin potti). Ajankohtaisella aiheella Nyt- tai Uusin-merkki.
-- **Asettelu:** puhelimessa kaksi korttia rinnakkain. Leveällä (≥ 768 px) pienet ryhmät ovat vierekkäin, ja sarakkeita on niin monta, että rivi
-  täyttyy oikeaan reunaan (`sarakkeet`, enintään 7). Mitattu 0 vajaata reunaa leveyksillä 1024 ja 1440.
-- **Ajankohtaista** näkyy vain, kun kalenterissa on aihe tai aihe on uusi. Aihe ei toistu omassa ryhmässään.
 
 ### Tietopelin tulos: toinen aihe (päivitetty 2.1.2027)
 
@@ -192,7 +196,7 @@ aiheet `lib/tietopelit/aiheet.ts` (`muodonAiheet`). Oma luettelo vain, kun aihei
 
 ### Ajankohtaisen aiheen sääntö (31.12.2026)
 
-`lib/ajankohtaista.ts`. Sama lista ohjaa Tietopelit-hubin kärkeä ja luettelosivujen Ajankohtaista-osiota.
+`lib/ajankohtaista.ts`. Sama lista ohjaa Tietopelit-hubin kärkeä ja luettelosivujen Nyt-ryhmää.
 
 1. **Käsinnosto:** ylläpidon Countdownit-rivi, jolla on alkupäivä, loppupäivä ja tagina kokoelman slug (esim. `jaakiekko`). Päättyy itsestään.
 2. **Kalenterin tapahtuma,** jonka kokoelma on `TAPAHTUMAT`-taulukossa (Euroviisut, MM-kisat, festarikesä, vappu, juhannus).
@@ -205,7 +209,7 @@ Kärkeen pääsee ensimmäinen aihe, josta saadaan kolme eri pelimuotoa.
 
 - **Käytössä kaikissa kokoelmissa** (Heikki 29.12.2026): 18 aihetta (`lib/kumpi15/aiheet.ts`, slug = kokoelma), Yleisvisa ja seurojen omat pelit.
   Vanhat teemaosoitteet ohjautuvat aiheeseen (`VANHAT_OSOITTEET`), Harry Potter on `/kumpi/kulttuuri?pakka=harry-potter`.
-  `/kumpi` on luettelosivu. Päivän Kumpi? ja Putki ovat vielä vanhaa kymmenen
+  `/kumpi` on luettelosivu. Päivän Kumpi? on vielä vanhaa kymmenen
   kysymyksen peliä (`lib/kumpi/`, `components/tn20/kumpi/`). Juhlat (joulu) näkyy vain joulukaudella. Yli 18 merkin sana ei pääse pariin.
 - **Sääntö** (`lib/kumpi15/mitalit.ts`): 15 paria kolmessa erässä (Helppo, Tiukka, Hiuksenhieno), kolme elämää. Pronssi 5, hopea 10, kulta 15.
   Virheetön erä palauttaa yhden elämän (enintään kolmeen). Väärä vastaus vie elämän, ja peli jatkuu seuraavaan pariin.
@@ -582,7 +586,7 @@ seuraavat listaa. Heron teksti on haaste ilman pelien nimiä tai määriä (Heik
 - **Visapaketin kuva-alue** on paketin oma kuva (`quiz_packs.hero_image`), sama kuin Visapaketit-sivulla ja etusivulla. Ilman kuvaa
   `PAKETTI_KUVA_VARA` (Heikki 1.1.2027).
 - **Kuka olen? ei ole hubissa**, ennen kuin peli on tehty.
-- **`/kokoelma/kuvavisat` on luettelosivu:** Viikon kuvavisan rivi, aiheet, liput maanosittain, vaikeustasot avattavina kortteina, Pelin tausta suljettuna.
+- **`/kokoelma/kuvavisat` on luettelosivu:** Viikon kuvavisa ylhäällä, aiheet kolmessa ryhmässä, liput maanosittain ja vaikeustasot nappeina, Pelin tausta suljettuna.
 
 ### Porukalle-hubi (vaihe 6, 1.1.2027)
 

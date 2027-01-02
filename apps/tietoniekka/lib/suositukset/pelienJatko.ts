@@ -121,7 +121,7 @@ const ALYPELIT = ["loyda-yhteys", "etsi-virhe", "joukko", "sanasokkelo", "leffai
 /** Kaikki pelit, joilla on oma tulosnäkymä (tarkistusnäkymä ja testit). */
 export function kaikkiPelit(): string[] {
   return [
-    ...AIHEET.map((a) => `kumpi:${a.slug}`), "kumpi:harry-potter", "kumpi:seura-tappara", "muu:paivan-kumpi", "muu:putki",
+    ...AIHEET.map((a) => `kumpi:${a.slug}`), "kumpi:harry-potter", "kumpi:seura-tappara", "muu:paivan-kumpi",
     ...AIHEET.map((a) => `yhdista:${a.slug}`), ...TEEMAT.map((t) => `tupla:${t.slug}`), ...KT_TEEMAT.map((t) => `kaksi-totta:${t.slug}`),
     ...JARJESTAPAKAT.filter((p) => p.julkaistu).map((p) => `jarjesta:${p.slug}`), "jarjesta:tunnetut-suomalaiset", "muu:jarjesta-oma",
     ...["linnut", "elaimet", "kasvit", "maalaukset", "rakennukset", "liput", "vaakunat", "henkilot", "kaupungit", "viikko"].map((k) => `kuvavisa:${k}`), "aanivisa:suomen-linnut",

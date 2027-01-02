@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { lataaKumpiData } from "@/lib/kumpi/data";
 import { createHash } from "node:crypto";
-import { teeKierros, teePutki } from "@/lib/kumpi/generate";
+import { teeKierros } from "@/lib/kumpi/generate";
 import * as gen from "@/lib/kumpi/generate";
 import { tarkistaKysymys } from "@/lib/kumpi/laatu";
 import { mikaTahansaTeema } from "@/lib/kumpi/teemat";
@@ -113,13 +113,12 @@ function mittaa(data: KumpiData, slug: string) {
 async function main() {
   const args = process.argv.slice(3);
   if (args[0] === "--ennallaan") {
-    // Päivän Kumpi? ja Putki eivät saa muuttua: tiiviste kysymyksistä (aja vanhalla ja uudella koodilla, vertaa).
+    // Päivän Kumpi? ei saa muuttua: tiiviste kysymyksistä (aja vanhalla ja uudella koodilla, vertaa).
     const data: KumpiData = JSON.parse(readFileSync(args[1], "utf8"));
     const y = mikaTahansaTeema("yleistieto")!;
     const h = createHash("sha256");
     for (let d = 1; d <= 20; d++) h.update(JSON.stringify(teeKierros(data, y, `paivan-2026-12-${String(d).padStart(2, "0")}`)));
-    for (let d = 0; d < 5; d++) h.update(JSON.stringify(teePutki(data, y, `putki-testi${d}`, 120)));
-    console.log(`Päivän Kumpi? 20 päivää + Putki 5 × 120: ${h.digest("hex").slice(0, 16)}`);
+    console.log(`Päivän Kumpi? 20 päivää: ${h.digest("hex").slice(0, 16)}`);
     return;
   }
   if (args[0] === "--tallenna") {

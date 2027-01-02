@@ -76,7 +76,7 @@ export function jarjestaJakokuva(slug: string, omaKuva?: string | null): Jakokuv
   return !omaKuva || onHenkilokuva(slug, omaKuva) ? null : { src: omaKuva };
 }
 
-/** Kumpi?-pelien jakokuvat (Heikki 27.12.2026). Hubi, Päivän Kumpi?, Putki ja Yleistieto: Kumpi?-studio. */
+/** Kumpi?-pelien jakokuvat (Heikki 27.12.2026). Hubi, Päivän Kumpi? ja Yleistieto: Kumpi?-studio. */
 const KUMPI_STUDIO: Jakokuva = { src: "/20/kumpi/studio.webp" };
 const KUMPI: Record<string, Jakokuva> = {
   suomi: { src: "/20/kaupungit/helsinki.webp" },
