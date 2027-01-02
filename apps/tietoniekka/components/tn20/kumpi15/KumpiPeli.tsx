@@ -255,6 +255,15 @@ function laskeva(teksti: string, osuus: number): string {
   });
 }
 
+/** Akselin laskeva arvo: vuosi sellaisenaan, muut JANAT-akselien (lib/kumpi15/mittarit.ts) esitystavalla. */
+function akselinLuku(m: Mittari, valmisArvo: string, x: number): string {
+  const itseis = String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  if (m.muoto === "paiva") { const d = new Date(Date.UTC(2027, 0, x)); return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`; }
+  if (m.muoto === "leveys") return `${itseis}°\u00a0${x < 0 ? "etelää" : "pohjoista"}`;
+  if (m.muoto === "luku") return valmisArvo.replace(/−?\d[\d\u00a0]*(?:,\d+)?/, `${x < 0 ? "−" : ""}${itseis}`);
+  return valmisArvo.replace(LUKU, String(x));
+}
+
 const RAJA = 0.04;
 /** Pisteiden paikat akselilla: varhaisempi ja myöhempi, vähintään 3 % väliä. */
 function paikat({ v, rajat }: Mittari) {
@@ -273,7 +282,7 @@ function Arvo({ mittari: m, ix, k, kaynnissa }: { mittari: Mittari; ix: 0 | 1; k
     if (k < 1 && m.v && m.laji === "akseli") {
       const { alku, loppu } = m.rajat!;
       const vuosi = Math.round(alku + rajaa((k * paikat(m).toka - RAJA) / (1 - 2 * RAJA), 0, 1) * (loppu - alku));
-      teksti = vuosi >= m.v[ix] ? valmisArvo : valmisArvo.replace(LUKU, String(vuosi));
+      teksti = vuosi >= m.v[ix] ? valmisArvo : akselinLuku(m, valmisArvo, vuosi);
     }
   }
   return <span className="k3-arvo" data-teksti={!m.laji || undefined} data-odottaa={!kaynnissa || undefined} style={{ "--merkkeja": valmisArvo.length } as CSSProperties}>{teksti}</span>;

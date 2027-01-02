@@ -1,5 +1,6 @@
 // KUMPI? · KOLME ELÄMÄÄ — kysymystyypin näyttötiedot (Claude Design, lukittu 29.12.2026): sarjan nimi ja kuvake kysymyksen
 // yllä, mittarin laji ja yksikkö. Palkki = luku, jossa enemmän on pidempi; akseli = vuosi tai sijoitus janalla.
+// Muu akseli = lämpötila, leveysaste tai kalenteripäivä (JANAT).
 // Tyyppi, jota ei ole taulussa, näytetään ilman mittaria (kyllä/ei, seura, syntymäpaikka, visakysymys).
 import { AIHEKUVIOT } from "@/lib/aihekuviot";
 import type { Mittari } from "./tyypit";
@@ -28,9 +29,10 @@ const IKONIT = {
 type Ikoni = keyof typeof IKONIT;
 
 /** Näyttötiedot: sarja, kuvake, mittari ja palkin yksikkö (yksikkö, monikko), joka lisätään, jos kannan näyttöarvossa ei ole sitä. */
-type Naytto = { sarja: string; ikoni: Ikoni; laji: "palkki" | "vuosi" | "sija" | null; yks?: [string, string] };
+type Naytto = { sarja: string; ikoni: Ikoni; laji: "palkki" | "vuosi" | "sija" | "jana" | null; yks?: [string, string] };
 const palkki = (sarja: string, ikoni: Ikoni, yks?: [string, string]): Naytto => ({ sarja, ikoni, laji: "palkki", yks });
 const vuosi = (sarja: string, ikoni: Ikoni): Naytto => ({ sarja, ikoni, laji: "vuosi" });
+const jana = (sarja: string, ikoni: Ikoni): Naytto => ({ sarja, ikoni, laji: "jana" });
 const sana = (sarja: string, ikoni: Ikoni): Naytto => ({ sarja, ikoni, laji: null });
 
 const OTTELUT: [string, string] = ["ottelu", "ottelua"], MAALIT: [string, string] = ["maali", "maalia"], SYOTOT: [string, string] = ["syöttö", "syöttöä"];
@@ -51,7 +53,7 @@ const NAYTOT: Record<string, Naytto> = {
   has_wc_gold: sana("Leijonat", "kiekko"), wc_golds: palkki("Leijonat", "kiekko", KULLAT), oly_gold: sana("Leijonat", "kiekko"),
   titles: palkki("Suomen mestaruudet", "kiekko", MESTARUUDET), has_title: sana("Suomen mestaruudet", "kiekko"), first_title_year: vuosi("Suomen mestaruudet", "kiekko"), latest_title_year: vuosi("Suomen mestaruudet", "kiekko"),
   home_capacity: palkki("Kotihallit", "kiekko", ["katsoja", "katsojaa"]), is_founding_member: sana("SM-liiga", "kiekko"), liiga_since: vuosi("SM-liiga", "kiekko"), city_pop: palkki("Kotikaupungit", "kaupunki", ASUKKAAT),
-  oly_golds: palkki("Olympialaiset", "mitali", KULLAT), oly_medals: palkki("Olympialaiset", "mitali", MITALIT), oly_games: palkki("Olympialaiset", "mitali", ["kisat", "kisat"]),
+  oly_golds: palkki("Olympialaiset", "mitali", KULLAT), oly_medals: palkki("Olympialaiset", "mitali", MITALIT), oly_games: palkki("Olympialaiset", "mitali", ["kerta", "kertaa"]),
   wch_golds: palkki("MM-kisat", "mitali", KULLAT), wch_medals: palkki("MM-kisat", "mitali", MITALIT),
   f1_titles: palkki("Formula 1", "lippu", MESTARUUDET), f1_wins: palkki("Formula 1", "lippu", VOITOT), f1_poles: palkki("Formula 1", "lippu", ["paalupaikka", "paalupaikkaa"]),
   koripallo_titles_m: palkki("Koripallo", "mitali", MESTARUUDET), koripallo_latest_title_m: vuosi("Koripallo", "mitali"),
@@ -78,6 +80,32 @@ const NAYTOT: Record<string, Naytto> = {
   film_year: vuosi("Elokuvat", "elokuva"), film_oscars: palkki("Oscarit", "elokuva", ["Oscar", "Oscaria"]), film_box_usd: palkki("Lipputulot", "elokuva"), film_runtime: palkki("Elokuvat", "elokuva", ["min", "min"]),
   tv_start_year: vuosi("Tv-sarjat", "tv"), tv_seasons: palkki("Tv-sarjat", "tv", ["kausi", "kautta"]), tv_episodes: palkki("Tv-sarjat", "tv", ["jakso", "jaksoa"]),
   uusivuosi_utc: sana("Uusivuosi", "juhla"),
+  // Vaihtelu (Heikki 2.1.2027). Kannan näyttöarvossa on yksikkö ("17 päivää", "8,6 vuotta", "400 g", "20 kg").
+  war_duration_years: palkki("Sodat", "tiima"), reign_years: palkki("Hallitsijat", "tiima"), reign_start_year: vuosi("Hallitsijat", "tiima"), person_birth_year: vuosi("Syntymävuosi", "tahti"),
+  painting_year: vuosi("Maalaukset", "kirja"), painting_height_cm: palkki("Maalaukset", "kirja", ["cm", "cm"]), book_languages: palkki("Käännökset", "kirja", ["kieli", "kieltä"]),
+  element_melting_c: jana("Alkuaineet", "keksinto"), element_density: palkki("Alkuaineet", "keksinto", ["g/cm³", "g/cm³"]), element_crust_ppm: palkki("Alkuaineet", "keksinto", ["g/t", "g/t"]),
+  body_diameter_km: palkki("Taivaankappaleet", "keksinto", ["km", "km"]),
+  landmark_height_m: palkki("Nähtävyydet", "maapallo", ["m", "m"]), landmark_year: vuosi("Nähtävyydet", "maapallo"),
+  landmark_dist_hki_km: palkki("Matka Helsingistä", "maapallo", ["km", "km"]), landmark_lat: jana("Nähtävyydet", "maapallo"),
+  gestation_days: palkki("Eläinten kantoaika", "tassu", ["vrk", "vrk"]), litter_size: palkki("Eläinten poikaset", "tassu", ["poikanen", "poikasta"]),
+  birth_weight_kg: palkki("Eläinten syntymäpaino", "tassu", ["kg", "kg"]), spring_arrival_doy: jana("Muuttolinnut", "tassu"), shoreline_km: palkki("Järvet", "maapallo", ["km", "km"]),
+  esc_country_entries: palkki("Euroviisumaat", "viisut", ["kerta", "kertaa"]), esc_country_wins: palkki("Euroviisumaat", "viisut", VOITOT),
+  film_viewers_fi: palkki("Katsojat Suomessa", "elokuva"), tv_run_years: palkki("Tv-sarjat", "tv", ["vuosi", "vuotta"]),
+  fb_wc_appearances: palkki("Jalkapallon MM-kisat", "pallo", ["kerta", "kertaa"]), holiday_doy: jana("Kalenteri", "juhla"),
+};
+
+/** Akselit, joilla luku ei ole vuosi: päiden luvut ja tekstit, laskennan esitystapa ja eron yksikkö. Negatiivinen arvo
+ *  (elohopea −39 °C, eteläinen leveysaste) ei sovi palkkiin, joten etäisyys näytetään akselilla. */
+type Jana = { muoto: NonNullable<Mittari["muoto"]>; rajat: (pooli: number[]) => [number, number]; paat: (x: number) => string; ero: [string, string] };
+const KALENTERI: Jana = { muoto: "paiva", rajat: () => [1, 365], paat: (x) => (x === 1 ? "tammi" : "joulu"), ero: ["päivä", "päivää"] };
+const JANAT: Record<string, Jana> = {
+  element_melting_c: {
+    muoto: "luku", ero: ["aste", "astetta"], paat: (x) => `${x < 0 ? "−" : ""}${luku(Math.abs(x), 0)}°`,
+    rajat: (p) => [Math.floor(Math.min(...p) / 100) * 100, Math.ceil(Math.max(...p) / 500) * 500],
+  },
+  landmark_lat: { muoto: "leveys", ero: ["aste", "astetta"], rajat: () => [-60, 90], paat: (x) => (x < 0 ? "etelä" : "pohjoinen") },
+  spring_arrival_doy: KALENTERI,
+  holiday_doy: KALENTERI,
 };
 
 /** Attribuutit, joiden kannan arvo on epoch-sekunteja: akselille vuosi. */
@@ -100,11 +128,12 @@ const luku = (n: number, desimaalit: number) => {
 function kortinArvo(key: string, naytto: Naytto, arvo: string, v: number): string {
   if (naytto.laji === "vuosi") return EPOCH.has(key) ? String(vuodeksi(key, v)) : arvo.replace(/^(julkaistu|ensiesitys) /, "");
   if (naytto.laji === "sija") return `${v}.\u00a0sija`;
+  if (naytto.laji === "jana") return arvo.replace(/^-(?=\d)/, "−").replace(/ (?=\S)/g, "\u00a0");
   if (naytto.laji !== "palkki") return arvo;
   if (key === "country_pop" && v >= 1e6) return `${luku(v / 1e6, v >= 1e8 ? 0 : v >= 1e7 ? 1 : 2)}\u00a0milj.`;
   // "Ei mestaruuksia" ja "ei Oscareita": sama luku kuin toisessa kortissa, 0.
   if (!/\d/.test(arvo)) return naytto.yks ? `0\u00a0${naytto.yks[1]}` : arvo;
-  const siisti = arvo.replace(/^(noin|enintään) /, "").replace(/ kuuntelua$/, "").replace(/ dollaria$/, key === "film_box_usd" ? " $" : " dollaria").replace(/ (tuotantokautta|kpl)$/, "").replace(/ (?=\S)/g, "\u00a0");
+  const siisti = arvo.replace(/^(noin|enintään) /, "").replace(/ (kuuntelua|katsojaa)$/, "").replace(/ dollaria$/, key === "film_box_usd" ? " $" : " dollaria").replace(/ (tuotantokautta|kpl)$/, "").replace(/ (?=\S)/g, "\u00a0");
   return naytto.yks && /^[\d\u00a0,]+$/.test(siisti) ? `${siisti}\u00a0${naytto.yks[siisti === "1" ? 0 : 1]}` : siisti;
 }
 
@@ -131,6 +160,11 @@ export function mittari(key: string, teema: string, arvot: [string, string], v: 
     const loppu = Math.max(...pooli());
     const d = Math.abs(v[0] - v[1]);
     return { ...pohja, laji: "akseli", arvot: teksti, v, rajat: { alku: 1, loppu, alkuTeksti: "1.", loppuTeksti: `${loppu}.` }, ero: `Ero ${d} ${d === 1 ? "sija" : "sijaa"}` };
+  }
+  if (n.laji === "jana") {
+    const j = JANAT[key], [alku, loppu] = j.rajat(pooli());
+    const d = Math.round(Math.abs(v[0] - v[1]));
+    return { ...pohja, laji: "akseli", muoto: j.muoto, arvot: teksti, v, rajat: { alku, loppu, alkuTeksti: j.paat(alku), loppuTeksti: j.paat(loppu) }, ero: d ? `Ero ${luku(d, 0)} ${j.ero[d === 1 ? 0 : 1]}` : "Ero alle aste" };
   }
   const vv: [number, number] = [vuodeksi(key, v[0]), vuodeksi(key, v[1])];
   const [alku, loppu] = vuosirajat(key, pooli(), vv);

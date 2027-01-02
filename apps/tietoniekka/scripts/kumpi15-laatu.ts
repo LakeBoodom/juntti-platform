@@ -12,7 +12,7 @@ async function main() {
   const url = process.argv[3];
   let r: ReturnType<typeof laatuportti>;
   if (url) {
-    const v = await fetch(`${url.replace(/\/$/, "")}/api/kumpi/laatu`);
+    const v = await fetch(`${url.replace(/\/$/, "")}/api/kumpi/laatu?peli=15`);
     if (!v.ok) throw new Error(`${v.status} ${await v.text()}`);
     r = await v.json();
   } else {
@@ -24,7 +24,7 @@ async function main() {
   for (const t of r.aiheet) {
     const ok = !t.virheet.length && t.taydet === t.pelit;
     if (!ok) kaatui++;
-    console.log(`${ok ? "ok   " : "VIRHE"} ${t.slug.padEnd(20)} täysiä ${t.taydet}/${t.pelit}  eri pareja ${Object.values(t.eriPareja).join("/").padEnd(12)} tyyppejä ${t.tyyppeja}  toistoja ${t.toistoja}  ilman lukua ${t.luvuttomia}`);
+    console.log(`${ok ? "ok   " : "VIRHE"} ${t.slug.padEnd(20)} täysiä ${t.taydet}/${t.pelit}  eri pareja ${Object.values(t.eriPareja).join("/").padEnd(12)} tyyppejä ${t.tyyppeja}  toistoja ${t.toistoja}  ilman lukua ${t.luvuttomia}  sama tyyppi ≤ ${t.tyyppiaEnintaan}, tyyppejä ≥ ${t.tyyppejaVahintaan}  yli katon: vuosi ${t.vuosiYli}, koko ${t.kokoYli}  helpossa muita kuin luokkaa 1: ${t.helpotOudot}`);
     for (const v of t.virheet) console.log(`      ${v}`);
   }
   console.log("\nOtos (yksi kysymys tyyppiä kohden):");

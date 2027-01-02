@@ -18,7 +18,15 @@ const SEURARYHMAT = new Set(["liiga", ...SM_SARJAT]);
 const LAJITARKENNE = /\s*\((koripallo|jalkapallo|lentopallo|pesäpallo)\)$/;
 const KINDIT = ["player", "person", "team", "city", "region", "lake", "river", "park", "lighthouse", "fell", "country", "mountain", "event", "species", "song", "artist", "eurovision_entry", "tv_series", "film",
   // Yritykset, keksinnöt ja kirjat (Cowork 6.12.2026, Heikki 10.12.2026: Talous-, Tiede- ja Kirjat-teemat).
-  "company", "invention", "book"];
+  "company", "invention", "book",
+  // Kumpi?:n vaihtelu (Heikki 2.1.2027): Historian, Kulttuurin, Tieteen, Matkakohteiden ja Juhlien uudet kohteet.
+  "war", "painting", "element", "celestial_body", "attraction", "holiday"];
+/** Julkaistujen kohteiden uudet luvut ovat kannassa scope = "luonnos", kunnes Cowork siirtää ne live-arvoiksi. Esikatselu
+ *  lukee nämä attribuutit luonnoksesta, tuotanto ei koskaan. */
+const ESIKATSELUN_LUONNOSARVOT = new Set([
+  "reign_years", "reign_start_year", "person_birth_year", "book_languages", "gestation_days", "litter_size", "birth_weight_kg",
+  "spring_arrival_doy", "shoreline_km", "esc_country_entries", "esc_country_wins", "film_viewers_fi", "tv_run_years", "fb_wc_appearances",
+]);
 const SIVU = 1000;
 const TTL_MS = 60 * 60 * 1000;
 
@@ -57,6 +65,8 @@ export function rakennaKumpiData(r: {
   tanaan: string;
   visat?: any[];
   kaupungit?: any[];
+  /** Esikatselu: ESIKATSELUN_LUONNOSARVOT luetaan myös scopesta "luonnos". */
+  luonnosarvot?: boolean;
 }): KumpiData {
   const legendat = new Set(r.legendat);
   const suomalaiset = new Set(r.suomalaiset);
@@ -99,6 +109,7 @@ export function rakennaKumpiData(r: {
     const s: Record<string, Record<string, number>> = {};
     const m: Record<string, string> = {};
     let paikka: KEnt["paikka"] = null;
+    const liveAttr = new Set((x.fact_attributes ?? []).filter((a: any) => !a.scope).map((a: any) => a.attr_key));
     for (const a of x.fact_attributes ?? []) {
       // Kausiluonteinen arvo, jonka tarkistuspäivä on mennyt, ei kelpaa (A2 erityisrajat).
       if (a.volatility === "seasonal" && a.next_review_at && a.next_review_at < r.tanaan) continue;
@@ -116,7 +127,8 @@ export function rakennaKumpiData(r: {
         inessiivit[x.name] = a.display_value ?? a.text_value;
         continue;
       }
-      if (a.scope) {
+      const luonnosarvo = !!r.luonnosarvot && a.scope === "luonnos" && ESIKATSELUN_LUONNOSARVOT.has(a.attr_key) && !liveAttr.has(a.attr_key);
+      if (a.scope && !luonnosarvo) {
         if (a.num_value !== null && a.num_value !== undefined) (s[a.scope] ??= {})[a.attr_key] = Number(a.num_value);
         continue;
       }
@@ -224,6 +236,7 @@ export async function lataaKumpiData(): Promise<KumpiData | null> {
     tanaan: helsinginPaiva().iso,
     visat,
     kaupungit,
+    luonnosarvot: laaja,
   });
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */

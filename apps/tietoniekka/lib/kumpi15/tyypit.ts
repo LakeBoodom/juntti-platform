@@ -9,6 +9,8 @@ export type Mittari = {
   laji: "palkki" | "akseli" | null;
   arvot: [string, string];
   v: [number, number] | null;
+  /** Akselin laskennan esitystapa, kun luku ei ole vuosi: kalenteripäivä, etumerkillinen luku tai leveysaste. */
+  muoto?: "paiva" | "luku" | "leveys";
   rajat: { alku: number; loppu: number; alkuTeksti: string; loppuTeksti: string } | null;
   ero: string | null;
 };

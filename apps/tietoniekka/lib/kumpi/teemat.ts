@@ -63,7 +63,7 @@ export const RYHMAT: Array<{ avain: Ryhma; nimi: string }> = [
 export const KUVAUKSET: Record<string, string> = {
   yleistieto: "Kaikki aiheet sekaisin luonnosta urheiluun ja politiikkaan",
   suomi: "Kaupunkien ja maakuntien asukasluvut, iät ja pinta-alat",
-  luonto: "Eläimet, järvet, joet, tunturit, kansallispuistot ja majakat",
+  luonto: "Eläimet, muuttolinnut, järvet, joet, tunturit, kansallispuistot ja majakat",
   urheilu: "Olympia- ja MM-mitalit, F1-mestarit ja SM-sarjojen seurat",
   "suomikiekon-legendat": "Stanley Cupit, MM-kullat ja NHL-urat",
   liiga: "Ottelut, maalit, pisteet ja seurat",
@@ -71,17 +71,17 @@ export const KUVAUKSET: Record<string, string> = {
   ihmiset: "Tunnetut suomalaiset ja syntymäpaikat, kansanedustajat, pääministerit ja presidentit",
   musiikki: "Spotify-kuuntelut, euroviisut sekä kappaleiden ja yhtyeiden vuodet",
   euroviisut: "Suomen sijoitukset ja edustusvuodet sekä voittajat",
-  nostalgia: "Kotimaiset tv-sarjat, elokuvat, euroviisut ja tapahtumat 1960–2005",
+  nostalgia: "Kotimaiset tv-sarjat, elokuvat ja niiden katsojat, euroviisut ja tapahtumat 1960–2005",
   historia: "Suomen ja maailman historian tapahtumat aikajärjestyksessä",
   "suomen-historia": "Sodat, politiikka, kulttuuri ja urheilu Suomen historiasta",
   yritykset: "Suomalaisten ja maailman yritysten perustamisvuodet",
   "suomalaiset-yritykset": "Suomalaisten yritysten perustamisvuodet",
   tiede: "Keksintöjen ja läpimurtojen vuodet",
-  kirjat: "Klassikkokirjojen ilmestymisvuodet Suomesta ja maailmalta",
+  kirjat: "Klassikkokirjojen ilmestymisvuodet ja käännöskielet",
   "harry-potter": "Kirjojen ja elokuvien vuodet, elokuvien pituudet ja näyttelijät",
   joulu: "Joululaulut, jouluelokuvat, perinteet ja vuodenvaihde maailmalla",
-  "tv-sarjat": "Kotimaisten ja ulkomaisten sarjojen alkamisvuodet, kaudet ja jaksot",
-  elokuvat: "Elokuvien ilmestymisvuodet, Oscarit ja lipputulot",
+  "tv-sarjat": "Kotimaisten ja ulkomaisten sarjojen alkamisvuodet, kestot, kaudet ja jaksot",
+  elokuvat: "Elokuvien ilmestymisvuodet, Oscarit, lipputulot ja katsojat Suomessa",
   jalkapallo: "Maaottelut, maaottelumaalit ja Suomen mestaruudet",
   politiikka: "Kansanedustajat, pääministerit ja presidentit",
 };
@@ -292,7 +292,9 @@ export const PERUSTEEMAT: Teema[] = [
     // metric juosten / uiden / lentaen / syoksyssa (asetettu 10.12.2026 display_valuen perusteella), joten valas ei kohtaa
     // haukan syöksyä.
     attrs: ["area_km2", "river_length", "height_m", "park_area_km2", "park_founded", "park_visits", "lh_built", "lh_height_m",
-      "length_cm", "species_weight_kg", "lifespan_years", "wingspan_cm", "speed_kmh", "population_fi"],
+      "length_cm", "species_weight_kg", "lifespan_years", "wingspan_cm", "speed_kmh", "population_fi",
+      // Lisääntyminen, muuttolinnut ja järvien rantaviiva (Heikki 2.1.2027).
+      "gestation_days", "litter_size", "birth_weight_kg", "spring_arrival_doy", "shoreline_km"],
   },
   {
     slug: "maailma", nimi: "Maailma", ryhma: "maailma",
@@ -359,7 +361,7 @@ export const PERUSTEEMAT: Teema[] = [
   {
     slug: "nostalgia", nimi: "Nostalgia", ryhma: "viihde", julkaistu: NOSTALGIA_JULKAISTU,
     pooli: { tapa: "kind", kinds: ["tv_series", "film", "eurovision_entry", "event"], rajaus: nostalgiaKohde },
-    attrs: ["tv_start_year", "film_year", "esc_year", "year"],
+    attrs: ["tv_start_year", "film_year", "esc_year", "year", "film_viewers_fi", "tv_run_years", "tv_episodes"],
   },
   { slug: "politiikka", nimi: "Politiikka", ryhma: "ihmiset", pooli: { tapa: "kind", kinds: ["person"] }, attrs: ["mp_first_year", "mp_years", "pm_days", "pm_start", "pres_start"] },
   /* Yritykset (Talous-ryhmä; nimi ei toista ryhmän merkkiä), Tiede ja Kirjat (Cowork 6.12.2026, YRITYKSET_KEKSINNOT_ELAIMET_KIRJAT; Heikki 10.12.2026): vuosivertailut,
@@ -373,7 +375,7 @@ export const PERUSTEEMAT: Teema[] = [
   { slug: "tiede", nimi: "Tiede", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["invention"] }, attrs: ["invention_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
   // Sarjojen jatko-osat (tagi jatko-osa, Harry Potter 2–7) vain oman teemansa kierroksissa: Kirjoissa sarjan kirjojen
   // keskinäinen järjestys olisi sarjan tuntemista, ei kirjallisuuden yleistietoa.
-  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"], rajaus: (e) => !e.tags.includes("jatko-osa") }, attrs: ["book_year"], yleinen: tunnettu, yleinenRyhma: "tiede" },
+  { slug: "kirjat", nimi: "Kirjat", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["book"], rajaus: (e) => !e.tags.includes("jatko-osa") }, attrs: ["book_year", "book_languages"], yleinen: tunnettu, yleinenRyhma: "tiede" },
   /* Harry Potter (Heikki 12.12.2026): kirjojen ja elokuvien ilmestymisvuodet, elokuvien pituudet (film_runtime, BBFC) ja
      näyttelijöiden iät (birth, ero 1–10 vuotta) sekä Harry Potter -visan kysymykset Kumpi?-muodossa. Kohteet tagilla
      harry-potter. Kortissa nimi ilman "Harry Potter ja" -alkua. */
@@ -400,13 +402,13 @@ export const PERUSTEEMAT: Teema[] = [
   {
     slug: "tv-sarjat", nimi: "TV-sarjat", ryhma: "viihde",
     pooli: { tapa: "kind", kinds: ["tv_series"], rajaus: (e) => (e.v.tunnettuus ?? 1) <= 2 && nimiMahtuu(e) },
-    attrs: ["tv_start_year", "tv_seasons", "tv_episodes"],
+    attrs: ["tv_start_year", "tv_seasons", "tv_episodes", "tv_run_years"],
   },
   /* Jouluelokuvat ovat Joulu-teemassa ja Harry Potterin jatko-osat omassaan. */
   {
     slug: "elokuvat", nimi: "Elokuvat", ryhma: "viihde",
     pooli: { tapa: "kind", kinds: ["film"], rajaus: (e) => !e.tags.includes("joulu") && !e.tags.includes("jatko-osa") && nimiMahtuu(e) },
-    attrs: ["film_year", "film_oscars", "film_box_usd"],
+    attrs: ["film_year", "film_oscars", "film_box_usd", "film_viewers_fi"],
     parikielto: (a, b) => elokuvasarja(a.nimi) === elokuvasarja(b.nimi),
   },
   /* Osalta pelaajista (Pelé, Maradona) puuttuu tagi, joten pelaajan tunnistaa myös maaottelutiedosta.
@@ -417,6 +419,29 @@ export const PERUSTEEMAT: Teema[] = [
     pooli: { tapa: "kind", kinds: ["person", "team"], rajaus: (e) => e.tags.includes("jalkapallo") || e.v.fb_caps !== undefined },
     attrs: ["fb_caps", "fb_intl_goals", "jalkapallo_titles_m", "jalkapallo_latest_title_m"],
   },
+  /* Kumpi?:n vaihtelu (Heikki 2.1.2027, auditin vaihe 1): aiheita täydentävät teemat. Vain aiheiden osina
+     (lib/kumpi15/aiheet.ts), eivät Yleistiedossa. */
+  {
+    slug: "hallitsijat", nimi: "Hallitsijat ja vaikuttajat", ryhma: "historia",
+    pooli: { tapa: "kind", kinds: ["person"], rajaus: (e) => e.v.reign_years !== undefined || e.ryhma === "historian-henkilot" },
+    attrs: ["reign_years", "reign_start_year", "person_birth_year"],
+  },
+  { slug: "sodat", nimi: "Sodat", ryhma: "historia", pooli: { tapa: "kind", kinds: ["war"] }, attrs: ["war_duration_years"] },
+  { slug: "maalaukset", nimi: "Maalaukset", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["painting"] }, attrs: ["painting_year", "painting_height_cm"] },
+  {
+    slug: "kulttuurihenkilot", nimi: "Kulttuurihenkilöt", ryhma: "kulttuuri",
+    pooli: { tapa: "kind", kinds: ["person"], rajaus: (e) => ["kulttuurihenkilot", "kirjailijat", "muusikot"].includes(e.ryhma ?? "") },
+    attrs: ["person_birth_year"],
+  },
+  { slug: "alkuaineet", nimi: "Alkuaineet", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["element"] }, attrs: ["element_melting_c", "element_density", "element_crust_ppm"] },
+  { slug: "taivaankappaleet", nimi: "Taivaankappaleet", ryhma: "tiede", pooli: { tapa: "kind", kinds: ["celestial_body"] }, attrs: ["body_diameter_km"] },
+  {
+    slug: "nahtavyydet", nimi: "Nähtävyydet", ryhma: "maailma", pooli: { tapa: "kind", kinds: ["attraction"] },
+    attrs: ["landmark_height_m", "landmark_year", "landmark_dist_hki_km", "landmark_lat"],
+  },
+  { slug: "euroviisumaat", nimi: "Euroviisumaat", ryhma: "viihde", pooli: { tapa: "kind", kinds: ["country"] }, attrs: ["esc_country_entries", "esc_country_wins"] },
+  { slug: "futismaat", nimi: "Jalkapallomaat", ryhma: "urheilu", pooli: { tapa: "kind", kinds: ["country"] }, attrs: ["fb_wc_appearances"] },
+  { slug: "pyhat", nimi: "Pyhät", ryhma: "kulttuuri", pooli: { tapa: "kind", kinds: ["holiday"] }, attrs: ["holiday_doy"] },
 ];
 
 

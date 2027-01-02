@@ -37,7 +37,35 @@ const VUOSI_ATTR = new Set([
   // Nostalgian tv-sarjojen ja elokuvien vuodet (puuttuivat 9.12.2026: kortilla näkyi "1 987") sekä yritysten, keksintöjen
   // ja kirjojen vuodet (Heikki 10.12.2026).
   "tv_start_year", "film_year", "song_year", "company_founded", "invention_year", "book_year",
+  // Hallitsijat, maalaukset, kulttuurihenkilöt ja nähtävyydet (Heikki 2.1.2027).
+  "reign_start_year", "person_birth_year", "painting_year", "landmark_year",
 ]);
+
+/* ─── Pelikohtaiset katot (Heikki 27.12.2026 ja 2.1.2027) ──────────── */
+
+/** Vuosilukukysymykset: kaikki, joissa verrataan vuosia, myös epoch-arvot (syntymäaika, pääministerin aloitus). */
+const onVuosi = (key: string) => VUOSI_ATTR.has(key) || key === "birth" || key === "pm_start";
+/** Kokokysymykset: kohteen fyysinen mitta (pituus, korkeus, paino, pinta-ala, läpimitta). Väkiluku ei ole koko. */
+const KOKO_ATTR = new Set([
+  "height_cm", "length_cm", "wingspan_cm", "species_weight_kg", "birth_weight_kg", "height_m", "mountain_height", "country_highpoint",
+  "lh_height_m", "landmark_height_m", "painting_height_cm", "body_diameter_km", "area_km2", "park_area_km2", "region_area", "country_area",
+  "river_length", "shoreline_km",
+]);
+export type Kattoryhma = "vuosi" | "koko";
+export const kattoryhma = (key: string): Kattoryhma | null => (onVuosi(key) ? "vuosi" : KOKO_ATTR.has(key) ? "koko" : null);
+/** Enintään näin monta 15 parin pelissä. Katto ylittyy vain, jos peli ei muuten täyty (Vaalit, Musiikki, Tähdet). */
+export const KATOT: Record<Kattoryhma, number> = { vuosi: 8, koko: 4 };
+/** Sama kysymystyyppi enintään näin monta kertaa pelissä, samalla joustolla. */
+export const TYYPPI_MAKSIMI = 4;
+
+/* ─── Tunnettuus ───────────────────────────────────────────────────── */
+
+/** 1 = lähes kaikki tuntevat, 2 = moni tuntee, 3 = harvinainen tai ei arvioitu. Osa luokista on kannassa vain scopessa
+ *  "luonnos": niitä ei siirretä live-arvoiksi, koska teemojen rajaukset (teemat.ts) lukevat live-arvoa. */
+export const tunnettuusluokka = (e: KEnt): number => e.v.tunnettuus ?? e.s.luonnos?.tunnettuus ?? 3;
+/** Luokkaa käytetään Helppo-erän rajana vain, kun siihen kuuluu vähintään näin monta eri kohdetta (kaksi kertaa erän tarve).
+ *  Seurapeleissä ja Harry Potterissa luokan 1 kohteita on 0–5: niillä samat 6–25 paria toistuisivat pelistä toiseen. */
+const TUTTUJA_VAHINTAAN = 2 * 2 * 5;
 
 /** "Kumpi heistä on pelannut enemmän [Liiga-otteluita]?" → osat. Paikkamerkit täytetään ennen jakoa. */
 export function jaaKysymys(lause: string): { ennen: string; avain: string; jalkeen: string } {
@@ -64,7 +92,9 @@ function lyhytNimet(a: KEnt, b: KEnt): [string, string] {
   const s = (n: string) => n.trim().split(/\s+/).pop() ?? n;
   const sa = s(a.nimi);
   const sb = s(b.nimi);
-  return sa === sb ? [a.nimi, b.nimi] : [sa, sb];
+  // Hallitsijan nimen loppu ei ole sukunimi ("Nikolai II", "Katariina Suuri"): koko nimi.
+  const hallitsija = (e: KEnt) => e.v.reign_years !== undefined || /^[IVX]+$/.test(s(e.nimi));
+  return sa === sb || hallitsija(a) || hallitsija(b) ? [a.nimi, b.nimi] : [sa, sb];
 }
 
 /* ─── Attribuuttimääritys teemassa ─────────────────────────────────── */
@@ -171,6 +201,11 @@ function vaikeusErosta(key: string, def: KDef, g: number): Vaikeus {
   return "vaikea";
 }
 
+/** Pienet luvut: 1 ja 2 maalia eroavat suhteellisesti paljon, mutta pari ei ole helppo. Suhteellisessa vertailussa
+ *  kokonaisluvut, joista suurempi on enintään 5 ja ero 1, ovat keskitasoa (Heikki 2.1.2027). */
+const pieniEro = (def: KDef, va: number, vb: number) =>
+  def.gapMode === "relative" && Number.isInteger(va) && Number.isInteger(vb) && Math.max(va, vb) <= 5 && Math.abs(va - vb) === 1;
+
 /* ─── Arvot ja faktalause ──────────────────────────────────────────── */
 
 /** Kannan näyttöarvo kortin arvoriville: sulkulisäykset pois ("210 112 (31.12.2025)" → "210 112"), yli
@@ -223,7 +258,9 @@ function fakta(def: KDef, s: Spec, w: KEnt, l: KEnt, wArvo: string, lArvo: strin
     .replaceAll("{av}", wArvo).replaceAll("{bv}", lArvo)
     // {apvm}: tarkka päivämäärä tekstiarvosta, jos se on (presidentit "2.3.1925"; kortissa vain vuosi).
     .replaceAll("{apvm}", w.t[s.key] ?? wArvo.replace(/^s\. /, "")).replaceAll("{bpvm}", l.t[s.key] ?? lArvo.replace(/^s\. /, ""))
-    .replaceAll("{ero}", eroTxt).replaceAll("{x}", x);
+    .replaceAll("{ero}", eroTxt).replaceAll("{x}", x)
+    // Päivämäärä päättyy jo pisteeseen ("31.10.").
+    .replace(/\.\.(?=\s|$)/g, ".");
 }
 
 /* ─── Arvonta ──────────────────────────────────────────────────────── */
@@ -249,6 +286,8 @@ export type Jakso = {
   henkiloMaara: Map<string, number>;
   /** Montako kertaa sama kohde saa nyt esiintyä: 1, ja vasta pakon edessä 2 tai 3 (teePeli). */
   maxHenkilo: number;
+  /** Helppo-erä: molempien kohteiden tunnettuusluokka on enintään tämä (teePeli). 3 = ei rajaa. */
+  maxLuokka: number;
   /** Pelin kohteiden nimet (Teema.kohdeKerran: sama kappale ei kahdesti; visaparien nimet eivät toistu). */
   nimet: Set<string>;
   /** Järvien ja jokien suomi/ulkomaat-sekaparit pelissä. */
@@ -258,7 +297,7 @@ export type Jakso = {
   n: number;
 };
 export const uusiJakso = (kaanteisia = 0): Jakso => ({
-  edellinen: null, attrMaara: new Map(), perheMaara: new Map(), luokkaMaara: new Map(), henkiloMaara: new Map(), maxHenkilo: 1,
+  edellinen: null, attrMaara: new Map(), perheMaara: new Map(), luokkaMaara: new Map(), henkiloMaara: new Map(), maxHenkilo: 1, maxLuokka: 3,
   nimet: new Set(), sekaparit: 0, kaanto: { tavoite: kaanteisia, maara: 0 }, n: 0,
 });
 
@@ -355,7 +394,7 @@ function samaAihe(a: KEnt, b: KEnt): boolean {
 /** Yrittää muodostaa yhden kysymyksen annetulla attribuutilla ja vaikeudella. */
 function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, jakso: Jakso): KumpiKysymys | null {
   const { rng } = ctx;
-  const p = pooli(ctx, s, def).filter((e) => henkiloVapaa(ctx, jakso, e));
+  const p = pooli(ctx, s, def).filter((e) => tunnettuusluokka(e) <= jakso.maxLuokka && henkiloVapaa(ctx, jakso, e));
   if (p.length < 2) return null;
 
   if (s.key === SYNTYMA) return yritaSyntyma(ctx, s, def, tavoite, p);
@@ -381,6 +420,7 @@ function yritaPari(ctx: Konteksti, s: Spec, def: KDef, tavoite: Vaikeus | null, 
         const g = ero(def, va, vb);
         if (!eroKelpaa(s.key, def, g)) continue;
         vaikeus = vaikeusErosta(s.key, def, g);
+        if (vaikeus === "helppo" && pieniEro(def, va, vb)) vaikeus = "keski";
       }
       if (tavoite && vaikeus !== tavoite) continue;
       const pk = pariAvain(s.avain, a, b);
@@ -594,7 +634,8 @@ function visaKysymys(aihe: Aihe, v: KVisa, rng: Rng): KumpiKysymys {
  * Yksi peli: viisi helppoa, viisi keskitason ja viisi vaikeaa paria tässä järjestyksessä. Taso pitää aina: jos aiheesta ei
  * synny tason paria, paikka jää tyhjäksi ja peli on vajaa (scripts/kumpi-laatu.ts kertoo sen), eikä tilalle tule toisen
  * tason paria. Vaihtelu on pehmeä: vähiten käytetty kysymystyyppi, perhe ja teema ensin, ei samaa tyyppiä peräkkäin, ja
- * sama kohde toistuu vasta, kun muita ei ole. Sama siemen → sama peli (Päivän Kumpi?, haastelinkki ?sarja=).
+ * sama kohde toistuu vasta, kun muita ei ole. Helppo-erässä molemmat kohteet ovat tuttuja (tunnettuusluokka 1), ja
+ * pelissä on enintään KATOT-määrä vuosi- ja kokokysymyksiä; rajat joustavat vain, jos paria ei muuten synny. Sama siemen → sama peli (Päivän Kumpi?, haastelinkki ?sarja=).
  * `alkuVisa` = peli alkaa tästä visakysymyksestä (Juhlat-sivun kortin kysymys).
  */
 export function teePeli(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: KVisa): KumpiKysymys[] {
@@ -615,6 +656,14 @@ export function teePeli(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: 
   const ryhmaMaara = new Map<string, number>();
   const out: KumpiKysymys[] = [];
   const maara = <K>(m: Map<K, number>, k: K) => m.get(k) ?? 0;
+  const kattoMaara = new Map<Kattoryhma, number>();
+  const kattoTaynna = (key: string) => {
+    const r = kattoryhma(key);
+    return maara(jakso.attrMaara, key) >= TYYPPI_MAKSIMI || (!!r && maara(kattoMaara, r) >= KATOT[r]);
+  };
+
+  const helpotLuokat = [1, 2, 3].filter((luokka) =>
+    luokka === 3 || new Set(osat.flatMap((o) => o.ctx.pohja.filter((e) => tunnettuusluokka(e) <= luokka).map((e) => e.ihminen))).size >= TUTTUJA_VAHINTAAN);
 
   for (const taso of ERAN_TASOT) {
     const era: KumpiKysymys[] = [];
@@ -646,11 +695,18 @@ export function teePeli(data: KumpiData, aihe: Aihe, siemen: string, alkuVisa?: 
           };
         })
         .sort((a, b) => a.hinta - b.hinta);
-      for (const raja of [1, 2, 3]) {
-        jakso.maxHenkilo = raja;
+      // Ensin kaikki rajat voimassa; katto joustaa ennen kuin sama kohde toistuu kolmesti, tunnettuus viimeisenä.
+      const kierrokset = (taso === "helppo" ? helpotLuokat : [3]).flatMap((luokka) =>
+        ([[1, true], [2, true], [1, false], [2, false], [3, false]] as const).map(([kohteita, katot]) => ({ luokka, kohteita, katot })));
+      for (const { luokka, kohteita, katot } of kierrokset) {
+        jakso.maxHenkilo = kohteita;
+        jakso.maxLuokka = luokka;
         for (const { o, s } of jarjestys) {
+          if (katot && kattoTaynna(s.key)) continue;
           const q = yritaPari(o.ctx, s, data.defs[s.key], taso, jakso);
           if (!q) continue;
+          const ryhma = kattoryhma(s.key);
+          if (ryhma) kattoMaara.set(ryhma, maara(kattoMaara, ryhma) + 1);
           kirjaa(o.ctx, jakso, q, o.ent.get(q.vaihtoehdot[0].id)!, o.ent.get(q.vaihtoehdot[1].id)!);
           osaMaara.set(o.ctx.teema.slug, maara(osaMaara, o.ctx.teema.slug) + 1);
           ryhmaMaara.set(o.ctx.teema.ryhma, maara(ryhmaMaara, o.ctx.teema.ryhma) + 1);

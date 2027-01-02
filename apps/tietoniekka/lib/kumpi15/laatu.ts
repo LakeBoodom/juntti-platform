@@ -2,7 +2,7 @@
 // esikatselun rajapinnassa /api/kumpi/laatu (palvelimella service role -datalla; tuotannossa 404).
 
 import { AIHEET, HARRY_POTTER, seuraAihe, type Aihe } from "./aiheet";
-import { ERAN_PAREJA, ERAN_TASOT, FLAG_VUODET, PELIN_PAREJA, teePeli, teemanPooli } from "./generate";
+import { ERAN_PAREJA, ERAN_TASOT, FLAG_VUODET, KATOT, PELIN_PAREJA, kattoryhma, teePeli, teemanPooli, tunnettuusluokka } from "./generate";
 import { KP_ATTR, MV_ATTR, SEURAT, type Teema } from "@/lib/kumpi/teemat";
 import type { KEnt, KumpiData, KumpiKysymys } from "./tyypit";
 
@@ -28,6 +28,14 @@ export type AiheRaportti = {
   tyyppeja: number;
   toistoja: number;
   luvuttomia: number;
+  /** Saman kysymystyypin suurin määrä ja eri tyyppien pienin määrä yhdessä pelissä (ilman visakysymyksiä). */
+  tyyppiaEnintaan: number;
+  tyyppejaVahintaan: number;
+  /** Pelit, joissa vuosi- tai kokokatto (KATOT) ylittyy. */
+  vuosiYli: number;
+  kokoYli: number;
+  /** Helppo-erän parit, joissa jompikumpi kohde ei ole tunnettuusluokkaa 1. */
+  helpotOudot: number;
   virheet: string[];
 };
 
@@ -103,6 +111,8 @@ export function tarkistaKysymys(q: KumpiKysymys, data: KumpiData, teema: Teema, 
     const pisin = Math.max(...x.nimi.split(/[\s\-–]+/).map((s) => s.length));
     if (pisin > MAX_SANA) v.push(`nimen sana liian pitkä: ${x.nimi}`);
   }
+  // Jokainen lukutyyppi on näyttötaulussa (mittarit.ts NAYTOT); ilman riviä paljastuksessa ei ole mittaria.
+  if (def.mode === "numeric" && !q.mittari.sarja) v.push(`mittari puuttuu (${q.attr})`);
   // Vuosiluvussa ei tuhaterotinta.
   for (const x of q.vaihtoehdot) if (/^(1[0-9]|20) \d{2}$/.test(x.arvo)) v.push(`vuosiluku erottimella "${x.arvo}"`);
   if (!q.osat.avain) v.push(`avainsana puuttuu (${q.lause})`);
@@ -117,6 +127,7 @@ export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laat
   const virheet: string[] = [];
   const eri: Record<string, Set<string>> = Object.fromEntries(ERAN_TASOT.map((t) => [t, new Set<string>()]));
   let taydet = 0, tyyppeja = 0, toistoja = 0, luvuttomia = 0;
+  let tyyppiaEnintaan = 0, tyyppejaVahintaan = Infinity, vuosiYli = 0, kokoYli = 0, helpotOudot = 0;
   for (let i = 0; i < n; i++) {
     const peli = teePeli(data, aihe, `${siemen}-${aihe.slug}-${i}`);
     if (peli.length === PELIN_PAREJA && peli.every((q, j) => q.vaikeus === ERAN_TASOT[Math.floor(j / ERAN_PAREJA)])) taydet++;
@@ -126,6 +137,14 @@ export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laat
     const idt = peli.flatMap((q) => q.vaihtoehdot.map((v) => v.id));
     toistoja += idt.length - new Set(idt).size;
     luvuttomia += peli.filter((q) => q.arvoTyyppi !== "luku").length;
+    const parit = peli.filter((q) => q.attr !== "visa");
+    const maarat = new Map<string, number>();
+    for (const q of parit) maarat.set(q.attr, (maarat.get(q.attr) ?? 0) + 1);
+    tyyppiaEnintaan = Math.max(tyyppiaEnintaan, ...maarat.values());
+    tyyppejaVahintaan = Math.min(tyyppejaVahintaan, maarat.size);
+    if (parit.filter((q) => kattoryhma(q.attr) === "vuosi").length > KATOT.vuosi) vuosiYli++;
+    if (parit.filter((q) => kattoryhma(q.attr) === "koko").length > KATOT.koko) kokoYli++;
+    helpotOudot += parit.filter((q) => q.vaikeus === "helppo" && q.vaihtoehdot.some((v) => tunnettuusluokka(ent.get(v.id)!) > 1)).length;
     kysymykset.push(...peli);
   }
   for (const q of kysymykset) virheet.push(...tarkistaKysymys(q, data, teemat.get(q.teema) ?? aihe.osat[0], ent));
@@ -134,7 +153,8 @@ export function tarkistaAihe(data: KumpiData, aihe: Aihe, n = 60, siemen = "laat
     raportti: {
       slug: aihe.slug, nimi: aihe.nimi, pooli: aihe.osat.reduce((x, t) => x + teemanPooli(data, t).length, 0), pelit: n, taydet,
       eriPareja: Object.fromEntries(ERAN_TASOT.map((t) => [t, eri[t].size])),
-      tyyppeja: ka(tyyppeja), toistoja: ka(toistoja), luvuttomia: ka(luvuttomia), virheet: [...new Set(virheet)].slice(0, 30),
+      tyyppeja: ka(tyyppeja), toistoja: ka(toistoja), luvuttomia: ka(luvuttomia),
+      tyyppiaEnintaan, tyyppejaVahintaan, vuosiYli, kokoYli, helpotOudot, virheet: [...new Set(virheet)].slice(0, 30),
     },
     kysymykset,
   };
