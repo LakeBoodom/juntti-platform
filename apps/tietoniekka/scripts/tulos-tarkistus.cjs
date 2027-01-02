@@ -1,83 +1,138 @@
-// TULOSNÄKYMÄN tarkistus (Tulosnäkymä ja jakaminen, vaiheet B–C, 22.10.2026): pelaa visan läpi kerran ja mittaa
-// tulosnäkymän leveyksillä 320/390/768/1024/1440/1920/2450 (KORTTISÄÄNTÖ, Range-mittaus):
-//   - otsikoiden ja tekstien ylivuoto, vaakavieritys, teksti ≥ 12 px, kosketuskohteet ≥ 44 px
-//   - 390 × 844: tulos ja Jaa visa ilman vieritystä; 1440 × 900: tulos, Jaa visa ja seuraava visa
-// Testipelaus kirjautuu quiz_plays-tauluun session_id:llä "testi-claude-tulos" → poista testin jälkeen.
-// Kuvavisan haastetunnuksen luonti estetään (ei testirivejä kuvavisa_haasteet-tauluun).
-// Käyttö: NODE_PATH=…/node_modules node apps/tietoniekka/scripts/tulos-tarkistus.cjs <URL> [webkit|chromium] [polku…]
-const pw = require("playwright");
-const BASE = process.argv[2];
-const MOOTTORI = process.argv[3] || "webkit";
-const POLUT = process.argv.slice(4).length ? process.argv.slice(4) : ["/peli?visa=joker-2019-tietovisa"];
-// 1440 ensin: mitataan tuoreesta latauksesta (WebKit ei asettele leveää ruudukkoa täysin uudelleen 390 → 1440 -koonmuutoksessa).
-const VASTAUS = ".tg-vaihtoehto:not([disabled]):not([aria-disabled=\"true\"])";
-const LEVEYDET = [1440, 2450, 1920, 1024, 768, 390, 320];
-const TEKSTI = ".tn-tulos-tasonimi,.tn-tulos-pisteet,.tn-tulos-tuomio,.tn-tulos-lause,.tn-tulos-pikku,.tn-tulos-nayta,.sks-toiminto,.tn-tulos-kortti-nimi,.tn-tulos-kortti-ala,.tn-tulos-kortti-cta,.pk-peli,.pk-paluu";
-(async () => {
-  const b = MOOTTORI === "chromium"
-    ? await pw.chromium.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" })
-    : await pw.webkit.launch();
-  let virheita = 0;
-  for (const polku of POLUT) {
-    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-    await ctx.addInitScript(() => { try { localStorage.setItem("tn_session_id", "testi-claude-tulos"); } catch {} });
-    // Kuvavisan haastetunnusta (kuvavisa_haasteet) ei luoda testissä: jako käyttää silloin pitkää ?ids=-osoitetta.
-    await ctx.route(/\/rest\/v1\/rpc\/kuvavisa_haaste_luo/, (r) => r.abort());
-    const p = await ctx.newPage(); p.on("dialog", (d) => d.accept());
-    await p.goto(BASE + polku, { waitUntil: "load", timeout: 180000 }); await p.waitForTimeout(1200);
-    await p.click(".tng-herobtn, .tng-start-btn, .vv-btn");
-    // Kuvavisoissa vastaukset avautuvat vasta kuvan latauduttua → aikaraja eikä kierrosmäärä.
-    // Pelinäkymät 1.5 (15.12.2026, components/tn20/peli15): vaihtoehto .tg-vaihtoehto (lukittu = aria-disabled), jatko .tg-jatko.
-    const loppu = Date.now() + 120000;
-    while (Date.now() < loppu && !(await p.$(".tn-tulos"))) {
-      const a = await p.$(VASTAUS); if (a) { await a.click().catch(() => {}); await p.waitForTimeout(160); }
-      const n = await p.$(".tg-jatko"); if (n) { await n.click().catch(() => {}); await p.waitForTimeout(160); }
+// PELIN TULOKSEN tarkistus (Heikki 2.1.2027, CC-brief 1). Uusi pelimuoto ei ole valmis, ennen kuin sen tuloksessa on seuraava peli auki.
+// Korvaa 22.10.2026 version, joka mittasi poistettua TulosNakyma-osaa. Tietovisan tuloksen mittaa visasivu-asettelu.cjs.
+//
+//   node scripts/tulos-tarkistus.cjs                            vain koodi (ei verkkoa): jokaisella pelillä on rivi luettelossa alla, ja
+//                                                               pelin tulos rakentuu Tulosrungosta (seuraava peli on sen pakollinen osa)
+//   node scripts/tulos-tarkistus.cjs <URL> [chromium|webkit] [peli…]   lisäksi selaimessa, `?nayta=tulos`:
+//     - seuraava peli on auki yhdessä kehyksessä, siinä on tehtävä ja vastattavaa, eikä se ole juuri pelattu
+//     - sama avoimena, kun selaimen muisti on estetty
+//     - KORTTISÄÄNTÖ 320–2450 px (Range-mittaus), ei vaakavieritystä, kosketuskohteet ≥ 44 px
+//     - tulos ja ehdotukset samassa reunassa (tabletti 820 px), avoin peli ei toistu Kokeile heti -rivillä
+//     - tietokoneella (1440 × 800) tulos ja seuraava peli näkyvät ilman vieritystä, puhelimessa tehtävä alkaa ensimmäisessä näkymässä
+// `?nayta=tulos` toimii paikallisesti ja esikatselussa, ei tuotannossa, eikä kirjaa pelejä. Playwright: NODE_PATH=…/node_modules.
+const { readdirSync, readFileSync } = require("node:fs");
+const { join, relative } = require("node:path");
+const JUURI = join(__dirname, "..");
+const [BASE, MOOTTORI = "chromium", ...VAIN] = process.argv.slice(2);
+
+/** Pelin tunnus (lib/peliperheet.ts) → tuloksen osoitteet. null = pelillä ei ole omaa tulosta. */
+const PELIT = {
+  kumpi: ["/kumpi/luonto", "/kumpi/seura/tappara", "/kumpi/paivan"],
+  yhdista: ["/yhdista/historia"],
+  jarjesta: ["/peli/jarjesta/eduskuntaryhmat"],
+  tupla: ["/peli/tupla-tai-kuitti/luonto"],
+  "kaksi-totta": ["/peli/kaksi-totta/luonto"],
+  "loyda-yhteys": ["/peli/alypelit/loyda-yhteys"],
+  "etsi-virhe": ["/peli/alypelit/etsi-virhe"],
+  joukko: ["/peli/alypelit/joukko"],
+  kahvisudoku: ["/peli/alypelit/kahvisudoku"],
+  sanasokkelo: ["/peli/alypelit/sanasokkelo"],
+  leffailta: ["/peli/alypelit/leffailta"],
+  sanaetsiva: ["/peli/alypelit/sanaetsiva"],
+  kerrostalokyttaaja: ["/peli/alypelit/kerrostalokyttaaja"],
+  "mika-maa": ["/peli/mika-maa", "/peli/mika-maa/euroviisut"],
+  rajanaapurit: ["/peli/rajanaapurit", "/peli/rajanaapurit/osavaltiot"],
+  kuntaliitos: ["/peli/kuntaliitos"],
+  junankuljettaja: ["/peli/junankuljettaja"],
+  vaalipiiriketju: ["/peli/vaalipiiriketju"],
+  kelikamera: ["/peli/kelikamera"],
+  saaniekka: ["/peli/saaniekka"],
+  kartanlukija: ["/peli/kartanlukija"],
+  kuvavisat: ["/kuvavisa/liput", "/kuvavisa/liput?maanosa=eurooppa", "/kuvavisa/viikko"],
+  "aanivisa-linnut": ["/aanivisa/suomen-linnut"],
+  megavisa: ["/peli?mega=maailman-kolkat-mega"],
+  visapaketti: null, // tulostettava paketti
+};
+/** Pelit, jotka eivät ole perheiden luettelossa. */
+const MUUT = { aikamatka: ["/aikamatka/1994"], tahdet: ["/kokoelma/tunnetut-henkilot#peli-kukakuvassa", "/kokoelma/tunnetut-henkilot#peli-teema-leijonalegendat"] };
+
+const viat = [];
+
+/* ── Koodi ── */
+const perheet = readFileSync(join(JUURI, "lib/peliperheet.ts"), "utf8");
+for (const [, peli] of perheet.matchAll(/\{ peli: "([^"]+)"/g)) if (!(peli in PELIT)) viat.push(`${peli}: pelillä ei ole riviä tässä luettelossa. Lisää tuloksen osoite, kun tuloksessa on seuraava peli auki.`);
+const tiedostot = (k) => readdirSync(k, { withFileTypes: true }).flatMap((t) => (t.isDirectory() ? tiedostot(join(k, t.name)) : t.name.endsWith(".tsx") ? [join(k, t.name)] : []));
+const koodi = ["app", "components"].flatMap((k) => tiedostot(join(JUURI, k))).map((t) => [relative(JUURI, t), readFileSync(t, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")]);
+for (const [nimi, s] of koodi) {
+  /* Seuraava peli on rungon pakollinen osa (TypeScript). Tyhjä arvo on sama kuin puuttuva. */
+  for (const [, arvo] of s.matchAll(/<(?:Tulosrunko|PeliTulos)\b[^>]*?\bseuraava(?:Peli)?=\{(null|undefined|false)\}/g)) viat.push(`${nimi}: seuraava peli puuttuu tuloksesta (${arvo}).`);
+  if (/className="tr-(?:rivi|kortti)"/.test(s) && !nimi.endsWith("jatko/Tulosrunko.tsx")) viat.push(`${nimi}: oma tuloskortti. Käytä osaa jatko/Tulosrunko.`);
+}
+
+/* ── Selain ── */
+const LEVEYDET = [[1440, 800], [320, 844], [375, 667], [390, 844], [430, 932], [768, 1024], [820, 1180], [1024, 768], [1920, 1080], [2450, 1200]];
+const osoite = (polku) => { const [u, h] = polku.split("#"); return `${BASE}${u}${u.includes("?") ? "&" : "?"}nayta=tulos${h ? `#${h}` : ""}`; };
+
+/** Sivulla ajettava mittaus. */
+function mittaa() {
+  const vika = [], laatikko = (e) => e.getBoundingClientRect();
+  const tr = document.querySelector(".tr"), kehykset = document.querySelectorAll(".sp-kehys"), auki = document.querySelectorAll(".sp-kortti[data-auki]");
+  if (!tr) return ["ei tulosta"];
+  if (kehykset.length !== 1 || auki.length !== 1) return [`seuraava peli ei ole auki (kehyksiä ${kehykset.length}, auki ${auki.length})`];
+  if (!auki[0].querySelector(":is(a[href], button, input):not([disabled])")) vika.push("avoimessa pelissä ei ole vastattavaa");
+  if (!auki[0].innerText.trim()) vika.push("avoin peli on tyhjä");
+  /* KORTTISÄÄNTÖ: tekstin todelliset rivit eivät ylitä lähintä lohkoa. */
+  for (const juuri of document.querySelectorAll(".tr, .pj")) {
+    const k = document.createTreeWalker(juuri, NodeFilter.SHOW_TEXT);
+    for (let t; (t = k.nextNode());) {
+      if (!t.data.trim()) continue;
+      let e = t.parentElement;
+      if (e.closest("[aria-hidden], script, style") || e.getBoundingClientRect().width <= 1 || /inset/.test(getComputedStyle(e).clipPath) || getComputedStyle(e).visibility === "hidden") continue;
+      while (getComputedStyle(e).display.startsWith("inline") && e.parentElement) e = e.parentElement;
+      const r = document.createRange(), b = laatikko(e); r.selectNodeContents(t);
+      for (const q of r.getClientRects()) if (q.width > 0 && (q.right > b.right + 1.5 || q.left < b.left - 1.5)) { vika.push(`teksti ylittää kortin: "${t.data.trim().slice(0, 30)}" +${Math.round(q.right - b.right)} px`); break; }
     }
-    if (!(await p.$(".tn-tulos"))) { console.log(MOOTTORI, polku, "EI TULOSNÄKYMÄÄ"); virheita++; await ctx.close(); continue; }
-    // Visan nimi ja tulos omilla riveillään (kuvavisa "Tunnistin 7/10."); ei emojeita, huutomerkkejä eikä Tietoniekkaa, ≤ 120 merkkiä, osoite omalla rivillään.
-    // Tulosnäkymä 1.2 (Heikki 15.–16.12.2026): jako avautuu ikkunaan (Jaa visa → JakoIkkuna). Tarkistetaan sama teksti
-    // tuloksen kanssa (kytkin "Lisää oma tulokseni" päälle), sitten ikkuna kiinni.
-    await p.locator(".sks-toiminto", { hasText: "Jaa visa" }).click();
-    await p.waitForSelector(".tn-ji-wa", { timeout: 10000 });
-    if ((await p.getAttribute(".tn-ji-kytkin", "aria-checked")) !== "true") await p.click(".tn-ji-kytkin");
-    await p.waitForTimeout(300);
-    const jako = await p.evaluate(() => ({ wa: document.querySelector(".tn-ji-wa")?.getAttribute("href") ?? "" }));
-    await p.click(".tn-ji-sulje"); await p.waitForTimeout(300);
-    // Jakoikkuna (tulosnäkymä 1.2, Heikki 15.12.2026): "{Visan nimi}\nSain 7/10 oikein." ja linkki omalla rivillään.
-    const muoto = /^[^\n]+\n(Sain \d+\/\d+ oikein|Tunnistin \d+\/\d+)\.$/u;
-    const emoji = /\p{Extended_Pictographic}|!|Tietoniek/u;
-    const waT = decodeURIComponent(jako.wa.replace(/^https:\/\/wa\.me\/\?text=/, ""));
-    jako.t = waT.replace(/\nhttps?:\/\/\S+$/, "");
-    if (!muoto.test(jako.t) || emoji.test(jako.t) || jako.t.length > 120 || !waT.startsWith(jako.t + "\nhttp")) { console.log(MOOTTORI, polku, "✗ jakoteksti:", JSON.stringify(jako.t), "| wa:", JSON.stringify(waT)); virheita++; }
-    else console.log(MOOTTORI, polku, "jakoteksti ✓", JSON.stringify(waT));
-    for (const w of LEVEYDET) {
-      const h = w === 1440 ? 900 : 844;
-      await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
-      const v = await p.evaluate(([TEKSTI, w]) => {
-        const out = [];
-        const blokki = (el) => { let x = el; while (x && getComputedStyle(x).display.startsWith("inline")) x = x.parentElement; return x; };
-        document.querySelectorAll(TEKSTI).forEach((el) => {
-          const cs = getComputedStyle(el); if (cs.display === "none" || !el.getClientRects().length) return;
-          if (parseFloat(cs.fontSize) < 11.5) out.push(`teksti ${cs.fontSize} "${el.textContent.trim().slice(0, 24)}"`);
-          const rg = document.createRange(); rg.selectNodeContents(el);
-          const bl = blokki(el), q = bl.getBoundingClientRect(), bc = getComputedStyle(bl);
-          const vas = q.left + parseFloat(bc.paddingLeft) - 0.5, oik = q.right - parseFloat(bc.paddingRight) + 0.5;
-          if ([...rg.getClientRects()].some((x) => x.width > 0 && (x.left < vas || x.right > oik))) out.push(`ylivuoto ${el.className.split(" ")[0]} "${el.textContent.trim().slice(0, 30)}"`);
-        });
-        document.querySelectorAll(".tn-tulos a, .tn-tulos button, .tn-tulos summary, .pk-palkki a").forEach((el) => {
-          const q = el.getBoundingClientRect(); if (q.width && q.height < 43.5) out.push(`kohde ${Math.round(q.height)}px "${el.textContent.trim().slice(0, 20)}"`);
-        });
-        const hs = document.documentElement.scrollWidth - innerWidth; if (hs > 0) out.push(`vaakavieritys ${hs}`);
-        const ala = (s) => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().bottom + scrollY) : null; };
-        if (w === 390) { if (ala("[aria-haspopup=dialog].sks-toiminto") > 844) out.push(`Jaa visa ${ala("[aria-haspopup=dialog].sks-toiminto")} > 844`); if (ala(".tn-tulos-tulos") > 844) out.push("tulos > 844"); }
-        if (w === 1440) for (const s of [".tn-tulos-tulos", "[aria-haspopup=dialog].sks-toiminto", ".tn-tulos-seuraava"]) if (ala(s) > 900) out.push(`${s} ${ala(s)} > 900`);
-        return out;
-      }, [TEKSTI, w]);
-      virheita += v.length;
-      console.log(`${MOOTTORI} ${polku} ${w}:${v.length ? " ✗ " + v.join("; ") : " ✓"}`);
-    }
-    await ctx.close();
   }
+  const vaaka = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  if (vaaka > 0) vika.push(`vaakavieritys ${vaaka} px`);
+  for (const e of document.querySelectorAll(".tr :is(a[href], button), .sp :is(a[href], button)")) { const r = laatikko(e); if (r.height > 0 && r.height < 43.5 && !e.closest(".sp-sudoku") && /* 6 × 6 ruutua ei mahdu 320 px:n puhelimeen 44 px:n kokoisina */ !/^(digitraffic|CC BY)/.test(e.textContent)) vika.push(`kosketuskohde ${Math.round(r.height)} px: "${e.textContent.trim().slice(0, 24)}"`); }
+  const reuna = (q) => { const e = document.querySelector(q); return e && Math.round(laatikko(e).left); };
+  const a = reuna(".tr-rivi"), muut = [".kvi", ".pj .lv-kortti"].map(reuna).filter((x) => x != null);
+  if (muut.some((x) => Math.abs(x - a) > 1)) vika.push(`reunat eroavat: tulos ${a}, ehdotukset ${muut.join(", ")}`);
+  const peli = kehykset[0].dataset.seuraava.split(":")[0].replace(/_/g, "-");
+  if (document.querySelector(`.pj [data-peli="${peli}"]`)) vika.push(`avoin peli toistuu Kokeile heti -rivillä: ${peli}`);
+  const k = laatikko(auki[0]), t = laatikko(document.querySelector(".tr-kortti"));
+  if (innerWidth === 1440 && Math.max(k.bottom, t.bottom) > innerHeight) vika.push(`tulos ja seuraava peli eivät mahdu näkymään: ${Math.round(Math.max(k.bottom, t.bottom))} px`);
+  if (innerWidth === 390 && k.top > innerHeight - 120) vika.push(`seuraava peli alkaa vasta ${Math.round(k.top)} px:n kohdalla`);
+  return vika;
+}
+
+async function selain() {
+  const b = await require("playwright")[MOOTTORI].launch();
+  const jono = Object.entries({ ...PELIT, ...MUUT }).filter(([p, o]) => o && (!VAIN.length || VAIN.includes(p))).flatMap(([, o]) => o);
+  let n = 0;
+  const aja = async (polku) => {
+    const omat = new Set();
+    for (const estetty of [false, true]) {
+      const c = await b.newContext({ viewport: { width: 1440, height: 800 }, reducedMotion: "reduce" });
+      if (estetty) await c.addInitScript(() => { for (const m of ["localStorage", "sessionStorage"]) Object.defineProperty(window, m, { get() { throw new DOMException("estetty", "SecurityError"); } }); });
+      await c.route(/\/rest\/v1\/(?!.*select=)/, (r) => (r.request().method() === "POST" ? r.abort() : r.continue())); // ei mittausrivejä
+      const p = await c.newPage(), merkki = estetty ? "estetty muisti: " : "";
+      p.on("pageerror", (e) => omat.add(`${merkki}virhe sivulla: ${e.message.slice(0, 120)}`));
+      const v = await p.goto(osoite(polku), { waitUntil: "load", timeout: 60000 });
+      if (v && v.status() >= 400) { omat.add(`sivu ei aukea (${v.status()})`); await c.close(); break; }
+      await p.waitForSelector(".sp-kortti[data-auki] :is(a[href], button, input)", { timeout: 15000 }).catch(() => {});
+      await p.waitForSelector(".pj .lv-kortti", { timeout: 8000 }).catch(() => {});
+      for (const [width, height] of estetty ? LEVEYDET.slice(0, 1) : LEVEYDET) {
+        /* Ensimmäinen mitta pelin omasta vierityskohdasta: Tähdet avaa pelin kokoelmasivun keskelle. */
+        if (width !== 1440) { await p.setViewportSize({ width, height }); await p.evaluate(() => scrollTo(0, 0)); }
+        await p.waitForTimeout(120);
+        for (const x of await p.evaluate(mittaa)) omat.add(`${merkki}${width} px: ${x}`);
+        n++;
+      }
+      await c.close();
+    }
+    console.log(omat.size ? `✗ ${polku}\n    ${[...omat].join("\n    ")}` : `✓ ${polku}`);
+    for (const x of omat) viat.push(`${polku}: ${x}`);
+  };
+  await Promise.all([0, 1, 2].map(async () => { while (jono.length) await aja(jono.shift()); }));
   await b.close();
-  console.log(virheita ? `${virheita} virhettä` : "0 virhettä");
+  console.log(`${MOOTTORI}: ${n} mittausta`);
+}
+
+(async () => {
+  for (const v of viat) console.log(v);
+  if (BASE) await selain();
+  console.log(viat.length ? `Pelin tulos: ${viat.length} ongelmaa.` : "Pelin tulos kunnossa: seuraava peli on auki jokaisessa pelimuodossa.");
+  process.exit(viat.length ? 1 : 0);
 })();
