@@ -1,5 +1,5 @@
 /* ETUSIVU v5 (design Tietoniekka_Etusivu_v5, Heikki 28.10.2026). Komponentti components/tn20/etusivu5/EtusivuV5.tsx.
-   v7 (CD "TN Etusivu mobiili v7", Heikki 30.10.2026): Päivän visa kuvakorttina, Synttärit A, aiheet 16:10 kolmeen sarakkeeseen,
+   v7 (CD "TN Etusivu mobiili v7", Heikki 30.10.2026): Päivän visa kuvakorttina, Synttärit A,
    pelikortit karusellina < 768 px, juhlabanneri (Juhlabanneri.tsx), Lapsille C, visapaketti. Desktop johdettu mobiilista.
    Mobile-first: perus = mobiili 390, ≥ 700 tabletti, ≥ 768 pelikortit ruudukkona, ≥ 1100 desktop.
    FONTTI: designin Archivo wdth 66–86 → "Archivo Variable" (wdth-akseli ladattu tn20-layoutissa).
@@ -66,12 +66,12 @@
   display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 999px;
   font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 86; font-size: 17px; text-transform: uppercase;
 }
-.tn20 :is(.tn-es-pv, .tn-es-synt, .tn-es-aihe-kuva, .tn-es-juontaja, .tn-es-promo, .tn-jb) {
+.tn20 :is(.tn-es-pv, .tn-es-synt, .tn-es-juontaja, .tn-es-promo, .tn-jb) {
   transition: border-color var(--dur-fast, 120ms) var(--ease-standard, ease), transform var(--dur-fast, 120ms) var(--ease-standard, ease);
 }
 @media (hover: hover) {
   .tn20 a:is(.tn-es-synt, .tn-es-juontaja):hover { border-color: var(--es-viiva2); transform: translateY(-2px); }
-  .tn20 a.tn-es-aihe:hover .tn-es-aihe-kuva, .tn20 a.tn-jb:hover { border-color: var(--es-viiva2); }
+  .tn20 a.tn-jb:hover { border-color: var(--es-viiva2); }
 }
 
 /* ── 1 Päivän pelit ── */
@@ -215,19 +215,7 @@
 /* v7: ääriviivanappi syaanina (lime varattu Päivän visalle ja juhlabannerille). */
 .tn20 .tn-es-tt-nappi { align-self: stretch; min-height: 48px; border: 1.5px solid var(--es-syaani); font-size: 15px; }
 
-/* ── 3 Pelaa aiheittain (v7): 16:10-kuva ja nimi alla, 3 saraketta. ── */
-.tn20 .tn-es-aiheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
-.tn20 .tn-es-aihe { display: flex; flex-direction: column; gap: 7px; min-width: 0; container-type: inline-size; }
-.tn20 .tn-es-aihe-kuva { display: block; aspect-ratio: 16 / 10; border-radius: 10px; border: 1px solid var(--es-viiva); overflow: hidden; background: #0F0D07; }
-.tn20 .tn-es-aihe-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Nimi: design 13 px. Ei tavutusta (analyysi 30.10.: Safari katkoi ahneesti "PY-HÄT"); koko tiilen leveydestä niin, että
-   pisin sana SUORATOISTO (11 merkkiä × .594 em, Range-mitattu, × 1,05) = 6,86 em mahtuu ehjänä. 320 px:ssä tiili 88 px → 12,8 px.
-   Kaksi riviä varattu (min-height), jotta kuvat pysyvät samassa linjassa. */
-.tn20 .tn-es-aihe-nimi {
-  min-width: 0; min-height: 2.1em; font-family: var(--es-display); font-weight: 900; font-variation-settings: "wdth" 80; line-height: 1.05;
-  font-size: clamp(12px, calc(100cqw / 6.86), 13px);
-  text-transform: uppercase; overflow-wrap: normal; word-break: keep-all; -webkit-hyphens: manual; hyphens: manual;
-}
+/* ── 3 Pelaa aiheittain: components/tn20/etusivu5/aiheet.css. ── */
 
 /* ── 5 Juhlabanneri (Promo 1 countdown, v7 kohta 2, Juhlabanneri.tsx) ── */
 .tn20 .tn-es-promo-paikka { display: flex; justify-content: center; }
@@ -371,7 +359,6 @@
 /* ── Tabletti ≥ 700 ── */
 @media (min-width: 700px) {
   .tn20 .tn-es5 { --es-reuna: 40px; padding: 32px var(--es-reuna) 56px; gap: 56px; }
-  .tn20 .tn-es-aiheet { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px 12px; }
   .tn20 .tn-es-juontajat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Lasten visat matalana bannerina (Heikki 1.1.2027): kuva reunasta reunaan, teksti keskellä, ikäryhmät oikealla. */
   .tn20 .tn-es-lapset { grid-template-columns: 240px minmax(0, 1fr); gap: 0; min-height: 200px; padding: 0; overflow: clip; }
@@ -440,11 +427,6 @@
   .tn20 .tn-es-tt-kicker { font-size: 14px; }
   .tn20 .tn-es-tt-h { font-size: min(42px, calc(100cqw / (var(--lw) * .56))); line-height: 1.02; }
   .tn20 .tn-es-tt-nappi { align-self: flex-start; min-height: 52px; font-size: 16px; }
-
-  .tn20 .tn-es-aiheet { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 16px; }
-  .tn20 .tn-es-aihe { gap: 10px; }
-  .tn20 .tn-es-aihe-kuva { border-radius: 14px; }
-  .tn20 .tn-es-aihe-nimi { font-size: clamp(12px, calc(100cqw / 6.86), 17px); }
 
   /* Juhlabanneri desktop: IAB-paikka 970 px, kuva vasemmalla 420 px. */
   .tn20 .tn-jb { width: 970px; display: grid; grid-template-columns: 420px minmax(0, 1fr); min-height: 280px; border-radius: 22px; }

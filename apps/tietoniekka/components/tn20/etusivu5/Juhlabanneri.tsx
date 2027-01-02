@@ -1,6 +1,6 @@
 "use client";
 // Etusivu — juhlabanneri (Promo 1, countdown-tila; CD "TN Etusivu mobiili v7" kohta 2 "v0.2 ilman looppeja", 30.10.2026).
-//   · kuva + juhlan väri hehkuna (staattinen), "Juhlat"-tagi ja "Halloween · la 31.10.", laskuri oikeassa alakulmassa
+//   · kuva + juhlan väri hehkuna (staattinen), tunniste datasta ("Juhlat", "UMK", "Vaalit") ja "Halloween · la 31.10.", laskuri oikeassa alakulmassa
 //   · koukku = kysymys juhlan visasta, korostettu sana juhlan värillä; alarivi; lime "Selvitä vastaus →"
 //   · juhlapäivänä laskurissa "Tänään" + tervehdys ("Hyvää halloweenia")
 // Liike (UI-laatusäännöt 1–2): vain transform/opacity, ajetaan kerran kun banneri tulee näkyviin, ei looppeja.
@@ -12,7 +12,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { kuvanSrcSet } from "@/lib/kuvaVariantit";
 
 export type JuhlabanneriData = {
-  juhla: string; pvm: string; aksentti: string; paivia: number; yksikko: string;
+  tunniste: string; juhla: string; pvm: string; aksentti: string; paivia: number; yksikko: string;
   otsikko: string; korostus: string | null; ala: string | null; cta: string; href: string; kuva: string | null; kuvaPos?: string;
 };
 
@@ -71,7 +71,7 @@ export default function Juhlabanneri({ b }: { b: JuhlabanneriData }) {
           )}
           <span className="tn-jb-hehku" aria-hidden="true" />
           <span className="tn-jb-yla">
-            <span className="tn-jb-tag">Juhlat</span>
+            <span className="tn-jb-tag">{b.tunniste}</span>
             <span className="tn-jb-label">{b.juhla} · {b.pvm}</span>
           </span>
           <span className="tn-jb-laskuri">
