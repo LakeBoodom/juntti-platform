@@ -259,8 +259,8 @@ function laskeva(teksti: string, osuus: number): string {
 function akselinLuku(m: Mittari, valmisArvo: string, x: number): string {
   const itseis = String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   if (m.muoto === "paiva") { const d = new Date(Date.UTC(2027, 0, x)); return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`; }
-  if (m.muoto === "leveys") return `${itseis}°\u00a0${x < 0 ? "etelää" : "pohjoista"}`;
-  if (m.muoto === "luku") return valmisArvo.replace(/−?\d[\d\u00a0]*(?:,\d+)?/, `${x < 0 ? "−" : ""}${itseis}`);
+  if (m.muoto === "leveys") return `${itseis}°\u00a0${x < 0 ? "eteläistä" : "pohjoista"}`;
+  if (m.muoto === "luku") return valmisArvo.replace(/−?\d(?:[\d\u00a0]*\d)?(?:,\d+)?/, `${x < 0 ? "−" : ""}${itseis}`);
   return valmisArvo.replace(LUKU, String(x));
 }
 
