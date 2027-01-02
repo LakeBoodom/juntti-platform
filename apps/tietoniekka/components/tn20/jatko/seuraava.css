@@ -3,14 +3,14 @@
    KORTTISÄÄNTÖ: Barlow 700 enintään 0,62 em merkkiä kohden, koko = mallin koko tai pienempi, jos pisin sana ei mahdu (--sana, cqi). */
 
 /* ── Pelien värit: pohja (tuloskortti), tehtava (seuraavan pelin kortti), muste (teksti) ja tumma rivi ── */
-:where(.tr, .sp) { --s-pohja: #2b2618; --s-tehtava: var(--s-pohja); --s-muste: #f4efe1; --s-tumma: #131109; --s-tummalla: #f4efe1; --s-kerma: #f4efe1; --s-raja: #6a6247; }
+:where(.tr, .sp) { --s-pohja: #2b2618; --s-tehtava: var(--s-pohja); --s-muste: #f4efe1; --s-tumma: #131109; --s-tummalla: #f4efe1; --s-reuna: var(--s-tumma); --s-kerma: #f4efe1; --s-raja: #6a6247; }
 :is(.tr, .sp)[data-savy="kumpi"] { --s-pohja: #45c8f0; --s-muste: #0b1f2a; --s-tumma: #0b1f2a; }
 :is(.tr, .sp)[data-savy="yhdista"] { --s-pohja: #b8a6ff; --s-muste: #1d1147; --s-tumma: #1d1147; }
 :is(.tr, .sp)[data-savy="jarjesta"] { --s-pohja: #a78bfa; --s-muste: #1d1147; --s-tumma: #1d1147; }
-:is(.tr, .sp)[data-savy="tupla"] { --s-pohja: #221a0c; --s-tumma: #e8a320; --s-tummalla: #131109; --s-raja: #6b5525; }
+:is(.tr, .sp)[data-savy="tupla"] { --s-pohja: #221a0c; --s-tumma: #e8a320; --s-tummalla: #131109; --s-raja: #806735; }
 :is(.tr, .sp)[data-savy="kaksi-totta"] { --s-pohja: #ff7a59; --s-muste: #2a0e06; --s-tumma: #2a0e06; --s-kerma: #fff6ec; }
 :is(.tr, .sp):is([data-savy="maa"], [data-savy="euroviisut"]) { --s-pohja: #1c3a5a; --s-tehtava: #1c4a78; --s-tumma: #f4efe1; --s-tummalla: #131109; --s-raja: #4a6c8c; }
-:is(.tr, .sp)[data-savy="reitti"] { --s-pohja: #0d3f42; --s-tehtava: #0f5256; --s-tumma: #082a2c; --s-raja: #3f8084; }
+:is(.tr, .sp)[data-savy="reitti"] { --s-pohja: #0d3f42; --s-tehtava: #0f5256; --s-tumma: #082a2c; --s-reuna: #f4efe1; --s-raja: #3f8084; }
 :is(.tr, .sp)[data-savy="juna"] { --s-pohja: #1d3340; --s-tehtava: #24475a; --s-tumma: #e8a320; --s-tummalla: #131109; --s-raja: #56788a; }
 :is(.tr, .sp)[data-savy="vaalit"] { --s-pohja: #1b3a63; --s-tumma: #e9e2d0; --s-tummalla: #1b3a63; --s-raja: #54719a; }
 :is(.tr, .sp)[data-savy="kartanlukija"] { --s-pohja: #17406b; --s-tumma: #f4efe1; --s-tummalla: #131109; --s-raja: #4f79a6; }
@@ -48,7 +48,7 @@
 .tn20 .tr-napit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tn20 .tr-napit > :only-child { grid-column: 1 / -1; }
 .tn20 .tr-napit :is(a, button):is(.tr-nappi, .sks-toiminto, .kp-jaa) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 46px; box-sizing: border-box; padding: 6px 14px; border: 2px solid var(--s-tumma); border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 46px; box-sizing: border-box; padding: 6px 14px; border: 2px solid var(--s-reuna); border-radius: 999px;
   background: transparent; color: var(--s-muste); font: 700 15px/1.15 var(--tn-font-body); letter-spacing: 0; text-align: center; text-decoration: none; text-transform: none; white-space: normal; cursor: pointer;
 }
 .tn20 .tr-napit :is(a, button).tr-nappi { background: var(--s-tumma); color: var(--s-tummalla); }
@@ -172,7 +172,7 @@
 .tn20 .sp-haku { position: relative; flex: 1; min-width: 0; }
 .tn20 .sp-arvaus input { width: 100%; height: 54px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 14px; background: #f4efe1; color: #131109; font: 500 17px/1 var(--tn-font-body); }
 .tn20 .sp-arvaus input::placeholder { color: #5b5644; opacity: 1; }
-.tn20 .sp-arvaus > button { flex: none; min-width: 92px; height: 54px; padding: 0 20px; border: 0; border-radius: 14px; background: #131109; color: #f4efe1; font: 700 17px/1 var(--tn-font-body); cursor: pointer; }
+.tn20 .sp-arvaus > button { flex: none; min-width: 92px; height: 54px; padding: 0 18px; border: 2px solid var(--s-reuna); border-radius: 14px; background: #131109; color: #f4efe1; font: 700 17px/1 var(--tn-font-body); cursor: pointer; }
 /* Rivi ulottuu myös Arvaa-napin yläpuolelle (nappi 92 px + väli 8 px). */
 .tn20 .sp-ehdotukset { display: flex; width: calc(100% + 100px); box-sizing: border-box; gap: 8px; min-height: 48px; margin: 0 0 8px; padding: 2px; overflow-x: auto; scrollbar-width: none; list-style: none; }
 .tn20 .sp-ehdotukset li { flex: none; }
