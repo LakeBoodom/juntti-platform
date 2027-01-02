@@ -13,8 +13,9 @@ import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys, luePaivanTulos, tallennaPaivanTulos } from "@/lib/kumpi15/tallennus";
 import type { Mittari, PeliPari } from "@/lib/kumpi15/tyypit";
 import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
-import KumpiLoppu, { type AiheLinkki } from "./KumpiLoppu";
+import KumpiLoppu from "./KumpiLoppu";
 import PeliPalkki, { pisinSana, type PelinAihe } from "./PeliPalkki";
 import { Aihekuviokaista, Laatta, Viivakuva } from "./Kuviot";
 import { Elamat, EranAlku, Etenemisrivi, MitaliRuutu } from "./Runko";
@@ -37,7 +38,7 @@ type Nakyma =
   | { vaihe: "mitali"; taso: 0 | 1; elama: boolean }
   | { vaihe: "loppu"; n: number; edellinen: number | null };
 
-export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kierros", pvm, alkuValinta = null, aiheet, jatko }: {
+export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kierros", pvm, alkuValinta = null, seuraava, jatko }: {
   parit: PeliPari[];
   aihe: PelinAihe;
   siemen: string;
@@ -48,8 +49,8 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
   pvm?: string;
   /** Kokoelman kortissa tehty valinta ensimmäiseen pariin: peli alkaa sen paljastuksesta. */
   alkuValinta?: 0 | 1 | null;
-  /** Loppunäkymän muut aiheet (enintään kuusi). */
-  aiheet: AiheLinkki[];
+  /** Loppunäkymän seuraava peli palvelimelta (jatko/SeuraavaPeli). */
+  seuraava: ReactNode;
   /** Loppunäkymän ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko?: ReactNode;
 }) {
@@ -175,17 +176,12 @@ export default function KumpiPeli({ parit, aihe, siemen, polku, pelitapa = "kier
   const valitseRef = useRef(valitse);
   valitseRef.current = valitse;
 
-  const alkuTehty = useRef(false);
-  useEffect(() => {
-    if (alkuValinta === null || alkuTehty.current) return;
-    alkuTehty.current = true;
-    valitseRef.current(alkuValinta, true);
-  }, [alkuValinta]);
+  useAlkuvastaus(alkuValinta, (v) => valitseRef.current(v, true));
 
   useNaytaTulos(() => setNakyma({ vaihe: "loppu", n: 6, edellinen: paivan ? null : 3 }));
 
   if (nakyma.vaihe === "loppu") {
-    return <KumpiLoppu n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} pelitapa={pelitapa} aiheet={aiheet} jatko={jatko} />;
+    return <KumpiLoppu n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} pelitapa={pelitapa} seuraava={seuraava} jatko={jatko} />;
   }
 
   const era = Math.floor(i / ERASSA);

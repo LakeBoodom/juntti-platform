@@ -40,6 +40,8 @@ export async function paivanKasvot(iso: string): Promise<SisaanheittoVisa | null
   return kysymykset.length ? { id: `kuka-kuvassa:${iso}`, slug: "", nimi: "Tähtien kymppi", tahtipeli: "paivan-kasvot", polku: `/kokoelma/${HENKILOT.slug}`, kysymykset } : null;
 }
 
+export const TAHDET_AKSENTTI = "#C9A0FF";
+
 export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
   const d = await haeTahdet();
   if (!d) return null;
@@ -47,7 +49,7 @@ export async function tahdet3(iso: string): Promise<Runko3Asetus | null> {
   return {
     kokoelma: HENKILOT,
     kohteet: async () => d.kohteet,
-    aksentti: "#C9A0FF",
+    aksentti: TAHDET_AKSENTTI,
     koukku: "Suomen tunnetuimmat kasvot. Kuinka hyvin tunnet heidät?",
     sisaanheitto: () => paivanKasvot(iso),
     henkilojatkot: 20,

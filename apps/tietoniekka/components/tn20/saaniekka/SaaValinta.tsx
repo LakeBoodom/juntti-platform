@@ -64,7 +64,6 @@ export default function SaaValinta({ peli, mitta, otsikko, data, children }: { p
   const yksi = paivan ?? suosittu;
   const osiot = [
     { slug: "aihe", otsikko, kortit: visat, ryhma: 0 },
-    { slug: paivan ? "paivan-visa" : "suosittu-visa", otsikko: paivan ? "Päivän visa" : "Suosittu visa", kortit: yksi ? [yksi] : [], ryhma: 1 },
     { slug: "kuvavisat", otsikko: "Kuvavisat", kortit: kuvavisat, ryhma: 1 },
   ].filter((o) => o.kortit.length);
   const rivit = laskeRivit(osiot.map((o) => ({ maara: o.kortit.length, otsikko: o.otsikko, ryhma: o.ryhma, laskuriton: o.kortit.length === 1 })));
@@ -79,6 +78,7 @@ export default function SaaValinta({ peli, mitta, otsikko, data, children }: { p
         <div className="kr3-osiot">
           {ryhma(0)}
           {eka?.kortti}
+          {yksi?.kortti}
           {ryhma(1)}
           {toka?.kortti}
         </div>

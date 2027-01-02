@@ -5,6 +5,7 @@
 import { unstable_cache } from "next/cache";
 import { pelinPerhe, type PerheAvain } from "@/lib/peliperheet";
 import { omanAiheenPelit } from "@/lib/promo/kokeile";
+import { kokoelmanVari } from "@/lib/promo/kokoelmavarit";
 import { pelinBanneri, type Kokoelmabanneri } from "@/lib/promo/kokoelmabannerit";
 import type { Pelipromo } from "@/lib/promo/tyypit";
 import { paaKysymys } from "@/lib/seuraavaksi/pilotit";
@@ -21,7 +22,10 @@ import { pelinAihe } from "./pelienJatko";
 import { haeKaistat, muoto, SAANIEKKA, type KaistaEhdokas } from "./pelikaistat";
 
 export type Korttitiedot = Pick<Visakortti3, "id" | "nimi" | "href" | "kuva" | "kuvaPos">;
-export type PelinEhdokkaat = { otsikko: string } & Ehdokkaat<Korttitiedot & VisaEhdokas, KaistaEhdokas, KuvavisaEhdokas & Korttitiedot, Korttitiedot>;
+/** Päivän visan leveä kortti (jatko/LeveaVisa.tsx): sama sisältö kuin etusivun Päivän visa -kortissa. Suosittu visa samassa kortissa
+ *  ilman päivää: otsikkona visan nimi, tekstinä teaser. */
+export type Levea = Korttitiedot & { otsikko: string; teksti: string | null; /** "La 2.1." ja viikonpäivän väri, vain Päivän visalla. */ paiva?: { teksti: string; vari: string } };
+export type PelinEhdokkaat = { otsikko: string } & Ehdokkaat<Korttitiedot & VisaEhdokas, KaistaEhdokas, KuvavisaEhdokas & Korttitiedot, Levea>;
 /** Kokeile visaa -ehdokas. `paikkakunnat`: Kelikamera nostaa kameran kunnan visan ensin. */
 export type KokeiltavaVisa = Ehdokas & { paikkakunnat?: string[] };
 export type PelinNostot = {
@@ -33,9 +37,9 @@ export type PelinNostot = {
   aihepelit: KaistaEhdokas[];
   paivanPelit: KaistaEhdokas[];
   taytto: Pelipromo[];
-  paivanVisa: Korttitiedot | null;
+  paivanVisa: Levea | null;
   /** Päivän visan tilalle, kun se on pelattu. */
-  suositut: Korttitiedot[];
+  suositut: Levea[];
 };
 
 /** Kuvavisat järjestyksessä, Suomen eläimet ensin. Neljä ensimmäistä pelaamatonta näytetään. Kuvat samat kuin Kuvavisat-sivulla. */
@@ -48,7 +52,7 @@ const VARALLA = 12;
 /** Kokeile visaa: aiheen visoja ja niiden jälkeen yleisiä visoja paljon pelanneelle. Selain näyttää ensimmäisen pelaamattoman. */
 const KOKEILTAVIA = 10, YLEISIA = 5;
 /** Vaihda, kun ehdokkaiden muoto tai säännöt muuttuvat. */
-const VERSIO = "ehdotusmalli-3-v1", TUNTI_S = 3600, PAIVAN_VISA_S = 600;
+const VERSIO = "ehdotusmalli-4-v1", TUNTI_S = 3600, PAIVAN_VISA_S = 600;
 
 /** Kortin tiedot kerralla kaikille, valinnan tiedot (kohde, teema, ryhmä) ennallaan. */
 async function korteiksi(l: AiheenVisa[]): Promise<(Korttitiedot & VisaEhdokas)[]> {
@@ -59,6 +63,23 @@ async function korteiksi(l: AiheenVisa[]): Promise<(Korttitiedot & VisaEhdokas)[
   });
 }
 const korttitiedot = ({ id, nimi, href, kuva, kuvaPos }: Korttitiedot): Korttitiedot => ({ id, nimi, href, kuva, kuvaPos });
+
+/** Teaser, joka mahtuu kahdelle riville: koko teksti tai sen ensimmäinen virke. Pidempää ei katkaista eikä korvata. */
+const TEASERIN_MERKIT = 110;
+function lyhytTeaser(t: string | null | undefined): string | null {
+  const koko = t?.replace(/\s+/g, " ").trim();
+  if (!koko) return null;
+  const virke = koko.match(/^.+?[.?!](?=\s+[A-ZÅÄÖ])/)?.[0] ?? koko;
+  return [koko, virke].find((x) => x.length <= TEASERIN_MERKIT) ?? null;
+}
+async function haeTeaserit(idt: string[]): Promise<Map<string, string | null>> {
+  const { data } = (await getSupabaseListat()?.from("quizzes").select("id, teaser").in("id", idt)) ?? { data: null };
+  return new Map(((data ?? []) as unknown as { id: string; teaser: string | null }[]).map((r) => [r.id, lyhytTeaser(r.teaser)]));
+}
+async function leveiksi(l: Korttitiedot[]): Promise<Levea[]> {
+  const teaserit = l.length ? await haeTeaserit(l.map((v) => v.id)) : new Map<string, string | null>();
+  return l.map((v) => ({ ...korttitiedot(v), otsikko: v.nimi, teksti: teaserit.get(v.id) ?? null }));
+}
 
 /** Tyhjää ei jätetä välimuistiin tunniksi. */
 async function visalista(): Promise<Visarivi[]> {
@@ -72,7 +93,7 @@ async function laske(peli: string, iso: string): Promise<Omit<PelinEhdokkaat, "p
   const [rivit, kaistat] = await Promise.all([visalista(), haeKaistat(peli, iso)]);
   const [visat, suositut] = await Promise.all([korteiksi(aiheenVisat(rivit, aihe, iso)), korteiksi(yleislista(rivit, VARALLA))]);
   return {
-    otsikko: aihe.otsikko, visat, suositut: suositut.map(korttitiedot), ...kaistat,
+    otsikko: aihe.otsikko, visat, suositut: await leveiksi(suositut), ...kaistat,
     kuvavisat: KUVAVISAT.map(([s, nimi, kuva]) => ({
       id: `kuvavisa-${s}`, pelattu: `kuvavisa:${s}`, nimi, href: `/kuvavisa/${s}${s === "elaimet" ? "?alue=suomi" : ""}`, kuva: `/20/kuvavisat/k/${kuva}.webp`,
     })),
@@ -80,22 +101,21 @@ async function laske(peli: string, iso: string): Promise<Omit<PelinEhdokkaat, "p
 }
 
 /** Visat, joiden jokin kysymys sopii kysymyskorttiin: samat ehdot kuin tietovisan tuloksen seuraavalla visalla (paaKysymys). */
-async function kysymyksineen(l: (Korttitiedot & { porras: string; rivi: Visarivi })[]): Promise<KokeiltavaVisa[]> {
+async function kysymyksineen(l: (Korttitiedot & { porras: string; rivi: Visarivi })[], iso: string): Promise<KokeiltavaVisa[]> {
   const sb = getSupabaseListat(), idt = l.map((v) => v.id);
   if (!sb || !idt.length) return [];
-  const [{ data: qs, error }, { data: hs }] = await Promise.all([
+  const [{ data: qs, error }, teaserit] = await Promise.all([
     sb.from("questions").select("id, quiz_id, sort_order, question_text, answers, audio").in("quiz_id", idt).order("sort_order", { ascending: true }).limit(2000),
-    sb.from("quizzes").select("id, haaste" as never).in("id", idt).not("haaste" as never, "is", null),
+    haeTeaserit(idt),
   ]);
   if (error) throw error;
-  const haasteet = new Map((hs as unknown as { id: string; haaste: string | null }[] | null ?? []).map((h) => [h.id, h.haaste?.trim() || null]));
   const visoittain = new Map<string, Parameters<typeof paaKysymys>[0]>();
   for (const q of (qs ?? []) as unknown as (Parameters<typeof paaKysymys>[0][number] & { quiz_id: string })[]) visoittain.set(q.quiz_id, [...(visoittain.get(q.quiz_id) ?? []), q]);
   return l.flatMap(({ rivi, porras, ...v }) => {
     const kysymykset = visoittain.get(v.id) ?? [], kysymys = paaKysymys(kysymykset);
     if (!kysymys) return [];
     return [{
-      ...v, tyyppi: "visa" as const, merkki: "", kuvaton: "", porras, kysymys, pituus: kysymykset.length, haaste: haasteet.get(v.id) ?? null, visaPolku: visaHref(rivi),
+      ...v, tyyppi: "visa" as const, merkki: "", kuvaton: "", porras, kysymys, pituus: kysymykset.length, teaser: teaserit.get(v.id) ?? null, vari: kokoelmanVari(rivi, iso), visaPolku: visaHref(rivi),
       ...(rivi.paikkakunnat?.length && { paikkakunnat: rivi.paikkakunnat }),
     }];
   });
@@ -120,9 +140,9 @@ async function laskeNostot(peli: string, iso: string): Promise<Omit<PelinNostot,
   const omat = kokoelmat.length ? await omanAiheenPelit(banneri?.kokoelma ?? kokoelmat[0], iso).catch(() => []) : [];
   const kortilla = new Map([...suositut, ...kortit].map((k) => [k.id, k]));
   const ehdolla = (l: AiheenVisa[]) => l.flatMap((v) => { const k = kortilla.get(v.id); return k ? [{ ...korttitiedot(k), porras: porras(v), rivi: v.rivi }] : []; });
-  const kysyttavat = await kysymyksineen([...ehdolla(aiheen), ...ehdolla(yleiset.filter((v) => !aiheenIdt.has(v.id)))]);
+  const kysyttavat = await kysymyksineen([...ehdolla(aiheen), ...ehdolla(yleiset.filter((v) => !aiheenIdt.has(v.id)))], iso);
   return {
-    otsikko: aihe.otsikko, banneri, ...kaistat, suositut: suositut.map(korttitiedot),
+    otsikko: aihe.otsikko, banneri, ...kaistat, suositut: await leveiksi(suositut),
     kokeile: [...kysyttavat.filter((v) => aiheenIdt.has(v.id)).slice(0, KOKEILTAVIA), ...kysyttavat.filter((v) => !aiheenIdt.has(v.id)).slice(0, YLEISIA)],
     /* Kumpi? ja Yhdistä aiheen omasta kokoelmasta ennen päivän aihetta (Heikki 1.1.2027). Juuri pelattu muoto ei ole mukana. */
     taytto: taytto.map((p) => omat.find((o) => o.avain === p.avain) ?? p).filter((p) => p.avain !== muoto(peli)),
@@ -130,9 +150,9 @@ async function laskeNostot(peli: string, iso: string): Promise<Omit<PelinNostot,
 }
 
 /** Sama kaikille peleille. Lyhyempi aika, koska Päivän visa voi vaihtua kesken päivän (uutisreagointi). */
-async function paivanVisa(iso: string): Promise<Korttitiedot | null> {
+async function paivanVisa(iso: string): Promise<Levea | null> {
   const v = await unstable_cache(async () => { const p = await haePaivanVisaHeti(); if (!p) throw new Error("Ei päivän visaa"); return p; }, [VERSIO, "paivan-visa", iso], { revalidate: PAIVAN_VISA_S })().catch(() => null);
-  return v && { id: v.quizId, nimi: v.nimi, href: v.href, kuva: v.kuva ?? null, kuvaPos: v.kuvaPos };
+  return v && { id: v.quizId, nimi: v.nimi, href: v.href, kuva: v.kuva ?? null, kuvaPos: v.kuvaPos, otsikko: v.koukku ?? v.nimi, teksti: v.koukkuTeksti, paiva: { teksti: `${v.viikonpaiva} ${v.pvm}`, vari: v.tunnusvari } };
 }
 
 /** Vain Sääniekka (kierros 2). */

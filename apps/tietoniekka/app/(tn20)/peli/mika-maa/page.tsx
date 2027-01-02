@@ -19,6 +19,7 @@ import { uusiSiemen } from "@/lib/vihjepeli/mikamaa";
 import { redirect } from "next/navigation";
 import { MAA_JULKAISU } from "@/lib/vihjepeli/aiheet/maa";
 import { MM_KOTI, MM_NIMI, MM_SIVU } from "@/lib/vihjepeli/mikamaa";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 import VihjepeliClient from "@/components/tn20/vihjepeli/VihjepeliClient";
 import "./mikamaa.css";
@@ -63,7 +64,7 @@ export default async function MikaMaaSivu({ searchParams }: Props) {
     <>
       <JsonLd data={peliLd({ name: MM_NIMI, url: MM_SIVU, description: KUVAUS })} />
       {k ? (
-        <VihjepeliClient k={k} jatko={<PelinJalkeen peli="kartta:mika-maa" />} />
+        <VihjepeliClient k={k} alkuArvaus={siemen && typeof sp.valinta === "string" && k.kohteet.some((m) => m.id === sp.valinta) ? sp.valinta : null} seuraava={<SeuraavaPeli peli="kartta:mika-maa" maanosa={k.maanosa} ei={k.oikea.id} />} jatko={<PelinJalkeen peli="kartta:mika-maa" />} />
       ) : (
         <div className="mm">
           <div className="mm-main">

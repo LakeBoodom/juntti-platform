@@ -10,19 +10,19 @@ import Pelipalkki, { type PeliKoti } from "@/components/tn20/pelikehys/Pelipalkk
 import JaaPainike from "@/components/tn20/jako/JaaPainike";
 import { KaveriRivi, KaveriVertailu } from "@/components/tn20/kaveri/Kaveri";
 import HaasteJatko, { type HaasteJatkoTiedot } from "@/components/tn20/henkilohaaste/HaasteJatko";
-import MuutAiheet, { type AiheLinkki } from "@/components/tn20/luettelo/MuutAiheet";
-import { KohdeNimi, Muotokuva, Palaute, RatkaisuRivi, Tila } from "@/components/tn20/alypelit/pelit/yhteiset";
+import Tulosrunko, { Tulosluku, Uudelleen, type Toiminto } from "@/components/tn20/jatko/Tulosrunko";
+import { KohdeNimi, Muotokuva, Palaute, Tila } from "@/components/tn20/alypelit/pelit/yhteiset";
 import { useNaytaTulos } from "@/lib/naytaTulos";
 import type { RiviKohde } from "@/lib/alypelit/tyypit";
 import { jarjestaKaveri } from "@/lib/kaveri";
 import { haeUusiRivi } from "@/lib/jarjesta/kierros";
 import { lyhytRivi } from "@/lib/jarjesta/lyhytRivi";
-import { ALOITUS, JARJESTA_HREF, oikeatKohdat, type RiviPeli as Tiedot } from "@/lib/jarjesta/rivipeli";
+import { ALOITUS, oikeatKohdat, type RiviPeli as Tiedot } from "@/lib/jarjesta/rivipeli";
 import { tulosjakoteksti, vastahaasteteksti } from "@/lib/korttinimi";
 import { kirjaaPelimuotoPeli } from "@/lib/pelimuotoPelit";
 import { kirjaaAloitus } from "@/lib/pelimittaus";
 import { kirjaaHaaste } from "@/lib/korttiKokeilu";
-import { TIETOPELIT_LINKKI, TIETOPELIT_SIVU } from "@/lib/tietopelit/osoite";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import { tallennaPeli } from "@/lib/henkilohaaste/edistyminen";
 import { pelinKoti } from "@/lib/peliperheet";
 
@@ -39,20 +39,26 @@ type Props = {
   haaste?: HaasteJatkoTiedot | null;
   /** Tilastopäivä ratkaisujen alle. */
   alaviite?: string | null;
-  /** Pelaa toinen aihe (lib/tietopelit/toinenAihe). Tyhjä = henkilösivun oma rivi, jolla ei ole aihetta. */
-  aiheet?: AiheLinkki[];
+  /** Tuloksen kortissa annettu ensimmäinen paikka: peli alkaa sen paljastuksesta. */
+  alkuPaikka?: number | null;
+  /** Seuraava peli auki palvelimelta (jatko/SeuraavaPeli). */
+  seuraava: ReactNode;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko: ReactNode;
 };
 
+/** Pidempi rivi avataan napista, jotta seuraava peli näkyy heti. */
+const RIVEJA = 7;
 const aloitusrivi = (k: RiviKohde[]) => k.slice(0, ALOITUS).sort((a, b) => a.arvo - b.arvo);
 
-export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinTulos = null, haaste = null, alaviite, aiheet = [], jatko }: Props) {
+export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinTulos = null, haaste = null, alaviite, alkuPaikka = null, seuraava, jatko }: Props) {
   const [kortit, setKortit] = useState(alku);
   const [rivi, setRivi] = useState(() => aloitusrivi(alku));
   const [askel, setAskel] = useState(0);
   const [oikein, setOikein] = useState(0);
   const [viimeisin, setViimeisin] = useState<{ ok: boolean; k: RiviKohde } | null>(null);
+  /** Väärään paikkaan sijoitetut: tuloksen rivissä ✓ tai ✗. */
+  const [vaarat, setVaarat] = useState<string[]>([]);
   const [valmis, setValmis] = useState(false);
   const [haku, setHaku] = useState<"" | "kesken" | "virhe">("");
   const [kaveri, setKaveri] = useState(() => (kaverinTulos ? jarjestaKaveri(kaverinTulos, "Rakenna sama rivi") : null));
@@ -62,7 +68,8 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
   const uusi = kortit[askel + ALOITUS];
   const { pelimuoto, avain } = tiedot.kirjaus;
 
-  useNaytaTulos(() => { setOikein(lisayksia - 1); setValmis(true); });
+  useAlkuvastaus(alkuPaikka, (i) => sijoita(i));
+  useNaytaTulos(() => { setRivi([...kortit].sort((a, b) => a.arvo - b.arvo)); setVaarat([kortit[kortit.length - 1].id]); setOikein(lisayksia - 1); setValmis(true); });
 
   function sijoita(i: number) {
     if (lukko.current || viimeisin) return;
@@ -71,6 +78,7 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
     const [ensin, viimeinen] = oikeatKohdat(rivi, uusi);
     const ok = i >= ensin && i <= viimeinen;
     if (ok) setOikein((n) => n + 1);
+    else setVaarat((v) => [...v, uusi.id]);
     const r = rivi.slice();
     r.splice(ok ? i : ensin, 0, uusi);
     setRivi(r);
@@ -95,6 +103,7 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
     setRivi(aloitusrivi(k));
     setAskel(0);
     setOikein(0);
+    setVaarat([]);
     setViimeisin(null);
     setValmis(false);
     lukko.current = false;
@@ -127,6 +136,18 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
     };
   };
 
+  const rivilista = (
+    <>
+      <ol className="tr-rivit">
+        {rivi.map((k) => {
+          const annettu = kortit.indexOf(k) < ALOITUS, ok = !vaarat.includes(k.id);
+          return <li key={k.id}><span>{k.nimi}</span><b>{k.teksti}</b><i data-ok={ok || undefined}>{annettu ? null : <><span aria-hidden="true">{ok ? "✓" : "✗"}</span><span className="tr-sr">{ok ? "oikein" : "väärin"}</span></>}</i></li>;
+        })}
+      </ol>
+      {alaviite && <small>{alaviite}</small>}
+    </>
+  );
+
   const paikka = (i: number) => (
     <button key={`p${i}`} type="button" className="aly-paikka" onClick={() => sijoita(i)}>
       ＋ {i === 0 ? tiedot.ennen.replace("{a}", rivi[0].teksti) : i === rivi.length ? tiedot.jalkeen.replace("{a}", rivi[i - 1].teksti) : "Tähän väliin"}
@@ -136,31 +157,22 @@ export default function RiviPeli({ tiedot, alku, slug, takaisin = null, kaverinT
   return (
     <PeliKehys iho="tumma" className="aly aly-pk">
       <Pelipalkki peli="Järjestä" muunnelma={tiedot.nimi} koti={pelinKoti("jarjesta")} pelissa={!valmis} paluuNuoli tunnusAina />
-      <main id="main" className="aly-peli" style={{ ["--c" as string]: "#c79bff" }}>
+      <main id="main" className={valmis ? undefined : "aly-peli"} style={{ ["--c" as string]: "#c79bff" }}>
         <div ref={ylos} tabIndex={-1} style={{ outline: "none" }} />
         {valmis ? (
-          <section className="aly-tulos" aria-labelledby="jr-tulos-h">
-            <p className="aly-merkki">Järjestä · {tiedot.nimi}</p>
-            <h1 id="jr-tulos-h">{oikein === lisayksia ? "Täydet pisteet" : oikein ? "Hyvin pelattu" : "Kierros päättyi"}</h1>
-            <p className="aly-pisteet">{oikein} / {lisayksia}</p>
-            <p className="aly-selite">oikeaa paikkaa</p>
-            {haaste && <HaasteJatko {...haaste} pelattu="jarjesta" />}
+          <Tulosrunko
+            savy="jarjesta"
+            otsikko={`${oikein}/${lisayksia} oikeaa paikkaa`}
+            seuraava={seuraava}
+            napit={<><Uudelleen teksti={haku === "kesken" ? "Arvotaan…" : slug ? "Uusi rivi" : "Yritä uudelleen"} onClick={uusiRivi} odottaa={haku === "kesken"} /><JaaPainike laji="peli" jako={jako()} /></>}
+            linkit={takaisin ? [{ teksti: `Takaisin: ${takaisin.nimi}`, href: takaisin.href } satisfies Toiminto] : []}
+            lisaa={haaste && <HaasteJatko {...haaste} pelattu="jarjesta" />}
+          >
             {kaveri && <KaveriVertailu taso="h2" oma={{ luku: `${oikein}/${lisayksia}`, lyhyt: `${oikein}/${lisayksia}`, arvo: oikein }} kaveri={kaveri} />}
-            <details open={oikein < lisayksia}>
-              <summary>Katso ratkaisut</summary>
-              <RatkaisuRivi kohteet={kortit} />
-              {alaviite && <p className="aly-selite">{alaviite}</p>}
-            </details>
-            <button type="button" className="aly-cta" onClick={uusiRivi} disabled={haku === "kesken"}>{haku === "kesken" ? "Arvotaan…" : slug ? "Uusi rivi" : "Yritä uudelleen"}</button>
-            {haku === "virhe" && <p className="aly-status" role="alert">Uuden rivin arvonta ei onnistunut. Yritä hetken päästä uudelleen.</p>}
-            {aiheet.length > 0 && <MuutAiheet muoto="jarjesta" aiheet={aiheet} kaikki={JARJESTA_HREF} />}
-            <div className="aly-linkit">
-              {aiheet.length === 0 && <a className="aly-linkki" href={JARJESTA_HREF}>Vaihda aihetta</a>}
-              <a className="aly-linkki" href={TIETOPELIT_SIVU}>{TIETOPELIT_LINKKI}</a>
-              {takaisin && <a className="aly-linkki" href={takaisin.href}>Takaisin: {takaisin.nimi}</a>}
-              <JaaPainike laji="peli" jako={jako()} />
-            </div>
-          </section>
+            {!kaveri && <Tulosluku n={oikein} kaikki={lisayksia}>oikeaa<br />paikkaa</Tulosluku>}
+            {haku === "virhe" && <p role="alert">Uuden rivin arvonta ei onnistunut. Yritä hetken päästä uudelleen.</p>}
+            {rivi.length > RIVEJA ? <details className="tr-avaa"><summary>Katso ratkaisut</summary>{rivilista}</details> : rivilista}
+          </Tulosrunko>
         ) : (
           <div className="aly-lauta">
             {kaveri && askel === 0 && !viimeisin && <KaveriRivi kaveri={kaveri} />}

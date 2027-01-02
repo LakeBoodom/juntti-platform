@@ -22,6 +22,8 @@ import { PELATTU_TAPAHTUMA, lueHistoria } from "@/lib/pelatutPelit";
 import { kirjaa12, luoSiirto, polkuHrefista, uusiTunnus, type SkMittaus12 } from "@/lib/seuraavaksi/siirto";
 import { kirjaaJatko, lueOhitukset, ohituskokeiluPaalla, onSiirretty } from "@/lib/seuraavaksi/ohitus";
 import { katko, katkoKysymys } from "@/lib/kokoelmat/data";
+import { kuvalahteet, pisinOsa } from "@/components/tn20/jatko/LeveaVisa";
+import { lyhennettyNimi } from "@/lib/korttinimi";
 import { pieniKuva } from "@/lib/pieniKuva";
 import "./suositukset.css";
 
@@ -179,8 +181,8 @@ const lw = (t: string) => ({ "--lw": Math.max(...katko(t).split(/[\s\u200B\u00AD
 const ehja = (t: string) => t.replace(/(\S)–(?=\S)/g, "$1\u2060–\u2060");
 
 /** muoto v3 = visasivun tulosnäkymä: otsikko "Seuraava visa", tunnisterivi (kuva, nimi, haaste; Heikki 27.12.2026) ja sama
- *  kysymyskehys kuin kokoelmasivun avausvisassa (runko3.css). muoto kokeile = pelin tuloksen Kokeile visaa (Heikki 1.1.2027): sama
- *  kortti neutraalilla kehyksellä, koska näkymän lime on Pelaa uudelleen. Valinta, siirtymä ja mittaus ovat samat. */
+ *  kysymyskehys kuin kokoelmasivun avausvisassa (runko3.css). muoto kokeile = pelin tuloksen Kokeile visaa (Heikki 2.1.2027):
+ *  leveä kortti, kuva ja kysymys vierekkäin kokoelman värillä, ei limeä. Valinta, siirtymä ja mittaus ovat samat. */
 export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.MutableRefObject<Set<string>>; muoto?: "v3" | "kokeile" }) {
   const v = p.valitut.find((x) => onKysymyskortti(x.paikka)) ?? null;
   const [valittu, setValittu] = useState<number | null>(null);
@@ -256,10 +258,37 @@ export function PaaSuositus({ p, nahdyt, muoto }: { p: Yhteiset; nahdyt: React.M
     vastaa(i);
   };
 
+  /* Pelin tulos (Heikki 2.1.2027): kuva ja nimi, vieressä kysymys kokoelman värillä. */
+  if (muoto === "kokeile") {
+    const nimi = katko(ehja(lyhennettyNimi(e.nimi)), true);
+    return (
+      <section aria-labelledby="sks-osio-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
+        <div className="kr3-otsake"><h2 id="sks-osio-h" className="kr3-h2">{otsake}</h2></div>
+        <div className="kvi" style={e.vari && ({ "--kvi-pohja": e.vari.pohja, "--kvi-teksti": e.vari.teksti } as CSSProperties)}>
+          <div className="kvi-kuva">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {e.kuva ? <img src={e.kuva} srcSet={kuvalahteet(e.kuva)} sizes="(min-width: 768px) 50vw, 100vw" alt="" decoding="async" style={e.kuvaPos ? { objectPosition: e.kuvaPos } : undefined} /> : null}
+            <div>
+              <p className="kvi-nimi" style={pisinOsa(nimi)}>{nimi}</p>
+              {e.teaser ? <p className="kvi-teaser">{e.teaser}</p> : null}
+            </div>
+          </div>
+          <div className="kvi-kysy">
+            {e.pituus ? <p className="kvi-laskuri">1/{e.pituus}</p> : null}
+            <h3 id="sks-paa-h" style={pisinOsa(katkoKysymys(k.teksti))}>{katkoKysymys(k.teksti)}</h3>
+            <div className="kvi-vastaukset" role="group" aria-labelledby="sks-paa-h">
+              {k.vaihtoehdot.map((t, i) => <button key={i} type="button" onClick={() => vastaa(i)} disabled={valittu != null} data-odottaa={valittu === i || undefined}>{katko(t)}</button>)}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   if (muoto) return (
     <section aria-labelledby="sks-osio-h" onKeyDown={nappain} data-sk-kohde={kohdeAvain(e)} data-sk-paikka={v.paikka}>
       <div className="kr3-otsake"><h2 id="sks-osio-h" className="kr3-h2">{otsake}</h2></div>
-      <div className="kr3-visa-kortti" data-neutraali={muoto === "kokeile" || undefined}>
+      <div className="kr3-visa-kortti">
         <div className="v3-tunniste" data-kuvaton={e.kuva ? undefined : ""}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {e.kuva ? <img src={pieniKuva(e.kuva)} alt="" width={96} height={72} decoding="async" style={e.kuvaPos ? { objectPosition: e.kuvaPos } : undefined} /> : null}

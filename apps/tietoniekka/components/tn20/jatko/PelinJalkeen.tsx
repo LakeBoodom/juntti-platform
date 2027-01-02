@@ -8,12 +8,11 @@ import "@/components/tn20/runko3/runko3-tietokone.css";
 import "@/components/tn20/visa3/visa3.css";
 import "./jatko.css";
 import { Suspense } from "react";
-import { Muualla, Visakortti } from "@/components/tn20/runko3/Osat";
+import { Muualla } from "@/components/tn20/runko3/Osat";
 import { helsinginPaiva } from "@/lib/aika";
 import { KAUPUNGIT } from "@/lib/kaupungit";
 import { KOKOELMA_KORTIT } from "@/lib/kokoelmat/rekisteri";
-import { laskeRivit } from "@/lib/kokoelmat/runko3/rivit";
-import { haeNostot, type KokeiltavaVisa, type Korttitiedot, type PelinNostot as Nostot } from "@/lib/suositukset/jatko";
+import { haeNostot, type KokeiltavaVisa, type PelinNostot as Nostot } from "@/lib/suositukset/jatko";
 import type { JatkoPeli } from "@/lib/suositukset/pelienJatko";
 import type { KaistaEhdokas } from "@/lib/suositukset/pelikaistat";
 import PelinNostot from "./PelinNostot";
@@ -26,9 +25,6 @@ export function KokoelmatLinkkeina() {
 
 type Props = { peli: JatkoPeli; /** Kaupunkivisa, jonka pelin oma nappi jo tarjoaa (Kelikamera): muut saman kunnan visat ensin, sama visa ei toistu. */ kaupunkivisa?: string | null };
 
-/** Päivän visan osio on yksi kortti rivin levyisenä. */
-const [RIVI] = laskeRivit([{ maara: 1, otsikko: "Päivän visa", ryhma: 0, laskuriton: true }]);
-const kortti = (v: Korttitiedot) => ({ id: v.id, href: v.href, kortti: <Visakortti key={v.id} v={v} rivi={RIVI} /> });
 const peliksi = ({ laji, pelattu, promo }: KaistaEhdokas) => ("promo" in promo ? [{ laji, pelattu, promo: promo.promo }] : []);
 
 function kunnanVisatEnsin({ kokeile, banneri, ...e }: Nostot, polku: string): Nostot {
@@ -44,7 +40,7 @@ async function Ehdotukset({ peli, kaupunkivisa }: Props) {
     <PelinNostot
       peli={peli} banneri={e.banneri} taytto={e.taytto} aihepelit={e.aihepelit.flatMap(peliksi)} paivanPelit={e.paivanPelit.flatMap(peliksi)}
       kokeile={e.kokeile.map(({ paikkakunnat: _, ...v }) => v)}
-      paivanVisa={e.paivanVisa && kortti(e.paivanVisa)} suositut={e.suositut.map(kortti)} rivi={RIVI}
+      paivanVisa={e.paivanVisa} suositut={e.suositut}
     >
       <KokoelmatLinkkeina />
     </PelinNostot>

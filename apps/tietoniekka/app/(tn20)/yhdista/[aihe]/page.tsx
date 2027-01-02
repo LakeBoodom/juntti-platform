@@ -6,9 +6,9 @@ import YhdistaPeli from "@/components/tn20/yhdista/YhdistaPeli";
 import { JsonLd, peliLd } from "@/lib/jsonLd";
 import { jakoMeta, jakoOsoite } from "@/lib/jakoMeta";
 import { aiheSlugilla } from "@/lib/kumpi15/aiheet";
-import { MUITA_AIHEITA, muutAiheet } from "@/lib/kumpi15/muutAiheet";
 import { sarjaSiemen } from "@/lib/kumpi15/sivu";
 import { arvoYhdista, pelattavatAiheet, yhdistaHref } from "@/lib/yhdista/sivu";
+import SeuraavaPeli from "@/components/tn20/jatko/SeuraavaPeli";
 import PelinJalkeen from "@/components/tn20/jatko/PelinJalkeen";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +30,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function YhdistaAihe({ params, searchParams }: Props) {
   const a = aiheSlugilla((await params).aihe);
   if (!a) notFound();
-  const siemen = sarjaSiemen(a, (await searchParams).sarja);
+  const { sarja, valinta } = await searchParams, siemen = sarjaSiemen(a, sarja);
   const [erat, aiheet] = await Promise.all([arvoYhdista(a, siemen), pelattavatAiheet()]);
   if (!erat || !aiheet.includes(a)) notFound();
   const polku = yhdistaHref(a);
+  /* Tuloksen kortissa valittu ensimmäinen kortti (k = kohde, f = fakta ja paikka): vain saman sarjan osoitteessa. */
+  const v = siemen === sarja && typeof valinta === "string" ? /^([kf])(\d)$/.exec(valinta) : null, puoli = v?.[1] === "k" ? "kohde" as const : "fakta" as const;
+  const alkuValinta = v && Number(v[2]) < erat[0][puoli === "kohde" ? "kohteet" : "faktat"].length ? { puoli, paikka: Number(v[2]) } : null;
   return (
     <>
       <JsonLd data={peliLd({ name: `Yhdistä: ${a.nimi}`, url: polku, description: `Yhdistä: ${a.nimi}. 15 paria, kolme elämää.` })} />
@@ -44,7 +47,8 @@ export default async function YhdistaAihe({ params, searchParams }: Props) {
         siemen={siemen}
         polku={polku}
         jatko={<PelinJalkeen peli={`yhdista:${a.slug}`} />}
-        aiheet={muutAiheet(a, aiheet).slice(0, MUITA_AIHEITA).map((x) => ({ nimi: x.nimi, href: yhdistaHref(x), kuvio: x.kuvio }))}
+        alkuValinta={alkuValinta}
+        seuraava={<SeuraavaPeli peli={`yhdista:${a.slug}`} />}
       />
     </>
   );

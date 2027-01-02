@@ -5,7 +5,7 @@
 // sama kuin Kumpi?-pelissä: components/tn20/kumpi/. Mitat yhdista.css:ssä, tekstien koko pisimmästä sanasta (KORTTISÄÄNTÖ).
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import KumpiLoppu, { type AiheLinkki } from "@/components/tn20/kumpi15/KumpiLoppu";
+import KumpiLoppu from "@/components/tn20/kumpi15/KumpiLoppu";
 import { Aihekuvake, Aihekuviokaista, Viivakuva } from "@/components/tn20/kumpi15/Kuviot";
 import PeliPalkki, { pisinSana, type PelinAihe } from "@/components/tn20/kumpi15/PeliPalkki";
 import { Elamat, EranAlku, Etenemisrivi, MitaliRuutu } from "@/components/tn20/kumpi15/Runko";
@@ -14,6 +14,7 @@ import { useNaytaTulos } from "@/lib/naytaTulos";
 import { kirjaaKierrosValmis, plausible } from "@/lib/kumpi/kirjaus";
 import { ELAMIA, ERASSA, ERAT, PAREJA } from "@/lib/kumpi15/mitalit";
 import { kirjaaEnnatys } from "@/lib/kumpi15/tallennus";
+import { useAlkuvastaus } from "@/lib/seuraavapeli/alkuvastaus";
 import { merkitsePeliPelatuksi } from "@/lib/pelatutPelit";
 import { kirjaaAloitus, kirjaaValmis as kirjaaPeliValmis } from "@/lib/pelimittaus";
 import { tavuta } from "@/lib/tavuta";
@@ -49,20 +50,23 @@ const KuvaRuutu = ({ kuva }: { kuva: Kuva }) => <span className="yh-kuva" data-t
 
 const Merkki = ({ oikea }: { oikea?: boolean }) => <span className="yh-merkki" data-oikea={oikea || undefined} role="img" aria-label={oikea ? "Oikea pari" : "Väärä pari"}><Viivakuva d={oikea ? OIKEA : VAARA} koko={13} paksuus={3.6} /></span>;
 
-export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, aiheet }: {
+export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, seuraava, alkuValinta = null }: {
   erat: PelinEra[];
   aihe: PelinAihe;
   siemen: string;
   polku: string;
+  /** Tuloksen kortissa valittu ensimmäinen kortti: peli alkaa siitä ilman erän aloitusruutua. */
+  alkuValinta?: { puoli: Puoli; paikka: number } | null;
   /** Suosittelumallin ehdotukset palvelimelta (jatko/PelinJalkeen). */
   jatko: ReactNode;
-  aiheet: AiheLinkki[];
+  /** Loppunäkymän seuraava peli palvelimelta (jatko/SeuraavaPeli). */
+  seuraava: ReactNode;
 }) {
-  const [nakyma, setNakyma] = useState<Nakyma>({ vaihe: "alku" });
+  const [nakyma, setNakyma] = useState<Nakyma>({ vaihe: alkuValinta ? "peli" : "alku" });
   const [e, setE] = useState(0);
   /** Erän yhdistetyt parit tekojärjestyksessä. */
   const [tehty, setTehty] = useState<string[]>([]);
-  const [valittu, setValittu] = useState<{ puoli: Puoli; id: string } | null>(null);
+  const [valittu, setValittu] = useState<{ puoli: Puoli; id: string } | null>(() => alkuValinta && { puoli: alkuValinta.puoli, id: erat[0][alkuValinta.puoli === "kohde" ? "kohteet" : "faktat"][alkuValinta.paikka].id });
   const [vaara, setVaara] = useState<{ kohde: string; fakta: string } | null>(null);
   const [juuri, setJuuri] = useState<string | null>(null);
   const [elamat, setElamat] = useState(ELAMIA);
@@ -77,6 +81,7 @@ export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, aiheet }
   const eraValmis = tehty.length === ERASSA;
   const lukossa = eraValmis || elamat === 0;
 
+  useAlkuvastaus(null, () => {});
   useEffect(() => { plausible("yhdista_start", { teema: aihe.slug }); }, [aihe.slug]);
 
   // Kaikkien erien kuvat valmiiksi, jotta ruutu ei välähdä tyhjänä.
@@ -157,7 +162,7 @@ export default function YhdistaPeli({ erat, aihe, siemen, polku, jatko, aiheet }
   };
 
   if (nakyma.vaihe === "loppu") {
-    return <KumpiLoppu peli="yhdista" n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} jatko={jatko} aiheet={aiheet} />;
+    return <KumpiLoppu peli="yhdista" n={nakyma.n} edellinen={nakyma.edellinen} aihe={aihe} siemen={siemen} polku={polku} jatko={jatko} seuraava={seuraava} />;
   }
 
   const valmiita = nakyma.vaihe === "peli" ? n : e * ERASSA;

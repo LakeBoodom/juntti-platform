@@ -157,62 +157,43 @@
   font-size: 15px; font-weight: 700; color: var(--mm-teksti); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mm-viiva2);
 }
 
-/* ── Tulos (CD 8c/8d) pelikehyksen .pk-tulos-rungossa, tumma iho: jatko kuten muissa peleissä ── */
-.tn20 .pk-tulos.mm-lopetus { display: flex; flex-direction: column; align-items: stretch; gap: 32px; }
-.tn20 .mm-tulos-yla { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "k" "j"; gap: 18px; }
-.tn20 .mm-tulos-otsake { grid-area: t; display: flex; flex-direction: column; gap: 12px; container: mm-otsake / inline-size; }
-.tn20 .mm-tulos-yla > .mm-maakortti { grid-area: k; }
+/* ── Tulos: tuloskortin sisältö (Heikki 2.1.2027, malli 2), runko jatko/seuraava.css ── */
+.tn20 .mm-t-yla { display: flex; flex-direction: column; gap: 12px; }
+.tn20 .mm-t-yla h1 { margin: 0; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 75; font-size: 30px; line-height: 1; text-transform: uppercase; color: #f4efe1; }
+.tn20 .mm-t-yla h1[data-ok] { color: var(--mm-lime); }
+.tn20 .mm-t-yla .mm-lokerot > span { width: 36px; height: 36px; border-radius: 9px; border-color: #4a6c8c; color: #f4efe1; font-size: 15px; }
+.tn20 .mm-t-yla .mm-lokerot > [data-tila="ok"] { border-color: var(--mm-lime); color: #131109; }
+.tn20 .mm-t-maa { display: flex; align-items: center; gap: 16px; }
+.tn20 .mm-t-maa .mm-siluetti { flex: none; width: 84px; height: 84px; }
+.tn20 .mm-t-maa p { flex: 1; min-width: 0; margin: 0; container-type: inline-size; }
+/* KORTTISÄÄNTÖ: Barlow 700 enintään 0,62 em/merkki, malli 30 px ("Arabiemiraatit" 14 merkkiä, 172 px → 19 px). */
+.tn20 .mm-t-maa b { display: block; font-size: min(30px, calc(100cqi / (var(--sana) * .62))); line-height: 1.1; }
+.tn20 .mm-t-maa span { display: block; margin-top: 4px; font-size: 17px; line-height: 1.25; }
+.tn20 :is(.mm-t-yritykset, .mm-t-vihjeet) { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.25; }
+.tn20 .mm-t-yritykset:empty { display: none; }
+.tn20 .mm-t-yritykset li { display: flex; align-items: center; gap: 10px; min-height: 28px; font-weight: 600; }
+.tn20 .mm-t-yritykset li > span:first-child { flex: 1; min-width: 0; }
+.tn20 .mm-t-yritykset b { font-weight: 600; white-space: nowrap; }
+.tn20 .mm-t-yritykset .mm-nuoli { width: 26px; height: 26px; }
+.tn20 .mm-t-yritykset .mm-nuoli svg { stroke-width: 3; }
+.tn20 .mm-t-vihjeet { padding-left: 20px; list-style: decimal; }
+.tn20 .mm-t-vihjeet .mm-lippu { display: block; width: 72px; height: auto; }
+@media (min-width: 768px) {
+  .tn20 .mm-t-yla h1 { font-size: 40px; }
+  .tn20 .mm-t-yla .mm-lokerot > span { width: 42px; height: 42px; font-size: 18px; }
+  .tn20 .mm-t-maa { gap: 20px; }
+  .tn20 .mm-t-maa .mm-siluetti { width: 130px; height: 130px; }
+  .tn20 .mm-t-yritykset { font-size: 17px; }
+}
+
+/* Pieni yläotsikko (Kelikameran tulos). */
 .tn20 .mm-eyebrow { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--mm-himmea); }
-.tn20 .mm-iso { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; font-weight: inherit; }
-.tn20 .mm-iso-alku { flex: 1 0 100%; font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 28px; line-height: .9; text-transform: uppercase; color: var(--mm-lime); }
-.tn20 .mm-iso-luku { font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 96px; line-height: .8; letter-spacing: -.03em; color: var(--mm-teksti); }
-.tn20 .mm-iso-yks { font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; font-size: 34px; line-height: 1; text-transform: uppercase; color: var(--mm-teksti); }
-/* Maan nimi (ei ratkennut): CD 80/136 px. Mitattu 7.11.: Archivo Variable 900 wdth 68 versaalina 0,47 em/merkki, "DOMINIKAANINEN" 0,57 em
-   ("ARABIEMIRAATIT"). --mm-len = pisin sana (nimi rivittyy välilyönneistä) → koko = min(CD, 0,95 × leveys / (0,47 × len))
-   = min(CD, 165cqi / len) otsakkeen omassa säiliössä (0,57 + marginaali). 14 merkkiä 320 px:ssä → 34 px. */
-.tn20 .mm-iso-nimi {
-  font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 68; line-height: .9; letter-spacing: -.03em; text-transform: uppercase; color: var(--mm-teksti);
-  font-size: min(80px, calc(165cqi / var(--mm-len, 8))); overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
-}
-.tn20 .mm-tulos-rivi { margin: 0; max-width: 52ch; font-size: 16px; line-height: 1.5; color: var(--mm-heikko); text-wrap: pretty; }
-
-/* Paljastuskortti: laivastonsininen kuten siluettilaatta, maa oikein päin, lippu, nimi, pääkaupunki ja maanosa. */
-.tn20 .mm-maakortti { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 16px; border-radius: 20px; background: var(--mm-navy); }
-.tn20 .mm-maakortti-sil { display: grid; place-items: center; width: 96px; padding: 10px 8px; box-sizing: border-box; border-radius: 12px; background: var(--mm-navy2); }
-.tn20 .mm-maakortti-sil .mm-siluetti { width: 80px; height: 130px; }
-.tn20 .mm-maakortti-t { min-width: 0; container: mm-kortti / inline-size; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.tn20 .mm-maakortti-lippu { display: block; width: 56px; height: 42px; object-fit: cover; border-radius: 5px; }
-/* Nimi kortissa: CD 48/84 px. Mitattu 7.11.: wdth 72 versaalina 0,52–0,63 em/merkki → min(CD, 0,95 × leveys / (0,63 × len))
-   = min(CD, 150cqi / len) tekstiosan säiliössä (320 px:ssä 148 px → 14 merkkiä 16 px). */
-.tn20 .mm-maakortti-nimi {
-  font-family: var(--mm-display); font-weight: 900; font-variation-settings: "wdth" 72; line-height: .9; letter-spacing: -.02em; text-transform: uppercase; color: var(--mm-teksti);
-  font-size: min(48px, calc(150cqi / var(--mm-len, 8)));
-  overflow-wrap: normal; word-break: keep-all; text-wrap: balance;
-}
-.tn20 .mm-maakortti-tiedot { display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.4; color: #c9dbe8; }
-.tn20 .mm-maakortti-tiedot b { color: #fff; }
-
-/* Yritykset tuloksessa: numero, nimi, km ja palkki; oikea limellä. */
-.tn20 .mm-polku { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.tn20 .mm-pikku { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mm-himmea); }
-.tn20 .mm-polku ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.tn20 .mm-polku li { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 10px 14px; border-radius: 12px; background: var(--mm-pinta); box-shadow: inset 0 0 0 1px var(--mm-viiva); }
-.tn20 .mm-polku li[data-oikein] { background: #1f2a10; box-shadow: inset 0 0 0 1.5px var(--mm-lime); }
-.tn20 .mm-polku-rivi { display: flex; align-items: center; gap: 10px; min-height: 26px; }
-.tn20 .mm-polku-n { flex: none; font-family: var(--mm-display); font-weight: 900; font-size: 13px; color: var(--mm-hiljainen); }
-.tn20 .mm-polku .mm-km { font-size: 14px; }
-.tn20 .mm-polku .mm-km-ok { color: var(--mm-lime); }
-.tn20 .mm-polku .mm-nuoli { width: 26px; height: 26px; }
-.tn20 .mm-polku .mm-nuoli svg { stroke-width: 3; }
-.tn20 .mm-kaikki { display: flex; flex-direction: column; gap: 8px; }
-.tn20 .mm-kaikki ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.45; color: var(--mm-vaalea); }
 
 /* ── Leveä ───────────────────────────────────── */
 @container mm (min-width: 900px) {
   .tn20 .mm-main { gap: 32px; padding: 44px 72px 56px; }
   .tn20 .mm-lokerot { gap: 6px; }
   .tn20 .mm-lokerot > span { width: 44px; height: 44px; border-radius: 12px; font-size: 18px; }
-  .tn20 .mm-lokerot[data-iso] > span { width: 52px; height: 52px; font-size: 20px; }
 
   .tn20 .mm-lauta {
     display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr;
@@ -243,24 +224,6 @@
   .tn20 .mm-kentta { height: 60px; border-radius: 16px; font-size: 18px; padding: 0 18px; }
   .tn20 .mm-arvaa { height: 60px; padding: 0 26px; font-size: 18px; }
   .tn20 .mm-uusin.mm-viimeinen { font-size: 24px; }
-
-  .tn20 .mm-tulos-yla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "t k" "j k"; grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 24px; }
-  .tn20 .mm-tulos-otsake { gap: 18px; }
-  .tn20 .mm-iso-alku { font-size: 40px; }
-  .tn20 .mm-iso-luku { font-size: 150px; }
-  .tn20 .mm-iso-yks { font-size: 52px; }
-  .tn20 .mm-iso-nimi { font-size: min(136px, calc(165cqi / var(--mm-len, 8))); }
-  .tn20 .mm-maakortti { gap: 28px; padding: 28px; border-radius: 24px; }
-  .tn20 .mm-maakortti-sil { width: 150px; border-radius: 16px; padding: 16px 12px; }
-  .tn20 .mm-maakortti-sil .mm-siluetti { width: 120px; height: 300px; }
-  .tn20 .mm-maakortti-lippu { width: 72px; height: 54px; }
-  .tn20 .mm-maakortti-nimi { font-size: min(84px, calc(150cqi / var(--mm-len, 8))); }
-  .tn20 .mm-maakortti-tiedot { font-size: 17px; }
-  .tn20 .mm-polku ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-  .tn20 .mm-polku li { padding: 14px 16px; }
-  .tn20 .mm-polku .mm-rivi-nimi { font-size: 18px; }
-  .tn20 .mm-polku .mm-km { font-size: 15px; }
-  .tn20 .mm-polku .mm-palkki { height: 6px; }
 }
 
 /* ── Virhe ───────────────────────────────────── */

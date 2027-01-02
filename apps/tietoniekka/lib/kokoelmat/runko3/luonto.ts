@@ -49,13 +49,15 @@ const LUONNON_OSIOT: Kokoelma = {
   ],
 };
 
+export const LUONTO_AKSENTTI = "#6FD08C";
+
 export async function luonto3(iso: string): Promise<Runko3Asetus> {
   const { vuodenaika, avain } = kausiPaivalle(iso);
   const [kaudet, kaksi] = await Promise.all([haeKaudet(iso), kaksiTotta(paivaIndeksi(iso))]);
   const { paa, muut } = kaudet[avain];
   return {
     kokoelma: LUONNON_OSIOT,
-    aksentti: "#6FD08C",
+    aksentti: LUONTO_AKSENTTI,
     koukku: "Suomen linnut, eläimet ja metsät. Kuinka hyvin tunnet luonnon?",
     sisaanheitto: () => paivanAani(iso),
     pelit: {

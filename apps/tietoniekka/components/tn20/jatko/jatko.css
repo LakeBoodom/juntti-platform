@@ -17,22 +17,62 @@
 .tn20 .pj .v3-osio > .kr3-otsake { margin-inline: 20px; }
 .pj-visa { padding-inline: 20px; }
 .tn20 .pj .pj-visa .kr3-otsake { margin-inline: 0; }
-.pj-visa .kr3-visa-kortti { container-type: inline-size; margin-top: 0; }
-/* Lime on vain Pelaa uudelleen -napissa. */
-.pj-visa .kr3-visa-kortti[data-neutraali] { border-color: var(--kr3-raja); }
-.pj-visa .kr3-vaihtoehto { touch-action: manipulation; }
-.pj-visa .kr3-vaihtoehto > span { min-width: 0; overflow-wrap: break-word; }
 @media (min-width: 768px) {
   .tn20 .pj .v3-osio { padding-inline: var(--kr3-reuna); }
   .tn20 .pj .v3-osio > .kr3-otsake { align-items: center; min-height: 44px; margin: 0 0 20px; }
   /* Pelin näkymällä on oma alamarginaalinsa, ja .kr3-osio tuo väliin 56 px. */
   .tn20 .pj > :first-child { margin-top: 56px; }
-  .tn20 .pj .v3-osio + .kr3-osiot { margin-top: 56px; }
-  /* Koko rivin levyinen kortti: visa ja kysymys vasemmalla, vaihtoehdot oikealla. */
-  .pj-visa .kr3-visa-kortti { display: grid; grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3.8vw, 56px); padding: 28px; }
-  .pj-visa .kr3-visa-kortti > * { grid-column: 1; }
-  .pj-visa .kr3-visa-kortti > .kr3-vaihtoehdot { grid-column: 2; grid-row: 1 / -1; align-content: center; }
-  .pj-visa .v3-tunniste { --v3-nimi-leveys: calc(50cqw - 136px); }
-  .tn20 .kr3 .pj-visa .kr3-kysymys { margin-bottom: 0; }
 }
 @media (min-width: 1024px) { .tn20 .pj .v3-osio .kr3-h2 { font-size: 28px; } .tn20 .pj .pp-rivi { gap: 32px; } }
+
+/* ── Kokeile visaa (Heikki 2.1.2027, malli 4) ── Kuva ja nimi, kysymys kokoelman värillä (--kvi-pohja, lib/promo/kokoelmavarit.ts).
+   KORTTISÄÄNTÖ: Archivo Variable wdth 75 900 versaalina enintään .68em merkkiä kohden, Barlow 700 .62em. */
+.tn20 .kvi { display: grid; overflow: clip; border-radius: 20px; background: var(--kvi-pohja, #e8a320); color: var(--kvi-teksti, #131109); font-family: var(--tn-font-body); }
+.kvi-kuva { position: relative; display: flex; align-items: flex-end; min-width: 0; min-height: 176px; box-sizing: border-box; padding: 14px 16px; background: #0b0a06; color: #f4efe1; container-type: inline-size; }
+.kvi-kuva > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kvi-kuva > img + div::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #0b0a06f2 12%, #0b0a06b0 42%, #0b0a0600 78%); }
+.tn20 .kvi-kuva p { position: relative; margin: 0; }
+.tn20 .kvi-nimi, .tn20 .lv-otsikko { font-family: "Archivo Variable", Archivo, sans-serif; font-weight: 900; font-stretch: 75%; line-height: 1; text-transform: uppercase; letter-spacing: 0; overflow-wrap: normal; word-break: normal; }
+.tn20 .kvi-nimi { font-size: min(34px, calc(100cqi / (var(--sana) * .68))); }
+.tn20 .kvi-teaser { display: none; }
+.kvi-kysy { display: flex; flex-direction: column; gap: 9px; min-width: 0; box-sizing: border-box; padding: 16px; container-type: inline-size; }
+.tn20 .kvi-laskuri { margin: 0; font: 700 15px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .1em; }
+.tn20 .kvi-kysy h3 { margin: 0 0 4px; color: inherit; font: 700 min(20px, calc(100cqi / (var(--sana) * .62)))/1.2 var(--tn-font-body); letter-spacing: 0; text-transform: none; overflow-wrap: normal; word-break: normal; }
+.kvi-vastaukset { display: grid; gap: 9px; }
+.tn20 .kvi-vastaukset button { min-width: 0; min-height: 50px; padding: 8px 16px; border: 0; border-radius: 12px; background: #f4efe1; color: #131109; box-shadow: 0 3px 0 #13110933; font: 600 17px/1.2 var(--tn-font-body); text-align: left; overflow-wrap: break-word; cursor: pointer; touch-action: manipulation; }
+.tn20 .kvi-vastaukset button:hover { background: #fffaf0; }
+.tn20 .kvi-vastaukset button[data-odottaa] { background: #131109; color: #f4efe1; }
+.tn20 .kvi-vastaukset button:focus-visible { outline: 3px solid #131109; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .tn20 .kvi { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 24px; }
+  .kvi-kuva { min-height: 408px; padding: 28px 32px; }
+  .tn20 .kvi-nimi { font-size: min(52px, calc(100cqi / (var(--sana) * .68))); line-height: .98; }
+  .kvi-kysy { justify-content: center; gap: 12px; padding: 30px 32px; }
+  .tn20 .kvi-laskuri { font-size: 17px; }
+  .tn20 .kvi-kysy h3 { margin-bottom: 8px; font-size: min(27px, calc(100cqi / (var(--sana) * .62))); }
+  .kvi-vastaukset { gap: 12px; }
+  .tn20 .kvi-vastaukset button { min-height: 54px; padding-inline: 20px; border-radius: 14px; font-size: 19px; }
+}
+@media (min-width: 1024px) { .tn20 .kvi-kuva .kvi-teaser { display: block; margin-top: 12px; font-size: 18px; font-weight: 500; line-height: 1.4; } }
+
+/* ── Päivän visa ja Suosittu visa leveänä (LeveaVisa.tsx, malli 4) ── */
+.tn20 .lv { margin-top: 44px; padding-inline: var(--kr3-reuna); }
+.tn20 .lv-kortti { position: relative; display: flex; flex-direction: column; overflow: clip; border-radius: 20px; background: #0b0a06; color: #f4efe1; font-family: var(--tn-font-body); text-decoration: none; }
+.lv-kortti > img { width: 100%; height: 176px; object-fit: cover; }
+.lv-sis { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; padding: 18px 16px 20px; container-type: inline-size; }
+.lv-merkki { padding: 6px 14px; border-radius: 999px; background: var(--lv-vari, #f4efe1); color: #131109; font: 700 15px/1.2 "Barlow Condensed", var(--tn-font-body); letter-spacing: .12em; text-transform: uppercase; }
+.tn20 .kr3 .lv-otsikko { margin: 14px 0 0; color: inherit; font-size: min(34px, calc(100cqi / (var(--sana) * .68))); text-wrap: balance; }
+.lv-teksti { max-width: 440px; margin-top: 12px; font-size: 16px; line-height: 1.4; }
+.lv-nappi { display: inline-flex; align-items: center; min-height: 48px; box-sizing: border-box; margin-top: 18px; padding: 0 28px; border: 2px solid #f4efe1; border-radius: 999px; font-weight: 700; font-size: 17px; }
+.lv-kortti:hover .lv-nappi { background: #f4efe1; color: #131109; }
+@media (min-width: 768px) {
+  .tn20 .lv { margin-top: 112px; }
+  .tn20 .kr3-osiot > .lv { padding-inline: 0; }
+  .tn20 .lv-kortti { min-height: 340px; justify-content: center; border-radius: 24px; }
+  .lv-kortti > img { position: absolute; right: 0; top: 0; width: 61%; height: 100%; }
+  .lv-kortti[data-kuva]::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(to right, #0b0a06 39%, #0b0a0600 62%); }
+  .lv-sis { width: 48%; min-width: 360px; padding: 28px 0 28px 40px; }
+  .tn20 .kr3 .lv-otsikko { font-size: min(52px, calc(100cqi / (var(--sana) * .68))); line-height: .98; }
+  .lv-teksti { font-size: 18px; }
+  .lv-nappi { min-height: 52px; }
+}

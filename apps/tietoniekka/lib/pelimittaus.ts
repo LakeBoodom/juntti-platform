@@ -13,7 +13,7 @@
 // Visat (Heikki 25.12.2026): peli kutsuu kirjaaAloitusta joka vastauksesta kysymyksen numerolla. Ensimmäinen kutsu luo
 // aloitusrivin (laite, kysymysten määrä), seuraavat päivittävät sen viimeisin_kysymys-saraketta (kirjaa_eteneminen,
 // migraatio 20261225_visamittaus.sql). Kysymys 0 = Aloita visa painettu, ei vielä vastausta.
-import { onTestiliikenne, vierailu } from "@/lib/seuraavaksi/siirto";
+import { onTestiliikenne, seuraavanAloitus, seuraavanValmis, vierailu } from "@/lib/seuraavaksi/siirto";
 import { seurantaKentat } from "@/lib/seuranta";
 
 export type Pelitapahtuma = "aloitus" | "valmis";
@@ -122,6 +122,7 @@ type AloitusAsetukset = {
  *  joten pelin voi kutsua tätä jokaisessa vastauksessa. Kysymyksen numerolla kutsuttaessa se päivittää etenemisen. */
 export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null, { rinnakkain = false, kysymys, kysymyksia }: AloitusAsetukset = {}) {
   if (typeof window === "undefined") return;
+  seuraavanAloitus(pelimuoto);
   const nyt = Date.now();
   const avain = rinnakkain ? rinnakkaisAvain(pelimuoto, kohde) : pelimuoto;
   const k = rinnakkain ? lueKierros(avain) : kaynnissa.get(avain);
@@ -148,6 +149,7 @@ export function kirjaaAloitus(pelimuoto: MitattuPelimuoto, kohde?: string | null
 /** Kierros pelattu loppuun. oikein/yhteensa valinnaisia (ei kaikissa peleissä mielekkäitä). */
 export function kirjaaValmis(pelimuoto: MitattuPelimuoto, kohde?: string | null, tulos?: { oikein?: number | null; yhteensa?: number | null; entry?: string | null; referrer_host?: string | null; landing_path?: string | null }) {
   if (typeof window === "undefined") return;
+  seuraavanValmis(pelimuoto);
   const rinnakkainen = rinnakkaisAvain(pelimuoto, kohde);
   /* Sama visa voi olla kesken sekä upotettuna että omalla sivullaan: valmistui se, jossa viimeksi vastattiin. */
   const r = lueKierros(rinnakkainen);
