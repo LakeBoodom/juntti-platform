@@ -175,10 +175,10 @@ Uusi aihe tai pakka tulee sivulle ilman koodia. Oma luettelo vain, kun aiheita o
 - **Sivuovi, ei välietappi** (Heikki 31.12.2026): pelaajan polku on etusivu → perheen hubi → peli. Luetteloon tullaan hakukoneesta ja linkistä
   Kaikki aiheet, ei pelin nuolesta.
 - **Järjestys:** murupolku → yläosa (nimi, arvolupaus, tietorivi aineistosta; vieressä peli auki) → Nyt-ryhmä → aiheryhmät → pelin oma lisäosa
-  nappeina (`Nappiryhma`: Oma Liigaseura, liput maanosittain, vaikeustasot) → Muut tietopelit → Pelin tausta suljettuna. Ei promoa.
+  nappeina (`Nappiryhma`: Oma Liigaseura, liput maanosittain) ja vaikeustasot riveinä aiheittain (`Tasorivit`) → Muut tietopelit → Pelin tausta suljettuna. Ei promoa.
 - **Avoin peli** (`AvoinPeli.tsx`): sama tehtävä ja vastaus kuin tuloksen seuraavassa pelissä (`jatko/Tehtavat.tsx`), pelin omalla värillä,
   **ei limeä**. Vastaus vie peliin paljastukseen. Oikeaa vastausta ei lähetetä selaimeen. Ylhäällä oikealla oma tulos tai Ei vielä pelattu.
-- **Yläosa** (`Ylapeli.tsx`): Kumpi?-sivulla Päivän Kumpi? ja kuvavisoissa Viikon kuvavisa. Kun se on pelattu, merkissä on tulos ja auki on
+- **Yläosa** (`Ylapeli.tsx`): Kumpi?-sivulla Päivän Kumpi? ja kuvavisoissa Viikon kuvavisa (`Viikonpeli.tsx`: avoimen pelin kokoinen kortti, kuva, kuvien määrä, aika ja Pelaa; ei kysymystä, koska yrityksiä on yksi viikossa). Kun se on pelattu, merkissä on tulos ja auki on
   seuraava pelaamaton aihe. Yhdistä: Yleisvisa. Järjestä: Päivän rivi. Tupla tai kuitti: päivän aihe ja potti.
 - **Ryhmä:** yksi aihe auki (vaihtuu päivittäin), muut kuvakortteina. Nyt-ryhmä vain, kun ajankohtaisia aiheita on vähintään kaksi; yksi
   ajankohtainen aihe on auki omassa ryhmässään. Ainoa aihe on auki koko leveydellä, ei koskaan yksinäistä korttia.

@@ -95,3 +95,10 @@ function Ryhma({ r, muoto, peli, savy }: { r: HubiRyhma; muoto: string; peli: Om
 export const Nappiryhma = ({ id, otsikko, entry, napit }: { id: string; otsikko: string; entry: string; napit: { nimi: string; href: string }[] }) => (napit.length ? (
   <HubiOsio id={id} otsikko={otsikko} entry={entry}><ul className="lu-napit">{napit.map((n) => <li key={n.href}><a href={n.href}>{n.nimi}</a></li>)}</ul></HubiOsio>
 ) : null);
+
+/** Vaikeustasot riveinä (kuvavisat): aiheen nimi ja sen tasot nappeina. */
+export const Tasorivit = ({ id, otsikko, entry, rivit: r }: { id: string; otsikko: string; entry: string; rivit: { nimi: string; napit: { nimi: string; href: string }[] }[] }) => (r.length ? (
+  <HubiOsio id={id} otsikko={otsikko} entry={entry}>
+    <ul className="lu-tasot">{r.map((a) => <li key={a.nimi}><h3>{a.nimi}</h3><div className="lu-napit">{a.napit.map((n) => <a key={n.href} href={n.href} aria-label={`${a.nimi}: ${n.nimi}`}>{n.nimi}</a>)}</div></li>)}</ul>
+  </HubiOsio>
+) : null);
